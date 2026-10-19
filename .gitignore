@@ -1,0 +1,42 @@
+# Developer dependencies and local state
+node_modules/
+.local/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+联机启动日志.txt
+
+# Generated packages, build output, backups, and reports
+dist/
+build/
+coverage/
+reports/
+*.bundle
+*.zip
+*.7z
+*.tar
+*.gz
+*.bak
+*.tmp
+
+# Installed runtimes, app packages, and signing material
+*.exe
+*.dll
+*.msi
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+
+# Local IDE configuration
+.idea/
+.vscode/

@@ -1,0 +1,10 @@
+* text=auto
+*.md text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+# Preserve every byte of the verified game baseline, including line endings.
+game/** -text

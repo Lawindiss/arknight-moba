@@ -1,0 +1,15 @@
+{
+  "name": "ash-crossroads-moba",
+  "version": "0.182.0",
+  "private": true,
+  "description": "灰烬交汇 MOBA 私有协作基线",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node tools/start.cjs",
+    "check": "node tools/check.cjs",
+    "build": "node tools/build.cjs",
+    "import": "node tools/import-game.cjs"
+  }
+}

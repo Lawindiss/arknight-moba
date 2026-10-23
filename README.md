@@ -48,6 +48,28 @@ npm run check
 
 替换资源时同时更新资源清单；已按内容命名的资源修改后应使用新的文件名，并更新引用。请勿把 `node_modules`、本地日志、录像、报告、EXE/APK 或签名材料加入提交。
 
+## 持续集成（CI）
+
+GitHub Actions 配置位于 `.github/workflows/ci.yml`。每次推送分支或创建、更新 PR 时，会在 Linux 和 Windows 的 Node.js 22 环境中自动执行：
+
+1. `npm run check`：校验资源清单、文件大小、引用、服务端及工具脚本语法和常见凭据特征。
+2. `npm run build`：生成便携运行目录。
+3. `node tools/ci-smoke.cjs`：检查构建后的客户端 JavaScript 语法，启动构建产物，验证状态接口、游戏入口及静态资源。
+
+项目没有第三方 npm 依赖，因此 CI 无需运行 `npm install` 或 `npm ci`。启动测试使用临时端口和临时数据目录，结束后会关闭测试服务并清理数据。
+
+在 GitHub 仓库的 **Actions → CI** 查看检查结果；PR 中也会展示检查状态。工作流合并到 `main` 后，还可以通过 **Run workflow** 手动触发。自动检查不代替浏览器内的移动、攻击与联机体验验证。
+
+本地复现 CI（需要全新的 `dist/` 输出目录）：
+
+```sh
+npm run check
+npm run build
+node tools/ci-smoke.cjs
+```
+
+工作流采用只读仓库权限，并固定官方 Action 的提交版本；语法说明见 [GitHub Actions 官方文档](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)。
+
 ## 生成便携运行目录
 
 ```sh

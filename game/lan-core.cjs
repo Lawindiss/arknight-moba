@@ -1598,6 +1598,7 @@ installChen152(Match);
 function installAttackMovement153(Match){
  const P=Match.prototype,O={attack:P.attack,move:P.move,navigate:P.navigate,intent:P.intent,skill:P.skill,snapshot:P.snapshot,tick:P.tick};
  const length=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),hero=p=>p?.kind==='hero';
+ const stopForAttack187=(m,p)=>{p.input={x:0,z:0};p.inputTime=m.t;p.dest=null;p.path=null;p.pathGoal=null;p.destStall=0;};
  P.attackMovementLocked153=function(p){return !!p?.alive&&this.t<(p.attackMoveUntil153||0)-1e-8;};
  P.movingForAttack153=function(p){
   if(!p)return false;
@@ -1616,10 +1617,12 @@ function installAttackMovement153(Match){
   if(!p?.alive)return;
   const cd=Number(interval),fallback=Number(p.atkCd)||1;
   // Use the actual fired interval, including ammo/stance/attack-speed modifiers.
-  // v1.5.9: shorten operator recovery lock by 10%; firing cadence and damage are untouched.
-  const baseDuration159=Math.max(.08,Math.min(1.4,(Number.isFinite(cd)&&cd>0?cd:fallback)*.9));
+  const firedInterval=Number.isFinite(cd)&&cd>0?cd:fallback;
+  // Keep the full visual clip, but only the first 35% of a hero's attack cycle locks movement.
+  // Recovery can be interrupted by movement; the authoritative cooldown is never reset here.
+  const baseDuration159=Math.max(.08,Math.min(1.4,firedInterval*.9));
   const duration=hero(p)?Math.max(.08,baseDuration159*.9):baseDuration159;
-  p.attackDuration153=duration;p.attackMoveUntil153=this.t+duration;p.anim='attack';p.animUntil=p.attackMoveUntil153;
+  p.attackDuration153=duration;p.attackMoveUntil153=this.t+(hero(p)?firedInterval*.35:duration);p.anim='attack';p.animUntil=this.t+duration;
   return duration;
  };
  const mark=(m,p,seq)=>{for(let i=m.events.length-1;i>=0&&m.events[i].id>seq;i--){const e=m.events[i];if(e.from===p.id&&(e.type==='attack'||e.type==='ceobeShot149w'&&['normal','knife'].includes(e.weapon))){e.attackDuration153=p.attackDuration153;e.attackMoveUntil153=p.attackMoveUntil153;}}};
@@ -1632,26 +1635,60 @@ function installAttackMovement153(Match){
  P.move=function(p,...args){
   if(this.attackMovementLocked153(p))return false;
   const x=p?.x,z=p?.z,r=O.move.call(this,p,...args);
-  if(p&&Math.hypot(p.x-x,p.z-z)>.001)p.walkAttackTick153=this.tickNo;
+  if(p&&Math.hypot(p.x-x,p.z-z)>.001){p.walkAttackTick153=this.tickNo;if(hero(p))p.animUntil=0;}
   return r;
  };
  P.navigate=function(p,...args){if(this.attackMovementLocked153(p))return false;return O.navigate.call(this,p,...args);};
  P.intent=function(id,c,...args){
   const p=this.players.find(u=>u.id===id);
+  if(c?.type==='attack'&&c.stopToAttack184===true){
+   if(!p||p.bot||!p.alive||this.result||p.stun>0||!validPoint(c.p)||p.charm23?.t>0||p.air149y?.until>this.t||p.forcedMoveUntil153>this.t)return false;
+   const target=this.enemies(p,p.range+1).filter(u=>!this.schwarzUntargetable149m?.(u)).sort((a,b)=>length(a,c.p)-length(b,c.p))[0];
+   if(!target)return false;
+   // An unready A is only queued: keep the current route, input and walking pose intact.
+   this.cancelRecall(p,'攻击中断');
+   const waitingForCooldown187=(p.cd||0)>1e-8;
+   p.pendingStopAttack184={target:target.id,until:this.t+Math.max(2,(p.atkCd||1)*2+.5,(p.cd||0)+1.5),waitingForCooldown187};
+   p.target=null;p.attackUntil=0;
+   if(!waitingForCooldown187)stopForAttack187(this,p);
+   return true;
+  }
   // Check before the old attack handler clears click-to-move and path state.
   if(c?.type==='attack'&&p&&this.attackMovementBlocked153(p))return false;
   const before=p?.cd||0,seq=this.eventSeq||0,r=O.intent.call(this,id,c,...args);
   if(r&&p){
+   if(c.type==='moveTo'||c.type==='move'&&Math.hypot(c.x,c.z)>.05||['attack','skill','recall','heal','summon'].includes(c.type))p.pendingStopAttack184=null;
    if(c.type==='moveTo'||c.type==='move'&&Math.hypot(c.x,c.z)>.05){p.target=null;p.attackUntil=0;}
    // Mlynar's empty-ground swing bypasses Match.attack but is still a basic attack.
    if(c.type==='attack'&&(p.cd||0)>before){this.startAttackMovement153(p,p.cd);mark(this,p,seq);}
   }return r;
  };
- P.skill=function(p,...args){const r=O.skill.call(this,p,...args);if(r&&p)p.attackMoveUntil153=0;return r;};
+ P.skill=function(p,...args){const r=O.skill.call(this,p,...args);if(r&&p){p.attackMoveUntil153=0;p.pendingStopAttack184=null;}return r;};
  P.tick=function(...args){
   // Death/stun interrupts the visual action; neither may leave a respawn lock.
-  for(const p of this.units)if(!p.alive||p.stun>0)p.attackMoveUntil153=0;
-  return O.tick.apply(this,args);
+  for(const p of this.units)if(!p.alive||p.stun>0){p.attackMoveUntil153=0;p.pendingStopAttack184=null;}
+  const before=this.t,result=O.tick.apply(this,args);
+  if(this.t<=before||this.result)return result;
+  for(const p of this.players){
+   const queued=p.pendingStopAttack184;if(!queued)continue;
+   const target=this.enemies(p,p.range+1).find(u=>u.id===queued.target&&!this.schwarzUntargetable149m?.(u));
+   if(!p.alive||p.stun>0||p.charm23?.t>0||this.t>queued.until||!target){p.pendingStopAttack184=null;continue;}
+   if(queued.waitingForCooldown187){
+    if((p.cd||0)>1e-8||this.attackMovementLocked153(p)||p.duo149y?.cast?.type==='dash'||p.air149y?.until>this.t||p.forcedMoveUntil153>this.t)continue;
+    stopForAttack187(this,p);queued.waitingForCooldown187=false;
+    // Do not turn a walking simulation step into a shot; fire in the next stationary tick.
+    if(p.walkAttackTick153===this.tickNo)continue;
+   }
+   if(this.attackMovementBlocked153(p)||(p.cd||0)>1e-8)continue;
+   // Re-enter the full intent chain so hero-specific cast/control gates still apply.
+   const accepted=this.intent(p.id,{type:'attack',p:{x:target.x,z:target.z}});
+   if(accepted){
+    p.pendingStopAttack184=null;
+    const chosen=this.units.find(u=>u.id===p.target&&u.alive);
+    if(chosen&&(p.cd||0)<=1e-8)this.attack(p,chosen);
+   }
+  }
+  return result;
  };
  P.snapshot=function(...args){const r=O.snapshot.apply(this,args);for(const row of r.units){const p=SnapshotIndex173.find(this,'units',row.id);if(p){row.attackDuration153=p.attackDuration153||0;row.attackMoveUntil153=this.attackMovementLocked153(p)?p.attackMoveUntil153:0;}}return r;};
 }

@@ -1,0 +1,1634 @@
+{
+  "objects": {
+    "2809025611587541992": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "7916642346483342312"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-1324860771342132248"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "5044952375503641576"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "char_311_mudrok_ambienceSynesthesia#2",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "0db7eefe853aaf2c760ca4336b863863b3dec8706efab3b1af26c980ade40c42"
+    },
+    "5044952375503641576": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "2809025611587541992"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "-6084201217455656041"
+        },
+        "m_Name": "",
+        "_replaceEffectPairs": [
+          {
+            "fromEffect": "mudrok_birth_01_start",
+            "toEffect": "mudrok_birth_01_start_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_buff_01_begin",
+            "toEffect": "mudrok_buff_01_begin_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_buff_01_end",
+            "toEffect": "mudrok_buff_01_end_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_buff_01_hit",
+            "toEffect": "mudrok_buff_01_hit_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_buff_01_start",
+            "toEffect": "mudrok_buff_01_start_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_buff_02_start",
+            "toEffect": "mudrok_buff_02_start_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_buff_03_start",
+            "toEffect": "mudrok_buff_03_start_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_attack_01_start_02",
+            "toEffect": "mudrok_attack_01_start_02_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_attack_01_start",
+            "toEffect": "mudrok_attack_01_start_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_attack_01_hit",
+            "toEffect": "mudrok_attack_01_hit_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_01_buff",
+            "toEffect": "mudrok_skill_01_buff_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_02_range",
+            "toEffect": "mudrok_skill_02_range_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_buff_02",
+            "toEffect": "mudrok_skill_03_buff_02_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_awake_02",
+            "toEffect": "mudrok_skill_03_awake_02_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_awake",
+            "toEffect": "mudrok_skill_03_awake_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_buff",
+            "toEffect": "mudrok_skill_03_buff_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_hit",
+            "toEffect": "mudrok_skill_03_hit_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_range",
+            "toEffect": "mudrok_skill_03_range_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_sleep",
+            "toEffect": "mudrok_skill_03_sleep_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_start_02",
+            "toEffect": "mudrok_skill_03_start_02_ambienceSynesthesia#2"
+          },
+          {
+            "fromEffect": "mudrok_skill_03_start",
+            "toEffect": "mudrok_skill_03_start_ambienceSynesthesia#2"
+          }
+        ],
+        "_useFakeProjectile": 0,
+        "_fakeProjectileConfigs": []
+      },
+      "rawSHA256": "369b1609c1facce0346988553809d92101404cb4932acefa9f68be6d9561e87e"
+    },
+    "-1324860771342132248": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "2809025611587541992"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "7647785617504526080"
+        },
+        "m_Name": "",
+        "_animations": [
+          {
+            "animKey": "Default",
+            "animName": "Default",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Idle",
+            "animName": "Idle",
+            "loop": 1,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Attack",
+            "animName": "Attack",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Die",
+            "animName": "Die",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Born",
+            "animName": "Start",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Skill_1",
+            "animName": "Skill_1",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Skill_2_Begin",
+            "animName": "Skill_2_Begin",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Skill_2_Sleep",
+            "animName": "Skill_2_Sleep",
+            "loop": 1,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Skill_2_Awake",
+            "animName": "Skill_2_Awake",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Skill_2_Attack",
+            "animName": "Skill_2_Attack",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Skill_2_Idle",
+            "animName": "Skill_2_Idle",
+            "loop": 1,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Skill_2_End",
+            "animName": "Skill_2_End",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          }
+        ],
+        "_spineSkins": [],
+        "_mixSettings": [
+          {
+            "sourceAnimName": "Skill_2_Idle",
+            "targetAnimName": "Idle",
+            "mixAnimName": "Skill_2_End",
+            "illegalSourceAnimName": "",
+            "illegalTargetAnimName": "",
+            "acceptAllSource": 0
+          },
+          {
+            "sourceAnimName": "Skill_2_Attack",
+            "targetAnimName": "Idle",
+            "mixAnimName": "Skill_2_End",
+            "illegalSourceAnimName": "",
+            "illegalTargetAnimName": "",
+            "acceptAllSource": 0
+          }
+        ],
+        "_spineScale": 1.0,
+        "_enableShowDamageFlash": 1,
+        "_cacheBoundsCenter": 1,
+        "_resetSkinToInitial": 0,
+        "_faceSwitcher": {
+          "m_FileID": 0,
+          "m_PathID": "7806478828344728552"
+        },
+        "_front": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": "-4649978173325222936"
+          },
+          "muzzlaTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "hitTransform": {
+            "m_FileID": 0,
+            "m_PathID": "-4532038018606081048"
+          },
+          "headTransform": {
+            "m_FileID": 0,
+            "m_PathID": "4672289606285024232"
+          },
+          "shadowTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint0": {
+            "m_FileID": 0,
+            "m_PathID": "-4246337711640585240"
+          },
+          "specialPoint1": {
+            "m_FileID": 0,
+            "m_PathID": "3492993971176954856"
+          },
+          "specialPoint2": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint3": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint4": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint5": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint6": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint7": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint8": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint9": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint10": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint11": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint12": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint13": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint14": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint15": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint16": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint17": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint18": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint19": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint20": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint21": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint22": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint23": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        "_back": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": "5943864671170092008"
+          },
+          "muzzlaTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "hitTransform": {
+            "m_FileID": 0,
+            "m_PathID": "-2589026828039660568"
+          },
+          "headTransform": {
+            "m_FileID": 0,
+            "m_PathID": "4672289606285024232"
+          },
+          "shadowTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint0": {
+            "m_FileID": 0,
+            "m_PathID": "5160084739033553896"
+          },
+          "specialPoint1": {
+            "m_FileID": 0,
+            "m_PathID": "6698139882561493992"
+          },
+          "specialPoint2": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint3": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint4": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint5": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint6": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint7": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint8": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint9": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint10": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint11": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint12": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint13": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint14": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint15": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint16": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint17": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint18": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint19": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint20": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint21": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint22": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint23": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        "_shadowTransform": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "_useNewSpineFormat": 0,
+        "_flyHitOffset": {
+          "x": 0.0,
+          "y": 0.3499999940395355,
+          "z": 0.0
+        }
+      },
+      "rawSHA256": "17b5ee1ff7f2446c4811e8bab68f17ba6bada69c846c292fb80287e51f4a5230"
+    },
+    "7916642346483342312": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "2809025611587541992"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "-6104393587785638936"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        }
+      },
+      "rawSHA256": "d11ee5b0ab68d3bf9af1fdf805e67fb799248e886727452efa83ebe08a367340"
+    },
+    "-6104393587785638936": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-3443748103717692440"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": -3.102349310779573e-08,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": -0.1599999964237213,
+          "z": -0.10000000149011612
+        },
+        "m_LocalScale": {
+          "x": 0.27000001072883606,
+          "y": 0.27000001072883606,
+          "z": 0.27000001072883606
+        },
+        "m_Children": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "-2899623908428129304"
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": "-4922040892987253784"
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": "4672289606285024232"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "7916642346483342312"
+        }
+      },
+      "rawSHA256": "01a0d07e8802c051cf2a985d2aa638ff8e80a40932faf83d291107254feaf40d"
+    },
+    "-3443748103717692440": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-6104393587785638936"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "7806478828344728552"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "FaceSwitcher",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "bf83bb24decd7f23e14f58f520331c676d3637426c2f0f14d1baf04c15de418b"
+    },
+    "7806478828344728552": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-3443748103717692440"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "-8154061065964361586"
+        },
+        "m_Name": "",
+        "_switchTime": 0.15000000596046448,
+        "_defaultLOrR": 3
+      },
+      "rawSHA256": "1993ca29ed5d0a5438a95a5596f5dd7cb4596ef31bea1cc134e907808035f44b"
+    },
+    "4672289606285024232": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "7285609994808220648"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 4.599999904632568,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-6104393587785638936"
+        }
+      },
+      "rawSHA256": "aba386933afbc077dbe93460dcbb15bb1d316799f52bb74d5984cf24e41b15d6"
+    },
+    "7285609994808220648": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "4672289606285024232"
+            }
+          }
+        ],
+        "m_Layer": 0,
+        "m_Name": "HeadPoint",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "68db807e63172b64566aca69d6d3e8a6736e3d4b37d274537ba50741fcb56148"
+    },
+    "-4922040892987253784": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-6815434786100519960"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "-2589026828039660568"
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": "5160084739033553896"
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": "6698139882561493992"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-6104393587785638936"
+        }
+      },
+      "rawSHA256": "9ebe38d0386b13a78fdbf7ef62bb012f771b2b47ab68a01518896b8e185ac5d1"
+    },
+    "-6815434786100519960": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-4922040892987253784"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "4497210248771820520"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-3137284167199859736"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "5943864671170092008"
+            }
+          }
+        ],
+        "m_Layer": 0,
+        "m_Name": "Back",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "5774e29ccc7f273e4297a623ab4bd38d6b4439336a36f5eb5386c6db23b43219"
+    },
+    "5943864671170092008": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-6815434786100519960"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "175525945580115722"
+        },
+        "m_Name": "",
+        "skeletonDataAsset": {
+          "m_FileID": 0,
+          "m_PathID": "-1321160141791776610"
+        },
+        "initialSkinName": "default",
+        "initialFlipX": 0,
+        "initialFlipY": 0,
+        "updateWhenInvisible": 3,
+        "separatorSlotNames": [],
+        "zSpacing": 0.0,
+        "useClipping": 1,
+        "immutableTriangles": 0,
+        "pmaVertexColors": 1,
+        "clearStateOnDisable": 0,
+        "tintBlack": 0,
+        "singleSubmesh": 0,
+        "fixDrawOrder": 0,
+        "addNormals": 0,
+        "calculateTangents": 0,
+        "maskInteraction": 0,
+        "maskMaterials": {
+          "materialsMaskDisabled": [],
+          "materialsInsideMask": [],
+          "materialsOutsideMask": []
+        },
+        "disableRenderingOnOverride": 1,
+        "_animationName": "Default",
+        "loop": 0,
+        "timeScale": 1.0
+      },
+      "rawSHA256": "aa6d9b80ffc170b7ca1bf9d13aed95ef31d4da3db38d21b8681f7a080d84ad41"
+    },
+    "-3137284167199859736": {
+      "type": "MeshRenderer",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-6815434786100519960"
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 1,
+        "m_LightProbeUsage": 1,
+        "m_ReflectionProbeUsage": 1,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_Materials": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "3355634406022302389"
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        }
+      },
+      "rawSHA256": "e11c3c6f1351a5f56dcc1b420b7eb2f2020707e753770e56822a01fa7e0685c2"
+    },
+    "4497210248771820520": {
+      "type": "MeshFilter",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-6815434786100519960"
+        },
+        "m_Mesh": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        }
+      },
+      "rawSHA256": "895d883943aa12a117b16ef2b58934b83bf73787fc2bf7594a6fa9878c3ae738"
+    },
+    "6698139882561493992": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "5854584785902656488"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.16392865777015686,
+          "w": 0.9864721894264221
+        },
+        "m_LocalPosition": {
+          "x": 0.40900862216949463,
+          "y": 1.0941482782363892,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.1770000457763672,
+          "y": 1.1770000457763672,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-4922040892987253784"
+        }
+      },
+      "rawSHA256": "84d51aa60852af667c5925d8e0f5575acb6ce80216b529ab2010c1f3cd2fc4a5"
+    },
+    "5854584785902656488": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "6698139882561493992"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-7884658875799282712"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "SpecialPoint1",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "765b78256bc7fa50700a161b4efbc00682994c88a3b8693d22bf6909a421a55c"
+    },
+    "-7884658875799282712": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "5854584785902656488"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "8665825331570267470"
+        },
+        "m_Name": "",
+        "skeletonRenderer": {
+          "m_FileID": 0,
+          "m_PathID": "5943864671170092008"
+        },
+        "boneName": "B_Weapon_1",
+        "followXYPosition": 1,
+        "followZPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1,
+        "followLocalScale": 1,
+        "useAppliedLocalScale": 0,
+        "maintainedAxisOrientation": 1,
+        "initializeOnAwake": 1
+      },
+      "rawSHA256": "eb5c9d2a496f3a617adac91f344277dbd45f8b495bb3bc7dd84f16f1e87d64ca"
+    },
+    "5160084739033553896": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-9048964941476832280"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.16392865777015686,
+          "w": 0.9864721894264221
+        },
+        "m_LocalPosition": {
+          "x": 0.40900862216949463,
+          "y": 1.0941482782363892,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.1770000457763672,
+          "y": 1.1770000457763672,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-4922040892987253784"
+        }
+      },
+      "rawSHA256": "3dab7194ef5d38494700633cd4363f43a413cc336ce87442533c425c35dc324b"
+    },
+    "-9048964941476832280": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "5160084739033553896"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-1855858391486014488"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "SpecialPoint0",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "71a3d80d9247d9d03cd2dec75251d243b383d60d13b68bca13fa9430d1673404"
+    },
+    "-1855858391486014488": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-9048964941476832280"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "8665825331570267470"
+        },
+        "m_Name": "",
+        "skeletonRenderer": {
+          "m_FileID": 0,
+          "m_PathID": "5943864671170092008"
+        },
+        "boneName": "B_Weapon_1",
+        "followXYPosition": 1,
+        "followZPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1,
+        "followLocalScale": 1,
+        "useAppliedLocalScale": 0,
+        "maintainedAxisOrientation": 1,
+        "initializeOnAwake": 1
+      },
+      "rawSHA256": "ed05207950b3db4b95cf61be86dac6ea71a8d4049d6928d64d126229a2b6c1c5"
+    },
+    "-2589026828039660568": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "4026901688371141608"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": 3.102349310779573e-08,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 1.8000003099441528,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-4922040892987253784"
+        }
+      },
+      "rawSHA256": "b9a50b00ad4434fe3f69796a9ca0f35185678090028ea840236f2903d5934fc9"
+    },
+    "4026901688371141608": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-2589026828039660568"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "HitPoint",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "9703473729cfef19d546fab59520743039752691b97069ffd7d6a686d2569399"
+    },
+    "-2899623908428129304": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-97118154546979864"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "-4532038018606081048"
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": "-4246337711640585240"
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": "3492993971176954856"
+          }
+        ],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-6104393587785638936"
+        }
+      },
+      "rawSHA256": "3852a7c29511ad9009646a1e41a9f59751b4743da34b5d708f11445c08dad321"
+    },
+    "-97118154546979864": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-2899623908428129304"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "5272726525682801640"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "8058470595146046440"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-4649978173325222936"
+            }
+          }
+        ],
+        "m_Layer": 0,
+        "m_Name": "Front",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "99b24a02b66b185124c1384a4dda8679980485f924ab5f36a7b6bccea716cbd5"
+    },
+    "-4649978173325222936": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-97118154546979864"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "175525945580115722"
+        },
+        "m_Name": "",
+        "skeletonDataAsset": {
+          "m_FileID": 0,
+          "m_PathID": "-2860776425655947923"
+        },
+        "initialSkinName": "default",
+        "initialFlipX": 0,
+        "initialFlipY": 0,
+        "updateWhenInvisible": 3,
+        "separatorSlotNames": [],
+        "zSpacing": 0.0,
+        "useClipping": 1,
+        "immutableTriangles": 0,
+        "pmaVertexColors": 1,
+        "clearStateOnDisable": 0,
+        "tintBlack": 0,
+        "singleSubmesh": 0,
+        "fixDrawOrder": 0,
+        "addNormals": 0,
+        "calculateTangents": 0,
+        "maskInteraction": 0,
+        "maskMaterials": {
+          "materialsMaskDisabled": [],
+          "materialsInsideMask": [],
+          "materialsOutsideMask": []
+        },
+        "disableRenderingOnOverride": 1,
+        "_animationName": "Default",
+        "loop": 0,
+        "timeScale": 1.0
+      },
+      "rawSHA256": "206d1deacef5c74eda67bf9205a8e5a5f25b15fbace4c5f280453eed04fe68d6"
+    },
+    "8058470595146046440": {
+      "type": "MeshRenderer",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-97118154546979864"
+        },
+        "m_Enabled": true,
+        "m_CastShadows": 0,
+        "m_ReceiveShadows": 0,
+        "m_DynamicOccludee": 1,
+        "m_StaticShadowCaster": 0,
+        "m_MotionVectors": 1,
+        "m_LightProbeUsage": 1,
+        "m_ReflectionProbeUsage": 1,
+        "m_RayTracingMode": 2,
+        "m_RayTraceProcedural": 0,
+        "m_RenderingLayerMask": 1,
+        "m_RendererPriority": 0,
+        "m_LightmapIndex": 65535,
+        "m_LightmapIndexDynamic": 65535,
+        "m_LightmapTilingOffset": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_LightmapTilingOffsetDynamic": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "m_Materials": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "-338851462034714865"
+          }
+        ],
+        "m_StaticBatchInfo": {
+          "firstSubMesh": 0,
+          "subMeshCount": 0
+        },
+        "m_StaticBatchRoot": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_ProbeAnchor": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_LightProbeVolumeOverride": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_SortingLayerID": 0,
+        "m_SortingLayer": 0,
+        "m_SortingOrder": 0,
+        "m_AdditionalVertexStreams": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_EnlightenVertexStream": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        }
+      },
+      "rawSHA256": "de5bfb97ff25437b991c6d68742067c5bb7dbacdab06c78484221f37dd1b4b22"
+    },
+    "5272726525682801640": {
+      "type": "MeshFilter",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-97118154546979864"
+        },
+        "m_Mesh": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        }
+      },
+      "rawSHA256": "049b29b800bd649730a7becc18eea047cd9671c264684b17edc23333b88c0427"
+    },
+    "3492993971176954856": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "7070619548432423912"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.16392865777015686,
+          "w": 0.9864721894264221
+        },
+        "m_LocalPosition": {
+          "x": 0.4090082347393036,
+          "y": 1.0941497087478638,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.1770000457763672,
+          "y": 1.1770000457763672,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-2899623908428129304"
+        }
+      },
+      "rawSHA256": "939d0b70b101558c8657ae2275d8e7a8f17134d7c6532d28b4301ce2bc3af9b5"
+    },
+    "7070619548432423912": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "3492993971176954856"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "8572416980052368360"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "SpecialPoint1",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "0633a7824795603f7ddb8f7bd9824bd189e636f12a2fa54fe88556e4a7bc3cc6"
+    },
+    "8572416980052368360": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "7070619548432423912"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "8665825331570267470"
+        },
+        "m_Name": "",
+        "skeletonRenderer": {
+          "m_FileID": 0,
+          "m_PathID": "-4649978173325222936"
+        },
+        "boneName": "F_Weapon_1",
+        "followXYPosition": 1,
+        "followZPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1,
+        "followLocalScale": 1,
+        "useAppliedLocalScale": 0,
+        "maintainedAxisOrientation": 1,
+        "initializeOnAwake": 1
+      },
+      "rawSHA256": "998abe6ad8a8964e4e95b26ba69023cfc780249a2c2bee1680e5136d07420d38"
+    },
+    "-4246337711640585240": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-6986643455768044568"
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.16392865777015686,
+          "w": 0.9864721894264221
+        },
+        "m_LocalPosition": {
+          "x": 0.4090082347393036,
+          "y": 1.0941497087478638,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.1770000457763672,
+          "y": 1.1770000457763672,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-2899623908428129304"
+        }
+      },
+      "rawSHA256": "4f26bf8d27dcf95469a389c0f661dc71d27a44ab4052bd13c580778664d00f3a"
+    },
+    "-6986643455768044568": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-4246337711640585240"
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-869589250544346136"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "SpecialPoint0",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "aa998bf6b56a0944d1b6ef03e2baaa6731beaf92d3431af9f7201f4a570a3950"
+    },
+    "-869589250544346136": {
+      "type": "MonoBehaviour",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-6986643455768044568"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "8665825331570267470"
+        },
+        "m_Name": "",
+        "skeletonRenderer": {
+          "m_FileID": 0,
+          "m_PathID": "-4649978173325222936"
+        },
+        "boneName": "F_Weapon_1",
+        "followXYPosition": 1,
+        "followZPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1,
+        "followLocalScale": 1,
+        "useAppliedLocalScale": 0,
+        "maintainedAxisOrientation": 1,
+        "initializeOnAwake": 1
+      },
+      "rawSHA256": "8ae5402f383fa910b2184b717105476751cbf4fe49c545e1b5aac948e408cd64"
+    },
+    "-4532038018606081048": {
+      "type": "Transform",
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-7788285831288431640"
+        },
+        "m_LocalRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": 3.102349310779573e-08,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 1.8000003099441528,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": [],
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": "-2899623908428129304"
+        }
+      },
+      "rawSHA256": "8ae04f7f1a9a1f14f1117d7bfc09002e1bb21b4b59e90e4cdb8a5698ac4bbc39"
+    },
+    "-7788285831288431640": {
+      "type": "GameObject",
+      "raw": {
+        "m_Component": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": "-4532038018606081048"
+            }
+          }
+        ],
+        "m_Layer": 10,
+        "m_Name": "HitPoint",
+        "m_Tag": 0,
+        "m_IsActive": true
+      },
+      "rawSHA256": "263784348665ad6923abe9ff6c7fe0cde01c7b28e858a8115099e49f9368e95c"
+    }
+  },
+  "rigs": [
+    {
+      "object": "5943864671170092008",
+      "name": "char_311_mudrok_ambienceSynesthesia#2_SkeletonData",
+      "scale": 0.009999999776482582,
+      "skel": "art-source/vfx194/mudrock/skin-rig/-8680406295119110432.skel",
+      "skelSHA256": "676c5ea4db09a4abf7f96d1bc5672ce5cc80d1a1e4a191ee2d19908983eed9b9",
+      "atlas": "art-source/vfx194/mudrock/skin-rig/6893042201087205504.atlas",
+      "atlasSHA256": "a43f290b31d64154a3816c617af1926f1796eb3dda75def2148b398ac05eb71d",
+      "source": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "-6887505452609033796"
+        },
+        "m_Name": "char_311_mudrok_ambienceSynesthesia#2_SkeletonData",
+        "atlasAssets": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "-3350231537498901767"
+          }
+        ],
+        "scale": 0.009999999776482582,
+        "skeletonJSON": {
+          "m_FileID": 0,
+          "m_PathID": "-8680406295119110432"
+        },
+        "isUpgradingBlendModeMaterials": 0,
+        "blendModeMaterials": {
+          "requiresBlendModeMaterials": 0,
+          "applyAdditiveMaterial": 0,
+          "additiveMaterials": [],
+          "multiplyMaterials": [],
+          "screenMaterials": []
+        },
+        "skeletonDataModifiers": [],
+        "fromAnimation": [],
+        "toAnimation": [],
+        "duration": [],
+        "defaultMix": 0.0,
+        "controller": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        }
+      }
+    },
+    {
+      "object": "-4649978173325222936",
+      "name": "char_311_mudrok_ambienceSynesthesia#2_SkeletonData",
+      "scale": 0.009999999776482582,
+      "skel": "art-source/vfx194/mudrock/skin-rig/-5418111163083539966.skel",
+      "skelSHA256": "19460b93061d90c8bab7e798ea8ab1e3e1ec5c4eec617114e28f23371e8e40a4",
+      "atlas": "art-source/vfx194/mudrock/skin-rig/-3720837760397205745.atlas",
+      "atlasSHA256": "ac15d26b532b70ccd017d8536464e3e625fd7832fb8a120684c3cfb287b0e613",
+      "source": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": "-6887505452609033796"
+        },
+        "m_Name": "char_311_mudrok_ambienceSynesthesia#2_SkeletonData",
+        "atlasAssets": [
+          {
+            "m_FileID": 0,
+            "m_PathID": "1925855920982039406"
+          }
+        ],
+        "scale": 0.009999999776482582,
+        "skeletonJSON": {
+          "m_FileID": 0,
+          "m_PathID": "-5418111163083539966"
+        },
+        "isUpgradingBlendModeMaterials": 0,
+        "blendModeMaterials": {
+          "requiresBlendModeMaterials": 0,
+          "applyAdditiveMaterial": 0,
+          "additiveMaterials": [],
+          "multiplyMaterials": [],
+          "screenMaterials": []
+        },
+        "skeletonDataModifiers": [],
+        "fromAnimation": [],
+        "toAnimation": [],
+        "duration": [],
+        "defaultMix": 0.0,
+        "controller": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        }
+      }
+    }
+  ]
+}

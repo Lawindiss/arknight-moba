@@ -1,0 +1,1047 @@
+[
+  {
+    "file": "skinpack/char_311_mudrok.ab",
+    "bytes": 12946819,
+    "sha256": "d215d59a473cc5053b2954f3fde28c893f7d12bdf4832a93781af7097fa47a48",
+    "types": {
+      "GameObject": 54,
+      "MonoBehaviour": 67,
+      "CanvasRenderer": 6,
+      "Material": 13,
+      "TextAsset": 18,
+      "Sprite": 6,
+      "Texture2D": 23,
+      "Transform": 48,
+      "BoxCollider2D": 3,
+      "MeshFilter": 9,
+      "RectTransform": 6,
+      "MeshRenderer": 9,
+      "SpriteRenderer": 3,
+      "AssetBundle": 1
+    },
+    "containers": [
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_wild#10b.prefab",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_ambiencesynesthesia#2b_material.mat",
+      "dyn/building/vault/characters/build_char_311_mudrok_ambiencesynesthesia#2.prefab",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_summer#6b_material.mat",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_ambiencesynesthesia#2b.prefab",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_ambiencesynesthesia#2_material.mat",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_summer#6_material.mat",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_wild#10.prefab",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/skins/character/char_311_mudrok/char_311_mudrok_summer#6.prefab",
+      "dyn/building/vault/characters/build_char_311_mudrok_wild#10.prefab",
+      "dyn/building/vault/characters/build_char_311_mudrok_summer#6.prefab",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_summer#6b.prefab",
+      "dyn/battle/prefabs/skins/character/char_311_mudrok/char_311_mudrok_wild#10.prefab",
+      "dyn/arts/characters/char_311_mudrok/illust_char_311_mudrok_summer#6.prefab",
+      "dyn/battle/prefabs/skins/character/char_311_mudrok/char_311_mudrok_ambiencesynesthesia#2.prefab"
+    ],
+    "names": [
+      {
+        "type": "MonoBehaviour",
+        "id": "-8748491679486522979",
+        "name": "char_311_mudrok_summer#6_SkeletonData"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-8731927774101970095",
+        "name": "build_char_311_mudrok_summer#6_Atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "-8680406295119110432",
+        "name": "char_311_mudrok_ambienceSynesthesia#2.skel"
+      },
+      {
+        "type": "TextAsset",
+        "id": "-8198676403078604641",
+        "name": "build_char_311_mudrok_summer#6.skel"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-8100898200426555977",
+        "name": "build_char_311_mudrok_ambienceSynesthesia#2_Atlas"
+      },
+      {
+        "type": "GameObject",
+        "id": "-7818829873071944652",
+        "name": "illust_char_311_mudrok_wild#10b"
+      },
+      {
+        "type": "TextAsset",
+        "id": "-6429929045929985533",
+        "name": "char_311_mudrok_summer#6.atlas"
+      },
+      {
+        "type": "GameObject",
+        "id": "-5726928279382905598",
+        "name": "build_char_311_mudrok_wild#10"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-5502904734127874605",
+        "name": "build_char_311_mudrok_ambienceSynesthesia#2_SkeletonData"
+      },
+      {
+        "type": "TextAsset",
+        "id": "-5418111163083539966",
+        "name": "char_311_mudrok_ambienceSynesthesia#2.skel"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-5390994967607759112",
+        "name": "char_311_mudrok_summer#6_Atlas"
+      },
+      {
+        "type": "GameObject",
+        "id": "-4928129185203265795",
+        "name": "char_311_mudrok_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "-4892586397590240449",
+        "name": "illust_char_311_mudrok_wild#10"
+      },
+      {
+        "type": "TextAsset",
+        "id": "-3720837760397205745",
+        "name": "char_311_mudrok_ambienceSynesthesia#2.atlas"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3480967184223483145",
+        "name": "illust_char_311_mudrok_ambienceSynesthesia#2b"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3409044282316295246",
+        "name": "char_311_mudrok_summer#6"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-3350231537498901767",
+        "name": "char_311_mudrok_ambienceSynesthesia#2_Atlas"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3260173487028915679",
+        "name": "illust_char_311_mudrok_summer#6b"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-2860776425655947923",
+        "name": "char_311_mudrok_ambienceSynesthesia#2_SkeletonData"
+      },
+      {
+        "type": "TextAsset",
+        "id": "-2290998797834857874",
+        "name": "build_char_311_mudrok_wild#10.skel"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-2241825148949410216",
+        "name": "char_311_mudrok_summer#6_SkeletonData"
+      },
+      {
+        "type": "TextAsset",
+        "id": "-2129604570495418965",
+        "name": "char_311_mudrok_wild#10.atlas"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-1321160141791776610",
+        "name": "char_311_mudrok_ambienceSynesthesia#2_SkeletonData"
+      },
+      {
+        "type": "GameObject",
+        "id": "-1278630354191607288",
+        "name": "illust_char_311_mudrok_ambienceSynesthesia#2"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "-964265651726859955",
+        "name": "build_char_311_mudrok_summer#6_SkeletonData"
+      },
+      {
+        "type": "GameObject",
+        "id": "-306081768263405563",
+        "name": "build_char_311_mudrok_summer#6"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "328799407733581939",
+        "name": "char_311_mudrok_summer#6_Atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "407374177269968353",
+        "name": "char_311_mudrok_summer#6.atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "1326153855418932366",
+        "name": "build_char_311_mudrok_summer#6.atlas"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "1522565610100916564",
+        "name": "char_311_mudrok_wild#10_Atlas"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "1754036230319339400",
+        "name": "build_char_311_mudrok_wild#10_SkeletonData"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "1925855920982039406",
+        "name": "char_311_mudrok_ambienceSynesthesia#2_Atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "2506307519647600966",
+        "name": "char_311_mudrok_summer#6.skel"
+      },
+      {
+        "type": "GameObject",
+        "id": "2809025611587541992",
+        "name": "char_311_mudrok_ambienceSynesthesia#2"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "3074366567227640187",
+        "name": "char_311_mudrok_wild#10_SkeletonData"
+      },
+      {
+        "type": "TextAsset",
+        "id": "3761284016519369553",
+        "name": "char_311_mudrok_summer#6.skel"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "3802021764559198565",
+        "name": "char_311_mudrok_wild#10_Atlas"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "4127775178169198022",
+        "name": "char_311_mudrok_wild#10_SkeletonData"
+      },
+      {
+        "type": "TextAsset",
+        "id": "4287057535014361783",
+        "name": "char_311_mudrok_wild#10.skel"
+      },
+      {
+        "type": "TextAsset",
+        "id": "5013196887247686298",
+        "name": "build_char_311_mudrok_ambienceSynesthesia#2.atlas"
+      },
+      {
+        "type": "MonoBehaviour",
+        "id": "5551061257923798382",
+        "name": "build_char_311_mudrok_wild#10_Atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "6103696122551467440",
+        "name": "char_311_mudrok_wild#10.skel"
+      },
+      {
+        "type": "TextAsset",
+        "id": "6893042201087205504",
+        "name": "char_311_mudrok_ambienceSynesthesia#2.atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "7474068572816298470",
+        "name": "build_char_311_mudrok_wild#10.atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "7588867245820990212",
+        "name": "char_311_mudrok_wild#10.atlas"
+      },
+      {
+        "type": "TextAsset",
+        "id": "8531242671959205196",
+        "name": "build_char_311_mudrok_ambienceSynesthesia#2.skel"
+      },
+      {
+        "type": "GameObject",
+        "id": "8718886741611696949",
+        "name": "illust_char_311_mudrok_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "9203173573931652771",
+        "name": "build_char_311_mudrok_ambiencesynesthesia#2"
+      }
+    ],
+    "externals": {
+      "CAB-7e7510bc286296964466e20f04c71aed": [
+        "archive:/CAB-658d74aab777086fc32b93f385be999a/CAB-658d74aab777086fc32b93f385be999a",
+        "archive:/CAB-1b70e77fd118dea4a32415ac87839ac6/CAB-1b70e77fd118dea4a32415ac87839ac6",
+        "archive:/CAB-91cea44584a6ec97d898d56400e40207/CAB-91cea44584a6ec97d898d56400e40207",
+        "archive:/CAB-bb3091942f0741c935b32a0901cd5792/CAB-bb3091942f0741c935b32a0901cd5792"
+      ]
+    }
+  },
+  {
+    "file": "charpack/char_311_mudrok.ab",
+    "bytes": 22010,
+    "sha256": "e7b4cce4588800b5a467fc4db9f38fefb6aeedc0ebc8c9f23d66f3f1f213a55f",
+    "types": {
+      "MonoBehaviour": 20,
+      "Transform": 24,
+      "GameObject": 24,
+      "CircleCollider2D": 1,
+      "SpriteRenderer": 3,
+      "AssetBundle": 1,
+      "Rigidbody2D": 1
+    },
+    "containers": [
+      "dyn/battle/prefabs/characters/char_311_mudrok.prefab"
+    ],
+    "names": [
+      {
+        "type": "GameObject",
+        "id": "1013697082732728496",
+        "name": "char_311_mudrok"
+      }
+    ],
+    "externals": {
+      "CAB-d0d07c59305464049e780ccb732095f7": [
+        "archive:/CAB-658d74aab777086fc32b93f385be999a/CAB-658d74aab777086fc32b93f385be999a",
+        "archive:/CAB-91cea44584a6ec97d898d56400e40207/CAB-91cea44584a6ec97d898d56400e40207",
+        "archive:/CAB-bb3091942f0741c935b32a0901cd5792/CAB-bb3091942f0741c935b32a0901cd5792"
+      ]
+    }
+  },
+  {
+    "file": "battle/prefabs/effects/mudrok.ab",
+    "bytes": 1767514,
+    "sha256": "7d1c9e0035c5bce2f22660b4cc0aaf31ca74bad6dc92ad55f9ac74e7429d9801",
+    "types": {
+      "GameObject": 934,
+      "ParticleSystemRenderer": 573,
+      "Transform": 934,
+      "MeshFilter": 175,
+      "ParticleSystem": 573,
+      "Mesh": 85,
+      "MonoBehaviour": 277,
+      "Material": 154,
+      "MeshCollider": 18,
+      "Animator": 52,
+      "Texture2D": 35,
+      "MeshRenderer": 157,
+      "AnimatorController": 44,
+      "Animation": 2,
+      "AnimationClip": 46,
+      "AssetBundle": 1,
+      "TrailRenderer": 1
+    },
+    "containers": [
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_end_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_02_range_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start_02_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_start.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_03_start_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_hit.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_03_start.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_start_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_begin_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake_02.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_hit_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start_02.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_range_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_sleep_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_02_start_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff_02_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_02_start_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_hit_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_01_buff.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_02_start_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_01_buff_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_hit_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake_02_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_sleep.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_begin.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start_02_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_hit.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_hit_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_02_start.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start_02_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_birth_01_start_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake_02_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_end_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_02_range.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_range_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_01_buff_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start_02_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_02_range_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_begin_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_01_buff_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_hit_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_sleep_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_hit_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_range_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start_02.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_hit_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_birth_01_start_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_03_start_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_end.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start_02_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_begin_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_hit_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_sleep_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_03_start_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff_02.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_range.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_awake_02_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_start_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_start_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff_02_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_start_summer#6.prefab",
+      "dyn/battle/prefabs/effects/mudrok_attack_01_hit_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_02_range_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_birth_01_start_ambiencesynesthesia#2.prefab",
+      "dyn/battle/prefabs/effects/mudrok_buff_01_end_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_birth_01_start.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_hit.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_start_02_wild#10.prefab",
+      "dyn/battle/prefabs/effects/mudrok_skill_03_buff_02_ambiencesynesthesia#2.prefab"
+    ],
+    "names": [
+      {
+        "type": "GameObject",
+        "id": "-9220785382134717936",
+        "name": "mudrok_skill_03_buff_02_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-9087212274343807075",
+        "name": "mudrok_skill_03_start_02_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-8865259987033103207",
+        "name": "mudrok_skill_03_buff_02_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "-8708322738144238591",
+        "name": "mudrok_skill_03_start_02"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-8631393482903664240",
+        "name": "mudrok_buff_01_start_show_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-8416850711471777307",
+        "name": "mudrok_skill_01_buff_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-8345333961185448824",
+        "name": "mudrok_skill_02_range_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "-8037667292593781799",
+        "name": "mudrok_skill_02_range_summer#6"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-8032637484001811241",
+        "name": "mudrok_skill_03_awake_02"
+      },
+      {
+        "type": "GameObject",
+        "id": "-7735449713867892938",
+        "name": "mudrok_buff_03_start_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-7702406431575900532",
+        "name": "mudrok_buff_01_begin_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "-7112181687286503667",
+        "name": "mudrok_buff_02_start_wild#10"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-6606226255221923505",
+        "name": "mudrok_buff_01_start_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-6594541380017485081",
+        "name": "mudrok_attack_01_hit_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-6211736908589970412",
+        "name": "mudrok_buff_01_start"
+      },
+      {
+        "type": "GameObject",
+        "id": "-6097818718753873102",
+        "name": "mudrok_skill_03_start_02_ambienceSynesthesia#2"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-5973931082693131585",
+        "name": "mudrok_skill_03_start_02_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-5706154918197083226",
+        "name": "mudrok_skill_01_buff"
+      },
+      {
+        "type": "GameObject",
+        "id": "-5672451865319902775",
+        "name": "mudrok_skill_03_range_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "-5655828230566622995",
+        "name": "mudrok_skill_03_buff_ambienceSynesthesia#2"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-5376963408447399680",
+        "name": "mudrok_skill_03_range_wild#10_rotation_02"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-5053619444577475614",
+        "name": "mudrok_buff_03_start_show_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-4544590607691729074",
+        "name": "mudrok_buff_01_start_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "-4464564331307488207",
+        "name": "mudrok_attack_01_start"
+      },
+      {
+        "type": "GameObject",
+        "id": "-4385608208016003825",
+        "name": "mudrok_skill_03_buff_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "-4207019980643465266",
+        "name": "mudrok_birth_01_start_wild#10"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-4024842166837030887",
+        "name": "mudrok_attack_01_start_02_ambienceSynesthesia#2_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3979116658640153438",
+        "name": "mudrok_attack_01_hit_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3952149424689438819",
+        "name": "mudrok_skill_03_start_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3907287499906951917",
+        "name": "mudrok_skill_02_range"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3654377146672328383",
+        "name": "mudrok_buff_01_hit_ambienceSynesthesia#2"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-3627321479108646255",
+        "name": "mudrok_buff_01_hit_summer#6_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-3329211435914470594",
+        "name": "mudrok_skill_03_hit_summer#6_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-3317035190104750198",
+        "name": "mudrok_buff_01_end_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-3134478947300418726",
+        "name": "mudrok_skill_03_start"
+      },
+      {
+        "type": "GameObject",
+        "id": "-2819485616387170031",
+        "name": "mudrok_birth_01_start_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "-2738092721594361571",
+        "name": "mudrok_buff_01_start_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-2197925850698252822",
+        "name": "mudrok_attack_01_start_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "-2063248080888700107",
+        "name": "mudrok_skill_03_start_02_wild#10"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-1763033519039992056",
+        "name": "mudrok_buff_01_begin_ambienceSynesthesia#2_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-1186153784635839225",
+        "name": "mudrok_attack_01_start_02"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-1155398425786793778",
+        "name": "mudrok_skill_03_awake_02_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-1130328786249874270",
+        "name": "mudrok_skill_03_awake_02_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "-904848246755420767",
+        "name": "mudrok_skill_02_range_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "-784332351226591224",
+        "name": "mudrok_skill_03_sleep_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-529277315417314354",
+        "name": "mudrok_buff_02_start_ambienceSynesthesia#2"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "-382286867002590404",
+        "name": "mudrok_buff_03_start_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "-256309835525196200",
+        "name": "mudrok_buff_02_start_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "-183218187112148402",
+        "name": "mudrok_attack_01_start_02_summer#6"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "150660031058485280",
+        "name": "mudrok_skill_03_range_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "402053079910498051",
+        "name": "mudrok_skill_03_buff_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "596400777598609112",
+        "name": "mudrok_skill_03_awake_02"
+      },
+      {
+        "type": "GameObject",
+        "id": "750550806570977145",
+        "name": "mudrok_skill_03_start_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "961685608292347261",
+        "name": "mudrok_skill_03_buff_02"
+      },
+      {
+        "type": "GameObject",
+        "id": "973378295636431549",
+        "name": "mudrok_skill_03_hit_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "1002129438712011700",
+        "name": "mudrok_skill_03_awake_summer#6"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "1392283842842381206",
+        "name": "mudrok_skill_03_awake_wild#10_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "1419369077987317498",
+        "name": "mudrok_skill_03_range_ambienceSynesthesia#2_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "1542330015953286173",
+        "name": "mudrok_attack_01_start_02_ambienceSynesthesia#2"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "1698896145272360002",
+        "name": "mudrok_skill_02_range_summer#6_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "1731225569061406908",
+        "name": "mudrok_skill_03_start_02_ambienceSynesthesia#2_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "2105354672218017941",
+        "name": "mudrok_buff_02_start_show_wild#10_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "2117577363069116878",
+        "name": "mudrok_attack_01_start_02_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "2284122024178877579",
+        "name": "mudrok_attack_01_start_wild#10"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "2328711681777782132",
+        "name": "mudrok_skill_02_range_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "2745364691565307253",
+        "name": "mudrok_buff_01_start_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "2794480569591036501",
+        "name": "mudrok_skill_03_awake_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "2866207606221780646",
+        "name": "mudrok_buff_01_end"
+      },
+      {
+        "type": "GameObject",
+        "id": "2942213873677110377",
+        "name": "mudrok_skill_03_sleep"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "3022410497166079759",
+        "name": "mudrok_skill_03_start_02_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "3405406078595078927",
+        "name": "mudrok_skill_03_awake_ambienceSynesthesia#2"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "3420998708816954940",
+        "name": "mudrok_attack_01_start_02_wild#10_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "3549193114776243144",
+        "name": "mudrok_skill_03_start_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "3647809434689828316",
+        "name": "mudrok_skill_03_buff_02_wild#10"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "3818013627057582074",
+        "name": "mudrok_skill_03_range_wild#10_rotation_01"
+      },
+      {
+        "type": "GameObject",
+        "id": "3986803735961927964",
+        "name": "mudrok_buff_01_end_ambienceSynesthesia#2"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "4017763116649611498",
+        "name": "mudrok_birth_01_start_ambienceSynesthesia#2_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "4118606845351549912",
+        "name": "mudrok_buff_01_begin"
+      },
+      {
+        "type": "GameObject",
+        "id": "4163235160237961030",
+        "name": "mudrok_attack_01_start_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "4201391890179347093",
+        "name": "mudrok_skill_03_hit_summer#6"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "4222821254247621931",
+        "name": "mudrok_attack_01_hit_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "4840816297712145784",
+        "name": "mudrok_buff_03_start"
+      },
+      {
+        "type": "GameObject",
+        "id": "4977150131198890507",
+        "name": "mudrok_skill_03_buff"
+      },
+      {
+        "type": "GameObject",
+        "id": "5220651236386216987",
+        "name": "mudrok_buff_01_end_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "5381207430157165763",
+        "name": "mudrok_buff_01_begin_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "5599791055035872368",
+        "name": "mudrok_skill_01_buff_wild#10"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "5614040605314632152",
+        "name": "mudrok_birth_01_start_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "5705769112145610628",
+        "name": "mudrok_skill_03_hit"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "5836387460420862836",
+        "name": "mudrok_skill_03_buff_02_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "5927123257972363170",
+        "name": "mudrok_skill_03_awake"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "5932592905267470228",
+        "name": "mudrok_buff_02_start_summer#6_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "6039544150805712860",
+        "name": "mudrok_buff_01_hit_ambienceSynesthesia#2_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "6092672482661950420",
+        "name": "mudrok_attack_01_hit_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "6188173690481973165",
+        "name": "mudrok_attack_01_start_02_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "6256562953272229871",
+        "name": "mudrok_buff_03_start_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "6324319966695674753",
+        "name": "mudrok_skill_03_hit_wild#10"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "6350758523480480163",
+        "name": "mudrok_buff_01_begin_summer#6_animation"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "6401415101592738421",
+        "name": "mudrok_buff_01_start_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "6427757803779862854",
+        "name": "mudrok_buff_01_hit_summer#6"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "6590630179098768508",
+        "name": "mudrok_skill_02_range_ambienceSynesthesia#2_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "6748407075790710106",
+        "name": "mudrok_buff_01_hit"
+      },
+      {
+        "type": "GameObject",
+        "id": "6934017062460647003",
+        "name": "mudrok_buff_01_end_summer#6"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "7250972627677395588",
+        "name": "mudrok_skill_03_awake_02_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "7262388417686117442",
+        "name": "mudrok_skill_03_range_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "7700913892604100425",
+        "name": "mudrok_birth_01_start_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "7715220114583830904",
+        "name": "mudrok_skill_03_sleep_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "7850925852558676653",
+        "name": "mudrok_skill_03_awake_02_summer#6"
+      },
+      {
+        "type": "GameObject",
+        "id": "8222865178379928044",
+        "name": "mudrok_buff_01_hit_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "8286464717055314671",
+        "name": "mudrok_birth_01_start"
+      },
+      {
+        "type": "AnimationClip",
+        "id": "8309275372909700477",
+        "name": "mudrok_skill_03_sleep_summer#6_animation"
+      },
+      {
+        "type": "GameObject",
+        "id": "8390839061573777587",
+        "name": "mudrok_buff_02_start"
+      },
+      {
+        "type": "GameObject",
+        "id": "8405639768246962271",
+        "name": "mudrok_buff_03_start_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "8470586270089473878",
+        "name": "mudrok_buff_01_begin_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "8643830126591881132",
+        "name": "mudrok_skill_03_range_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "8769086579891553909",
+        "name": "mudrok_skill_03_range"
+      },
+      {
+        "type": "GameObject",
+        "id": "8820147167603387606",
+        "name": "mudrok_skill_01_buff_ambienceSynesthesia#2"
+      },
+      {
+        "type": "GameObject",
+        "id": "8831580410078703370",
+        "name": "mudrok_attack_01_hit"
+      },
+      {
+        "type": "GameObject",
+        "id": "8963539493617698102",
+        "name": "mudrok_skill_03_awake_02_wild#10"
+      },
+      {
+        "type": "GameObject",
+        "id": "9191974620201297507",
+        "name": "mudrok_skill_03_sleep_wild#10"
+      }
+    ],
+    "externals": {
+      "CAB-70f5b073643b8c3ff8c54bbd22fb9b5c": [
+        "archive:/CAB-658d74aab777086fc32b93f385be999a/CAB-658d74aab777086fc32b93f385be999a",
+        "archive:/CAB-5edea5af85bbd22eb07df1eb29c4f175/CAB-5edea5af85bbd22eb07df1eb29c4f175",
+        "archive:/CAB-967586173c51ac60f86de17c3e4b1a32/CAB-967586173c51ac60f86de17c3e4b1a32",
+        "archive:/CAB-1b70e77fd118dea4a32415ac87839ac6/CAB-1b70e77fd118dea4a32415ac87839ac6",
+        "Library/unity default resources",
+        "archive:/CAB-0d0c905b03658da84d810b34eba903e0/CAB-0d0c905b03658da84d810b34eba903e0",
+        "archive:/CAB-c2c688f710a565b7cce0cc93f7bd219f/CAB-c2c688f710a565b7cce0cc93f7bd219f",
+        "archive:/CAB-92fdf60cd1676328e17f73f0bf852e97/CAB-92fdf60cd1676328e17f73f0bf852e97",
+        "archive:/CAB-1512fc0efbde6852b5d5a28ec9cec589/CAB-1512fc0efbde6852b5d5a28ec9cec589",
+        "archive:/CAB-3fcda8e432a735264d43b49ecbf8fbee/CAB-3fcda8e432a735264d43b49ecbf8fbee",
+        "archive:/CAB-38dfd52763d3e93a929240c854b1fb51/CAB-38dfd52763d3e93a929240c854b1fb51",
+        "archive:/CAB-f3fc56defbd98dc38ed79050873172a0/CAB-f3fc56defbd98dc38ed79050873172a0",
+        "archive:/CAB-fe644cd0cf84f312dc9d6de3bfc17d34/CAB-fe644cd0cf84f312dc9d6de3bfc17d34",
+        "archive:/CAB-895a9c6afcb47c5c7f43c8589b1fe2fc/CAB-895a9c6afcb47c5c7f43c8589b1fe2fc"
+      ]
+    }
+  }
+]

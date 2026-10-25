@@ -1,0 +1,191 @@
+{
+  "passed": true,
+  "hero": "mon3tr",
+  "nativeCharacter": "char_4179_monstr",
+  "format": "Existing shipped PCM WAV equals original UnityPy-decoded AudioClip SHA256; no gain, resampling, pitch or channel transform. No duplicate assets added.",
+  "clips": [
+    {
+      "key": "p_atk_kxdtctm_s",
+      "url": "assets/840f472deda448523a12d5157ac27998c891fb2d7b39efb506a18c92ec7f7721.wav",
+      "sha256": "840f472deda448523a12d5157ac27998c891fb2d7b39efb506a18c92ec7f7721",
+      "bytes": 213904,
+      "sampleRate": 48000,
+      "channels": 2,
+      "sampleWidth": 2,
+      "frames": 53465,
+      "duration": 1.1138541666666666,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_atk_4.ab",
+        "bundleSHA256": "3d5f7e60401ee0f87ec54b4fa5ad21290c7e05ca86283f50bd5a44d5f462302d",
+        "cab": "CAB-5d081a4643bc22c4da8437e359a675ad",
+        "pathID": "4133826373007922220"
+      }
+    },
+    {
+      "key": "p_atk_kxdtctm_n",
+      "url": "assets/feae4e6868c514e328572188e9561145bf2a5ed1c9858f38e96224334556a394.wav",
+      "sha256": "feae4e6868c514e328572188e9561145bf2a5ed1c9858f38e96224334556a394",
+      "bytes": 127670,
+      "sampleRate": 48000,
+      "channels": 1,
+      "sampleWidth": 2,
+      "frames": 63813,
+      "duration": 1.3294375,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_atk_4.ab",
+        "bundleSHA256": "3d5f7e60401ee0f87ec54b4fa5ad21290c7e05ca86283f50bd5a44d5f462302d",
+        "cab": "CAB-5d081a4643bc22c4da8437e359a675ad",
+        "pathID": "4888879002880970088"
+      }
+    },
+    {
+      "key": "p_imp_kxdtctm_s",
+      "url": "assets/8f342c651e804d02919f0441b3051f914da66d58364d391bb0fcdb2923ea2c38.wav",
+      "sha256": "8f342c651e804d02919f0441b3051f914da66d58364d391bb0fcdb2923ea2c38",
+      "bytes": 369844,
+      "sampleRate": 48000,
+      "channels": 2,
+      "sampleWidth": 2,
+      "frames": 92450,
+      "duration": 1.9260416666666667,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_imp_0.ab",
+        "bundleSHA256": "2f12037eb6f6d12fa092f3559f382a656741ce1eff0a6bdebd57c01cbc7ac775",
+        "cab": "CAB-e60e2efba955fbdc703bfc69cd27aeb5",
+        "pathID": "-2778367462192957965"
+      }
+    },
+    {
+      "key": "p_imp_kxdtctm_n",
+      "url": "assets/7ea703558ba7d960608661048fa2686e2f141c781918cb2f0d0e4cb8b146cb2d.wav",
+      "sha256": "7ea703558ba7d960608661048fa2686e2f141c781918cb2f0d0e4cb8b146cb2d",
+      "bytes": 156708,
+      "sampleRate": 48000,
+      "channels": 1,
+      "sampleWidth": 2,
+      "frames": 78332,
+      "duration": 1.6319166666666667,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_imp_2.ab",
+        "bundleSHA256": "89fd0983a0288ecc1046cba775c3bfeda0f60dd400128a350b07c981c305cb31",
+        "cab": "CAB-e335bf0506196910a7a524a4ceb6d730",
+        "pathID": "4416771226069463518"
+      }
+    }
+  ],
+  "signals": {
+    "sourceBundle": "anon/c794e3498cab3d9f80c71014c6841157.bin",
+    "sourceBundleSHA256": "a55698220b1de506df885a573f5e80b59a6fef9838b5a159bd610a6a2fdad816",
+    "sourceAsset": "audio_dataf6aac9",
+    "sourceAssetSHA256": "d85fe6e6983dc1d9fb7298a5dab150856d7ea5546ae9bea3565b3fb62f328f41",
+    "cab": "CAB-5d3fb152a65eb99f6040539f530a3534",
+    "pathID": "4689797773651745361",
+    "records": [
+      {
+        "recordIndex": 9095,
+        "sourceEvent": "battle.ON_ABILITY_START.char_4179_monstr.attack.0",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctm_n"
+        ]
+      },
+      {
+        "recordIndex": 9096,
+        "sourceEvent": "battle.ON_ABILITY_ON.char_4179_monstr.attack.0",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctmst_n"
+        ]
+      },
+      {
+        "recordIndex": 9097,
+        "sourceEvent": "battle.ON_PROJECTILE_HIT.projectile_chr_monstr",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_imp/p_imp_kxdtctm_n"
+        ]
+      },
+      {
+        "recordIndex": 9100,
+        "sourceEvent": "battle.ON_PROJECTILE_HIT.projectile_chr_monstr_s1",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_imp/p_imp_kxdtctm_d"
+        ]
+      },
+      {
+        "recordIndex": 9102,
+        "sourceEvent": "battle.ON_ABILITY_START.char_4179_monstr.attack.1",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctm_h"
+        ]
+      },
+      {
+        "recordIndex": 9103,
+        "sourceEvent": "battle.ON_PROJECTILE_HIT.projectile_chr_monstr_s2",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_imp/p_imp_kxdtctm_n"
+        ]
+      },
+      {
+        "recordIndex": 9104,
+        "sourceEvent": "battle.ON_SKILL_START.skchr_monstr_3",
+        "samples": [
+          "Audio/Sound_Beta_2/Battle/b_char/b_char_atkboost"
+        ]
+      },
+      {
+        "recordIndex": 9105,
+        "sourceEvent": "battle.ON_ABILITY_START.skchr_monstr_3.2",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctmtl_s"
+        ]
+      },
+      {
+        "recordIndex": 9107,
+        "sourceEvent": "battle.ON_ABILITY_START.char_4179_monstr.attack.4",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctm_s"
+        ]
+      },
+      {
+        "recordIndex": 9108,
+        "sourceEvent": "battle.ON_ABILITY_START.char_4179_monstr.combat.4",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctm_s"
+        ]
+      },
+      {
+        "recordIndex": 9109,
+        "sourceEvent": "battle.ON_ABILITY_HIT.char_4179_monstr.attack.4",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_imp/p_imp_kxdtctm_s"
+        ]
+      },
+      {
+        "recordIndex": 9110,
+        "sourceEvent": "battle.ON_ABILITY_HIT.char_4179_monstr.combat.4",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_imp/p_imp_kxdtctm_s"
+        ]
+      },
+      {
+        "recordIndex": 9111,
+        "sourceEvent": "battle.ON_ABILITY_START.skchr_monstr_3.extra.0",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctmnd_s"
+        ]
+      },
+      {
+        "recordIndex": 9114,
+        "sourceEvent": "battle.ON_ABILITY_START.char_4179_monstr.attack.3",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctm_n"
+        ]
+      },
+      {
+        "recordIndex": 9115,
+        "sourceEvent": "battle.ON_ABILITY_ON.char_4179_monstr.attack.3",
+        "samples": [
+          "Audio/Sound_Beta_2/Player/p_atk/p_atk_kxdtctmst_n"
+        ]
+      }
+    ]
+  }
+}

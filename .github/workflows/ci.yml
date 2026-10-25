@@ -16,7 +16,9 @@ jobs:
   verify:
     name: Verify (${{ matrix.os }}, Node.js 22)
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Full lane/crowd simulations and native material/mesh regressions run on
+    # both platforms. Keep their complete scenarios on slower hosted runners.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:

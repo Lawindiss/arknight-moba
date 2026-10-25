@@ -1,0 +1,47 @@
+{
+  "shader": "Torappu/Particles/Dissolve/Dissolve(CustomData)",
+  "pathID": "5417055218229175512",
+  "rawSHA256": "6f5938a1c05e3f89a8455c22f21a6fd96c1709bf39f77890656410ab0d52f520",
+  "programs": [
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve(CustomData)-p0-1.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [],
+      "programBlobSHA256": "1f70a71f92dcd3eb2dbab91f23d052029dd589ea5433cfccdebbd903a0cafa38",
+      "DXBC_SHA256": "1cca34c1075a950513e527c52d0aafc71f940c7b1b80a7636fdc1138222a2b06",
+      "assemblySHA256": "2e3a8a2df1c093d1dad8e97075ee68a37ffba03d0e5785c98dd5d5089fbbf002"
+    },
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve(CustomData)-p0-2.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [
+        "_HGCUSTOMVERTEXSTREAM_ON"
+      ],
+      "programBlobSHA256": "77b88f81d27a2af284b51415b7aebe1691fedc4581fe856e46a5b6ade232bcde",
+      "DXBC_SHA256": "df6577e5e43ea67c3eefc7313341efb70c743845b90c25f1bbfb92762af6d24c",
+      "assemblySHA256": "e2bfb0cc2c06ac2f51be5e21db44a9563a4f5a3b0b12f9e8637182f124380a0e"
+    },
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve(CustomData)-p0-4.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [],
+      "programBlobSHA256": "ab426c897b9ac551fec793b59cf3e9aa71a2efb9b386f624b92977b2db6bfb25",
+      "DXBC_SHA256": "a41470504e4282ed3eb332dd685dfcc0bf695d83c28a385d2441756551f55b03",
+      "assemblySHA256": "42e55644cd0a29176025ca6ad629268f7435bd59cd52ba680d283d5a87396eec"
+    },
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve(CustomData)-p0-5.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [
+        "_HGCUSTOMVERTEXSTREAM_ON"
+      ],
+      "programBlobSHA256": "d06e9545b37966bf983fb06a41546814042ab17772512d0380b64cf666432518",
+      "DXBC_SHA256": "af2d6e932720c46c32dbc78a95e8a94f7493b7b49636be39947a6524f3de1322",
+      "assemblySHA256": "00e520b15a369e54bbef7c7c4d6f563a6cab789be699345fc4ff193b0f3fe533"
+    }
+  ]
+}

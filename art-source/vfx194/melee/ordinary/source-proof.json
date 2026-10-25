@@ -1,0 +1,3681 @@
+{
+  "sources": {
+    "chen": {
+      "file": "chen-ordinary-source.json",
+      "sha256": "674ed917ece030728c0f4085befd8672d2f2950d0027826b7538a2a1a208e365",
+      "exporter": "08bbab5645a34b27ddadc9a2a8018bb25048eaaaec4498485ba944a8f8e6c162"
+    },
+    "ascln": {
+      "file": "ascln-ordinary-source.json",
+      "sha256": "31e0211dd4bac8205462b23d0e373b6e4b2feff640b431ae580f092e439a6e35",
+      "exporter": "08bbab5645a34b27ddadc9a2a8018bb25048eaaaec4498485ba944a8f8e6c162"
+    },
+    "ulpian": {
+      "file": "ulpian-ordinary-source.json",
+      "sha256": "08ae437e34c5b52755e4ad2a7297e4c4ca500a429990df9f78cc9c2af04164fb",
+      "exporter": "08bbab5645a34b27ddadc9a2a8018bb25048eaaaec4498485ba944a8f8e6c162"
+    },
+    "zuole": {
+      "file": "zuole-ordinary-source.json",
+      "sha256": "dc2e65bbf17375245a45a2f8e74c6c56d362327eb977b7f40c8f1d37d48c9f74",
+      "exporter": "8a8d0d1d41abcce71786f5cc360bc657b134b5c1fb6366410725ce9c5af44c06"
+    },
+    "bagpipe": {
+      "file": "bagpipe-ordinary-source.json",
+      "sha256": "3f121d374ca653d31b665ad628f317e4f2f8154f8e9b84be295a8b9318235b94",
+      "exporter": "8a8d0d1d41abcce71786f5cc360bc657b134b5c1fb6366410725ce9c5af44c06"
+    },
+    "mlynar": {
+      "file": "mlynar-ordinary-source.json",
+      "sha256": "990114a94f24ec063297de65f8d1f958879e2e6987d0f25db2e2ae4e7baa1067",
+      "exporter": "e4961220becc42ffaaafcb2d9527716e8b1fd4af6c60e5a4e2a66f7146c22295"
+    }
+  },
+  "meshes": {
+    "melee194scene:Cone001@48a1c02fd209": {
+      "name": "Cone001",
+      "pathID": "5278389868951951453",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "48a1c02fd20977f91d81e60e997b94ad02aa4f93f93fb4b29e05e721e77b052d",
+      "decodedSHA256": "8bbd5b4b6304d3dfd63b5f83788160d29da3f8afc27a816addaaa9295f480084",
+      "file": "reports/vfx194/melee/ordinary/meshes/8bbd5b4b6304d3dfd63b5f83788160d29da3f8afc27a816addaaa9295f480084.json",
+      "vertexCount": 78,
+      "uvSpan": [
+        0.9982999563217163,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane001@acf9d1fbc241": {
+      "name": "Plane001",
+      "pathID": "-6776635739599049228",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "acf9d1fbc2411a803b46139704ca40173aa55d9f1aba601f50b0a0e8c48dd3ae",
+      "decodedSHA256": "54684fa966e68701bf6073a9f499f7873754c57fd27db6a17ec336737b3fbf9e",
+      "file": "reports/vfx194/melee/ordinary/meshes/54684fa966e68701bf6073a9f499f7873754c57fd27db6a17ec336737b3fbf9e.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane004@61f957e8a5a7": {
+      "name": "Plane004",
+      "pathID": "2211922380945867073",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "61f957e8a5a79a78a7ae211bc0931b30b998bb702294c1ba46cb465f78b93af0",
+      "decodedSHA256": "a8b624fb5fbd12dacc00224393ca153ea39235f68d3c8f765ed87e3f02ef671c",
+      "file": "reports/vfx194/melee/ordinary/meshes/a8b624fb5fbd12dacc00224393ca153ea39235f68d3c8f765ed87e3f02ef671c.json",
+      "vertexCount": 84,
+      "uvSpan": [
+        1.0000001192092896,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane001@6f47c9e9d9a8": {
+      "name": "Plane001",
+      "pathID": "-5154527812131761208",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "6f47c9e9d9a8254ee0ab741ef661ef7ca3d432c278f8a3564594cf88ef1fc0ea",
+      "decodedSHA256": "046bee10782225c75dd4d725c597f67cd6cff274493bf8b86fce327eda473c64",
+      "file": "reports/vfx194/melee/ordinary/meshes/046bee10782225c75dd4d725c597f67cd6cff274493bf8b86fce327eda473c64.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:pPlane7@72aabf87e30e": {
+      "name": "pPlane7",
+      "pathID": "2400476575689116696",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "72aabf87e30e71de2efad0d3f8ca149e3e43b54dba4e0f0414cfd75c19bbe920",
+      "decodedSHA256": "cf5a2d61c796c414d6bbf8e2fbc1126b1c9ec72eb3a0c212d903f9e12cdb30dd",
+      "file": "reports/vfx194/melee/ordinary/meshes/cf5a2d61c796c414d6bbf8e2fbc1126b1c9ec72eb3a0c212d903f9e12cdb30dd.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.5990823044230638,
+        0.20171919465065002
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:pPlane6@007f228be164": {
+      "name": "pPlane6",
+      "pathID": "6630704443621477400",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "007f228be1647e335539789dba0caeaa746bdee92a0d4fcfdadd9e544d130eae",
+      "decodedSHA256": "f3c4cf3162378367073d43574a22c7045aec0197e837eb21b51f94cb0090ff1e",
+      "file": "reports/vfx194/melee/ordinary/meshes/f3c4cf3162378367073d43574a22c7045aec0197e837eb21b51f94cb0090ff1e.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.4193347692489624,
+        0.16091012954711914
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:pPlane5@cbda964ead57": {
+      "name": "pPlane5",
+      "pathID": "1369995771013008408",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "cbda964ead579e86c076a8549ed48a53edfbe1a19327efd0ae160253eec0b15b",
+      "decodedSHA256": "6f290945e18ef6eb7b36a80047fedf457818d9716795280c1b1d103f18dc558a",
+      "file": "reports/vfx194/melee/ordinary/meshes/6f290945e18ef6eb7b36a80047fedf457818d9716795280c1b1d103f18dc558a.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.42583024501800537,
+        0.1887553334236145
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:pPlane4@3dbd02ac2091": {
+      "name": "pPlane4",
+      "pathID": "-9210319316071838696",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "3dbd02ac20912f69eb2365d327490da1ad0fdf99f3c311fd35258afc11a0ed4e",
+      "decodedSHA256": "67521bd39c751715d6ebcddafa97b7c7c8c79694227aa74f039fa8e061ce1d15",
+      "file": "reports/vfx194/melee/ordinary/meshes/67521bd39c751715d6ebcddafa97b7c7c8c79694227aa74f039fa8e061ce1d15.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.34739388365051127,
+        0.19074860215187073
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:pPlane2@ed393704dfa7": {
+      "name": "pPlane2",
+      "pathID": "8400769464270162968",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "ed393704dfa7bdeded471dfeb81187a269bd7725246a49798ecb53cf7cb6d80b",
+      "decodedSHA256": "e4dfe79b19876af47509e1768c9af6d87810c9f763ca5f148bea67681625e12c",
+      "file": "reports/vfx194/melee/ordinary/meshes/e4dfe79b19876af47509e1768c9af6d87810c9f763ca5f148bea67681625e12c.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.3819594383239746,
+        0.1741255521774292
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:pPlane1@862c980f9604": {
+      "name": "pPlane1",
+      "pathID": "-449384477992055784",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "862c980f96042149dbd89e77df4b44c5055090b06f0e2f084df86644df123196",
+      "decodedSHA256": "6e1efe6796ce49d1abba92e8f46448dc227767f5b51fe70da1e82ffba27c70d2",
+      "file": "reports/vfx194/melee/ordinary/meshes/6e1efe6796ce49d1abba92e8f46448dc227767f5b51fe70da1e82ffba27c70d2.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.6199454069137573,
+        0.3917114734649658
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane003@5c6c190506d0": {
+      "name": "Plane003",
+      "pathID": "-9204692375624784250",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "5c6c190506d05502df13719b99a75f531ceee24769d6caef8c5fa51793f83082",
+      "decodedSHA256": "722ecdfc0371adf7a5c4a839034be61c56ebb07159f26c913090f940a3437442",
+      "file": "reports/vfx194/melee/ordinary/meshes/722ecdfc0371adf7a5c4a839034be61c56ebb07159f26c913090f940a3437442.json",
+      "vertexCount": 42,
+      "uvSpan": [
+        1.0000001192092896,
+        0.9957062005996704
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane005@3c1689cd08a0": {
+      "name": "Plane005",
+      "pathID": "6641148766593639199",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "3c1689cd08a0696124426504909b368523ced02fc942d99774e78184973d10a9",
+      "decodedSHA256": "b8948673931443e73ee6346ee2030c1f7948fe072ba5771f270dd663aab8dfd1",
+      "file": "reports/vfx194/melee/ordinary/meshes/b8948673931443e73ee6346ee2030c1f7948fe072ba5771f270dd663aab8dfd1.json",
+      "vertexCount": 42,
+      "uvSpan": [
+        0.9919627904891968,
+        0.9956105947494507
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane007@302ce2d0fd5b": {
+      "name": "Plane007",
+      "pathID": "-8338765312071023446",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "302ce2d0fd5b20a7df35f24e096ab4f18bedd9ff7de571e7c5f0e1d5f66a7f2c",
+      "decodedSHA256": "75389a0213dad3fdb1c7744a2226ab9772c11e748d0a7992d870c80b5212b349",
+      "file": "reports/vfx194/melee/ordinary/meshes/75389a0213dad3fdb1c7744a2226ab9772c11e748d0a7992d870c80b5212b349.json",
+      "vertexCount": 42,
+      "uvSpan": [
+        0.9990928173065186,
+        0.9956104755401611
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane008@bfccb50d28c9": {
+      "name": "Plane008",
+      "pathID": "-7383603097806296532",
+      "cab": "CAB-2858a9a4c05901d568b7ce108f26c083",
+      "rawObjectSHA256": "bfccb50d28c9fc0fccb2dd63632d81b05ca6efbd034250698af0861aacc79f45",
+      "decodedSHA256": "802b206d9f48b73709a0ef4e28f2160127e0ad6f07e0786fe0cab977b393020b",
+      "file": "reports/vfx194/melee/ordinary/meshes/802b206d9f48b73709a0ef4e28f2160127e0ad6f07e0786fe0cab977b393020b.json",
+      "vertexCount": 42,
+      "uvSpan": [
+        0.9990932941436768,
+        1.0011827945709229
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane001@beca214b7c7f": {
+      "name": "Plane001",
+      "pathID": "288926837127869553",
+      "cab": "CAB-52364f7e2f58efcfd15199f3f96a87b0",
+      "rawObjectSHA256": "beca214b7c7f731be84f44dc9369a56c6f63b2d5ea8e008e746acc93d3565999",
+      "decodedSHA256": "98dbd307932aff3a9038d31d9ef7574405187f6c96a8ad4a97450efae4c0debb",
+      "file": "reports/vfx194/melee/ordinary/meshes/98dbd307932aff3a9038d31d9ef7574405187f6c96a8ad4a97450efae4c0debb.json",
+      "vertexCount": 35,
+      "uvSpan": [
+        1,
+        0.9999999841067471
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Quad@9c09568c3b08": {
+      "name": "Quad",
+      "pathID": "10210",
+      "cab": "unity default resources",
+      "rawObjectSHA256": "9c09568c3b080a71b9a6c6d7eb017b6de02ff8598e35c2decf389e9ebd9824f2",
+      "decodedSHA256": "07d255d68a3dc0a4f6dced58a910e8107670af6b957a2bf2f85dd3e910da582a",
+      "file": "reports/vfx194/melee/ordinary/meshes/07d255d68a3dc0a4f6dced58a910e8107670af6b957a2bf2f85dd3e910da582a.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Cone001@c2c944234f0a": {
+      "name": "Cone001",
+      "pathID": "7842266613836572480",
+      "cab": "CAB-976f65742bb8d226f0ae8d5bc78f771c",
+      "rawObjectSHA256": "c2c944234f0a23e9d0811243065561a53ad9c436e6b1b65a743f71feb7724908",
+      "decodedSHA256": "95aaf2ca9a205feccec3c13858d67e66ccb9d6830b4f12a2e318bd160ed2a2ff",
+      "file": "reports/vfx194/melee/ordinary/meshes/95aaf2ca9a205feccec3c13858d67e66ccb9d6830b4f12a2e318bd160ed2a2ff.json",
+      "vertexCount": 108,
+      "uvSpan": [
+        0.5,
+        0.9924039244651794
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Cone001@95bdb867f5ae": {
+      "name": "Cone001",
+      "pathID": "-1635488882298321400",
+      "cab": "CAB-976f65742bb8d226f0ae8d5bc78f771c",
+      "rawObjectSHA256": "95bdb867f5ae033a37fcf01909b368d6b883c6fd81735094341edc8484bc9a47",
+      "decodedSHA256": "8a338300f08633d27b6aabbc199823c197f51ef102c1274761a0c633c3f3daf6",
+      "file": "reports/vfx194/melee/ordinary/meshes/8a338300f08633d27b6aabbc199823c197f51ef102c1274761a0c633c3f3daf6.json",
+      "vertexCount": 108,
+      "uvSpan": [
+        0.9700065851211548,
+        0.738921046257019
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:general_ring_09@4dea033c3734": {
+      "name": "general_ring_09",
+      "pathID": "-5033600020655756134",
+      "cab": "CAB-976f65742bb8d226f0ae8d5bc78f771c",
+      "rawObjectSHA256": "4dea033c3734eb159494ee9489ca1c680105ead02d1d9a89dc1f2850d742c9b4",
+      "decodedSHA256": "8cfc374d7bc7ebe0f7f7c65c82c6dbad0f31b4512f32500465d57b0bdb557432",
+      "file": "reports/vfx194/melee/ordinary/meshes/8cfc374d7bc7ebe0f7f7c65c82c6dbad0f31b4512f32500465d57b0bdb557432.json",
+      "vertexCount": 50,
+      "uvSpan": [
+        0.20454546809196472,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane003@e16ff6e56fb2": {
+      "name": "Plane003",
+      "pathID": "-4759313143618938761",
+      "cab": "CAB-976f65742bb8d226f0ae8d5bc78f771c",
+      "rawObjectSHA256": "e16ff6e56fb2b7d96e20389093933a7324102a0f326a91928213f3981e02d251",
+      "decodedSHA256": "62cb851d1af35cf39122e048069c3776ea02e718bf9e960a6fb72b3a604b0003",
+      "file": "reports/vfx194/melee/ordinary/meshes/62cb851d1af35cf39122e048069c3776ea02e718bf9e960a6fb72b3a604b0003.json",
+      "vertexCount": 25,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane.029@946c015ff1e6": {
+      "name": "Plane.029",
+      "pathID": "1790866861097912158",
+      "cab": "CAB-976f65742bb8d226f0ae8d5bc78f771c",
+      "rawObjectSHA256": "946c015ff1e6ce260aea59ac4e18dd08739268786e9494eb195db1090586f170",
+      "decodedSHA256": "c1c8042c24e97fb9c4f5ae17dcd59017862168e19abb6766a4a04133f8f28f89",
+      "file": "reports/vfx194/melee/ordinary/meshes/c1c8042c24e97fb9c4f5ae17dcd59017862168e19abb6766a4a04133f8f28f89.json",
+      "vertexCount": 217,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:general_plane_63@fa2df6e5eff4": {
+      "name": "general_plane_63",
+      "pathID": "26808809314972977",
+      "cab": "CAB-1d3f6935879c4ac86104fee890118e02",
+      "rawObjectSHA256": "fa2df6e5eff44a2d542d47aa45d0c4816928f7ade59e153549e1c1db76774805",
+      "decodedSHA256": "b7d1c565ef799c187026f2e3ecfb21d526994443fdc358add35a8bcf7204d4b8",
+      "file": "reports/vfx194/melee/ordinary/meshes/b7d1c565ef799c187026f2e3ecfb21d526994443fdc358add35a8bcf7204d4b8.json",
+      "vertexCount": 103,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:general_plane_64@7e17ab59b6c5": {
+      "name": "general_plane_64",
+      "pathID": "-7440553070140698131",
+      "cab": "CAB-1d3f6935879c4ac86104fee890118e02",
+      "rawObjectSHA256": "7e17ab59b6c5e75e95b4d470f02ed8934f02434747ae8971adc8de5d42e3905d",
+      "decodedSHA256": "255239af54b45afebfcf2b5e521ccd9d61127d4610a529bd79a7ed2777c54a4c",
+      "file": "reports/vfx194/melee/ordinary/meshes/255239af54b45afebfcf2b5e521ccd9d61127d4610a529bd79a7ed2777c54a4c.json",
+      "vertexCount": 120,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane001@ed3777b23245": {
+      "name": "Plane001",
+      "pathID": "1440666569594545206",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "ed3777b23245f508f213ee20de427a338b77e4d9b8f1eaf8dcdb5447c368e20a",
+      "decodedSHA256": "423ba87e7e1e6e016bd4a92e08abc3184f97004993a8f305225b8278e7316732",
+      "file": "reports/vfx194/melee/ordinary/meshes/423ba87e7e1e6e016bd4a92e08abc3184f97004993a8f305225b8278e7316732.json",
+      "vertexCount": 113,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane.025@0d4197026a6c": {
+      "name": "Plane.025",
+      "pathID": "2624694695013325032",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "0d4197026a6cd196ae455bbb4fa76fe8f611656c85928b35fa273f3ef500d144",
+      "decodedSHA256": "398dee3763594bd9400c170a712b1d0c31c78ac9287f16f60391cab2d581141c",
+      "file": "reports/vfx194/melee/ordinary/meshes/398dee3763594bd9400c170a712b1d0c31c78ac9287f16f60391cab2d581141c.json",
+      "vertexCount": 156,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:对象003@2239db69c419": {
+      "name": "对象003",
+      "pathID": "6188136977146318468",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "2239db69c4196ea179008bf1fc6bc61e5f43383d4045d34e363f7076ab61a20a",
+      "decodedSHA256": "b2d692b23de37bb344e30a91f54ff95ac2b3dc7c45fbe45cdbfd9c91cbbe98c4",
+      "file": "reports/vfx194/melee/ordinary/meshes/b2d692b23de37bb344e30a91f54ff95ac2b3dc7c45fbe45cdbfd9c91cbbe98c4.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.375,
+        0.5
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:beij_02@a3745f04befb": {
+      "name": "beij_02",
+      "pathID": "3480350803416310727",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "a3745f04befbd5da943bc7d31ab36f250e4665f1da84663097e80891861436ae",
+      "decodedSHA256": "38c6eeab3d6cf5422d170a137548a3ad7abe8fb622fd2e95c1a0ef5ce2727d57",
+      "file": "reports/vfx194/melee/ordinary/meshes/38c6eeab3d6cf5422d170a137548a3ad7abe8fb622fd2e95c1a0ef5ce2727d57.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        0.75,
+        0.5
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:general_ring_11@572b55cec43f": {
+      "name": "general_ring_11",
+      "pathID": "-40020750855493443",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "572b55cec43f457d80aeaec4ae171d2e5cc17bcf95765c751400dd1831993d3e",
+      "decodedSHA256": "f944e6e2a97564ebfd5703dfa8a8d96dbfde7e378aa6016eab01d336abaea6dc",
+      "file": "reports/vfx194/melee/ordinary/meshes/f944e6e2a97564ebfd5703dfa8a8d96dbfde7e378aa6016eab01d336abaea6dc.json",
+      "vertexCount": 53,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane.019@aeda2266d4ca": {
+      "name": "Plane.019",
+      "pathID": "-916853461420582017",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "aeda2266d4ca8f12415d826babcc973697e4b7618868d38b957d3c71b602cdcb",
+      "decodedSHA256": "efda5ff31f8fd8e155f76a38e832b0f6346855a346369bd6dafad25311df72be",
+      "file": "reports/vfx194/melee/ordinary/meshes/efda5ff31f8fd8e155f76a38e832b0f6346855a346369bd6dafad25311df72be.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:polySurface2@105d6c858100": {
+      "name": "polySurface2",
+      "pathID": "-7524068522800836461",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "105d6c858100157efe53c26c062dded7663d79fc672537a1eb2bcb337e1e4f93",
+      "decodedSHA256": "cd7e1c77644aec0c1484d327726145d10fd1d651d6c36d6b740653be40ff624e",
+      "file": "reports/vfx194/melee/ordinary/meshes/cd7e1c77644aec0c1484d327726145d10fd1d651d6c36d6b740653be40ff624e.json",
+      "vertexCount": 18,
+      "uvSpan": [
+        0.9949670732021332,
+        0.994184672832489
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Plane001@6853f94202f4": {
+      "name": "Plane001",
+      "pathID": "-1794615463870229421",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "6853f94202f4c759a4f3629dee266e93ef5a96751bd5719fc80b65a488e1d595",
+      "decodedSHA256": "2feebba76a2850ddef574a93e3cb15e90829ea591f76c1a8e454a795995569ee",
+      "file": "reports/vfx194/melee/ordinary/meshes/2feebba76a2850ddef574a93e3cb15e90829ea591f76c1a8e454a795995569ee.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:xingdian_01@82bcbd181900": {
+      "name": "xingdian_01",
+      "pathID": "-3196621983155091408",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "82bcbd1819002de06a8559bd397e5755cf0acd9e190e621e25d692ded342ae49",
+      "decodedSHA256": "bb12f73973f4f5b28558c197d69853b83b2e78b93da935eca79c82ec6f2bae5a",
+      "file": "reports/vfx194/melee/ordinary/meshes/bb12f73973f4f5b28558c197d69853b83b2e78b93da935eca79c82ec6f2bae5a.json",
+      "vertexCount": 9,
+      "uvSpan": [
+        0.516483336687088,
+        0.7003500461578369
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:wuqi@fa91bd103c70": {
+      "name": "wuqi",
+      "pathID": "-5452484226643599489",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "fa91bd103c70b40fe637ea1dd5b03f9b69cab5410b5b848e91cea042d1522676",
+      "decodedSHA256": "d1e32175f682b9d9de7fb6f146586d85ab81d5a754aaf358d86f682f21c11d7d",
+      "file": "reports/vfx194/melee/ordinary/meshes/d1e32175f682b9d9de7fb6f146586d85ab81d5a754aaf358d86f682f21c11d7d.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        0.5
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:general_plane_01@cf3f00d62488": {
+      "name": "general_plane_01",
+      "pathID": "2777338254481552492",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "cf3f00d624885b08f7ad978ee47231dfe39942bcf8a409995d681278bfbf8f77",
+      "decodedSHA256": "d05726612b6ff70938545f24a6012450e1fb4540018ddbfa57fa3668a2cbc0e8",
+      "file": "reports/vfx194/melee/ordinary/meshes/d05726612b6ff70938545f24a6012450e1fb4540018ddbfa57fa3668a2cbc0e8.json",
+      "vertexCount": 87,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:daop@cbfb82f5d7e5": {
+      "name": "daop",
+      "pathID": "-8841219900402148386",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "cbfb82f5d7e5df3dca8f104c5776cda2e95f4fc23ee11e0dd78d7a943d92f06d",
+      "decodedSHA256": "6be2774e1f5f375a615dcdb1b54bc70a44d246b4f750af808b7a89559ebee4a7",
+      "file": "reports/vfx194/melee/ordinary/meshes/6be2774e1f5f375a615dcdb1b54bc70a44d246b4f750af808b7a89559ebee4a7.json",
+      "vertexCount": 150,
+      "uvSpan": [
+        1.355993539094925,
+        1.3540863394737244
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Cone001@8398dd05a332": {
+      "name": "Cone001",
+      "pathID": "-1016445970603083470",
+      "cab": "CAB-b812f574091f39fb2b92ea24f565ca69",
+      "rawObjectSHA256": "8398dd05a332c7c88fe4088980a097ec9245cb38c0bb13e6cf2fbfa4855dcffb",
+      "decodedSHA256": "9d28296741e07a703960e00be9f9f3e7b9672c70d257b20a4d7babf7dbcd8f1d",
+      "file": "reports/vfx194/melee/ordinary/meshes/9d28296741e07a703960e00be9f9f3e7b9672c70d257b20a4d7babf7dbcd8f1d.json",
+      "vertexCount": 150,
+      "uvSpan": [
+        0.5472438186407089,
+        1.0000001192092896
+      ],
+      "vertexColors": true,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 2,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 44,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    }
+  },
+  "pending": [],
+  "counts": {
+    "effects": 29,
+    "renderers": 130,
+    "meshCount": 36,
+    "materialCount": 144,
+    "textures": 172
+  },
+  "runtimeSHA256": "3c0537718908057eb7268fa414b01297cc05313b70ac9945752e535cf7da6f5c"
+}

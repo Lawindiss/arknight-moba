@@ -1,0 +1,26 @@
+[
+  {
+    "source": "textures/8739156f9d0173bfe73c5279f9a7b863a6f693bed9d454543447c2579851ed21.png",
+    "url": "assets/8739156f9d0173bfe73c5279f9a7b863a6f693bed9d454543447c2579851ed21.png",
+    "sha256": "8739156f9d0173bfe73c5279f9a7b863a6f693bed9d454543447c2579851ed21",
+    "native": {
+      "cab": "CAB-c2c688f710a565b7cce0cc93f7bd219f",
+      "pathID": "-8395511225793765639",
+      "type": "Texture2D",
+      "rawObjectSHA256": "a45c572685f77ac6702f83dacda7dc9b65b0c69ba8d48b86021e206646d5ed3c",
+      "name": "flow_69",
+      "width": 256,
+      "height": 256,
+      "rgbaSHA256": "1b2c65742e2ab87d56f870fb43d69f3700a2838f15a0a3b0cf0a20b1ecdb50d2"
+    },
+    "rgbaSHA256": "1b2c65742e2ab87d56f870fb43d69f3700a2838f15a0a3b0cf0a20b1ecdb50d2",
+    "sampler": {
+      "m_FilterMode": 1,
+      "m_Aniso": 0,
+      "m_MipBias": 0.0,
+      "m_WrapU": 0,
+      "m_WrapV": 0,
+      "m_WrapW": 0
+    }
+  }
+]

@@ -1,0 +1,126 @@
+{
+  "game": "D:\\CodexBuild\\ark-moba-art194\\game",
+  "runtimeSHA256": "0caaf87e368b3fd595a26a14ecb918c30d06b8482e8f4b2841d298e91f558dfa",
+  "models": {
+    "saria": {
+      "skel": "assets/2b9adb87ef6fd1137271f13f920d48f73fe5c7817c752bc63879e21e97b39775.bin",
+      "atlas": "assets/27876a624e20bd79169eab9217549fa540a6162afafb33071dcb4c3c76ed85ae.txt",
+      "png": "assets/519b0d65e9a7317e7d072c6392a0c1c086bfb948a6b8f0c11f749c7a872b6dbb.png"
+    },
+    "sariaBuild": {
+      "skel": "assets/91ac0b39f7ee3ca3bbc647dbaf91ae1b955cb4b822a55007bbcb91b7be0a1e1b.bin",
+      "atlas": "assets/97181b9953dc7369387d00ca76083f2d55f1ffb8f051f59dc896859c166f2ae2.txt",
+      "png": "assets/ff611e7f2064241f4884fbeac2816e88c4dfdd82676a487a5c2a7fc828be108b.png"
+    },
+    "hsguma": {
+      "skel": "assets/446346ecd9ad7bd8b2bf554c8fb917d5edc9796c7d530e6c23cd883b6916f91e.bin",
+      "atlas": "assets/79fb5fe8408e52ee3574dc39a327b4d4b03772c880da9255754c75879b23ff96.txt",
+      "png": "assets/35e25d001a5c799c6675c1dcff3ed44e7f9a36b38e0e8f208dfcb6d3359ad910.png"
+    },
+    "hsgumaBuild": {
+      "skel": "assets/896ccf75b0268770888dc68ee156a9aefb4434a996b6a403c1d8004b2e9b7dfa.bin",
+      "atlas": "assets/28b7e919c307c7ec83b709717c33c9a1118e2f426acc549ce678ae2759728159.txt",
+      "png": "assets/b6ca87802c752f229542d0a2749177d2a25b5888a9e6a06eeebc173f9134356e.png"
+    },
+    "mon3tr": {
+      "skel": "assets/39371927a29e4d83353d070c640eca535185a25c2beb0621ebc5bbdb2f6b1aac.bin",
+      "atlas": "assets/f736dd4ba2e1fcb4ba4fc5f1f600b258189de11624c2a8448efbcc8d93941b36.txt",
+      "png": "assets/db836ef361103442b7ad8fb77b1c95c79819ea459fe414de93fddeb7622249b5.png"
+    },
+    "mon3trBuild": {
+      "skel": "assets/0ccf7e8fe04ec0def99c41b584964f0aba6e92de34b5774c67d0f929d76315c2.bin",
+      "atlas": "assets/e68a3c3c389a4264d0d6ddbf2daf507ff15fe7d551788de2ed0a64ab20ea0180.txt",
+      "png": "assets/b2b730124223a4d149404cae72a954e560bb08e3e01a5a13fa99da6b097b5511.png"
+    },
+    "dionysus": {
+      "skel": "assets/0878a28bf8b77efbdf1aaec7405862323647d70ff4ff48fd5f96d9f1ed27642b.bin",
+      "atlas": "assets/81021b0204d014a73a2d7bc1634355724ed80fa5a60f87d0fec615de1ebb4ab9.txt",
+      "png": "assets/e23e8796a37855baff88f6a6cc344344863825c28bf1f099dc31ea8a915283ff.png"
+    },
+    "dionysusBuild": {
+      "skel": "assets/0e96fe8cddbd8d1bc60d68bdb8d660c271bfc4385828c562ec14985414f170f1.bin",
+      "atlas": "assets/3a06fd25e8438efebe3eaa2d7faa26c355ad8038d2736655d7bdf9e0605c8de1.txt",
+      "png": "assets/227c1b54f3a6cbd700ddb4afa6cce6c56dee4cbe3012920c1bf90a376699ec10.png"
+    },
+    "ines": {
+      "atlas": "assets/9a4903121a9b8ff0cafe517cbb4b8638e57b061e414d2dff70c6a5473408349c.txt",
+      "skel": "assets/d08b965616318f78a68ba95ab8916fdd8d5b2221a30ff216cf15c12b7af4feb9.bin",
+      "png": "assets/b97ca465d2f03b427c09d4ba194a8e3367ffae8a1e64c35cb2a7400db9f2ef25.png"
+    },
+    "inesBuild": {
+      "atlas": "assets/0a544b203ae1afb3bebc1828c2915d672cc789f3624af1c2b66f0f9260d1f522.txt",
+      "skel": "assets/1834cd3fc3c990955afefda62c658570ea2f27212dc8a101470be8ed6aa914ba.bin",
+      "png": "assets/d207987018e471a69b246b9eed5e2750060058f683e0f29960f02a201885a21f.png"
+    },
+    "haruka": {
+      "atlas": "assets/5d0a730a86f8c17b3599d20226532cdf7b85bb2b966639ace5af412773adfb14.txt",
+      "skel": "assets/ac791ce13b716a68ae6ab4ed5f89520609a76717dafc11a2b08c57e222017311.bin",
+      "png": "assets/50a3d266cc7353d518e8c6853a49fe5c41510b77307308fb93461656ce124c73.png"
+    },
+    "harukaBuild": {
+      "atlas": "assets/b92ce6fc1ad114911b944922223902714a621d026599758c05d60aadae9a853c.txt",
+      "skel": "assets/5f40a0722302ae5ac730e1e1692336a0e50ea4a9fc53c9758d7c31e7bd8382ca.bin",
+      "png": "assets/d114cc5b3fd74ccc3fed7f21f86f6c1a87c4fb47b1a710bc4d196acea7634aab.png"
+    },
+    "swire2": {
+      "atlas": "assets/d19f6d226d585d244e0db3002296fd901e16e2f477a3a7648d63016871ce1cd1.txt",
+      "skel": "assets/17c685a07ad389edc9cdab9ad64e39c6fda6bf1763fa9f7672c1c5a5aac77907.bin",
+      "png": "assets/3c7b2f6a70b500f4157ecbdca138ed6dd020b8c5d6b91f2e952d66ccebfc0cea.png"
+    },
+    "swire2Back": {
+      "atlas": "assets/1ca78cd9c6f58141433fdc35781f4d080ca09187adc8c19e6085535cc5de2f07.txt",
+      "skel": "assets/bb3191e1a649185bf680a66a31561715ceeb9c629fea014ed6ef03819d7e47fd.bin",
+      "png": "assets/cc9dc8ea3b298d91d61e55954b5140a37d2257ca3cfeb8b6bdc6bf9f7013ab8b.png"
+    },
+    "swire2Build": {
+      "atlas": "assets/25a91e99f73df09353f6f903390cc2549908f09c75a7f6282f95c82e693f55e0.txt",
+      "skel": "assets/08a437f99b955dd15903a0f66e787e5a7238c4feb9558289a1324b35c38ca472.bin",
+      "png": "assets/a553335fd1ad109897bebcb6fe936b1292538e300c822d099364835bcdece27c.png"
+    },
+    "silence2": {
+      "atlas": "assets/ffede8c64f5301a6b2d773d3d2a93c84c40cbe4e5598a423e0ad4dd7eb8f2517.atlas",
+      "skel": "assets/4adb527164d0fbb76f2f75f15ed570ab197a029aa8e75b6909d7d1cc3c19e394.skel",
+      "png": "assets/81ea539fdc737e2bf42a613478569a83204518917d700480c4d940db2166f535.png"
+    },
+    "silence2Back": {
+      "atlas": "assets/4768db9c42f9a36ce307ef2ac43c5e388f9c12eff061c5034c20f287b96b4a18.atlas",
+      "skel": "assets/b9b37667802eb9bb4f5b8e06758d364728d85147b99687e660faaff506d04c1f.skel",
+      "png": "assets/6902eab7f4eb89c13734006153f7ca21b5d5e8009cd516dd92e60bf0b245934a.png"
+    },
+    "silence2Build": {
+      "atlas": "assets/d049d197bb5928a645cd1d7b7741a15bb8b3e864ca976b2a71e205874ba2704f.atlas",
+      "skel": "assets/b7200384a094b07d1bbb95f8f0bcab1ac9aa7f4ba0e51310c3937801ba5619e4.skel",
+      "png": "assets/c5ed976cfb62dc34d886a1dd171f388d93cb201ec4215a3edcfc9770399c8986.png"
+    },
+    "cqbw": {
+      "atlas": "assets/86c0013e12a8d70a0f32f05be8e400f2c7dffc5fa54074e31d410984df2fbdc2.atlas",
+      "skel": "assets/3ab7ab21b507667118909c5622f9dca281cef127bb1b22377f250f730370a1c5.skel",
+      "png": "assets/91146959e8b5178e3e7c500ba52afbf9cd8f6cdceb95e5ef74e0d2a4d57fca88.png"
+    },
+    "cqbwBack": {
+      "atlas": "assets/a9416e4bfecedf119ee03f034e6ecc618e20463e7bf63afdf8971942236ecf33.atlas",
+      "skel": "assets/d2b358d778f6ccdc9547b9f2dc2eb247569b14823d55ff00317a81cb77fc8fc5.skel",
+      "png": "assets/b88a6838f852c10d5b480b754d4a0766dbde6fbb2caadb9bbf3ebc741a6d181a.png"
+    },
+    "cqbwBuild": {
+      "atlas": "assets/050e3dcad708e23a870ea2268a3dd19f689ec8968388442d79406b040cbc7f87.atlas",
+      "skel": "assets/5d7eb50e73888748aca53f78f86bacaf10793bfa7a68347ed7781e9f07d4c88c.skel",
+      "png": "assets/64682d212e600fe237b69457003f6149946e30fa3e76cdc7b2e4736cf885531c.png"
+    },
+    "nearl2": {
+      "atlas": "assets/200436f778a48827be72d70b23e3ae886bfa8359e2f775b5eaaf7845006aea55.atlas",
+      "skel": "assets/605965aec5e5a50692cf8e1cdd5e1bad84792d2736e7fd32373d7d4b9436b2b8.skel",
+      "png": "assets/36a34a4f2ce75050631b0a692daa5f55966fbf2d614191ee23f637facbf2898e.png"
+    },
+    "nearl2Back": {
+      "atlas": "assets/50bbe6902b79837d12cc86a31a352955a66c74da54153c3a6131f56ea47ac60d.atlas",
+      "skel": "assets/a06dcf5ec9bb893b3e319c8587d75e5ca8f192dee62e57b2db2d736b85ce24df.skel",
+      "png": "assets/6c03ba606f2bb242e6440a1dff694cbb19071c35afc702e9ac618ce623c338a9.png"
+    },
+    "nearl2Build": {
+      "atlas": "assets/9952976f374d4421134a222c882ad71a07e60c48cbbadaa577e1593aa678f504.atlas",
+      "skel": "assets/c7d7014e845a965fb79ae59973afc4a0f7e9b7c4c7a7910bfbe7cdae50da0e39.skel",
+      "png": "assets/f359d420298de561a036c93aa12221180a8aeaac74c6b9f8d58500ddca66579a.png"
+    }
+  }
+}

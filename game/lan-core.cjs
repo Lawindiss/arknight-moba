@@ -304,7 +304,7 @@ class Match{
 else if(p.alive&&p.dest&&!this.attackMovementLocked153?.(p)){const _dd=dist(p,p.dest),_sx=p.x,_sz=p.z;if(_dd<=1.1||this.t-(p.destAt||0)>25){p.dest=null;p.path=null;p.destStall=0;p.input={x:0,z:0};p.anim='idle';}else{this.navigate(p,p.dest,dt);if(Math.hypot(p.x-_sx,p.z-_sz)<.004){p.destStall=(p.destStall||0)+dt;if(p.destStall>.7){p.dest=null;p.path=null;p.destStall=0;p.input={x:0,z:0};p.anim='idle';}}else p.destStall=0;}}
 else if(this.t-(p.inputTime||0)<.8&&Math.hypot(p.input.x,p.input.z)>.05)this.move(p,p.x+p.input.x*30,p.z+p.input.z*30,dt,p.speed*(p.buffs.haste?1.4:1));
     const boosted=p.buffs.eyja2?this.range149k(p,20):p.buffs.surtr2?this.range149k(p,13):p.buffs.typhon2?this.range149k(p,27):this.baseRange149k(p);p.range=p.hero==='schwarz'?this.schwarzRange149m(p):p.hero==='ines'?this.baseRange149k(p)+(p.buffs.ines1?3:0):['mlynar','mon3tr','exusiai','dionysus','wang'].includes(p.hero)?(p.buffs.mlynar2?this.range149k(p,14):p.hero==='mon3tr'?(p.mon3tr170?.mode==='meltdown'?(this.c.heroes.mon3tr.mechanics170?.meltdownRange??4.5):11.5):p.buffs.exusiai2?this.range149k(p,17):this.baseRange149k(p)):boosted*(Object.keys(p.buffs).some(k=>k.startsWith(p.hero)&&/[012]$/.test(k))?SKILL_SCALE:1);
-    if(p.hero==='surtr')p.range=this.surtrRange170(p);if(p.hero==='dusk')p.range=this.duskRange1517(p);p.range=this.silenceRange1512?.(p)??p.range;p.range=this.amiyaRange1512?.(p)??p.range;let u=this.units.find(u=>u.id===p.target&&u.alive&&u.team!==p.team&&this.visible(p.team,u));if(p.bot||(p.hero!=='mlynar'&&this.t<(p.attackUntil||0))){if(!u||dist(p,u)>p.range+1)u=this.enemies(p,p.range).filter(t=>t.team!=='N'||p.lane==='jungle'||t.target===p.id)[0];if(p.hero==="mon3tr"){try{this.m3Heal41(p);}catch(e){}}if(u)this.attack(p,u);}
+    if(p.hero==='surtr')p.range=this.surtrRange170(p);if(p.hero==='dusk')p.range=this.duskRange1517(p);p.range=this.silenceRange1512?.(p)??p.range;p.range=this.amiyaRange1512?.(p)??p.range;let u=this.units.find(u=>u.id===p.target&&u.alive&&u.team!==p.team&&this.visible(p.team,u));if(p.bot||(p.hero!=='mlynar'&&this.t<(p.attackUntil||0))){if((!u||dist(p,u)>p.range+1)&&!this.explicitAttack194?.(p,u))u=this.enemies(p,p.range).filter(t=>t.team!=='N'||p.lane==='jungle'||t.target===p.id)[0];if(p.hero==="mon3tr"){try{this.m3Heal41(p);}catch(e){}}if(u)this.attack(p,u);}
    }else if(this.isStructure154(p)){this.structureTick154(p);
    }else if(p.kind==='minion'){
     this.minionTick170(p,dt);
@@ -1974,7 +1974,7 @@ function installFivePassives154(Match){
 }
 installFivePassives154(Match);
 
-function installStructures170(Match){
+function installStructures170(Match){/* COMBAT194_STRUCTURE_ABSORPTION */
  const P=Match.prototype,old={};for(const k of ['add','attack','damage','move','navigate','tick','snapshot'])old[k]=P[k];
  const structure=p=>p?.kind==='tower'||p?.kind==='base',D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),rules=m=>m.c.structures154||{tower:{heroStep:.4,maxStacks:3,resetAfter:3,armorPen:.3,attackInterval:1.2},base:{range:17,ad:210,attackInterval:1.2},aggroDuration:3,projectileSpeed:55,minimumFlight:.08};
  P.isStructure154=structure;
@@ -1999,16 +1999,16 @@ function installStructures170(Match){
   this.pending13.push({at:this.t+flight,run:()=>{
    if(generation!==p.structureGeneration154||life!==(p.structureLife154||0)||!this.structureTargetValid154(p,u))return;
    this.expireStructureCombo170(p);
-   const cont=!!p.focusTarget,stack=p.kind==='tower'&&u.kind==='hero'&&cont?Math.min(r.tower.maxStacks,(p.focusHits||0)+1):0,n=base*(1+r.tower.heroStep*stack),hp=u.hp,shield=u.shield||0,seq=this.eventSeq||0;
+   const cont=!!p.focusTarget,stack=p.kind==='tower'&&u.kind==='hero'&&cont?Math.min(r.tower.maxStacks,(p.focusHits||0)+1):0,n=base*(1+r.tower.heroStep*stack),hp=u.hp,shield=(u.shield||0)+(u.theresis?.shield?.value||0),seq=this.eventSeq||0;
    this.damage(p,u,n,false,false,null);
-   const landed=u.hp<hp||(u.shield||0)<shield||this.events.some(e=>e.id>seq&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&e.n>0);
+   const landed=u.hp<hp||((u.shield||0)+(u.theresis?.shield?.value||0))<shield||this.events.some(e=>e.id>seq&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&(e.n>0||e.absorbed171>0));
    if(!landed)return;
    // Lethal champion hits also warm the tower. Minion hits leave its existing heat untouched.
    if(p.kind==='tower'&&u.kind==='hero'&&p.alive){p.focusTarget=u.id;p.focusHits=stack;p.focusAt41=this.t;}
    this.emit({type:'structureHit154',from:p.id,to:u.id,kind:p.kind,x:u.x,z:u.z,stack,multiplier:1+r.tower.heroStep*stack,rawDamage:n});
   }});return true;
  };
- P.damage=function(p,u,...a){const alive=!!u?.alive,hp=u?.hp,shield=u?.shield||0,seq=this.eventSeq||0,r=old.damage.call(this,p,u,...a),landed=alive&&p&&u&&p.team!==u.team&&(u.hp<hp||(u.shield||0)<shield||this.events.some(e=>e.id>seq&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&e.n>0));
+ P.damage=function(p,u,...a){const alive=!!u?.alive,hp=u?.hp,shield=(u?.shield||0)+(u?.theresis?.shield?.value||0),seq=this.eventSeq||0,r=old.damage.call(this,p,u,...a),landed=alive&&p&&u&&p.team!==u.team&&(u.hp<hp||((u.shield||0)+(u.theresis?.shield?.value||0))<shield||this.events.some(e=>e.id>seq&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&(e.n>0||e.absorbed171>0)));
   if(landed&&p.kind==='hero'&&u.kind==='hero')for(const t of this.units)if(structure(t)&&t.team===u.team&&t.alive&&D(t,p)<=t.range){t.aggro=p.id;t.aggroUntil=this.t+rules(this).aggroDuration;}
   if(alive&&structure(u)&&!u.alive){u.structureLife154=(u.structureLife154||0)+1;u.structureGeneration154=(u.structureGeneration154||0)+1;u.structureTarget154=null;this.resetStructureCombo154(u);}
   if(alive&&!u?.alive)for(const t of this.units)if(structure(t)&&t.structureTarget154===u.id){t.structureGeneration154=(t.structureGeneration154||0)+1;t.structureTarget154=null;}
@@ -3491,17 +3491,22 @@ installPerformanceCore167(Match);
   const r=rules(this),ignored=p.ignoreHeroes170||(p.ignoreHeroes170={});let u=this.units.find(v=>v.id===p.helpTarget170);
   for(const id of Object.keys(ignored)){const v=this.units.find(v=>v.id===id);if(!v?.alive||D(p,v)>r.minionSense||D(p,v)<=p.range)delete ignored[id];}
   if(!this.minionHelpValid170(p,u)){if(u?.kind==='hero'&&D(p,u)>p.range)ignored[u.id]=true;p.helpTarget170=null;p.helpUntil170=0;p.helpOrigin170=null;u=null;}
+  if(u&&this.minionAttackDistance193(p,u)>(this.minionReach193?.(p,u)??p.range+.08)&&this.minionFriendlyBlocked192?.(p,u)){
+   const nearby=this.units.filter(v=>this.minionLegal170(p,v,p.range+1)&&this.minionAttackDistance193(p,v)<=(this.minionReach193?.(p,v)??p.range+.08)).sort((a,b)=>Number(a.kind!=='minion')-Number(b.kind!=='minion')||D(p,a)-D(p,b)||idSort(a,b));
+   if(nearby.length)u=nearby.find(v=>v.id===p.laneTarget170)||nearby[0];
+  }
   if(!u){
    const list=this.units.filter(v=>this.minionLegal170(p,v,r.minionSense)&&!(v.kind==='hero'&&ignored[v.id])),rank=v=>v.kind==='minion'?0:v.kind==='hero'?3:building(v)?2:1;
    const current=list.find(v=>v.id===p.laneTarget170);
-   u=current?.kind==='tower'&&D(p,current)<=p.range?current:list.sort((a,b)=>rank(a)-rank(b)||D(a,p)-D(b,p)||idSort(a,b))[0];
+   const best=list.sort((a,b)=>rank(a)-rank(b)||D(a,p)-D(b,p)||idSort(a,b))[0];
+   u=this.selectMinionTarget192?.(p,list,current,rank)||best;
   }
   if(u?.kind==='hero'){
    if(p.heroPursuit170?.id!==u.id)p.heroPursuit170={id:u.id,x:p.x,z:p.z};const origin=p.helpOrigin170||p.heroPursuit170;
    if(D(p,origin)>r.minionChase||D(u,origin)>r.minionSense){ignored[u.id]=true;u=null;p.helpTarget170=null;p.helpUntil170=0;p.helpOrigin170=null;}
   }else p.heroPursuit170=null;
   p.laneTarget170=u?.id||null;p.target=u?.id||null;
-  if(u){if(this.minionAttackDistance193(p,u)<=p.range+1e-8)this.attack(p,u);else this.move(p,u.x,u.z,dt);return;}
+  if(u){if(this.rangedSpacing190?.(p,u,dt))return;if(this.minionAttackDistance193(p,u)<=(this.minionReach193?.(p,u)??p.range+.08))this.attack(p,u);else this.move(p,u.x,u.z,dt);return;}
   this.laneAdvance176(p,dt);
  };
  P.neutralLegal170=function(u,v){
@@ -3732,7 +3737,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
   this.state23(p).seq++;p.anim=i===2?'skill':'attack';p.animUntil=i===2?s.transitionUntil188:this.t+.35;this.cancelRecall(p,'施法');sync(this,p);this.stats(p);return true;
  };
  P.mon3trAttack170=function(p,u){const s=state(p);if(switching(this,p)||!p.alive||p.cd>0||p.stun>0||p.disarm23>0||p.timeEnd159F?.until>this.t||p.shop160?.stasis>this.t||p.air149y?.until>this.t||!u?.alive||u.team===p.team||u.chess23||!this.visible(p.team,u)||D(p,u)>(s.mode==='medical'?11.5:meltRange(this))+1e-8||this.attackMovementBlocked153?.(p)||this.schwarzUntargetable149m?.(u))return false;
-  p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.4;const version=s.life,mode=s.mode,damage=mode==='medical'?p.ad*.95+(p.ap||0)*.15:p.ad;this.startAttackMovement153?.(p,p.cd);this.fx23(p,mode==='medical'?-1:2,u,'attack',{to:u.id,m3Protocol170:true,flight40:mode==='medical'?Math.max(.08,D(p,u)/55):.08});const seq=this.state23(p).attackSeq||0;this.pending13.push({at:this.t+(mode==='medical'?Math.max(.08,D(p,u)/55):.08),run:()=>{if(!p.alive||!u.alive||s.life!==version||(this.state23(p).attackSeq||0)!==seq)return;const before=u.hp,shield=u.shield||0,hitSeq188=this.eventSeq||0;p.basic23=true;try{this.damage(p,u,damage,mode==='medical',mode==='meltdown',null);}finally{p.basic23=false;}if(u.hp<before||(u.shield||0)<shield||this.events.some(e=>e.id>hitSeq188&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&((e.n||0)>0||(e.absorbed171||0)>0))){if(mode==='medical'&&u.alive){u.slow=Math.max(u.slow||0,1);u.slowPct23=Math.max(u.slowPct23||0,.05);this.recordHeroDebuff170?.(p,u,1,.05);}if(mode==='meltdown'){s.meltQ=Math.max(0,s.meltQ-.5);s.eRecharge=Math.max(0,s.eRecharge-.5);s.medCd=s.medCd.map(v=>Math.max(0,v-.5));if(s.eCharges<2&&s.eRecharge<=1e-8){s.eCharges++;s.eRecharge=s.eCharges<2?cd(p,12-(rank(p,1)-1)):0;}sync(this,p);event(this,p,'cooldown',p,{amount:.5});}}}});return true;
+  p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.4;const version=s.life,mode=s.mode,damage=mode==='medical'?p.ad*.95+(p.ap||0)*.15:p.ad;this.startAttackMovement153?.(p,p.cd);this.fx23(p,mode==='medical'?-1:2,u,'attack',{to:u.id,m3Protocol170:true,flight40:mode==='medical'?Math.max(.08,D(p,u)/55):.08});const seq=this.state23(p).attackSeq||0;this.pending13.push({at:this.t+(mode==='medical'?Math.max(.08,D(p,u)/55):.08),run:()=>{if(!p.alive||!u.alive||s.life!==version||(this.state23(p).attackSeq||0)!==seq)return;const before=u.hp,shield=u.shield||0,hitSeq188=this.eventSeq||0;p.basic23=true;try{const oldMode194=this.mon3trAudioFrame194;this.mon3trAudioFrame194={from:p.id,mode};try{this.damage(p,u,damage,mode==='medical',mode==='meltdown',null);}finally{this.mon3trAudioFrame194=oldMode194;}}finally{p.basic23=false;}if(u.hp<before||(u.shield||0)<shield||this.events.some(e=>e.id>hitSeq188&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&((e.n||0)>0||(e.absorbed171||0)>0))){if(mode==='medical'&&u.alive){u.slow=Math.max(u.slow||0,1);u.slowPct23=Math.max(u.slowPct23||0,.05);this.recordHeroDebuff170?.(p,u,1,.05);}if(mode==='meltdown'){s.meltQ=Math.max(0,s.meltQ-.5);s.eRecharge=Math.max(0,s.eRecharge-.5);s.medCd=s.medCd.map(v=>Math.max(0,v-.5));if(s.eCharges<2&&s.eRecharge<=1e-8){s.eCharges++;s.eRecharge=s.eCharges<2?cd(p,12-(rank(p,1)-1)):0;}sync(this,p);event(this,p,'cooldown',p,{amount:.5});}}}});return true;
  };
  P.mon3trKill170=function(v,source,assist){for(const p of this.players){if(!is(p)||!p.alive||p.team===v.team)continue;const credited=this.creditedHero170?.(source,v)||source,participated=credited?.id===p.id||source?.id===p.id||Number.isFinite(assist?.[p.id])&&this.t-assist[p.id]<=10;if(participated){const s=state(p);s.eCharges=Math.min(2,s.eCharges+1);if(s.eCharges===2)s.eRecharge=0;event(this,p,'charge',p,{charges:s.eCharges});}}};
  P.damage=function(p,u,n,magic=false,trueDmg=false,slot=null,...args){expireArmor(this,p);expireArmor(this,u);if(is(u)&&state(u).invulnerableUntil>this.t)return;const was=!!u?.alive,assist=was&&u.kind==='hero'?{...(u.damageBy||{})}:null,s=is(p)?state(p):null,proc=!!this.itemProcDepth160||slot===3&&!!this.extra23,meltdown=s?.mode==='meltdown';this.m3DeathHandled170||(this.m3DeathHandled170=new WeakSet());if(was)this.m3DeathHandled170.delete(u);const crit=this.critContext1517;if(meltdown&&!proc&&slot===null&&!magic&&crit?.from===p.id&&crit.depth===0){if(!crit.rolled){crit.rolled=true;crit.critical=Math.random()<crit.chance;crit.seq=this.critSeq1517=(this.critSeq1517||0)+1;}if(crit.critical)n*=crit.multiplier;}if(meltdown&&(!proc||!magic)){trueDmg=true;magic=false;}if(meltdown&&s.penalty&&!proc&&slot!==null&&slot!==3)n*=.5;
@@ -4464,12 +4469,235 @@ const ReplayStatic173=(()=>{
 /* REPLAY_STATIC173_CORE_END */
 
 
+/* MINION_BODIES189_BEGIN */
+(function installMinionBodies189(Match){
+ 'use strict';
+ const P=Match.prototype,O={add:P.add,move:P.move,tick:P.tick,snapshot:P.snapshot};
+ const CELL=6.4,MAX_RADIUS=2.4,ALLY_GAP=1.6,PUSH_SPEED=4,PASSES=3,EPS=1e-6,contexts=new WeakMap(),pursuits192=new WeakMap(),detours193=new WeakMap(),planning193=new WeakMap(),tickStarts198=new WeakMap();
+ const body=u=>u?.kind==='minion'&&u.alive&&!u.chess23&&!u.trainingDummy176;
+ // Wider bodies plus soft allied personal space for the oversized sprites.
+ // Ordinary/siege opponents still fit inside their existing 4-unit melee range.
+ const radius=u=>u.role==='harvester'||u.role==='harvester171'||u.harvester171?2.4:u.role==='siege'||u.costElite?2:1.9;
+ const attackReach193=(p,u,margin=.08)=>Math.max(p.range+margin,body(u)?radius(p)+radius(u)+margin:0);
+ const order=(a,b)=>String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0;
+ const key=(x,z)=>Math.floor(x/CELL)+','+Math.floor(z/CELL);
+ function build(m){
+  const c={tick:m.tickNo,rows:m.units.filter(body).sort(order),bins:new Map(),cells:new Map()};
+  for(const u of c.rows){u.bodyRadius189=radius(u);insert(c,u);}contexts.set(m,c);return c;
+ }
+ function insert(c,u){const k=key(u.x,u.z);let bin=c.bins.get(k);if(!bin)c.bins.set(k,bin=new Set());bin.add(u);c.cells.set(u,k);}
+ function update(c,u){const k=key(u.x,u.z),old=c.cells.get(u);if(old===k)return;c.bins.get(old)?.delete(u);insert(c,u);}
+ function grid(m){const c=contexts.get(m);return c?.tick===m.tickNo?c:build(m);}
+ function near(c,p,r){
+  const rows=[];for(let x=Math.floor((p.x-r)/CELL);x<=Math.floor((p.x+r)/CELL);x++)for(let z=Math.floor((p.z-r)/CELL);z<=Math.floor((p.z+r)/CELL);z++){
+   const bin=c.bins.get(x+','+z);if(bin)for(const u of bin)if(u!==p&&body(u))rows.push(u);
+  }return rows;
+ }
+ const movable=(m,u)=>body(u)&&!(u.stun>0||u.root23>0)&&!((m.c.training176||m.c.devSandbox)&&m.trainingState176?.controls?.minions===false)&&m.nav.walkClear24(u.x,u.z);
+ function clearSegment(p,q,neighbors){
+  const dx=q.x-p.x,dz=q.z-p.z,dd=dx*dx+dz*dz;
+  for(const u of neighbors){
+   const sx=p.x-u.x,sz=p.z-u.z,r=radius(p)+radius(u),minimum=Math.min(r*r,sx*sx+sz*sz)-EPS;
+   const t=dd>0?Math.max(0,Math.min(1,((u.x-p.x)*dx+(u.z-p.z)*dz)/dd)):0;
+   const x=p.x+dx*t-u.x,z=p.z+dz*t-u.z;if(x*x+z*z<minimum)return false;
+  }return true;
+ }
+ P.add=function(...args){const u=O.add.apply(this,args);if(u?.kind==='minion')u.bodyRadius189=radius(u);contexts.delete(this);return u;};
+ P.minionReach193=function(p,target){return attackReach193(p,target);};
+ P.minionFriendlyBlocked192=function(p,target){
+  const d=Math.hypot(p.x-target.x,p.z-target.z),travel=Math.max(0,d-Math.max(0,attackReach193(p,target,-.02)));
+  const q={x:p.x+(target.x-p.x)*travel/(d||1),z:p.z+(target.z-p.z)*travel/(d||1)};
+  return near(grid(this),p,travel+MAX_RADIUS+radius(p)).some(u=>u.team===p.team&&!clearSegment(p,q,[u]));
+ };
+ P.selectMinionTarget192=function(p,list,current,rank){
+  if(!list.length){pursuits192.delete(p);return null;}
+  const distance=u=>Math.hypot(p.x-u.x,p.z-u.z),inRange=u=>this.minionAttackDistance193(p,u)<=attackReach193(p,u);
+  const choose=u=>{if(pursuits192.get(p)?.id!==u.id)pursuits192.set(p,{id:u.id,at:this.t,distance:distance(u),stall:0,nextScan:this.t+.2});return u;};
+  // Stability applies to opponents we can actually hit, not an unreachable lock.
+  const hittable=list.find(inRange);
+  if(current&&inRange(current)&&(current.kind==='tower'||!hittable||rank(current)===rank(hittable)))return choose(current);
+  if(hittable)return choose(hittable);
+  const detour=detours193.get(p);if(current&&detour?.id===current.id&&detour.path&&this.t<detour.expires)return current;
+  // Range/death checks stay immediate; crowded route scoring is bounded to 5 Hz.
+  const cached=pursuits192.get(p);if(current&&cached?.id===current.id&&this.t<cached.nextScan)return current;
+  if(cached)cached.nextScan=this.t+.2;
+  const candidates=[...list.filter(u=>rank(u)===rank(list[0])).slice(0,8),...list.filter(u=>rank(u)!==rank(list[0])).slice(0,8)];
+  if(current&&!candidates.includes(current))candidates.push(current);
+  const sense=Math.max(...candidates.map(distance)),neighbors=near(grid(this),p,sense+MAX_RADIUS+radius(p));
+  const scores=new Map();
+  for(const target of candidates){
+   const d=distance(target),travel=Math.max(0,d-Math.max(0,attackReach193(p,target,-.02))),q={x:p.x+(target.x-p.x)*travel/(d||1),z:p.z+(target.z-p.z)*travel/(d||1)};
+   let blocked=this.nav.walkLine24(p,q)?0:100;
+   for(const u of neighbors)if(u!==target&&!clearSegment(p,q,[u]))blocked++;
+   scores.set(target,blocked);
+  }
+  const clear=candidates.find(u=>scores.get(u)===0);
+  if(clear){
+   if(current&&rank(current)===rank(clear)&&scores.get(current)===0&&distance(current)<=distance(clear)+1)return choose(current);
+   return choose(clear);
+  }
+  // A short lateral sidestep is useful progress, but never hold a stalled target
+  // forever when a less obstructed enemy is available.
+  if(current&&scores.has(current)){
+   const state=pursuits192.get(p),d=distance(current);
+   if(state?.id===current.id){const elapsed=Math.min(.5,Math.max(0,this.t-state.at));state.stall=d<state.distance-.015?0:state.stall+elapsed;state.at=this.t;state.distance=d;if(state.stall<.6)return current;}
+  }
+  candidates.sort((a,b)=>scores.get(a)-scores.get(b)||rank(a)-rank(b)||distance(a)-distance(b)||order(a,b));
+  return choose(candidates[0]);
+ };
+ P.rangedSpacing190=function(p,target,dt){
+  if(!body(p)||!(p.role==='ranged'||p.ranged===true)||!target?.alive||!Number.isFinite(p.range)||p.range<=4)return false;
+  const distance=Math.hypot(p.x-target.x,p.z-target.z),attackDistance=this.minionAttackDistance193(p,target),margin=Math.min(.35,p.range*.04),standOff=p.range-margin+Math.max(0,distance-attackDistance);
+  // Never kite backwards: acquire the range edge on approach, then hold and fire.
+  if(attackDistance<=p.range+1e-8)return false;
+  if(this.attackMovementLocked153?.(p))return false;
+  // Travel only to the range edge, never to the target's center or away from it.
+  const dx=distance>EPS?(p.x-target.x)/distance:p.team==='A'?-1:1,dz=distance>EPS?(p.z-target.z)/distance:0;
+  const x=p.x,z=p.z;this.move(p,target.x+dx*standOff,target.z+dz*standOff,dt);
+  // Out-of-range units wait or pursue; there is no retreat state.
+  return Math.hypot(p.x-x,p.z-z)>EPS||distance>p.range+1e-8;
+ };
+ function planDetour193(m,p,target,neighbors,state){
+  let budget=planning193.get(m);if(budget?.tick!==m.tickNo)planning193.set(m,budget={tick:m.tickNo,left:2});
+  if(budget.left<=0)return false;budget.left--;state.retryAt=m.t+.6;
+  const ox=p.x,oz=p.z,d=Math.hypot(target.x-ox,target.z-oz)||1,fx=(target.x-ox)/d,fz=(target.z-oz)/d,sx=-fz,sz=fx;
+  const step=1,forward=Math.ceil(Math.min(22,d+4)),lateral=12,reach=(p.role==='ranged'||p.ranged===true)?p.range-.15:attackReach193(p,target,.04);
+  const back=Math.min(1,radius(p)*.5),point=(i,j)=>({x:ox+(fx*i+sx*j)*step,z:oz+(fz*i+sz*j)*step});
+  const anchor=state.anchor||(state.anchor={x:ox,z:oz,fx,fz});
+  const allowed=q=>(q.x-anchor.x)*anchor.fx+(q.z-anchor.z)*anchor.fz>=-back-EPS;
+  const legal=(a,b)=>allowed(b)&&m.nav.walkLine24(a,b)&&clearSegment(a,b,neighbors);
+  const base=target.kind==='base',contactDistance=q=>m.minionAttackDistance193({...p,x:q.x,z:q.z},target);
+  const heuristic=q=>Math.max(0,(base?Math.hypot(q.x-target.x,q.z-target.z)-(m.baseFootprint193(target)?.radius||0):Math.hypot(q.x-target.x,q.z-target.z))-reach);
+  const start={i:0,j:0,x:ox,z:oz,g:0,f:heuristic(p),previous:null},open=[start],nodes=new Map([['0,0',start]]),closed=new Set();
+  // Bounded, deterministic local A*: find a free attack position around the
+  // whole crowd, including a brief sideways/backwards step out of a wedge.
+  for(let expanded=0;open.length&&expanded<240;expanded++){
+   let best=0;for(let i=1;i<open.length;i++)if(open[i].f<open[best].f-EPS)best=i;
+   const at=open.splice(best,1)[0],key=at.i+','+at.j;if(closed.has(key)){expanded--;continue;}closed.add(key);
+   const td=Math.hypot(at.x-target.x,at.z-target.z),goal={x:target.x+(at.x-target.x)/td*reach,z:target.z+(at.z-target.z)/td*reach};
+   if(base?contactDistance(at)<=reach:td<=reach||td<=reach+2&&legal(at,goal)){
+    const path=[];let n=at;while(n.previous){path.push({x:n.x,z:n.z});n=n.previous;}path.reverse();if(!base&&td>reach)path.push(goal);
+    if(!path.length)return false;state.path=path;state.index=0;state.goal={x:target.x,z:target.z};state.expires=m.t+Math.min(5,2+at.g/Math.max(1,p.speed||5));return true;
+   }
+   for(const [di,dj] of [[1,0],[1,1],[1,-1],[0,1],[0,-1],[-1,1],[-1,-1],[-1,0]]){
+    const i=at.i+di,j=at.j+dj,k=i+','+j;if(i< -1||i>forward||Math.abs(j)>lateral||closed.has(k))continue;
+    const q=point(i,j),g=at.g+Math.hypot(di,dj);let node=nodes.get(k);if(node&&node.g<=g+EPS||!legal(at,q))continue;
+    if(!node){node={i,j,...q};nodes.set(k,node);open.push(node);}Object.assign(node,{g,f:g+heuristic(q),previous:at});
+   }
+  }return false;
+ }
+ function followDetour193(m,c,p,target,state,step,dt,speed){
+  if(!state.path)return null;
+  if(m.t>state.expires||Math.hypot(target.x-state.goal.x,target.z-state.goal.z)>1){state.path=null;state.retryAt=m.t;return null;}
+  while(state.index<state.path.length&&Math.hypot(p.x-state.path[state.index].x,p.z-state.path[state.index].z)<.06)state.index++;
+  const next=state.path[state.index];if(!next){state.path=null;state.retryAt=m.t;return null;}
+  const d=Math.hypot(next.x-p.x,next.z-p.z),n=Math.min(step,d),q={x:p.x+(next.x-p.x)/d*n,z:p.z+(next.z-p.z)/d*n};
+  if(!m.nav.walkLine24(p,q)||!clearSegment(p,q,near(c,p,n+radius(p)+MAX_RADIUS))){state.path=null;state.retryAt=m.t+.15;return false;}
+  const result=O.move.call(m,p,next.x,next.z,dt,speed);update(c,p);return result;
+ }
+ P.move=function(p,tx,tz,dt,speed=p?.speed||7){
+  if(!body(p))return O.move.call(this,p,tx,tz,dt,speed);
+  if(!Number.isFinite(dt)||dt<=0||!movable(this,p)||this.attackMovementLocked153?.(p))return false;
+  const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(!Number.isFinite(d)||d<.02)return false;
+  const rate=Math.max(0,speed)*(p.buffs?.sprint23?1.15:1)*Math.max(0,p.slow>0?1-(p.slowPct23??.4):1);
+  const step=Math.max(0,Math.min(d,rate*dt)-(p.walkTick24===this.tickNo?(p.walkUsed24||0):0));if(step<=0)return false;
+  const c=grid(this),neighbors=near(c,p,step+radius(p)+MAX_RADIUS);
+  const target=p.target&&this.units.find(u=>u.id===p.target&&u.alive),contact=target&&this.minionAttackDistance193(p,target)<=attackReach193(p,target)+.42;
+  if(target&&target.team!==p.team&&this.minionAttackDistance193(p,target)>attackReach193(p,target)&&(this.nav.walkLine24(p,target)||target.kind==='base')){
+   const distance=Math.hypot(p.x-target.x,p.z-target.z);let state=detours193.get(p);
+   if(state?.id!==target.id)detours193.set(p,state={id:target.id,path:null,retryAt:0,stall:0,lastDistance:distance,lastTime:this.t,lastTick:this.tickNo});
+   if(state.lastTick!==this.tickNo){state.stall=distance<state.lastDistance-.015?0:state.stall+Math.min(.1,Math.max(0,this.t-state.lastTime));state.lastDistance=distance;state.lastTime=this.t;state.lastTick=this.tickNo;}
+   const active=followDetour193(this,c,p,target,state,step,dt,speed);if(active!==null)return active;
+   const routeNeighbors=near(c,p,Math.min(24,distance)+radius(p)+MAX_RADIUS),reach=attackReach193(p,target,.04),travel=Math.max(0,distance-reach),approach={x:p.x+(target.x-p.x)/distance*travel,z:p.z+(target.z-p.z)/distance*travel};
+   const blockers=routeNeighbors.filter(u=>u.team===p.team&&!clearSegment(p,approach,[u]));
+   if(blockers.length>=2||blockers.length&&state.stall>=.2||target.kind==='base'&&state.stall>=.2){
+    if(this.t>=state.retryAt&&planDetour193(this,p,target,routeNeighbors,state)){const walked=followDetour193(this,c,p,target,state,step,dt,speed);if(walked!==null)return walked;}
+    // Do not enter a multi-body pocket while waiting for a planning slot.
+    if(blockers.length>=2)return false;
+   }
+  }else detours193.delete(p);
+  // Stop on the contact ring instead of testing a full step that would overshoot
+  // a large body and then rejecting every direction forever.
+  const stopRange=(p.role==='ranged'||p.ranged===true)?p.range-.15:target?attackReach193(p,target,.04):0;
+  const walkStep=target?Math.min(step,Math.max(0,Math.hypot(p.x-target.x,p.z-target.z)-stopRange)):step;
+  if(walkStep<=EPS)return false;
+  // Once combat ends, collision avoidance must not choose a backwards diagonal
+  // merely because it is perpendicular to a nearby, off-center lane waypoint.
+  const march=!target&&this.laneForward194?.(p);
+  // Slide around a blocker within the existing walking budget, without adding speed.
+  const angles=[0,Math.PI/8,-Math.PI/8,Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2];
+  // Include exact lane tangents: coarse steering angles can otherwise reject
+  // every sideways escape beside a wall on a slightly diagonal lane segment.
+  if(march){const relative=Math.atan2(march.z,march.x)-Math.atan2(dz,dx);angles.push(relative+Math.PI/2,relative-Math.PI/2,relative);}
+  for(const angle of angles){
+   const cs=Math.cos(angle),sn=Math.sin(angle),vx=(dx*cs-dz*sn)/d,vz=(dx*sn+dz*cs)/d,q={x:p.x+vx*walkStep,z:p.z+vz*walkStep};
+   if(march&&vx*march.x+vz*march.z<-EPS)continue;
+   // At the contact edge, wait rather than orbit sideways around the opponent.
+   if(contact&&Math.hypot(q.x-target.x,q.z-target.z)>=Math.hypot(p.x-target.x,p.z-target.z)-EPS)continue;
+   if(!this.nav.walkLine24(p,q)||!clearSegment(p,q,neighbors))continue;
+   const used=p.walkTick24===this.tickNo?(p.walkUsed24||0):0,result=O.move.call(this,p,p.x+vx*(walkStep+used),p.z+vz*(walkStep+used),dt,speed);update(c,p);return result;
+  }return false;
+ };
+ function push(m,c,u,dx,dz,amount,budgets,soft){
+  const n=Math.min(amount,budgets.get(u)||0);if(n<=EPS)return 0;
+  // A planned sidestep already respects hard bodies. Comfort separation must
+  // not push it away from each waypoint and cancel the same step every tick.
+  const detour=soft&&detours193.get(u);if(detour?.path&&m.t<detour.expires)return 0;
+  const enemy=u.target&&m.units.find(v=>v.id===u.target&&v.alive),target=soft&&enemy;
+  // Personal space must not make engaged minions back off or shuffle mid-attack.
+  if(target&&m.minionAttackDistance193(u,target)<=attackReach193(u,target))return 0;
+  // Hard overlap correction is not an exception to post-combat forward motion.
+  // Move the front unit or separate laterally instead of pushing the rear back.
+  const forward=target?{x:target.x-u.x,z:target.z-u.z}:!enemy?m.laneForward194?.(u):null;
+  if(forward){const tx=forward.x,tz=forward.z,d=Math.hypot(tx,tz),away=(dx*tx+dz*tz)/(d||1);if(away<0){dx-=away*tx/(d||1);dz-=away*tz/(d||1);}const len=Math.hypot(dx,dz);if(len<=EPS)return 0;dx/=len;dz/=len;}
+  const neighbors=soft?near(c,u,n+radius(u)+MAX_RADIUS):null;
+  for(const scale of [1,.5,.25]){
+   const x=dx*n*scale,z=dz*n*scale;
+   for(const q of [{x:u.x+x,z:u.z+z},{x:u.x+x,z:u.z},{x:u.x,z:u.z+z}]){
+    const length=Math.hypot(q.x-u.x,q.z-u.z);if(length<=EPS||!m.nav.walkLine24(u,q)||(soft&&!clearSegment(u,q,neighbors)))continue;
+    // Keep the complete movement + separation step outside sharp wall corners.
+    const origin=tickStarts198.get(m)?.get(u);if(origin&&m.nav.walkClear24(origin.x,origin.z)&&!m.nav.walkLine24(origin,q))continue;
+    if(forward&&(q.x-u.x)*forward.x+(q.z-u.z)*forward.z<-EPS)continue;
+    u.x=q.x;u.z=q.z;budgets.set(u,Math.max(0,(budgets.get(u)||0)-length));update(c,u);
+    if(u.anim!=='attack'&&!m.attackMovementLocked153?.(u)){u.anim='move';u.animUntil=0;}
+    return length;
+   }
+  }return 0;
+ }
+ P.separateMinions189=function(dt=.05){
+  if(!Number.isFinite(dt)||dt<=0)return;
+  let c=build(this);const budgets=new Map(c.rows.map(u=>[u,movable(this,u)?PUSH_SPEED*Math.min(.1,dt):0]));
+  for(let pass=0;pass<PASSES;pass++){
+   let changed=false;
+   for(const a of c.rows)for(const b of near(c,a,a.bodyRadius189+MAX_RADIUS+ALLY_GAP)){
+    if(order(a,b)>=0)continue;
+    const ba=budgets.get(a)||0,bb=budgets.get(b)||0;if(ba+bb<=EPS)continue;
+    let dx=a.x-b.x,dz=a.z-b.z;const hard=a.bodyRadius189+b.bodyRadius189,sum=hard+(a.team===b.team?ALLY_GAP:0);if(dx*dx+dz*dz>=(sum-EPS)*(sum-EPS))continue;
+    let d=Math.hypot(dx,dz),overlap=sum-d;
+    const soft=d>=hard-EPS;
+    // Soft spacing yields to walls and opposing bodies rather than breaking combat.
+    if(!soft)overlap=hard-d;
+    if(d<EPS){let hash=2166136261;for(const ch of String(a.id)+':'+String(b.id))hash=Math.imul(hash^ch.charCodeAt(0),16777619);const angle=(hash>>>0)/4294967296*Math.PI*2;dx=Math.cos(angle);dz=Math.sin(angle);d=1;}
+    dx/=d;dz/=d;
+    const share=Math.min(ba,bb>EPS?overlap/2:overlap),moved=push(this,c,a,dx,dz,share,budgets,soft);
+    const movedB=push(this,c,b,-dx,-dz,Math.min(bb,overlap-moved),budgets,soft);
+    if(moved+movedB>EPS)changed=true;
+   }
+   if(!changed||!c.rows.some(u=>(budgets.get(u)||0)>EPS))break;
+  }
+ };
+ P.tick=function(...args){const before=this.t;tickStarts198.set(this,new Map(this.units.filter(body).map(u=>[u,{x:u.x,z:u.z}])));try{const result=O.tick.apply(this,args);if(this.t>before&&!this.result)this.separateMinions189(this.t-before);return result;}finally{tickStarts198.delete(this);}};
+ P.snapshot=function(...args){const out=O.snapshot.apply(this,args);for(const row of out.units)if(row.kind==='minion')row.bodyRadius189=radius(row);return out;};
+ module.exports.MinionBodies189=Object.freeze({version:'1.9.5-forward-crowd-motion-1',normalRadius:1.9,siegeRadius:2,maxRadius:MAX_RADIUS,allyGap:ALLY_GAP,separationSpeed:PUSH_SPEED,inspectDetour(p){const s=detours193.get(p);return s?{target:s.id,index:s.index,path:s.path?.map(q=>({...q}))||null,retryAt:s.retryAt,expires:s.expires,stall:s.stall,anchor:s.anchor?{...s.anchor}:null}:null;}});
+})(Match);
+/* MINION_BODIES189_END */
+
 /* LANE_NAVIGATION176_BEGIN */
 (function installLaneNavigation176(Match,Navigator){
  'use strict';
  const P=Match.prototype,N=Navigator.prototype,O={add:P.add,move:P.move,minionTick:P.minionTick170,setArena:N.setArena160};
  const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z),laneUnit=p=>p?.kind==='minion'&&p.route?.length>1;
- const states=new WeakMap(),version='1.7.6-lane-navigation-1';
+ const states=new WeakMap(),version='1.9.5-forward-lane-path-1';
  function state(p){let s=states.get(p);if(!s)states.set(p,s={plan:null,safe:null,stall:0,retryAt:0});return s;}
  function signature(map){
   let h=2166136261;const mix=n=>{h=Math.imul(h^(n|0),16777619);};
@@ -4502,6 +4730,22 @@ const ReplayStatic173=(()=>{
   for(const goal of choices){const path=reachable(nav,from,goal);if(path.length)return {goal:{x:goal.x,z:goal.z},path:path.map(p=>({x:p.x,z:p.z})),index:0,projected:!clear};}
   return null;
  }
+ function clearPlan194(p,s){s.plan=null;s.raw=null;s.stall=0;s.retryAt=0;s.failed=false;s.skipChecked=false;p.path=null;}
+ function advanceProgress194(m,p,s){
+  const route=p.route,choices=[];
+  // Project onto the remaining lane, not the unit's old pre-combat destination.
+  // The index can only increase; no spawn order or formation slot is restored.
+  for(let i=p.routeIndex-1;i<route.length-1;i++){
+   const a=route[i],b=route[i+1],dx=b.x-a.x,dz=b.z-a.z,dd=dx*dx+dz*dz;if(dd<1e-8)continue;
+   const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/dd)),q={x:a.x+dx*t,z:a.z+dz*t};
+   choices.push({i,t,q,d2:(p.x-q.x)**2+(p.z-q.z)**2});
+  }
+  choices.sort((a,b)=>a.d2-b.d2||a.i-b.i);
+  const closest=choices.find(v=>m.nav.walkClear24(v.q.x,v.q.z)&&m.nav.walkLine24(p,v.q));
+  if(!closest)return;
+  const index=Math.min(route.length-1,closest.i+1+(closest.t>=1-1e-6?1:0));
+  if(index>p.routeIndex){p.routeIndex=index;clearPlan194(p,s);}
+ }
  function onward(nav,p){
   const route=p.route,start=Math.max(1,Math.min(route.length-1,p.routeIndex||1)),out=[];
   for(let i=start;i<route.length&&out.length<3;i++)if(nav.walkClear24(route[i].x,route[i].z))out.push(route[i]);
@@ -4525,8 +4769,13 @@ const ReplayStatic173=(()=>{
   return O.add.call(this,o);
  };
  P.minionTick170=function(p,dt){
-  if(laneUnit(p)){this.nav.syncLaneGeometry176(this.map,this.t);if(!recover(this,p))return;}
-  return O.minionTick.call(this,p,dt);
+  if(laneUnit(p)){if(p.target)state(p).combat194=true;this.nav.syncLaneGeometry176(this.map,this.t);if(!recover(this,p))return;}
+  const result=O.minionTick.call(this,p,dt);
+  if(laneUnit(p)&&p.target)state(p).combat194=true;return result;
+ };
+ P.laneForward194=function(p){
+  if(!laneUnit(p))return null;const route=p.route,i=Math.max(1,Math.min(route.length-1,p.routeIndex||1)),a=route[i-1],b=route[i],d=D(a,b);
+  return d>1e-8?{x:(b.x-a.x)/d,z:(b.z-a.z)/d}:null;
  };
  // Only lane minions use this path adapter. Operator walks, teleports and dashes
  // retain their existing movement rules and collision radius.
@@ -4536,11 +4785,23 @@ const ReplayStatic173=(()=>{
   this.nav.syncLaneGeometry176(this.map,this.t);if(!recover(this,p))return false;
   const s=state(p),raw={x:tx,z:tz},revision=this.nav.laneRevision176||0;
   if(!finite(raw))return false;
+  // Combat goals change every tick. A clear chase must use today's target,
+  // not a cached waypoint up to two units behind a moving opponent.
+  if(p.target&&this.nav.walkLine24(p,raw)){
+   s.plan=null;s.raw=null;s.stall=0;s.retryAt=0;s.failed=false;
+   const result=O.move.call(this,p,raw.x,raw.z,dt,speed);
+   if(this.nav.walkClear24(p.x,p.z))s.safe={x:p.x,z:p.z};return result;
+  }
   const changed=!s.raw||D(s.raw,raw)>2||s.revision!==revision||s.route!==p.route||s.routeIndex!==p.routeIndex;
   if(changed){s.raw=raw;s.revision=revision;s.route=p.route;s.routeIndex=p.routeIndex;s.plan=null;s.stall=0;s.retryAt=0;s.failed=false;}
   if(!s.plan){if(this.t<s.retryAt)return false;s.plan=makePlan(this.nav,p,raw);s.retryAt=this.t+.75;s.failed=!s.plan;s.skipChecked=false;if(!s.plan)return false;}
   const plan=s.plan;
   while(plan.index<plan.path.length-1&&D(p,plan.path[plan.index])<.15)plan.index++;
+  // Separation/steering can carry a unit past a cached grid node without ever
+  // entering its tiny arrival radius. Continue to the furthest visible node
+  // instead of walking back to touch that obsolete node. Visibility is against
+  // terrain only; ordinary body avoidance still applies to the actual step.
+  for(let i=plan.path.length-1;i>plan.index;i--)if(this.nav.walkLine24(p,plan.path[i])){plan.index=i;break;}
   const dest=plan.path[plan.index]||plan.goal,before={x:p.x,z:p.z},distance=D(p,plan.goal),out=O.move.call(this,p,dest.x,dest.z,dt,speed);
   if(this.nav.walkClear24(p.x,p.z))s.safe={x:p.x,z:p.z};
   const movement=D(before,p);
@@ -4585,7 +4846,8 @@ const ReplayStatic173=(()=>{
   // but invalidate it when an editor replaces or moves that lane endpoint.
   const remembered=done&&done.route===p.route&&done.index===last&&D(done.endpoint,raw)<.001;
   const projected=s.raw&&D(s.raw,raw)<.001&&s.plan?.projected&&D(p,s.plan.goal)<.2;
-  if(!remembered&&D(p,raw)>=2&&!projected)return raw;
+  const prev=p.route[last-1],passed=prev&&(p.x-raw.x)*(raw.x-prev.x)+(p.z-raw.z)*(raw.z-prev.z)>=0&&m.nav.walkLine24(p,raw);
+  if(!remembered&&D(p,raw)>=2&&!projected&&!passed)return raw;
   const base=m.units.find(u=>u.alive&&u.kind==='base'&&u.team!==p.team&&u.team!=='N');
   if(!base)return raw;
   s.terminal193={route:p.route,index:last,endpoint:{x:raw.x,z:raw.z}};
@@ -4597,10 +4859,17 @@ const ReplayStatic173=(()=>{
   const route=p.route;if(!route?.length)return;
   p.routeIndex=Math.max(1,Math.min(route.length-1,Number.isInteger(p.routeIndex)?p.routeIndex:1));
   const s=state(p);
+  if(s.combat194){clearPlan194(p,s);s.combat194=false;}
+  advanceProgress194(this,p,s);
   while(p.routeIndex<route.length-1){const raw=route[p.routeIndex],same=s.raw&&D(s.raw,raw)<.001&&s.revision===(this.nav.laneRevision176||0),projected=same&&s.plan?.projected&&D(p,s.plan.goal)<.2;
    if(D(p,raw)>=2&&!projected)break;p.routeIndex++;s.plan=null;s.raw=null;s.retryAt=0;
   }
-  let goal=laneEndpoint193(this,p,s,route[p.routeIndex]||route[route.length-1]);
+  const raw=route[p.routeIndex]||route[route.length-1];
+  let goal=laneEndpoint193(this,p,s,raw);
+  if(!s.terminal193&&p.routeIndex===route.length-1){
+   const prev=route[route.length-2],dx=goal.x-prev.x,dz=goal.z-prev.z;
+   if((p.x-goal.x)*dx+(p.z-goal.z)*dz>=0){if(p.anim==='move'&&!this.attackMovementLocked153?.(p)){p.anim='idle';p.animUntil=0;}return;}
+  }
   this.move(p,goal.x,goal.z,dt);
   // An entirely unreachable edited waypoint can be omitted only after finding
   // a real path to a later waypoint; no position is assigned in this branch.
@@ -5333,7 +5602,7 @@ const ReplayStatic173=(()=>{
  P.attack=function(p,u,...a){
   if(!actor(p)||this.attackLaunch188?.p===p)return O.attack.call(this,p,u,...a);
   if(blocked(this,p)||p.cd>1e-8||p.attack188?.phase==='windup'||this.attackMovementBlocked153?.(p)||!u?.alive||u.chess23||!this.visible(p.team,u)||Math.hypot(p.x-u.x,p.z-u.z)>(p.range||0)+1)return false;
-  const interval=Math.max(.08,Number(p.atkCd)||1),windup=Math.min(.30,Math.max(.06,interval*.24));
+  const interval=Math.max(.08,Number(p.atkCd)||1),timing194=this.attackTiming194?.(p),windup=timing194?.windupSeconds??Math.min(.30,Math.max(.06,interval*.24));
   const s={id:this.attackSequence188=(this.attackSequence188||0)+1,phase:'windup',startedAt:this.t,launchAt:this.t+windup,endAt:this.t+interval,target:u.id,windup,reservedCd:interval,cooldownBefore:Math.max(0,p.cd||0),sequence:this.state23(p).attackSeq||0};
   p.attack188=s;p.cd=interval;p.attackDuration153=Math.max(.08,interval*.81);p.attackMoveUntil153=s.launchAt;p.anim='attack';p.animUntil=s.startedAt+p.attackDuration153;if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
   this.cancelRecall(p,'普攻');this.emit({type:'attackWindup188',from:p.id,to:u.id,hero:p.hero,x:u.x,z:u.z,attack188Id:s.id,windup188:windup,launchAt:s.launchAt,endAt:s.endAt});
@@ -5637,7 +5906,7 @@ function installTheresisTrial(Match,SYSTEMS){
     return out;
   };
   P.ai=function(p,dt,...rest){
-    if(valid(this)&&p?.bot&&p.hp>p.maxHp*.35&&!this.players.some(q=>q.alive&&q.team!==p.team&&Math.hypot(q.x-p.x,q.z-p.z)<p.range+4)){
+    if(valid(this)&&p?.bot&&p.hp>p.maxHp*.35&&!this.players.some(q=>q.alive&&q.team!==p.team&&this.visible(p.team,q)&&Math.hypot(q.x-p.x,q.z-p.z)<p.range+4)){
       const u=this.units.filter(q=>q.kind==='trialChest'&&q.alive&&Math.hypot(q.x-p.x,q.z-p.z)<25).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
       if(u){p.target=u.id;if(Math.hypot(u.x-p.x,u.z-p.z)>p.range||!this.visible(p.team,u)||!this.clearLine23(p,u))this.navigate(p,u,dt);else{p.goal=p.path=p.dest=p.pathGoal=null;p.input={x:0,z:0};p.inputTime=0;this.attack(p,u);}return;}
     }return O.ai.call(this,p,dt,...rest);
@@ -5738,10 +6007,11 @@ module.exports={installTheresisTrial,createTheresisTrialConfig,validateTheresisT
 })(Match,SYSTEMS,FOUNTAIN18);
 /* JIAN193_LOGIC_END */
 /* TEXAS193_LOGIC_BEGIN */
+/* TEXAS194_RULES_BEGIN */
 (function installTexas193(Match,SYSTEMS){
  const P=Match.prototype;if(P.texasInstalled193)return;Object.defineProperty(P,'texasInstalled193',{value:true});
  const O={};for(const k of ['stats','skill','tick','damage','attack','move','intent','ai','snapshot','equipmentResist160','visible'])O[k]=P[k];
- const EPS=1e-7,V={passive:{base:[55,65,75],ad:.30,ap:.70,max:2,as:.80},q:{base:[60,65,70,75,85],ad:.30,ap:.60,range:10,angle:120,edge:8,silence:1,windup:.22,dash:3,cd:5},e:{base:[70,75,80,85,95],ap:.75,range:14,behind:1.8,width:3,mr:.15,mrTime:1.5,killWindow:6,revealRange:28,revealTime:4,recastWindow:8,cd:12},r:{base:[150,175,210],ap:.80,range:16,radius:7,stun:1.5,rain:[30,50,70],rainAp:.10,rainRadius:9,duration:5,ticks:5,cap:600,cd:[60,50,45]}};
+ const EPS=1e-7,V={passive:{base:[55,65,75],ad:.30,ap:.70,max:2,as:.80},q:{base:[60,65,70,75,85],ad:.30,ap:.60,range:10,angle:120,edge:8,silence:1,windup:.22,dash:5,cd:5},e:{base:[70,75,80,85,95],ap:.75,range:14,behind:1.8,width:3,mr:.15,mrTime:1.5,killWindow:6,revealRange:28,revealTime:4,recastWindow:8,cd:12},r:{base:[150,175,210],ap:.80,range:16,radius:7,stun:1.5,rain:[30,50,70],rainAp:.10,rainRadius:9,duration:5,ticks:5,cap:600,cd:[60,50,45]}};
  const is=p=>p?.kind==='hero'&&p.hero==='texas2',D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pos=p=>({x:p.x,z:p.z}),building=u=>['tower','base','building','construct'].includes(u?.kind),rank=(p,i)=>Math.max(0,Math.min(i===2?3:5,p.skillLv?.[i]|0)),cool=(p,n)=>n*100/(100+Math.max(0,p.haste||0));
  function state(p){return p.texas193||(p.texas193={stacks:0,sequence:0,life:0,qWindupUntil:0,qDashQueued:null,eKillWindowUntil:0,eRecastUntil:0,eRecastAvailable:false,rUntil:0,rNextTick:0,rTicks:0});}
  function disabled(m,p,moving=false){return !p?.alive||p.stun>0||p.silence23>0||p.suppress23>0||p.air149y?.until>m.t||p.timeEnd159F?.until>m.t||p.shop160?.stasis>m.t||moving&&p.root23>0;}
@@ -5758,13 +6028,14 @@ module.exports={installTheresisTrial,createTheresisTrialConfig,validateTheresisT
  function landed(m,p,u,hp,shield,at,magicBefore=0){return u.hp<hp-EPS||(u.shield||0)<shield-EPS||magicShield(m,u)<magicBefore-EPS||m.events.some(e=>e.id>at&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&(e.n>0||e.absorbed171>0));}
  function packet(m,p,u,n,slot){if(!legal(m,p,u))return false;const hp=u.hp,shield=u.shield||0,magicBefore=magicShield(m,u),at=m.eventSeq||0;m.texasDepth193=(m.texasDepth193||0)+1;try{m.damage(p,u,n,true,false,slot);}finally{m.texasDepth193--;}return landed(m,p,u,hp,shield,at,magicBefore);}
  function landing(m,from,raw){const distance=D(from,raw);if(distance<EPS)return from;let last=from;const steps=Math.ceil(distance/.15);for(let i=1;i<=steps;i++){const f=i/steps,c={x:from.x+(raw.x-from.x)*f,z:from.z+(raw.z-from.z)*f},r=m.nav?.resolve?m.nav.resolve(c.x,c.z):c;if(D(c,r)>.05||m.nav?.walkLine24&&!m.nav.walkLine24(from,c))break;last=c;}return last;}
+ function blinkLanding194(m,from,raw){const distance=D(from,raw);if(!Number.isFinite(distance)||distance<EPS)return from;const steps=Math.max(1,Math.ceil(distance/.1));for(let i=0;i<=steps;i++){const f=1-i/steps,c={x:from.x+(raw.x-from.x)*f,z:from.z+(raw.z-from.z)*f},r=m.nav?.resolve?m.nav.resolve(c.x,c.z):c;if(D(c,r)<=.05&&(!m.nav?.walkClear24||m.nav.walkClear24(c.x,c.z)))return c;}return from;}
  function line(u,a,b){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((u.x-a.x)*dx+(u.z-a.z)*dz)/l)):0;return Math.hypot(u.x-a.x-t*dx,u.z-a.z-t*dz);}
  function direction(p,point){const d=Number.isFinite(point?.x)&&Number.isFinite(point?.z)?D(p,point):0;return d>.001?{x:(point.x-p.x)/d,z:(point.z-p.z)/d}:{x:p.face>=0?1:-1,z:0};}
  function pay(m,p,i,cd){const sk=m.c.heroes.texas2.skills[i];if(!rank(p,i)||p.skillCd[i]>EPS||p.mp<sk.mana)return false;p.mp-=sk.mana;p.skillCd[i]=cool(p,cd);return true;}
  function q(m,p,point){const s=state(p),lv=rank(p,0);if(!pay(m,p,0,V.q.cd))return false;const from=pos(p),dir=direction(p,point),castId=seq(p),until=m.t+V.q.windup;stop(p);animate(m,p,0,.48);s.qWindupUntil=until;s.qDashQueued=null;s.qCast={castId,from,dir,rank:lv,ad:p.ad,ap:p.ap||0,life:s.life};empower(m,p,0,castId);announce(m,p,'qStart',0,castId,from,{x:from.x+dir.x*V.q.range,z:from.z+dir.z*V.q.range},{rank:lv,range:V.q.range,angle:V.q.angle,edge:V.q.edge,until});return true;}
  function finishQ(m,p){const s=state(p),c=s.qCast;if(!c)return;const queued=s.qDashQueued;s.qCast=null;s.qWindupUntil=0;s.qDashQueued=null;if(disabled(m,p)||c.life!==s.life){emit(m,p,'cancel',{slot:0,castId:c.castId,reason:'interrupted'});return;}const hits=[],silenced=[];for(const u of m.units){if(!legal(m,p,u))continue;const distance=D(c.from,u),body=u.bodySize||u.r172||.75,dot=distance>EPS?((u.x-c.from.x)*c.dir.x+(u.z-c.from.z)*c.dir.z)/distance:1;if(distance>V.q.range+body||dot<.5-EPS)continue;if(packet(m,p,u,V.q.base[c.rank-1]+V.q.ad*c.ad+V.q.ap*c.ap,0)){hits.push(u.id);if(u.alive&&distance>=V.q.edge-body*.25){m.control23(u,'silence23',V.q.silence,p);m.recordHeroDebuff170?.(p,u,V.q.silence,1);silenced.push(u.id);}}}announce(m,p,'qSlash',0,c.castId,c.from,{x:c.from.x+c.dir.x*V.q.range,z:c.from.z+c.dir.z*V.q.range},{rank:c.rank,range:V.q.range,angle:V.q.angle,edge:V.q.edge,hitTargets:hits,silenced});if(queued&&!disabled(m,p,true)){const from=pos(p),to=landing(m,from,{x:from.x+queued.x*V.q.dash,z:from.z+queued.z*V.q.dash});p.x=to.x;p.z=to.z;announce(m,p,'qDash',0,c.castId,from,to,{range:V.q.dash,reached:D(from,to)>=V.q.dash-.05});}}
- function e(m,p,point){const s=state(p),lv=rank(p,1),recast=s.eRecastAvailable&&s.eRecastUntil>m.t+EPS;if(!lv||disabled(m,p,true)||!recast&&(p.skillCd[1]>EPS||p.mp<m.c.heroes.texas2.skills[1].mana))return false;const candidates=m.units.filter(u=>legal(m,p,u)&&D(p,u)<=V.e.range+(u.bodySize||.75)&&m.visible(p.team,u));if(!candidates.length)return false;const aim=Number.isFinite(point?.x)&&Number.isFinite(point?.z)?point:p;candidates.sort((a,b)=>D(a,aim)-D(b,aim)||D(p,a)-D(p,b));const target=candidates[0],from=pos(p),dir=direction(p,target),raw={x:target.x+dir.x*V.e.behind,z:target.z+dir.z*V.e.behind},to=landing(m,from,raw);if(D(from,to)<.05)return false;const castId=seq(p);if(recast){s.eRecastAvailable=false;s.eRecastUntil=0;s.eKillWindowUntil=0;}else{if(!pay(m,p,1,V.e.cd))return false;s.eKillWindowUntil=m.t+V.e.killWindow;s.eResetUsed=false;}animate(m,p,1,.45);stop(p);p.x=to.x;p.z=to.z;empower(m,p,1,castId);announce(m,p,'eDash',1,castId,from,to,{rank:lv,target:target.id,range:V.e.range,width:V.e.width,recast,reached:D(to,raw)<.05,until:p.animUntil});const hits=[];for(const u of m.units){if(!legal(m,p,u)||line(u,from,to)>V.e.width/2+(u.bodySize||u.r172||.75)||m.nav?.walkLine24&&!m.nav.walkLine24(from,u))continue;if(packet(m,p,u,V.e.base[lv-1]+V.e.ap*(p.ap||0),1)){hits.push(u.id);if(u.alive){u.texasMr193||={};u.texasMr193[p.id]={until:m.t+V.e.mrTime,pct:V.e.mr};m.recordHeroDebuff170?.(p,u,V.e.mrTime,V.e.mr);}}}announce(m,p,'eHit',1,castId,from,to,{rank:lv,target:target.id,width:V.e.width,recast,hitTargets:hits,mrUntil:m.t+V.e.mrTime});return true;}
- function r(m,p,point){const lv=rank(p,2);if(disabled(m,p,true)||!Number.isFinite(point?.x)||!Number.isFinite(point?.z)||D(p,point)<.001)return false;const from=pos(p),dir=direction(p,point),travel=Math.min(V.r.range,D(p,point)),to=landing(m,from,{x:from.x+dir.x*travel,z:from.z+dir.z*travel});if(D(from,to)<.05||!pay(m,p,2,V.r.cd[lv-1]))return false;const s=state(p),castId=seq(p);animate(m,p,2,.5);stop(p);p.x=to.x;p.z=to.z;s.rUntil=m.t+V.r.duration;s.rNextTick=m.t+1;s.rTicks=0;s.rCast={castId,rank:lv,ap:p.ap||0,damage:{},life:s.life};empower(m,p,2,castId);announce(m,p,'rDash',2,castId,from,to,{rank:lv,range:V.r.range,radius:V.r.radius,rainRadius:V.r.rainRadius,until:s.rUntil});const hits=[];for(const u of m.units)if(legal(m,p,u)&&D(u,to)<=V.r.radius+(u.bodySize||.75)&&(!m.nav?.walkLine24||m.nav.walkLine24(to,u))&&packet(m,p,u,V.r.base[lv-1]+V.r.ap*(p.ap||0),2)){hits.push(u.id);if(u.alive)m.control23(u,'stun',V.r.stun,p);}announce(m,p,'rImpact',2,castId,from,to,{rank:lv,radius:V.r.radius,hitTargets:hits,stun:V.r.stun,until:s.rUntil});return true;}
+ function e(m,p,point){const s=state(p),lv=rank(p,1),recast=s.eRecastAvailable&&s.eRecastUntil>m.t+EPS;if(!lv||disabled(m,p,true)||!recast&&(p.skillCd[1]>EPS||p.mp<m.c.heroes.texas2.skills[1].mana))return false;const candidates=m.units.filter(u=>legal(m,p,u)&&D(p,u)<=V.e.range+(u.bodySize||.75)&&m.visible(p.team,u));if(!candidates.length)return false;const aim=Number.isFinite(point?.x)&&Number.isFinite(point?.z)?point:p;candidates.sort((a,b)=>D(a,aim)-D(b,aim)||D(p,a)-D(p,b));const target=candidates[0],from=pos(p),dir=direction(p,target),raw={x:target.x+dir.x*V.e.behind,z:target.z+dir.z*V.e.behind},to=blinkLanding194(m,from,raw);if(D(from,to)<.05)return false;const castId=seq(p);if(recast){s.eRecastAvailable=false;s.eRecastUntil=0;s.eKillWindowUntil=0;}else{if(!pay(m,p,1,V.e.cd))return false;s.eKillWindowUntil=m.t+V.e.killWindow;s.eResetUsed=false;}animate(m,p,1,.45);stop(p);p.x=to.x;p.z=to.z;empower(m,p,1,castId);announce(m,p,'eDash',1,castId,from,to,{rank:lv,target:target.id,range:V.e.range,width:V.e.width,recast,reached:D(to,raw)<.05,until:p.animUntil});const hits=[];for(const u of m.units){if(!legal(m,p,u)||line(u,from,to)>V.e.width/2+(u.bodySize||u.r172||.75) )continue;if(packet(m,p,u,V.e.base[lv-1]+V.e.ap*(p.ap||0),1)){hits.push(u.id);if(u.alive){u.texasMr193||={};u.texasMr193[p.id]={until:m.t+V.e.mrTime,pct:V.e.mr};m.recordHeroDebuff170?.(p,u,V.e.mrTime,V.e.mr);}}}announce(m,p,'eHit',1,castId,from,to,{rank:lv,target:target.id,width:V.e.width,recast,hitTargets:hits,mrUntil:m.t+V.e.mrTime});return true;}
+ function r(m,p,point){const lv=rank(p,2);if(disabled(m,p,true)||!Number.isFinite(point?.x)||!Number.isFinite(point?.z)||D(p,point)<.001)return false;const from=pos(p),dir=direction(p,point),travel=Math.min(V.r.range,D(p,point)),to=blinkLanding194(m,from,{x:from.x+dir.x*travel,z:from.z+dir.z*travel});if(D(from,to)<.05||!pay(m,p,2,V.r.cd[lv-1]))return false;const s=state(p),castId=seq(p);animate(m,p,2,.5);stop(p);p.x=to.x;p.z=to.z;s.rUntil=m.t+V.r.duration;s.rNextTick=m.t+1;s.rTicks=0;s.rCast={castId,rank:lv,ap:p.ap||0,damage:{},life:s.life};empower(m,p,2,castId);announce(m,p,'rDash',2,castId,from,to,{rank:lv,range:V.r.range,radius:V.r.radius,rainRadius:V.r.rainRadius,until:s.rUntil});const hits=[];for(const u of m.units)if(legal(m,p,u)&&D(u,to)<=V.r.radius+(u.bodySize||.75)&&(!m.nav?.walkLine24||m.nav.walkLine24(to,u))&&packet(m,p,u,V.r.base[lv-1]+V.r.ap*(p.ap||0),2)){hits.push(u.id);if(u.alive)m.control23(u,'stun',V.r.stun,p);}announce(m,p,'rImpact',2,castId,from,to,{rank:lv,radius:V.r.radius,hitTargets:hits,stun:V.r.stun,until:s.rUntil});return true;}
  function rain(m,p){const s=state(p),c=s.rCast;if(!c)return;while(s.rTicks<V.r.ticks&&s.rNextTick<=m.t+EPS&&s.rNextTick<=s.rUntil+EPS){s.rTicks++;const hits=[],time=s.rNextTick;s.rNextTick++;for(const u of m.units){if(!legal(m,p,u)||D(p,u)>V.r.rainRadius+(u.bodySize||.75)||m.nav?.walkLine24&&!m.nav.walkLine24(p,u))continue;const spent=c.damage[u.id]||0,n=Math.min(Math.max(0,V.r.cap-spent),V.r.rain[c.rank-1]+V.r.rainAp*c.ap);if(n>0&&packet(m,p,u,n,2)){hits.push(u.id);c.damage[u.id]=spent+n;}}announce(m,p,'rRainTick',2,c.castId,pos(p),pos(p),{rank:c.rank,index:s.rTicks,radius:V.r.rainRadius,hitTargets:hits,tickAt:time,until:s.rUntil});}if(s.rTicks>=V.r.ticks||s.rUntil<m.t-EPS){emit(m,p,'rEnd',{slot:2,castId:c.castId,index:s.rTicks});s.rUntil=0;s.rNextTick=0;s.rCast=null;}}
  function resetE(m,p,victim){const s=state(p);if(!p.alive||s.eResetUsed||s.eKillWindowUntil<m.t-EPS||s.eKillWindowUntil<=0)return;s.eResetUsed=true;s.eKillWindowUntil=0;s.eRecastAvailable=true;s.eRecastUntil=m.t+V.e.recastWindow;const revealed=[];for(const u of m.players)if(u.alive&&u.team!==p.team&&D(p,u)<=V.e.revealRange){u.revealed||={};u.revealed[p.team]=Math.max(u.revealed[p.team]||0,m.t+V.e.revealTime);revealed.push(u.id);}emit(m,p,'eReset',{slot:1,castId:seq(p),victim:victim.id,until:s.eRecastUntil,revealUntil:m.t+V.e.revealTime,radius:V.e.revealRange,hitTargets:revealed});}
  P.stats=function(p,...a){const out=O.stats.call(this,p,...a);if(is(p)&&state(p).stacks>0){p.as=Math.min(2.5,p.as*(1+V.passive.as));p.atkCd=1/Math.max(.25,p.as);}return out;};
@@ -5780,6 +6051,7 @@ module.exports={installTheresisTrial,createTheresisTrialConfig,validateTheresisT
  P.snapshot=function(...a){const out=O.snapshot.apply(this,a),lookup=new Map(this.units.map(u=>[u.id,u]));for(const row of [...out.units,...out.roster]){const u=lookup.get(row.id);if(is(u)){const s=state(u);row.texas193={stacks:s.stacks,qWindupUntil:s.qWindupUntil,qDashQueued:s.qDashQueued?{...s.qDashQueued}:null,eKillWindowUntil:s.eKillWindowUntil,eRecastUntil:s.eRecastUntil,eRecastAvailable:s.eRecastAvailable&&s.eRecastUntil>this.t+EPS,rUntil:s.rUntil,rNextTick:s.rNextTick,rTicks:s.rTicks,animation:s.animation?{...s.animation}:null};}const sources=Object.entries(u?.texasMr193||{}).filter(([,v])=>v.until>this.t+EPS).map(([src,v])=>({src,...v}));if(sources.length)row.texasMr193={pct:Math.max(...sources.map(v=>v.pct)),until:Math.max(...sources.map(v=>v.until)),sources};}return out;};
  P.texasRules193=function(){return JSON.parse(JSON.stringify(V));};
 })(Match,SYSTEMS);
+/* TEXAS194_RULES_END */
 /* TEXAS193_LOGIC_END */
 
 /* THERESIS_TRIAL_NAVIGATION193_BEGIN */
@@ -5832,3 +6104,122 @@ module.exports={installTheresisTrial,createTheresisTrialConfig,validateTheresisT
  module.exports.TheresisTrialNavigation193=Object.freeze({version:'1.9.3-trial-navigation-1',trialRivalOnly:true,usesExistingCollision:true,maxCandidates:MAX_CANDIDATES,retrySeconds:RETRY,state:p=>{const s=cache.get(p);return s?{goal:point(s.goal),lastPosition:point(s.lastPosition),nextAt:s.nextAt,attempts:s.attempts,candidatesTested:s.candidatesTested,routes:s.routes,anchor:s.anchor&&point(s.anchor)}:null;}});
 })(Match);
 /* THERESIS_TRIAL_NAVIGATION193_END */
+
+/* COMBAT194_FEEDBACK_BEGIN */
+(function installCombatFeedback194(Match){
+ const P=Match.prototype,old={tick:P.tick,emit:P.emit},guards=new WeakMap(),r={"initialDelay":0.2,"interval":0.5,"flat":200,"initialRatio":0.3,"ratioStep":0.1,"maxRatio":0.6,"retainHeat":3},EPS=1e-8,totalShield=p=>(p.shield||0)+Math.max(0,p.theresis?.shield?.value||0);
+ // Mode is captured by the native pending attack, not inferred from the later snapshot.
+ P.emit=function(e){if(e?.hero==='mon3tr'&&(e.type==='attack'||e.type==='hit'&&e.slot==null)){
+  const p=this.players.find(p=>p.id===e.from),frame=this.mon3trAudioFrame194;
+  if(p){const mode=frame?.from===p.id?frame.mode:p.mon3tr170?.mode;if(mode==='medical'||mode==='meltdown')e={...e,mon3trMode194:mode};}
+ }return old.emit.call(this,e);};
+ P.tick=function(...args){const result=old.tick.apply(this,args);if(this.result)return result;
+  for(const p of this.players||[]){
+   if(!p.alive){guards.delete(p);continue;}
+   const team=p.team==='A'?'E':p.team==='E'?'A':null;
+   if(!team||!FOUNTAIN18.contains(this.map,team,p)){const s=guards.get(p);if(s){s.inside=false;if(this.t-s.lastInside>r.retainHeat)guards.delete(p);}continue;}
+   const base=this.units.find(u=>u.kind==='base'&&u.team===team&&u.alive);if(!base)continue;
+   let s=guards.get(p);if(!s||s.team!==team||this.t-s.lastInside>r.retainHeat){s={team,stack:0,nextAt:this.t+r.initialDelay,lastInside:this.t,inside:true};guards.set(p,s);}
+   if(!s.inside){s.nextAt=Math.max(this.t+r.initialDelay,s.nextAt);s.inside=true;}s.lastInside=this.t;
+   // The existing defender reveal lane is scoped to the existing fountain area.
+   p.revealed||(p.revealed={});p.revealed[team]=Math.max(p.revealed[team]||0,this.t+1);
+   if(this.t+EPS<s.nextAt)continue;s.nextAt=this.t+r.interval;
+   const ratio=Math.min(r.maxRatio,r.initialRatio+s.stack*r.ratioStep),n=r.flat+p.maxHp*ratio,f=FOUNTAIN18.center(this.map,team),hp=p.hp,shield=totalShield(p);
+   this.damage(base,p,n,false,true,null,true);
+   this.emit({type:'fountainGuard194',from:base.id,to:p.id,team,ox:f.x,oz:f.z,x:p.x,z:p.z,stack:s.stack,ratio,rawDamage:n,actualDamage:Math.max(0,hp-p.hp),absorbed:Math.max(0,shield-totalShield(p))});
+   s.stack=Math.min(s.stack+1,Math.ceil((r.maxRatio-r.initialRatio)/r.ratioStep));
+  }return result;
+ };
+ module.exports.CombatFeedback194=Object.freeze({version:'1.9.4-combat-feedback-1',fountain:r,state:p=>{const s=guards.get(p);return s?{...s}:null;},hiddenPlayerGate:true,nativeMon3trMode:true});
+})(Match);
+/* COMBAT194_FEEDBACK_END */
+
+/* CONTROLS194_CORE_BEGIN */
+(function installControls194(Match){
+ 'use strict';
+ const P=Match.prototype,O={};for(const k of ['intent','move','navigate','tick','snapshot','attack'])O[k]=P[k];
+ const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),point=p=>({x:p.x,z:p.z});
+ const allowed=m=>m.c.training176===true&&m.c.devSandbox!==false;
+ const selectable=(m,key)=>typeof key==='string'&&has(m.c.heroes||{},key)&&m.c.heroes[key].disabled!==true&&m.c.heroes[key].previewOnly!==true&&m.c.heroes[key].implemented!==false;
+ const settings=m=>m.attackTimingSettings194||(m.attackTimingSettings194=Object.create(null));
+ function blocked(m,p){return !p?.alive||p.stun>0||p.disarm23>0||p.suppress23>0||p.air149y?.until>m.t||p.timeEnd159F?.until>m.t||p.shop160?.stasis>m.t;}
+ function timing(m,p){if(!allowed(m)||!p||!has(settings(m),p.hero))return null;const v=settings(m)[p.hero],interval=Math.max(.08,Number(p.atkCd)||1),base=Math.min(.30,Math.max(.06,interval*.24)),windup=v.windupMs>0?Math.min(interval*.85,Math.max(.025,v.windupMs/1000)):base;return{windupSeconds:windup,protectSeconds:Math.min(v.protectMs/1000,windup*.8)};}
+ function guarded(m,p){const t=timing(m,p),s=p?.attack188;return !!(t&&t.protectSeconds>0&&s?.phase==='windup'&&!blocked(m,p)&&m.t<s.launchAt-1e-8&&m.t>=s.launchAt-t.protectSeconds-1e-8);}
+ function journal(m,id,row){const s=m.trainingState176;if(!s||!s.history)throw Error('Training history must be initialized');const h=s.history[id]||(s.history[id]=[]);h.push(row);if(h.length>32)h.shift();}
+ P.attackTiming194=function(p){return timing(this,p);};
+ P.explicitAttack194=function(p,u){return !!(p&&!p.bot&&p.explicitAttack194&&p.explicitAttack194.until>this.t&&u?.id===p.explicitAttack194.target&&u.alive&&u.team!==p.team&&this.visible(p.team,u));};
+ P.intent=function(id,c,...args){
+  const p=this.players.find(u=>u.id===id);
+  if(c?.type==='training176'&&(c.action==='attackTiming194'||c.action==='undo')){
+   const h=this.trainingState176?.history?.[id],last=h?.at(-1);
+   if(c.action==='undo'&&last?.action!=='attackTiming194')return O.intent.call(this,id,c,...args);
+   if(!allowed(this)||!p||p.bot||this.result)return false;
+   // Initialize the existing shared training journal using the existing snapshot.
+   if(!this.trainingState176)this.snapshot(p.team);
+   if(c.action==='undo'){h.pop();if(last.before===null)delete settings(this)[last.hero];else settings(this)[last.hero]={...last.before};return true;}
+   if(!selectable(this,c.hero)||!['set','reset'].includes(c.op))return false;
+   const table=settings(this),before=has(table,c.hero)?{...table[c.hero]}:null;
+   if(c.op==='set'){
+    if(!Number.isFinite(c.windupMs)||c.windupMs<0||c.windupMs>600||!Number.isFinite(c.protectMs)||c.protectMs<0||c.protectMs>150)return false;
+    const next={windupMs:Math.round(c.windupMs),protectMs:Math.round(c.protectMs)};if(before&&before.windupMs===next.windupMs&&before.protectMs===next.protectMs)return true;table[c.hero]=next;
+   }else{if(before===null)return true;delete table[c.hero];}
+   journal(this,id,{action:'attackTiming194',hero:c.hero,before});this.emit({type:'training176',action:'attackTiming194',from:id,hero:c.hero,op:c.op});return true;
+  }
+  const moving=c?.type==='move'&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&Math.hypot(c.x,c.z)>.05||c?.type==='moveTo'&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&p&&D(p,c)>.05;
+  if(p&&moving&&guarded(this,p)){p.protectedMove194={...c};return true;}
+  if(p&&(moving||['skill','recall','heal','summon'].includes(c?.type))){p.explicitAttack194=null;p.protectedMove194=null;}
+  // Silence's Q changes basic attacks into ally healing. Keep its original
+  // target-selection/attack handler instead of creating a hostile chase lock.
+  if(p?.hero==='silence2'&&p.silence1512?.qEnd>this.t&&c?.type==='attack'){
+   if(c.target!==undefined){const u=this.players.find(u=>u.id===c.target&&u.alive&&u.team===p.team);if(typeof c.target!=='string'||!u||!this.visible(p.team,u)||D(p,u)>(this.silenceRange1512(p)||p.range)+1e-8)return false;c={...c,p:point(u)};}
+   p.explicitAttack194=null;p.protectedMove194=null;return O.intent.call(this,id,c,...args);
+  }
+  if(p&&c?.type==='attack'&&c.target!==undefined){
+   if(p.bot||!p.alive||this.result||typeof c.target!=='string'||!Number.isFinite(c.p?.x)||!Number.isFinite(c.p?.z))return false;
+   const u=this.units.find(u=>u.id===c.target&&u.alive&&u!==p&&u.team!==p.team&&!u.chess23);
+   if(!u||!this.visible(p.team,u)||D(p,u)>Math.max(28,(p.range||0)+1))return false;
+   if(p.hero==='mlynar')return O.intent.call(this,id,{...c,p:point(u)},...args);
+   // Switching to another explicitly selected unit is an intentional new order.
+   // Use the original unfired-attack cancellation/refund path without walking.
+   if(p.attack188?.phase==='windup'&&p.attack188.target!==u.id)O.intent.call(this,id,{type:'move',x:1,z:0});
+   const previous={input:p.input,inputTime:p.inputTime,dest:p.dest,goal:p.goal,path:p.path};
+   p.input={x:0,z:0};p.inputTime=0;p.dest=p.goal=p.path=null;
+   let ok=O.intent.call(this,id,{...c,p:point(u)},...args);
+   // Acquiring a target does not fire an attack. A movement earlier in this
+   // tick may defer firing until the next tick without discarding the click.
+   if(!ok){if(blocked(this,p)||!this.attackMovementBlocked153?.(p)){Object.assign(p,previous);return false;}this.cancelRecall(p,'选择攻击目标');ok=true;}
+   // A skill may deliberately consume the order as an aim/buffer command.
+   if(p.hero==='texas2'&&p.texas193?.qWindupUntil>this.t&&p.texas193?.qDashQueued)return ok;
+   p.protectedMove194=null;p.target=u.id;p.attackUntil=this.t+6;p.explicitAttack194={target:u.id,until:p.attackUntil};p.input={x:0,z:0};p.inputTime=0;p.goal=null;return ok;
+  }
+  return O.intent.call(this,id,c,...args);
+ };
+ P.move=function(p,...a){if(guarded(this,p))return false;return O.move.call(this,p,...a);};
+ P.navigate=function(p,...a){if(guarded(this,p))return false;return O.navigate.call(this,p,...a);};
+ P.attack=function(p,u,...a){if(p?.explicitAttack194&&p.explicitAttack194.until>this.t&&u?.id!==p.explicitAttack194.target)return false;return O.attack.call(this,p,u,...a);};
+ P.tick=function(dt=.05,...args){
+  for(const p of this.players){
+   if(!allowed(this))p.protectedMove194=null;
+   const lock=p.explicitAttack194;if(!lock)continue;const u=this.units.find(u=>u.id===lock.target);
+   if(!p.alive||lock.until<=this.t||!u?.alive||u.team===p.team||!this.visible(p.team,u)){p.explicitAttack194=null;p.target=null;p.attackUntil=0;continue;}
+   if(!blocked(this,p)&&D(p,u)>(p.range||0)+1)this.navigate(p,u,dt);
+  }
+  const out=O.tick.call(this,dt,...args);
+  for(const p of this.players)if(p.protectedMove194&&p.attack188?.phase!=='windup'){
+   const c=p.protectedMove194;p.protectedMove194=null;
+   if(p.alive&&!blocked(this,p)&&p.attack188?.phase==='recovery')O.intent.call(this,p.id,c);
+  }
+  return out;
+ };
+ P.snapshot=function(...args){const out=O.snapshot.apply(this,args);if(allowed(this)&&out.training176){const table=settings(this),overrides=Object.fromEntries(Object.entries(table).map(([k,v])=>[k,{...v}]));out.training176.attackTiming194={unit:'ms',windupMax:600,protectMax:150,overrides,catalog:Object.keys(this.c.heroes).filter(k=>selectable(this,k)).map(hero=>({hero,name:this.c.heroes[hero].name||hero,...(table[hero]||{windupMs:0,protectMs:0})}))};}return out;};
+ module.exports.Controls194={version:194,trainingOnlyTiming:true,normalWindupUnchanged:true,explicitTargetValidated:true};
+})(Match);
+/* CONTROLS194_CORE_END */
+
+/* MINION_SEPARATION194_BEGIN */
+module.exports.MinionSeparation194=Object.freeze({version:'1.9.4-upstream-pr6-compat-1',owner:'upstream-pr6',head:'eb25978e59416a2064f6ac17eedd14866fa5f555',legacySteering:false,legacyTickRepulse:false,usesExistingWalkBudget:false,walkingBudget:'unchanged ordinary walker',correctionBudget:'4 world units per second, at most 0.1 seconds per tick',renderAndHealthBars:'minions194 retained'});
+/* MINION_SEPARATION194_END */
+
+/* UPSTREAM_PR6_ADAPTER_BEGIN */
+module.exports.UpstreamPR6=Object.freeze({head:'eb25978e59416a2064f6ac17eedd14866fa5f555',source:'origin/pr-6',scope:'original minion body, target and lane navigation code',bodyCorrectionBudget:4,bodyCorrectionMaxDelta:.1});
+/* UPSTREAM_PR6_ADAPTER_END */

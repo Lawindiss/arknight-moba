@@ -1,0 +1,203 @@
+{
+  "currentSourceId": "char_311_mudrok",
+  "presentation": {
+    "portrait": "assets/a691286f303d12636b00cd12ceb7a805f122bf951bfa5f7f4cd268d887e9ceff.webp",
+    "voice": "assets/1ba3e06cb0becab5fde113b4ba084996580663ab3dad5fbe8396732e5e420168.wav",
+    "portraitOpacity": 0.55,
+    "portraitPosition": "center 30%",
+    "elite": 2,
+    "skin": null
+  },
+  "fxKeys": [
+    "tex",
+    "meshes",
+    "data",
+    "extra",
+    "alphaFromRGB"
+  ],
+  "data": [
+    {
+      "phases": {
+        "cast": 2,
+        "hit": 0,
+        "loop": 2,
+        "end": 0
+      }
+    },
+    {
+      "phases": {
+        "cast": 4,
+        "hit": 4,
+        "loop": 0,
+        "end": 0
+      }
+    },
+    {
+      "phases": {
+        "cast": 2,
+        "hit": 8,
+        "loop": 6,
+        "end": 0
+      }
+    },
+    {
+      "phases": {
+        "cast": 2,
+        "hit": 6,
+        "loop": 0,
+        "end": 0
+      }
+    }
+  ],
+  "extra": {
+    "attackCast": {
+      "layers": 2,
+      "effects": [
+        "mudrok_attack_01_start"
+      ]
+    },
+    "attackHit": {
+      "layers": 6,
+      "effects": [
+        "mudrok_attack_01_hit"
+      ]
+    },
+    "qCast": {
+      "layers": 2,
+      "effects": [
+        "mudrok_skill_01_buff"
+      ]
+    },
+    "qLoop": {
+      "layers": 2,
+      "effects": [
+        "mudrok_skill_01_buff"
+      ]
+    },
+    "eCast": {
+      "layers": 4,
+      "effects": [
+        "mudrok_skill_02_range"
+      ]
+    },
+    "eHit": {
+      "layers": 4,
+      "effects": [
+        "mudrok_skill_02_range"
+      ]
+    },
+    "rCast": {
+      "layers": 2,
+      "effects": [
+        "mudrok_skill_03_start"
+      ]
+    },
+    "rCharge": {
+      "layers": 9,
+      "effects": [
+        "mudrok_skill_03_sleep",
+        "mudrok_skill_03_range"
+      ]
+    },
+    "rBurst": {
+      "layers": 15,
+      "effects": [
+        "mudrok_skill_03_awake_02",
+        "mudrok_skill_03_awake"
+      ]
+    },
+    "rLoop": {
+      "layers": 6,
+      "effects": [
+        "mudrok_skill_03_buff",
+        "mudrok_skill_03_buff_02"
+      ]
+    },
+    "rAttack": {
+      "layers": 6,
+      "effects": [
+        "mudrok_skill_03_start",
+        "mudrok_skill_03_start_02"
+      ]
+    },
+    "rAttackCast": {
+      "layers": 6,
+      "effects": [
+        "mudrok_skill_03_start",
+        "mudrok_skill_03_start_02"
+      ]
+    },
+    "rHit": {
+      "layers": 8,
+      "effects": [
+        "mudrok_skill_03_hit"
+      ]
+    },
+    "rAttackHit": {
+      "layers": 8,
+      "effects": [
+        "mudrok_skill_03_hit"
+      ]
+    },
+    "guardGain": {
+      "layers": 2,
+      "effects": [
+        "mudrok_buff_01_begin"
+      ]
+    },
+    "guardLoop": {
+      "layers": 4,
+      "effects": [
+        "mudrok_buff_01_start"
+      ]
+    },
+    "guardHit": {
+      "layers": 3,
+      "effects": [
+        "mudrok_buff_01_hit"
+      ]
+    },
+    "guardBreak": {
+      "layers": 5,
+      "effects": [
+        "mudrok_buff_01_end"
+      ]
+    }
+  },
+  "alphaFromRGB": [
+    "mudrock1512:mask_28"
+  ],
+  "roots": {
+    "guardLoop": "mudrok_buff_01_start",
+    "guardHit": "mudrok_buff_01_hit",
+    "guardBreak": "mudrok_buff_01_end"
+  },
+  "animations": {
+    "mudrok_buff_01_start": [
+      {
+        "name": "mdrock_buff_01_start",
+        "duration": 8,
+        "tracks": 1
+      }
+    ],
+    "mudrok_buff_01_hit": [
+      {
+        "name": "mdrock_buff_01_hit",
+        "duration": 0.5,
+        "tracks": 8
+      }
+    ],
+    "mudrok_buff_01_end": [
+      {
+        "name": "mdrock_buff_01_end",
+        "duration": 0.699999988079071,
+        "tracks": 20
+      }
+    ]
+  },
+  "nodes": {
+    "mudrok_buff_01_start": 12,
+    "mudrok_buff_01_hit": 6,
+    "mudrok_buff_01_end": 12
+  }
+}

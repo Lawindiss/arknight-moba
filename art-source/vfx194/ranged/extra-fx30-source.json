@@ -1,0 +1,8545 @@
+{
+  "source": {
+    "runtime": "D:/CodexBuild/ark-moba-vfx194-all-05/game/assets/runtime-05-3fb10a80b5e239d2ddd2.js",
+    "sha256": "3fb10a80b5e239d2ddd2cebcb1d4666f054540b45e56ad9b89deb7e7c56de8eb",
+    "offset": 32260736,
+    "selectedHero": "exusiai"
+  },
+  "data": {
+    "2": {
+      "attack": [
+        {
+          "name": "glow",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "mudrok_00#X_05_C",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 3,
+          "life": {
+            "state": 0,
+            "min": 5,
+            "max": 0.15
+          },
+          "speed": {
+            "state": 0,
+            "min": 5,
+            "max": 0
+          },
+          "size": {
+            "state": 0,
+            "min": 1,
+            "max": 1.3
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 25,
+            "radius": 1,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0.0757,
+                  1,
+                  0.9843,
+                  0.9451
+                ],
+                [
+                  0.2629,
+                  0.9118,
+                  0.3547,
+                  0.1475
+                ],
+                [
+                  0.5279,
+                  0.625,
+                  0.0982,
+                  0.0551
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.0558,
+                  1
+                ],
+                [
+                  0.3964,
+                  0.1686
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0,
+                0.2115,
+                1
+              ],
+              "v": [
+                0,
+                0.79502,
+                1
+              ],
+              "in": [
+                1,
+                3.7581,
+                0.26
+              ],
+              "out": [
+                3.7581,
+                0.26,
+                1
+              ],
+              "mode": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 1,
+            "ty": 1,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 1,
+              "min": 0.9999,
+              "max": 0.9999,
+              "curve": {
+                "t": [
+                  0,
+                  1
+                ],
+                "v": [
+                  0,
+                  1
+                ],
+                "in": [
+                  0,
+                  1
+                ],
+                "out": [
+                  1,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": false,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": false,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 0,
+          "alignment": 2,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_TintColor": [
+              1,
+              1,
+              1,
+              0.501960813999176
+            ],
+            "_UVTween": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DstBlend": 0,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "mudrok_00#X_05_C"
+          }
+        },
+        {
+          "name": "ci_01 (1)",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "special_object_angel2_05",
+          "pos": [
+            -0.087,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                -0.08699999749660492,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                -0.7071068286895752,
+                0,
+                0.7071068286895752
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.4,
+          "delay": 0,
+          "loop": false,
+          "maxP": 5,
+          "life": {
+            "state": 3,
+            "min": 0.2,
+            "max": 0.5
+          },
+          "speed": {
+            "state": 0,
+            "min": 0,
+            "max": 0.001
+          },
+          "size": {
+            "state": 3,
+            "min": 0.8,
+            "max": 1
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 15,
+            "radius": 0.01,
+            "thickness": 0.3,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.0882,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 0.5,
+            "curve": {
+              "t": [
+                0,
+                0.2507,
+                1
+              ],
+              "v": [
+                0.19933,
+                0.8681,
+                1
+              ],
+              "in": [
+                1,
+                2.6674,
+                0.176
+              ],
+              "out": [
+                2.6674,
+                0.176,
+                1
+              ],
+              "mode": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 1,
+            "ty": 8,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 3,
+              "min": 0,
+              "max": 0.9999
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 1,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": true,
+            "emission": true,
+            "color": false,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": true,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": true,
+            "lights": false
+          },
+          "renderMode": 1,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_MainColor": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "_TintColor": [
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176
+            ],
+            "_UVTween": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.1469999998807907,
+            "_BumpScale": 1,
+            "_CullMode": 0,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DissolvTexChannel": 0,
+            "_DissolveUSpeed": 0,
+            "_DissolveVSpeed": 0,
+            "_DisturbInfluenceDissolveUV": 0,
+            "_DisturbInfluenceMainUV": 1,
+            "_DisturbTexChannel": 0,
+            "_DisturbUSpeed": 0,
+            "_DisturbVSpeed": 0,
+            "_DstBlend": 10,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_HGCustomVertexStream": 1,
+            "_IntensityU": 0,
+            "_IntensityV": 0,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_MainUSpeed": 0,
+            "_MainVSpeed": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Opacity": 1,
+            "_Parallax": 0.019999999552965164,
+            "_PremultiplyAlpha": 5,
+            "_RamTexChannel": 0,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_DissolveTex": "flow_104",
+            "_MainTex": "special_object_angel2_05"
+          }
+        },
+        {
+          "name": "darkglow",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "mudrok_00#X_05_C",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 1,
+          "delay": 0,
+          "loop": false,
+          "maxP": 1,
+          "life": {
+            "state": 0,
+            "min": 5,
+            "max": 0.45
+          },
+          "speed": {
+            "state": 0,
+            "min": 5,
+            "max": 0
+          },
+          "size": {
+            "state": 0,
+            "min": 1,
+            "max": 1.5
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              0.6324,
+              0.5859,
+              0.5859,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 25,
+            "radius": 1,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 0,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  0.9843,
+                  0.9451
+                ],
+                [
+                  0.1773,
+                  0.9044,
+                  0.4488,
+                  0.2793
+                ],
+                [
+                  0.4741,
+                  0.625,
+                  0.0982,
+                  0.0551
+                ],
+                [
+                  0.7755,
+                  0.1029,
+                  0.0183,
+                  0.0114
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.1059,
+                  1
+                ],
+                [
+                  0.3705,
+                  0.2638
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0,
+                0.222,
+                1
+              ],
+              "v": [
+                0.49834,
+                0.89801,
+                1
+              ],
+              "in": [
+                1,
+                1.8004,
+                0.1311
+              ],
+              "out": [
+                1.8004,
+                0.1311,
+                1
+              ],
+              "mode": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 1,
+            "ty": 1,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 1,
+              "min": 0.9999,
+              "max": 0.9999,
+              "curve": {
+                "t": [
+                  0,
+                  1
+                ],
+                "v": [
+                  0,
+                  1
+                ],
+                "in": [
+                  0,
+                  1
+                ],
+                "out": [
+                  1,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": false,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": false,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 0,
+          "alignment": 2,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_TintColor": [
+              1,
+              1,
+              1,
+              0.501960813999176
+            ],
+            "_UVTween": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DstBlend": 0,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "mudrok_00#X_05_C"
+          }
+        },
+        {
+          "name": "center_01",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "star_44",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 3,
+          "life": {
+            "state": 0,
+            "min": 5,
+            "max": 0.08
+          },
+          "speed": {
+            "state": 0,
+            "min": 5,
+            "max": 0
+          },
+          "size": {
+            "state": 0,
+            "min": 1,
+            "max": 0.6
+          },
+          "rot": {
+            "state": 3,
+            "min": 0,
+            "max": 6.28319
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 25,
+            "radius": 1,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0.2689,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0.6076,
+                  1,
+                  0.7341,
+                  0.4926
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.0518,
+                  1
+                ],
+                [
+                  0.7052,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0,
+                1
+              ],
+              "v": [
+                0,
+                1
+              ],
+              "in": [
+                2,
+                0
+              ],
+              "out": [
+                2,
+                0
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 3,
+            "ty": 3,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 0,
+              "min": 0.9999,
+              "max": 0.66667
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": false,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": false,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 0,
+          "alignment": 2,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_TintColor": [
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176
+            ],
+            "_UVTween": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DstBlend": 0,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "star_44"
+          },
+          "mesh": "exusiai:Cylinder001_0_8813626367538061385"
+        },
+        {
+          "name": "line (1)",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "swire2_trail_01",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                -0.7071068286895752,
+                0,
+                -0.7071068286895752,
+                0
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                -1.771468127742537e-8,
+                5.960464477539063e-8,
+                -1.08468753978741e-8,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 4,
+          "life": {
+            "state": 3,
+            "min": 0.1,
+            "max": 0.35
+          },
+          "speed": {
+            "state": 3,
+            "min": 10,
+            "max": 28
+          },
+          "size": {
+            "state": 3,
+            "min": 0.2,
+            "max": 0.4
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 10,
+            "radius": 0.05,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 15,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  0.9559,
+                  0.8675,
+                  0.7872
+                ],
+                [
+                  0.2928,
+                  0.8456,
+                  0.3557,
+                  0.2114
+                ],
+                [
+                  0.7669,
+                  0.5441,
+                  0.2364,
+                  0
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0.3367,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 0.5,
+            "curve": {
+              "t": [
+                0,
+                1
+              ],
+              "v": [
+                1,
+                0.28178
+              ],
+              "in": [
+                -1,
+                -0.6818
+              ],
+              "out": [
+                -1,
+                -0.6818
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 2,
+            "ty": 2,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 0,
+              "min": 0.9999,
+              "max": 0
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": true,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": true,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 1,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_MainColor": [
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176
+            ],
+            "_TintColor": [
+              1,
+              1,
+              1,
+              0.5
+            ]
+          },
+          "mflt": {
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_CullMode": 0,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DissolveIntensity": 0,
+            "_DissolveUSpeed": 0,
+            "_DissolveVSpeed": 0,
+            "_DstBlend": 10,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_HGCustomVertexStream": 1,
+            "_MainTexChannel": 0,
+            "_MainUSpeed": 0,
+            "_MainVSpeed": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Opacity": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_UseDissolveTex": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "swire2_trail_01"
+          }
+        },
+        {
+          "name": "star_01",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "star_184",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 3,
+          "life": {
+            "state": 0,
+            "min": 5,
+            "max": 0.16
+          },
+          "speed": {
+            "state": 0,
+            "min": 5,
+            "max": 0
+          },
+          "size": {
+            "state": 0,
+            "min": 1,
+            "max": 0.9
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              0.7501,
+              0.5882,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 0,
+            "angle": 25,
+            "radius": 0.01,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.0941,
+                  1
+                ],
+                [
+                  0.5206,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0.0026,
+                1
+              ],
+              "v": [
+                1,
+                0
+              ],
+              "in": [
+                -2.2022,
+                -0.1591
+              ],
+              "out": [
+                -2.2022,
+                -0.1591
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 1.74533
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 1,
+            "ty": 2,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 0,
+              "min": 0.9999,
+              "max": 0
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": false,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": false,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 4,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_MainColor": [
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176
+            ],
+            "_TintColor": [
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.019999999552965164,
+            "_BumpScale": 1,
+            "_CullMode": 0,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DissolveIntensity": 0.029999999329447746,
+            "_DissolveUSpeed": -0.5,
+            "_DissolveVSpeed": 0,
+            "_DstBlend": 10,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_HGCustomVertexStream": 0,
+            "_MainTexChannel": 0,
+            "_MainUSpeed": 0,
+            "_MainVSpeed": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Opacity": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_UseDissolveTex": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "star_184"
+          },
+          "mesh": "exusiai:general_shizi_02_0_-5769826657376962062"
+        },
+        {
+          "name": "glow (1)",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "mudrok_00#X_05_C",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                -1.7763568394002505e-15,
+                -1.1501733361996568e-21,
+                1
+              ],
+              "s": [
+                1,
+                1.000000238418579,
+                1.000000238418579
+              ]
+            }
+          ],
+          "len": 1,
+          "delay": 0,
+          "loop": false,
+          "maxP": 1,
+          "life": {
+            "state": 0,
+            "min": 5,
+            "max": 0.2
+          },
+          "speed": {
+            "state": 0,
+            "min": 5,
+            "max": 0
+          },
+          "size": {
+            "state": 0,
+            "min": 1,
+            "max": 1.4
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 25,
+            "radius": 1,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 0,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0.0757,
+                  1,
+                  0.9843,
+                  0.9451
+                ],
+                [
+                  0.4323,
+                  0.9118,
+                  0.3547,
+                  0.1475
+                ],
+                [
+                  0.7809,
+                  0.625,
+                  0.0982,
+                  0.0551
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.0558,
+                  1
+                ],
+                [
+                  0.3167,
+                  0.1686
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0,
+                1
+              ],
+              "v": [
+                1,
+                0
+              ],
+              "in": [
+                -2,
+                0
+              ],
+              "out": [
+                -2,
+                0
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 1,
+            "ty": 1,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 1,
+              "min": 0.9999,
+              "max": 0.9999,
+              "curve": {
+                "t": [
+                  0,
+                  1
+                ],
+                "v": [
+                  0,
+                  1
+                ],
+                "in": [
+                  0,
+                  1
+                ],
+                "out": [
+                  1,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": false,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": false,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 0,
+          "alignment": 2,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_TintColor": [
+              1,
+              1,
+              1,
+              0.501960813999176
+            ],
+            "_UVTween": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DstBlend": 0,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "mudrok_00#X_05_C"
+          }
+        },
+        {
+          "name": "line_smoke",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "fire_47",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                -0.7071068286895752,
+                0,
+                -0.7071068286895752,
+                0
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 4,
+          "life": {
+            "state": 3,
+            "min": 0.2,
+            "max": 0.4
+          },
+          "speed": {
+            "state": 3,
+            "min": 3,
+            "max": 10
+          },
+          "size": {
+            "state": 3,
+            "min": 0,
+            "max": 0
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 3,
+            "min": 0.15,
+            "max": 0.25
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 30,
+            "radius": 0.1,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.1059,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 0.5,
+            "curve": {
+              "t": [
+                0,
+                1
+              ],
+              "v": [
+                1,
+                0.28178
+              ],
+              "in": [
+                -1,
+                -0.6818
+              ],
+              "out": [
+                -1,
+                -0.6818
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 2,
+            "ty": 2,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 0,
+              "min": 0.9999,
+              "max": 0
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": true,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": true,
+            "force": false,
+            "noise": false,
+            "trail": true,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 0,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1.5,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_MainColor": [
+              1,
+              0.8732251524925232,
+              0.8161764740943909,
+              1
+            ],
+            "_TintColor": [
+              1,
+              1,
+              1,
+              0.5
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.10400000214576721,
+            "_BumpScale": 1,
+            "_CullMode": 0,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DissolvTexChannel": 0,
+            "_DissolveIntensity": 0,
+            "_DissolveUSpeed": -0.05000000074505806,
+            "_DissolveVSpeed": 0,
+            "_DisturbInfluenceDissolveUV": 0,
+            "_DisturbInfluenceMainUV": 1,
+            "_DisturbTexChannel": 0,
+            "_DisturbUSpeed": -0.20000000298023224,
+            "_DisturbVSpeed": 0,
+            "_DstBlend": 1,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_HGCustomVertexStream": 0,
+            "_IntensityU": 0.07999999821186066,
+            "_IntensityV": 0.05999999865889549,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_MainUSpeed": -0.20000000298023224,
+            "_MainVSpeed": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Opacity": 1,
+            "_Parallax": 0.019999999552965164,
+            "_PremultiplyAlpha": 5,
+            "_RamTexChannel": 0,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_UseDissolveTex": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_DissolveTex": "flow_159_2",
+            "_DisturbTex": "flow_71",
+            "_MainTex": "fire_47",
+            "_RamTex": "color_21_1"
+          }
+        },
+        {
+          "name": "star_ab_01",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "star_184",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 3,
+          "life": {
+            "state": 0,
+            "min": 5,
+            "max": 0.16
+          },
+          "speed": {
+            "state": 0,
+            "min": 5,
+            "max": 0
+          },
+          "size": {
+            "state": 0,
+            "min": 1,
+            "max": 1
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 0,
+            "angle": 25,
+            "radius": 0.01,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.1412,
+                  1
+                ],
+                [
+                  0.7868,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0.0026,
+                1
+              ],
+              "v": [
+                1,
+                0
+              ],
+              "in": [
+                -2.2022,
+                -0.1591
+              ],
+              "out": [
+                -2.2022,
+                -0.1591
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 1.74533
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 1,
+            "ty": 2,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 0,
+              "min": 0.9999,
+              "max": 0
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": false,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": false,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 4,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_TintColor": [
+              1,
+              0.2639959454536438,
+              0.09558820724487305,
+              0.501960813999176
+            ],
+            "_UVTween": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DstBlend": 0,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "star_184"
+          },
+          "mesh": "exusiai:general_shizi_02_0_-5769826657376962062"
+        },
+        {
+          "name": "saprk02",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "star_200",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                -0.7071068286895752,
+                0,
+                -0.7071068286895752,
+                0
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.4,
+          "delay": 0,
+          "loop": false,
+          "maxP": 5,
+          "life": {
+            "state": 3,
+            "min": 0.1,
+            "max": 0.3
+          },
+          "speed": {
+            "state": 3,
+            "min": 3,
+            "max": 10
+          },
+          "size": {
+            "state": 3,
+            "min": 0.05,
+            "max": 0.2
+          },
+          "rot": {
+            "state": 3,
+            "min": 0,
+            "max": 6.28319
+          },
+          "grav": {
+            "state": 3,
+            "min": 0.03,
+            "max": 0.1
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              0.7044,
+              0.5956,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 8,
+            "angle": 30,
+            "radius": 0.1,
+            "thickness": 0.5,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 0.85
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 2,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 15,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0,
+                0.3354,
+                1
+              ],
+              "v": [
+                0.00497,
+                1,
+                0.48837
+              ],
+              "in": [
+                0,
+                0,
+                0
+              ],
+              "out": [
+                0,
+                0,
+                0
+              ],
+              "mode": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 2,
+              "min": 0,
+              "max": 0.5,
+              "curve": {
+                "t": [
+                  0,
+                  0.5384,
+                  1
+                ],
+                "v": [
+                  -1,
+                  0.109,
+                  0.17567
+                ],
+                "in": [
+                  0,
+                  1.3891,
+                  0
+                ],
+                "out": [
+                  0,
+                  1.3891,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "minCurve": {
+                "t": [
+                  0,
+                  0.3187,
+                  1
+                ],
+                "v": [
+                  1,
+                  -0.14101,
+                  -0.31352
+                ],
+                "in": [
+                  -2.4911,
+                  -0.7036,
+                  0
+                ],
+                "out": [
+                  -2.4911,
+                  -0.7036,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "y": {
+              "state": 2,
+              "min": 0,
+              "max": 0.2,
+              "curve": {
+                "t": [
+                  0,
+                  0.3773,
+                  1
+                ],
+                "v": [
+                  -1,
+                  0.1039,
+                  -0.14745
+                ],
+                "in": [
+                  0,
+                  0.9531,
+                  0
+                ],
+                "out": [
+                  0,
+                  0.9531,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "minCurve": {
+                "t": [
+                  0,
+                  0.5547,
+                  1
+                ],
+                "v": [
+                  0.91933,
+                  -0.14302,
+                  0.16567
+                ],
+                "in": [
+                  -2.7263,
+                  -0.8591,
+                  0
+                ],
+                "out": [
+                  -2.7263,
+                  -0.8591,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "z": {
+              "state": 2,
+              "min": 0,
+              "max": 1,
+              "curve": {
+                "t": [
+                  0,
+                  1
+                ],
+                "v": [
+                  0,
+                  0
+                ],
+                "in": [
+                  0,
+                  0
+                ],
+                "out": [
+                  0,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0
+                ]
+              },
+              "minCurve": {
+                "t": [
+                  0,
+                  1
+                ],
+                "v": [
+                  0,
+                  0
+                ],
+                "in": [
+                  0,
+                  0
+                ],
+                "out": [
+                  0,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 3,
+              "min": -0.5,
+              "max": -0.2
+            },
+            "y": {
+              "state": 3,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 3,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 1,
+            "ty": 1,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 1,
+              "min": 0.9999,
+              "max": 0.9999,
+              "curve": {
+                "t": [
+                  0,
+                  1
+                ],
+                "v": [
+                  0,
+                  1
+                ],
+                "in": [
+                  0,
+                  1
+                ],
+                "out": [
+                  1,
+                  0
+                ],
+                "mode": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": true,
+            "emission": true,
+            "color": false,
+            "size": true,
+            "rotation": false,
+            "velocity": true,
+            "limit": true,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 1,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_TintColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "mflt": {
+            "_BumpScale": 1,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DstBlend": 0,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_MainTexChannel": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 4,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "star_200"
+          }
+        },
+        {
+          "name": "line",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "swire2_trail_01",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                -0.7071068286895752,
+                0,
+                -0.7071068286895752,
+                0
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 3,
+          "life": {
+            "state": 3,
+            "min": 0.1,
+            "max": 0.35
+          },
+          "speed": {
+            "state": 3,
+            "min": 2,
+            "max": 10
+          },
+          "size": {
+            "state": 3,
+            "min": 0.2,
+            "max": 0.4
+          },
+          "rot": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "grav": {
+            "state": 0,
+            "min": 0,
+            "max": 0
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 30,
+            "radius": 0.1,
+            "thickness": 1,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 5
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 1,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  0.9559,
+                  0.8675,
+                  0.7872
+                ],
+                [
+                  0.2928,
+                  0.8456,
+                  0.3557,
+                  0.2114
+                ],
+                [
+                  0.7669,
+                  0.5441,
+                  0.2364,
+                  0
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0.3367,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 0.5,
+            "curve": {
+              "t": [
+                0,
+                1
+              ],
+              "v": [
+                1,
+                0.28178
+              ],
+              "in": [
+                -1,
+                -0.6818
+              ],
+              "out": [
+                -1,
+                -0.6818
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 0,
+            "min": 0.7854,
+            "max": 0.7854
+          },
+          "vel": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 2,
+            "ty": 2,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 0,
+              "min": 0.9999,
+              "max": 0
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 0,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": true,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": false,
+            "velocity": false,
+            "limit": true,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 1,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_MainColor": [
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176
+            ],
+            "_TintColor": [
+              1,
+              1,
+              1,
+              0.5
+            ]
+          },
+          "mflt": {
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_CullMode": 0,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DissolveIntensity": 0,
+            "_DissolveUSpeed": 0,
+            "_DissolveVSpeed": 0,
+            "_DstBlend": 10,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_HGCustomVertexStream": 1,
+            "_MainTexChannel": 0,
+            "_MainUSpeed": 0,
+            "_MainVSpeed": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Opacity": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_UseDissolveTex": 0,
+            "_ZTest": 0,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "swire2_trail_01"
+          }
+        },
+        {
+          "name": "spark01",
+          "effect": "angel2_skill_3_loop_start_01",
+          "tex": "star_227",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "transformChain": [
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "p": [
+                0,
+                0,
+                0
+              ],
+              "r": [
+                -0.7071068286895752,
+                0,
+                -0.7071068286895752,
+                0
+              ],
+              "s": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "len": 0.5,
+          "delay": 0,
+          "loop": false,
+          "maxP": 5,
+          "life": {
+            "state": 3,
+            "min": 0.3,
+            "max": 0.8
+          },
+          "speed": {
+            "state": 3,
+            "min": 5,
+            "max": 15
+          },
+          "size": {
+            "state": 3,
+            "min": 0.1,
+            "max": 0.12
+          },
+          "rot": {
+            "state": 3,
+            "min": 0,
+            "max": 6.28319
+          },
+          "grav": {
+            "state": 3,
+            "min": 0.01,
+            "max": 0.05
+          },
+          "startColor": {
+            "state": 0,
+            "maxColor": [
+              0.9191,
+              0.2443,
+              0.1081,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "shape": {
+            "type": 4,
+            "angle": 30,
+            "radius": 0.05,
+            "thickness": 0.3,
+            "arc": 360,
+            "placement": 0,
+            "position": null,
+            "rotation": null,
+            "scale": null,
+            "randomDir": 0,
+            "sphericalDir": 0,
+            "alignToDir": false,
+            "radiusMode": null,
+            "meshShape": null,
+            "box": null,
+            "length": 1
+          },
+          "bursts": [
+            {
+              "t": 0,
+              "n": 2,
+              "repeat": 0.009999999776482582,
+              "cycles": 1,
+              "prob": 1
+            }
+          ],
+          "rate": 10,
+          "color": {
+            "state": 1,
+            "maxColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "minColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "grad": {
+              "c": [
+                [
+                  0.3367,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  0.9104,
+                  0.4706,
+                  0.4706,
+                  0.4706
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.0618,
+                  1
+                ],
+                [
+                  0.9203,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            },
+            "minGrad": {
+              "c": [
+                [
+                  0,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              "a": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "mode": 0,
+              "space": 0
+            }
+          },
+          "sizeCurve": {
+            "state": 1,
+            "min": 1,
+            "max": 1,
+            "curve": {
+              "t": [
+                0,
+                1
+              ],
+              "v": [
+                1,
+                0
+              ],
+              "in": [
+                -1.6234,
+                -0.1151
+              ],
+              "out": [
+                -1.6234,
+                -0.1151
+              ],
+              "mode": [
+                0,
+                0
+              ]
+            }
+          },
+          "rotOverLife": {
+            "state": 3,
+            "min": 1.39626,
+            "max": -1.74533
+          },
+          "vel": {
+            "x": {
+              "state": 3,
+              "min": 0.2,
+              "max": -0.2
+            },
+            "y": {
+              "state": 3,
+              "min": 0.2,
+              "max": -0.2
+            },
+            "z": {
+              "state": 3,
+              "min": 0.2,
+              "max": -0.2
+            },
+            "orbitalX": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalY": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "orbitalZ": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "radial": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "speedMod": {
+              "state": 0,
+              "min": 1,
+              "max": 1
+            },
+            "space": 0
+          },
+          "force": {
+            "x": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "y": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "z": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "randomize": false,
+            "space": 0
+          },
+          "uv": {
+            "tx": 3,
+            "ty": 3,
+            "mode": 0,
+            "cycles": 1,
+            "fps": 30,
+            "frameOverTime": {
+              "state": 3,
+              "min": 0,
+              "max": 0.9999
+            },
+            "startFrame": {
+              "state": 0,
+              "min": 0,
+              "max": 0
+            },
+            "timeMode": 0,
+            "animationType": 1,
+            "rowMode": 1,
+            "uvChannelMask": -1
+          },
+          "enabled": {
+            "init": true,
+            "shape": true,
+            "emission": true,
+            "color": true,
+            "size": true,
+            "rotation": true,
+            "velocity": true,
+            "limit": true,
+            "force": false,
+            "noise": false,
+            "trail": false,
+            "sub": false,
+            "uv": false,
+            "lights": false
+          },
+          "renderMode": 0,
+          "alignment": 0,
+          "uvrect": {
+            "s": [
+              1,
+              1
+            ],
+            "o": [
+              0,
+              0
+            ]
+          },
+          "mcol": {
+            "_Color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "_EmissionColor": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "_TintColor": [
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176,
+              0.501960813999176
+            ],
+            "_UVTween": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "mflt": {
+            "_Amount": 0,
+            "_BorderWidth": 0.00009999999747378752,
+            "_BumpScale": 1,
+            "_Cutoff": 0.5,
+            "_DetailNormalMapScale": 1,
+            "_DstBlend": 0,
+            "_GlossMapScale": 1,
+            "_Glossiness": 0.5,
+            "_GlossyReflections": 1,
+            "_InvFade": 1,
+            "_MainTexChannel": 0,
+            "_Metallic": 0,
+            "_Mode": 0,
+            "_OcclusionStrength": 1,
+            "_Parallax": 0.019999999552965164,
+            "_SmoothnessTextureChannel": 0,
+            "_SpecularHighlights": 1,
+            "_SrcBlend": 1,
+            "_UVSec": 0,
+            "_ZTest": 4,
+            "_ZWrite": 1
+          },
+          "texenv": {
+            "_MainTex": "star_227"
+          }
+        }
+      ]
+    }
+  },
+  "meshes": {
+    "exusiai:Cylinder001_0_8813626367538061385": {
+      "v": [
+        [
+          -0.0038223599549382925,
+          -0.17516441643238068,
+          0
+        ],
+        [
+          -0.00018191397248301655,
+          -0.008332150056958199,
+          0
+        ],
+        [
+          -0.0018039345741271973,
+          -0.008136586286127567,
+          0
+        ],
+        [
+          -0.03792180120944977,
+          -0.1710529625415802,
+          0
+        ],
+        [
+          -0.0033566304482519627,
+          -0.007628322578966618,
+          0
+        ],
+        [
+          -0.008766651153564453,
+          -0.4017486572265625,
+          0
+        ],
+        [
+          -0.07056393474340439,
+          -0.16036807000637054,
+          0
+        ],
+        [
+          -0.004780330695211887,
+          -0.00682693300768733,
+          0
+        ],
+        [
+          -0.08697551488876343,
+          -0.39231887459754944,
+          0
+        ],
+        [
+          -0.10049407929182053,
+          -0.14352045953273773,
+          0
+        ],
+        [
+          -0.006020335014909506,
+          -0.00576317822560668,
+          0
+        ],
+        [
+          -0.16260100901126862,
+          -0.7334413528442383,
+          0
+        ],
+        [
+          -0.016389312222599983,
+          -0.7510703206062317,
+          0
+        ],
+        [
+          -0.1618419736623764,
+          -0.36781248450279236,
+          0
+        ],
+        [
+          -0.12656258046627045,
+          -0.12115737050771713,
+          0
+        ],
+        [
+          -0.007028981111943722,
+          -0.004477941896766424,
+          0
+        ],
+        [
+          -0.27821147441864014,
+          -1.254923939704895,
+          0
+        ],
+        [
+          -0.02804206870496273,
+          -1.28508722782135,
+          0
+        ],
+        [
+          -0.5176892876625061,
+          -1.1765344142913818,
+          0
+        ],
+        [
+          -0.30256399512290955,
+          -0.6876266598701477,
+          0
+        ],
+        [
+          -0.7372709512710571,
+          -1.0529327392578125,
+          0
+        ],
+        [
+          -0.43089866638183594,
+          -0.6153873801231384,
+          0
+        ],
+        [
+          -0.9285213947296143,
+          -0.8888664245605469,
+          0
+        ],
+        [
+          -0.2304883897304535,
+          -0.32917162775993347,
+          0
+        ],
+        [
+          -0.5426751971244812,
+          -0.5194987654685974,
+          0
+        ],
+        [
+          -1.0840893983840942,
+          -0.6906416416168213,
+          0
+        ],
+        [
+          -0.2902778089046478,
+          -0.2778806984424591,
+          0
+        ],
+        [
+          -0.6335970163345337,
+          -0.4036460816860199,
+          0
+        ],
+        [
+          -1.1979963779449463,
+          -0.46587568521499634,
+          0
+        ],
+        [
+          -0.1477673053741455,
+          -0.09413822740316391,
+          0
+        ],
+        [
+          -0.007767528761178255,
+          -0.003020648378878832,
+          0
+        ],
+        [
+          -0.3389120101928711,
+          -0.215910866856575,
+          0
+        ],
+        [
+          -0.7001699805259705,
+          -0.27228155732154846,
+          0
+        ],
+        [
+          -1.2658650875091553,
+          -0.2232065498828888,
+          0
+        ],
+        [
+          -0.16329345107078552,
+          -0.06350143253803253,
+          0
+        ],
+        [
+          -0.008207548409700394,
+          -0.0014472493203356862,
+          0
+        ],
+        [
+          -0.37452200055122375,
+          -0.14564375579357147,
+          0
+        ],
+        [
+          -0.7398358583450317,
+          -0.13045327365398407,
+          0
+        ],
+        [
+          -1.2850873470306396,
+          0.028040427714586258,
+          0
+        ],
+        [
+          -0.17254433035850525,
+          -0.03042430803179741,
+          0
+        ],
+        [
+          -0.008332199417054653,
+          0.00018175720470026135,
+          0
+        ],
+        [
+          -0.39573934674263,
+          -0.0697796642780304,
+          0
+        ],
+        [
+          -0.7510703802108765,
+          0.016388168558478355,
+          0
+        ],
+        [
+          -1.2549242973327637,
+          0.2782095968723297,
+          0
+        ],
+        [
+          -0.17516444623470306,
+          0.003822026075795293,
+          0
+        ],
+        [
+          -0.008136636577546597,
+          0.0018037775298580527,
+          0
+        ],
+        [
+          -0.4017487168312073,
+          0.008766021579504013,
+          0
+        ],
+        [
+          -0.7334415912628174,
+          0.16259978711605072,
+          0
+        ],
+        [
+          -1.1765353679656982,
+          0.5176874399185181,
+          0
+        ],
+        [
+          -0.17105306684970856,
+          0.03792143240571022,
+          0
+        ],
+        [
+          -0.007628377061337233,
+          0.0033564686309546232,
+          0
+        ],
+        [
+          -0.392318993806839,
+          0.08697482943534851,
+          0
+        ],
+        [
+          -0.6876270174980164,
+          0.3025628328323364,
+          0
+        ],
+        [
+          -1.0529327392578125,
+          0.7372708916664124,
+          0
+        ],
+        [
+          -0.16036823391914368,
+          0.07056356221437454,
+          0
+        ],
+        [
+          -0.006826978642493486,
+          0.004780180752277374,
+          0
+        ],
+        [
+          -0.36781275272369385,
+          0.1618412584066391,
+          0
+        ],
+        [
+          -0.6153874397277832,
+          0.4308984577655792,
+          0
+        ],
+        [
+          -0.8888665437698364,
+          0.9285213947296143,
+          0
+        ],
+        [
+          -0.14352048933506012,
+          0.10049394518136978,
+          0
+        ],
+        [
+          -0.005763221997767687,
+          0.006020187400281429,
+          0
+        ],
+        [
+          -0.32917165756225586,
+          0.23048822581768036,
+          0
+        ],
+        [
+          -0.5194988250732422,
+          0.5426750183105469,
+          0
+        ],
+        [
+          -0.6906417608261108,
+          1.0840892791748047,
+          0
+        ],
+        [
+          -0.12115740776062012,
+          0.1265624463558197,
+          0
+        ],
+        [
+          -0.004478005692362785,
+          0.007028847932815552,
+          0
+        ],
+        [
+          -0.2778806984424591,
+          0.2902776300907135,
+          0
+        ],
+        [
+          -0.4036461412906647,
+          0.6335968375205994,
+          0
+        ],
+        [
+          -0.46587589383125305,
+          1.1979964971542358,
+          0
+        ],
+        [
+          -0.09413829445838928,
+          0.14776720106601715,
+          0
+        ],
+        [
+          -0.003020691219717264,
+          0.007767381612211466,
+          0
+        ],
+        [
+          -0.21591094136238098,
+          0.33891186118125916,
+          0
+        ],
+        [
+          -0.27228155732154846,
+          0.7001699805259705,
+          0
+        ],
+        [
+          -0.2232065498828888,
+          1.2658650875091553,
+          0
+        ],
+        [
+          -0.06350148469209671,
+          0.16329333186149597,
+          0
+        ],
+        [
+          -0.0014472934417426586,
+          0.008207402192056179,
+          0
+        ],
+        [
+          -0.14564383029937744,
+          0.374521940946579,
+          0
+        ],
+        [
+          -0.13045331835746765,
+          0.7398357391357422,
+          0
+        ],
+        [
+          0.028040427714586258,
+          1.2850873470306396,
+          0
+        ],
+        [
+          -0.030424341559410095,
+          0.1725442111492157,
+          0
+        ],
+        [
+          0.00018171309784520417,
+          0.008332053199410439,
+          0
+        ],
+        [
+          -0.06977971643209457,
+          0.39573928713798523,
+          0
+        ],
+        [
+          0.016388244926929474,
+          0.7510702610015869,
+          0
+        ],
+        [
+          0.2782098352909088,
+          1.2549244165420532,
+          0
+        ],
+        [
+          0.0038219785783439875,
+          0.17516429722309113,
+          0
+        ],
+        [
+          0.0018037199042737484,
+          0.00813646987080574,
+          0
+        ],
+        [
+          0.008766002021729946,
+          0.4017486572265625,
+          0
+        ],
+        [
+          0.16259990632534027,
+          0.7334414720535278,
+          0
+        ],
+        [
+          0.5176877975463867,
+          1.1765351295471191,
+          0
+        ],
+        [
+          0.037921447306871414,
+          0.1710529327392578,
+          0
+        ],
+        [
+          0.003356424393132329,
+          0.007628229912370443,
+          0
+        ],
+        [
+          0.08697491139173508,
+          0.3923189342021942,
+          0
+        ],
+        [
+          0.30256301164627075,
+          0.6876269578933716,
+          0
+        ],
+        [
+          0.737271249294281,
+          1.0529325008392334,
+          0
+        ],
+        [
+          0.07056356221437454,
+          0.16036805510520935,
+          0
+        ],
+        [
+          0.004780136048793793,
+          0.006826832890510559,
+          0
+        ],
+        [
+          0.16184134781360626,
+          0.3678126037120819,
+          0
+        ],
+        [
+          0.4308987259864807,
+          0.6153872013092041,
+          0
+        ],
+        [
+          0.9285218715667725,
+          0.888866126537323,
+          0
+        ],
+        [
+          0.10049398988485336,
+          0.14352034032344818,
+          0
+        ],
+        [
+          0.00602014409378171,
+          0.005763074848800898,
+          0
+        ],
+        [
+          0.2304883450269699,
+          0.3291715681552887,
+          0
+        ],
+        [
+          0.5426751971244812,
+          0.5194984078407288,
+          0
+        ],
+        [
+          1.084089756011963,
+          0.6906409859657288,
+          0
+        ],
+        [
+          0.1265624612569809,
+          0.1211571916937828,
+          0
+        ],
+        [
+          0.007028790656477213,
+          0.004477838985621929,
+          0
+        ],
+        [
+          0.29027777910232544,
+          0.2778804898262024,
+          0
+        ],
+        [
+          0.6335970759391785,
+          0.4036456346511841,
+          0
+        ],
+        [
+          1.1979966163635254,
+          0.4658749997615814,
+          0
+        ],
+        [
+          0.14776720106601715,
+          0.09413804858922958,
+          0
+        ],
+        [
+          0.007767324335873127,
+          0.003020525211468339,
+          0
+        ],
+        [
+          0.3389119505882263,
+          0.2159106433391571,
+          0
+        ],
+        [
+          0.70017009973526,
+          0.2722809612751007,
+          0
+        ],
+        [
+          1.2658653259277344,
+          0.22320567071437836,
+          0
+        ],
+        [
+          0.16329337656497955,
+          0.06350123882293701,
+          0
+        ],
+        [
+          0.008207357488572598,
+          0.001447146525606513,
+          0
+        ],
+        [
+          0.37452197074890137,
+          0.1456434726715088,
+          0
+        ],
+        [
+          0.7398359775543213,
+          0.1304527372121811,
+          0
+        ],
+        [
+          1.2850873470306396,
+          -0.028041265904903412,
+          0
+        ],
+        [
+          0.1725442260503769,
+          0.03042411245405674,
+          0
+        ],
+        [
+          0.008332009427249432,
+          -0.00018186031957156956,
+          0
+        ],
+        [
+          0.39573928713798523,
+          0.06977935880422592,
+          0
+        ],
+        [
+          0.7510702610015869,
+          -0.016388816758990288,
+          0
+        ],
+        [
+          1.2549241781234741,
+          -0.27821066975593567,
+          0
+        ],
+        [
+          0.17516425251960754,
+          -0.003822226542979479,
+          0
+        ],
+        [
+          0.008136419579386711,
+          -0.0018038767157122493,
+          0
+        ],
+        [
+          0.40174856781959534,
+          -0.008766365237534046,
+          0
+        ],
+        [
+          0.7334414720535278,
+          -0.1626005321741104,
+          0
+        ],
+        [
+          1.17653489112854,
+          -0.5176885724067688,
+          0
+        ],
+        [
+          0.17105285823345184,
+          -0.037921659648418427,
+          0
+        ],
+        [
+          0.007628182414919138,
+          -0.0033565768972039223,
+          0
+        ],
+        [
+          0.3923189043998718,
+          -0.08697527647018433,
+          0
+        ],
+        [
+          0.6876266598701477,
+          -0.30256351828575134,
+          0
+        ],
+        [
+          1.0529320240020752,
+          -0.7372719645500183,
+          0
+        ],
+        [
+          0.1603679656982422,
+          -0.07056379318237305,
+          0
+        ],
+        [
+          0.006826784461736679,
+          -0.004780289717018604,
+          0
+        ],
+        [
+          0.36781248450279236,
+          -0.16184169054031372,
+          0
+        ],
+        [
+          0.6153869032859802,
+          -0.4308992326259613,
+          0
+        ],
+        [
+          0.8888654112815857,
+          -0.9285224080085754,
+          0
+        ],
+        [
+          0.14352025091648102,
+          -0.10049421340227127,
+          0
+        ],
+        [
+          0.005763027351349592,
+          -0.006020295433700085,
+          0
+        ],
+        [
+          0.3291713297367096,
+          -0.23048867285251617,
+          0
+        ],
+        [
+          0.5194981098175049,
+          -0.5426756739616394,
+          0
+        ],
+        [
+          0.690640389919281,
+          -1.084090232849121,
+          0
+        ],
+        [
+          0.12115708738565445,
+          -0.1265626698732376,
+          0
+        ],
+        [
+          0.004477794747799635,
+          -0.007028937339782715,
+          0
+        ],
+        [
+          0.2778802812099457,
+          -0.2902780771255493,
+          0
+        ],
+        [
+          0.40364524722099304,
+          -0.6335973739624023,
+          0
+        ],
+        [
+          0.46587425470352173,
+          -1.197996973991394,
+          0
+        ],
+        [
+          0.09413794428110123,
+          -0.14776740968227386,
+          0
+        ],
+        [
+          0.003020481439307332,
+          -0.007767471019178629,
+          0
+        ],
+        [
+          0.21591049432754517,
+          -0.3389122188091278,
+          0
+        ],
+        [
+          0.2722805142402649,
+          -0.7001703381538391,
+          0
+        ],
+        [
+          0.2232050597667694,
+          -1.2658653259277344,
+          0
+        ],
+        [
+          0.06350109726190567,
+          -0.1632935255765915,
+          0
+        ],
+        [
+          0.001447088667191565,
+          -0.008207525126636028,
+          0
+        ],
+        [
+          0.1456431895494461,
+          -0.3745221495628357,
+          0
+        ],
+        [
+          0.1304522454738617,
+          -0.7398360967636108,
+          0
+        ],
+        [
+          -0.02804206870496273,
+          -1.28508722782135,
+          0
+        ],
+        [
+          -0.016389312222599983,
+          -0.7510703206062317,
+          0
+        ],
+        [
+          0.030423978343605995,
+          -0.17254433035850525,
+          0
+        ],
+        [
+          -0.00018191397248301655,
+          -0.008332150056958199,
+          0
+        ],
+        [
+          -0.0038223599549382925,
+          -0.17516441643238068,
+          0
+        ],
+        [
+          0.06977906823158264,
+          -0.39573943614959717,
+          0
+        ],
+        [
+          -0.008766651153564453,
+          -0.4017486572265625,
+          0
+        ]
+      ],
+      "uv": [
+        [
+          0.9999987483024597,
+          0.18181775510311127
+        ],
+        [
+          0.9999987483024597,
+          7.566677595605142e-8
+        ],
+        [
+          0.969635546207428,
+          7.566677595605142e-8
+        ],
+        [
+          0.969635546207428,
+          0.18181775510311127
+        ],
+        [
+          0.9382988214492798,
+          7.566677595605142e-8
+        ],
+        [
+          0.9999987483024597,
+          0.3636355996131897
+        ],
+        [
+          0.9382988214492798,
+          0.18181775510311127
+        ],
+        [
+          0.9069622755050659,
+          7.566677595605142e-8
+        ],
+        [
+          0.969635546207428,
+          0.3636355996131897
+        ],
+        [
+          0.9069622755050659,
+          0.18181775510311127
+        ],
+        [
+          0.8756258487701416,
+          7.566677595605142e-8
+        ],
+        [
+          0.969635546207428,
+          0.6363622546195984
+        ],
+        [
+          0.9999987483024597,
+          0.6363622546195984
+        ],
+        [
+          0.9382988214492798,
+          0.3636358380317688
+        ],
+        [
+          0.8756258487701416,
+          0.18181775510311127
+        ],
+        [
+          0.8442891240119934,
+          4.365112999948906e-7
+        ],
+        [
+          0.969635546207428,
+          0.9999977946281433
+        ],
+        [
+          0.9999987483024597,
+          0.9999977946281433
+        ],
+        [
+          0.9382988214492798,
+          0.9999977946281433
+        ],
+        [
+          0.9382988214492798,
+          0.6363624930381775
+        ],
+        [
+          0.9069622755050659,
+          0.9999977946281433
+        ],
+        [
+          0.9069622755050659,
+          0.6363624930381775
+        ],
+        [
+          0.8756258487701416,
+          0.9999977946281433
+        ],
+        [
+          0.9069622755050659,
+          0.3636358380317688
+        ],
+        [
+          0.8756258487701416,
+          0.6363624930381775
+        ],
+        [
+          0.8442891240119934,
+          0.9999977946281433
+        ],
+        [
+          0.8756258487701416,
+          0.3636358380317688
+        ],
+        [
+          0.8442891240119934,
+          0.6363624930381775
+        ],
+        [
+          0.8129526972770691,
+          0.9999977946281433
+        ],
+        [
+          0.8442891240119934,
+          0.18181824684143066
+        ],
+        [
+          0.8129526972770691,
+          4.365112999948906e-7
+        ],
+        [
+          0.8442891240119934,
+          0.3636358380317688
+        ],
+        [
+          0.8129526972770691,
+          0.6363624930381775
+        ],
+        [
+          0.7816160321235657,
+          0.9999977946281433
+        ],
+        [
+          0.8129526972770691,
+          0.18181824684143066
+        ],
+        [
+          0.7816160321235657,
+          4.365112999948906e-7
+        ],
+        [
+          0.8129526972770691,
+          0.3636358380317688
+        ],
+        [
+          0.7816160321235657,
+          0.6363624930381775
+        ],
+        [
+          0.750279426574707,
+          0.9999977946281433
+        ],
+        [
+          0.7816160321235657,
+          0.18181824684143066
+        ],
+        [
+          0.750279426574707,
+          4.365112999948906e-7
+        ],
+        [
+          0.7816160321235657,
+          0.3636358380317688
+        ],
+        [
+          0.750279426574707,
+          0.6363624930381775
+        ],
+        [
+          0.7189427614212036,
+          0.9999977946281433
+        ],
+        [
+          0.750279426574707,
+          0.18181824684143066
+        ],
+        [
+          0.7189427614212036,
+          4.365112999948906e-7
+        ],
+        [
+          0.750279426574707,
+          0.3636358380317688
+        ],
+        [
+          0.7189427614212036,
+          0.6363624930381775
+        ],
+        [
+          0.6876060962677002,
+          0.9999977946281433
+        ],
+        [
+          0.7189427614212036,
+          0.18181824684143066
+        ],
+        [
+          0.6876060962677002,
+          4.365112999948906e-7
+        ],
+        [
+          0.7189427614212036,
+          0.3636358380317688
+        ],
+        [
+          0.6876060962677002,
+          0.6363624930381775
+        ],
+        [
+          0.6562694907188416,
+          0.9999977946281433
+        ],
+        [
+          0.6876060962677002,
+          0.18181824684143066
+        ],
+        [
+          0.6562694907188416,
+          4.365112999948906e-7
+        ],
+        [
+          0.6876060962677002,
+          0.3636358380317688
+        ],
+        [
+          0.6562694907188416,
+          0.6363624930381775
+        ],
+        [
+          0.6249330043792725,
+          0.9999977946281433
+        ],
+        [
+          0.6562694907188416,
+          0.18181824684143066
+        ],
+        [
+          0.6249330043792725,
+          4.365112999948906e-7
+        ],
+        [
+          0.6562694907188416,
+          0.3636358380317688
+        ],
+        [
+          0.6249330043792725,
+          0.6363624930381775
+        ],
+        [
+          0.5935964584350586,
+          0.9999977946281433
+        ],
+        [
+          0.6249330043792725,
+          0.18181824684143066
+        ],
+        [
+          0.5935964584350586,
+          4.365112999948906e-7
+        ],
+        [
+          0.6249330043792725,
+          0.3636358380317688
+        ],
+        [
+          0.5935964584350586,
+          0.6363624930381775
+        ],
+        [
+          0.5622598528862,
+          0.9999977946281433
+        ],
+        [
+          0.5935964584350586,
+          0.18181824684143066
+        ],
+        [
+          0.5622598528862,
+          4.365112999948906e-7
+        ],
+        [
+          0.5935964584350586,
+          0.3636358380317688
+        ],
+        [
+          0.5622598528862,
+          0.6363624930381775
+        ],
+        [
+          0.530923068523407,
+          0.9999977946281433
+        ],
+        [
+          0.5622598528862,
+          0.18181824684143066
+        ],
+        [
+          0.530923068523407,
+          4.365112999948906e-7
+        ],
+        [
+          0.5622598528862,
+          0.3636358380317688
+        ],
+        [
+          0.530923068523407,
+          0.6363624930381775
+        ],
+        [
+          0.4995865821838379,
+          0.9999977946281433
+        ],
+        [
+          0.530923068523407,
+          0.18181824684143066
+        ],
+        [
+          0.4995865821838379,
+          4.365112999948906e-7
+        ],
+        [
+          0.530923068523407,
+          0.3636358380317688
+        ],
+        [
+          0.4995865821838379,
+          0.6363624930381775
+        ],
+        [
+          0.4682499170303345,
+          0.9999977946281433
+        ],
+        [
+          0.4995865821838379,
+          0.18181824684143066
+        ],
+        [
+          0.4682499170303345,
+          4.365112999948906e-7
+        ],
+        [
+          0.4995865821838379,
+          0.3636358380317688
+        ],
+        [
+          0.4682499170303345,
+          0.6363624930381775
+        ],
+        [
+          0.43691331148147583,
+          0.9999977946281433
+        ],
+        [
+          0.4682499170303345,
+          0.18181824684143066
+        ],
+        [
+          0.43691331148147583,
+          4.365112999948906e-7
+        ],
+        [
+          0.4682499170303345,
+          0.3636358380317688
+        ],
+        [
+          0.43691331148147583,
+          0.6363624930381775
+        ],
+        [
+          0.40557661652565,
+          0.9999977946281433
+        ],
+        [
+          0.43691331148147583,
+          0.18181824684143066
+        ],
+        [
+          0.40557661652565,
+          4.365112999948906e-7
+        ],
+        [
+          0.43691331148147583,
+          0.3636358380317688
+        ],
+        [
+          0.40557661652565,
+          0.6363624930381775
+        ],
+        [
+          0.3742400109767914,
+          0.9999977946281433
+        ],
+        [
+          0.40557661652565,
+          0.18181824684143066
+        ],
+        [
+          0.3742400109767914,
+          4.365112999948906e-7
+        ],
+        [
+          0.40557661652565,
+          0.3636358380317688
+        ],
+        [
+          0.3742400109767914,
+          0.6363624930381775
+        ],
+        [
+          0.34290340542793274,
+          0.9999977946281433
+        ],
+        [
+          0.3742400109767914,
+          0.18181824684143066
+        ],
+        [
+          0.34290340542793274,
+          4.365112999948906e-7
+        ],
+        [
+          0.3742400109767914,
+          0.3636358380317688
+        ],
+        [
+          0.34290340542793274,
+          0.6363624930381775
+        ],
+        [
+          0.3115668296813965,
+          0.9999977946281433
+        ],
+        [
+          0.34290340542793274,
+          0.18181824684143066
+        ],
+        [
+          0.3115668296813965,
+          4.365112999948906e-7
+        ],
+        [
+          0.34290340542793274,
+          0.3636358380317688
+        ],
+        [
+          0.3115668296813965,
+          0.6363624930381775
+        ],
+        [
+          0.2802301049232483,
+          0.9999977946281433
+        ],
+        [
+          0.3115668296813965,
+          0.18181824684143066
+        ],
+        [
+          0.2802301049232483,
+          4.365112999948906e-7
+        ],
+        [
+          0.3115668296813965,
+          0.3636358380317688
+        ],
+        [
+          0.2802301049232483,
+          0.6363624930381775
+        ],
+        [
+          0.24889357388019562,
+          0.9999982714653015
+        ],
+        [
+          0.2802301049232483,
+          0.18181824684143066
+        ],
+        [
+          0.24889357388019562,
+          4.365112999948906e-7
+        ],
+        [
+          0.2802301049232483,
+          0.3636358380317688
+        ],
+        [
+          0.24889357388019562,
+          0.6363624930381775
+        ],
+        [
+          0.2175569385290146,
+          0.9999982714653015
+        ],
+        [
+          0.24889357388019562,
+          0.18181824684143066
+        ],
+        [
+          0.2175569236278534,
+          4.365112999948906e-7
+        ],
+        [
+          0.24889357388019562,
+          0.3636358380317688
+        ],
+        [
+          0.2175569385290146,
+          0.6363624930381775
+        ],
+        [
+          0.18622030317783356,
+          0.9999982714653015
+        ],
+        [
+          0.2175569385290146,
+          0.18181824684143066
+        ],
+        [
+          0.18622028827667236,
+          4.365112999948906e-7
+        ],
+        [
+          0.2175569385290146,
+          0.3636358380317688
+        ],
+        [
+          0.18622030317783356,
+          0.6363624930381775
+        ],
+        [
+          0.15488368272781372,
+          0.9999982714653015
+        ],
+        [
+          0.18622030317783356,
+          0.18181824684143066
+        ],
+        [
+          0.15488366782665253,
+          4.365112999948906e-7
+        ],
+        [
+          0.18622030317783356,
+          0.3636358380317688
+        ],
+        [
+          0.15488368272781372,
+          0.6363624930381775
+        ],
+        [
+          0.12354708462953568,
+          0.9999982714653015
+        ],
+        [
+          0.15488368272781372,
+          0.18181824684143066
+        ],
+        [
+          0.12354705482721329,
+          4.365112999948906e-7
+        ],
+        [
+          0.15488368272781372,
+          0.3636358380317688
+        ],
+        [
+          0.12354708462953568,
+          0.6363624930381775
+        ],
+        [
+          0.09221044927835464,
+          0.9999982714653015
+        ],
+        [
+          0.12354708462953568,
+          0.18181824684143066
+        ],
+        [
+          0.09221044927835464,
+          4.365112999948906e-7
+        ],
+        [
+          0.12354708462953568,
+          0.3636358380317688
+        ],
+        [
+          0.09221044927835464,
+          0.6363624930381775
+        ],
+        [
+          0.0608738511800766,
+          0.9999982714653015
+        ],
+        [
+          0.09221044927835464,
+          0.18181824684143066
+        ],
+        [
+          0.06087382137775421,
+          4.365112999948906e-7
+        ],
+        [
+          0.09221044927835464,
+          0.3636358380317688
+        ],
+        [
+          0.0608738511800766,
+          0.6363624930381775
+        ],
+        [
+          0.029537228867411613,
+          0.9999982714653015
+        ],
+        [
+          0.06087382137775421,
+          0.18181824684143066
+        ],
+        [
+          0.029537228867411613,
+          4.365112999948906e-7
+        ],
+        [
+          0.06087382137775421,
+          0.3636358380317688
+        ],
+        [
+          0.029537228867411613,
+          0.6363624930381775
+        ],
+        [
+          4.2811234379769303e-7,
+          0.9999982714653015
+        ],
+        [
+          4.2811234379769303e-7,
+          0.6363624930381775
+        ],
+        [
+          0.029537228867411613,
+          0.18181824684143066
+        ],
+        [
+          3.989994183939416e-7,
+          4.365112999948906e-7
+        ],
+        [
+          3.989994183939416e-7,
+          0.18181824684143066
+        ],
+        [
+          0.029537228867411613,
+          0.3636358380317688
+        ],
+        [
+          3.989994183939416e-7,
+          0.3636358380317688
+        ]
+      ],
+      "tri": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3,
+        3,
+        2,
+        4,
+        5,
+        0,
+        3,
+        3,
+        4,
+        6,
+        6,
+        4,
+        7,
+        5,
+        3,
+        8,
+        8,
+        3,
+        6,
+        6,
+        7,
+        9,
+        9,
+        7,
+        10,
+        5,
+        8,
+        11,
+        5,
+        11,
+        12,
+        8,
+        6,
+        13,
+        13,
+        6,
+        9,
+        9,
+        10,
+        14,
+        14,
+        10,
+        15,
+        12,
+        11,
+        16,
+        12,
+        16,
+        17,
+        11,
+        18,
+        16,
+        8,
+        19,
+        11,
+        11,
+        19,
+        18,
+        8,
+        13,
+        19,
+        19,
+        20,
+        18,
+        19,
+        21,
+        20,
+        13,
+        21,
+        19,
+        21,
+        22,
+        20,
+        13,
+        9,
+        23,
+        13,
+        23,
+        21,
+        23,
+        9,
+        14,
+        21,
+        24,
+        22,
+        23,
+        24,
+        21,
+        24,
+        25,
+        22,
+        23,
+        14,
+        26,
+        23,
+        26,
+        24,
+        24,
+        27,
+        25,
+        26,
+        27,
+        24,
+        27,
+        28,
+        25,
+        26,
+        14,
+        29,
+        14,
+        15,
+        29,
+        29,
+        15,
+        30,
+        26,
+        31,
+        27,
+        26,
+        29,
+        31,
+        27,
+        32,
+        28,
+        31,
+        32,
+        27,
+        32,
+        33,
+        28,
+        29,
+        30,
+        34,
+        31,
+        29,
+        34,
+        34,
+        30,
+        35,
+        31,
+        36,
+        32,
+        31,
+        34,
+        36,
+        32,
+        37,
+        33,
+        36,
+        37,
+        32,
+        37,
+        38,
+        33,
+        34,
+        35,
+        39,
+        36,
+        34,
+        39,
+        39,
+        35,
+        40,
+        36,
+        41,
+        37,
+        36,
+        39,
+        41,
+        37,
+        42,
+        38,
+        41,
+        42,
+        37,
+        42,
+        43,
+        38,
+        39,
+        40,
+        44,
+        41,
+        39,
+        44,
+        44,
+        40,
+        45,
+        41,
+        46,
+        42,
+        41,
+        44,
+        46,
+        42,
+        47,
+        43,
+        46,
+        47,
+        42,
+        47,
+        48,
+        43,
+        44,
+        45,
+        49,
+        46,
+        44,
+        49,
+        49,
+        45,
+        50,
+        46,
+        51,
+        47,
+        46,
+        49,
+        51,
+        47,
+        52,
+        48,
+        51,
+        52,
+        47,
+        52,
+        53,
+        48,
+        49,
+        50,
+        54,
+        51,
+        49,
+        54,
+        54,
+        50,
+        55,
+        51,
+        56,
+        52,
+        51,
+        54,
+        56,
+        52,
+        57,
+        53,
+        56,
+        57,
+        52,
+        57,
+        58,
+        53,
+        54,
+        55,
+        59,
+        56,
+        54,
+        59,
+        59,
+        55,
+        60,
+        56,
+        61,
+        57,
+        56,
+        59,
+        61,
+        57,
+        62,
+        58,
+        61,
+        62,
+        57,
+        62,
+        63,
+        58,
+        59,
+        60,
+        64,
+        61,
+        59,
+        64,
+        64,
+        60,
+        65,
+        61,
+        66,
+        62,
+        61,
+        64,
+        66,
+        62,
+        67,
+        63,
+        66,
+        67,
+        62,
+        67,
+        68,
+        63,
+        64,
+        65,
+        69,
+        66,
+        64,
+        69,
+        69,
+        65,
+        70,
+        66,
+        71,
+        67,
+        66,
+        69,
+        71,
+        67,
+        72,
+        68,
+        71,
+        72,
+        67,
+        72,
+        73,
+        68,
+        69,
+        70,
+        74,
+        71,
+        69,
+        74,
+        74,
+        70,
+        75,
+        71,
+        76,
+        72,
+        71,
+        74,
+        76,
+        72,
+        77,
+        73,
+        76,
+        77,
+        72,
+        77,
+        78,
+        73,
+        74,
+        75,
+        79,
+        76,
+        74,
+        79,
+        79,
+        75,
+        80,
+        76,
+        81,
+        77,
+        76,
+        79,
+        81,
+        77,
+        82,
+        78,
+        81,
+        82,
+        77,
+        82,
+        83,
+        78,
+        79,
+        80,
+        84,
+        81,
+        79,
+        84,
+        84,
+        80,
+        85,
+        81,
+        86,
+        82,
+        81,
+        84,
+        86,
+        82,
+        87,
+        83,
+        86,
+        87,
+        82,
+        87,
+        88,
+        83,
+        84,
+        85,
+        89,
+        86,
+        84,
+        89,
+        89,
+        85,
+        90,
+        86,
+        91,
+        87,
+        86,
+        89,
+        91,
+        87,
+        92,
+        88,
+        91,
+        92,
+        87,
+        92,
+        93,
+        88,
+        89,
+        90,
+        94,
+        91,
+        89,
+        94,
+        94,
+        90,
+        95,
+        91,
+        96,
+        92,
+        91,
+        94,
+        96,
+        92,
+        97,
+        93,
+        96,
+        97,
+        92,
+        97,
+        98,
+        93,
+        94,
+        95,
+        99,
+        96,
+        94,
+        99,
+        99,
+        95,
+        100,
+        96,
+        101,
+        97,
+        96,
+        99,
+        101,
+        97,
+        102,
+        98,
+        101,
+        102,
+        97,
+        102,
+        103,
+        98,
+        99,
+        100,
+        104,
+        101,
+        99,
+        104,
+        104,
+        100,
+        105,
+        101,
+        106,
+        102,
+        101,
+        104,
+        106,
+        102,
+        107,
+        103,
+        106,
+        107,
+        102,
+        107,
+        108,
+        103,
+        104,
+        105,
+        109,
+        106,
+        104,
+        109,
+        109,
+        105,
+        110,
+        106,
+        111,
+        107,
+        106,
+        109,
+        111,
+        107,
+        112,
+        108,
+        111,
+        112,
+        107,
+        112,
+        113,
+        108,
+        109,
+        110,
+        114,
+        111,
+        109,
+        114,
+        114,
+        110,
+        115,
+        111,
+        116,
+        112,
+        111,
+        114,
+        116,
+        112,
+        117,
+        113,
+        116,
+        117,
+        112,
+        117,
+        118,
+        113,
+        114,
+        115,
+        119,
+        116,
+        114,
+        119,
+        119,
+        115,
+        120,
+        116,
+        121,
+        117,
+        116,
+        119,
+        121,
+        117,
+        122,
+        118,
+        121,
+        122,
+        117,
+        122,
+        123,
+        118,
+        119,
+        120,
+        124,
+        121,
+        119,
+        124,
+        124,
+        120,
+        125,
+        121,
+        126,
+        122,
+        121,
+        124,
+        126,
+        122,
+        127,
+        123,
+        126,
+        127,
+        122,
+        127,
+        128,
+        123,
+        124,
+        125,
+        129,
+        126,
+        124,
+        129,
+        129,
+        125,
+        130,
+        126,
+        131,
+        127,
+        126,
+        129,
+        131,
+        127,
+        132,
+        128,
+        131,
+        132,
+        127,
+        132,
+        133,
+        128,
+        129,
+        130,
+        134,
+        131,
+        129,
+        134,
+        134,
+        130,
+        135,
+        131,
+        136,
+        132,
+        131,
+        134,
+        136,
+        132,
+        137,
+        133,
+        136,
+        137,
+        132,
+        137,
+        138,
+        133,
+        134,
+        135,
+        139,
+        136,
+        134,
+        139,
+        139,
+        135,
+        140,
+        136,
+        141,
+        137,
+        136,
+        139,
+        141,
+        137,
+        142,
+        138,
+        141,
+        142,
+        137,
+        142,
+        143,
+        138,
+        139,
+        140,
+        144,
+        141,
+        139,
+        144,
+        144,
+        140,
+        145,
+        141,
+        146,
+        142,
+        141,
+        144,
+        146,
+        142,
+        147,
+        143,
+        146,
+        147,
+        142,
+        147,
+        148,
+        143,
+        144,
+        145,
+        149,
+        146,
+        144,
+        149,
+        149,
+        145,
+        150,
+        146,
+        151,
+        147,
+        146,
+        149,
+        151,
+        147,
+        152,
+        148,
+        151,
+        152,
+        147,
+        152,
+        153,
+        148,
+        149,
+        150,
+        154,
+        151,
+        149,
+        154,
+        154,
+        150,
+        155,
+        151,
+        156,
+        152,
+        151,
+        154,
+        156,
+        152,
+        157,
+        153,
+        156,
+        157,
+        152,
+        157,
+        158,
+        153,
+        157,
+        159,
+        158,
+        154,
+        155,
+        160,
+        156,
+        154,
+        160,
+        160,
+        155,
+        161,
+        160,
+        161,
+        162,
+        156,
+        163,
+        157,
+        163,
+        159,
+        157,
+        156,
+        160,
+        163,
+        163,
+        160,
+        162,
+        163,
+        164,
+        159,
+        163,
+        162,
+        164
+      ]
+    },
+    "exusiai:general_shizi_02_0_-5769826657376962062": {
+      "v": [
+        [
+          1.4792619943618774,
+          -0.21097314357757568,
+          0
+        ],
+        [
+          1.4792619943618774,
+          0.21097314357757568,
+          0
+        ],
+        [
+          -1.4792619943618774,
+          0.21097314357757568,
+          0
+        ],
+        [
+          -1.4792619943618774,
+          -0.21097314357757568,
+          0
+        ],
+        [
+          0.2109730839729309,
+          1.4792617559432983,
+          -1.7763568394002505e-15
+        ],
+        [
+          -0.21097317337989807,
+          1.479261875152588,
+          -1.7763568394002505e-15
+        ],
+        [
+          -0.21097300946712494,
+          -1.4792617559432983,
+          -1.7763568394002505e-15
+        ],
+        [
+          0.21097317337989807,
+          -1.479261875152588,
+          -1.7763568394002505e-15
+        ]
+      ],
+      "uv": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "tri": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        4,
+        6,
+        7
+      ]
+    }
+  }
+}

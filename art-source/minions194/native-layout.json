@@ -1,0 +1,182 @@
+{
+  "enemy_1212_mtrfol": {
+    "version": "3.8.99",
+    "bones": 73,
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 1.3333333730697632
+      },
+      {
+        "name": "Move",
+        "duration": 0.8333333134651184
+      }
+    ]
+  },
+  "enemy_1212_mtrfol_2": {
+    "version": "3.8.99",
+    "bones": 73,
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 1.3333333730697632
+      },
+      {
+        "name": "Move",
+        "duration": 0.8333333134651184
+      }
+    ]
+  },
+  "enemy_1213_mtrsnp": {
+    "version": "3.8.99",
+    "bones": 87,
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1
+      },
+      {
+        "name": "Attack_2",
+        "duration": 1
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 1.3333333730697632
+      },
+      {
+        "name": "Move",
+        "duration": 1
+      }
+    ]
+  },
+  "enemy_1213_mtrsnp_2": {
+    "version": "3.8.99",
+    "bones": 87,
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1
+      },
+      {
+        "name": "Attack_2",
+        "duration": 1
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 1.3333333730697632
+      },
+      {
+        "name": "Move",
+        "duration": 1
+      }
+    ]
+  },
+  "enemy_1216_cansld": {
+    "version": "3.8.99",
+    "bones": 58,
+    "animations": [
+      {
+        "name": "Attack_A",
+        "duration": 1.5
+      },
+      {
+        "name": "Attack_B",
+        "duration": 2.5
+      },
+      {
+        "name": "Default_A",
+        "duration": 0
+      },
+      {
+        "name": "Default_B",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 1.5
+      },
+      {
+        "name": "Move",
+        "duration": 1.2000000476837158
+      }
+    ]
+  },
+  "enemy_1216_cansld_2": {
+    "version": "3.8.99",
+    "bones": 58,
+    "animations": [
+      {
+        "name": "Attack_A",
+        "duration": 1.5
+      },
+      {
+        "name": "Attack_B",
+        "duration": 2.5
+      },
+      {
+        "name": "Default_A",
+        "duration": 0
+      },
+      {
+        "name": "Default_B",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 1.5
+      },
+      {
+        "name": "Move",
+        "duration": 1.2000000476837158
+      }
+    ]
+  }
+}

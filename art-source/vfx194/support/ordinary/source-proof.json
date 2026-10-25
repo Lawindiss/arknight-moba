@@ -1,0 +1,38 @@
+{
+  "sources": {
+    "saria": {
+      "file": "saria-ordinary-source.json",
+      "sha256": "e7e55bd37bdacb6c1a0bfcd72fb235b0c9b4bac3dbedd8c997d3cdd9d0b4f86d",
+      "exporter": "3ba98eb1330ab62b4d51bc8b6adc50e65b2ace19c6ac26632d764b9b19e76b53"
+    },
+    "swire2": {
+      "file": "swire2-ordinary-source.json",
+      "sha256": "84cfcd2f8bfdcc1280cd8adf0cdb3cb0b2c20b7fd6c24becd58d6af86c59aabd",
+      "exporter": "3ba98eb1330ab62b4d51bc8b6adc50e65b2ace19c6ac26632d764b9b19e76b53"
+    },
+    "dionysus": {
+      "file": "dionysus-ordinary-source.json",
+      "sha256": "ca6d25ff3de46c998ffb9ffeec83a1e116272a1a86ab30c29eb4c69c074ef260",
+      "exporter": "3ba98eb1330ab62b4d51bc8b6adc50e65b2ace19c6ac26632d764b9b19e76b53"
+    },
+    "hsguma": {
+      "file": "hsguma-ordinary-source.json",
+      "sha256": "738017549e0849afd91cd13af40bb4614369e0b184f99b186af5c52a3c100172",
+      "exporter": "ddcf41f6e04bb63e3b838fb216643d0ffd708b6235b039cacdf383f523fe5cf0"
+    },
+    "silence2": {
+      "file": "silence2-ordinary-source.json",
+      "sha256": "43b008fbf6baed17551117185fae78c66e91507bfcc2b6f97bb07b7e442a2535",
+      "exporter": "ddcf41f6e04bb63e3b838fb216643d0ffd708b6235b039cacdf383f523fe5cf0"
+    }
+  },
+  "counts": {
+    "effects": 11,
+    "renderers": 40,
+    "meshes": 20,
+    "materials": 26,
+    "textures": 32
+  },
+  "runtimeSHA256": "615195f1e9c5894a3f5b5fe6618fbda4f28e6863ab1765228b6c6e82acd598fe",
+  "notVisualAcceptance": true
+}

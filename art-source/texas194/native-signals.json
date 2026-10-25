@@ -1,0 +1,261 @@
+{
+  "sourceBundle": "anon/c794e3498cab3d9f80c71014c6841157.bin",
+  "sourceBundleSHA256": "a55698220b1de506df885a573f5e80b59a6fef9838b5a159bd610a6a2fdad816",
+  "sourceAsset": "audio_dataf6aac9",
+  "sourceAssetSHA256": "d85fe6e6983dc1d9fb7298a5dab150856d7ea5546ae9bea3565b3fb62f328f41",
+  "cab": "CAB-5d3fb152a65eb99f6040539f530a3534",
+  "pathID": "4689797773651745361",
+  "decode": "Original signed flatbuffer: 128-byte signature prefix; root field1 records, record field5 emitted signal, record field0 samples, sample field0 native clip path. Scalar fields retained as raw bytes.",
+  "records": [
+    {
+      "recordIndex": 4447,
+      "tableOffset": 1766728,
+      "sourceEvent": "battle.ON_SKILL_START.skchr_texas2_1",
+      "stringFields": {
+        "3": "Battle_UI_Important",
+        "5": "battle.ON_SKILL_START.skchr_texas2_1"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Battle/b_char/b_char_atkboost",
+          "tableOffset": 1766760,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "2": {
+              "offset": 27,
+              "first4Bytes": "01040000"
+            },
+            "3": {
+              "offset": 26,
+              "first4Bytes": "01010400"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "0000803f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "0000803f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 4448,
+      "tableOffset": 1766536,
+      "sourceEvent": "battle.ON_ABILITY_HIT.char_1028_texas2.attack",
+      "stringFields": {
+        "3": "Battle_E_NImp",
+        "5": "battle.ON_ABILITY_HIT.char_1028_texas2.attack"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_reticentsword_n",
+          "tableOffset": 1766568,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "0000803f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "0000803f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "00000040"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "00000040"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 4449,
+      "tableOffset": 1766336,
+      "sourceEvent": "battle.ON_SKILL_START.skchr_texas2_2",
+      "stringFields": {
+        "3": "Battle_Skill_Important",
+        "5": "battle.ON_SKILL_START.skchr_texas2_2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_skill/p_skill_reticentsword_h",
+          "tableOffset": 1766368,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "2": {
+              "offset": 27,
+              "first4Bytes": "01040000"
+            },
+            "3": {
+              "offset": 26,
+              "first4Bytes": "01010400"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "0000803f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "0000803f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 4450,
+      "tableOffset": 1766128,
+      "sourceEvent": "battle.ON_ABILITY_START.skchr_texas2_3.2",
+      "stringFields": {
+        "3": "Battle_Skill_Important",
+        "5": "battle.ON_ABILITY_START.skchr_texas2_3.2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_skill/p_skill_reticentsword_s",
+          "tableOffset": 1766160,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "2": {
+              "offset": 27,
+              "first4Bytes": "01cdcccc"
+            },
+            "3": {
+              "offset": 26,
+              "first4Bytes": "0101cdcc"
+            },
+            "4": {
+              "offset": 28,
+              "first4Bytes": "cdcccc3e"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "0000803f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "0000803f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 4451,
+      "tableOffset": 1765920,
+      "sourceEvent": "battle.ON_PROJECTILE_HIT.projectile_chr_texas2_s3_sword_rain",
+      "stringFields": {
+        "3": "Battle_P_NImp",
+        "5": "battle.ON_PROJECTILE_HIT.projectile_chr_texas2_s3_sword_rain"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_reticentsword_s",
+          "tableOffset": 1765952,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 4452,
+      "tableOffset": 1765728,
+      "sourceEvent": "battle.ON_ABILITY_ON.char_1028_texas2.attack.2",
+      "stringFields": {
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_ON.char_1028_texas2.attack.2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_reticentsword_h",
+          "tableOffset": 1765760,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "6666663f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "cdcc8c3f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

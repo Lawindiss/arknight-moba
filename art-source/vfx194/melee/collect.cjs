@@ -1,0 +1,14 @@
+'use strict';
+// Material/source evidence inventory only. No game/module execution or writes.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const DIR=__dirname,ROOT=path.resolve(DIR,'../../..'),sha=b=>crypto.createHash('sha256').update(b).digest('hex'),out=path.join(ROOT,'reports/vfx194/melee/native');fs.mkdirSync(out,{recursive:true});
+const print=console.log;let inventory;try{console.log=()=>{};inventory=require('./inventory.cjs');}finally{console.log=print;}
+const {owner,db,rows,game,runtime,source}=inventory,registry=JSON.parse(fs.readFileSync(path.join(ROOT,'reports/vfx194/current-registry/report.json'))),allModels=registry.heroes[0].registry.models;
+const heroIds={jian:'char_4116_blkkgt',chen:'char_010_chen',zuole:'char_4121_zuole',mlynar:'char_4064_mlynar',surtr:'char_350_surtr',ulpian:'char_4145_ulpia',ascln:'char_4132_ascln',bagpipe:'char_222_bpipe',gladiia:'char_474_glady'},textures={};
+function tex(v){if(!v||typeof v!=='object')return;if(v.tex&&typeof v.tex==='object')for(const[k,url]of Object.entries(v.tex))if(typeof url==='string'&&url.startsWith('assets/')){if(textures[k])assert.equal(textures[k],url,'Texture key collision');textures[k]=url;}for(const x of Object.values(v))if(x&&typeof x==='object')tex(x);}
+for(const d of Object.values(db))if(d?.data)tex(d.data);tex(owner.jian);
+// Jian's dedicated native effects store texture mappings separately.
+const jianAssets=JSON.parse(fs.readFileSync(path.join(ROOT,'art-source/jian193/native-data.json')));tex(jianAssets);
+const constants={},heroes={},currentRows=[];for(const h of Object.keys(heroIds)){const nativeRows=rows(owner[h]),unique=[...new Map(nativeRows.map(r=>[JSON.stringify(r),r])).values()];for(const r of unique)currentRows.push({hero:h,r});constants['MELEE_'+h.toUpperCase()]={data:{[h]:[{phases:{audit:unique}}]},tex:textures};heroes[h]={collections:[{constant:'MELEE_'+h.toUpperCase(),slots:[{slot:'audit',phases:{audit:unique.map(r=>({name:r.name,path:r.path,effect:r.effect,tex:r.tex}))}}]}]};}
+const models=Object.fromEntries(Object.entries(allModels).filter(([k])=>Object.keys(heroIds).some(h=>k===h||k===h+'Build'||k===h+'Back'))),details={game,runtime,runtimeSHA256:sha(source),models,heroes,notVisualAcceptance:true};
+fs.writeFileSync(path.join(out,'current-source.json'),JSON.stringify(details,null,2)+'\n');fs.writeFileSync(path.join(out,'current-definitions.json'),JSON.stringify({...details,constants},null,2)+'\n');fs.writeFileSync(path.join(DIR,'ids.json'),JSON.stringify(heroIds,null,2)+'\n');fs.writeFileSync(path.join(DIR,'current-rows.json'),JSON.stringify(currentRows,null,2)+'\n');console.log(JSON.stringify({out,heroes:Object.keys(heroIds),rows:currentRows.length,textures:Object.keys(textures).length,modelKeys:Object.keys(models)}));

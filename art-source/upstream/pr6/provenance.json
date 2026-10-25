@@ -1,0 +1,76 @@
+{
+  "base": "9d92f3d6d35cd0b68baddb2383b72430170e3cee",
+  "head": "eb25978e59416a2064f6ac17eedd14866fa5f555",
+  "source": "origin/pr-6",
+  "files": {
+    "game/lan-core.cjs": {
+      "gitBlob": "081fb10458b2968de50b76d67c8ad5932b8e30cc",
+      "sha256": "92ec2f93cfb14b58d56395996f6c9068486ea7f4c8c4a19e8ce12f447dc82cdf",
+      "bytes": 753749
+    },
+    "tools/tests/minion-bodies.test.cjs": {
+      "gitBlob": "edc364a85cbc19ac3cea0b7eb0df8557ce4bbee6",
+      "sha256": "78ef7a610941802fa535c54dc195aba06c0c36808d7a6134076a5cd94fea865e",
+      "bytes": 28518
+    },
+    "tools/tests/player-commands.test.cjs": {
+      "gitBlob": "32dd2a9ffca1b39c9e7321b24bf4794030cb1d75",
+      "sha256": "bd698d310f98bb9708bc930ba7948f8279341468433d53cf4dd1c061230c3062",
+      "bytes": 790
+    },
+    "tools/test-lane-navigation193.cjs": {
+      "gitBlob": "81e132f093073880c9787b7023e87310f3362d3e",
+      "sha256": "b49d629662e86a6a356f842ccfe943c8d0765752a2dcbc839f1ee0273812511f",
+      "bytes": 14051
+    },
+    "tools/test-walk-attack188.cjs": {
+      "gitBlob": "dd8d469205d7a474f50c787f2b5b29d8b9882584",
+      "sha256": "73f6b27924e29c677d10d8131cc71b0e2b5f169e0c0361a0ba7a636b8e63b120",
+      "bytes": 13953
+    },
+    "tools/ci-regression.cjs": {
+      "gitBlob": "2d725cf61b1d1ca27161afb7dbf4f4154abedfd7",
+      "sha256": "857f484caf769da31420b12d8c243cd4a169c95040e3f9ab0577ef7c1d73b306",
+      "bytes": 2139
+    },
+    "package.json": {
+      "gitBlob": "266cd0f7f27580edd82758bdd79e305f9d558dfb",
+      "sha256": "e8c2136dbd1437aaf3101202bf655a2a7dba65a756e7d2842ffe6565b65bdae1",
+      "bytes": 501
+    },
+    "game/assets/runtime-05-23938599d904272bca4a.js": {
+      "gitBlob": "e947534ba45dc33df8e1975f8774c3bbbb8815e9",
+      "sha256": "23938599d904272bca4aa621e74b2da488aae0a156003ee95816db2d07301f51",
+      "bytes": 51452746
+    },
+    "game/assets/runtime-05-ca201443ca9bd371b4a4.js": {
+      "gitBlob": "3d9aa9bd2d612b6b9d7088ffc624bf5bc4fa2b1f",
+      "sha256": "ca201443ca9bd371b4a4399f114e66cfee39a1afbadd2e480ba4e43bf02546c7",
+      "bytes": 51473495
+    }
+  },
+  "review": {
+    "runtimeOutsideCORE23Unchanged": true,
+    "baseOuterBeforeSHA256": "1d01a2b224bf4ea95fe2b270a5aad33794f4cbb81bcc2b411074d1a375526012",
+    "headOuterBeforeSHA256": "1d01a2b224bf4ea95fe2b270a5aad33794f4cbb81bcc2b411074d1a375526012",
+    "baseOuterAfterSHA256": "9ffb1538b438c6b528f85fceb8a7e8800ae99f81567d0cdc196abe56e8f412ca",
+    "headOuterAfterSHA256": "9ffb1538b438c6b528f85fceb8a7e8800ae99f81567d0cdc196abe56e8f412ca",
+    "noPR6ClientSelectionVolumeChange": true,
+    "sourceSections": [
+      "P.minionTick170",
+      "MINION_BODIES189",
+      "LANE_NAVIGATION176"
+    ],
+    "ordinaryWalkBudget": "original walker",
+    "additionalCorrectionBudget": {
+      "unitsPerSecond": 4,
+      "maxDeltaPerInvocation": 0.1
+    },
+    "legacy194SteeringAndTickRepulseDisabledWithPR6": true
+  },
+  "testAdaptations": {
+    "tools/tests/minion-bodies.test.cjs": "46 behavioral assertions unchanged; engine/config and three source-comparison reads use the actual candidate/installed source loader",
+    "tools/tests/player-commands.test.cjs": "exact upstream bytes",
+    "tools/test-walk-attack188.cjs": "exact two upstream fixture/output edits: theresisUnlocked=true, ensure reports parent"
+  }
+}

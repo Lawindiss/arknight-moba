@@ -1,0 +1,28 @@
+{
+  "hero": "eyja",
+  "nativeBattleSource": "char_180_amgoat_summer#5",
+  "bodyChange": false,
+  "source": "Exact selected original skin _replaceEffectPairs; CAB-b043ee3a1c109558f50e1f0d118efd76 pathID -9190605293912524164 rawSHA256 4e7447025fa9d389422b70e8f33572514eac10ca07b782c216196af2b6f2a217",
+  "Q": {
+    "cast": "amgoat_attack_01_start_summer#5",
+    "loop": null,
+    "hit": "amgoat_attack_01_hit_summer#5",
+    "reason": "The MOBA Q self enhancement uses the actual selected skin's attack start and subsequent enhanced AA. The original selected skin has no distinct skill1 buff replacement; no full skill3 buff mesh is borrowed."
+  },
+  "E": {
+    "cast": "amgoat_skill_02_range_summer#5",
+    "hit": "amgoat_skill_02_hit_summer#5"
+  },
+  "R": {
+    "cast": null,
+    "loop": "amgoat_skill_03_buff_summer#5",
+    "hit": "amgoat_skill_02_hit_summer#5",
+    "end": "amgoat_skill_03_buff_end_summer#5",
+    "reason": "The complete native skill3 buff hierarchy is created once by the real persistent state. Its original initial bursts and AnimationClip begin at that one creation; there is no duplicate cast hierarchy. The original skin explicitly replaces skill3 hit with skill2 summer hit."
+  },
+  "AA": {
+    "cast": "amgoat_attack_01_start_summer#5",
+    "hit": "amgoat_attack_01_hit_summer#5"
+  },
+  "visualAccepted": false
+}

@@ -1,0 +1,47 @@
+{
+  "shader": "Torappu/Particles/ZDistort/Disturb(CustomData)",
+  "pathID": "-4436447206764810587",
+  "rawSHA256": "3a86c6fceb491e30b3ce0f63ec1cbed3f637843bba69eeae67331ab8b91d8b32",
+  "programs": [
+    {
+      "file": "Torappu_Particles_ZDistort_Disturb(CustomData)-p0-1.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [],
+      "programBlobSHA256": "dec4286325909ca8dd83a159e7b9ff5e8692497a7cd511911f35c0302af94e32",
+      "DXBC_SHA256": "f9ef0d480ab8428b1436bd523793fc4102666bd286767da07fc725c102c7bdc6",
+      "assemblySHA256": "bcecd706248c90f8e483fb15e80f47872fdd0219804e7bfb0396747fc9a65916"
+    },
+    {
+      "file": "Torappu_Particles_ZDistort_Disturb(CustomData)-p0-2.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [
+        "_HGCUSTOMVERTEXSTREAM_ON"
+      ],
+      "programBlobSHA256": "0237bd21aa744fbec972718db3eaf4279a3b5c9b76aa097867de73de26a098ca",
+      "DXBC_SHA256": "5da864e6c5e410f1d21ef2c8a7d36b81ef1f64e9d48b970d9217714f53877488",
+      "assemblySHA256": "54664d06b9914c6011f61810f79d7a9220b96bdafc438ab6fae57a9847c07ed9"
+    },
+    {
+      "file": "Torappu_Particles_ZDistort_Disturb(CustomData)-p0-4.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [],
+      "programBlobSHA256": "061147a68318a75930dc05819ccccd900af2982b706e4d45f0af049bcaf8c864",
+      "DXBC_SHA256": "3ae872b0942270d5f96b244d9c8e484d5a20d1e76d3da2f21b0785c5cbe3198e",
+      "assemblySHA256": "3f3faed0bd7dabdf6d3fef07891b4567c92623a03e926b013cc9de836d651c6c"
+    },
+    {
+      "file": "Torappu_Particles_ZDistort_Disturb(CustomData)-p0-5.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [
+        "_HGCUSTOMVERTEXSTREAM_ON"
+      ],
+      "programBlobSHA256": "061147a68318a75930dc05819ccccd900af2982b706e4d45f0af049bcaf8c864",
+      "DXBC_SHA256": "3ae872b0942270d5f96b244d9c8e484d5a20d1e76d3da2f21b0785c5cbe3198e",
+      "assemblySHA256": "3f3faed0bd7dabdf6d3fef07891b4567c92623a03e926b013cc9de836d651c6c"
+    }
+  ]
+}

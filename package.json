@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node tools/start.cjs",
     "check": "node tools/check.cjs",
-    "test": "node --test tools/tests/player-commands.test.cjs",
+    "test": "node --test tools/tests/player-commands.test.cjs tools/tests/minion-bodies.test.cjs",
     "build": "node tools/build.cjs",
     "import": "node tools/import-game.cjs"
   }

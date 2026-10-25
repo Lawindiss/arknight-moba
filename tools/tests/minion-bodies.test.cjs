@@ -320,8 +320,20 @@ test('combat past a corner rejoins the forward lane segment rather than revisiti
 });
 
 test('a survivor beyond the final lane waypoint does not turn around to stand on it',()=>{
- const m=fixture(),a=unit(m,'past-end',44,1,{route:[{x:-20,z:0},{x:0,z:0},{x:20,z:0},{x:40,z:0}],routeIndex:1});
+ const m=fixture();m.units=m.units.filter(u=>u.kind!=='base');
+ const a=unit(m,'past-end',44,1,{route:[{x:-20,z:0},{x:0,z:0},{x:20,z:0},{x:40,z:0}],routeIndex:1});
  for(let i=0;i<40;i++)m.tick(.05);assert.equal(a.x,44);assert.equal(a.z,1);assert.equal(a.routeIndex,3);
+});
+
+test('a survivor past the final checkpoint continues forward to the enemy base when one exists',()=>{
+ for(const team of ['A','E']){
+  const m=fixture(),sign=team==='A'?1:-1;m.units=m.units.filter(u=>u.kind!=='base');
+  const base=m.add({id:'objective',kind:'base',team:team==='A'?'E':'A',x:80*sign,z:1,hp:100000,maxHp:100000,range:0,ad:0,armor:0,mr:0,atkCd:1,cd:100});
+  const a=unit(m,'past-end-'+team,44*sign,1,{team,route:[-20,0,20,40].map(x=>({x:x*sign,z:0})),routeIndex:1});
+  const before=distance(a,base);let previous=a.x*sign;
+  for(let i=0;i<40;i++){m.tick(.05);assert.ok(a.x*sign>=previous-1e-8);previous=a.x*sign;}
+  assert.ok(distance(a,base)<before-5);assert.equal(a.routeIndex,3);
+ }
 });
 
 test('allied comfort spacing cannot push a post-combat survivor backwards during its remaining windup',()=>{
@@ -371,4 +383,18 @@ test('passing a cached path node continues to a visible forward node instead of 
  // the lane goal. Do not restore that old path destination on the next frame.
  a.x=8;a.z=7;m.tickNo++;m.move(a,10,0,.05);
  assert.ok(a.x>8.01,'continue forwards instead of stalling against a backwards cached node');assert.ok(m.nav.walkClear24(a.x,a.z));
+});
+
+test('native diagonal lane walls allow exact sideways steering without backward regrouping',()=>{
+ const m=new Match(structuredClone(template),[{id:'p',hero:'chen',team:'A'},{id:'q',hero:'chen',team:'E'}],{fillAI:false});m.wave=1e9;m.ai=()=>{};m.visible=()=>true;m.spawnWave();
+ const a=m.units.find(u=>u.kind==='minion'&&u.team==='A'&&u.lane==='top'&&u.role==='ranged');assert.ok(a);
+ // Use the actual spawn formation: allied separation used to push its rear
+ // ranged unit into the wall pocket near (-74.9, -125.0) indefinitely.
+ m.units=m.units.filter(u=>u.kind==='base'||u.kind==='minion'&&u.team==='A'&&u.lane==='top');
+ for(let i=0;i<250;i++){
+  const before={x:a.x,z:a.z},direction=m.laneForward194(a),index=a.routeIndex;m.tick(.1);
+  if(index===a.routeIndex)assert.ok((a.x-before.x)*direction.x+(a.z-before.z)*direction.z>=-1e-6,'terrain avoidance must not introduce a backwards march');
+  assert.ok(m.nav.walkLine24(before,a));
+ }
+ assert.ok(a.x>-30,'escape the native wall pocket instead of repeatedly rejecting every steering angle');
 });

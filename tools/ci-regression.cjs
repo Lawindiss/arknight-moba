@@ -28,7 +28,8 @@ const tests=[
  'test-ranged-material-defaults194.cjs','test-ranged-custom-materials194.cjs',
  'test-eyja-composite-alpha194.cjs','test-ranged-mesh-colors194.cjs','test-ranged-mobile-ui194.cjs',
  'test-ranged-body-space194.cjs','test-support-special194-fixtures.cjs','test-support-portable194.cjs',
- 'test-support-anchors194.cjs','test-ranged-attachments194.cjs'
+ 'test-support-anchors194.cjs','test-ranged-attachments194.cjs',
+ 'test-summoners194.cjs','test-playerhud194.cjs'
 ];
 if(process.argv.includes('--list')){console.log(JSON.stringify(tests.map(t=>typeof t==='string'?{name:t}:t),null,2));process.exit(0);}
 for(const entry of tests){

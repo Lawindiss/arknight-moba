@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 194,
+  "kind": "native-summoner-vector-icons",
+  "viewBox": [
+    0,
+    0,
+    128,
+    128
+  ],
+  "keys": [
+    "flash",
+    "ignite",
+    "heal",
+    "ghost",
+    "barrier",
+    "exhaust",
+    "smite",
+    "restore",
+    "recall"
+  ],
+  "files": [
+    {
+      "key": "flash",
+      "name": "闪现",
+      "file": "c0e6c2bc80de4205d61a691a12598278d5239ab01a33d0332590a55363f6ffab.svg",
+      "url": "assets/c0e6c2bc80de4205d61a691a12598278d5239ab01a33d0332590a55363f6ffab.svg",
+      "mime": "image/svg+xml",
+      "sha256": "c0e6c2bc80de4205d61a691a12598278d5239ab01a33d0332590a55363f6ffab",
+      "bytes": 2191
+    },
+    {
+      "key": "ignite",
+      "name": "引燃",
+      "file": "7f92ae9dab2e0e060aaf3d9ab875b58c969e8615319992eb1e724454a65a6fda.svg",
+      "url": "assets/7f92ae9dab2e0e060aaf3d9ab875b58c969e8615319992eb1e724454a65a6fda.svg",
+      "mime": "image/svg+xml",
+      "sha256": "7f92ae9dab2e0e060aaf3d9ab875b58c969e8615319992eb1e724454a65a6fda",
+      "bytes": 2330
+    },
+    {
+      "key": "heal",
+      "name": "治疗",
+      "file": "d5565269881c79d40ca6b7753e5ff6b83d3d340ffa626b090f457c613b8cfa13.svg",
+      "url": "assets/d5565269881c79d40ca6b7753e5ff6b83d3d340ffa626b090f457c613b8cfa13.svg",
+      "mime": "image/svg+xml",
+      "sha256": "d5565269881c79d40ca6b7753e5ff6b83d3d340ffa626b090f457c613b8cfa13",
+      "bytes": 2251
+    },
+    {
+      "key": "ghost",
+      "name": "疾跑",
+      "file": "800fe12ac611b504842b3215c0a2660615f1785012b39fc51266a27a608b1f2a.svg",
+      "url": "assets/800fe12ac611b504842b3215c0a2660615f1785012b39fc51266a27a608b1f2a.svg",
+      "mime": "image/svg+xml",
+      "sha256": "800fe12ac611b504842b3215c0a2660615f1785012b39fc51266a27a608b1f2a",
+      "bytes": 2238
+    },
+    {
+      "key": "barrier",
+      "name": "屏障",
+      "file": "19e8731fd49a778a60c162d430999efcea699fed12aba6d24a28b2f51c1c9777.svg",
+      "url": "assets/19e8731fd49a778a60c162d430999efcea699fed12aba6d24a28b2f51c1c9777.svg",
+      "mime": "image/svg+xml",
+      "sha256": "19e8731fd49a778a60c162d430999efcea699fed12aba6d24a28b2f51c1c9777",
+      "bytes": 2350
+    },
+    {
+      "key": "exhaust",
+      "name": "虚弱",
+      "file": "81c942254c978ce2a764f28cecd53106dc3745f016a60bbdb14c3747631a6a1f.svg",
+      "url": "assets/81c942254c978ce2a764f28cecd53106dc3745f016a60bbdb14c3747631a6a1f.svg",
+      "mime": "image/svg+xml",
+      "sha256": "81c942254c978ce2a764f28cecd53106dc3745f016a60bbdb14c3747631a6a1f",
+      "bytes": 2372
+    },
+    {
+      "key": "smite",
+      "name": "惩戒",
+      "file": "22992acd9548751eb6a6d64c313111c6011c4782193b1083735ed6e51e0dd889.svg",
+      "url": "assets/22992acd9548751eb6a6d64c313111c6011c4782193b1083735ed6e51e0dd889.svg",
+      "mime": "image/svg+xml",
+      "sha256": "22992acd9548751eb6a6d64c313111c6011c4782193b1083735ed6e51e0dd889",
+      "bytes": 2261
+    },
+    {
+      "key": "restore",
+      "name": "恢复",
+      "file": "08449aa52563c534567d03d7bbcaac4bd28e22b0d6c958ed6e5673e95d7ea643.svg",
+      "url": "assets/08449aa52563c534567d03d7bbcaac4bd28e22b0d6c958ed6e5673e95d7ea643.svg",
+      "mime": "image/svg+xml",
+      "sha256": "08449aa52563c534567d03d7bbcaac4bd28e22b0d6c958ed6e5673e95d7ea643",
+      "bytes": 2415
+    },
+    {
+      "key": "recall",
+      "name": "回城",
+      "file": "74a4050f8a7841e19a847868699a6533e7bb14ae0195db5bdb0fcc7cf5a13b6e.svg",
+      "url": "assets/74a4050f8a7841e19a847868699a6533e7bb14ae0195db5bdb0fcc7cf5a13b6e.svg",
+      "mime": "image/svg+xml",
+      "sha256": "74a4050f8a7841e19a847868699a6533e7bb14ae0195db5bdb0fcc7cf5a13b6e",
+      "bytes": 2363
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "user-supplied-shop-patch-review",
+  "archiveName": "pc商店回弹bug修复补丁 (使用方法更正版).zip",
+  "archiveSHA256": "167a6e4651f496877ec25dc2c59008ecab6db889915a6a8e7c1d140d013cc35c",
+  "entry": "pc商店回弹bug修复补丁/apply_fix.js",
+  "entrySHA256": "53c213b95f64358147a8b8cace246024932556e17a508b1b0f635cda4fd7fd82",
+  "entryBytes": 3541,
+  "executed": false,
+  "originalIssue": "Passive income changes the full shop stamp and rebuilds DOM every integer gold change.",
+  "integration": "Bounded source adapter keeps purchase controls and scrolling DOM stable even across affordability thresholds. Death is included in structural state. Original transaction commands are unchanged.",
+  "launcherUsed": false
+}

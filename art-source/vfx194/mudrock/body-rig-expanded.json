@@ -1,0 +1,720 @@
+[
+  {
+    "key": "mudrock",
+    "skel": "assets/be477704a54ecd83491134511063f09dc00f9650dcf6bcb1c3810bc522386bac.skel",
+    "skelSHA256": "be477704a54ecd83491134511063f09dc00f9650dcf6bcb1c3810bc522386bac",
+    "atlasSHA256": "546b42eceab269520a473e8fb44cafa8054ec837b10d14d4506cbeea1f019636",
+    "slots": [
+      {
+        "name": "Hammer_S",
+        "bone": "F_Hammer_S"
+      },
+      {
+        "name": "Hammer_S5",
+        "bone": "B_Hammer_S5"
+      },
+      {
+        "name": "Hammer_S3",
+        "bone": "F_Hammer_S3"
+      },
+      {
+        "name": "Hammer_S2",
+        "bone": "F_Hammer_S2"
+      },
+      {
+        "name": "Hammer_S6",
+        "bone": "B_Hammer_S6"
+      },
+      {
+        "name": "Hammer_S4",
+        "bone": "F_Hammer_S4"
+      },
+      {
+        "name": "Hammer_Tape_b",
+        "bone": "F_Hammer_Tape_b"
+      },
+      {
+        "name": "Hammer_Tape_b3",
+        "bone": "B_Hammer_Tape_b"
+      },
+      {
+        "name": "Hammer_Tape_b2",
+        "bone": "F_Hammer_Tape_b2"
+      },
+      {
+        "name": "Hammer",
+        "bone": "F_Hammer"
+      },
+      {
+        "name": "Hammer3",
+        "bone": "B_Hammer"
+      },
+      {
+        "name": "Hammer_Tape_Skill_a",
+        "bone": "Hammer_Tape_Skill_a"
+      },
+      {
+        "name": "Hammer_Tape_Skill_b",
+        "bone": "Hammer_Tape_Skill_b"
+      },
+      {
+        "name": "Hammer2",
+        "bone": "F_Hammer2"
+      },
+      {
+        "name": "Hammer_Tape_Skill_c",
+        "bone": "Hammer_Tape_Skill_c2"
+      },
+      {
+        "name": "Hammer_Tape_Skill_d",
+        "bone": "Hammer_Tape_Skill_d2"
+      },
+      {
+        "name": "Hammer_Tape_a",
+        "bone": "F_Hammer_Tape_a"
+      },
+      {
+        "name": "Hammer_Tape_a3",
+        "bone": "B_Hammer_Tape_a"
+      },
+      {
+        "name": "Hammer_Tape_a2",
+        "bone": "F_Hammer_Tape_a2"
+      }
+    ],
+    "bones": [
+      {
+        "name": "B_L_Hand_IK",
+        "parent": "B_L_Arm_IK",
+        "x": 41.763214111328125,
+        "y": 0.00069427490234375,
+        "rotation": 0
+      },
+      {
+        "name": "B_L_Hand",
+        "parent": "B_L_Forearm",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "B_L_Hand2",
+        "parent": "B_L_Forearm2",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "B_L_Hand_Up_back",
+        "parent": "B_L_Hand",
+        "x": 0.573028564453125,
+        "y": 10.942420959472656,
+        "rotation": -54.46323776245117
+      },
+      {
+        "name": "B_L_Hand_Up",
+        "parent": "B_L_Hand_Up_back",
+        "x": 4.176002502441406,
+        "y": 9.985198974609375,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "B_L_Hand_Up_back2",
+        "parent": "B_L_Hand2",
+        "x": 0.573028564453125,
+        "y": 10.942420959472656,
+        "rotation": -54.46323776245117
+      },
+      {
+        "name": "B_L_Hand_Up2",
+        "parent": "B_L_Hand_Up_back2",
+        "x": 4.176002502441406,
+        "y": 9.985198974609375,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "B_R_Hand_IK",
+        "parent": "B_R_Arm_IK",
+        "x": 46.38153839111328,
+        "y": -0.008026123046875,
+        "rotation": 0
+      },
+      {
+        "name": "B_R_Hand",
+        "parent": "B_R_Forearm",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "B_R_Hand2",
+        "parent": "B_R_Forearm2",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "B_R_Hand3",
+        "parent": "B_R_Forearm3",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "B_R_Hand_Up_back",
+        "parent": "B_R_Hand",
+        "x": -17.032806396484375,
+        "y": -2.323089599609375,
+        "rotation": -38.87055206298828
+      },
+      {
+        "name": "B_R_Hand_Up_back2",
+        "parent": "B_R_Hand2",
+        "x": -17.032806396484375,
+        "y": -2.323089599609375,
+        "rotation": -38.87055206298828
+      },
+      {
+        "name": "B_R_Hand_Up_back3",
+        "parent": "B_R_Hand3",
+        "x": -17.032806396484375,
+        "y": -2.323089599609375,
+        "rotation": -38.87055206298828
+      },
+      {
+        "name": "Weapen_Effect",
+        "parent": "root",
+        "x": -478.27935791015625,
+        "y": 0.14526940882205963,
+        "rotation": 90
+      },
+      {
+        "name": "B_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      },
+      {
+        "name": "F_L_Hand_IK",
+        "parent": "F_L_Arm_IK",
+        "x": 41.763214111328125,
+        "y": 0.00069427490234375,
+        "rotation": 0
+      },
+      {
+        "name": "F_L_Hand",
+        "parent": "F_L_Forearm",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "F_L_Hand2",
+        "parent": "F_L_Forearm2",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "F_L_Hand_Up_back",
+        "parent": "F_L_Hand",
+        "x": 0.573028564453125,
+        "y": 10.942420959472656,
+        "rotation": -54.46323776245117
+      },
+      {
+        "name": "F_L_Hand_Up",
+        "parent": "F_L_Hand_Up_back",
+        "x": 4.176002502441406,
+        "y": 9.985198974609375,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_R_Hand_IK",
+        "parent": "F_R_Arm_IK",
+        "x": 46.38153839111328,
+        "y": -0.008026123046875,
+        "rotation": 0
+      },
+      {
+        "name": "F_R_Hand",
+        "parent": "F_R_Forearm",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "F_R_Hand_IK2",
+        "parent": "F_R_Arm_IK2",
+        "x": 46.38153839111328,
+        "y": -0.008026123046875,
+        "rotation": 0
+      },
+      {
+        "name": "F_R_Hand2",
+        "parent": "F_R_Forearm2",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "F_R_Hand3",
+        "parent": "F_R_Forearm3",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "F_R_Hand_Up_back",
+        "parent": "F_R_Hand",
+        "x": 17.527679443359375,
+        "y": -17.375701904296875,
+        "rotation": 136.26467895507812
+      },
+      {
+        "name": "F_R_Hand_Up",
+        "parent": "F_R_Hand_Up_back",
+        "x": -3.7882003784179688,
+        "y": 19.569290161132812,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_R_Hand_Up_back2",
+        "parent": "F_R_Hand2",
+        "x": 17.527679443359375,
+        "y": -17.375701904296875,
+        "rotation": 136.26467895507812
+      },
+      {
+        "name": "F_R_Hand_Up2",
+        "parent": "F_R_Hand_Up_back2",
+        "x": -3.7882003784179688,
+        "y": 19.569290161132812,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_R_Hand_Up_back3",
+        "parent": "F_R_Hand3",
+        "x": 17.527679443359375,
+        "y": -17.375701904296875,
+        "rotation": 136.26467895507812
+      },
+      {
+        "name": "F_R_Hand_Up3",
+        "parent": "F_R_Hand_Up_back3",
+        "x": -3.7882003784179688,
+        "y": 19.569290161132812,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      }
+    ],
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 2.6666667461395264
+      },
+      {
+        "name": "Skill_1",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Skill_2_Attack",
+        "duration": 1.1333333253860474
+      },
+      {
+        "name": "Skill_2_Awake",
+        "duration": 1
+      },
+      {
+        "name": "Skill_2_Begin",
+        "duration": 1.8333333730697632
+      },
+      {
+        "name": "Skill_2_End",
+        "duration": 0.3333333432674408
+      },
+      {
+        "name": "Skill_2_Idle",
+        "duration": 1.5
+      },
+      {
+        "name": "Skill_2_Sleep",
+        "duration": 1.5
+      },
+      {
+        "name": "Start",
+        "duration": 1
+      }
+    ]
+  },
+  {
+    "key": "mudrockBack",
+    "skel": "assets/809a6c1551b3711911d0331f167380347c371b0090ff717e58d95fc370c3fc5f.skel",
+    "skelSHA256": "809a6c1551b3711911d0331f167380347c371b0090ff717e58d95fc370c3fc5f",
+    "atlasSHA256": "546b42eceab269520a473e8fb44cafa8054ec837b10d14d4506cbeea1f019636",
+    "slots": [
+      {
+        "name": "Hammer_S",
+        "bone": "F_Hammer_S"
+      },
+      {
+        "name": "Hammer_S5",
+        "bone": "B_Hammer_S5"
+      },
+      {
+        "name": "Hammer_S3",
+        "bone": "F_Hammer_S3"
+      },
+      {
+        "name": "Hammer_S2",
+        "bone": "F_Hammer_S2"
+      },
+      {
+        "name": "Hammer_S6",
+        "bone": "B_Hammer_S6"
+      },
+      {
+        "name": "Hammer_S4",
+        "bone": "F_Hammer_S4"
+      },
+      {
+        "name": "Hammer_Tape_b",
+        "bone": "F_Hammer_Tape_b"
+      },
+      {
+        "name": "Hammer_Tape_b3",
+        "bone": "B_Hammer_Tape_b"
+      },
+      {
+        "name": "Hammer_Tape_b2",
+        "bone": "F_Hammer_Tape_b2"
+      },
+      {
+        "name": "Hammer",
+        "bone": "F_Hammer"
+      },
+      {
+        "name": "Hammer3",
+        "bone": "B_Hammer"
+      },
+      {
+        "name": "Hammer_Tape_Skill_a",
+        "bone": "Hammer_Tape_Skill_a"
+      },
+      {
+        "name": "Hammer_Tape_Skill_b",
+        "bone": "Hammer_Tape_Skill_b"
+      },
+      {
+        "name": "Hammer2",
+        "bone": "F_Hammer2"
+      },
+      {
+        "name": "Hammer_Tape_Skill_c",
+        "bone": "Hammer_Tape_Skill_c2"
+      },
+      {
+        "name": "Hammer_Tape_Skill_d",
+        "bone": "Hammer_Tape_Skill_d2"
+      },
+      {
+        "name": "Hammer_Tape_a",
+        "bone": "F_Hammer_Tape_a"
+      },
+      {
+        "name": "Hammer_Tape_a3",
+        "bone": "B_Hammer_Tape_a"
+      },
+      {
+        "name": "Hammer_Tape_a2",
+        "bone": "F_Hammer_Tape_a2"
+      }
+    ],
+    "bones": [
+      {
+        "name": "B_L_Hand_IK",
+        "parent": "B_L_Arm_IK",
+        "x": 41.763214111328125,
+        "y": 0.00069427490234375,
+        "rotation": 0
+      },
+      {
+        "name": "B_L_Hand",
+        "parent": "B_L_Forearm",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "B_L_Hand2",
+        "parent": "B_L_Forearm2",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "B_L_Hand_Up_back",
+        "parent": "B_L_Hand",
+        "x": 0.573028564453125,
+        "y": 10.942420959472656,
+        "rotation": -54.46323776245117
+      },
+      {
+        "name": "B_L_Hand_Up",
+        "parent": "B_L_Hand_Up_back",
+        "x": 4.176002502441406,
+        "y": 9.985198974609375,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "B_L_Hand_Up_back2",
+        "parent": "B_L_Hand2",
+        "x": 0.573028564453125,
+        "y": 10.942420959472656,
+        "rotation": -54.46323776245117
+      },
+      {
+        "name": "B_L_Hand_Up2",
+        "parent": "B_L_Hand_Up_back2",
+        "x": 4.176002502441406,
+        "y": 9.985198974609375,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "B_R_Hand_IK",
+        "parent": "B_R_Arm_IK",
+        "x": 46.38153839111328,
+        "y": -0.008026123046875,
+        "rotation": 0
+      },
+      {
+        "name": "B_R_Hand",
+        "parent": "B_R_Forearm",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "B_R_Hand2",
+        "parent": "B_R_Forearm2",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "B_R_Hand3",
+        "parent": "B_R_Forearm3",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "B_R_Hand_Up_back",
+        "parent": "B_R_Hand",
+        "x": -17.032806396484375,
+        "y": -2.323089599609375,
+        "rotation": -38.87055206298828
+      },
+      {
+        "name": "B_R_Hand_Up_back2",
+        "parent": "B_R_Hand2",
+        "x": -17.032806396484375,
+        "y": -2.323089599609375,
+        "rotation": -38.87055206298828
+      },
+      {
+        "name": "B_R_Hand_Up_back3",
+        "parent": "B_R_Hand3",
+        "x": -17.032806396484375,
+        "y": -2.323089599609375,
+        "rotation": -38.87055206298828
+      },
+      {
+        "name": "Weapen_Effect",
+        "parent": "root",
+        "x": -478.27935791015625,
+        "y": 0.14526940882205963,
+        "rotation": 90
+      },
+      {
+        "name": "B_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      },
+      {
+        "name": "F_L_Hand_IK",
+        "parent": "F_L_Arm_IK",
+        "x": 41.763214111328125,
+        "y": 0.00069427490234375,
+        "rotation": 0
+      },
+      {
+        "name": "F_L_Hand",
+        "parent": "F_L_Forearm",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "F_L_Hand2",
+        "parent": "F_L_Forearm2",
+        "x": 68.3291015625,
+        "y": 0.000011444091796875,
+        "rotation": 15.824661254882812
+      },
+      {
+        "name": "F_L_Hand_Up_back",
+        "parent": "F_L_Hand",
+        "x": 0.573028564453125,
+        "y": 10.942420959472656,
+        "rotation": -54.46323776245117
+      },
+      {
+        "name": "F_L_Hand_Up",
+        "parent": "F_L_Hand_Up_back",
+        "x": 4.176002502441406,
+        "y": 9.985198974609375,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_R_Hand_IK",
+        "parent": "F_R_Arm_IK",
+        "x": 46.38153839111328,
+        "y": -0.008026123046875,
+        "rotation": 0
+      },
+      {
+        "name": "F_R_Hand",
+        "parent": "F_R_Forearm",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "F_R_Hand_IK2",
+        "parent": "F_R_Arm_IK2",
+        "x": 46.38153839111328,
+        "y": -0.008026123046875,
+        "rotation": 0
+      },
+      {
+        "name": "F_R_Hand2",
+        "parent": "F_R_Forearm2",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "F_R_Hand3",
+        "parent": "F_R_Forearm3",
+        "x": 70.6668701171875,
+        "y": 0,
+        "rotation": -18.144296646118164
+      },
+      {
+        "name": "F_R_Hand_Up_back",
+        "parent": "F_R_Hand",
+        "x": 17.527679443359375,
+        "y": -17.375701904296875,
+        "rotation": 136.26467895507812
+      },
+      {
+        "name": "F_R_Hand_Up",
+        "parent": "F_R_Hand_Up_back",
+        "x": -3.7882003784179688,
+        "y": 19.569290161132812,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_R_Hand_Up_back2",
+        "parent": "F_R_Hand2",
+        "x": 17.527679443359375,
+        "y": -17.375701904296875,
+        "rotation": 136.26467895507812
+      },
+      {
+        "name": "F_R_Hand_Up2",
+        "parent": "F_R_Hand_Up_back2",
+        "x": -3.7882003784179688,
+        "y": 19.569290161132812,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_R_Hand_Up_back3",
+        "parent": "F_R_Hand3",
+        "x": 17.527679443359375,
+        "y": -17.375701904296875,
+        "rotation": 136.26467895507812
+      },
+      {
+        "name": "F_R_Hand_Up3",
+        "parent": "F_R_Hand_Up_back3",
+        "x": -3.7882003784179688,
+        "y": 19.569290161132812,
+        "rotation": -1.8307342529296875
+      },
+      {
+        "name": "F_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      }
+    ],
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Idle",
+        "duration": 2.6666667461395264
+      },
+      {
+        "name": "Skill_1",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Skill_2_Attack",
+        "duration": 1.1333333253860474
+      },
+      {
+        "name": "Skill_2_End",
+        "duration": 0.3333333432674408
+      },
+      {
+        "name": "Skill_2_Idle",
+        "duration": 1.5
+      },
+      {
+        "name": "Start",
+        "duration": 1
+      }
+    ]
+  }
+]

@@ -1,0 +1,1940 @@
+{
+  "kind": "original-ranged-attachment-readonly-evidence",
+  "hero": "wang",
+  "currentBattleSource": "char_2027_wang",
+  "sourceNativeInventorySHA256": "4a0bb207f4b07e048b9831357bea5b4939473d2c8592ae5e243d4f2b495853df",
+  "dependencies": [
+    "charpack/char_2027_wang.ab",
+    "[uc]shaders.ab",
+    "arts/[pack]common.ab",
+    "arts/ui/[uc]battlecommon.ab",
+    "arts/ui/[uc]fxcommon.ab",
+    "battle/[pack]common.ab",
+    "anon/eaabd67166d06be4cecb7b07813bfc03.bin",
+    "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+    "anon/88b3c3ecaaefa6003de730686dd5ac53.bin",
+    "chararts/char_2027_wang.ab"
+  ],
+  "rows": [
+    {
+      "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+      "pathID": "2225875921993342792",
+      "type": "MonoBehaviour",
+      "rawObjectSHA256": "9ea7b140d5433e82ca19f9927425f338e97954e73457cf39e70f31e8099e6ec9",
+      "transformChain": [
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "9077805077019500360",
+          "type": "Transform",
+          "rawObjectSHA256": "d6670861b0d0f22208d36576f469c49e6afaebc584c6a83d950b19be3a62064f",
+          "name": "char_2027_wang",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "1390644612981792584",
+          "type": "Transform",
+          "rawObjectSHA256": "6a231b41a643bf12ea90c2affde2206ff7b76b946a9d3f0dcf6b8e19edf2d945",
+          "name": "Modes",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "565593421854547784",
+          "type": "Transform",
+          "rawObjectSHA256": "0ffe53657a113a4aa27b319f917a1359c74c2413434d1f9edcc8bf9a27e088c1",
+          "name": "Default",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            3.102349310779573e-08,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "-7179037764835598520",
+          "type": "Transform",
+          "rawObjectSHA256": "8769386137059a6aaf93862cfb1af307cda68ee17561103c6cbac41301c5d376",
+          "name": "Body",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "-1820243692488941752",
+          "type": "Transform",
+          "rawObjectSHA256": "74f56ef2bb8da3bd174d9ee6e1d0cd284154783fb87e1d138142a58f27e65921",
+          "name": "Attack",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            -3.102349310779573e-08,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "fields": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "6336289364735762248"
+        },
+        "m_Enabled": 1,
+        "m_Name": "",
+        "_hitEffects": [],
+        "_castEffects": [
+          {
+            "_directionType": 0,
+            "_effects": [
+              "wang_attack_01_start"
+            ],
+            "_oneshot": 0,
+            "_startEvent": 2,
+            "_endEvent": 3,
+            "_onlyOnce": 0,
+            "_useFourDirectionalFace": 0,
+            "_delayIfFirstAttack": 0.0,
+            "_hookEffectAfterFirstAttack": ""
+          }
+        ],
+        "_attachEffects": [],
+        "_inputTargetEffects": [],
+        "_castTargetEffects": [],
+        "_convertCastEndToAttachFinish": 0,
+        "_recalculatePlaybackSpeed": 0,
+        "_preDelayFactor": 0.0,
+        "_sourceAnimKey": "Attack_A",
+        "_loopType": 0,
+        "_replaceGroup": [
+          {
+            "anim": "Attack_A",
+            "effectOptions": [],
+            "hitEffectOptions": []
+          },
+          {
+            "anim": "Attack_B",
+            "effectOptions": [],
+            "hitEffectOptions": []
+          }
+        ]
+      },
+      "pointers": {}
+    },
+    {
+      "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+      "pathID": "5802102969690496840",
+      "type": "MonoBehaviour",
+      "rawObjectSHA256": "c5e01bc6e64b0ddad73d43b4b0c1b7869825ce01e4ac7e8ab1112b2572b58d48",
+      "transformChain": [
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "9077805077019500360",
+          "type": "Transform",
+          "rawObjectSHA256": "d6670861b0d0f22208d36576f469c49e6afaebc584c6a83d950b19be3a62064f",
+          "name": "char_2027_wang",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "1390644612981792584",
+          "type": "Transform",
+          "rawObjectSHA256": "6a231b41a643bf12ea90c2affde2206ff7b76b946a9d3f0dcf6b8e19edf2d945",
+          "name": "Modes",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "-4898250532178223288",
+          "type": "Transform",
+          "rawObjectSHA256": "8d75d1e5147d7e8842141130b9347fcf6d91dbfffc5a95138c4e51a8a8f14983",
+          "name": "S2",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            3.102349310779573e-08,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "-3980466952942248120",
+          "type": "Transform",
+          "rawObjectSHA256": "e27be6b64db289d7328759495b57a7d4898c61250693aa1ba9fe936f7ac78345",
+          "name": "Body",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-069e79729a89bb86566d77419a07dddf",
+          "pathID": "2165973140193550152",
+          "type": "Transform",
+          "rawObjectSHA256": "d7758f1d0f108601eb64b28a1e3fb188a9a3f9b58505226c98b8f783ee146ca6",
+          "name": "Attack",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            -3.102349310779573e-08,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "fields": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "3545641420243214152"
+        },
+        "m_Enabled": 1,
+        "m_Name": "",
+        "_hitEffects": [],
+        "_castEffects": [
+          {
+            "_directionType": 0,
+            "_effects": [
+              "wang_attack_01_start"
+            ],
+            "_oneshot": 0,
+            "_startEvent": 2,
+            "_endEvent": 3,
+            "_onlyOnce": 0,
+            "_useFourDirectionalFace": 0,
+            "_delayIfFirstAttack": 0.0,
+            "_hookEffectAfterFirstAttack": ""
+          }
+        ],
+        "_attachEffects": [],
+        "_inputTargetEffects": [],
+        "_castTargetEffects": [],
+        "_convertCastEndToAttachFinish": 0,
+        "_recalculatePlaybackSpeed": 0,
+        "_preDelayFactor": 0.0,
+        "_sourceAnimKey": "Attack_A",
+        "_loopType": 0,
+        "_replaceGroup": [
+          {
+            "anim": "Attack_A",
+            "effectOptions": [],
+            "hitEffectOptions": []
+          },
+          {
+            "anim": "Attack_B",
+            "effectOptions": [],
+            "hitEffectOptions": []
+          }
+        ]
+      },
+      "pointers": {}
+    },
+    {
+      "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+      "pathID": "-7886528344486585744",
+      "type": "MonoBehaviour",
+      "rawObjectSHA256": "c3b43114e609bfb986f38be3c19415b94381c3816763f939e7877fe80b24810c",
+      "transformChain": [
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "7704187995315034736",
+          "type": "Transform",
+          "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+          "name": "DefaultSkin",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-3573011141774157200",
+          "type": "Transform",
+          "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+          "name": "FaceSwitcher",
+          "p": [
+            0.0,
+            -0.1599999964237213,
+            -0.10000000149011612
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            -3.102349310779573e-08,
+            1.0
+          ],
+          "s": [
+            0.27000001072883606,
+            0.27000001072883606,
+            0.27000001072883606
+          ]
+        },
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "7123443265158568560",
+          "type": "Transform",
+          "rawObjectSHA256": "ee6eaa2b96c1340d9541011083e877ca939ddadc415fb3dfde045aa5d724be9c",
+          "name": "Front",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-5384782624858776976",
+          "type": "Transform",
+          "rawObjectSHA256": "9c33322952e7afb878a6dc10d65a940e8f51cda67cc464ed7cd05bebd55addb4",
+          "name": "Muzzle",
+          "p": [
+            3.4444000720977783,
+            1.502600073814392,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "fields": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "-8304784521348392336"
+        },
+        "m_Enabled": 1,
+        "m_Name": "",
+        "skeletonRenderer": {
+          "m_FileID": 0,
+          "m_PathID": "3689714555472042608"
+        },
+        "boneName": "F_Muzzle",
+        "followXYPosition": 1,
+        "followZPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1,
+        "followLocalScale": 1,
+        "useAppliedLocalScale": 0,
+        "maintainedAxisOrientation": 1,
+        "initializeOnAwake": 1
+      },
+      "pointers": {
+        ".skeletonRenderer": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "3689714555472042608",
+          "type": "MonoBehaviour",
+          "rawObjectSHA256": "065db414340c103f906517ec5c104b75516b533c0a50b0f256926b42b31c531c"
+        }
+      }
+    },
+    {
+      "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+      "pathID": "-6752447807108752784",
+      "type": "MonoBehaviour",
+      "rawObjectSHA256": "06096f11713a63b5b946a7e8895f8cbf17906dbd6eb1a4bf273513397a3e772a",
+      "transformChain": [
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "7704187995315034736",
+          "type": "Transform",
+          "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+          "name": "DefaultSkin",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "fields": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "4067608433750694512"
+        },
+        "m_Enabled": 1,
+        "m_Name": "",
+        "_animations": [
+          {
+            "animKey": "Default",
+            "animName": "Default",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Born",
+            "animName": "Start",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Die",
+            "animName": "Die",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Idle",
+            "animName": "Idle",
+            "loop": 1,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Attack_A",
+            "animName": "Attack_1_A",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Attack_B",
+            "animName": "Attack_1_B",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Attack_2_A",
+            "animName": "Attack_2_A",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Attack_2_B",
+            "animName": "Attack_2_B",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Default_2",
+            "animName": "Default_2",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Idle_2",
+            "animName": "Idle_2",
+            "loop": 1,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_3_Attack_A",
+            "animName": "Skill_3_Attack_A",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_3_Attack_B",
+            "animName": "Skill_3_Attack_B",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_3_Begin",
+            "animName": "Skill_3_Begin",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_3_End",
+            "animName": "Skill_3_End",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_3_Idle",
+            "animName": "Skill_3_Idle",
+            "loop": 1,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Start_2",
+            "animName": "Start_2",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          }
+        ],
+        "_spineSkins": [],
+        "_mixSettings": [
+          {
+            "sourceAnimName": "Skill_3_Idle",
+            "targetAnimName": "Idle",
+            "mixAnimName": "Skill_3_End",
+            "illegalSourceAnimName": "",
+            "illegalTargetAnimName": "",
+            "acceptAllSource": 0
+          },
+          {
+            "sourceAnimName": "Skill_3_Attack_A",
+            "targetAnimName": "Idle",
+            "mixAnimName": "Skill_3_End",
+            "illegalSourceAnimName": "",
+            "illegalTargetAnimName": "",
+            "acceptAllSource": 0
+          },
+          {
+            "sourceAnimName": "Skill_3_Attack_B",
+            "targetAnimName": "Idle",
+            "mixAnimName": "Skill_3_End",
+            "illegalSourceAnimName": "",
+            "illegalTargetAnimName": "",
+            "acceptAllSource": 0
+          }
+        ],
+        "_spineScale": 1.0,
+        "_enableShowDamageFlash": 1,
+        "_cacheBoundsCenter": 1,
+        "_resetSkinToInitial": 0,
+        "_faceSwitcher": {
+          "m_FileID": 0,
+          "m_PathID": "-5005291412923295120"
+        },
+        "_front": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": "3689714555472042608"
+          },
+          "muzzlaTransform": {
+            "m_FileID": 0,
+            "m_PathID": "-5384782624858776976"
+          },
+          "hitTransform": {
+            "m_FileID": 0,
+            "m_PathID": "-1383320502834898320"
+          },
+          "headTransform": {
+            "m_FileID": 0,
+            "m_PathID": "-8446601444697712016"
+          },
+          "shadowTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint0": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint1": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint2": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint3": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint4": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint5": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint6": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint7": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint8": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint9": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint10": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint11": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint12": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint13": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint14": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint15": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint16": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint17": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint18": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint19": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint20": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint21": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint22": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint23": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        "_back": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": "5230996299193113200"
+          },
+          "muzzlaTransform": {
+            "m_FileID": 0,
+            "m_PathID": "-8995242999503857040"
+          },
+          "hitTransform": {
+            "m_FileID": 0,
+            "m_PathID": "4049422848274258544"
+          },
+          "headTransform": {
+            "m_FileID": 0,
+            "m_PathID": "-8446601444697712016"
+          },
+          "shadowTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint0": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint1": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint2": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint3": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint4": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint5": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint6": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint7": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint8": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint9": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint10": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint11": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint12": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint13": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint14": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint15": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint16": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint17": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint18": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint19": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint20": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint21": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint22": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          },
+          "specialPoint23": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        "_shadowTransform": {
+          "m_FileID": 0,
+          "m_PathID": "0"
+        },
+        "_useNewSpineFormat": 0,
+        "_flyHitOffset": {
+          "x": 0.0,
+          "y": 0.3499999940395355,
+          "z": 0.0
+        }
+      },
+      "pointers": {
+        "._faceSwitcher": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-5005291412923295120",
+          "type": "MonoBehaviour",
+          "rawObjectSHA256": "f82ea4d9ac205b70714b6298a4dd1b9391acf4316acf97e47c486ef055a93419"
+        },
+        "._front.skeleton": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "3689714555472042608",
+          "type": "MonoBehaviour",
+          "rawObjectSHA256": "065db414340c103f906517ec5c104b75516b533c0a50b0f256926b42b31c531c"
+        },
+        "._front.muzzlaTransform": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-5384782624858776976",
+          "type": "Transform",
+          "rawObjectSHA256": "9c33322952e7afb878a6dc10d65a940e8f51cda67cc464ed7cd05bebd55addb4",
+          "transformChain": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7704187995315034736",
+              "type": "Transform",
+              "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+              "name": "DefaultSkin",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-3573011141774157200",
+              "type": "Transform",
+              "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+              "name": "FaceSwitcher",
+              "p": [
+                0.0,
+                -0.1599999964237213,
+                -0.10000000149011612
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                -3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                0.27000001072883606,
+                0.27000001072883606,
+                0.27000001072883606
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7123443265158568560",
+              "type": "Transform",
+              "rawObjectSHA256": "ee6eaa2b96c1340d9541011083e877ca939ddadc415fb3dfde045aa5d724be9c",
+              "name": "Front",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-5384782624858776976",
+              "type": "Transform",
+              "rawObjectSHA256": "9c33322952e7afb878a6dc10d65a940e8f51cda67cc464ed7cd05bebd55addb4",
+              "name": "Muzzle",
+              "p": [
+                3.4444000720977783,
+                1.502600073814392,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "components": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-7886528344486585744",
+              "type": "MonoBehaviour",
+              "rawObjectSHA256": "c3b43114e609bfb986f38be3c19415b94381c3816763f939e7877fe80b24810c",
+              "fields": {
+                "m_GameObject": {
+                  "m_FileID": 0,
+                  "m_PathID": "-8304784521348392336"
+                },
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": "8665825331570267470"
+                },
+                "m_Name": "",
+                "skeletonRenderer": {
+                  "m_FileID": 0,
+                  "m_PathID": "3689714555472042608"
+                },
+                "boneName": "F_Muzzle",
+                "followXYPosition": 1,
+                "followZPosition": 1,
+                "followBoneRotation": 1,
+                "followSkeletonFlip": 1,
+                "followLocalScale": 1,
+                "useAppliedLocalScale": 0,
+                "maintainedAxisOrientation": 1,
+                "initializeOnAwake": 1
+              }
+            }
+          ]
+        },
+        "._front.hitTransform": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-1383320502834898320",
+          "type": "Transform",
+          "rawObjectSHA256": "3e86a2606059fe8d5eb7de63c7e74285fde89b8df10668b3ff1f05d6ef1b8663",
+          "transformChain": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7704187995315034736",
+              "type": "Transform",
+              "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+              "name": "DefaultSkin",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-3573011141774157200",
+              "type": "Transform",
+              "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+              "name": "FaceSwitcher",
+              "p": [
+                0.0,
+                -0.1599999964237213,
+                -0.10000000149011612
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                -3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                0.27000001072883606,
+                0.27000001072883606,
+                0.27000001072883606
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7123443265158568560",
+              "type": "Transform",
+              "rawObjectSHA256": "ee6eaa2b96c1340d9541011083e877ca939ddadc415fb3dfde045aa5d724be9c",
+              "name": "Front",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-1383320502834898320",
+              "type": "Transform",
+              "rawObjectSHA256": "3e86a2606059fe8d5eb7de63c7e74285fde89b8df10668b3ff1f05d6ef1b8663",
+              "name": "HitPoint",
+              "p": [
+                0.0,
+                1.8000004291534424,
+                0.0
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "components": []
+        },
+        "._front.headTransform": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-8446601444697712016",
+          "type": "Transform",
+          "rawObjectSHA256": "6d867e8d862ef04c23083a437d56802aaa41774cba0a6bfa1642d19f878add12",
+          "transformChain": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7704187995315034736",
+              "type": "Transform",
+              "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+              "name": "DefaultSkin",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-3573011141774157200",
+              "type": "Transform",
+              "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+              "name": "FaceSwitcher",
+              "p": [
+                0.0,
+                -0.1599999964237213,
+                -0.10000000149011612
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                -3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                0.27000001072883606,
+                0.27000001072883606,
+                0.27000001072883606
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-8446601444697712016",
+              "type": "Transform",
+              "rawObjectSHA256": "6d867e8d862ef04c23083a437d56802aaa41774cba0a6bfa1642d19f878add12",
+              "name": "HeadPoint",
+              "p": [
+                0.0,
+                4.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "components": []
+        },
+        "._front.shadowTransform": {
+          "null": true
+        },
+        "._front.specialPoint0": {
+          "null": true
+        },
+        "._front.specialPoint1": {
+          "null": true
+        },
+        "._front.specialPoint2": {
+          "null": true
+        },
+        "._front.specialPoint3": {
+          "null": true
+        },
+        "._front.specialPoint4": {
+          "null": true
+        },
+        "._front.specialPoint5": {
+          "null": true
+        },
+        "._front.specialPoint6": {
+          "null": true
+        },
+        "._front.specialPoint7": {
+          "null": true
+        },
+        "._front.specialPoint8": {
+          "null": true
+        },
+        "._front.specialPoint9": {
+          "null": true
+        },
+        "._front.specialPoint10": {
+          "null": true
+        },
+        "._front.specialPoint11": {
+          "null": true
+        },
+        "._front.specialPoint12": {
+          "null": true
+        },
+        "._front.specialPoint13": {
+          "null": true
+        },
+        "._front.specialPoint14": {
+          "null": true
+        },
+        "._front.specialPoint15": {
+          "null": true
+        },
+        "._front.specialPoint16": {
+          "null": true
+        },
+        "._front.specialPoint17": {
+          "null": true
+        },
+        "._front.specialPoint18": {
+          "null": true
+        },
+        "._front.specialPoint19": {
+          "null": true
+        },
+        "._front.specialPoint20": {
+          "null": true
+        },
+        "._front.specialPoint21": {
+          "null": true
+        },
+        "._front.specialPoint22": {
+          "null": true
+        },
+        "._front.specialPoint23": {
+          "null": true
+        },
+        "._back.skeleton": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "5230996299193113200",
+          "type": "MonoBehaviour",
+          "rawObjectSHA256": "1096442d0138fc774212563859e18b71c417997665af70eb200591ceeb91d58c"
+        },
+        "._back.muzzlaTransform": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-8995242999503857040",
+          "type": "Transform",
+          "rawObjectSHA256": "dcf35d9cacdb72603305a31ed46cd504b8f4aaae4d2d839c15fce597afe7ee00",
+          "transformChain": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7704187995315034736",
+              "type": "Transform",
+              "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+              "name": "DefaultSkin",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-3573011141774157200",
+              "type": "Transform",
+              "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+              "name": "FaceSwitcher",
+              "p": [
+                0.0,
+                -0.1599999964237213,
+                -0.10000000149011612
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                -3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                0.27000001072883606,
+                0.27000001072883606,
+                0.27000001072883606
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7214574113958582896",
+              "type": "Transform",
+              "rawObjectSHA256": "15b66565871eeafa720ecf21e21c9c2fb0742ad018e1809554a2f488c1804dbf",
+              "name": "Back",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-8995242999503857040",
+              "type": "Transform",
+              "rawObjectSHA256": "dcf35d9cacdb72603305a31ed46cd504b8f4aaae4d2d839c15fce597afe7ee00",
+              "name": "Muzzle",
+              "p": [
+                3.443899154663086,
+                1.502600073814392,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "components": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "6350302598241311344",
+              "type": "MonoBehaviour",
+              "rawObjectSHA256": "bd50caf0a726a580baca0c7fc4668ef61a9187d680e4615f91ddaba33a9325f8",
+              "fields": {
+                "m_GameObject": {
+                  "m_FileID": 0,
+                  "m_PathID": "4562484562031729264"
+                },
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": "8665825331570267470"
+                },
+                "m_Name": "",
+                "skeletonRenderer": {
+                  "m_FileID": 0,
+                  "m_PathID": "5230996299193113200"
+                },
+                "boneName": "B_Muzzle",
+                "followXYPosition": 1,
+                "followZPosition": 1,
+                "followBoneRotation": 1,
+                "followSkeletonFlip": 1,
+                "followLocalScale": 1,
+                "useAppliedLocalScale": 0,
+                "maintainedAxisOrientation": 1,
+                "initializeOnAwake": 1
+              }
+            }
+          ]
+        },
+        "._back.hitTransform": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "4049422848274258544",
+          "type": "Transform",
+          "rawObjectSHA256": "170a734a64a93f77fef6b659dc9a2ed0390eb24ad96077f368ff7a7e526e775b",
+          "transformChain": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7704187995315034736",
+              "type": "Transform",
+              "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+              "name": "DefaultSkin",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-3573011141774157200",
+              "type": "Transform",
+              "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+              "name": "FaceSwitcher",
+              "p": [
+                0.0,
+                -0.1599999964237213,
+                -0.10000000149011612
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                -3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                0.27000001072883606,
+                0.27000001072883606,
+                0.27000001072883606
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7214574113958582896",
+              "type": "Transform",
+              "rawObjectSHA256": "15b66565871eeafa720ecf21e21c9c2fb0742ad018e1809554a2f488c1804dbf",
+              "name": "Back",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "4049422848274258544",
+              "type": "Transform",
+              "rawObjectSHA256": "170a734a64a93f77fef6b659dc9a2ed0390eb24ad96077f368ff7a7e526e775b",
+              "name": "HitPoint",
+              "p": [
+                0.0,
+                1.8000004291534424,
+                0.0
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "components": []
+        },
+        "._back.headTransform": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-8446601444697712016",
+          "type": "Transform",
+          "rawObjectSHA256": "6d867e8d862ef04c23083a437d56802aaa41774cba0a6bfa1642d19f878add12",
+          "transformChain": [
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "7704187995315034736",
+              "type": "Transform",
+              "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+              "name": "DefaultSkin",
+              "p": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-3573011141774157200",
+              "type": "Transform",
+              "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+              "name": "FaceSwitcher",
+              "p": [
+                0.0,
+                -0.1599999964237213,
+                -0.10000000149011612
+              ],
+              "q": [
+                -0.0,
+                -0.0,
+                -3.102349310779573e-08,
+                1.0
+              ],
+              "s": [
+                0.27000001072883606,
+                0.27000001072883606,
+                0.27000001072883606
+              ]
+            },
+            {
+              "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+              "pathID": "-8446601444697712016",
+              "type": "Transform",
+              "rawObjectSHA256": "6d867e8d862ef04c23083a437d56802aaa41774cba0a6bfa1642d19f878add12",
+              "name": "HeadPoint",
+              "p": [
+                0.0,
+                4.0,
+                0.0
+              ],
+              "q": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "s": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "components": []
+        },
+        "._back.shadowTransform": {
+          "null": true
+        },
+        "._back.specialPoint0": {
+          "null": true
+        },
+        "._back.specialPoint1": {
+          "null": true
+        },
+        "._back.specialPoint2": {
+          "null": true
+        },
+        "._back.specialPoint3": {
+          "null": true
+        },
+        "._back.specialPoint4": {
+          "null": true
+        },
+        "._back.specialPoint5": {
+          "null": true
+        },
+        "._back.specialPoint6": {
+          "null": true
+        },
+        "._back.specialPoint7": {
+          "null": true
+        },
+        "._back.specialPoint8": {
+          "null": true
+        },
+        "._back.specialPoint9": {
+          "null": true
+        },
+        "._back.specialPoint10": {
+          "null": true
+        },
+        "._back.specialPoint11": {
+          "null": true
+        },
+        "._back.specialPoint12": {
+          "null": true
+        },
+        "._back.specialPoint13": {
+          "null": true
+        },
+        "._back.specialPoint14": {
+          "null": true
+        },
+        "._back.specialPoint15": {
+          "null": true
+        },
+        "._back.specialPoint16": {
+          "null": true
+        },
+        "._back.specialPoint17": {
+          "null": true
+        },
+        "._back.specialPoint18": {
+          "null": true
+        },
+        "._back.specialPoint19": {
+          "null": true
+        },
+        "._back.specialPoint20": {
+          "null": true
+        },
+        "._back.specialPoint21": {
+          "null": true
+        },
+        "._back.specialPoint22": {
+          "null": true
+        },
+        "._back.specialPoint23": {
+          "null": true
+        },
+        "._shadowTransform": {
+          "null": true
+        }
+      },
+      "frontRenderer": {
+        "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+        "pathID": "3689714555472042608",
+        "type": "MonoBehaviour",
+        "rawObjectSHA256": "065db414340c103f906517ec5c104b75516b533c0a50b0f256926b42b31c531c",
+        "transformChain": [
+          {
+            "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+            "pathID": "7704187995315034736",
+            "type": "Transform",
+            "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+            "name": "DefaultSkin",
+            "p": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "s": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+            "pathID": "-3573011141774157200",
+            "type": "Transform",
+            "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+            "name": "FaceSwitcher",
+            "p": [
+              0.0,
+              -0.1599999964237213,
+              -0.10000000149011612
+            ],
+            "q": [
+              -0.0,
+              -0.0,
+              -3.102349310779573e-08,
+              1.0
+            ],
+            "s": [
+              0.27000001072883606,
+              0.27000001072883606,
+              0.27000001072883606
+            ]
+          },
+          {
+            "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+            "pathID": "7123443265158568560",
+            "type": "Transform",
+            "rawObjectSHA256": "ee6eaa2b96c1340d9541011083e877ca939ddadc415fb3dfde045aa5d724be9c",
+            "name": "Front",
+            "p": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "q": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "s": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "assetScale": 0.009999999776482582,
+        "skeletonDataAsset": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-4509189974932468453",
+          "type": "MonoBehaviour",
+          "rawObjectSHA256": "975ccffa843e641dd9eb71f66fcd08c3fb97657b9b1f60e9a0b6d0ae252e16f1"
+        },
+        "nativeSkeleton": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-3715150899750147458",
+          "type": "TextAsset",
+          "rawObjectSHA256": "8bb2c53b523afe2d0020e588ef29c79068d2f7a7698f830193b64c27dee277e6",
+          "name": "char_2027_wang.skel",
+          "contentSHA256": "3064f5715b6f6b3a755951e856bb65a99e371f03ff8170088e4dbe7f0755ab97"
+        }
+      }
+    },
+    {
+      "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+      "pathID": "6350302598241311344",
+      "type": "MonoBehaviour",
+      "rawObjectSHA256": "bd50caf0a726a580baca0c7fc4668ef61a9187d680e4615f91ddaba33a9325f8",
+      "transformChain": [
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "7704187995315034736",
+          "type": "Transform",
+          "rawObjectSHA256": "931b5df7fba0bbfc1b2c1a7bdc2e8277fc9b9c02f86bc0da2f94e3a6d84b5987",
+          "name": "DefaultSkin",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-3573011141774157200",
+          "type": "Transform",
+          "rawObjectSHA256": "182843f431048ba8f4741d093d5f5b6b254d54e2ab07eb8d79b9bcc64030d270",
+          "name": "FaceSwitcher",
+          "p": [
+            0.0,
+            -0.1599999964237213,
+            -0.10000000149011612
+          ],
+          "q": [
+            -0.0,
+            -0.0,
+            -3.102349310779573e-08,
+            1.0
+          ],
+          "s": [
+            0.27000001072883606,
+            0.27000001072883606,
+            0.27000001072883606
+          ]
+        },
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "7214574113958582896",
+          "type": "Transform",
+          "rawObjectSHA256": "15b66565871eeafa720ecf21e21c9c2fb0742ad018e1809554a2f488c1804dbf",
+          "name": "Back",
+          "p": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "-8995242999503857040",
+          "type": "Transform",
+          "rawObjectSHA256": "dcf35d9cacdb72603305a31ed46cd504b8f4aaae4d2d839c15fce597afe7ee00",
+          "name": "Muzzle",
+          "p": [
+            3.443899154663086,
+            1.502600073814392,
+            0.0
+          ],
+          "q": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "s": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "fields": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": "4562484562031729264"
+        },
+        "m_Enabled": 1,
+        "m_Name": "",
+        "skeletonRenderer": {
+          "m_FileID": 0,
+          "m_PathID": "5230996299193113200"
+        },
+        "boneName": "B_Muzzle",
+        "followXYPosition": 1,
+        "followZPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1,
+        "followLocalScale": 1,
+        "useAppliedLocalScale": 0,
+        "maintainedAxisOrientation": 1,
+        "initializeOnAwake": 1
+      },
+      "pointers": {
+        ".skeletonRenderer": {
+          "cab": "CAB-9ad5ba07fbb438661c93dd2723389dce",
+          "pathID": "5230996299193113200",
+          "type": "MonoBehaviour",
+          "rawObjectSHA256": "1096442d0138fc774212563859e18b71c417997665af70eb200591ceeb91d58c"
+        }
+      }
+    }
+  ],
+  "productWrites": false,
+  "visualAcceptance": false,
+  "enumInterpretation": "Raw native numeric enum values retained. No speculative spawn-location or mount-point meanings assigned."
+}

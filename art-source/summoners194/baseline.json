@@ -1,0 +1,18 @@
+{
+  "runtime": "runtime-05-fb9b4e7d5d23212599c6.js",
+  "runtimeSHA256": "fb9b4e7d5d23212599c6903d80d4f79220223a2dc65c802af31bb3c544cd2347",
+  "supportInitialization": "const SUPPORT_ICONS={flash:\"assets/2fbf577b4cc4b4ea96eaa7f23bb4cadd04c423be407f25da1e88211ea8c5fd1d.svg\",ignite:\"assets/77942199026fe8162ca593982f7e9bcdc9a5311be4d79717759b5f93ec847c79.svg\",heal:\"assets/ba38369cd24cc491bdde0c7c72a4557fb350698a1ab9a2cf99d895ca0fd4c01c.svg\",ghost:\"assets/d384db714d18b153a3fc0df0e3c057970d905f1d60e5af81df7084e82705f3a1.svg\",barrier:\"assets/8ebd5a90ddeb5eb62e1c8b9d3aae8c41cd0e5136f3ae4bb87d20eb0bbe5a60db.svg\",exhaust:\"assets/b92133635aeca4267ea417f58fbb157ec01e46cb441dbc166121a479d563d28d.svg\",restore:\"assets/b902d860e40e9271c6a4d17047c13f35c559946aa3b2ed41720985cdc3c7c2e5.svg\",recall:\"assets/8ba97c44c0dbb415806d08b83637dbb49f6a7d92a94ddc206ff1cc4fedecbdd2.svg\"};SUPPORT_ICONS.smite=\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%20viewBox%3D%220%200%2096%2096%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%23638850%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23101e22%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%229%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2258%22%20r%3D%2225%22%20stroke%3D%22%23a5d796%22%20stroke-width%3D%223%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22m53%209-23%2039h16l-4%2031%2026-42H51Z%22%20fill%3D%22%23f0ffcf%22%2F%3E%3Cpath%20d%3D%22m19%2065%209%2015m49-15-9%2015M19%2031l9%206m49-6-9%206%22%20stroke%3D%22%23a5d796%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E\";",
+  "mobileRecallProperty": " recall:'<path d=\"M10 13a12 12 0 1 1-3 10M6 7v9h9M14 30l5-8 5 8\"/>',\r\n",
+  "keys": [
+    "flash",
+    "ignite",
+    "heal",
+    "ghost",
+    "barrier",
+    "exhaust",
+    "smite",
+    "restore",
+    "recall"
+  ],
+  "note": "Original SVG/PNG and existing icon objects remain in archived game assets; only two bounded initialization sites change."
+}

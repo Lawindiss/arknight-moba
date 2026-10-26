@@ -1,0 +1,25 @@
+{
+  "shader": "Torappu/Particles/Ram/Add",
+  "pathID": "-6267312282179393629",
+  "rawSHA256": "e02caab00dc661d94d38fb88ea1ff03a56af6c2b8acc36360420e4b1577664ea",
+  "programs": [
+    {
+      "file": "Torappu_Particles_Ram_Add-p0-1.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [],
+      "programBlobSHA256": "5b1f2772acec96ee75b1e0dd15eebeb9d7508572cacb03ec2abf7a3c8fb30cf0",
+      "DXBC_SHA256": "046a2cca58bd954b108aa1b433b8dd30680fd297f7db382149315cc92d8f4174",
+      "assemblySHA256": "9bd5f30de6c27ec849310e353963780f3344667ad339909452d32f4717c80a50"
+    },
+    {
+      "file": "Torappu_Particles_Ram_Add-p0-3.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [],
+      "programBlobSHA256": "fe35304eec4c0e9eb9ca18185a2123d9aedc978c2243f97fd5b3cba72c0ff933",
+      "DXBC_SHA256": "6bd0bcb93c9a0d73b140c85c9dec7728711a07d6e5430193e27c755105803d82",
+      "assemblySHA256": "ef61bf477d551149594c171ade070efeef7d15d81498e4b3278b8ad20b8a999a"
+    }
+  ]
+}

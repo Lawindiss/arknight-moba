@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "hero": "jian",
+  "originalPose": "E0",
+  "source": {
+    "bundle": "chararts/char_4116_blkkgt.ab",
+    "bytes": 6132367,
+    "sha256": "8478e974e9511f4b9077f60bb66e6371836954a85278c9375d93476a2cb71cc1",
+    "texture": "char_4116_blkkgt_1",
+    "pathID": "4853461508663507608",
+    "rawObjectSHA256": "6c90546a5c7ac17d7107bc6c266f6ebf4496c1c7f5d7defc436b1267d5d23cc1",
+    "width": 1532,
+    "height": 1532
+  },
+  "files": [
+    {
+      "role": "portrait",
+      "file": "2a4a92a26ba142bc92b1356c87098cc06ec7f865ce0e94f009d7cd0f859a980c.png",
+      "path": "art-source/jian194/2a4a92a26ba142bc92b1356c87098cc06ec7f865ce0e94f009d7cd0f859a980c.png",
+      "url": "assets/2a4a92a26ba142bc92b1356c87098cc06ec7f865ce0e94f009d7cd0f859a980c.png",
+      "sha256": "2a4a92a26ba142bc92b1356c87098cc06ec7f865ce0e94f009d7cd0f859a980c",
+      "bytes": 1144175,
+      "mime": "image/png",
+      "width": 1532,
+      "height": 1532,
+      "alphaBounds": [
+        17,
+        0,
+        1532,
+        1514
+      ],
+      "opaqueBounds": [
+        389,
+        15,
+        1079,
+        1500
+      ],
+      "opaquePixels": 392994
+    },
+    {
+      "role": "avatar",
+      "file": "60dcf72ec3381e7c0d39a42a4dc51addc63da477df14122272f4b880fa96efe0.png",
+      "path": "art-source/jian194/60dcf72ec3381e7c0d39a42a4dc51addc63da477df14122272f4b880fa96efe0.png",
+      "url": "assets/60dcf72ec3381e7c0d39a42a4dc51addc63da477df14122272f4b880fa96efe0.png",
+      "sha256": "60dcf72ec3381e7c0d39a42a4dc51addc63da477df14122272f4b880fa96efe0",
+      "bytes": 122654,
+      "mime": "image/png",
+      "width": 256,
+      "height": 256,
+      "alphaBounds": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "opaqueBounds": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "opaquePixels": 44327
+    }
+  ],
+  "crop": {
+    "avatarSourcePixels": [
+      590,
+      87,
+      896,
+      393
+    ],
+    "method": "integer crop and Lanczos downsample; no repaint, AI, sharpening, or upscale",
+    "sourceEye": [
+      731,
+      225
+    ],
+    "sourceFace": [
+      682,
+      195,
+      781,
+      299
+    ],
+    "sourceHead": [
+      615,
+      110,
+      870,
+      342
+    ]
+  },
+  "avatarMeta": {
+    "w": 256,
+    "h": 256,
+    "eye": [
+      118,
+      115
+    ],
+    "face": 83,
+    "weight": 1,
+    "nativeAvatar": true
+  },
+  "deploymentFocal": [
+    47.6,
+    0,
+    1.12
+  ],
+  "draftPortraitPosition": "47.6% 0%"
+}

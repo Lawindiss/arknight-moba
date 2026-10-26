@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "sampledSlots": {
+    "CAB-c7652ce46df203864eccb3489abb2bc9:-1409150871034610885": {
+      "_DissolveTex": {
+        "defaultName": "white",
+        "shader": "Torappu/Particles/Dissolve/Dissolve AB UVTween",
+        "shaderSource": {
+          "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+          "pathID": "9121864242470640451",
+          "rawObjectSHA256": "419f23dd0d4c06c4ed893c2caaa5775c5d631718fe6d8bb4ae374f3fc1630435"
+        },
+        "materialSource": {
+          "cab": "CAB-c7652ce46df203864eccb3489abb2bc9",
+          "pathID": "-1409150871034610885",
+          "rawObjectSHA256": "64caa08b1191058208b35f895193591da516e5dfc2745f7d320e5d9d71c8729b"
+        },
+        "property": {
+          "m_Name": "_DissolveTex",
+          "m_Description": "DissolveTex",
+          "m_Attributes": [],
+          "m_Type": 4,
+          "m_Flags": 0,
+          "m_DefValue[0]": 0.0,
+          "m_DefValue[1]": 0.0,
+          "m_DefValue[2]": 0.0,
+          "m_DefValue[3]": 0.0,
+          "m_DefTexture": {
+            "m_DefaultName": "white",
+            "m_TexDim": 2
+          }
+        }
+      }
+    },
+    "CAB-c7652ce46df203864eccb3489abb2bc9:-3856904793208093367": {
+      "_DissolveTex": {
+        "defaultName": "white",
+        "shader": "Torappu/Particles/Dissolve/Dissolve AB UVTween",
+        "shaderSource": {
+          "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+          "pathID": "9121864242470640451",
+          "rawObjectSHA256": "419f23dd0d4c06c4ed893c2caaa5775c5d631718fe6d8bb4ae374f3fc1630435"
+        },
+        "materialSource": {
+          "cab": "CAB-c7652ce46df203864eccb3489abb2bc9",
+          "pathID": "-3856904793208093367",
+          "rawObjectSHA256": "4d004ac924cb53a51186d95c06bb62aa0d0adfe2e437b3dbc46fa4d3e150e5d2"
+        },
+        "property": {
+          "m_Name": "_DissolveTex",
+          "m_Description": "DissolveTex",
+          "m_Attributes": [],
+          "m_Type": 4,
+          "m_Flags": 0,
+          "m_DefValue[0]": 0.0,
+          "m_DefValue[1]": 0.0,
+          "m_DefValue[2]": 0.0,
+          "m_DefValue[3]": 0.0,
+          "m_DefTexture": {
+            "m_DefaultName": "white",
+            "m_TexDim": 2
+          }
+        }
+      }
+    },
+    "ranged194eyjamesh:CAB-5289d9e37062370b337812b446c8f9ad:4013773422197327054": {
+      "_DissolveTex": {
+        "defaultName": "white",
+        "shader": "Torappu/Particles/Dissolve/Dissolve AB UVTween",
+        "shaderSource": {
+          "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+          "pathID": "9121864242470640451",
+          "rawObjectSHA256": "419f23dd0d4c06c4ed893c2caaa5775c5d631718fe6d8bb4ae374f3fc1630435"
+        },
+        "materialSource": {
+          "cab": "CAB-5289d9e37062370b337812b446c8f9ad",
+          "pathID": "4013773422197327054",
+          "rawObjectSHA256": "a0b1e86c2d2665f967c9638d9974bd3503ce44cf80e6cb3d9c34c20cd8dc1f6f"
+        },
+        "property": {
+          "m_Name": "_DissolveTex",
+          "m_Description": "DissolveTex",
+          "m_Attributes": [],
+          "m_Type": 4,
+          "m_Flags": 0,
+          "m_DefValue[0]": 0.0,
+          "m_DefValue[1]": 0.0,
+          "m_DefValue[2]": 0.0,
+          "m_DefValue[3]": 0.0,
+          "m_DefTexture": {
+            "m_DefaultName": "white",
+            "m_TexDim": 2
+          }
+        }
+      }
+    },
+    "ranged194eyjamesh:CAB-5289d9e37062370b337812b446c8f9ad:8756384883645071173": {
+      "_DissolveTex": {
+        "defaultName": "white",
+        "shader": "Torappu/Particles/Dissolve/Dissolve Add UVTween",
+        "shaderSource": {
+          "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+          "pathID": "-6667198903730111120",
+          "rawObjectSHA256": "a8b4f095678c9060dc6ef52ec4dd38cb217d38046dfb710ce1ea72578903e370"
+        },
+        "materialSource": {
+          "cab": "CAB-5289d9e37062370b337812b446c8f9ad",
+          "pathID": "8756384883645071173",
+          "rawObjectSHA256": "b96350399b09f86ea26582558f064b6874e806a6f3fb322d61a58c0c93c19265"
+        },
+        "property": {
+          "m_Name": "_DissolveTex",
+          "m_Description": "DissolveTex",
+          "m_Attributes": [],
+          "m_Type": 4,
+          "m_Flags": 0,
+          "m_DefValue[0]": 0.0,
+          "m_DefValue[1]": 0.0,
+          "m_DefValue[2]": 0.0,
+          "m_DefValue[3]": 0.0,
+          "m_DefTexture": {
+            "m_DefaultName": "white",
+            "m_TexDim": 2
+          }
+        }
+      }
+    }
+  },
+  "notVisualAcceptance": true
+}

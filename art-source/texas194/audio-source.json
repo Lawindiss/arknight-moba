@@ -1,0 +1,217 @@
+{
+  "hero": "texas2",
+  "format": "Original PCM WAV decoded by UnityPy from native AudioClip; no gain, pitch, sample rate or channel transformation.",
+  "sourceSignalTableSHA256": "d85fe6e6983dc1d9fb7298a5dab150856d7ea5546ae9bea3565b3fb62f328f41",
+  "signalRecordsFile": "native-signals.json",
+  "clips": [
+    {
+      "nativeName": "p_atk_reticentsword_n",
+      "sample": "p_atk_reticentsword_n.wav",
+      "file": "3c620fc0a469522fe48cb9a057dd999462e9f51e7f4b30b0694e3ff993e84463.wav",
+      "url": "assets/3c620fc0a469522fe48cb9a057dd999462e9f51e7f4b30b0694e3ff993e84463.wav",
+      "bytes": 77358,
+      "sha256": "3c620fc0a469522fe48cb9a057dd999462e9f51e7f4b30b0694e3ff993e84463",
+      "sampleRate": 44100,
+      "channels": 1,
+      "frames": 38657,
+      "sampleWidth": 2,
+      "duration": 0.8765759637188208,
+      "peak": 0.974395751953125,
+      "rms": 0.11498799981801437,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_atk_2.ab",
+        "bundleSHA256": "c61110615467e38d0a39333bcd4faf1ca4beca377167ed49b06717d3d5326d0a",
+        "cab": "CAB-77d04cb81c875e7ca380b6ade4515737",
+        "pathID": "-7203895836346498575",
+        "frequency": 44100,
+        "channels": 1
+      },
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.char_1028_texas2.attack"
+      ]
+    },
+    {
+      "nativeName": "p_imp_reticentsword_h",
+      "sample": "p_imp_reticentsword_h.wav",
+      "file": "c6d4e08b834d391551892ef208a42268460826e0ef9593500c11a8284832f865.wav",
+      "url": "assets/c6d4e08b834d391551892ef208a42268460826e0ef9593500c11a8284832f865.wav",
+      "bytes": 111030,
+      "sha256": "c6d4e08b834d391551892ef208a42268460826e0ef9593500c11a8284832f865",
+      "sampleRate": 44100,
+      "channels": 1,
+      "frames": 55493,
+      "sampleWidth": 2,
+      "duration": 1.258344671201814,
+      "peak": 0.9835205078125,
+      "rms": 0.130585866464515,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_imp_2.ab",
+        "bundleSHA256": "89fd0983a0288ecc1046cba775c3bfeda0f60dd400128a350b07c981c305cb31",
+        "cab": "CAB-e335bf0506196910a7a524a4ceb6d730",
+        "pathID": "9066411878045763212",
+        "frequency": 44100,
+        "channels": 1
+      },
+      "sourceEvents": [
+        "battle.ON_ABILITY_ON.char_1028_texas2.attack.2"
+      ]
+    },
+    {
+      "nativeName": "p_imp_reticentsword_s",
+      "sample": "p_imp_reticentsword_s.wav",
+      "file": "4e0f53e98a92ce0c630432abe980a49a00f59638b6b71f85e3814467fc10cf22.wav",
+      "url": "assets/4e0f53e98a92ce0c630432abe980a49a00f59638b6b71f85e3814467fc10cf22.wav",
+      "bytes": 101662,
+      "sha256": "4e0f53e98a92ce0c630432abe980a49a00f59638b6b71f85e3814467fc10cf22",
+      "sampleRate": 44100,
+      "channels": 1,
+      "frames": 50809,
+      "sampleWidth": 2,
+      "duration": 1.1521315192743764,
+      "peak": 0.986724853515625,
+      "rms": 0.07935799480389871,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_imp_3.ab",
+        "bundleSHA256": "c10e69ff7ceee878daf66ec7d74f2ec4164a2b1bff70c235dbd3b30a9f7d2f23",
+        "cab": "CAB-984ff4bf3faf5e8c95c1a7c79f5ea440",
+        "pathID": "2818534223864313456",
+        "frequency": 44100,
+        "channels": 1
+      },
+      "sourceEvents": [
+        "battle.ON_PROJECTILE_HIT.projectile_chr_texas2_s3_sword_rain"
+      ]
+    },
+    {
+      "nativeName": "p_skill_reticentsword_h",
+      "sample": "p_skill_reticentsword_h.wav",
+      "file": "c82092cb3544cbadea63e609b0b3bb1409f7bd05b84fe78edc21b6fa5a60ccae.wav",
+      "url": "assets/c82092cb3544cbadea63e609b0b3bb1409f7bd05b84fe78edc21b6fa5a60ccae.wav",
+      "bytes": 480156,
+      "sha256": "c82092cb3544cbadea63e609b0b3bb1409f7bd05b84fe78edc21b6fa5a60ccae",
+      "sampleRate": 44100,
+      "channels": 2,
+      "frames": 120028,
+      "sampleWidth": 2,
+      "duration": 2.72172335600907,
+      "peak": 1.0,
+      "rms": 0.17682352796185627,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_skill_11.ab",
+        "bundleSHA256": "dcce9ea4f49f7e79b57aed16f4af7449441742c36d124f00beb2a4934941b6ea",
+        "cab": "CAB-0037e10690f15542d9672bf45f307bca",
+        "pathID": "-1709883724308100668",
+        "frequency": 44100,
+        "channels": 2
+      },
+      "sourceEvents": [
+        "battle.ON_SKILL_START.skchr_texas2_2"
+      ]
+    },
+    {
+      "nativeName": "p_skill_reticentsword_s",
+      "sample": "p_skill_reticentsword_s.wav",
+      "file": "dd8b520e0a46ec75117028f4c23fb3d6a356904d169de502b48fcb3f00c95292.wav",
+      "url": "assets/dd8b520e0a46ec75117028f4c23fb3d6a356904d169de502b48fcb3f00c95292.wav",
+      "bytes": 897388,
+      "sha256": "dd8b520e0a46ec75117028f4c23fb3d6a356904d169de502b48fcb3f00c95292",
+      "sampleRate": 44100,
+      "channels": 2,
+      "frames": 224336,
+      "sampleWidth": 2,
+      "duration": 5.086984126984127,
+      "peak": 1.0,
+      "rms": 0.16759189847090764,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_skill_11.ab",
+        "bundleSHA256": "dcce9ea4f49f7e79b57aed16f4af7449441742c36d124f00beb2a4934941b6ea",
+        "cab": "CAB-0037e10690f15542d9672bf45f307bca",
+        "pathID": "528763276545340721",
+        "frequency": 44100,
+        "channels": 2
+      },
+      "sourceEvents": [
+        "battle.ON_ABILITY_START.skchr_texas2_3.2"
+      ]
+    },
+    {
+      "nativeName": "b_char_atkboost",
+      "sample": "b_char_atkboost.wav",
+      "file": "c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1.wav",
+      "url": "assets/c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1.wav",
+      "bytes": 373568,
+      "sha256": "c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1",
+      "sampleRate": 44100,
+      "channels": 2,
+      "frames": 93381,
+      "sampleWidth": 2,
+      "duration": 2.117482993197279,
+      "peak": 0.999969482421875,
+      "rms": 0.12177792196986655,
+      "native": {
+        "bundle": "audio/sound_beta_2/btl_snd_0.ab",
+        "bundleSHA256": "86e6e4adecad2ec80189663ecb92e5bf9b1c4d2cc6e873540628c70b52dbcbab",
+        "cab": "CAB-f2351dde0d7b64c6cff0ee5a05461106",
+        "pathID": "-6285796641923630363",
+        "frequency": 44100,
+        "channels": 2
+      },
+      "sourceEvents": [
+        "battle.ON_SKILL_START.skchr_texas2_1"
+      ]
+    }
+  ],
+  "bankAudit": {
+    "searched": [
+      "audio/sound_beta_2/player/p_aoe.ab",
+      "audio/sound_beta_2/player/p_atk_0.ab",
+      "audio/sound_beta_2/player/p_atk_1.ab",
+      "audio/sound_beta_2/player/p_atk_2.ab",
+      "audio/sound_beta_2/player/p_atk_3.ab",
+      "audio/sound_beta_2/player/p_atk_4.ab",
+      "audio/sound_beta_2/player/p_atk_5.ab",
+      "audio/sound_beta_2/player/p_atk_6.ab",
+      "audio/sound_beta_2/player/p_imp_0.ab",
+      "audio/sound_beta_2/player/p_imp_1.ab",
+      "audio/sound_beta_2/player/p_imp_2.ab",
+      "audio/sound_beta_2/player/p_imp_3.ab",
+      "audio/sound_beta_2/player/p_skill_0.ab",
+      "audio/sound_beta_2/player/p_skill_1.ab",
+      "audio/sound_beta_2/player/p_skill_10.ab",
+      "audio/sound_beta_2/player/p_skill_11.ab",
+      "audio/sound_beta_2/player/p_skill_12.ab",
+      "audio/sound_beta_2/player/p_skill_13.ab",
+      "audio/sound_beta_2/player/p_skill_14.ab",
+      "audio/sound_beta_2/player/p_skill_15.ab",
+      "audio/sound_beta_2/player/p_skill_16.ab",
+      "audio/sound_beta_2/player/p_skill_17.ab",
+      "audio/sound_beta_2/player/p_skill_18.ab",
+      "audio/sound_beta_2/player/p_skill_19.ab",
+      "audio/sound_beta_2/player/p_skill_2.ab",
+      "audio/sound_beta_2/player/p_skill_20.ab",
+      "audio/sound_beta_2/player/p_skill_21.ab",
+      "audio/sound_beta_2/player/p_skill_22.ab",
+      "audio/sound_beta_2/player/p_skill_23.ab",
+      "audio/sound_beta_2/player/p_skill_3.ab",
+      "audio/sound_beta_2/player/p_skill_4.ab",
+      "audio/sound_beta_2/player/p_skill_5.ab",
+      "audio/sound_beta_2/player/p_skill_6.ab",
+      "audio/sound_beta_2/player/p_skill_7.ab",
+      "audio/sound_beta_2/player/p_skill_8.ab",
+      "audio/sound_beta_2/player/p_skill_9.ab",
+      "audio/sound_beta_2/btl_snd_0.ab",
+      "audio/sound_beta_2/btl_snd_1.ab",
+      "audio/sound_beta_2/btl_snd_2.ab",
+      "audio/sound_beta_2/btl_snd_3.ab",
+      "audio/sound_beta_2/btl_snd_4.ab"
+    ],
+    "matchingNativeNames": [
+      "p_atk_reticentsword_n",
+      "p_imp_reticentsword_h",
+      "p_imp_reticentsword_s",
+      "p_skill_reticentsword_h",
+      "p_skill_reticentsword_s",
+      "b_char_atkboost"
+    ]
+  }
+}

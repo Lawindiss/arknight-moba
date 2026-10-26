@@ -1,0 +1,33 @@
+{
+  "scope": "Source-based Support ordinary renderer restoration; never visual acceptance",
+  "reportArchives": {
+    "saria": {
+      "reportArchiveSHA256": "0bffbbc5302d19aca00e7f8d2e0e5c33b95b95fd213aeadb7cf7f055ff906edb",
+      "source": "reports/vfx194/support/ordinary/saria/mesh-renderers-source.json"
+    },
+    "swire2": {
+      "reportArchiveSHA256": "15d7e9309dcf9316628d70d7431b6451beb4cc06babb220ab5178dcb277b99fb",
+      "source": "reports/vfx194/support/ordinary/swire2/mesh-renderers-source.json"
+    },
+    "dionysus": {
+      "reportArchiveSHA256": "e3992e841239d5c71b2f079ccd55bcb9466bbfca0fb3adce69f4f1cfbc60f629",
+      "source": "reports/vfx194/support/ordinary/dionysus/mesh-renderers-source.json"
+    },
+    "hsguma": {
+      "reportArchiveSHA256": "3c6fba5b814fe65bed7978006f132765a53004536406d18b310a5827a026a21f",
+      "source": "reports/vfx194/support/ordinary/hsguma-complete/mesh-renderers-source.json",
+      "priorReadOnlyArchive": {
+        "reportArchiveSHA256": "7647bf6e05da17010e77bbc27c2b09de5f3d0c0dd8410c01a2ee5a761131dfa9",
+        "source": "reports/vfx194/support/ordinary/hsguma-full/mesh-renderers-source.json"
+      }
+    },
+    "silence2": {
+      "reportArchiveSHA256": "76c4603f3a13fbb5c3b8ccff54655bfd05e31c4cbcdf4ddc39b9627fc47c9f68",
+      "source": "reports/vfx194/support/ordinary/silence2-complete/mesh-renderers-source.json",
+      "priorReadOnlyArchive": {
+        "reportArchiveSHA256": "3302857013a649b379dcf99a6f9ddf8b1491965b486bc2cedd3ccbb2128c8e93",
+        "source": "reports/vfx194/support/ordinary/silence2/mesh-renderers-source.json"
+      }
+    }
+  }
+}

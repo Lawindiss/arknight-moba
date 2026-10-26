@@ -1,0 +1,3129 @@
+[
+  {
+    "path": "static_offset/fixed/spark_01",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.20000000298023224
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 1.0199999809265137,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0.5
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.20000000298023224,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 1.0199999809265137,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0.5,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 0
+      },
+      "rateOverDistance": {
+        "state": 1,
+        "min": 0,
+        "max": 10,
+        "curve": {
+          "t": [
+            0,
+            0.3354381322860718,
+            0.7429466247558594
+          ],
+          "v": [
+            0,
+            1,
+            0.08154505491256714
+          ],
+          "in": [
+            0,
+            "Infinity",
+            "Infinity"
+          ],
+          "out": [
+            0,
+            "Infinity",
+            "Infinity"
+          ],
+          "mode": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "bursts": []
+    }
+  },
+  {
+    "path": "static_offset/rotation_y/spark_01 (1)",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.11999999731779099
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 1.6100000143051147,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.11999999731779099,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 1.6100000143051147,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 0
+      },
+      "rateOverDistance": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bursts": [
+        {
+          "time": 0,
+          "count": {
+            "state": 0,
+            "min": 16,
+            "max": 8
+          },
+          "repeatInterval": 0.009999999776482582,
+          "cycleCount": 1,
+          "probability": 1
+        }
+      ]
+    }
+  },
+  {
+    "path": "static_offset/rotation_y/spark_01 (2)",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.11999999731779099
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 1.6100000143051147,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.11999999731779099,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 1.6100000143051147,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 50
+      },
+      "rateOverDistance": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bursts": [
+        {
+          "time": 0,
+          "count": {
+            "state": 0,
+            "min": 16,
+            "max": 30
+          },
+          "repeatInterval": 0.009999999776482582,
+          "cycleCount": 1,
+          "probability": 1
+        }
+      ]
+    }
+  },
+  {
+    "path": "static_offset/rotation_y/tri_01 (1)",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.20000000298023224
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 1.0199999809265137,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0.20000000298023224
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.20000000298023224,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 1.0199999809265137,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0.20000000298023224,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 50
+      },
+      "rateOverDistance": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bursts": []
+    }
+  },
+  {
+    "path": "static_offset/fixed/spark_add_01 (1)",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.5
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 1,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            -1,
+            1
+          ],
+          "in": [
+            0,
+            2
+          ],
+          "out": [
+            2,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            -1,
+            1
+          ],
+          "in": [
+            0,
+            2
+          ],
+          "out": [
+            2,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            -1,
+            1
+          ],
+          "in": [
+            0,
+            2
+          ],
+          "out": [
+            2,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.5,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 1,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": -1,
+                "inSlope": 0,
+                "outSlope": 2,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 2,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": -1,
+                "inSlope": 0,
+                "outSlope": 2,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 2,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": -1,
+                "inSlope": 0,
+                "outSlope": 2,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 2,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 0
+      },
+      "rateOverDistance": {
+        "state": 0,
+        "min": 0,
+        "max": 2
+      },
+      "bursts": [
+        {
+          "time": 0,
+          "count": {
+            "state": 0,
+            "min": 15,
+            "max": 50
+          },
+          "repeatInterval": 0.009999999776482582,
+          "cycleCount": 1,
+          "probability": 1
+        }
+      ]
+    }
+  },
+  {
+    "path": "static_offset/fixed/spark_01 (2)",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.11999999731779099
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 1.6100000143051147,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.11999999731779099,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 1.6100000143051147,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 80
+      },
+      "rateOverDistance": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bursts": []
+    }
+  },
+  {
+    "path": "static_offset/fixed/spark_01 (3)",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.20000000298023224
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 1.6100000143051147,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.20000000298023224,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 1.6100000143051147,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 20
+      },
+      "rateOverDistance": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bursts": []
+    }
+  },
+  {
+    "path": "static_offset/rotation_y/ctrl/tri_01 (1)",
+    "sim": 1,
+    "nativeNoise194": {
+      "enabled": true,
+      "separateAxes": false,
+      "strength": {
+        "state": 0,
+        "min": 1,
+        "max": 0.20000000298023224
+      },
+      "strengthY": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "strengthZ": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "frequency": 0.5,
+      "damping": true,
+      "octaves": 1,
+      "octaveMultiplier": 0.5,
+      "octaveScale": 2,
+      "quality": 2,
+      "scrollSpeed": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "remapEnabled": false,
+      "remap": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapY": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "remapZ": {
+        "state": 1,
+        "min": 1,
+        "max": 1,
+        "curve": {
+          "t": [
+            0,
+            1
+          ],
+          "v": [
+            0,
+            1
+          ],
+          "in": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            0
+          ],
+          "mode": [
+            0,
+            0
+          ]
+        }
+      },
+      "positionAmount": {
+        "state": 0,
+        "min": 1,
+        "max": 1
+      },
+      "rotationAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sizeAmount": {
+        "state": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw": {
+        "enabled": true,
+        "strength": {
+          "minMaxState": 0,
+          "scalar": 0.20000000298023224,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthY": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "strengthZ": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "separateAxes": false,
+        "frequency": 0.5,
+        "damping": true,
+        "octaves": 1,
+        "octaveMultiplier": 0.5,
+        "octaveScale": 2,
+        "quality": 2,
+        "scrollSpeed": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remap": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapY": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapZ": {
+          "minMaxState": 1,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [
+              {
+                "time": 0,
+                "value": 0,
+                "inSlope": 0,
+                "outSlope": 1,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              },
+              {
+                "time": 1,
+                "value": 1,
+                "inSlope": 1,
+                "outSlope": 0,
+                "weightedMode": 0,
+                "inWeight": 0.3333333432674408,
+                "outWeight": 0.3333333432674408
+              }
+            ],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "remapEnabled": false,
+        "positionAmount": {
+          "minMaxState": 0,
+          "scalar": 1,
+          "minScalar": 1,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rotationAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "sizeAmount": {
+          "minMaxState": 0,
+          "scalar": 0,
+          "minScalar": 0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        }
+      }
+    },
+    "nativeEmission194": {
+      "enabled": true,
+      "rateOverTime": {
+        "state": 0,
+        "min": 10,
+        "max": 0
+      },
+      "rateOverDistance": {
+        "state": 0,
+        "min": 0,
+        "max": 2
+      },
+      "bursts": []
+    }
+  }
+]

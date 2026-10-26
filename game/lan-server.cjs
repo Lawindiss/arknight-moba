@@ -22,7 +22,7 @@ lanStartupLog('Server loading; pid '+process.pid+'; runtime '+process.version);
 const {Match,validateRoster,Balance149k,ReplayStaticPerformance173}=require('./lan-core.cjs');const dir=__dirname,port=Number(process.argv.includes('--port')?process.argv[process.argv.indexOf('--port')+1]:process.env.PORT||8787),config=JSON.parse(fs.readFileSync(path.join(dir,'lan-config.json'),'utf8'));
 /* MAPS_RETIRED171: archived templates serve existing user maps only. */
 const studioSources171={...config.archivedMaps171,...config.maps17};
-const BUILD13="ark-moba-release-193";let lastRequest13=Date.now();const rooms=new Map(),tokens=new Map();let tick41=0;const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
+const BUILD13="ark-moba-release-194";let lastRequest13=Date.now();const rooms=new Map(),tokens=new Map();let tick41=0;const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
 const joinUrls=Object.values(os.networkInterfaces()).flat().filter(v=>v&&v.family==='IPv4'&&!v.internal).map(v=>'http://'+v.address+':'+port);
 const balanceFile149k=path.join(process.env.ARK_BALANCE_SETTINGS_DIR||path.join(process.env.LOCALAPPDATA||os.homedir(),'Arknight MOBA'),'balance149k.json');
 try{if(fs.existsSync(balanceFile149k))config.balance149k=Balance149k.normalize(JSON.parse(fs.readFileSync(balanceFile149k,'utf8')),config.heroes);}catch(e){lanStartupLog('Balance profile ignored: '+e.message);}

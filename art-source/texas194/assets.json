@@ -1,0 +1,194 @@
+{
+  "version": 194,
+  "hero": "texas2",
+  "sourceSignalTableSHA256": "d85fe6e6983dc1d9fb7298a5dab150856d7ea5546ae9bea3565b3fb62f328f41",
+  "unchangedPCM": true,
+  "clips": {
+    "qCast": {
+      "nativeName": "b_char_atkboost",
+      "sample": "b_char_atkboost.wav",
+      "file": "c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1.wav",
+      "url": "assets/c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1.wav",
+      "bytes": 373568,
+      "sha256": "c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1",
+      "sampleRate": 44100,
+      "channels": 2,
+      "frames": 93381,
+      "sampleWidth": 2,
+      "duration": 2.117482993197279,
+      "peak": 0.999969482421875,
+      "rms": 0.12177792196986655,
+      "native": {
+        "bundle": "audio/sound_beta_2/btl_snd_0.ab",
+        "bundleSHA256": "86e6e4adecad2ec80189663ecb92e5bf9b1c4d2cc6e873540628c70b52dbcbab",
+        "cab": "CAB-f2351dde0d7b64c6cff0ee5a05461106",
+        "pathID": "-6285796641923630363",
+        "frequency": 44100,
+        "channels": 2
+      },
+      "sourceEvents": [
+        "battle.ON_SKILL_START.skchr_texas2_1"
+      ],
+      "scheduled": true,
+      "label": "Original native S1 start, adapted to this MOBA Q start"
+    },
+    "attackHit": {
+      "nativeName": "p_atk_reticentsword_n",
+      "sample": "p_atk_reticentsword_n.wav",
+      "file": "3c620fc0a469522fe48cb9a057dd999462e9f51e7f4b30b0694e3ff993e84463.wav",
+      "url": "assets/3c620fc0a469522fe48cb9a057dd999462e9f51e7f4b30b0694e3ff993e84463.wav",
+      "bytes": 77358,
+      "sha256": "3c620fc0a469522fe48cb9a057dd999462e9f51e7f4b30b0694e3ff993e84463",
+      "sampleRate": 44100,
+      "channels": 1,
+      "frames": 38657,
+      "sampleWidth": 2,
+      "duration": 0.8765759637188208,
+      "peak": 0.974395751953125,
+      "rms": 0.11498799981801437,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_atk_2.ab",
+        "bundleSHA256": "c61110615467e38d0a39333bcd4faf1ca4beca377167ed49b06717d3d5326d0a",
+        "cab": "CAB-77d04cb81c875e7ca380b6ade4515737",
+        "pathID": "-7203895836346498575",
+        "frequency": 44100,
+        "channels": 1
+      },
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.char_1028_texas2.attack"
+      ],
+      "scheduled": true,
+      "label": "Original basic attack HIT; also adapts actual MOBA Q contact"
+    },
+    "eCast": {
+      "nativeName": "p_skill_reticentsword_h",
+      "sample": "p_skill_reticentsword_h.wav",
+      "file": "c82092cb3544cbadea63e609b0b3bb1409f7bd05b84fe78edc21b6fa5a60ccae.wav",
+      "url": "assets/c82092cb3544cbadea63e609b0b3bb1409f7bd05b84fe78edc21b6fa5a60ccae.wav",
+      "bytes": 480156,
+      "sha256": "c82092cb3544cbadea63e609b0b3bb1409f7bd05b84fe78edc21b6fa5a60ccae",
+      "sampleRate": 44100,
+      "channels": 2,
+      "frames": 120028,
+      "sampleWidth": 2,
+      "duration": 2.72172335600907,
+      "peak": 1.0,
+      "rms": 0.17682352796185627,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_skill_11.ab",
+        "bundleSHA256": "dcce9ea4f49f7e79b57aed16f4af7449441742c36d124f00beb2a4934941b6ea",
+        "cab": "CAB-0037e10690f15542d9672bf45f307bca",
+        "pathID": "-1709883724308100668",
+        "frequency": 44100,
+        "channels": 2
+      },
+      "sourceEvents": [
+        "battle.ON_SKILL_START.skchr_texas2_2"
+      ],
+      "scheduled": true,
+      "label": "Original native S2 start used at actual MOBA E dash"
+    },
+    "rCast": {
+      "nativeName": "p_skill_reticentsword_s",
+      "sample": "p_skill_reticentsword_s.wav",
+      "file": "dd8b520e0a46ec75117028f4c23fb3d6a356904d169de502b48fcb3f00c95292.wav",
+      "url": "assets/dd8b520e0a46ec75117028f4c23fb3d6a356904d169de502b48fcb3f00c95292.wav",
+      "bytes": 897388,
+      "sha256": "dd8b520e0a46ec75117028f4c23fb3d6a356904d169de502b48fcb3f00c95292",
+      "sampleRate": 44100,
+      "channels": 2,
+      "frames": 224336,
+      "sampleWidth": 2,
+      "duration": 5.086984126984127,
+      "peak": 1.0,
+      "rms": 0.16759189847090764,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_skill_11.ab",
+        "bundleSHA256": "dcce9ea4f49f7e79b57aed16f4af7449441742c36d124f00beb2a4934941b6ea",
+        "cab": "CAB-0037e10690f15542d9672bf45f307bca",
+        "pathID": "528763276545340721",
+        "frequency": 44100,
+        "channels": 2
+      },
+      "sourceEvents": [
+        "battle.ON_ABILITY_START.skchr_texas2_3.2"
+      ],
+      "scheduled": true,
+      "label": "Original native S3 ability start used once at MOBA R dash"
+    },
+    "rainHit": {
+      "nativeName": "p_imp_reticentsword_s",
+      "sample": "p_imp_reticentsword_s.wav",
+      "file": "4e0f53e98a92ce0c630432abe980a49a00f59638b6b71f85e3814467fc10cf22.wav",
+      "url": "assets/4e0f53e98a92ce0c630432abe980a49a00f59638b6b71f85e3814467fc10cf22.wav",
+      "bytes": 101662,
+      "sha256": "4e0f53e98a92ce0c630432abe980a49a00f59638b6b71f85e3814467fc10cf22",
+      "sampleRate": 44100,
+      "channels": 1,
+      "frames": 50809,
+      "sampleWidth": 2,
+      "duration": 1.1521315192743764,
+      "peak": 0.986724853515625,
+      "rms": 0.07935799480389871,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_imp_3.ab",
+        "bundleSHA256": "c10e69ff7ceee878daf66ec7d74f2ec4164a2b1bff70c235dbd3b30a9f7d2f23",
+        "cab": "CAB-984ff4bf3faf5e8c95c1a7c79f5ea440",
+        "pathID": "2818534223864313456",
+        "frequency": 44100,
+        "channels": 1
+      },
+      "sourceEvents": [
+        "battle.ON_PROJECTILE_HIT.projectile_chr_texas2_s3_sword_rain"
+      ],
+      "scheduled": true,
+      "label": "Original S3 sword-rain projectile HIT, actual MOBA R contact only"
+    },
+    "empoweredHit": {
+      "nativeName": "p_imp_reticentsword_h",
+      "sample": "p_imp_reticentsword_h.wav",
+      "file": "c6d4e08b834d391551892ef208a42268460826e0ef9593500c11a8284832f865.wav",
+      "url": "assets/c6d4e08b834d391551892ef208a42268460826e0ef9593500c11a8284832f865.wav",
+      "bytes": 111030,
+      "sha256": "c6d4e08b834d391551892ef208a42268460826e0ef9593500c11a8284832f865",
+      "sampleRate": 44100,
+      "channels": 1,
+      "frames": 55493,
+      "sampleWidth": 2,
+      "duration": 1.258344671201814,
+      "peak": 0.9835205078125,
+      "rms": 0.130585866464515,
+      "native": {
+        "bundle": "audio/sound_beta_2/player/p_imp_2.ab",
+        "bundleSHA256": "89fd0983a0288ecc1046cba775c3bfeda0f60dd400128a350b07c981c305cb31",
+        "cab": "CAB-e335bf0506196910a7a524a4ceb6d730",
+        "pathID": "9066411878045763212",
+        "frequency": 44100,
+        "channels": 1
+      },
+      "sourceEvents": [
+        "battle.ON_ABILITY_ON.char_1028_texas2.attack.2"
+      ],
+      "scheduled": true,
+      "label": "Original empowered ability ON, adapted to MOBA empowered hit/E contact"
+    }
+  },
+  "skinAudit": {
+    "file": "skin-audio-inspection.json",
+    "nativeSignalRecords": 6,
+    "skinSpecificSignalRecords": 0,
+    "skinMonoBehavioursInspected": 47,
+    "nonEmptyAudioReplacementFields": 0,
+    "note": "No skin-specific Texas2 signals or nonempty audio/sound replacement fields were found in the inspected original base/skin bundles; use the verified base PCM rather than inventing skin-only sounds."
+  },
+  "adaptation": {
+    "qCast": "qStart",
+    "qContact": "qSlash with actual visible hitTargets; native basic HIT adapted to MOBA cone",
+    "eCast": "eDash",
+    "eContact": "eHit with actual visible hitTargets; native empowered ability sound adapted to MOBA path contact",
+    "rCast": "rDash once; stop on rEnd/death/cancel instead of restarting 5sec clip each pulse",
+    "rContact": "rImpact/rRainTick only actual visible hitTargets",
+    "passive": "passiveHit only real landed packet",
+    "basic": "No independent native swing mapping; original HIT only on genuine contact"
+  }
+}

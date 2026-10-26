@@ -11,7 +11,7 @@ const definitions=[
 function replaceHUD(source,definition){
  const begin='/* '+definition.label+'_BEGIN */',end='/* '+definition.label+'_END */',a=U.uniqueIndex(source,begin),b=U.uniqueIndex(source,end)+end.length;assert(b>a,definition.label+' bounds');
  const author=fs.readFileSync(path.join(root,definition.file),'utf8');let body=source.slice(a,b);
- for(const[start,stop]of definition.parts){const i=U.uniqueIndex(body,start),j=U.uniqueIndex(body,stop),x=U.uniqueIndex(author,start),y=U.uniqueIndex(author,stop);assert(j>i&&y>x,definition.label+' named HUD function bounds');const next=author.slice(x,y);assert(next.includes('__MOBILE_STATUS193'),definition.label+' maintained compact HUD hook');body=body.slice(0,i)+next+body.slice(j);}
+ for(const[start,stop]of definition.parts){const nextFunction=definition.label==='TEXAS193_VISUALS'&&body.includes('\n function texasHeight194(){')?'\n function texasHeight194(){':stop;const i=U.uniqueIndex(body,start),j=U.uniqueIndex(body,nextFunction),x=U.uniqueIndex(author,start),y=U.uniqueIndex(author,stop);assert(j>i&&y>x,definition.label+' named HUD function bounds');const next=author.slice(x,y);assert(next.includes('__MOBILE_STATUS193'),definition.label+' maintained compact HUD hook');body=body.slice(0,i)+next+body.slice(j);}
  return source.slice(0,a)+body+source.slice(b);
 }
 function block(){const source=fs.readFileSync(path.join(root,'art-source/mobile-status193/hud.js'),'utf8').trim();assert(source.startsWith(BEGIN)&&source.endsWith(END));return source;}

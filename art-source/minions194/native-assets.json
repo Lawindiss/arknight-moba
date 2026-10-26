@@ -1,0 +1,1141 @@
+{
+  "version": 194,
+  "sourceRoot": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows",
+  "sourceManifest": {
+    "file": "074c396967a291d157f01a3e40c79119.idx",
+    "sha256": "884b2741ea9d833cddc16dde105aadbc48c4da7bffc38b033fe0b9fce8daf9f4"
+  },
+  "handbook": {
+    "asset": "dyn/gamedata/excel/enemy_handbook_table493349.bytes",
+    "bundle": "anon/49a3e5bc28f1b82b7a88587f91cf8af0.bin",
+    "cab": "CAB-0e1cb1c66c0cf5c833e32fbf31e469b6",
+    "pathID": "6667643590035683082",
+    "rawObjectSHA256": "9544f9110a001839cc654c656217318a3f5cd794895fee7dfb1bd961190dc995",
+    "contentSHA256": "79cd4e619d4d0cdebb83bbc883a3c423098863f70bebee599b57d45ff91a2078",
+    "rows": {
+      "SK1": {
+        "enemyIndex": "SK1",
+        "enemyId": "enemy_1212_mtrfol",
+        "recordOffset": 789424,
+        "vtableOffset": 963564,
+        "enemyIdFieldSlot": 0,
+        "enemyIndexFieldSlot": 1,
+        "team": "A",
+        "role": "melee"
+      },
+      "SK2": {
+        "enemyIndex": "SK2",
+        "enemyId": "enemy_1212_mtrfol_2",
+        "recordOffset": 789136,
+        "vtableOffset": 963564,
+        "enemyIdFieldSlot": 0,
+        "enemyIndexFieldSlot": 1,
+        "team": "B",
+        "role": "melee"
+      },
+      "SK3": {
+        "enemyIndex": "SK3",
+        "enemyId": "enemy_1213_mtrsnp",
+        "recordOffset": 788784,
+        "vtableOffset": 963564,
+        "enemyIdFieldSlot": 0,
+        "enemyIndexFieldSlot": 1,
+        "team": "A",
+        "role": "ranged"
+      },
+      "SK4": {
+        "enemyIndex": "SK4",
+        "enemyId": "enemy_1213_mtrsnp_2",
+        "recordOffset": 788416,
+        "vtableOffset": 963564,
+        "enemyIdFieldSlot": 0,
+        "enemyIndexFieldSlot": 1,
+        "team": "B",
+        "role": "ranged"
+      },
+      "SK9": {
+        "enemyIndex": "SK9",
+        "enemyId": "enemy_1216_cansld",
+        "recordOffset": 786312,
+        "vtableOffset": 957740,
+        "enemyIdFieldSlot": 0,
+        "enemyIndexFieldSlot": 1,
+        "team": "A",
+        "role": "siege"
+      },
+      "SK10": {
+        "enemyIndex": "SK10",
+        "enemyId": "enemy_1216_cansld_2",
+        "recordOffset": 785760,
+        "vtableOffset": 957740,
+        "enemyIdFieldSlot": 0,
+        "enemyIndexFieldSlot": 1,
+        "team": "B",
+        "role": "siege"
+      }
+    }
+  },
+  "models": {
+    "enemy_1212_mtrfol": {
+      "code": "SK1",
+      "native": "enemy_1212_mtrfol",
+      "team": "A",
+      "role": "melee",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_1212_mtrfol.prefab",
+      "sources": [
+        {
+          "role": "skel",
+          "name": "enemy_1212_mtrfol.skel",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-5233494529577098149",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "5ba6b74136f7baa01d0b620fc8ba83bca7f184e240d7cdea13b190635b432d1c"
+        },
+        {
+          "role": "atlas",
+          "name": "enemy_1212_mtrfol.atlas",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "4761116625029294306",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "a5511d78feadfedcc39babc1d9657aead8d58f70c2246bb940b4f04ee07eb1de"
+        },
+        {
+          "role": "png",
+          "name": "enemy_1212_mtrfol",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-3369503260990032707",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "f97bf71966749b25d978f81161eecbd2b8624fa830a66959169e7f1bc645a2be"
+        },
+        {
+          "role": "alpha",
+          "name": "enemy_1212_mtrfol[alpha]",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-486173230730843697",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "5df525ad352903d20f43de94ac28767a67421f5ef7e727dbfb8ecf8f46a3740b"
+        }
+      ],
+      "animationMap": {
+        "Idle": "Idle",
+        "Move": "Move",
+        "Attack": "Attack",
+        "Die": "Die"
+      },
+      "nativeAnimationBindings": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-4979512460738517040",
+          "rawObjectSHA256": "288f71a6bfbb4cc0b35716da96de5a24dabe2e42b4d828ea498dcb1ac14c7eda",
+          "animations": [
+            {
+              "animKey": "Move",
+              "animName": "Move",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Idle",
+              "animName": "Idle",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack",
+              "animName": "Attack",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Die",
+              "animName": "Die",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default",
+              "animName": "Default",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            }
+          ]
+        }
+      ],
+      "nativeAttackAbilities": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-1169077723595298864",
+          "rawObjectSHA256": "300d116c0c21f8c4546b3a64471b2f0e25c9b55ebf2e805ef00a774130166775",
+          "animation": "Attack",
+          "projectile": null,
+          "damageType": 1
+        }
+      ],
+      "skel": {
+        "file": "53a6125cf19125c98d2e009928185589ef27685aabc5f95e810b0c59388304a4.skel",
+        "url": "assets/53a6125cf19125c98d2e009928185589ef27685aabc5f95e810b0c59388304a4.skel",
+        "bytes": 81861,
+        "sha256": "53a6125cf19125c98d2e009928185589ef27685aabc5f95e810b0c59388304a4",
+        "mime": "application/octet-stream"
+      },
+      "atlas": {
+        "file": "7157873c95da650b7a9eacad404d158eb45c3e134b5d858c69b3452d467ca91f.atlas",
+        "url": "assets/7157873c95da650b7a9eacad404d158eb45c3e134b5d858c69b3452d467ca91f.atlas",
+        "bytes": 3518,
+        "sha256": "7157873c95da650b7a9eacad404d158eb45c3e134b5d858c69b3452d467ca91f",
+        "mime": "text/plain"
+      },
+      "png": {
+        "file": "010717f98a612985a6b323e35ab4772caa6c5fc95ca22eb34ab490758ee65dc2.png",
+        "url": "assets/010717f98a612985a6b323e35ab4772caa6c5fc95ca22eb34ab490758ee65dc2.png",
+        "bytes": 42999,
+        "sha256": "010717f98a612985a6b323e35ab4772caa6c5fc95ca22eb34ab490758ee65dc2",
+        "mime": "image/png",
+        "width": 256,
+        "height": 256
+      },
+      "textureAssembly": "Native RGB plus native separate alpha R channel; no repaint, recoloring or resampling."
+    },
+    "enemy_1212_mtrfol_2": {
+      "code": "SK2",
+      "native": "enemy_1212_mtrfol_2",
+      "team": "B",
+      "role": "melee",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_1212_mtrfol_2.prefab",
+      "sources": [
+        {
+          "role": "skel",
+          "name": "enemy_1212_mtrfol_2.skel",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-3894496151026139884",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "d3af442361e9259acccca618def12b9e9578a7d9e15181e88c5f4a97cf97cd58"
+        },
+        {
+          "role": "atlas",
+          "name": "enemy_1212_mtrfol_2.atlas",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-1500921687088306849",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "7eeb337af215574db39e7180c8f3bf9c319f1a7f65cc1ab8b22e99d7903931e6"
+        },
+        {
+          "role": "png",
+          "name": "enemy_1212_mtrfol_2",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-3151970837350154423",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "34ee9f474659550c19b2518871996ae20667a4c0f4a75aa6878cd51db9832de2"
+        },
+        {
+          "role": "alpha",
+          "name": "enemy_1212_mtrfol_2[alpha]",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-7535967164754403306",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "4acb161aa8b23677a578019bdc5c71d9b6647a10c8de640460b859a934d01e68"
+        }
+      ],
+      "animationMap": {
+        "Idle": "Idle",
+        "Move": "Move",
+        "Attack": "Attack",
+        "Die": "Die"
+      },
+      "nativeAnimationBindings": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "5251309554333621652",
+          "rawObjectSHA256": "d2c9366cbf964c463ae9bdb3c96df31fb1938310cf0855efac8a94d1ff754413",
+          "animations": [
+            {
+              "animKey": "Move",
+              "animName": "Move",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Idle",
+              "animName": "Idle",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack",
+              "animName": "Attack",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Die",
+              "animName": "Die",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default",
+              "animName": "Default",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            }
+          ]
+        }
+      ],
+      "nativeAttackAbilities": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "2959757800205884820",
+          "rawObjectSHA256": "39ca00d72b509e42dfd202ed62b91de292769e6f1391b14cf286802b6dabc99f",
+          "animation": "Attack",
+          "projectile": null,
+          "damageType": 1
+        }
+      ],
+      "skel": {
+        "file": "ec0f85499ef684fbeb916eca48bab5c60312f7fba83bd118eae96fc6eb2e5ea7.skel",
+        "url": "assets/ec0f85499ef684fbeb916eca48bab5c60312f7fba83bd118eae96fc6eb2e5ea7.skel",
+        "bytes": 81861,
+        "sha256": "ec0f85499ef684fbeb916eca48bab5c60312f7fba83bd118eae96fc6eb2e5ea7",
+        "mime": "application/octet-stream"
+      },
+      "atlas": {
+        "file": "9b6a4d0bf3f745de0c95e61846a9a0077e626e3b725ec1809f852c1e12d87b47.atlas",
+        "url": "assets/9b6a4d0bf3f745de0c95e61846a9a0077e626e3b725ec1809f852c1e12d87b47.atlas",
+        "bytes": 3532,
+        "sha256": "9b6a4d0bf3f745de0c95e61846a9a0077e626e3b725ec1809f852c1e12d87b47",
+        "mime": "text/plain"
+      },
+      "png": {
+        "file": "295a11f332daaf47a006ec561275591689a459a92a4fe9567cfbae98da1bf9a5.png",
+        "url": "assets/295a11f332daaf47a006ec561275591689a459a92a4fe9567cfbae98da1bf9a5.png",
+        "bytes": 40674,
+        "sha256": "295a11f332daaf47a006ec561275591689a459a92a4fe9567cfbae98da1bf9a5",
+        "mime": "image/png",
+        "width": 256,
+        "height": 256
+      },
+      "textureAssembly": "Native RGB plus native separate alpha R channel; no repaint, recoloring or resampling."
+    },
+    "enemy_1213_mtrsnp": {
+      "code": "SK3",
+      "native": "enemy_1213_mtrsnp",
+      "team": "A",
+      "role": "ranged",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_1213_mtrsnp.prefab",
+      "sources": [
+        {
+          "role": "skel",
+          "name": "enemy_1213_mtrsnp.skel",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-5056978163566272821",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "18d140b09b68715e9819955081e6f8aa0475e0dfe8da3afe530628a8082f9e58"
+        },
+        {
+          "role": "atlas",
+          "name": "enemy_1213_mtrsnp.atlas",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "3081888557061240112",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "12d3e364047c0b81601d4ad9d64164433aea71e1ab27d5b73392b3c978c5b5f0"
+        },
+        {
+          "role": "png",
+          "name": "enemy_1213_mtrsnp",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-3937868384593173212",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "732044556f05aa103981745bda0d3ed6340b077b09acf3937faa21afd9cdaea5"
+        },
+        {
+          "role": "alpha",
+          "name": "enemy_1213_mtrsnp[alpha]",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "2984222080841343079",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "43914861b602c8e602bd37a636abba276f3176d6d72006411e2424f1dacc767a"
+        }
+      ],
+      "animationMap": {
+        "Idle": "Idle",
+        "Move": "Move",
+        "Attack": "Attack",
+        "Die": "Die"
+      },
+      "nativeAnimationBindings": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-1537534706029694400",
+          "rawObjectSHA256": "70500763f6b9df3af4a02656c3d29f26a302202fc06a39faf0a8315d27ba3086",
+          "animations": [
+            {
+              "animKey": "Move",
+              "animName": "Move",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Idle",
+              "animName": "Idle",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack",
+              "animName": "Attack",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Die",
+              "animName": "Die",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default",
+              "animName": "Default",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack_2",
+              "animName": "Attack_2",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            }
+          ]
+        }
+      ],
+      "nativeAttackAbilities": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "5724920243959099968",
+          "rawObjectSHA256": "252a987130c3f81334d1a21545b9c91dfc20e76dda138bc0da2633ec591a0e85",
+          "animation": "Attack",
+          "projectile": "projectile_enemy_mtrsnp_headshot",
+          "damageType": 1
+        },
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-3025072054260403648",
+          "rawObjectSHA256": "65d99d515789dfffee6a69ee3fc29458dcde0bd8237aff12f315da7789e56075",
+          "animation": "Attack_2",
+          "projectile": null,
+          "damageType": 1
+        },
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-9082788344214785472",
+          "rawObjectSHA256": "6770212672d0ad6e8e59b6d5f69807cd2c7f916ab8a94ea8353422b1e794e011",
+          "animation": "Attack",
+          "projectile": "projectile_enemy_mtrsnp",
+          "damageType": 1
+        }
+      ],
+      "skel": {
+        "file": "94e2bf7023aa48517cf2ce0ea97d22d71e7ab64d891d3574bbf2fbe5f3b1e4c4.skel",
+        "url": "assets/94e2bf7023aa48517cf2ce0ea97d22d71e7ab64d891d3574bbf2fbe5f3b1e4c4.skel",
+        "bytes": 103034,
+        "sha256": "94e2bf7023aa48517cf2ce0ea97d22d71e7ab64d891d3574bbf2fbe5f3b1e4c4",
+        "mime": "application/octet-stream"
+      },
+      "atlas": {
+        "file": "34a929eb302957dc50c672812b69f2dcbd46eb19d6a570310c0f6ffff0f88c85.atlas",
+        "url": "assets/34a929eb302957dc50c672812b69f2dcbd46eb19d6a570310c0f6ffff0f88c85.atlas",
+        "bytes": 4801,
+        "sha256": "34a929eb302957dc50c672812b69f2dcbd46eb19d6a570310c0f6ffff0f88c85",
+        "mime": "text/plain"
+      },
+      "png": {
+        "file": "d0ea80740ef5b8115b34e3e9e95a08f0af31e3baf37483047ebaf97a4f9bb273.png",
+        "url": "assets/d0ea80740ef5b8115b34e3e9e95a08f0af31e3baf37483047ebaf97a4f9bb273.png",
+        "bytes": 57485,
+        "sha256": "d0ea80740ef5b8115b34e3e9e95a08f0af31e3baf37483047ebaf97a4f9bb273",
+        "mime": "image/png",
+        "width": 512,
+        "height": 512
+      },
+      "textureAssembly": "Native RGB plus native separate alpha R channel; no repaint, recoloring or resampling."
+    },
+    "enemy_1213_mtrsnp_2": {
+      "code": "SK4",
+      "native": "enemy_1213_mtrsnp_2",
+      "team": "B",
+      "role": "ranged",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_1213_mtrsnp_2.prefab",
+      "sources": [
+        {
+          "role": "skel",
+          "name": "enemy_1213_mtrsnp_2.skel",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "6851088106948471878",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "3c372c71ab0ede3bbef6830a3077a863079a0ee32178220f9cca1a91c67fc137"
+        },
+        {
+          "role": "atlas",
+          "name": "enemy_1213_mtrsnp_2.atlas",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-5221191215686864741",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "4dae30fa34f117866e3abb39f4363ff946c107d209e6e926fa08d5c80a6f89b9"
+        },
+        {
+          "role": "png",
+          "name": "enemy_1213_mtrsnp_2",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "5987954651782648921",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "5d2c03a42ba58aac142581da2dae18367fe9ad18fb2f9928a6088d39a433e5a1"
+        },
+        {
+          "role": "alpha",
+          "name": "enemy_1213_mtrsnp_2[alpha]",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "4014801406832701909",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "8a8ac0cb7f1b834c925a22c7139784f01027caf8a50af8581d3f2378a71bc60b"
+        }
+      ],
+      "animationMap": {
+        "Idle": "Idle",
+        "Move": "Move",
+        "Attack": "Attack",
+        "Die": "Die"
+      },
+      "nativeAnimationBindings": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-6686592069006901839",
+          "rawObjectSHA256": "756593af5a2a6f6965143d214e7a3db063eed3e052f1fb812dddd0fe13a1b2e3",
+          "animations": [
+            {
+              "animKey": "Move",
+              "animName": "Move",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Idle",
+              "animName": "Idle",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack",
+              "animName": "Attack",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Die",
+              "animName": "Die",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default",
+              "animName": "Default",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack_2",
+              "animName": "Attack_2",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            }
+          ]
+        }
+      ],
+      "nativeAttackAbilities": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "495074104556993969",
+          "rawObjectSHA256": "b5d80b69ba289697d20d06238e9e1d9ed71e512b2a2ecb8d5c4efe66c909332f",
+          "animation": "Attack",
+          "projectile": "projectile_enemy_mtrsnp_headshot",
+          "damageType": 1
+        },
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "4020190724733812145",
+          "rawObjectSHA256": "8c98efdc2f4a6b4144bc404cea5836be43b80610ff738156d49268cf0121037c",
+          "animation": "Attack_2",
+          "projectile": null,
+          "damageType": 1
+        },
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "8673172095497813425",
+          "rawObjectSHA256": "9b5b86a463f5764c0c8b7548b027f0ca52c0df7f74cf5c65f6e983e39c18a800",
+          "animation": "Attack",
+          "projectile": "projectile_enemy_mtrsnp",
+          "damageType": 1
+        }
+      ],
+      "skel": {
+        "file": "213e7efd3e6a3b0bdbe023d1a92583ca57b84aba9132c250ecbd415287f1006d.skel",
+        "url": "assets/213e7efd3e6a3b0bdbe023d1a92583ca57b84aba9132c250ecbd415287f1006d.skel",
+        "bytes": 103034,
+        "sha256": "213e7efd3e6a3b0bdbe023d1a92583ca57b84aba9132c250ecbd415287f1006d",
+        "mime": "application/octet-stream"
+      },
+      "atlas": {
+        "file": "767cb16a138d14af3e7ffb6996511f2b280edcf432c9ea1a7974fc370d2d8e52.atlas",
+        "url": "assets/767cb16a138d14af3e7ffb6996511f2b280edcf432c9ea1a7974fc370d2d8e52.atlas",
+        "bytes": 4793,
+        "sha256": "767cb16a138d14af3e7ffb6996511f2b280edcf432c9ea1a7974fc370d2d8e52",
+        "mime": "text/plain"
+      },
+      "png": {
+        "file": "41b48288beb85bbb9016c0752aa1e03b82ade8042898156454e7078bc755f8be.png",
+        "url": "assets/41b48288beb85bbb9016c0752aa1e03b82ade8042898156454e7078bc755f8be.png",
+        "bytes": 57214,
+        "sha256": "41b48288beb85bbb9016c0752aa1e03b82ade8042898156454e7078bc755f8be",
+        "mime": "image/png",
+        "width": 512,
+        "height": 512
+      },
+      "textureAssembly": "Native RGB plus native separate alpha R channel; no repaint, recoloring or resampling."
+    },
+    "enemy_1216_cansld": {
+      "code": "SK9",
+      "native": "enemy_1216_cansld",
+      "team": "A",
+      "role": "siege",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_1216_cansld.prefab",
+      "sources": [
+        {
+          "role": "skel",
+          "name": "enemy_1216_cansld.skel",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "7862353646772440371",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "cec86bd7dbcbd108c84968cd1fe1030ede6323cdf63079e236f2d96152fe068f"
+        },
+        {
+          "role": "atlas",
+          "name": "enemy_1216_cansld.atlas",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "6322292216920667827",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "495c7c98c8681f0944511e2b8f2990372a362748060666efa77de80a6e45b109"
+        },
+        {
+          "role": "png",
+          "name": "enemy_1216_cansld",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "188106892627238370",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "f14058b05c461fb9b2a7cf8666793202358126ffe7905a96b067e702b1f2bb26"
+        },
+        {
+          "role": "alpha",
+          "name": "enemy_1216_cansld[alpha]",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-2204115128643392097",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "d608ca07a60a1a1c4467f55e273da4c75ef0218bc42b550105f6b56f6631e2cf"
+        }
+      ],
+      "animationMap": {
+        "Idle": "Idle",
+        "Move": "Move",
+        "Attack": "Attack_A",
+        "Die": "Die"
+      },
+      "nativeAnimationBindings": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-9011689286817014035",
+          "rawObjectSHA256": "22680654a9e702ae76b5a3800f8b550bd68f639a072adb0b0d36d79f92102f79",
+          "animations": [
+            {
+              "animKey": "Move",
+              "animName": "Move",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Idle",
+              "animName": "Idle",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack_A",
+              "animName": "Attack_A",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack_B",
+              "animName": "Attack_B",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Die",
+              "animName": "Die",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default",
+              "animName": "Default_A",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default_B",
+              "animName": "Default_B",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            }
+          ]
+        }
+      ],
+      "nativeAttackAbilities": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "6390535692819898093",
+          "rawObjectSHA256": "4d15fb81eff63541bb8f5459fb1b3eeb2669f2fc408d89db58540c5eff49c070",
+          "animation": "Attack_B",
+          "projectile": "projectile_enemy_cansld",
+          "damageType": 1
+        },
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-4085141220147781907",
+          "rawObjectSHA256": "9cb31a58b6a7f271e442956571d39045d1342dad10df5e075f285f0eb3833ee4",
+          "animation": "Attack_A",
+          "projectile": null,
+          "damageType": 1
+        }
+      ],
+      "skel": {
+        "file": "490377e165d737cc7c92826144f1de0204e2c42bde80c72d8aee4418ddaa3d3d.skel",
+        "url": "assets/490377e165d737cc7c92826144f1de0204e2c42bde80c72d8aee4418ddaa3d3d.skel",
+        "bytes": 70358,
+        "sha256": "490377e165d737cc7c92826144f1de0204e2c42bde80c72d8aee4418ddaa3d3d",
+        "mime": "application/octet-stream"
+      },
+      "atlas": {
+        "file": "85d9a734e4bd72e5d7b57b9c3571bfab6146e5ac99af0a8bc02b6f3718e20bf8.atlas",
+        "url": "assets/85d9a734e4bd72e5d7b57b9c3571bfab6146e5ac99af0a8bc02b6f3718e20bf8.atlas",
+        "bytes": 3111,
+        "sha256": "85d9a734e4bd72e5d7b57b9c3571bfab6146e5ac99af0a8bc02b6f3718e20bf8",
+        "mime": "text/plain"
+      },
+      "png": {
+        "file": "380b3f3528c8a1e6eb360657bf8659064355e74d3e934234aaeab2c7ae71f1a7.png",
+        "url": "assets/380b3f3528c8a1e6eb360657bf8659064355e74d3e934234aaeab2c7ae71f1a7.png",
+        "bytes": 79452,
+        "sha256": "380b3f3528c8a1e6eb360657bf8659064355e74d3e934234aaeab2c7ae71f1a7",
+        "mime": "image/png",
+        "width": 512,
+        "height": 512
+      },
+      "textureAssembly": "Native RGB plus native separate alpha R channel; no repaint, recoloring or resampling."
+    },
+    "enemy_1216_cansld_2": {
+      "code": "SK10",
+      "native": "enemy_1216_cansld_2",
+      "team": "B",
+      "role": "siege",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_1216_cansld_2.prefab",
+      "sources": [
+        {
+          "role": "skel",
+          "name": "enemy_1216_cansld_2.skel",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-2270667228938791874",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "f017c9784e8f5de8cb5abe07486b99ab4b500263472b66a7f5e070791aa022cb"
+        },
+        {
+          "role": "atlas",
+          "name": "enemy_1216_cansld_2.atlas",
+          "type": "TextAsset",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "6820559154037271680",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "8d20f237b061aae229151499d858f931b4693724e0106e32f7fdffb149d2bb4e"
+        },
+        {
+          "role": "png",
+          "name": "enemy_1216_cansld_2",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "1281407031951857512",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "d923f9dc0398a4d654b8943ed1089f6b3bd83ea7456862bcd4852e6c0f94a640"
+        },
+        {
+          "role": "alpha",
+          "name": "enemy_1216_cansld_2[alpha]",
+          "type": "Texture2D",
+          "cab": "CAB-10b6a60b3a78c11e09db33c57d08cc95",
+          "pathID": "-7711745238129536713",
+          "bundle": "refs/arts/enm_art_9.ab",
+          "rawObjectSHA256": "941236c5c04a16c1cc04ec0b298bf7e3b70746a1f0495113308531bf2f2264e6"
+        }
+      ],
+      "animationMap": {
+        "Idle": "Idle",
+        "Move": "Move",
+        "Attack": "Attack_A",
+        "Die": "Die"
+      },
+      "nativeAnimationBindings": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "6295824441960519676",
+          "rawObjectSHA256": "641f2fc7a9c51450dc614eb6279f1ef1014cc16412f2aa8cbe7c99e5ad84f062",
+          "animations": [
+            {
+              "animKey": "Move",
+              "animName": "Move",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Idle",
+              "animName": "Idle",
+              "loop": 1,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack_A",
+              "animName": "Attack_A",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Attack_B",
+              "animName": "Attack_B",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Die",
+              "animName": "Die",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default",
+              "animName": "Default_A",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            },
+            {
+              "animKey": "Default_B",
+              "animName": "Default_B",
+              "loop": 0,
+              "speed": 1.0,
+              "ignoreMissing": 0
+            }
+          ]
+        }
+      ],
+      "nativeAttackAbilities": [
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "-4602905773254420484",
+          "rawObjectSHA256": "11630a9e40f05f8f1dc0af7f3c6b094a9328e4a65fb04e8706d3794e4d7d15c2",
+          "animation": "Attack_B",
+          "projectile": "projectile_enemy_cansld",
+          "damageType": 1
+        },
+        {
+          "cab": "CAB-d5c3740664210131f56a568859981fef",
+          "pathID": "712392270679791612",
+          "rawObjectSHA256": "d7120438d663ddc5b91166a535b377ad0e8e8155170c713ead61ebc720ec53a8",
+          "animation": "Attack_A",
+          "projectile": null,
+          "damageType": 1
+        }
+      ],
+      "skel": {
+        "file": "d78ecab165c6cf995bf708e909ca0f5fa3b42c87e194b0d90c033148cb2a0ce5.skel",
+        "url": "assets/d78ecab165c6cf995bf708e909ca0f5fa3b42c87e194b0d90c033148cb2a0ce5.skel",
+        "bytes": 70358,
+        "sha256": "d78ecab165c6cf995bf708e909ca0f5fa3b42c87e194b0d90c033148cb2a0ce5",
+        "mime": "application/octet-stream"
+      },
+      "atlas": {
+        "file": "cebcbe9b0a4f8b7be9717a38abe4fc7b514205e9303199c700b966da60922138.atlas",
+        "url": "assets/cebcbe9b0a4f8b7be9717a38abe4fc7b514205e9303199c700b966da60922138.atlas",
+        "bytes": 3112,
+        "sha256": "cebcbe9b0a4f8b7be9717a38abe4fc7b514205e9303199c700b966da60922138",
+        "mime": "text/plain"
+      },
+      "png": {
+        "file": "78f328196a8808e40d315cebcceca04a1431a5b6ed660005e262937dbb3197b8.png",
+        "url": "assets/78f328196a8808e40d315cebcceca04a1431a5b6ed660005e262937dbb3197b8.png",
+        "bytes": 80733,
+        "sha256": "78f328196a8808e40d315cebcceca04a1431a5b6ed660005e262937dbb3197b8",
+        "mime": "image/png",
+        "width": 512,
+        "height": 512
+      },
+      "textureAssembly": "Native RGB plus native separate alpha R channel; no repaint, recoloring or resampling."
+    }
+  },
+  "files": [
+    {
+      "file": "53a6125cf19125c98d2e009928185589ef27685aabc5f95e810b0c59388304a4.skel",
+      "url": "assets/53a6125cf19125c98d2e009928185589ef27685aabc5f95e810b0c59388304a4.skel",
+      "bytes": 81861,
+      "sha256": "53a6125cf19125c98d2e009928185589ef27685aabc5f95e810b0c59388304a4",
+      "mime": "application/octet-stream"
+    },
+    {
+      "file": "7157873c95da650b7a9eacad404d158eb45c3e134b5d858c69b3452d467ca91f.atlas",
+      "url": "assets/7157873c95da650b7a9eacad404d158eb45c3e134b5d858c69b3452d467ca91f.atlas",
+      "bytes": 3518,
+      "sha256": "7157873c95da650b7a9eacad404d158eb45c3e134b5d858c69b3452d467ca91f",
+      "mime": "text/plain"
+    },
+    {
+      "file": "010717f98a612985a6b323e35ab4772caa6c5fc95ca22eb34ab490758ee65dc2.png",
+      "url": "assets/010717f98a612985a6b323e35ab4772caa6c5fc95ca22eb34ab490758ee65dc2.png",
+      "bytes": 42999,
+      "sha256": "010717f98a612985a6b323e35ab4772caa6c5fc95ca22eb34ab490758ee65dc2",
+      "mime": "image/png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "ec0f85499ef684fbeb916eca48bab5c60312f7fba83bd118eae96fc6eb2e5ea7.skel",
+      "url": "assets/ec0f85499ef684fbeb916eca48bab5c60312f7fba83bd118eae96fc6eb2e5ea7.skel",
+      "bytes": 81861,
+      "sha256": "ec0f85499ef684fbeb916eca48bab5c60312f7fba83bd118eae96fc6eb2e5ea7",
+      "mime": "application/octet-stream"
+    },
+    {
+      "file": "9b6a4d0bf3f745de0c95e61846a9a0077e626e3b725ec1809f852c1e12d87b47.atlas",
+      "url": "assets/9b6a4d0bf3f745de0c95e61846a9a0077e626e3b725ec1809f852c1e12d87b47.atlas",
+      "bytes": 3532,
+      "sha256": "9b6a4d0bf3f745de0c95e61846a9a0077e626e3b725ec1809f852c1e12d87b47",
+      "mime": "text/plain"
+    },
+    {
+      "file": "295a11f332daaf47a006ec561275591689a459a92a4fe9567cfbae98da1bf9a5.png",
+      "url": "assets/295a11f332daaf47a006ec561275591689a459a92a4fe9567cfbae98da1bf9a5.png",
+      "bytes": 40674,
+      "sha256": "295a11f332daaf47a006ec561275591689a459a92a4fe9567cfbae98da1bf9a5",
+      "mime": "image/png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "94e2bf7023aa48517cf2ce0ea97d22d71e7ab64d891d3574bbf2fbe5f3b1e4c4.skel",
+      "url": "assets/94e2bf7023aa48517cf2ce0ea97d22d71e7ab64d891d3574bbf2fbe5f3b1e4c4.skel",
+      "bytes": 103034,
+      "sha256": "94e2bf7023aa48517cf2ce0ea97d22d71e7ab64d891d3574bbf2fbe5f3b1e4c4",
+      "mime": "application/octet-stream"
+    },
+    {
+      "file": "34a929eb302957dc50c672812b69f2dcbd46eb19d6a570310c0f6ffff0f88c85.atlas",
+      "url": "assets/34a929eb302957dc50c672812b69f2dcbd46eb19d6a570310c0f6ffff0f88c85.atlas",
+      "bytes": 4801,
+      "sha256": "34a929eb302957dc50c672812b69f2dcbd46eb19d6a570310c0f6ffff0f88c85",
+      "mime": "text/plain"
+    },
+    {
+      "file": "d0ea80740ef5b8115b34e3e9e95a08f0af31e3baf37483047ebaf97a4f9bb273.png",
+      "url": "assets/d0ea80740ef5b8115b34e3e9e95a08f0af31e3baf37483047ebaf97a4f9bb273.png",
+      "bytes": 57485,
+      "sha256": "d0ea80740ef5b8115b34e3e9e95a08f0af31e3baf37483047ebaf97a4f9bb273",
+      "mime": "image/png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "file": "213e7efd3e6a3b0bdbe023d1a92583ca57b84aba9132c250ecbd415287f1006d.skel",
+      "url": "assets/213e7efd3e6a3b0bdbe023d1a92583ca57b84aba9132c250ecbd415287f1006d.skel",
+      "bytes": 103034,
+      "sha256": "213e7efd3e6a3b0bdbe023d1a92583ca57b84aba9132c250ecbd415287f1006d",
+      "mime": "application/octet-stream"
+    },
+    {
+      "file": "767cb16a138d14af3e7ffb6996511f2b280edcf432c9ea1a7974fc370d2d8e52.atlas",
+      "url": "assets/767cb16a138d14af3e7ffb6996511f2b280edcf432c9ea1a7974fc370d2d8e52.atlas",
+      "bytes": 4793,
+      "sha256": "767cb16a138d14af3e7ffb6996511f2b280edcf432c9ea1a7974fc370d2d8e52",
+      "mime": "text/plain"
+    },
+    {
+      "file": "41b48288beb85bbb9016c0752aa1e03b82ade8042898156454e7078bc755f8be.png",
+      "url": "assets/41b48288beb85bbb9016c0752aa1e03b82ade8042898156454e7078bc755f8be.png",
+      "bytes": 57214,
+      "sha256": "41b48288beb85bbb9016c0752aa1e03b82ade8042898156454e7078bc755f8be",
+      "mime": "image/png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "file": "490377e165d737cc7c92826144f1de0204e2c42bde80c72d8aee4418ddaa3d3d.skel",
+      "url": "assets/490377e165d737cc7c92826144f1de0204e2c42bde80c72d8aee4418ddaa3d3d.skel",
+      "bytes": 70358,
+      "sha256": "490377e165d737cc7c92826144f1de0204e2c42bde80c72d8aee4418ddaa3d3d",
+      "mime": "application/octet-stream"
+    },
+    {
+      "file": "85d9a734e4bd72e5d7b57b9c3571bfab6146e5ac99af0a8bc02b6f3718e20bf8.atlas",
+      "url": "assets/85d9a734e4bd72e5d7b57b9c3571bfab6146e5ac99af0a8bc02b6f3718e20bf8.atlas",
+      "bytes": 3111,
+      "sha256": "85d9a734e4bd72e5d7b57b9c3571bfab6146e5ac99af0a8bc02b6f3718e20bf8",
+      "mime": "text/plain"
+    },
+    {
+      "file": "380b3f3528c8a1e6eb360657bf8659064355e74d3e934234aaeab2c7ae71f1a7.png",
+      "url": "assets/380b3f3528c8a1e6eb360657bf8659064355e74d3e934234aaeab2c7ae71f1a7.png",
+      "bytes": 79452,
+      "sha256": "380b3f3528c8a1e6eb360657bf8659064355e74d3e934234aaeab2c7ae71f1a7",
+      "mime": "image/png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "file": "d78ecab165c6cf995bf708e909ca0f5fa3b42c87e194b0d90c033148cb2a0ce5.skel",
+      "url": "assets/d78ecab165c6cf995bf708e909ca0f5fa3b42c87e194b0d90c033148cb2a0ce5.skel",
+      "bytes": 70358,
+      "sha256": "d78ecab165c6cf995bf708e909ca0f5fa3b42c87e194b0d90c033148cb2a0ce5",
+      "mime": "application/octet-stream"
+    },
+    {
+      "file": "cebcbe9b0a4f8b7be9717a38abe4fc7b514205e9303199c700b966da60922138.atlas",
+      "url": "assets/cebcbe9b0a4f8b7be9717a38abe4fc7b514205e9303199c700b966da60922138.atlas",
+      "bytes": 3112,
+      "sha256": "cebcbe9b0a4f8b7be9717a38abe4fc7b514205e9303199c700b966da60922138",
+      "mime": "text/plain"
+    },
+    {
+      "file": "78f328196a8808e40d315cebcceca04a1431a5b6ed660005e262937dbb3197b8.png",
+      "url": "assets/78f328196a8808e40d315cebcceca04a1431a5b6ed660005e262937dbb3197b8.png",
+      "bytes": 80733,
+      "sha256": "78f328196a8808e40d315cebcceca04a1431a5b6ed660005e262937dbb3197b8",
+      "mime": "image/png",
+      "width": 512,
+      "height": 512
+    }
+  ],
+  "bundles": [
+    {
+      "file": "battle/enm_pfb_9.ab",
+      "bytes": 233216,
+      "sha256": "21bb598e513ee29ab42cc04fb90c34f4f3c51dc30faf219989e0952df3cdc089"
+    },
+    {
+      "file": "[uc]shaders.ab",
+      "bytes": 443792,
+      "sha256": "668663dccbada9272f30092c5fe5a5b3594a24da56b43527fd65212146860e0a"
+    },
+    {
+      "file": "arts/[pack]common.ab",
+      "bytes": 31459,
+      "sha256": "8a0943a73aa8edb3e93de605ad592a87ed805af6d7233094fd1479456478ef21"
+    },
+    {
+      "file": "arts/ui/[uc]battlecommon.ab",
+      "bytes": 8054326,
+      "sha256": "b519db957cd874ebd277d8dfe15396cc296bc9f5e59259b27faa436802ffdd3a"
+    },
+    {
+      "file": "arts/ui/[uc]fxcommon.ab",
+      "bytes": 3534517,
+      "sha256": "9178c7782b83260296bf087fa60a460c77a8f18f6fc6bb1a2e7bb8155329c749"
+    },
+    {
+      "file": "battle/[pack]common.ab",
+      "bytes": 722094,
+      "sha256": "349e40fd265befda71e6d1bca6f2694ca324637fedbf89d2d974d4549bc3cafa"
+    },
+    {
+      "file": "anon/eaabd67166d06be4cecb7b07813bfc03.bin",
+      "bytes": 2850,
+      "sha256": "3c2273a43bce6e1bede1772d34bd24bfe28e540edee71eff9ab60960e4240bf0"
+    },
+    {
+      "file": "refs/arts/enm_art_8.ab",
+      "bytes": 3253075,
+      "sha256": "7692c9b1faa5b26967e35ba4cadf1eba59bcb5e56b749a624e59e4b72b343599"
+    },
+    {
+      "file": "refs/arts/enm_art_9.ab",
+      "bytes": 2581571,
+      "sha256": "bcbbba53b9de81227c085c25f20aa5769a7a50d3859f3b80b49a7eb4873c365f"
+    },
+    {
+      "file": "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+      "bytes": 606370,
+      "sha256": "c39807f43e0115f508c9ca3443d3946fe063f4228174143f6f40122311b8be42"
+    },
+    {
+      "file": "anon/88b3c3ecaaefa6003de730686dd5ac53.bin",
+      "bytes": 466646,
+      "sha256": "eb1f2d8339c466192624c42dbb0ab986efa38517e8aca22fd54b5737d78908f3"
+    }
+  ]
+}

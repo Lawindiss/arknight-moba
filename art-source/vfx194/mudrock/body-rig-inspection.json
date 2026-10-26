@@ -1,0 +1,130 @@
+[
+  {
+    "key": "mudrock",
+    "skel": "assets/be477704a54ecd83491134511063f09dc00f9650dcf6bcb1c3810bc522386bac.skel",
+    "skelSHA256": "be477704a54ecd83491134511063f09dc00f9650dcf6bcb1c3810bc522386bac",
+    "atlasSHA256": "546b42eceab269520a473e8fb44cafa8054ec837b10d14d4506cbeea1f019636",
+    "bones": [
+      {
+        "name": "B_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      },
+      {
+        "name": "F_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      }
+    ],
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Die",
+        "duration": 1
+      },
+      {
+        "name": "Idle",
+        "duration": 2.6666667461395264
+      },
+      {
+        "name": "Skill_1",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Skill_2_Attack",
+        "duration": 1.1333333253860474
+      },
+      {
+        "name": "Skill_2_Awake",
+        "duration": 1
+      },
+      {
+        "name": "Skill_2_Begin",
+        "duration": 1.8333333730697632
+      },
+      {
+        "name": "Skill_2_End",
+        "duration": 0.3333333432674408
+      },
+      {
+        "name": "Skill_2_Idle",
+        "duration": 1.5
+      },
+      {
+        "name": "Skill_2_Sleep",
+        "duration": 1.5
+      },
+      {
+        "name": "Start",
+        "duration": 1
+      }
+    ]
+  },
+  {
+    "key": "mudrockBack",
+    "skel": "assets/809a6c1551b3711911d0331f167380347c371b0090ff717e58d95fc370c3fc5f.skel",
+    "skelSHA256": "809a6c1551b3711911d0331f167380347c371b0090ff717e58d95fc370c3fc5f",
+    "atlasSHA256": "546b42eceab269520a473e8fb44cafa8054ec837b10d14d4506cbeea1f019636",
+    "bones": [
+      {
+        "name": "B_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      },
+      {
+        "name": "F_Weapon",
+        "parent": "Weapen_Effect",
+        "x": 280.5209045410156,
+        "y": -0.000030517578125,
+        "rotation": 0
+      }
+    ],
+    "animations": [
+      {
+        "name": "Attack",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Default",
+        "duration": 0
+      },
+      {
+        "name": "Idle",
+        "duration": 2.6666667461395264
+      },
+      {
+        "name": "Skill_1",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Skill_2_Attack",
+        "duration": 1.1333333253860474
+      },
+      {
+        "name": "Skill_2_End",
+        "duration": 0.3333333432674408
+      },
+      {
+        "name": "Skill_2_Idle",
+        "duration": 1.5
+      },
+      {
+        "name": "Start",
+        "duration": 1
+      }
+    ]
+  }
+]

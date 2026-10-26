@@ -4,8 +4,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
-const {Match,MinionBodies189}=require(path.join(root,'game/lan-core.cjs'));
-const template=JSON.parse(fs.readFileSync(path.join(root,'game/lan-config.json'),'utf8'));
+// Imported from PR6 eb25978; behavioral assertions are retained. Engine/config
+// and source-comparison reads resolve the same candidate or installed sources.
+const loaded=require('../upstream-pr6-engines.cjs').load(),{Match,MinionBodies189}=loaded.exports;
+const template=loaded.config;
+let pair194;function sourcePair194(){return pair194||(pair194={server:loaded.engine==='server'?loaded.source:require('../upstream-pr6-engines.cjs').load({game:loaded.game,engine:'server',candidate:loaded.candidate}).source,client:loaded.engine==='CORE23'?loaded.source:require('../upstream-pr6-engines.cjs').load({game:loaded.game,engine:'CORE23',candidate:loaded.candidate}).source});}
 function fixture(){
  const config=structuredClone(template);config.solids=[];config.map.walls23=[];
  const m=new Match(config,[{id:'p',team:'A',hero:'ulpian',name:'p',summons:['flash','heal']},{id:'e',team:'E',hero:'wisdel',name:'e',summons:['flash','heal']}],{fillAI:false});
@@ -79,8 +82,7 @@ test('turning lane waypoints keep a wave progressing without overlapping',()=>{
  assert.ok(minGap(rows)>-.04);
 });
 test('small-unit collision rules are identical in the client and server cores',()=>{
- const server=fs.readFileSync(path.join(root,'game/lan-core.cjs'),'utf8'),html=fs.readFileSync(path.join(root,'game/moba_single.html'),'utf8');
- const name=[...html.matchAll(/assets\/(runtime-[^"']+\.js)/g)].at(-1)[1],client=fs.readFileSync(path.join(root,'game/assets',name),'utf8');
+ const {server,client}=sourcePair194();
  const section=s=>s.slice(s.indexOf('/* MINION_BODIES189_BEGIN */'),s.indexOf('/* MINION_BODIES189_END */')).replace(/\r\n/g,'\n');
  assert.ok(section(server).length>1000);assert.equal(section(client),section(server));
 });
@@ -150,8 +152,8 @@ test('ranged positioning leaves melee, siege, rooted and training dummy units un
 });
 
 test('the range-edge positioning hook exists in both authoritative cores',()=>{
- const html=fs.readFileSync(path.join(root,'game/moba_single.html'),'utf8'),name=[...html.matchAll(/assets\/(runtime-[^"']+\.js)/g)].at(-1)[1];
- for(const file of [path.join(root,'game/lan-core.cjs'),path.join(root,'game/assets',name)])assert.ok(fs.readFileSync(file,'utf8').includes('if(this.rangedSpacing190?.(p,u,dt))return;'));
+ const {server,client}=sourcePair194();
+ for(const source of [server,client])assert.ok(source.includes('if(this.rangedSpacing190?.(p,u,dt))return;'));
 });
 
 test('ranged reinforcement variants use the same range-edge positioning',()=>{
@@ -192,7 +194,7 @@ test('a minion keeps its valid in-range target despite a slightly nearer opponen
 });
 
 test('live lane chase and target selection remain identical in client/server cores',()=>{
- const html=fs.readFileSync(path.join(root,'game/moba_single.html'),'utf8'),name=[...html.matchAll(/assets\/(runtime-[^"']+\.js)/g)].at(-1)[1],client=fs.readFileSync(path.join(root,'game/assets',name),'utf8'),server=fs.readFileSync(path.join(root,'game/lan-core.cjs'),'utf8');
+ const {server,client}=sourcePair194();
  for(const [begin,end] of [['/* LANE_NAVIGATION176_BEGIN */','/* LANE_NAVIGATION176_END */'],['P.minionTick170=function(p,dt){','P.neutralLegal170=function']]){
   const section=s=>s.slice(s.indexOf(begin),s.indexOf(end,s.indexOf(begin))).replace(/\r\n/g,'\n');assert.equal(section(client),section(server));
  }

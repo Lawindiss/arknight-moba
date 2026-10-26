@@ -1,0 +1,65 @@
+{
+  "eyja": {
+    "model": {
+      "skel": "assets/ff5dac110936cf0f43b76c5a47fbc88d246ede208af93c49f857ab78b5b659ac.skel",
+      "atlas": "assets/9d4f2400e473dc5db118c866918d96287c317c9f06cb503e6bc9aee6ab465808.atlas",
+      "png": "assets/11a9057f248d2b99bb4715d3913882bd3754dee4a9f1e8df55554eb833c60856.png"
+    },
+    "nativeSkeleton": {
+      "cab": "CAB-b043ee3a1c109558f50e1f0d118efd76",
+      "pathID": "-2411894658105622201",
+      "type": "TextAsset",
+      "rawObjectSHA256": "7c403589d909fdb9d39baff9aa4c3a995dbb673017680302e44d7f8dbb3e1dbe",
+      "name": "char_180_amgoat_summer#5.skel",
+      "bytes": 278436,
+      "contentSHA256": "ff5dac110936cf0f43b76c5a47fbc88d246ede208af93c49f857ab78b5b659ac"
+    },
+    "hashes": {
+      "skel": "ff5dac110936cf0f43b76c5a47fbc88d246ede208af93c49f857ab78b5b659ac",
+      "atlas": "9d4f2400e473dc5db118c866918d96287c317c9f06cb503e6bc9aee6ab465808",
+      "png": "11a9057f248d2b99bb4715d3913882bd3754dee4a9f1e8df55554eb833c60856"
+    }
+  },
+  "logos": {
+    "model": {
+      "skel": "assets/f6fe452c5c12b7fc4a2fd3819c0c9067ac880383e4369243576299cc5eb59477.bin",
+      "atlas": "assets/3a0c52e038e7fef3ef7c9dfecf28c625801489fffdf808e198a496b733506cf6.txt",
+      "png": "assets/76e3d89720f53b8a1fe25665a9f60acf5344aa6ad4ebfa2d58a54ad39145d178.png"
+    },
+    "nativeSkeleton": {
+      "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+      "pathID": "-2397917745116681493",
+      "type": "TextAsset",
+      "rawObjectSHA256": "175cb27f78b609859ed14543879319dcb814a8041741aec6b9349fe94afab1c9",
+      "name": "char_4133_logos.skel",
+      "bytes": 756022,
+      "contentSHA256": "f6fe452c5c12b7fc4a2fd3819c0c9067ac880383e4369243576299cc5eb59477"
+    },
+    "hashes": {
+      "skel": "f6fe452c5c12b7fc4a2fd3819c0c9067ac880383e4369243576299cc5eb59477",
+      "atlas": "3a0c52e038e7fef3ef7c9dfecf28c625801489fffdf808e198a496b733506cf6",
+      "png": "76e3d89720f53b8a1fe25665a9f60acf5344aa6ad4ebfa2d58a54ad39145d178"
+    }
+  },
+  "exusiai": {
+    "model": {
+      "skel": "assets/2b53b10e6518af9a2f870e08f0024bae0bfd9022f3e98bfe51eb967299cd9751.bin",
+      "atlas": "assets/a16547b88bb0ed7189d8ac75e12d5fa2dfe34d8e21b0bbaa6a7b3f635ff16023.txt",
+      "png": "assets/4d2382855adaef20138efba0dcec05cdbedee302196de0c113a921b780ad477f.png"
+    },
+    "nativeSkeleton": {
+      "cab": "CAB-b9fa68d407efb0dd3e1fe35a1c8fa2e5",
+      "pathID": "6085882228071061146",
+      "type": "TextAsset",
+      "rawObjectSHA256": "398358db29e52998c775baaed9a76e190dcbd6e9aededacbb5fd9806ce8d84c4",
+      "name": "char_1041_angel2.skel",
+      "bytes": 1132701,
+      "contentSHA256": "2b53b10e6518af9a2f870e08f0024bae0bfd9022f3e98bfe51eb967299cd9751"
+    },
+    "hashes": {
+      "skel": "2b53b10e6518af9a2f870e08f0024bae0bfd9022f3e98bfe51eb967299cd9751",
+      "atlas": "a16547b88bb0ed7189d8ac75e12d5fa2dfe34d8e21b0bbaa6a7b3f635ff16023",
+      "png": "4d2382855adaef20138efba0dcec05cdbedee302196de0c113a921b780ad477f"
+    }
+  }
+}

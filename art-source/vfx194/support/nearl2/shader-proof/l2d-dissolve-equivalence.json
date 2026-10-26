@@ -1,0 +1,23 @@
+{
+  "baseShaderRawSHA256": "1f9099fe48428b82bd9f0f5d96030afcd306fca93d62912a632dc3423df39bf3",
+  "l2dShaderRawSHA256": "77cf0e74f371bd38c5fe6abc90832dfeb872ac1b3f591bc8a15d43ba7c09228d",
+  "programs": [
+    {
+      "stage": "vertex",
+      "baseAssemblySHA256": "9bd5f30de6c27ec849310e353963780f3344667ad339909452d32f4717c80a50",
+      "l2dAssemblySHA256": "9bd5f30de6c27ec849310e353963780f3344667ad339909452d32f4717c80a50",
+      "instructionTextIdentical": true,
+      "baseCode": "vs_4_0\ndcl_constantbuffer CB0[5], immediateIndexed\ndcl_constantbuffer CB1[4], immediateIndexed\ndcl_constantbuffer CB2[21], immediateIndexed\ndcl_input v0.xyz\ndcl_input v1.xy\ndcl_input v2.xyzw\ndcl_output_siv o0.xyzw, position\ndcl_output o1.xyzw\ndcl_output o2.xyzw\ndcl_temps 2\nmul r0.xyzw, v0.yyyy, cb1[1].xyzw\nmad r0.xyzw, cb1[0].xyzw, v0.xxxx, r0.xyzw\nmad r0.xyzw, cb1[2].xyzw, v0.zzzz, r0.xyzw\nadd r0.xyzw, r0.xyzw, cb1[3].xyzw\nmul r1.xyzw, r0.yyyy, cb2[18].xyzw\nmad r1.xyzw, cb2[17].xyzw, r0.xxxx, r1.xyzw\nmad r1.xyzw, cb2[19].xyzw, r0.zzzz, r1.xyzw\nmad o0.xyzw, cb2[20].xyzw, r0.wwww, r1.xyzw\nmad o1.xy, v1.xyxx, cb0[2].xyxx, cb0[2].zwzz\nmad o1.zw, v1.xxxy, cb0[3].xxxy, cb0[3].zzzw\nmul o2.xyzw, v2.xyzw, cb0[4].xyzw\nret",
+      "l2dCode": "vs_4_0\ndcl_constantbuffer CB0[5], immediateIndexed\ndcl_constantbuffer CB1[4], immediateIndexed\ndcl_constantbuffer CB2[21], immediateIndexed\ndcl_input v0.xyz\ndcl_input v1.xy\ndcl_input v2.xyzw\ndcl_output_siv o0.xyzw, position\ndcl_output o1.xyzw\ndcl_output o2.xyzw\ndcl_temps 2\nmul r0.xyzw, v0.yyyy, cb1[1].xyzw\nmad r0.xyzw, cb1[0].xyzw, v0.xxxx, r0.xyzw\nmad r0.xyzw, cb1[2].xyzw, v0.zzzz, r0.xyzw\nadd r0.xyzw, r0.xyzw, cb1[3].xyzw\nmul r1.xyzw, r0.yyyy, cb2[18].xyzw\nmad r1.xyzw, cb2[17].xyzw, r0.xxxx, r1.xyzw\nmad r1.xyzw, cb2[19].xyzw, r0.zzzz, r1.xyzw\nmad o0.xyzw, cb2[20].xyzw, r0.wwww, r1.xyzw\nmad o1.xy, v1.xyxx, cb0[2].xyxx, cb0[2].zwzz\nmad o1.zw, v1.xxxy, cb0[3].xxxy, cb0[3].zzzw\nmul o2.xyzw, v2.xyzw, cb0[4].xyzw\nret"
+    },
+    {
+      "stage": "fragment",
+      "baseAssemblySHA256": "41fb3ba341c32dd9152642b47652da1964337196b5abd26d11f538303034319a",
+      "l2dAssemblySHA256": "41fb3ba341c32dd9152642b47652da1964337196b5abd26d11f538303034319a",
+      "instructionTextIdentical": true,
+      "baseCode": "ps_4_0\ndcl_constantbuffer CB0[6], immediateIndexed\ndcl_sampler s0, mode_default\ndcl_sampler s1, mode_default\ndcl_resource_texture2d (float,float,float,float) t0\ndcl_resource_texture2d (float,float,float,float) t1\ndcl_input_ps linear v1.xyzw\ndcl_input_ps linear v2.xyzw\ndcl_output o0.xyzw\ndcl_temps 3\nadd r0.x, cb0[5].x, l(0.500000)\nround_ne r0.x, r0.x\nadd r0.x, -r0.x, l(1.000000)\nsample r1.xyzw, v1.zwzz, t0.xyzw, s1\nadd r0.y, r1.x, -cb0[5].x\nmad r0.x, cb0[5].y, r0.x, r0.y\ndiv_sat r0.x, r0.x, cb0[5].y\nadd r1.xyzw, v2.xyzw, v2.xyzw\nsample r2.xyzw, v1.xyxx, t1.xyzw, s0\nmul r1.xyzw, r1.xyzw, r2.xyzw\nmul_sat o0.w, r0.x, r1.w\nmov o0.xyz, r1.xyzx\nret",
+      "l2dCode": "ps_4_0\ndcl_constantbuffer CB0[6], immediateIndexed\ndcl_sampler s0, mode_default\ndcl_sampler s1, mode_default\ndcl_resource_texture2d (float,float,float,float) t0\ndcl_resource_texture2d (float,float,float,float) t1\ndcl_input_ps linear v1.xyzw\ndcl_input_ps linear v2.xyzw\ndcl_output o0.xyzw\ndcl_temps 3\nadd r0.x, cb0[5].x, l(0.500000)\nround_ne r0.x, r0.x\nadd r0.x, -r0.x, l(1.000000)\nsample r1.xyzw, v1.zwzz, t0.xyzw, s1\nadd r0.y, r1.x, -cb0[5].x\nmad r0.x, cb0[5].y, r0.x, r0.y\ndiv_sat r0.x, r0.x, cb0[5].y\nadd r1.xyzw, v2.xyzw, v2.xyzw\nsample r2.xyzw, v1.xyxx, t1.xyzw, s0\nmul r1.xyzw, r1.xyzw, r2.xyzw\nmul_sat o0.w, r0.x, r1.w\nmov o0.xyz, r1.xyzx\nret"
+    }
+  ],
+  "conclusion": "Only exact shader hashes are accepted; L2D pass state remains its own original resolved state."
+}

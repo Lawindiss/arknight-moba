@@ -1,0 +1,119 @@
+{
+  "kind": "Explicit MOBA rule readability adaptation, separate from original VFX",
+  "reason": "Actual normal PC/mobile candidate09 review rejected the native stepped grid boundary for a circular MOBA field and found calcium range too low contrast on white stone; candidate11 revealed that two remaining background planes still carry the stepped-grid footprint, so those range backgrounds are also omitted",
+  "originalAssetsUnmodified": true,
+  "sourceArchivesRetained": true,
+  "excludedNativeGrid": [
+    {
+      "name": "ground_black_line (1)",
+      "node": "3579562017153905243",
+      "path": "static_offset/rotation_z/ground_black_line (1)",
+      "source": {
+        "pathID": "-959638871619898789",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "1fd07aada182db4b6f8610dd831fc54f5c0f38bf2e408dbd14be4f1d2f54bc4b"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    },
+    {
+      "name": "wall_black_line",
+      "node": "-2956552148869221797",
+      "path": "static_offset/rotation_z/wall_black_line",
+      "source": {
+        "pathID": "7014482581755097691",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "d8d5380ed972dafdaf4161325e6a0112b424dd78bd32104a02744529b2221b77"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    },
+    {
+      "name": "wall_line_stay",
+      "node": "-6857833302909357477",
+      "path": "static_offset/rotation_z/wall_line_stay",
+      "source": {
+        "pathID": "1707485290233229915",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "5c908dd1d19481b8abc9e3de737b672389d9faf0567a694b83aa8caac5f62367"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    },
+    {
+      "name": "wall_line_01",
+      "node": "-8522223421873360293",
+      "path": "static_offset/rotation_z/wall_line_01",
+      "source": {
+        "pathID": "5385005094520386139",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "90d5896a824acd46779ae0a98c4851eb85160f919162970dd44b304f86e9619d"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    },
+    {
+      "name": "wall_01",
+      "node": "5625154236784276059",
+      "path": "static_offset/rotation_z/wall_01",
+      "source": {
+        "pathID": "-2924487727428701605",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "8aa538d415cdb3b8ac1c835749369a9404e2f4ea92a9e9f16004a2b9015f2009"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    },
+    {
+      "name": "bg_points_02",
+      "node": "5101164310887166555",
+      "path": "static_offset/rotation_z/bg_points_02",
+      "source": {
+        "pathID": "7953513112760447579",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "d1957d0e34ad2036fc7397083cdcdf1256bf0de351846246f691b7c0900f6510"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    },
+    {
+      "name": "outline_ab_01",
+      "node": "-4492352614162206117",
+      "path": "static_offset/rotation_z/outline_ab_01",
+      "source": {
+        "pathID": "-6360431580723908005",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "09985db5d92aef7da0a942182d9246c0a8a6dd0497441dee58873b7325b2e138"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    },
+    {
+      "name": "bg_01",
+      "node": "-5026394680466443685",
+      "path": "static_offset/rotation_z/bg_01",
+      "source": {
+        "pathID": "5716066647157731931",
+        "cab": "CAB-39735e4239186cf451930c2e933d6d88",
+        "rawObjectSHA256": "6aa1a00a59ff8a934b9bf0f0e455d3cc489db5c609b7ee8579a8a789e49dc63c"
+      },
+      "reason": "Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive"
+    }
+  ],
+  "retainedNativeRole": "Original prison, two music lines and wind (including the source-disabled wind state), plus calcium meshes retain geometry/UV/COLOR/material values. The original grid-range backgrounds remain archived.",
+  "boundary": {
+    "shape": "hollow circle, two RingGeometry strokes only, no filled disc",
+    "center": "fields23.x/z for Dionysus; live authoritative caster x/z with active saria2 for calcium",
+    "radius": "fields23.r, or client reach(16)=14.4; absent/invalid rule produces no circle",
+    "worldPlaneY": 0.24,
+    "outerStroke": {
+      "color": "#26343b",
+      "halfWidth": 0.22
+    },
+    "innerStroke": {
+      "allied": "#64b7c1",
+      "enemy": "#cd8278",
+      "neutral": "#b5aeb8",
+      "halfWidth": 0.095
+    },
+    "opacity": 0.94,
+    "noActorMirrorOrCameraFacingInheritance": true,
+    "resources": "Two meshes/materials/geometries per active rule, released immediately on stop/invalid rule and on clear",
+    "noNewLightsOrParticles": true
+  },
+  "visualAcceptance": false,
+  "pending": "Next combined-candidate normal PC/mobile capture must show no stepped contours or stepped filled range background"
+}

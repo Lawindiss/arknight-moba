@@ -6,6 +6,8 @@ function compile(){
  const bound=read('bound-native-source.json'),mat=read('bound-materials-source.json'),fx=read('eyja/native-data.json'),mesh=read('eyja/mesh-renderers-source.json');
  const db={schemaVersion:1,heroes:Object.keys(bound.heroes),bindings:compact(bound.bindings),materials:compact(mat.materials),tex:{...mat.tex,...fx.tex,...mesh.tex},textureSettings:{...mat.textureSettings,...fx.textureSettings,...mesh.textureSettings},meshes:{...fx.meshes,...mesh.meshes},meshColors:compact(read('mesh-vertex-colors-source.json').entries),customData:compact(read('custom-data-source.json')),eyjaRig:read('eyja/rig-calibration.json'),eyjaEffects:{},nodes:{},renderers:{},trailRenderers:{},uvDrivers:{},animations:{},sourceReview:{runtimeSHA256:bound.sourceRuntimeSHA256,heroes:bound.heroes,visualAccepted:false}};
  db.bodyRendererTransforms=read('body-renderer-transforms.json');
+ db.attachments=compact(read('attachments-source.json'));
+ db.attachments.privateOwnerRules=read('private-owner-source.json').rules;
  db.nativePathIndex={};for(const[key,rows]of Object.entries(db.bindings))rows.forEach((r,i)=>{assert(r.nativePath);const nativeKey=[r.hero,r.effect||'',r.name,r.nativePath,r.tex].join('|');(db.nativePathIndex[nativeKey]||=[]).push({key,index:i});});
  Object.assign(db.materials,compact(mesh.materials));for(const[key,slots]of Object.entries(read('sampled-texture-defaults.json').sampledSlots)){assert(db.materials[key]);for(const[slot,r]of Object.entries(slots)){assert(!db.materials[key].texenv[slot]);assert.equal(db.materials[key].shader,r.shader);}db.materials[key].sampledTextureDefaults194=slots;}
  for(const[name,rows]of Object.entries(fx.effects)){

@@ -1,0 +1,870 @@
+{
+  "schemaVersion": 194,
+  "scope": "Only five same-frame-proven original muzzle PS prefabs for Hsguma,Haruka,CQBW. Ordinary meshes,foot/ground layers and all other enums retain their existing owners.",
+  "heroes": {
+    "hsguma": {
+      "nativeBattleSource": "char_136_hsguma",
+      "skin": {
+        "cab": "CAB-39275714511c6494d944240a23a79b4d",
+        "pathID": "-5218206301242152314",
+        "rawObjectSHA256": "f2dbc8098bbe7952727318d7aed8c0089b7ac872a6c1da6d37534fa8206dde9c"
+      },
+      "front": {
+        "transform": {
+          "cab": "CAB-39275714511c6494d944240a23a79b4d",
+          "pathID": "3149996881164348038",
+          "rawObjectSHA256": "65b8b043d4bf6ee9b74c65e2769a9673cb8da5e354839009f6405d3c1bee2584"
+        },
+        "boneFollower": {
+          "cab": "CAB-39275714511c6494d944240a23a79b4d",
+          "pathID": "-641352630387627386",
+          "rawObjectSHA256": "fbcce9279823d003a562288d81f8d797c5849cba6f16663e073d5d9051fc7cf1"
+        },
+        "boneName": "F_Muzzle",
+        "followXYPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1
+      },
+      "back": {
+        "transform": {
+          "cab": "CAB-39275714511c6494d944240a23a79b4d",
+          "pathID": "-2796814998163182970",
+          "rawObjectSHA256": "eee1cd9a8f93d110fdd863434d6345904a10fe27b832bdf24b71fe8e3eae135f"
+        },
+        "boneFollower": {
+          "cab": "CAB-39275714511c6494d944240a23a79b4d",
+          "pathID": "141283562756287110",
+          "rawObjectSHA256": "eb3546872971bcb9fccd817fd67ae42ab13a3ce93c39ab2fec0e6ee6b726660a"
+        },
+        "boneName": "B_Muzzle",
+        "followXYPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1
+      }
+    },
+    "haruka": {
+      "nativeBattleSource": "char_4202_haruka",
+      "skin": {
+        "cab": "CAB-0aacb5f039c528a1d225eaf516ed5561",
+        "pathID": "-6901257374006160056",
+        "rawObjectSHA256": "0db7cfd937035fd5fb9cd5b243311b0ae970ba27a3b98ea58696186e110b90ce"
+      },
+      "front": {
+        "transform": {
+          "cab": "CAB-0aacb5f039c528a1d225eaf516ed5561",
+          "pathID": "6420398100655134024",
+          "rawObjectSHA256": "9ccc63b9e238fead0d5e1483d2634bc9838808c2cc53f878fcf991469421a775"
+        },
+        "boneFollower": {
+          "cab": "CAB-0aacb5f039c528a1d225eaf516ed5561",
+          "pathID": "5053707234045351240",
+          "rawObjectSHA256": "d69c3d1e215f66005a585075610f819fb22a15d5111b3ccad80059806b78eb3d"
+        },
+        "boneName": "F_Muzzle",
+        "followXYPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1
+      },
+      "back": {
+        "transform": {
+          "cab": "CAB-0aacb5f039c528a1d225eaf516ed5561",
+          "pathID": "2413270868959647048",
+          "rawObjectSHA256": "ebcdc91df9dedccc0e686fa41c8b561d940260591329b910b5b2987b8e8cdbef"
+        },
+        "boneFollower": {
+          "cab": "CAB-0aacb5f039c528a1d225eaf516ed5561",
+          "pathID": "-1997092356772113080",
+          "rawObjectSHA256": "b356908656180b5f2cd3321472aa71d01d1fd4da0629d045d24ae7f3bc08b881"
+        },
+        "boneName": "B_Muzzle",
+        "followXYPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1
+      }
+    },
+    "cqbw": {
+      "nativeBattleSource": "char_113_cqbw",
+      "skin": {
+        "cab": "CAB-093c7789f7a2fea39d66c2a58589c1c8",
+        "pathID": "3345243425080424881",
+        "rawObjectSHA256": "c5b79fdb6ac135db710c881e312945818b0405d48f53930835802390feccf191"
+      },
+      "front": {
+        "transform": {
+          "cab": "CAB-093c7789f7a2fea39d66c2a58589c1c8",
+          "pathID": "8417957185084864945",
+          "rawObjectSHA256": "40a4875446f3315e5e93543cc68778ce29b328317703a9883f8852fe60895ed3"
+        },
+        "boneFollower": {
+          "cab": "CAB-093c7789f7a2fea39d66c2a58589c1c8",
+          "pathID": "-8196622027618043471",
+          "rawObjectSHA256": "556c61bd5c008149c618f4fcdabf1d6152252504984fc877a7ba267a496a64a8"
+        },
+        "boneName": "F_Muzzle",
+        "followXYPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1
+      },
+      "back": {
+        "transform": {
+          "cab": "CAB-093c7789f7a2fea39d66c2a58589c1c8",
+          "pathID": "-2578967712012420687",
+          "rawObjectSHA256": "7335d8487207bed5e787a3bccdc2e887a9fee4faf4e566ab2efb607bac5fead8"
+        },
+        "boneFollower": {
+          "cab": "CAB-093c7789f7a2fea39d66c2a58589c1c8",
+          "pathID": "1278461677361314225",
+          "rawObjectSHA256": "9b2020f81e4593a0b37f970a5990f17858df7cda5aeeeac9a16b867a05243914"
+        },
+        "boneName": "B_Muzzle",
+        "followXYPosition": 1,
+        "followBoneRotation": 1,
+        "followSkeletonFlip": 1
+      }
+    }
+  },
+  "effects": {
+    "hsguma|hsguma_attack_01_start": {
+      "hero": "hsguma",
+      "effect": "hsguma_attack_01_start",
+      "source": {
+        "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+        "pathID": "-119087667464998442",
+        "type": "GameObject",
+        "rawObjectSHA256": "58d019b02e064f3cea6543d4543a5fc03e65b9a2aaea4e95c7272e1daad0c495"
+      },
+      "particleEffect": {
+        "source": {
+          "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+          "pathID": "7704759211063603670",
+          "rawObjectSHA256": "68d507a9b73d74bbe3563a8cf06f0d012c405e0d6ce8696ce93d4db12249cd39"
+        },
+        "spawnLocation": 3,
+        "rotateType": 0,
+        "holdByOwner": false,
+        "useBodyRotation": false,
+        "heightOffset": 0,
+        "overwriteHeight": false,
+        "mainDir": 0
+      },
+      "particleSystems": [
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "5912274075264184790",
+            "rawObjectSHA256": "800ce5b453ee9b819bd7140dd3982060d79eb01804b2c406fe03f5f4919ef563"
+          },
+          "name": "huixuan",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "5757648977749897686",
+            "rawObjectSHA256": "52ee928cffedaff6ad4d0c69472c9d0054954776137e282b1876a0b84a267434"
+          },
+          "name": "andi",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-5464218371203960362",
+            "rawObjectSHA256": "624a2d1ed365c4cd33ff13cf3d44ce8ebb1ac37c02a955e4674ff66c7a6836bc"
+          },
+          "name": "liang",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "1612625090951999958",
+            "rawObjectSHA256": "9069c0bfea379fbe3cb3acc1e8d42f10ff2deb70db384de34403924bc3aebae0"
+          },
+          "name": "fixed",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        }
+      ],
+      "renderers": [
+        {
+          "key": "hsguma:hsguma_attack_01_start#liang#daoguang_03",
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "3884834869612081622",
+            "rawObjectSHA256": "4e5552561f0662fc7d8cc0f59e51d086417964a5ee0bc25c3d17ba041887fb51"
+          },
+          "nativePath": "hsguma_attack_01_start/static_offset/fixed/liang",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-5464218371203960362",
+            "rawObjectSHA256": "624a2d1ed365c4cd33ff13cf3d44ce8ebb1ac37c02a955e4674ff66c7a6836bc"
+          }
+        },
+        {
+          "key": "hsguma:hsguma_attack_01_start#andi#daoguang_01",
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "5774354998051762646",
+            "rawObjectSHA256": "86b800a786624a6dabfc3458bc347a8ffc904e4ab609e183fea61576e34c7cd4"
+          },
+          "nativePath": "hsguma_attack_01_start/static_offset/fixed/andi",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "5757648977749897686",
+            "rawObjectSHA256": "52ee928cffedaff6ad4d0c69472c9d0054954776137e282b1876a0b84a267434"
+          }
+        },
+        {
+          "key": "hsguma:hsguma_attack_01_start#huixuan#ray_03",
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-365475600882765354",
+            "rawObjectSHA256": "220ecf3dbb7a349d3b9112ec53ad0adcfba26e5fd44a85bcba0574d69054e45b"
+          },
+          "nativePath": "hsguma_attack_01_start/static_offset/fixed/huixuan",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "5912274075264184790",
+            "rawObjectSHA256": "800ce5b453ee9b819bd7140dd3982060d79eb01804b2c406fe03f5f4919ef563"
+          }
+        }
+      ]
+    },
+    "hsguma|hsguma_skill_03_start": {
+      "hero": "hsguma",
+      "effect": "hsguma_skill_03_start",
+      "source": {
+        "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+        "pathID": "269531945991231572",
+        "type": "GameObject",
+        "rawObjectSHA256": "7658e54647739ea5f52cbf9133699d08c67766b1da15a85876d4a456470563b8"
+      },
+      "particleEffect": {
+        "source": {
+          "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+          "pathID": "-8087523622603761580",
+          "rawObjectSHA256": "f5c6119af38960ebf0d6f36ef8aa701d4fa559eb9c649bda9e6478b31853080a"
+        },
+        "spawnLocation": 3,
+        "rotateType": 0,
+        "holdByOwner": true,
+        "useBodyRotation": false,
+        "heightOffset": 0,
+        "overwriteHeight": false,
+        "mainDir": 0
+      },
+      "particleSystems": [
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "5096529561240361044",
+            "rawObjectSHA256": "67fcf33946ff88b93821eda11fe5a840c5fa5c40d0e9d90f4a03eb41e2f9683d"
+          },
+          "name": "huixuan_1",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "2769420405882181716",
+            "rawObjectSHA256": "acc25639fcd9199c1d38f0913f18cdeb2f0e8922e8b6abd449ea61fe292af985"
+          },
+          "name": "huixuan",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "7984199057033680980",
+            "rawObjectSHA256": "285579691d3e28522d3643eec795af66dca6d940499774e17b4ee5455636afb9"
+          },
+          "name": "andi",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-6615209907060713388",
+            "rawObjectSHA256": "8138b7a4535300fa4f80b2f024dda0010b86280cc0276edcf70f42a34851b1ea"
+          },
+          "name": "liang",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "8262566669103028308",
+            "rawObjectSHA256": "76520ca7db63275e390f175566da8fbfeec67dd40b13d87e2797f4e00c3275ea"
+          },
+          "name": "fixed",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        }
+      ],
+      "renderers": [
+        {
+          "key": "hsguma:hsguma_skill_03_start#liang#daoguang_03",
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "4544953740426303572",
+            "rawObjectSHA256": "ef20b2b34f90807cfdf610739930a156f2662f4c2f038c5644efed03c403bc52"
+          },
+          "nativePath": "hsguma_skill_03_start/static_offset/fixed/liang",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-6615209907060713388",
+            "rawObjectSHA256": "8138b7a4535300fa4f80b2f024dda0010b86280cc0276edcf70f42a34851b1ea"
+          }
+        },
+        {
+          "key": "hsguma:hsguma_skill_03_start#huixuan#ray_03",
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-6642765638907307948",
+            "rawObjectSHA256": "b661a40c51e7350d3bea95b6ac43ac7930200311b0226bd701fb97216fbaf8cf"
+          },
+          "nativePath": "hsguma_skill_03_start/static_offset/fixed/huixuan",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "2769420405882181716",
+            "rawObjectSHA256": "acc25639fcd9199c1d38f0913f18cdeb2f0e8922e8b6abd449ea61fe292af985"
+          }
+        },
+        {
+          "key": "hsguma:hsguma_skill_03_start#huixuan_1#ray_04",
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-8598010152530454444",
+            "rawObjectSHA256": "d1c516a85377ada88d5409707e467db666e6fe3e181eb2c50ce0b39ed8c661df"
+          },
+          "nativePath": "hsguma_skill_03_start/static_offset/fixed/huixuan_1",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "5096529561240361044",
+            "rawObjectSHA256": "67fcf33946ff88b93821eda11fe5a840c5fa5c40d0e9d90f4a03eb41e2f9683d"
+          }
+        },
+        {
+          "key": "hsguma:hsguma_skill_03_start#andi#daoguang_01",
+          "source": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "-4505915125936727980",
+            "rawObjectSHA256": "2014acd8624c97c751582ccf3577afeb0a1f06ee5f114ac8e0fea818ada54c0a"
+          },
+          "nativePath": "hsguma_skill_03_start/static_offset/fixed/andi",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-19f6b700fa327aa317b48745ced6379b",
+            "pathID": "7984199057033680980",
+            "rawObjectSHA256": "285579691d3e28522d3643eec795af66dca6d940499774e17b4ee5455636afb9"
+          }
+        }
+      ]
+    },
+    "haruka|haruka_skill_03_start": {
+      "hero": "haruka",
+      "effect": "haruka_skill_03_start",
+      "source": {
+        "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+        "pathID": "8825007388758067006",
+        "type": "GameObject",
+        "rawObjectSHA256": "e72a18cc651b42903ed033d0f541eb1a43efb643423bfc383a34d16586270f93"
+      },
+      "particleEffect": {
+        "source": {
+          "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+          "pathID": "-7433810405417138370",
+          "rawObjectSHA256": "58f39426b38c9b54e8a4e31fdd09a6b23f691d381c97778ce432aa4c03f2c1b2"
+        },
+        "spawnLocation": 3,
+        "rotateType": 0,
+        "holdByOwner": true,
+        "useBodyRotation": false,
+        "heightOffset": 0,
+        "overwriteHeight": false,
+        "mainDir": 1
+      },
+      "particleSystems": [
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-3580879883148703938",
+            "rawObjectSHA256": "864905abfa418c78aa9722af8efa434e0ced30f7714a959740576a8736bcc587"
+          },
+          "name": "huan_x (2)",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-1962082910240618690",
+            "rawObjectSHA256": "46588e0b1086a820800777efb0b320d51e8f04e7518994305afe6fbff442a3be"
+          },
+          "name": "sdx",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-7538476996506990786",
+            "rawObjectSHA256": "a79ae2054694a206c5f8b723175f0777ca42f927e98de24fa972d107ee7cf590"
+          },
+          "name": "qipao",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-7255802238752110786",
+            "rawObjectSHA256": "1da499c72de23b875580670d7630d81b8897fc7c259799a0b0d08040e0bd55ba"
+          },
+          "name": "s",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-3096786459137194178",
+            "rawObjectSHA256": "7faca5739b208b12e4534367a99dce3a620f793825fc85a6dfff6681e48e855a"
+          },
+          "name": "huan_x (1)",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "4489564133233215294",
+            "rawObjectSHA256": "881c1862a19f1e8304810953b2fb8af3c9e655e0588097604726497dd6d53f09"
+          },
+          "name": "grow",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-7154255871616399554",
+            "rawObjectSHA256": "9f9bee3822ce0bdff7348f9bd5f4f8ff5e6b03e08eef2ae7443ae5eafdcacb63"
+          },
+          "name": "darkglow (1)",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-2585808700504324290",
+            "rawObjectSHA256": "0cfff78f51c66116f91b4f6a193c5a34629c1c1abd8b1029f2b07a04f815682d"
+          },
+          "name": "fixed",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        }
+      ],
+      "renderers": [
+        {
+          "key": "haruka:haruka_skill_03_start/static_offset/fixed/darkglow (1)/qipao",
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-5322557315095836866",
+            "rawObjectSHA256": "5e97ef56fe581679cfa7d1abcf9416a1773e1bd11d61a07b9fbe9f974a9f9e3f"
+          },
+          "nativePath": "haruka_skill_03_start/static_offset/fixed/darkglow (1)/qipao",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-7538476996506990786",
+            "rawObjectSHA256": "a79ae2054694a206c5f8b723175f0777ca42f927e98de24fa972d107ee7cf590"
+          }
+        },
+        {
+          "key": "haruka:haruka_skill_03_start/static_offset/fixed/darkglow (1)/s",
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-4189697095696562370",
+            "rawObjectSHA256": "9c05bf12edf426123a0210ed987493d84d163c54923f7a4fa79b47e5316d2d0c"
+          },
+          "nativePath": "haruka_skill_03_start/static_offset/fixed/darkglow (1)/s",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-7255802238752110786",
+            "rawObjectSHA256": "1da499c72de23b875580670d7630d81b8897fc7c259799a0b0d08040e0bd55ba"
+          }
+        },
+        {
+          "key": "haruka:haruka_skill_03_start/static_offset/fixed/darkglow (1)",
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-1528455636524316866",
+            "rawObjectSHA256": "fd516c277821cff049ea36ddb5b1ebcc0b42c1d7bc6c510cf34efcfd27a8a027"
+          },
+          "nativePath": "haruka_skill_03_start/static_offset/fixed/darkglow (1)",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-7154255871616399554",
+            "rawObjectSHA256": "9f9bee3822ce0bdff7348f9bd5f4f8ff5e6b03e08eef2ae7443ae5eafdcacb63"
+          }
+        },
+        {
+          "key": "haruka:haruka_skill_03_start/static_offset/fixed/darkglow (1)/huan_x (2)",
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "7730192008889059134",
+            "rawObjectSHA256": "362b27f54a757807e0525e362e736a71aee1cf0d40ba321b44bccc260de24a9d"
+          },
+          "nativePath": "haruka_skill_03_start/static_offset/fixed/darkglow (1)/huan_x (2)",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-3580879883148703938",
+            "rawObjectSHA256": "864905abfa418c78aa9722af8efa434e0ced30f7714a959740576a8736bcc587"
+          }
+        },
+        {
+          "key": "haruka:haruka_skill_03_start/static_offset/fixed/darkglow (1)/huan_x (1)",
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-6979486829836351682",
+            "rawObjectSHA256": "998ed39d9ecbe00500500c6fd04e49a7b68689ac6f4f8f4129ee045545d2e876"
+          },
+          "nativePath": "haruka_skill_03_start/static_offset/fixed/darkglow (1)/huan_x (1)",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-3096786459137194178",
+            "rawObjectSHA256": "7faca5739b208b12e4534367a99dce3a620f793825fc85a6dfff6681e48e855a"
+          }
+        },
+        {
+          "key": "haruka:haruka_skill_03_start/static_offset/fixed/darkglow (1)/sdx",
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-689060817750571202",
+            "rawObjectSHA256": "0bd326e508cfd603af6303725ab3540dd270ef6b6bf0b8c388a4504d7d794e41"
+          },
+          "nativePath": "haruka_skill_03_start/static_offset/fixed/darkglow (1)/sdx",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-1962082910240618690",
+            "rawObjectSHA256": "46588e0b1086a820800777efb0b320d51e8f04e7518994305afe6fbff442a3be"
+          }
+        },
+        {
+          "key": "haruka:haruka_skill_03_start/static_offset/fixed/darkglow (1)/grow",
+          "source": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "-8203351054420523202",
+            "rawObjectSHA256": "3ea8ab4b17f34d0435fbb8c955e5adb3ffc2a550786ab79c86373752ca2deed4"
+          },
+          "nativePath": "haruka_skill_03_start/static_offset/fixed/darkglow (1)/grow",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-21c10eab1905eb4d8d981e5e47015f8e",
+            "pathID": "4489564133233215294",
+            "rawObjectSHA256": "881c1862a19f1e8304810953b2fb8af3c9e655e0588097604726497dd6d53f09"
+          }
+        }
+      ]
+    },
+    "cqbw|cqbw_attack_01_start_02": {
+      "hero": "cqbw",
+      "effect": "cqbw_attack_01_start_02",
+      "source": {
+        "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+        "pathID": "2738359186493938924",
+        "type": "GameObject",
+        "rawObjectSHA256": "a9092ec1757b4390851e22081a51d73a9d7e6b7f054092bc92f6c713e3e98d26"
+      },
+      "particleEffect": {
+        "source": {
+          "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+          "pathID": "-5605376115762389780",
+          "rawObjectSHA256": "5a6dc7200483598138f3fc4d7c57b9e0300e9a54367b4e0184e6031d4f5af461"
+        },
+        "spawnLocation": 3,
+        "rotateType": 0,
+        "holdByOwner": true,
+        "useBodyRotation": false,
+        "heightOffset": 0,
+        "overwriteHeight": false,
+        "mainDir": 0
+      },
+      "particleSystems": [
+        {
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-6420649095792550676",
+            "rawObjectSHA256": "e397d84aef2ec52aca418fbea50fe0b96e8f3070ff006f88014c294ab75ad252"
+          },
+          "name": "smoke",
+          "moveWithTransform": 1,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-4414745138641101588",
+            "rawObjectSHA256": "a2107cdb18fe7c576fd9f80e36a7d9362d245980df4091ddf23aa213d4a76638"
+          },
+          "name": "fixed",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        }
+      ],
+      "renderers": [
+        {
+          "key": "cqbw:cqbw_attack_01_start_02/static_offset/fixed/smoke",
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-8544208656158090004",
+            "rawObjectSHA256": "11a72b64f26c1efa7b0b6bfd01c3efd19afe79ea7684ed0dd1731361383d00c6"
+          },
+          "nativePath": "cqbw_attack_01_start_02/static_offset/fixed/smoke",
+          "enabled": true,
+          "simulationSpace": 1,
+          "spaceProof": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-6420649095792550676",
+            "rawObjectSHA256": "e397d84aef2ec52aca418fbea50fe0b96e8f3070ff006f88014c294ab75ad252"
+          }
+        }
+      ]
+    },
+    "cqbw|cqbw_skill_01_start_02": {
+      "hero": "cqbw",
+      "effect": "cqbw_skill_01_start_02",
+      "source": {
+        "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+        "pathID": "7428923007044398088",
+        "type": "GameObject",
+        "rawObjectSHA256": "ad4bfe5c36d68570a0601d31934a3c1e3664be486ffaffe53567e1d6dda03a82"
+      },
+      "particleEffect": {
+        "source": {
+          "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+          "pathID": "-2671995947328492536",
+          "rawObjectSHA256": "a09a61a4850896fda0ba01715569ecf3c80e7a22f2a5d45f656f56fc4d807aa4"
+        },
+        "spawnLocation": 3,
+        "rotateType": 0,
+        "holdByOwner": true,
+        "useBodyRotation": false,
+        "heightOffset": 0,
+        "overwriteHeight": false,
+        "mainDir": 0
+      },
+      "particleSystems": [
+        {
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "2754452924714167304",
+            "rawObjectSHA256": "1dbe98ba0fffab99f67d796a94b544d667cde120142c0d49d367a1eee9ca1a79"
+          },
+          "name": "xingdian",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-507343935988978680",
+            "rawObjectSHA256": "804b25e5ba6d333887cd971e53ebf6d88efb590481f6b94cb5c775dff4cc928f"
+          },
+          "name": "smoke",
+          "moveWithTransform": 1,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        },
+        {
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "7872784699405413384",
+            "rawObjectSHA256": "057f1281e5c1ce8cd4e4d8d43e14cc1e1ba6e0b2072509a342d237a541f80119"
+          },
+          "name": "fixed",
+          "moveWithTransform": 0,
+          "scalingMode": 1,
+          "customTransform": {
+            "m_FileID": 0,
+            "m_PathID": "0"
+          }
+        }
+      ],
+      "renderers": [
+        {
+          "key": "cqbw:cqbw_skill_01_start_02/static_offset/fixed/smoke",
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-1616697297417819128",
+            "rawObjectSHA256": "2908cec43497b2bb0f0bb2e01ef112f022313afaa5116ab0c175af144725cea8"
+          },
+          "nativePath": "cqbw_skill_01_start_02/static_offset/fixed/smoke",
+          "enabled": true,
+          "simulationSpace": 1,
+          "spaceProof": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-507343935988978680",
+            "rawObjectSHA256": "804b25e5ba6d333887cd971e53ebf6d88efb590481f6b94cb5c775dff4cc928f"
+          }
+        },
+        {
+          "key": "cqbw:cqbw_skill_01_start_02/static_offset/fixed/xingdian",
+          "source": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "-4397491600150057976",
+            "rawObjectSHA256": "946e52cd65ea2e6f6751f77bba2b562fc1d7baf53cae555577d7795c035b0ac8"
+          },
+          "nativePath": "cqbw_skill_01_start_02/static_offset/fixed/xingdian",
+          "enabled": true,
+          "simulationSpace": 0,
+          "spaceProof": {
+            "cab": "CAB-745673a1890d07a7a23cea5c4068733a",
+            "pathID": "2754452924714167304",
+            "rawObjectSHA256": "1dbe98ba0fffab99f67d796a94b544d667cde120142c0d49d367a1eee9ca1a79"
+          }
+        }
+      ]
+    }
+  },
+  "nativeEnumEvidence": {
+    "metadataSHA256": "d3fede171f92740a6f5dc053c58c7013d3c962db764ad1f05cbe977c074fcd1f",
+    "spawnLocation": {
+      "MUZZLE_POINT": 3
+    },
+    "rotateType": {
+      "NONE": 0
+    },
+    "mainDirection": {
+      "UP": 0
+    },
+    "fieldTypeBinding": "Exact original GameAssembly Il2CppType/data confirmed by root in reports/native-anchors194/native-enum-field-bindings.json"
+  },
+  "simulationSpaceEvidence": {
+    "rawField": "moveWithTransform",
+    "local": 0,
+    "editorPropertyURL": "https://raw.githubusercontent.com/Unity-Technologies/UnityCsReference/master/Modules/ParticleSystemEditor/ParticleSystemModules/InitialModuleUI.cs",
+    "editorPropertyLine": 160,
+    "editorOptionsLine": 79,
+    "enumURL": "https://raw.githubusercontent.com/Unity-Technologies/UnityCsReference/master/Modules/ParticleSystem/Managed/ParticleSystemEnums.cs",
+    "enumLine": 347
+  }
+}

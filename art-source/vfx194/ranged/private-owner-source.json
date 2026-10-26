@@ -1,0 +1,301 @@
+{
+  "kind": "Existing MOBA owner routing, separate from original Arknights spawn-location evidence",
+  "sourceRuntime": "runtime-05-8b556fd81626a488f3bb.js",
+  "sourceRuntimeSHA256": "8b556fd81626a488f3bba237a9b63390e15a4f5f5e1129252654ba2ac18c04c0",
+  "routes": {
+    "gdglow": {
+      "attackCast": [
+        "gdglow_attack_start_01"
+      ],
+      "attackHit": [
+        "gdglow_hit_01"
+      ],
+      "projectile": [
+        "gdglow_weapon_01"
+      ],
+      "qCast": [
+        "gdglow_attack_start_01"
+      ],
+      "qHit": [
+        "gdglow_hit_01"
+      ],
+      "qProjectile": [
+        "gdglow_token_skill_01"
+      ],
+      "qLoop": [
+        "gdglow_weapon_02"
+      ],
+      "eCast": [
+        "gdglow_skill_02_start_01"
+      ],
+      "eLoop": [
+        "gdglow_skill_02_buff_front_01"
+      ],
+      "eBack": [
+        "gdglow_skill_02_buff_back_01"
+      ],
+      "ePulse": [
+        "gdglow_hit_01"
+      ],
+      "eEnd": [
+        "gdglow_token_hide_02"
+      ],
+      "rCast": [
+        "gdglow_skill_03_buff_01"
+      ],
+      "rLoop": [
+        "gdglow_skill_03_buff_01"
+      ],
+      "rMark": [
+        "gdglow_token_skill_03"
+      ],
+      "rHit": [
+        "gdglow_token_hit_L_01"
+      ],
+      "rEnd": [
+        "gdglow_token_hide_03"
+      ],
+      "passive": [
+        "gdglow_token_explosion_01"
+      ],
+      "attackTrail": [
+        "gdglow_weapon_01"
+      ],
+      "qTrail": [
+        "gdglow_token_skill_01"
+      ],
+      "rPulse": [
+        "gdglow_token_hit_L_01"
+      ]
+    },
+    "dusk": {
+      "attackCast": [
+        "dusk_attack_01_start"
+      ],
+      "attackHit": [
+        "dusk_attack_01_hit",
+        "dusk_attack_01_hit_02"
+      ],
+      "attackTrail": [
+        "dusk_attack_01_start"
+      ],
+      "qCast": [
+        "dusk_skill_01_start"
+      ],
+      "qHit": [
+        "dusk_skill_01_hit",
+        "dusk_skill_01_hit_02"
+      ],
+      "qTrail": [
+        "dusk_skill_01_start_02"
+      ],
+      "qLoop": [
+        "dusk_buff_01_start"
+      ],
+      "eCast": [
+        "dusk_skill_02_start"
+      ],
+      "eRange": [
+        "dusk_skill_02_range"
+      ],
+      "eHit": [
+        "dusk_skill_02_hit"
+      ],
+      "eLoop": [
+        "dusk_skill_02_buff"
+      ],
+      "rCast": [
+        "dusk_buff_02_start",
+        "dusk_skill_03_start_02"
+      ],
+      "rLoop": [
+        "dusk_skill_03_buff"
+      ],
+      "rAttack": [
+        "dusk_skill_03_start"
+      ],
+      "rHit": [
+        "dusk_skill_03_hit",
+        "dusk_skill_03_hit_02"
+      ],
+      "tokenBirth": [
+        "dusk_birth_01_start",
+        "dusk_birth_02_start"
+      ],
+      "tokenHit": [
+        "dusk_skill_03_hit_02",
+        "dusk_attack_01_hit"
+      ],
+      "tokenEnd": [
+        "dusk_birth_02_start"
+      ],
+      "passive": [
+        "dusk_buff_03_start_02"
+      ],
+      "projectile": [
+        "dusk_attack_01_start"
+      ],
+      "qProjectile": [
+        "dusk_skill_01_start_02"
+      ],
+      "rProjectile": [
+        "dusk_skill_03_start"
+      ],
+      "rEnd": [
+        "dusk_birth_02_start"
+      ],
+      "qAttack": [
+        "dusk_skill_01_start_02"
+      ],
+      "qHit2": [
+        "dusk_skill_01_hit_02"
+      ],
+      "rTrail": [
+        "dusk_skill_03_start"
+      ],
+      "tokenLoop": [
+        "dusk_buff_03_start_02"
+      ]
+    }
+  },
+  "fragments": [
+    {
+      "start": "function gdglowContext1516(",
+      "end": "function gdglowSound1516(",
+      "sha256": "a6e175cde672c6678168b9cffb53e29cd5a20d45267122447601e96a9a02946d",
+      "code": "function gdglowContext1516(p,slot,point,visible=false){const c=context30('gdglow',slot,{...point,hero:'gdglow',slot,from:p.id},p);if(visible){c.local=false;c.ownerRef=null;c.gdglowVisible1516=true;}return c;}\r\nfunction gdglowFx1516(p,slot,key,point=p,follow=null,scale=.7,visible=false,circle=null){const list=gdglowAsset1516.fx.extra[key];if(!list?.length)return null;const c=gdglowContext1516(p,slot,point,visible),g=nPlay10(c,follow?'loop':/Hit|Pulse|passive/.test(key)?'hit':'cast',point,follow,list,scale);if(g&&circle){g.gdglowCircle1516={...circle};for(const s of g.systems)droneClipMaterial1515(s.mat,circle);}gdglowTracePush1516(gdglowTrace1516,{key,from:p.id,slot,layers:list.length,circle});return g;}\r\n"
+    },
+    {
+      "start": "function gdglowAddShot1516(",
+      "end": "const gdglowSyncBase1516=",
+      "sha256": "485912aa24fbf109679a1639f95738fa2bf808b50fe3950220bc18787ccad5cc",
+      "code": "function gdglowAddShot1516(p,e){\r\n const origin={x:e.ox??p.x,z:e.oz??p.z},to={x:e.x,z:e.z},dx=to.x-origin.x,dz=to.z-origin.z,length=Math.hypot(dx,dz)||1,offset=Math.min(.8,length*.15),from={x:origin.x+dx/length*offset,z:origin.z+dz/length*offset};\r\n const shot={p,e,from,to,height1518:3.8,age:0,life:e.flight40||Math.max(.12,length/40),g:null,sprite:e.isQ1516?gdglowAcquireSprite1516(true):gdglowAcquireWeapon1518()};\r\n shot.point=()=>{const target=LAN.snapshot?.units.find(u=>u.id===e.to);if(target?.alive){const point=gdglowPoint1516(target);to.x=point.x;to.z=point.z;}const t=Math.min(1,shot.age/shot.life);return{x:from.x+(to.x-from.x)*t,y:shot.height1518,z:from.z+(to.z-from.z)*t};};\r\n shot.g=gdglowFx1516(p,e.isQ1516?0:-1,e.isQ1516?'qTrail':'attackTrail',from,shot.point,e.isQ1516?.55:.24,true);\r\n // One initialized original particle in each weapon layer; short MOBA flights must not wait a full emission period.\r\n if(shot.g&&!e.isQ1516)for(const system of shot.g.systems){nSpawnParticle10(system);for(const particle of system.particles)particle.age=Math.min(.025,particle.life*.15);system.t=.0001;system.acc=0;}\r\n gdglowPositionShot1516(shot);gdglowShots1516.push(shot);gdglowFx1516(p,-1,'attackCast',origin);gdglowSound1516('a',origin,.4,.1);\r\n gdglowProjectileTrace1518.push({id:e.id,to:e.to,isQ:!!e.isQ1516,source:e.isQ1516?'gdglow_token_skill_01':'gdglow_token_01',body:'official funnel',trail:e.isQ1516?'gdglow_token_skill_01':'gdglow_weapon_01',height:shot.height1518,layers:shot.g?.systems.length||0,at:NATIVE10.clock});if(gdglowProjectileTrace1518.length>80)gdglowProjectileTrace1518.shift();\r\n}\r\n"
+    },
+    {
+      "start": "function gdglowSyncMarks1516(",
+      "end": "function gdglowAcquireSprite1516(",
+      "sha256": "fd3a2444d63af0c5d09029edd60384b676a657ed56671fe39813d1ac67439838",
+      "code": "function gdglowSyncMarks1516(snap){const wanted=new Set();for(const m of snap.gdglowMarks1516||[]){wanted.add(m.id);let v=gdglowMarks1516.get(m.id);if(!v){const p=snap.units.find(u=>u.id===m.owner)||{id:m.owner,hero:'gdglow',team:m.team,alive:true,x:m.x,z:m.z};v={m,ring:gdglowRing1516(m.radius),g:null,pulseG:null,funnel:gdglowAcquireSprite1516(false)};gdglowMarks1516.set(m.id,v);v.g=gdglowFx1516(p,2,'rMark',m,()=>gdglowMarkPoint1516(v),.42,true,{x:m.x,z:m.z,radius:m.radius});}v.m=m;v.ring.position.set(m.x,.24,m.z);v.ring.material.color.set(m.delayRemaining>0?0xffc44d:0xf795d1);v.ring.material.opacity=m.delayRemaining>0?.8:.58;}for(const[id,v]of gdglowMarks1516)if(!wanted.has(id)){nStop10(v.g);nStop10(v.pulseG);gdglowReleaseSprite1516(v.funnel);scene.remove(v.ring);v.ring.geometry.dispose();v.ring.material.dispose();gdglowMarks1516.delete(id);}}\r\nfunction gdglowMarkPoint1516(v){const target=LAN.snapshot?.units.find(u=>u.id===v.m.to),p=target?.alive?gdglowPoint1516(target):v.m;return{x:p.x,z:p.z};}\r\nfunction gdglowRPulse1516(p,e){const v=[...gdglowMarks1516.values()].find(v=>v.m.castId===e.castId&&v.m.to===e.to);if(v?.pulseG?.systems.length){const g=v.pulseG;g.stop=false;for(const s of g.systems){s.t=0;s.acc=0;s.burst.clear();s.stopped=false;}Object.assign(g.gdglowCircle1516,{x:e.x,z:e.z,radius:e.radius||3.5});gdglowTracePush1516(gdglowTrace1516,{key:'rPulse',from:p.id,slot:2,layers:g.systems.length,reused:true});return g;}const g=gdglowFx1516(p,2,'rPulse',e,null,.65,true,{x:e.x,z:e.z,radius:e.radius||3.5});if(v&&g){v.pulseG=g;g.anchor=()=>gdglowMarkPoint1516(v);}return g;}\r\nfunction gdglowSyncLoops1516(snap){const want=new Set();for(const p of snap.units){if(!p.alive||p.hero!=='gdglow')continue;for(const[k,slot,enabled]of[['eLoop',1,p.gdglow1516?.eRemaining>0],['qLoop',0,p.gdglow1516?.qReady]]){if(!enabled)continue;const id=p.id+':'+k;want.add(id);if(!gdglowLoops1516.has(id)){const anchor=()=>gdglowPoint1516(LAN.snapshot?.units.find(u=>u.id===p.id)||p);gdglowLoops1516.set(id,{g:gdglowFx1516(p,slot,k,p,anchor,k==='eLoop'?.65:.5,false,k==='eLoop'?{x:p.x,z:p.z,radius:p.gdglow1516.eRadius||6}:null),owner:p.id,key:k});}}}for(const[id,v]of gdglowLoops1516)if(!want.has(id)){nStop10(v.g);gdglowLoops1516.delete(id);}}\r\n"
+    },
+    {
+      "start": "function duskFx1517(",
+      "end": "function duskSound1517(",
+      "sha256": "e985debdff93e832cebfc048f54cea6af3ec1a63d47febce7befbf8ee6cbc749",
+      "code": "function duskFx1517(p,slot,key,point=p,follow=null,scale=.65,visible=false,circle=null,phase=null){const list=duskAsset1517.fx.extra[key];if(!list?.length)return null;const c=context30('dusk',slot,{...point,hero:'dusk',slot,from:p.id},p);if(visible){c.local=false;c.ownerRef=null;c.duskVisible1517=true;}const g=nPlay10(c,phase||(follow?'loop':/Hit|hit|End/.test(key)?'hit':'cast'),point,follow,list,scale);// R is an original vertical ink burst, not a ground area marker.\r\n// Projecting its lifted billboard into the 2.7-radius ground clip erases its center.\r\nif(key==='rHit')circle=null;\r\nif(g&&circle){g.duskCircle1517={...circle};for(const s of g.systems)droneClipMaterial1515(s.mat,circle);}duskTracePush1517(duskTrace1517,{key,from:p.id,slot,layers:list.length,circle});return g;}\r\n"
+    },
+    {
+      "start": "function duskAddShot1517(",
+      "end": "function duskWarning1517(",
+      "sha256": "68bb6d05a5ec8e7bfd48f0a4d7dffdabbf547c3ae5a04924c0e5c553a80d45a1",
+      "code": "function duskAddShot1517(p,e){const from={x:e.ox??p.x,z:e.oz??p.z},to={x:e.x,z:e.z},shot={p,e,from,to,age:0,life:e.flight40||Math.max(.08,Math.hypot(to.x-from.x,to.z-from.z)/40),g:null,sprite:duskAcquireSprite1517(e.isQ1517,e.isR1517)};shot.point=()=>{const target=LAN.snapshot?.units.find(u=>u.id===e.to);if(target?.alive){const point=duskPoint1517(target);to.x=point.x;to.z=point.z;}const t=Math.min(1,shot.age/shot.life);return{x:from.x+(to.x-from.x)*t,z:from.z+(to.z-from.z)*t};};shot.g=duskFx1517(p,e.isQ1517?0:e.isR1517?2:-1,e.isQ1517?'qTrail':e.isR1517?'rTrail':'attackTrail',from,shot.point,.6,true,null,'cast');duskPositionShot1517(shot);duskShots1517.push(shot);if(e.isQ1517)duskFx1517(p,0,'qCast',from);duskSound1517(e.isQ1517?'q':e.isR1517?'rAttack':'a',from,.4,.1);}\r\n"
+    },
+    {
+      "start": "function duskSyncTokens1517(",
+      "end": "const duskTickBase1517=",
+      "sha256": "fdce10dcf70fd6998df08691258ac03feaf27528e87eefdb02ccc4ff6dfb8d38",
+      "code": "function duskSyncTokens1517(snap,fresh){const wanted=new Set(),ends=new Map(fresh.filter(e=>e.action==='tokenEnd').map(e=>[e.summonId,e]));for(const o of snap.duskSummons1517||[]){wanted.add(o.id);let v=duskTokens1517.get(o.id);if(!v){v=duskTokenCreate1517(o);if(!v)continue;duskTokens1517.set(o.id,v);LAN.views.set(o.id,v);const p=snap.units.find(u=>u.id===o.owner)||{id:o.owner,hero:'dusk',team:o.team,x:o.x,z:o.z,alive:true};v.ink1517=duskFx1517(p,2,'tokenLoop',o,()=>({x:v.x,z:v.z}),.4,true);}v.source1517=o;v.x=o.x;v.z=o.z;v.face=o.face||v.face;v.hp=o.hp;v.type.hp=o.maxHp;v.alive=true;v.net=snap.units.find(u=>u.id===o.id)||o;}for(const[id,v]of duskTokens1517)if(!wanted.has(id)){duskTokenDispose1517(id,v,ends.has(id));duskTokens1517.delete(id);}}\r\nconst duskSyncBase1517=lanSync;lanSync=function(snap){const fresh=(snap.events||[]).filter(e=>e.id>LAN.lastEvent&&(e.type==='dusk1517'||e.type==='attack'&&e.hero==='dusk'));for(const e of fresh)if(e.type==='attack')duskAttackKinds1517.set(e.from,{q:!!e.isQ1517,r:!!e.isR1517,until:NATIVE10.clock+1.3});duskSyncTokens1517(snap,fresh);const out=duskSyncBase1517(snap);duskSyncLoops1517(snap);\r\n for(const e of fresh){const p=snap.units.find(u=>u.id===e.from)||{id:e.from,hero:'dusk',team:e.team,x:e.ox??e.x,z:e.oz??e.z,alive:true};\r\n  if(e.type==='attack')duskAddShot1517(p,e);\r\n  else if(e.action==='cast'){duskPose1517(p,e.slot);duskFx1517(p,e.slot,['qCast','eCast','rCast'][e.slot],{x:e.ox??p.x,z:e.oz??p.z});duskSound1517(['qCast','e','r'][e.slot],p,.45,.15);if(p.id===LAN.id)duskSound1517(['vq','ve','vr'][e.slot],p,.3,.8);}\r\n  else if(e.action==='qHit'){duskFx1517(p,0,e.segment?'qHit2':'qHit',e,null,.7,true,{x:e.x,z:e.z,radius:e.radius});duskSound1517('qHit',e,e.segment?.22:.35,.12);}\r\n  else if(e.action==='basicHit'){duskFx1517(p,e.isR1517?2:-1,e.isR1517?'rHit':'attackHit',e,null,.65,true,{x:e.x,z:e.z,radius:e.radius});duskSound1517(e.isR1517?'rHit':'hit',e,.33,.1);}\r\n  else if(e.action==='eWarning')duskWarning1517(p,e);\r\n  else if(e.action==='eHit'){duskFx1517(p,1,'eHit',e,null,.8,true,{x:e.x,z:e.z,radius:e.radius});duskSound1517('eHit',e,.45,.15);}\r\n  else if(e.action==='tokenBorn'){duskFx1517(p,2,'tokenBirth',e,null,.5,true);duskSound1517('tokenBirth',e,.4,.1);}\r\n  else if(e.action==='tokenHit'){duskFx1517(p,2,'tokenHit',e,null,.75,true,{x:e.x,z:e.z,radius:e.radius});duskSound1517('tokenHit',e,.4,.1);}\r\n  else if(e.action==='tokenEnd'){duskFx1517(p,2,'tokenEnd',e,null,.45,true);if(e.reason!=='contact')duskSound1517('tokenEnd',e,.25,.1);}\r\n }\r\n return out;\r\n};\r\n"
+    },
+    {
+      "start": "function installSchwarzFx152(",
+      "end": "installSchwarzFx152();",
+      "sha256": "46226a793a845b1dc3d63d08fced037ab7902e0cd208fdd8550ef37311e6ce73",
+      "code": "function installSchwarzFx152(){\r\n const source=ASSETS_SCHWARZ149M.fx.extra.qMuzzle||[],layers=source.filter(p=>['suduxian','baoci'].includes(p.name)&&p.path?.startsWith('shwaz_skill_01_start/'));\r\n if(layers.length!==2)throw Error('黑E缺少原版速度纹理');\r\n const casts=new Set(),trace=[];\r\n function emit(e,u){\r\n  if(!u?.alive||!Number.isFinite(e.ox)||!Number.isFinite(e.oz)||!Number.isFinite(e.x)||!Number.isFinite(e.z)||Math.hypot(e.x-e.ox,e.z-e.oz)<.05||!combatAllowed({id:u.id}))return;\r\n  const from={x:e.ox,z:e.oz},to={x:e.x,z:e.z},start=NATIVE10.clock,duration=.28,c=context30('schwarz',1,to,{...u,...from});c.origin={...from};\r\n  const track={owner:u.id,start,end:start+duration,groups:[],stopped:false,from,to};\r\n  // The original one-shot streaks stay at departure; a second native group moves briefly\r\n  // along the real authoritative displacement. No generated mesh or substitute texture.\r\n  const departure=nPlay10(c,'cast',from,null,layers,.65),follow=nPlay10(c,'cast',from,()=>{const t=Math.min(1,Math.max(0,(NATIVE10.clock-start)/duration));return{x:from.x+(to.x-from.x)*t,y:.55,z:from.z+(to.z-from.z)*t};},layers,.75);\r\n  if(departure)track.groups.push(departure);if(follow)track.groups.push(follow);if(track.groups.length)casts.add(track);\r\n  trace.push({event:e.id,owner:u.id,slot:1,source:layers.map(p=>p.path),textures:layers.map(p=>p.tex),groups:track.groups.length,from,to,start,duration});if(trace.length>80)trace.shift();\r\n }\r\n const tick=nTick10;nTick10=function(dt){const r=tick(dt);for(const v of casts){const owner=LAN.active?(LAN.snapshot?.units||[]).find(u=>u.id===v.owner):null;if(!v.stopped&&(NATIVE10.clock>=v.end||LAN.active&&(!owner?.alive||!combatAllowed({id:v.owner})))){for(const g of v.groups)nStop10(g);v.stopped=true;}if(v.groups.every(g=>!NATIVE10.groups.includes(g)))casts.delete(v);}return r;};\r\n const clear=nClear10;nClear10=function(){for(const v of casts)for(const g of v.groups)nStop10(g);casts.clear();return clear();};\r\n window.schwarzDashFx152=emit;\r\n window.__SCHWARZFX152={state:()=>({active:casts.size,trace:trace.slice(),nativeSources:layers.map(p=>({path:p.path,tex:p.tex,loop:p.loop}))})};\r\n}\r\n"
+    }
+  ],
+  "rules": [
+    {
+      "id": "gdglow-basic-shot",
+      "hero": "gdglow",
+      "effect": "gdglow_weapon_01",
+      "contextFlag": "gdglowVisible1516",
+      "slots": [
+        -1
+      ],
+      "anchor": "required"
+    },
+    {
+      "id": "gdglow-q-shot",
+      "hero": "gdglow",
+      "effect": "gdglow_token_skill_01",
+      "contextFlag": "gdglowVisible1516",
+      "slots": [
+        0
+      ],
+      "anchor": "required"
+    },
+    {
+      "id": "gdglow-r-mark",
+      "hero": "gdglow",
+      "effect": "gdglow_token_skill_03",
+      "contextFlag": "gdglowVisible1516",
+      "slots": [
+        2
+      ],
+      "anchor": "required"
+    },
+    {
+      "id": "dusk-q-shot",
+      "hero": "dusk",
+      "effect": "dusk_skill_01_start_02",
+      "contextFlag": "duskVisible1517",
+      "slots": [
+        0
+      ],
+      "phase": "cast",
+      "anchor": "required"
+    },
+    {
+      "id": "dusk-token-loop",
+      "hero": "dusk",
+      "effect": "dusk_buff_03_start_02",
+      "contextFlag": "duskVisible1517",
+      "slots": [
+        2
+      ],
+      "phase": "loop",
+      "anchor": "required"
+    },
+    {
+      "id": "dusk-token-birth-front",
+      "hero": "dusk",
+      "effect": "dusk_birth_01_start",
+      "contextFlag": "duskVisible1517",
+      "slots": [
+        2
+      ],
+      "phase": "cast",
+      "anchor": "absent"
+    },
+    {
+      "id": "dusk-token-birth-back",
+      "hero": "dusk",
+      "effect": "dusk_birth_02_start",
+      "contextFlag": "duskVisible1517",
+      "slots": [
+        2
+      ],
+      "phase": "cast",
+      "anchor": "absent"
+    },
+    {
+      "id": "schwarz-e-world-streak",
+      "hero": "schwarz",
+      "effect": "shwaz_skill_01_start",
+      "slots": [
+        1
+      ],
+      "phase": "cast",
+      "names": [
+        "suduxian",
+        "baoci"
+      ],
+      "anchor": "either"
+    }
+  ],
+  "nonChanges": {
+    "ceobe": "All reviewed particle SpawnLocations are FOOT/HIT; its projectile trail owner is not intercepted by this adapter",
+    "wang": "No selected current particle effect is body-attached",
+    "eyja": "Summer world water shots have an independent owner; ordinary body/R sources keep their existing owner"
+  },
+  "visualAccepted": false
+}

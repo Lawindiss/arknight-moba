@@ -44,7 +44,11 @@ function compile(){
   const e=effects[key],nodeByID=new Map(e.nodes.map(n=>[n.id,n])),matrices=new Map();function matrix(id){if(matrices.has(id))return matrices.get(id);const n=nodeByID.get(id),local=new THREE.Matrix4().compose(new THREE.Vector3(...n.trs.p),new THREE.Quaternion(...n.trs.r),new THREE.Vector3(...n.trs.s)),m=nodeByID.has(n.parent)?matrix(n.parent).clone().multiply(local):local;matrices.set(id,m);return m;}
   const {r,geometry}=frameSources.get(key);const box=new THREE.Box3();for(const v of geometry.v)box.expandByPoint(new THREE.Vector3(...v).applyMatrix4(matrix(r.node)));const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());assert(size.x>1&&size.y>1);e.worldFrame={reference:r.name,center:center.toArray(),diameter:Math.max(size.x,size.y),plane:'native-XY',heightSign:-1,groundY:.18,fitAuthoritativeField:e.hero==='dionysus',mobaRuleBoundary:true,boundaryDisclosure:'Independent hollow MOBA rule circle; not an original Arknights grid-range asset',...(e.hero==='saria'?{nativeReach:16,radiusSource:'Current Match calcium healing/debuff loop uses reach(16); same client reach scale'}:{})};
  }
- const db={schemaVersion:194,sources,effects,meshes,materials,tex,textureSettings,assets:[...assets.values()],pending,ignored};return{db,assets:[...assets.values()]};
+ // Local source paths belong to the installer's read/verify contract only.
+ // Serializing them into the runtime makes an identical checkout elsewhere
+ // fail its strict installed-author comparison on both Windows and Linux CI.
+ const runtimeAssets=[...assets.values()].map(({source,...stable})=>stable);
+ const db={schemaVersion:194,sources,effects,meshes,materials,tex,textureSettings,assets:runtimeAssets,pending,ignored};return{db,assets:[...assets.values()]};
 }
 module.exports={compile};
 if(require.main===module){const {db,assets}=compile();fs.writeFileSync(path.join(HERE,'runtime-data.json'),JSON.stringify(db));fs.writeFileSync(path.join(HERE,'source-proof.json'),JSON.stringify({sources:db.sources,counts:{effects:Object.keys(db.effects).length,renderers:Object.values(db.effects).reduce((n,e)=>n+e.renderers.length,0),meshes:Object.keys(db.meshes).length,materials:Object.keys(db.materials).length,textures:assets.length},runtimeSHA256:sha(Buffer.from(JSON.stringify(db))),notVisualAcceptance:true},null,2));console.log(JSON.stringify({effects:Object.keys(db.effects).length,renderers:Object.values(db.effects).reduce((n,e)=>n+e.renderers.length,0),assets:assets.length}));}

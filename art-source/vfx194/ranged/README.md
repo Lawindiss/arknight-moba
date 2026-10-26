@@ -122,3 +122,37 @@ No mesh size, material opacity or gameplay indicator changes disguise the
 ordering fix. Same-name CI ornaments bind by native Transform ID so both
 original sides keep their own transforms. CI recomputes this classification
 from checked-in source without reading the installed Arknights game.
+
+`attachments-source.json` binds original ParticleEffect SpawnLocation to the
+exact currently selected Skin controller and its PPtr-resolved BoneFollowers.
+The original metadata/native-type evidence distinguishes Effect MUZZLE_POINT
+(3) from Entity MUZZLE (2), and MP_SPECIAL_0 (8) from FOOT_POINT (1).
+`attachments.js` moves only the matching native PS child group to the actual
+displayed pose's muzzle/special bone. Hold-zero effects capture the first ready
+bone refresh, before testing whether delayed particles are drawable; held effects follow that bone. RotateType.NONE keeps
+the existing effect orientation; no guessed bone rotation, particle rescale,
+combat command, world-hit or ground-range change is introduced. Mixed prefabs
+retain separate owners. Missing real bones produce a diagnostic and hide that
+attachment until ready instead of silently drawing a flash at the feet.
+
+Only these newly attached, source-proven World systems use `mount-world.js`:
+each particle's birth emitter frame determines its final world position. The
+native writer's current billboard basis is retained. Original particle/noise
+positions and velocity are never rewritten; repeated renders do not apply a
+second correction. Local systems stay attached, and clear releases both kinds.
+This is a scoped position correction, not a claim to replace Unity's complete
+particle simulation. New installed moving/attack/clear screenshots are required.
+
+`private-owner-source.json` records the existing MOBA factories, exact code
+hashes, all Gdglow/Dusk effect keys and the finite override rules. Gdglow's
+normal/Q projectiles and R mark, Dusk's Q projectile and summon birth/aura,
+and Schwarz's two reused E dash streaks retain their existing world owners.
+Their exact private context, slot, effect, phase and anchor requirements are
+checked; the same original prefab still attaches when actually hero-owned.
+Explicit hit-phase effects remain at their real MOBA hit points. Source spawn
+metadata alone never changes the current game's projectile/summon ownership.
+
+Schwarz Q is an immediate independent MOBA projectile. Its actual slot-zero
+shot event removes only the current Attack_Loop Idle crossfade before the
+first ready muzzle refresh; it does not seek a future animation frame or
+delay the arrow/damage. Other attacks keep their original transition.

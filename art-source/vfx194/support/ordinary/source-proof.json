@@ -24,15 +24,42 @@
       "file": "silence2-ordinary-source.json",
       "sha256": "43b008fbf6baed17551117185fae78c66e91507bfcc2b6f97bb07b7e442a2535",
       "exporter": "ddcf41f6e04bb63e3b838fb216643d0ffd708b6235b039cacdf383f523fe5cf0"
+    },
+    "cqbw": {
+      "file": "../cqbw/source.json",
+      "sha256": "9a36c8c06bd0ed8f6ab103a0840aa98bbc20393b2b5c9f65d09adfd8b854d12d",
+      "exporter": "f225dd1315f2dfebd3d0d09d70ef54a0c13140b9fabb7e8897eb8fa3e6239ff3"
+    },
+    "nearl2": {
+      "file": "../nearl2/mesh-renderers-source.json",
+      "sha256": "a47d7bca85387f9ee00e709a541544808e3350f8608b862685453d03c5fd3e41",
+      "exporter": "54ac3f65f5e31bcbc31b9179af35545f9de92e0d98e8a0267bbc4e37910cfa1c"
+    },
+    "remaining": {
+      "ines": {
+        "file": "ines-source.json",
+        "sha256": "951a41f76580bdedc680c156d984d251f511d9062b51ebf6c6c8e4198fcc58ab",
+        "exporter": "bed3f83ddae6aed9b87712738c6491238c81f3aeeaef932081096a653101649b"
+      },
+      "haruka": {
+        "file": "haruka-source.json",
+        "sha256": "d75dd1666fac059c378b52e244e10f32be2ddcd11df6c146ed78c155848254d2",
+        "exporter": "bed3f83ddae6aed9b87712738c6491238c81f3aeeaef932081096a653101649b"
+      },
+      "mon3tr": {
+        "file": "mon3tr-source.json",
+        "sha256": "cfea77b2421cd3da4b5d420fdf53e12209b044cada1ebdba0b454439a7f3e9fe",
+        "exporter": "bed3f83ddae6aed9b87712738c6491238c81f3aeeaef932081096a653101649b"
+      }
     }
   },
   "counts": {
-    "effects": 11,
-    "renderers": 40,
-    "meshes": 20,
-    "materials": 26,
-    "textures": 32
+    "effects": 35,
+    "renderers": 106,
+    "meshes": 40,
+    "materials": 81,
+    "textures": 93
   },
-  "runtimeSHA256": "28c981f938d46d5038b0e6a68e0fece02f2e0b8143de12d2900c966cec461542",
+  "runtimeSHA256": "f5f4bb3e15d4309470aecf337374ccfe260ca35eef817764e587c11035b5d4f8",
   "notVisualAcceptance": true
 }

@@ -7,7 +7,10 @@ p = argparse.ArgumentParser()
 p.add_argument('--directory', required=True)
 p.add_argument('--hero', required=True)
 p.add_argument('--times', default='0.7,0.7,0.7,0.5')
+p.add_argument('--out-directory')
 a = p.parse_args(); folder = Path(a.directory).resolve()
+output_folder = Path(a.out_directory).resolve() if a.out_directory else folder
+output_folder.mkdir(parents=True, exist_ok=True)
 times = a.times.split(','); assert len(times) == 4
 for side in ['local', 'remote']:
     chosen = []
@@ -24,7 +27,7 @@ for side in ['local', 'remote']:
         records.append({'hero': a.hero, 'side': side, 'phase': phase, 'time': float(time),
                         'path': str(source), 'sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
                         'originalSize': [w, h], 'resized': False})
-    out = folder / f'review-{a.hero}-{side}.png'; sheet.save(out)
+    out = output_folder / f'review-{a.hero}-{side}.png'; sheet.save(out)
     out.with_suffix('.json').write_text(json.dumps({'humanReviewRequired': True, 'visualAccepted': False,
                                                   'sheet': str(out), 'frames': records}, indent=2), encoding='utf8')
     print(out)

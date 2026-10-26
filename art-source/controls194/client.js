@@ -2,6 +2,7 @@
 (function installControlsClient194(){
  'use strict';
  const S={locked:null,touch:null,lastBrush:0,lastBanner:0,match:null,dirty:false,hero:''},id=u=>u?.net?.id||u?.id;
+ function mapTitle194(){document.documentElement.classList.toggle('controls194Match',!!LAN.active);}
  const healing194=()=>LAN.active&&LAN.me?.hero==='silence2'&&LAN.me?.silence1512?.qRemaining>0;
  const visible=u=>!!(u?.alive&&isVisible(u));
  function candidates(){if(!healing194())return unitCandidates181().filter(visible);const self={id:LAN.id,net:LAN.me,x:charX,z:charZ,alive:LAN.me.alive,team:'A',type:{isHero:true,barY:8.2}};return[...LAN.views.values(),self].filter(u=>u?.alive&&u.team==='A'&&u.net?.kind==='hero'&&u.net.hp<u.net.maxHp-1e-6&&visible(u));}
@@ -24,10 +25,10 @@
  function down(e){if(!MOBILE149O.enabled||e.pointerType==='mouse'||e.button!==0||!inputGuardScope155()||e.target?.tagName!=='CANVAS'||MOBILE149O.aim)return;const u=targetAt(e.clientX,e.clientY);if(u){S.touch={pointer:e.pointerId,x:e.clientX,y:e.clientY,target:id(u)};e.preventDefault();e.stopImmediatePropagation();}}
  function up(e){const t=S.touch;if(!t||t.pointer!==e.pointerId)return;S.touch=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>14||!mobilePlayable149o())return;const u=candidates().find(u=>id(u)===t.target);if(u)attack(u);}
  window.addEventListener('pointerdown',down,{capture:true,passive:false});window.addEventListener('pointerup',up,{capture:true,passive:true});window.addEventListener('pointercancel',e=>{if(S.touch?.pointer===e.pointerId)S.touch=null;},{passive:true});
- const sync=lanSync;lanSync=function(snap){const r=sync.apply(this,arguments);if(S.locked&&!snap.units?.some(u=>u.id===S.locked&&u.alive&&(healing194()?u.team===LAN.me.team:u.team!==LAN.me.team)))S.locked=null;updateTiming();return r;};
- const clear=combatClear;combatClear=function(){S.locked=S.touch=null;S.match=null;return clear.apply(this,arguments);};
+ const sync=lanSync;lanSync=function(snap){const r=sync.apply(this,arguments);if(S.locked&&!snap.units?.some(u=>u.id===S.locked&&u.alive&&(healing194()?u.team===LAN.me.team:u.team!==LAN.me.team)))S.locked=null;mapTitle194();updateTiming();return r;};
+ const clear=combatClear;combatClear=function(){S.locked=S.touch=null;S.match=null;try{return clear.apply(this,arguments);}finally{document.documentElement.classList.remove('controls194Match');}};
  function placeBanner194(force=false){const now=performance.now();if(!force&&now-S.lastBanner<180)return;S.lastBanner=now;if(MOBILE149O.enabled)return;let top=82;for(const e of document.querySelectorAll('#tacticalTop,.tacticalTools')){const r=e.getBoundingClientRect(),style=getComputedStyle(e);if(!e.hidden&&style.display!=='none'&&style.visibility!=='hidden'&&r.width>0&&r.height>0&&r.right>innerWidth/2-130&&r.left<innerWidth/2+130)top=Math.max(top,r.bottom+6);}document.documentElement.style.setProperty('--reinforcement-top194',Math.round(top)+'px');}
- const frame=lanFrame;lanFrame=function(){placeBanner194();return frame.apply(this,arguments);};window.addEventListener('resize',()=>placeBanner194(true));
+ const frame=lanFrame;lanFrame=function(){mapTitle194();placeBanner194();return frame.apply(this,arguments);};window.addEventListener('resize',()=>placeBanner194(true));
  const brush=brushTick9;brushTick9=function(){const out=brush.apply(this,arguments),tag=BRUSH_VIEW9.tag;if(!tag||tag.hidden)return out;const now=performance.now(),mobile=!!MOBILE149O.enabled;
   const exposed=tag.classList.contains('exposed'),until=LAN.active?LAN.me?.brushRevealedUntil||0:BRUSH_VIEW9.exposedUntil,clock=LAN.active?LAN.snapshot?.time??gameTime:gameTime;
   tag.setAttribute('aria-label',exposed?'草丛中，已暴露位置':'草丛中，攻击会短暂暴露位置');tag.textContent=exposed?'草丛 · 暴露 '+Math.max(0,Math.ceil(until-clock))+'s':'草丛内';
@@ -48,6 +49,7 @@
   if(!data.catalog.some(r=>r.hero===S.hero))S.hero=data.catalog[0]?.hero||'';select.value=S.hero;const row=data.catalog.find(r=>r.hero===S.hero);if(!S.dirty){document.getElementById('timingWindup194').value=row.windupMs;document.getElementById('timingProtect194').value=row.protectMs;}
   document.getElementById('timingStatus194').textContent='当前：'+row.name+'，前摇 '+(row.windupMs?row.windupMs+' ms':'原始值')+'，末段保护 '+row.protectMs+' ms。攻速与伤害独立保留。';
  }
- window.__CONTROLS194={state:()=>({locked:S.locked,touch:S.touch&&{...S.touch}}),targetAt,attack,updateTiming,installMobile:installMobile194};
+ style.textContent+='html.controls194Match #tacticalTop>.brandBlock{display:none!important}';mapTitle194();
+ window.__CONTROLS194={state:()=>({locked:S.locked,touch:S.touch&&{...S.touch}}),targetAt,attack,updateTiming,installMobile:installMobile194,syncMapTitle:mapTitle194};
 })();
 /* CONTROLS194_CLIENT_END */

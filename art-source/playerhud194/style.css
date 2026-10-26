@@ -49,3 +49,17 @@ html:not(.mobile149o) #playerMobileResources194{display:none!important}
 html:not(.mobile149o) #tacticalTop .tacticalTools{padding:3px!important;gap:1px!important}
 html:not(.mobile149o) #tacticalTop .tacticalTools>button,html:not(.mobile149o) #tacticalTop .tacticalTools>#prtsMore>summary{height:31px!important;line-height:31px!important;padding:0 11px!important;font-size:11px!important}
 html:not(.mobile149o) #tacticalTop .tacticalTools>button>kbd{margin-left:5px!important}
+html.controls194Match:not(.mobile149o) #tacticalTop .tacticalTools{position:fixed!important;left:12px!important;top:12px!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important}
+html:not(.mobile149o) #dockActiveEquipment194{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto;align-self:center;margin-left:3px;max-width:75px}
+#dockActiveEquipment194[hidden],html.mobile149o #dockActiveEquipment194{display:none!important}
+.activeEquipmentButtons194{display:grid;grid-template-columns:repeat(var(--active-equipment-columns194,1),32px);gap:3px}
+#dockActiveEquipment194 button{position:relative;box-sizing:border-box;width:32px;height:32px;padding:0;border:1px solid #718d85;background:#203b3a;color:#eef5eb;cursor:pointer;overflow:hidden;touch-action:none}
+#dockActiveEquipment194 button img{display:block;width:100%;height:100%;object-fit:cover}
+#dockActiveEquipment194 button kbd{position:absolute;left:0;bottom:0;padding:1px 3px;background:#152b2ce8;color:#f4e7b6;font:10px/11px Consolas,monospace}
+#dockActiveEquipment194 button output{position:absolute;inset:0;display:grid;place-items:center;background:#10242dba;color:#fff;font:600 14px/1 Consolas,monospace;font-variant-numeric:tabular-nums}
+#dockActiveEquipment194 button output[hidden]{display:none}
+#dockActiveEquipment194 button:disabled{cursor:default}
+#dockActiveEquipment194 button:disabled img{filter:grayscale(.65) brightness(.6)}
+.activeEquipmentCaption194{font:9px/12px 'Microsoft YaHei',sans-serif;text-align:center;color:inherit;max-width:75px}
+#dockActiveEquipment194.aiming194 button{border-color:#e1c779;box-shadow:inset 0 0 0 1px #e1c779}
+html.equipmentAim194 canvas{cursor:crosshair!important}

@@ -5,8 +5,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const HERE=__dirname,ROOT=path.resolve(HERE,'../../../..'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 function compile(){
  const sources={},effects={},meshes={},materials={},tex={},textureSettings={},assets=new Map(),ignored=[],pending=[],frameSources=new Map();
- for(const hero of ['saria','swire2','dionysus','hsguma','silence2']){
-  const file=hero+'-ordinary-source.json',bytes=fs.readFileSync(path.join(HERE,file)),d=JSON.parse(bytes);assert.equal(d.hero,hero);sources[hero]={file,sha256:sha(bytes),exporter:d.provenance.exporterSHA256};
+ for(const hero of ['saria','swire2','dionysus','hsguma','silence2','cqbw']){
+  const file=hero==='cqbw'?'../cqbw/source.json':hero+'-ordinary-source.json',bytes=fs.readFileSync(path.join(HERE,file)),d=JSON.parse(bytes);assert.equal(d.hero,hero);sources[hero]={file,sha256:sha(bytes),exporter:d.provenance.exporterSHA256};
   for(const [effect,p]of Object.entries(d.prefabs)){
    const nodes=p.nodes.map(n=>({id:n.transformPathID,parent:n.parentTransformPathID,path:n.path,name:n.name,trs:{p:n.trs.p,r:n.trs.r,s:n.trs.s},active:n.activeSelf,source:{cab:n.cab,pathID:n.pathID,rawObjectSHA256:n.rawObjectSHA256}})),byID=new Map(nodes.map(n=>[n.id,n]));assert.equal(byID.size,nodes.length);assert.equal(nodes.filter(n=>!byID.has(n.parent)).length,1);
    const allRenderers=p.renderers.map(r=>{assert.equal(r.materials.length,1);return{id:r.rendererProvenance.pathID,node:r.transformPathID,path:r.path,name:r.name,material:r.materials[0],mesh:r.mesh,enabled:r.rendererEnabled,sorting:r.rawRenderer.m_SortingOrder||0,source:r.rendererProvenance,rendererType:r.rendererType,...(r.skin?{skin:r.skin}:{} )};}),gridNames=new Set(effect==='phatm2_skill_03_range_01'?['ground_black_line (1)','wall_black_line','wall_line_stay','wall_line_01','wall_01','outline_ab_01','bg_points_02','bg_01']:[]),excludedNativeGrid=allRenderers.filter(r=>gridNames.has(r.name)).map(r=>({name:r.name,node:r.node,path:r.path,source:r.source,reason:'Arknights stepped grid-range contour/background is not the authoritative circular MOBA field; retained unchanged in original source archive'})),renderers=allRenderers.filter(r=>!gridNames.has(r.name)),ancestors=new Set(renderers.map(r=>r.node));assert.equal(excludedNativeGrid.length,gridNames.size);for(const r of renderers){let n=byID.get(r.node);while(n){ancestors.add(n.id);n=byID.get(n.parent);}}
@@ -20,6 +20,12 @@ function compile(){
      const bindings=[],skipped=[];for(let bi=0;bi<c.decoded.bindings.length;bi++){
       const b=c.decoded.bindings[bi],target=ai[0].bindings[bi];assert.equal(target.bindingIndex,bi);assert.equal(target.pathCRC32,b.path);assert.equal(target.classID,b.typeID);
       if(![1,4,23,137].includes(b.typeID)){skipped.push({index:bi,type:b.typeID,reason:'Source particle/non-ordinary channel is owned by its existing renderer',rawTarget:target});continue;}
+      // These two original W prefabs share a controller with a larger prefab.
+      // Unity has no target for the absent paths. Retain the exact binding as
+      // ignored evidence instead of assigning it to a similarly named node.
+      if(hero==='cqbw'&&['cqbw_skill_02_hit_01','cqbw_skill_02_buff'].includes(effect)&&target.status==='absent-in-this-Animator-subtree'){
+       assert.equal(target.rawCandidates.length,0);assert.equal(target.targets.length,0);skipped.push({index:bi,type:b.typeID,reason:'Original shared Animator path absent in this prefab',rawTarget:target});continue;
+      }
       assert.equal(target.status,'unique','Ambiguous original ordinary Animator binding '+hero+' '+effect+' '+bi);const n=byID.get(target.targetTransformPathID);assert(n);assert.equal(n.path,target.pathString);if(!ancestors.has(n.id))continue;assert(b.property,'Original ordinary property must be decoded');bindings.push({node:n.id,path:n.path,type:b.typeID===137?23:b.typeID,sourceClassID:b.typeID,property:b.property,channels:b.channels});
      }
      const row={source:{key,cab:c.cab,pathID:c.pathID,rawObjectSHA256:c.rawObjectSHA256},animatorNode:a.pathID,animatorPath:a.path,stopTime:c.decoded.stopTime,startTime:c.decoded.startTime,loop:c.decoded.loop,speed:state.m_Speed,bindings,ignored:skipped};if(si===0){animations.push(row);span=Math.max(span,c.decoded.stopTime);}else endAnimations.push(row);
@@ -44,6 +50,24 @@ function compile(){
   const e=effects[key],nodeByID=new Map(e.nodes.map(n=>[n.id,n])),matrices=new Map();function matrix(id){if(matrices.has(id))return matrices.get(id);const n=nodeByID.get(id),local=new THREE.Matrix4().compose(new THREE.Vector3(...n.trs.p),new THREE.Quaternion(...n.trs.r),new THREE.Vector3(...n.trs.s)),m=nodeByID.has(n.parent)?matrix(n.parent).clone().multiply(local):local;matrices.set(id,m);return m;}
   const {r,geometry}=frameSources.get(key);const box=new THREE.Box3();for(const v of geometry.v)box.expandByPoint(new THREE.Vector3(...v).applyMatrix4(matrix(r.node)));const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());assert(size.x>1&&size.y>1);e.worldFrame={reference:r.name,center:center.toArray(),diameter:Math.max(size.x,size.y),plane:'native-XY',heightSign:-1,groundY:.18,fitAuthoritativeField:e.hero==='dionysus',mobaRuleBoundary:true,boundaryDisclosure:'Independent hollow MOBA rule circle; not an original Arknights grid-range asset',...(e.hero==='saria'?{nativeReach:16,radiusSource:'Current Match calcium healing/debuff loop uses reach(16); same client reach scale'}:{})};
  }
+ // Nearl's six complete original prefabs share this one owner/lifecycle.
+ // Keep the independent native compiler's output exact; never layer a second
+ // adapter over the same groups or substitute short-lived particle proxies.
+ const nearl=require('../nearl2/compile.cjs').compile();
+ for(const name of ['effects','meshes','materials','tex','textureSettings']){
+  const target={effects,meshes,materials,tex,textureSettings}[name];
+  for(const[k,v]of Object.entries(nearl.db[name])){if(Object.hasOwn(target,k))assert.deepEqual(target[k],v);else target[k]=v;}
+ }
+ sources.nearl2={...nearl.db.source,file:'../nearl2/mesh-renderers-source.json'};
+ assert.equal(nearl.db.pending.length,0);
+ for(const a of nearl.assets){const previous=assets.get(a.file);if(previous)assert.equal(previous.sha256,a.sha256);else assets.set(a.file,a);}
+ const remaining=require('../remaining/compile.cjs').compile();
+ for(const name of ['effects','meshes','materials','tex','textureSettings']){
+  const target={effects,meshes,materials,tex,textureSettings}[name];
+  for(const[k,v]of Object.entries(remaining.db[name])){if(Object.hasOwn(target,k))assert.deepEqual(target[k],v);else target[k]=v;}
+ }
+ sources.remaining=remaining.db.sources;assert.equal(remaining.db.pending.length,0);
+ for(const a of remaining.assets){const previous=assets.get(a.file);if(previous)assert.equal(previous.sha256,a.sha256);else assets.set(a.file,a);}
  // Local source paths belong to the installer's read/verify contract only.
  // Serializing them into the runtime makes an identical checkout elsewhere
  // fail its strict installed-author comparison on both Windows and Linux CI.

@@ -23,13 +23,14 @@ const tests=[
  'test-support-vfx194.cjs','test-render-contract194.cjs','test-mudrock194.cjs',
  'test-native-custom-material194.cjs','test-native-canvas-alpha194.cjs','test-native-clear194.cjs',
  'test-melee-ordinary194.cjs','test-ranged-ordinary194.cjs','test-support-custom194.cjs',
- 'test-support-ordinary194.cjs','test-support-zdistort194.cjs','test-support-skinned194.cjs',
+ 'test-support-ordinary194.cjs','test-nearl-ordinary194.cjs','test-support-remaining194.cjs','test-haruka-wave-boundary194.cjs','test-support-zdistort194.cjs','test-support-skinned194.cjs',
  'test-eyja-native-calibration194.cjs','test-eyja-summer-projectiles194.cjs','test-ranged-projectile-placement194.cjs',
  'test-ranged-material-defaults194.cjs','test-ranged-custom-materials194.cjs',
  'test-eyja-composite-alpha194.cjs','test-ranged-mesh-colors194.cjs','test-ranged-mobile-ui194.cjs',
  'test-ranged-body-space194.cjs','test-support-special194-fixtures.cjs','test-support-portable194.cjs',
  'test-support-anchors194.cjs','test-ranged-attachments194.cjs',
- 'test-summoners194.cjs','test-playerhud194.cjs','test-shop194.cjs'
+ 'test-summoners194.cjs','test-playerhud194.cjs','test-shop194.cjs',
+ {name:'test-qa-resource-clock194.cjs',installed:false,label:'QA resource-clock scheduling contract'}
 ];
 if(process.argv.includes('--list')){console.log(JSON.stringify(tests.map(t=>typeof t==='string'?{name:t}:t),null,2));process.exit(0);}
 for(const entry of tests){

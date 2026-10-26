@@ -11,7 +11,7 @@ let child,browser,page,controlledClock=false;const report={passed:false,game,run
 const E=s=>require('./qa-resource-clock194.cjs')({page,name:'__TJ193_EVAL',source:s,paused:controlledClock,report}),good=(name,data={})=>{report.checks.push({name,passed:true,...data});console.log('PASS '+name);},near=(a,b,e=1e-5)=>assert(Math.abs(a-b)<=e,`${a} != ${b}`);
 async function shot(name){const file=path.join(out,name+'.png');await page.screenshot({path:file});report.screens.push(file);return file;}
 async function sync(){
- const mobile=await E(`(async()=>{if(MOBILE_BOOT177)await mobilePrepareSnapshot177(local23.snapshot());syncLocal23('tick');updateEntities23();const old=gameSpeed;gameSpeed=0;LAN.lastRx=performance.now();lanFrame(0,performance.now());tacticalHudUpdate(true);syncSkillPanel();if(MOBILE_BOOT177){MOBILE149O.lastHud=-1;mobileHud149o(performance.now());}gameSpeed=old;return MOBILE_BOOT177;})()`);
+ const mobile=await E('MOBILE_BOOT177');if(mobile)await E('mobilePrepareSnapshot177(local23.snapshot())');await E(`(()=>{syncLocal23('tick');updateEntities23();const old=gameSpeed;gameSpeed=0;LAN.lastRx=performance.now();lanFrame(0,performance.now());tacticalHudUpdate(true);syncSkillPanel();if(MOBILE_BOOT177){MOBILE149O.lastHud=-1;mobileHud149o(performance.now());}gameSpeed=old;return MOBILE_BOOT177;})()`);
  // Await the real model queue above. Keep the controlled animation clock
  // paused here: the legacy frame loop supplies a nonzero fallback dt even
  // at gameSpeed=0, which would otherwise age native particles off-timeline.

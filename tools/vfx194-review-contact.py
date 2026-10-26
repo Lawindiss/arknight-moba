@@ -1,6 +1,8 @@
 from PIL import Image,ImageDraw
 import json,sys,os
 base,hero=sys.argv[1:3]
+dest=sys.argv[3] if len(sys.argv)>3 else base
+os.makedirs(dest,exist_ok=True)
 r=json.load(open(os.path.join(base,'report.partial.json'),encoding='utf8'))
 h=next(h for h in r['heroes'] if h['hero']==hero)
 for side in ('local','remote'):
@@ -17,6 +19,6 @@ for side in ('local','remote'):
         d.text((x+8,y+6),hero+' '+r['device']+' '+side+' '+c['phase']+' '+os.path.basename(f['screenshot']),(240,240,240))
         sheet.paste(im,(x+(W-im.width)//2,y+30+(H-im.height)//2))
         picks.append(f['screenshot'])
-    output=os.path.join(base,hero+'-'+side+'-review-sheet.png');sheet.save(output)
+    output=os.path.join(dest,hero+'-'+side+'-review-sheet.png');sheet.save(output)
     json.dump({'derivedForReviewOnly':True,'screenshots':picks},open(output+'.json','w',encoding='utf8'),indent=2)
     print(output)

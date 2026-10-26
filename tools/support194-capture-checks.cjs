@@ -2,7 +2,8 @@
 // Capture selection and evidence contracts only. This module never changes a
 // Match, renderer, asset, or returned combat result.
 const assert=require('node:assert/strict');
-function frameTimes194(hero,phase){
+function frameTimes194(hero,phase,denseBasic=false){
+ if(phase==='basic'&&denseBasic)return[.15,.2,.225,.25,.275,.3,.35,.375,.4,.425,.45,.5,.6,.7,1,1.4];
  if(phase==='R')return hero==='nearl2'?[.15,.5,1,2.2,3.05,3.15,3.3,4.2]:[.15,.5,1,2.2,4.2];
  if(hero==='hsguma'&&phase==='basic')return[.15,.225,.25,.275,.35,.5,.7,1.4];
  if(hero==='nearl2'&&phase==='Q')return[.15,.225,.25,.275,.35,.7,1.4];

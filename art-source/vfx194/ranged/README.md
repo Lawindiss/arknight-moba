@@ -156,3 +156,23 @@ Schwarz Q is an immediate independent MOBA projectile. Its actual slot-zero
 shot event removes only the current Attack_Loop Idle crossfade before the
 first ready muzzle refresh; it does not seek a future animation frame or
 delay the arrow/damage. Other attacks keep their original transition.
+
+`prefab-root-ledger-source.json` records all 123 selected original prefab
+roots. A nonzero first legacy PS transform is often an actual descendant;
+it is never sufficient evidence to remove that transform. Only three Eyja
+summer projectile roots and four Ceobe weapon-trail roots are verified saved
+instance placements. Their raw CAB/path/object hashes, child chains, actual
+world-shot ownership and original root-Animator bindings are archived.
+
+`compile_projectile_placement.cjs` excludes the three Eyja placements from
+runtime-cloned scene roots and PS chains together. Original source JSON,
+child TRS, material/animation, native TrailRenderer children and authoritative
+shot position/speed stay unchanged. `projectile-placement.js` handles only the
+ten exact Ceobe PS rows in private null-effect, anchored loop groups owned by
+`ceobeLaunch149w`; body/cast/hit and main weapon sprites are untouched. The
+three actual Ceobe root Animators have no root Transform animation bindings.
+Source mismatches throw instead of applying a guessed offset. The standalone
+`test-ranged-projectile-placement194.cjs` verifies source identity, child/module
+preservation, scene/particle matrix agreement, finite-owner negative controls
+and unchanged source archives. Actual installed PC/mobile travel, hit and tail
+cleanup still need visual review; CPU success is not release acceptance.

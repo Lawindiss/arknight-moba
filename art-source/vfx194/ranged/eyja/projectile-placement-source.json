@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "rule": "Exclude only the verified prefab instance/world root placement from compiled scene and PS clones; the original archived prefab, every child TRS, animation, particle velocity, shader, shot coordinates and speed remain unchanged.",
+  "reason": "The native scene root was saved at a nonzero instance position. The authoritative MOBA shot supplies that instance position. Retaining both displaced the visible water orb and trail from its real shot and hit.",
+  "sourceFiles": {
+    "native-data.json": "811f66c8da323e764bbe7f7e3fd2ebed296ad600caffb204334d5c217b20a2d8",
+    "mesh-renderers-source.json": "253f8399db19b4e56e61dca2cda98a3706d1d3e85a74f784b50decc6bd8fcd1e"
+  },
+  "prefabs": {
+    "amgoat_attack_01_trail_summer#5": {
+      "cab": "CAB-5289d9e37062370b337812b446c8f9ad",
+      "transformPathID": "-8887597218816104840",
+      "gameObjectPathID": "-8254049019173378440",
+      "rawObjectSHA256": "de562c742dcb3a8bfdcfc6e9e3e7d62c913b2daad0f9eb137474dca9f5af9e9c",
+      "trs": {
+        "p": [
+          1.0540000200271606,
+          0.9160000085830688,
+          -0.26499998569488525
+        ],
+        "r": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ]
+      },
+      "rootTransformAnimationBindings": [],
+      "notRemoved": "Every child transform, including static_offset/fixed/shuiqiu (2), remains native."
+    },
+    "amgoat_skill_02_trail_summer#5": {
+      "cab": "CAB-5289d9e37062370b337812b446c8f9ad",
+      "transformPathID": "-3142992299347149505",
+      "gameObjectPathID": "-4894676813582893761",
+      "rawObjectSHA256": "a191ebef1bc2c1b37323c9d38f7f9d17e2ec95ba8be135a2e10b3ad7913d65fc",
+      "trs": {
+        "p": [
+          0.27000001072883606,
+          0.9160000085830688,
+          -0.26499998569488525
+        ],
+        "r": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ]
+      },
+      "rootTransformAnimationBindings": [],
+      "notRemoved": "Every child transform, including static_offset/fixed/shuiqiu (2), remains native."
+    },
+    "amgoat_skill_03_trail_summer#5": {
+      "cab": "CAB-5289d9e37062370b337812b446c8f9ad",
+      "transformPathID": "2124823173731856613",
+      "gameObjectPathID": "6837751563929202917",
+      "rawObjectSHA256": "6a5e22ac1535cd16e6a3e5ff00c97aa547e34251f5a09e03eaeb1d195c9292a4",
+      "trs": {
+        "p": [
+          0.26999998092651367,
+          0.9160000085830688,
+          -0.26500004529953003
+        ],
+        "r": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ]
+      },
+      "rootTransformAnimationBindings": [],
+      "notRemoved": "Every child transform, including static_offset/fixed/shuiqiu (2), remains native."
+    }
+  },
+  "visualAccepted": false
+}

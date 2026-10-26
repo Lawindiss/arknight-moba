@@ -6,12 +6,28 @@ function compile(){
  const bound=read('bound-native-source.json'),mat=read('bound-materials-source.json'),fx=read('eyja/native-data.json'),mesh=read('eyja/mesh-renderers-source.json');
  const db={schemaVersion:1,heroes:Object.keys(bound.heroes),bindings:compact(bound.bindings),materials:compact(mat.materials),tex:{...mat.tex,...fx.tex,...mesh.tex},textureSettings:{...mat.textureSettings,...fx.textureSettings,...mesh.textureSettings},meshes:{...fx.meshes,...mesh.meshes},meshColors:compact(read('mesh-vertex-colors-source.json').entries),customData:compact(read('custom-data-source.json')),eyjaRig:read('eyja/rig-calibration.json'),eyjaEffects:{},nodes:{},renderers:{},trailRenderers:{},uvDrivers:{},animations:{},sourceReview:{runtimeSHA256:bound.sourceRuntimeSHA256,heroes:bound.heroes,visualAccepted:false}};
  db.bodyRendererTransforms=read('body-renderer-transforms.json');
+ db.projectilePlacementParticles={};
+ const ceobePlacement=read('ceobe/projectile-placement-source.json');
+ for(const[effect,p]of Object.entries(ceobePlacement.prefabs))for(const r of p.particles){
+  assert.equal(p.root.parentPathID,'0');assert(p.animators.every(a=>a.clips.every(c=>c.rootTransformBindings.length===0)));
+  const key=r.nativeParticle.cab+':'+r.nativeParticle.pathID;
+  assert(!db.projectilePlacementParticles[key]);
+  const binding=Object.values(bound.bindings).flat().find(b=>b.hero==='ceobe'&&b.nativeParticle?.cab===r.nativeParticle.cab&&b.nativeParticle?.pathID===r.nativeParticle.pathID);
+  assert(binding);assert.deepEqual(binding.nativeParticle,r.nativeParticle);assert.equal(binding.sourceEffect,effect);assert.equal(binding.nativePath,r.nativePath);
+  assert.equal(JSON.stringify(binding.nativeTransformChain[0]),JSON.stringify(p.root.trs));
+  db.projectilePlacementParticles[key]={hero:'ceobe',effect,path:r.nativePath,root:p.root,serializedFirst:r.sourceTransformChain[0],nativeParticle:r.nativeParticle};
+ }
  db.attachments=compact(read('attachments-source.json'));
  db.attachments.privateOwnerRules=read('private-owner-source.json').rules;
  db.nativePathIndex={};for(const[key,rows]of Object.entries(db.bindings))rows.forEach((r,i)=>{assert(r.nativePath);const nativeKey=[r.hero,r.effect||'',r.name,r.nativePath,r.tex].join('|');(db.nativePathIndex[nativeKey]||=[]).push({key,index:i});});
  Object.assign(db.materials,compact(mesh.materials));for(const[key,slots]of Object.entries(read('sampled-texture-defaults.json').sampledSlots)){assert(db.materials[key]);for(const[slot,r]of Object.entries(slots)){assert(!db.materials[key].texenv[slot]);assert.equal(db.materials[key].shader,r.shader);}db.materials[key].sampledTextureDefaults194=slots;}
- for(const[name,rows]of Object.entries(fx.effects)){
-  const prefab=Object.values(mesh.prefabs).find(p=>p.name===name);assert(prefab,'Exact summer prefab hierarchy '+name);
+ const projectilePlacement=read('eyja/projectile-placement-source.json');
+ assert.equal(sha(fs.readFileSync(path.join(__dirname,'eyja/native-data.json'))),projectilePlacement.sourceFiles['native-data.json']);
+ assert.equal(sha(fs.readFileSync(path.join(__dirname,'eyja/mesh-renderers-source.json'))),projectilePlacement.sourceFiles['mesh-renderers-source.json']);
+ db.sourceReview.projectilePlacement=projectilePlacement;
+ for(const[name,sourceRows]of Object.entries(fx.effects)){
+  const original=Object.values(mesh.prefabs).find(p=>p.name===name);assert(original,'Exact summer prefab hierarchy '+name);
+  const {prefab,rows}=require('./compile_projectile_placement.cjs').normalizeProjectilePlacement(projectilePlacement,original,sourceRows,mesh.animationClips);
   db.nodes[name]=prefab.nodes;db.renderers[name]=prefab.renderers;db.trailRenderers[name]=prefab.trailRenderers.filter(r=>r.rendererType==='TrailRenderer');db.uvDrivers[name]=[];db.animations[name]={};
   for(const a of prefab.animators)for(const key of a.clips){const clip=mesh.animationClips[key];db.animations[name][key]={name:clip.name,...clip.decoded,unboundNativePathCRC32:clip.unboundNativePathCRC32};}
   if(db.eyjaRig.appliesTo.includes(name))for(const driver of prefab.drivers.filter(d=>d.raw?.m_Enabled&&d.raw.xspeed!==undefined)){

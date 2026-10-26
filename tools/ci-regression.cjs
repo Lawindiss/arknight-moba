@@ -24,7 +24,7 @@ const tests=[
  'test-native-custom-material194.cjs','test-native-canvas-alpha194.cjs','test-native-clear194.cjs',
  'test-melee-ordinary194.cjs','test-ranged-ordinary194.cjs','test-support-custom194.cjs',
  'test-support-ordinary194.cjs','test-support-zdistort194.cjs','test-support-skinned194.cjs',
- 'test-eyja-native-calibration194.cjs','test-eyja-summer-projectiles194.cjs',
+ 'test-eyja-native-calibration194.cjs','test-eyja-summer-projectiles194.cjs','test-ranged-projectile-placement194.cjs',
  'test-ranged-material-defaults194.cjs','test-ranged-custom-materials194.cjs',
  'test-eyja-composite-alpha194.cjs','test-ranged-mesh-colors194.cjs','test-ranged-mobile-ui194.cjs',
  'test-ranged-body-space194.cjs','test-support-special194-fixtures.cjs','test-support-portable194.cjs',

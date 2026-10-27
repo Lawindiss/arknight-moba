@@ -32,7 +32,10 @@ flag, and its playback rate fits the existing attack cooldown. No attack
 damage, range, wave, terrain collision or world-coordinate offsets are added by
 the visual adapter.
 
-Ordinary units are 4.224 world units tall; heavy units are 5.016. Actual world
+Ordinary units are 5.148 world units tall; heavy units are 6.072. The visual-only
+role scales are maintained in `patch.js` as `BODY_SCALE`: 0.78 for melee/ranged,
+0.92 for heavy units. This increases the previous bodies by 21.875% and 21.053%
+respectively; it does not change authoritative collision, hit or lane rules. Actual world
 feet and original facing drive native screen projection. Minions are sorted by
 camera depth, with narrow 3/4-pixel health bars and bounded local screen-space
 bar avoidance. Bodies keep their true world position. The separate formation

@@ -1,7 +1,7 @@
 /* MINIONS194_BEGIN */
 (function installMinions194(){
  'use strict';
- const META=__MINIONS194_META__,place=__MINIONS194_PLACE__,roles=new Set(['melee','ranged','siege']);
+ const META=__MINIONS194_META__,place=__MINIONS194_PLACE__,bodyScale=Object.freeze(__MINIONS194_BODY_SCALE__),roles=new Set(['melee','ranged','siege']);
  const S={epoch:0,cacheEpoch:0,clock:0,cache:new Map(),pending:new Map(),instances:new Set(),seen:new Map(),corpses:[],rects:[],bars:[],errors:[],disposed:0,releasedTextures:[]};
  const identity=m=>META.teams[m.team==='A'?'A':'E']?.[m.role],mobile=()=>!!(typeof MOBILE_BOOT177!=='undefined'&&MOBILE_BOOT177);
  function asset(def){return{atlas:def.atlas.url,skel:def.skel.url,png:def.png.url};}
@@ -27,7 +27,7 @@
   const base=S.cache.get(key);if(!base||!S.instances.has(m)||!minions.includes(m))return false;
   if(m.mesh){scene.remove(m.mesh);disposeObj(m.mesh);m.mesh=null;}
   const instance=instanceMob(base);for(const name of['data','skeleton','stateData','state','scale','centerX','bottom'])m[name]=instance[name];
-  m.sizeMul=m.role==='siege'?.76:.64;m.barY=6*m.sizeMul+.5;m.anim='';m.minion194={key,code:META.models[key].code,epoch:S.epoch};
+  m.sizeMul=bodyScale[m.role];m.barY=6*m.sizeMul+.5;m.anim='';m.minion194={key,code:META.models[key].code,epoch:S.epoch};
   m.skeleton.color.set(1,1,1,1);mobPlay(m,'Idle',true);return true;
  }
  const spawn=spawnMinion;spawnMinion=function(team,x,z,role='melee'){

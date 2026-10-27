@@ -30,6 +30,7 @@ const tests=[
  'test-ranged-body-space194.cjs','test-support-special194-fixtures.cjs','test-support-portable194.cjs',
  'test-support-anchors194.cjs','test-ranged-attachments194.cjs',
  'test-summoners194.cjs','test-playerhud194.cjs','test-shop194.cjs',
+ 'test-zuole-shield194.cjs','test-dionysus-qer194.cjs',
  {name:'test-qa-resource-clock194.cjs',installed:false,label:'QA resource-clock scheduling contract'}
 ];
 if(process.argv.includes('--list')){console.log(JSON.stringify(tests.map(t=>typeof t==='string'?{name:t}:t),null,2));process.exit(0);}

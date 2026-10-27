@@ -38,7 +38,7 @@ async function boot(mobile){
   await page.goto(url+'/?hero=theresis&mobile='+(mobile?'1':'0')+'&expTest=1&qa149e=1',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__V23?.ready&&window.__TE193_EVAL&&window.__THERESIS_CLIENT&&__V23.test.match(),null,{timeout:120000});
   if(await page.locator('#matchDeployment').isVisible()){await page.evaluate(()=>document.getElementById('retreatQA149e').hidden=false);await page.locator('#retreatQA149e select').selectOption('theresis');await page.getByRole('button',{name:'准备撤退验收',exact:true}).click();}
-  await page.locator('#matchDeployment').waitFor({state:'hidden',timeout:20000});await page.waitForFunction(()=>!window.__LOAD_UI?.blocking);await page.mouse.click(20,20);
+  await page.locator('#matchDeployment').waitFor({state:'hidden',timeout:20000});await page.waitForFunction(()=>!window.__LOAD_UI?.blocking);await require('./qa-camera194.cjs').unlockWorldGesture194({page,name:'__TE193_EVAL',report});
   await page.waitForFunction(()=>window.__TE193_EVAL('LAN.active&&!!LAN.me&&!!local23'),null,{timeout:60000});
   await prepareNativeSnapshot();
   await page.waitForFunction(()=>window.__TE193_EVAL(`(()=>{const s=__THERESIS_CLIENT.state();return LAN.active&&!!LAN.me&&!!local23&&!!battle?.skeleton?.data&&!!build?.skeleton?.data&&s.loaded&&!s.preparing.waiting&&!s.preparing.deployment&&s.units>0;})()`),null,{timeout:60000});
@@ -57,13 +57,13 @@ async function boot(mobile){
     if(i===0){
       assert(await E(`(()=>{const p=local23.players.find(u=>u.id===LAN.id);beginAim(1);return !!p.theresis.shield;})()`));await sync();await page.waitForTimeout(250);await sync();initial=await read();assertSynced(initial);
       near(initial.shield.value,initial.maxHp*.30);near(initial.client,initial.shield.value);near(initial.shieldHp,initial.shield.value);assert(initial.description.includes('30%最大生命护盾'));
-      await page.screenshot({path:path.join(out,label+'-e1-shield.png')});good(label+' E1 actual learn and beginAim give 30 percent maximum HP in shield, snapshot and HUD',{maxHp:initial.maxHp,shield:initial.shield.value});
+      await require('./qa-camera194.cjs').assertActorVisible194({page,name:'__TE193_EVAL',report,label:label+'-shield'});await page.screenshot({path:path.join(out,label+'-e1-shield.png')});good(label+' E1 actual learn and beginAim give 30 percent maximum HP in shield, snapshot and HUD',{maxHp:initial.maxHp,shield:initial.shield.value});
     }
   }
   assert.equal(await E('canLearn(1)'),false);await E(`(()=>{const p=local23.players.find(u=>u.id===LAN.id);p.skillCd[1]=0;})()`);await sync();good(label+' actual client learn command reaches E5 without bypassing learn rules');
   assert(await E(`(()=>{const p=local23.players.find(u=>u.id===LAN.id);beginAim(1);return !!p.theresis.shield;})()`));await sync();await page.waitForTimeout(300);await sync();
   const start=await read();assertSynced(start);near(start.shield.value,start.maxHp*.5);near(start.snapshot,start.shield.value);near(start.client,start.shield.value);near(start.shieldHp,start.shield.value);near(start.debug.display.shield.value,start.shield.value);assert(start.description.includes('50%最大生命护盾'));assert(start.hud.includes(String(Math.ceil(start.shield.value))));
-  const file=path.join(out,label+'-e5-shield.png');await page.screenshot({path:file});Object.assign(run,{initial,start,screen:file});good(label+' E5 actual beginAim input gives 50 percent shield in rules, snapshot, LAN.me, shieldHp and HUD',{maxHp:start.maxHp,shield:start.shield.value,ordinaryShield:start.rawOrdinaryShield,hud:start.hud});
+  const file=path.join(out,label+'-e5-shield.png');await require('./qa-camera194.cjs').assertActorVisible194({page,name:'__TE193_EVAL',report,label:label+'-shield'});await page.screenshot({path:file});Object.assign(run,{initial,start,screen:file});good(label+' E5 actual beginAim input gives 50 percent shield in rules, snapshot, LAN.me, shieldHp and HUD',{maxHp:start.maxHp,shield:start.shield.value,ordinaryShield:start.rawOrdinaryShield,hud:start.hud});
   await E(`(()=>{const m=local23,p=m.players.find(u=>u.id===LAN.id),u=m.players.find(u=>u.team!==p.team);u.items=[];u.theresis=null;m.damage(u,p,200,false,true,0,true);})()`);await sync();
   const damaged=await read();assertSynced(damaged);near(damaged.hp,start.hp);near(damaged.shield.value,start.shield.value-200);near(damaged.client,damaged.shield.value);near(damaged.shieldHp,damaged.shield.value);near(damaged.debug.display.shield.value,damaged.shield.value);run.afterHit=damaged;good(label+' actual incoming true damage reduces dedicated shield and live client HUD without HP loss');
   await context.close();

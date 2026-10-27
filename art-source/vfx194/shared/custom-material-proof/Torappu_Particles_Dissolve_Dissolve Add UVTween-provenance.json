@@ -1,0 +1,25 @@
+{
+  "shader": "Torappu/Particles/Dissolve/Dissolve Add UVTween",
+  "pathID": "-6667198903730111120",
+  "rawSHA256": "a8b4f095678c9060dc6ef52ec4dd38cb217d38046dfb710ce1ea72578903e370",
+  "programs": [
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve Add UVTween-p0-1.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [],
+      "programBlobSHA256": "81a68d62db92a3c99924f57e9b82450738d7e6f8fa9079d11922443392b0016a",
+      "DXBC_SHA256": "4e3623e8451b59436c7911506d8a52aa532fdcece48732eb20c211a2e4dba45d",
+      "assemblySHA256": "8de7a1848f95701391f7194094db04468f6a3bdc005b5ae6ba98b6fcb617b6d4"
+    },
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve Add UVTween-p0-3.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [],
+      "programBlobSHA256": "88c496865192a7f1b217b123884806524139214417839a6d9e2fd298ed234a17",
+      "DXBC_SHA256": "c952ba352fe90ebb86f0826f4007e01b2d96678bf6c6ff283483112799bea4a1",
+      "assemblySHA256": "f54b3fc91c9028dc931f482e5a7b7309da4b1c2dcda127e5b657ee2cedaac6f0"
+    }
+  ]
+}

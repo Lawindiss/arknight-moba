@@ -1,0 +1,20 @@
+'use strict';
+const fs=require('fs'),path=require('path'),A=require('./add-theresis.cjs'),P=require('../art-source/combat194/patch.js'),assert=require('assert/strict');
+const root=path.resolve(__dirname,'..'),game=path.join(root,'game'),raw=fs.readFileSync(path.join(game,'lan-core.cjs'),'utf8'),rawConfig=fs.readFileSync(path.join(game,'lan-config.json'),'utf8'),rname=fs.readFileSync(path.join(game,'moba_single.html'),'utf8').match(/assets\/(runtime-05-[^"']+\.js)/)[1],runtime=fs.readFileSync(path.join(game,'assets',rname),'utf8'),range=A.browserCoreRange(runtime),out=[];
+const referenceOnly=process.argv.includes('--reference');
+function reference(s){s=s.replace(P.AI_NEW,P.AI_OLD).replace(P.AUDIO_NEW,P.AUDIO_OLD).replace('\n'+P.BLOCK+'\n','');if(s.includes(P.STRUCTURE_MARK)){const a=s.indexOf('function installStructures170(Match){'),b=s.indexOf('\ninstallStructures170(Match);');let block=s.slice(a,b).replace(P.STRUCTURE_MARK,'');for(const[old,next]of P.STRUCTURE_REPLACEMENTS)block=block.replaceAll(next,old);s=s.slice(0,a)+block+s.slice(b);}return s;}
+function load(s){const module={exports:{}};return new Function('module','console','require',(referenceOnly?reference(s):P.patchCore(s))+';return module.exports;')(module,console,require);}
+function scenario(Core,cap,hero,loop,attack){
+ const config=JSON.parse(rawConfig);config.structures154.tower.maxStacks=cap;config.theresisUnlocked=true;const m=new Core.Match(config,[{id:'actor',team:'E',hero,bot:false,theresisTrialUnlocked:true},{id:'dummy',team:'A',hero:'hsguma',bot:false}],{fillAI:false});m.t=30;m.wave=1e9;m.ai=()=>{};const p=m.players.find(p=>p.id==='actor'),d=m.players.find(p=>p.id==='dummy'),t=m.units.find(u=>u.kind==='tower'&&u.team==='A');
+ for(const u of m.units)if(![p,d,t].includes(u)){u.alive=false;u.respawn=Infinity;}for(const u of[p,d]){u.level=18;u.skillLv=[5,5,3];u.passiveLv=5;u.items=config.heroes.zuole.recommendedBuild149m.slice();m.stats(u);u.hp=u.maxHp;u.mp=u.maxMp;}
+ let at;for(let i=0;i<64;i++){const a=i*Math.PI/32,q={x:t.x+Math.cos(a)*(t.range-3),z:t.z+Math.sin(a)*(t.range-3)};if(m.nav.walkClear24(q.x,q.z)&&m.nav.walkClear24(q.x+1,q.z)){at=q;break;}}assert(at);Object.assign(p,at);Object.assign(d,{x:p.x+1,z:p.z});
+ const row={cap,hero,loop,attack,hp:p.hp,armor:p.armor,haste:p.haste,skills:[],samples:[]};let dead=null;
+ for(let i=0;i<1200;i++){
+  if(loop&&p.alive&&!p.shop160?.reviving){for(const slot of hero==='theresis'?[1]:[1,2,0]){if(p.skillCd[slot]<=1e-8&&m.skill(p,slot,slot===1&&hero==='theresis'?p:d))row.skills.push({time:m.t-30,slot,cd:p.skillCd[slot],shield:p.theresis?.shield?.value||p.shield||0});}}
+  if(attack&&p.alive)m.attack(p,d);m.heal(d,d.maxHp,d,'fountain');m.tick(.05);
+  if(!p.alive){dead=m.t-30;break;}
+  if(i%100===99)row.samples.push({time:m.t-30,hp:p.hp,shield:p.theresis?.shield?.value||p.shield||0,heat:t.focusHits,cd:p.skillCd[1]});
+ }row.diedAt=dead;row.finalHp=p.hp;row.revival=m.events.filter(e=>e.type==='equipment160'&&e.from===p.id&&['revive','reborn'].includes(e.kind)).map(e=>({kind:e.kind,time:e.time-30}));row.firstLethal=row.revival[0]?.time??dead;row.shots=m.events.filter(e=>e.type==='structureHit154'&&e.from===t.id).map(e=>({time:e.time-30,stack:e.stack,n:e.rawDamage}));return row;
+}
+for(const[engine,Core]of Object.entries({server:load(raw),CORE23:load(runtime.slice(range.bodyStart,range.bodyEnd))}))for(const cap of referenceOnly?[3]:[3,6,10,12])for(const hero of['theresis','zuole'])for(const attack of[false,true]){const r={engine,...scenario(Core,cap,hero,true,attack)};out.push(r);console.log(JSON.stringify({engine,cap,hero,attack,firstLethal:r.firstLethal,finalDeath:r.diedAt,finalHP:r.finalHp,casts:r.skills.length}));}
+fs.mkdirSync(path.join(root,'reports/combat194'),{recursive:true});fs.writeFileSync(path.join(root,'reports/combat194/'+(referenceOnly?'defense-reference.json':'defense-candidates.json')),JSON.stringify({passed:true,referenceOnly,seconds:60,trainingTarget:'Real enemy hero constantly healed via native heal to stress sustained legal basic-attack lifesteal; no invulnerable or HP bypass on attacker',scenarios:out},null,2));

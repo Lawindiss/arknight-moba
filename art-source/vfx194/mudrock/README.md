@@ -1,0 +1,21 @@
+# Mudrock Obsidian battle VFX, revision 194
+
+This independent adapter changes battle presentation only. It preserves the current heavy-armour character model, portraits, gameplay engines, configuration, collision and skill numbers. It does not apply itself to `game/` or produce a release.
+
+The source is the installed Arknights Windows asset bundle `battle/prefabs/effects/mudrok.ab` (SHA-256 `7d1c9e0035c5bce2f22660b4cc0aaf31ca74bad6dc92ad55f9ac74e7429d9801`). The skin prefab's actual 21 `_replaceEffectPairs` select `char_311_mudrok_ambienceSynesthesia#2`; `skin-bindings-source.json` and `skin-rig-inspection.json` retain the original references. The character/skin skeletons are read as binding evidence and are not installed as replacement models.
+
+`export_particles.py`, `export_meshes.py` and `export_shaders.py` write only this directory. They preserve original source-object identities/hashes, source-active flags, semantic UV0/COLOR, native texture RGBA, seven streamed/dense/constant animation clips and all nine active shader families' original D3D11 programs. Native 64-bit identifiers are decimal strings. Runtime compilation omits raw diagnostic trees while retaining hashes back to the complete evidence.
+
+There are 115 actually active particle renderers and 25 actually active ordinary MeshRenderers across all 21 profiles. These totals are not simultaneous on-screen layers. The source `skill_03_sleep` and `skill_03_buff_02` have no active renderers and remain visually empty. There are 48 distinct PNG files and 49 texture bindings because one original alias has identical decoded pixels.
+
+The route uses actual `attack188` launch and damaging hit events. E uses the actual `hammer` event, including an empty ground strike. R uses the actual channel/rise/empowered/end/cancel phases. Shield tiers choose the corresponding original 1/2/3 prefab; an actual absorbed attack selects native shield contact/end layers. Hidden/dead owners and replay-warming history do not manufacture contacts.
+
+The nine material families retain native blending, depth/culling, original RGBA/vertex alpha, two independent dissolve masks, UVTween, VertexColor Major and the no-`_WEIGHT_ON` Disturb Anchor variant. A declared but missing texture is rejected. Only the Anchor material whose original `_MainTex` pointer is null uses that shader's documented white default; its real torus geometry and dissolve texture remain mandatory.
+
+The current default body's `F_Weapon`/`B_Weapon` nodes are old off-body FX markers. Weapon-following layers instead use the original visible Hammer attachment's actual bone/world vertices. The existing heavy-armour E `Skill_1` clip's original `OnAttack` at 0.6666667 s is aligned to the existing 0.24 s E windup by its per-track playback rate. Character assets and actual hit timing are unchanged; complete/cancel/death release this ownership and restore the track rate.
+
+Use the shared `art-source/vfx194/shared/patch.js` before `patch.js`. Shared native simulation/emission/noise is explicitly adopted only by these systems. Five original distance emitters are advanced from the actual native hierarchy/weapon attachment movement, rather than from a fabricated time rate. Position noise uses the shared deterministic Perlin approximation; Unity's private random field is not claimed to be pixel-identical.
+
+Resource preparation belongs to normal start/roster lifecycle. After the game's real clear, `startLocal23` awaits all source bindings; remote rosters prewarm them. Loading phases wait without making white substitutes and recheck generation, phase, shield tier, cancellation, visibility and life before attachment. Clear/dispose touches this owner's resources and preserves the shared white texture.
+
+`tools/test-mudrock194.cjs` supports `--game`, `--expected-sha` and `--installed`. It verifies the actual server and exact embedded engine snapshots, original geometry/material/curve provenance, cold texture/cancellation branches, original heavy-armour action timing and clear/reentry. `tools/test-mudrock194-browser.cjs` supports explicit candidate or installed capture with PC/mobile viewports. GPU screenshots require visual review; a technical capture flag is not a release or visual-acceptance stamp. Historical rejected candidates remain in their own report folders.

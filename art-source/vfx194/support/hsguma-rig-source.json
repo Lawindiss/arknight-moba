@@ -1,0 +1,12 @@
+{
+  "hero": "hsguma",
+  "model": {
+    "skel": "assets/446346ecd9ad7bd8b2bf554c8fb917d5edc9796c7d530e6c23cd883b6916f91e.bin",
+    "atlas": "assets/79fb5fe8408e52ee3574dc39a327b4d4b03772c880da9255754c75879b23ff96.txt",
+    "png": "assets/35e25d001a5c799c6675c1dcff3ed44e7f9a36b38e0e8f208dfcb6d3359ad910.png"
+  },
+  "skelSHA256": "446346ecd9ad7bd8b2bf554c8fb917d5edc9796c7d530e6c23cd883b6916f91e",
+  "atlasSHA256": "79fb5fe8408e52ee3574dc39a327b4d4b03772c880da9255754c75879b23ff96",
+  "nativeBattleSource": "char_136_hsguma",
+  "sourceInventorySHA256": "c2ba3503a1c61375820051c80fb1a8ffa17f23c9ed818b6b5c88e5bd32dd99e8"
+}

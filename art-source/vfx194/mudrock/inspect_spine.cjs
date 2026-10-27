@@ -1,0 +1,13 @@
+'use strict';
+// Read original skin event timelines solely as VFX binding evidence. The game
+// continues to use its original default Mudrock character models and portraits.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../../..'),data=JSON.parse(fs.readFileSync(path.join(__dirname,'skin-bindings-source.json'),'utf8')),hash=b=>crypto.createHash('sha256').update(b).digest('hex'),ctx={console,Uint8Array,Float32Array,Int16Array,ArrayBuffer};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'game/assets/31d2dba23ab3dd33a5340b55c3aa5b7760293962d6ec5e7f3994989dbe9f1759.js'),'utf8'),ctx);
+const rigs=[];for(const r of data.rigs){const atlas=fs.readFileSync(path.join(root,r.atlas),'utf8'),skel=fs.readFileSync(path.join(root,r.skel));assert.equal(hash(skel),r.skelSHA256);assert.equal(hash(atlas),r.atlasSHA256);const size=atlas.match(/size:\s*(\d+),\s*(\d+)/);assert(size);
+ ctx.atlasSource=atlas;ctx.skelBytes=new Uint8Array(skel);ctx.textureWidth=Number(size[1]);ctx.textureHeight=Number(size[2]);
+ vm.runInContext(`(()=>{const atlas=new spine.TextureAtlas(atlasSource,()=>({getImage:()=>({width:textureWidth,height:textureHeight}),setFilters(){},setWraps(){}})),data=new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(atlas)).readSkeletonData(skelBytes);globalThis.result={version:data.version,bones:data.bones.map(b=>({name:b.name,parent:b.parent?.name,x:b.x,y:b.y,rotation:b.rotation})),events:data.events.map(e=>({name:e.name,stringValue:e.stringValue,intValue:e.intValue,floatValue:e.floatValue})),animations:data.animations.map(a=>({name:a.name,duration:a.duration,events:a.timelines.filter(t=>t instanceof spine.EventTimeline).flatMap(t=>t.events.map(e=>({time:e.time,name:e.data.name,string:e.stringValue,int:e.intValue,float:e.floatValue})))}))};})()`,ctx);
+ rigs.push({...r,inspection:JSON.parse(JSON.stringify(ctx.result))});
+}
+const components=Object.values(data.objects).filter(o=>o.type==='MonoBehaviour').map(o=>o.raw),replacements=components.flatMap(o=>o._replaceEffectPairs||[]),animator=components.find(o=>o._animations);assert.equal(replacements.length,21);assert(rigs.every(r=>r.inspection.animations.some(a=>a.name==='Skill_2_Attack')));
+const result={hero:'mudrock',skin:'Obsidian / 黑曜石',modelsForEvidenceOnly:true,characterModelChanged:false,replacements,animationBindings:animator,rigs};fs.writeFileSync(path.join(__dirname,'skin-rig-inspection.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({rigs:rigs.length,replacements:replacements.length,animations:rigs.map(r=>r.inspection.animations.map(a=>({name:a.name,duration:a.duration,events:a.events})))}));

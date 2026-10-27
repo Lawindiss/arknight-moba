@@ -1,0 +1,54 @@
+{
+  "hero": "texas2",
+  "modelKey": "texas194Walk",
+  "nativeName": "build_char_1028_texas2",
+  "bundle": "chararts/char_1028_texas2.ab",
+  "bundleSHA256": "02a7e9df7d3e1d81de2cad191f9acf3b7bff97220fc9dc0228e3facd1f9211c6",
+  "files": [
+    {
+      "role": "atlas",
+      "file": "24b132892c353dbf9cd091a2b7f56761aa1b8ad6dde7c46f2e4ae1f51c47d3d8.atlas",
+      "url": "assets/24b132892c353dbf9cd091a2b7f56761aa1b8ad6dde7c46f2e4ae1f51c47d3d8.atlas",
+      "path": "walk/24b132892c353dbf9cd091a2b7f56761aa1b8ad6dde7c46f2e4ae1f51c47d3d8.atlas",
+      "mime": "text/plain",
+      "bytes": 12783,
+      "sha256": "24b132892c353dbf9cd091a2b7f56761aa1b8ad6dde7c46f2e4ae1f51c47d3d8",
+      "nativeObject": "build_char_1028_texas2.atlas",
+      "pathID": "6521273494824041818"
+    },
+    {
+      "role": "skel",
+      "file": "9a9b422759bac94961da7160bf5361f9e9d06a517cbd2c72107268833002a87b.skel",
+      "url": "assets/9a9b422759bac94961da7160bf5361f9e9d06a517cbd2c72107268833002a87b.skel",
+      "path": "walk/9a9b422759bac94961da7160bf5361f9e9d06a517cbd2c72107268833002a87b.skel",
+      "mime": "application/octet-stream",
+      "bytes": 221884,
+      "sha256": "9a9b422759bac94961da7160bf5361f9e9d06a517cbd2c72107268833002a87b",
+      "nativeObject": "build_char_1028_texas2.skel",
+      "pathID": "-402626565321339140"
+    },
+    {
+      "role": "png",
+      "file": "1874cf2ddba783274a02d2407b96759c9d9e0a7cbf09ba315e64405e3b041012.png",
+      "url": "assets/1874cf2ddba783274a02d2407b96759c9d9e0a7cbf09ba315e64405e3b041012.png",
+      "path": "walk/1874cf2ddba783274a02d2407b96759c9d9e0a7cbf09ba315e64405e3b041012.png",
+      "mime": "image/png",
+      "bytes": 654462,
+      "sha256": "1874cf2ddba783274a02d2407b96759c9d9e0a7cbf09ba315e64405e3b041012",
+      "nativeObject": "build_char_1028_texas2",
+      "pathID": "3191873356523434576",
+      "width": 940,
+      "height": 940,
+      "pixelSHA256": "7a5c81ae0b55a7e9767460715a2eb85c8a2a3802affb464b17d40401b683926b",
+      "textureDataSHA256": "047439aef407a4c474b803ccb24463980596412ade598f6de3469a6d573b536e"
+    }
+  ],
+  "model": {
+    "atlas": "assets/24b132892c353dbf9cd091a2b7f56761aa1b8ad6dde7c46f2e4ae1f51c47d3d8.atlas",
+    "skel": "assets/9a9b422759bac94961da7160bf5361f9e9d06a517cbd2c72107268833002a87b.skel",
+    "png": "assets/1874cf2ddba783274a02d2407b96759c9d9e0a7cbf09ba315e64405e3b041012.png"
+  },
+  "animation": "Move",
+  "syntheticAnimation": false,
+  "format": "Unchanged native Spine/atlas plus decoded original Texture2D RGBA; no new animation frames."
+}

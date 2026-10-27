@@ -1,0 +1,69 @@
+{
+  "shader": "Torappu/Particles/Ram/AlphaBlend",
+  "pathID": "-507227593674636265",
+  "rawSHA256": "78f118d5566dd1bc2af6fbb9635199b1c2198b78d545eccf6c3a83d5dd7d66dc",
+  "programs": [
+    {
+      "file": "Torappu_Particles_Ram_AlphaBlend-p0-2.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [],
+      "programBlobSHA256": "c87aad6ed6c83cfc8a5a92338272a370ca84c717db1b562cdc0c7670fd5b0414",
+      "DXBC_SHA256": "969912e6f7e899c11f7de97f449b572539a46e4ebdb2a61fdf0c04d1e0277b8a",
+      "assemblySHA256": "9acd17fd7e925ce3daf081d7889110a3d5805bab7db0e6fb0c53fa9befa9a2b2"
+    },
+    {
+      "file": "Torappu_Particles_Ram_AlphaBlend-p0-3.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [
+        "HG_SPRITE_SHEET"
+      ],
+      "programBlobSHA256": "49f0d5e50f53dd3d8b8cf5599a0743fcbc3efef8c6a9640d201f998f7fbc57c1",
+      "DXBC_SHA256": "108c05b4d5ec87ebcd57cb0bc0f3408080d83b0e5e114c201d3a2afbefa131ca",
+      "assemblySHA256": "15c7f6c9eaed6db0e3bafd1f6057ee0d08f0f990d2340ba80f5aa46b142ccea0"
+    },
+    {
+      "file": "Torappu_Particles_Ram_AlphaBlend-p0-4.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [
+        "HG_SPRITE_SHEET_LERP"
+      ],
+      "programBlobSHA256": "49f0d5e50f53dd3d8b8cf5599a0743fcbc3efef8c6a9640d201f998f7fbc57c1",
+      "DXBC_SHA256": "108c05b4d5ec87ebcd57cb0bc0f3408080d83b0e5e114c201d3a2afbefa131ca",
+      "assemblySHA256": "15c7f6c9eaed6db0e3bafd1f6057ee0d08f0f990d2340ba80f5aa46b142ccea0"
+    },
+    {
+      "file": "Torappu_Particles_Ram_AlphaBlend-p0-7.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [],
+      "programBlobSHA256": "dd5ad548ec32f3998582f160771c6cac4b2212a424b57c21f1a3e3a81e5f9a58",
+      "DXBC_SHA256": "ce9643523c527b29b3e7ac3606ef4a5e59169097c24702957d629e8822b37f33",
+      "assemblySHA256": "2eace1f3c0518d3428153fcb8493004c810f6e9a6e13fefb4494118ca2a2e72d"
+    },
+    {
+      "file": "Torappu_Particles_Ram_AlphaBlend-p0-8.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [
+        "HG_SPRITE_SHEET"
+      ],
+      "programBlobSHA256": "4a459a5f561ff8db3498d24c18ac192546a824ea6dd7d01ceab674098eb9f40c",
+      "DXBC_SHA256": "8235381f2a306fe9a4a0f743742fd122f1d34c41272e4cde1288dd8de1f6f958",
+      "assemblySHA256": "6de3151ec881169ad3dfc913e051862c130d30c17931d6893ce782bd6f82584d"
+    },
+    {
+      "file": "Torappu_Particles_Ram_AlphaBlend-p0-9.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [
+        "HG_SPRITE_SHEET_LERP"
+      ],
+      "programBlobSHA256": "363500279c65aec114813ec14ddc61ec1212f87026ba8d0c0c3c97872813368b",
+      "DXBC_SHA256": "d0455e1e5338fd90ea863d40b9606212945f4f81fbcd89ca0e51c5808cf2efb6",
+      "assemblySHA256": "8564b8f6553818916df2773e57d8a81d9faddb6a23228ea7031f50989326a438"
+    }
+  ]
+}

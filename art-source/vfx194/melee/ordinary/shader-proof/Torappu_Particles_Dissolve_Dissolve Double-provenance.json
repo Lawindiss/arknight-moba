@@ -1,0 +1,25 @@
+{
+  "shader": "Torappu/Particles/Dissolve/Dissolve Double",
+  "pathID": "-3974223432941014296",
+  "rawSHA256": "97188149317d4359daf097109b055cc0e6c16b647049396d160af137cefd452f",
+  "programs": [
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve Double-p0-1.asm",
+      "platform": 4,
+      "programType": 15,
+      "keywords": [],
+      "programBlobSHA256": "c2d602d642ee4b6b12c445eb331c4d66c6acffba055d99f55fb0a86f019426bf",
+      "DXBC_SHA256": "38e75d77c29bc28461b50094f6e7747cd8ef4c36cabf8dfe3cca6fa4ca23c140",
+      "assemblySHA256": "0d1669f2115ec4e5af19820fe6bfc777bc81b1e1fd8356b2e547e7589f5a039c"
+    },
+    {
+      "file": "Torappu_Particles_Dissolve_Dissolve Double-p0-3.asm",
+      "platform": 4,
+      "programType": 17,
+      "keywords": [],
+      "programBlobSHA256": "98dcd19e2dcfca2fadb5143b30d7ef3782fb6d22524bcb95941285f63e3409f6",
+      "DXBC_SHA256": "3e74e4009a912c36cecedfa71116cf1fcb3983edefdb8db9a823423cd1812815",
+      "assemblySHA256": "6f8866529f7d74bf0b7c173375f4b785bfec94fae113ba3bfc0f0d6253c3c5d7"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),U=require('../../../tools/jian186-patch-utils.cjs');
+const BEGIN='/* NATIVE_PARTICLE_BEHAVIOR194_BEGIN */',END='/* NATIVE_PARTICLE_BEHAVIOR194_END */',block=()=>fs.readFileSync(path.join(__dirname,'behavior.js'),'utf8').trim().replace(END,['native-canvas-alpha.js','native-custom-materials.js','native-clear.js'].map(n=>fs.readFileSync(path.join(__dirname,n),'utf8').trim()).join('\n')+'\n'+END);
+const edits=[
+ ['function nTick10(dt){NATIVE10.clock+=dt;','function nTick10(dt){const frameDelta194=dt;NATIVE10.clock+=dt;'],
+ ['stretch1513=!r.mesh&&r.renderMode===1&&newFxHeroes157.has(s.c.hero);if(!nAllowed10(s.c))','stretch1513=!r.mesh&&r.renderMode===1&&newFxHeroes157.has(s.c.hero);const dt=window.__NATIVE_PARTICLE194.delta(s,frameDelta194);if(!nAllowed10(s.c))'],
+ ['if(!s.stopped&&elapsed>=0&&(s.loop||elapsed<len)){if(r.rate>0){s.acc+=dt*Math.min(50,r.rate);if(old===0)s.acc+=1;while(s.acc>=1){nSpawnParticle10(s);s.acc--}}}if(!s.stopped)for(let j=0;',
+ 'if(!s.stopped){const emission194=window.__NATIVE_PARTICLE194.emission(s,old,s.t);if(emission194!==null){s.acc+=emission194;const births194=Math.min(s.cap,Math.floor(s.acc));s.acc-=Math.floor(s.acc);for(let b194=0;b194<births194;b194++)nSpawnParticle10(s);}else if(elapsed>=0&&(s.loop||elapsed<len)&&r.rate>0){s.acc+=dt*Math.min(50,r.rate);if(old===0)s.acc+=1;while(s.acc>=1){nSpawnParticle10(s);s.acc--}}}if(!s.stopped&&!window.__NATIVE_PARTICLE194.ownsEmission(s))for(let j=0;'],
+ ['nTmp10.position.copy(a.p);','window.__NATIVE_PARTICLE194.position(s,a,nTmp10.position);'],
+ ['s.mat.uniforms.clock10.value=s.t;if(!count&&','s.mat.uniforms.clock10.value=window.__NATIVE_PARTICLE194.shaderClock(s);window.__NATIVE_PARTICLE194.update(s);if(!count&&!window.__NATIVE_PARTICLE194.hasTail(s)&&'],
+ ['function nDispose10(s){s.mesh.removeFromParent();','function nDispose10(s){window.__NATIVE_PARTICLE194?.dispose(s);s.mesh.removeFromParent();']
+];
+function patchRuntime(source){let s=source;const start=U.uniqueIndex(s,'function nNewSystem10('),end=U.uniqueIndex(s,'var ASSETS_CONTROL_ANIMATION149X=');assert(end>start);let native=s.slice(start,end);for(const[a,b]of edits){if(native.includes(b)){assert.equal(native.split(b).length,2,'One installed shared behavior anchor');continue;}assert.equal(native.split(a).length,2,'One known shared native behavior anchor: '+a);native=native.replace(a,b);}s=s.slice(0,start)+native+s.slice(end);if(s.includes(BEGIN)){const a=U.uniqueIndex(s,BEGIN),b=U.uniqueIndex(s,END)+END.length;s=s.slice(0,a)+block()+s.slice(b);}else{const i=U.uniqueIndex(s,'\ninitClient23();');s=s.slice(0,i)+'\n'+block()+'\n'+s.slice(i);}return U.syntax(s,'native-particle-behavior194.js');}
+module.exports={BEGIN,END,patchRuntime,assets:()=>[],edits};

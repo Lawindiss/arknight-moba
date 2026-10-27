@@ -1,0 +1,108 @@
+{
+  "kind": "authored-native-summoner-svg194",
+  "authoring": "Repository-native vector paths and gradients. No generated raster, borrowed icon, external font or script.",
+  "scope": {
+    "summoners": [
+      "flash",
+      "ignite",
+      "heal",
+      "ghost",
+      "barrier",
+      "exhaust",
+      "smite"
+    ],
+    "support": [
+      "restore",
+      "recall"
+    ]
+  },
+  "visualSystem": {
+    "background": "deep teal-black",
+    "structure": "old gold and cool silver",
+    "colors": {
+      "flash": "gold",
+      "ignite": "orange-red",
+      "heal": "teal-green",
+      "ghost": "cyan-blue",
+      "barrier": "blue-gold",
+      "exhaust": "violet",
+      "smite": "ivory-gold",
+      "restore": "silver-green vial",
+      "recall": "silver-gold gate with cyan return arrow"
+    },
+    "viewBox": [
+      0,
+      0,
+      128,
+      128
+    ],
+    "nativePixelReviewSizes": [
+      32,
+      48,
+      64
+    ],
+    "textEmbedded": false,
+    "complexDecorativeFrame": false
+  },
+  "sourceBaselineRuntimeSHA256": "fb9b4e7d5d23212599c6903d80d4f79220223a2dc65c802af31bb3c544cd2347",
+  "integrationSites": [
+    "Early SUPPORT_ICONS initialization before SUMMONERS assignment/cache/restoreIconOriginal1515 capture",
+    "MOBILE151_ICONS.recall embedded external image; existing mobileSvg151/button/install events kept"
+  ],
+  "preserved": [
+    "Seven keys, name, description, cooldown, protocol and keybinding rules",
+    "SUMMONERS and SUPPORT_ICONS object identity",
+    "Silence2 original medical-drone restore override",
+    "Original SVG/PNG game assets; no old resource deletion",
+    "All game/core/config files until central integration"
+  ],
+  "registeredSVGCount": 9,
+  "registeredBytes": 20771,
+  "svgFiles": [
+    {
+      "key": "flash",
+      "file": "c0e6c2bc80de4205d61a691a12598278d5239ab01a33d0332590a55363f6ffab.svg",
+      "sha256": "c0e6c2bc80de4205d61a691a12598278d5239ab01a33d0332590a55363f6ffab"
+    },
+    {
+      "key": "ignite",
+      "file": "7f92ae9dab2e0e060aaf3d9ab875b58c969e8615319992eb1e724454a65a6fda.svg",
+      "sha256": "7f92ae9dab2e0e060aaf3d9ab875b58c969e8615319992eb1e724454a65a6fda"
+    },
+    {
+      "key": "heal",
+      "file": "d5565269881c79d40ca6b7753e5ff6b83d3d340ffa626b090f457c613b8cfa13.svg",
+      "sha256": "d5565269881c79d40ca6b7753e5ff6b83d3d340ffa626b090f457c613b8cfa13"
+    },
+    {
+      "key": "ghost",
+      "file": "800fe12ac611b504842b3215c0a2660615f1785012b39fc51266a27a608b1f2a.svg",
+      "sha256": "800fe12ac611b504842b3215c0a2660615f1785012b39fc51266a27a608b1f2a"
+    },
+    {
+      "key": "barrier",
+      "file": "19e8731fd49a778a60c162d430999efcea699fed12aba6d24a28b2f51c1c9777.svg",
+      "sha256": "19e8731fd49a778a60c162d430999efcea699fed12aba6d24a28b2f51c1c9777"
+    },
+    {
+      "key": "exhaust",
+      "file": "81c942254c978ce2a764f28cecd53106dc3745f016a60bbdb14c3747631a6a1f.svg",
+      "sha256": "81c942254c978ce2a764f28cecd53106dc3745f016a60bbdb14c3747631a6a1f"
+    },
+    {
+      "key": "smite",
+      "file": "22992acd9548751eb6a6d64c313111c6011c4782193b1083735ed6e51e0dd889.svg",
+      "sha256": "22992acd9548751eb6a6d64c313111c6011c4782193b1083735ed6e51e0dd889"
+    },
+    {
+      "key": "restore",
+      "file": "08449aa52563c534567d03d7bbcaac4bd28e22b0d6c958ed6e5673e95d7ea643.svg",
+      "sha256": "08449aa52563c534567d03d7bbcaac4bd28e22b0d6c958ed6e5673e95d7ea643"
+    },
+    {
+      "key": "recall",
+      "file": "74a4050f8a7841e19a847868699a6533e7bb14ae0195db5bdb0fcc7cf5a13b6e.svg",
+      "sha256": "74a4050f8a7841e19a847868699a6533e7bb14ae0195db5bdb0fcc7cf5a13b6e"
+    }
+  ]
+}

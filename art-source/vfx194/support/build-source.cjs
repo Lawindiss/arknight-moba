@@ -1,0 +1,47 @@
+'use strict';
+// Compile CAB-scoped source identity for the live support/operator effects.
+// This inventories native state; it does not certify a screenshot's quality.
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),crypto=require('crypto');
+const root=path.resolve(__dirname,'../../..'),dir=path.join(root,'reports/vfx194/support/native'),definitions=JSON.parse(fs.readFileSync(path.join(dir,'current-definitions.json'))),registry=JSON.parse(fs.readFileSync(path.join(root,'reports/vfx194/current-registry/report.json'))),game=definitions.game||path.join(root,'game'),heroes=JSON.parse(fs.readFileSync(path.join(__dirname,'ids.json')));
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),textures={},rows=[],source={runtimeSHA256:definitions.runtimeSHA256,nativeMaterials:{},bindings:{},provenance:{},unresolved:[]};
+const {normalizeCustomData194,gradient}=require('../shared/native-custom-source.cjs');
+const chainEqual=(a,b)=>a?.length===b?.length&&a.every((v,i)=>['p','r','s'].every(k=>v[k].length===b[i][k].length&&v[k].every((n,j)=>Math.abs(n-b[i][k][j])<1e-6)));
+const curve=c=>({t:(c?.m_Curve||[]).map(k=>k.time),v:(c?.m_Curve||[]).map(k=>k.value),in:(c?.m_Curve||[]).map(k=>k.inSlope),out:(c?.m_Curve||[]).map(k=>k.outSlope),mode:(c?.m_Curve||[]).map(k=>k.weightedMode||0)});
+const mm=c=>({state:c?.minMaxState??0,min:c?.minScalar??0,max:c?.scalar??0,curve:curve(c?.maxCurve),minCurve:curve(c?.minCurve)});
+const emission=e=>e?{enabled:e.enabled,rateOverTime:mm(e.rateOverTime),rateOverDistance:mm(e.rateOverDistance),bursts:(e.m_Bursts||[]).map(b=>({time:b.time,count:mm(b.countCurve),cycleCount:b.cycleCount,repeatInterval:b.repeatInterval,probability:b.probability})),raw:e}:null;
+const noise=n=>n?Object.fromEntries(Object.entries(n).map(([k,v])=>[k,v&&typeof v==='object'&&Object.hasOwn(v,'minMaxState')?mm(v):v])):null;
+function fxFor(h){const d=definitions.constants;return h==='saria'||h==='hsguma'?d.ORIGINAL_FX10:h==='mon3tr'||h==='dionysus'?d.ASSETS23:h==='ines'?d.ASSETS_INES149.fx:h==='swire2'?d.ASSETS_SWIRE158.heroes.swire2.fx:h==='silence2'?d.ASSETS_SILENCE1512.heroes.silence2.fx:h==='haruka'?d.ASSETS_DUO149Y.heroes.haruka.fx:h==='cqbw'?d.ASSETS_CQBW1514.fx:d.NATIVE167.fx;}
+function collect(v,h,seen=new Set()){if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);if(v.name&&v.effect&&v.life){rows.push({hero:h,r:v});return;}for(const x of Object.values(v))collect(x,h,seen);}
+for(const h of Object.keys(heroes)){const fx=fxFor(h);collect(fx.data?.[h]||fx.data||{},h);collect(fx.extra||{},h);collect(definitions.constants.EXTRA_FX30.data?.[h]||{},h);for(const[k,url]of Object.entries({...fx.tex,...(definitions.constants.EXTRA_FX30.data?.[h]?definitions.constants.EXTRA_FX30.tex:{})})){const f=path.join(game,url);if(fs.existsSync(f))textures[h+':'+k]={hero:h,key:k,url,file:f,fileSHA256:sha(fs.readFileSync(f))};}}
+// A separate Pillow pass obtains decoded RGBA hashes; encoded PNG hash is not
+// interchangeable with native texture pixels.
+const textureFile=path.join(__dirname,'current-textures.json');fs.writeFileSync(textureFile,JSON.stringify(textures,null,2)+'\n');
+fs.writeFileSync(path.join(__dirname,'current-rows.json'),JSON.stringify(rows,null,2)+'\n');
+if(process.argv.includes('--textures-only')){console.log(textureFile);process.exit(0);}
+const pixels=JSON.parse(fs.readFileSync(path.join(__dirname,'current-texture-pixels.json')));
+const uniq=new Map();for(const row of rows)uniq.set(row.hero+':'+(row.r.path||[row.r.effect,row.r.name,row.r.tex].join('#')),row);const stats={};
+for(const h of Object.keys(heroes)){
+ const native=JSON.parse(fs.readFileSync(path.join(dir,'native-effects-'+h+'.json')));stats[h]={rows:0,bound:0,missingPath:0,pixelMismatch:0,active:0,blendDisagreements:0,shaders:{}};
+ const idx=new Map();
+ for(const[effect,e]of Object.entries(native.effects)){
+  const transforms=new Map(e.objects.filter(o=>o.type==='Transform').map(o=>[o.cab+':'+o.pathID,o])),byGo=new Map([...transforms.values()].map(o=>[o.cab+':'+o.tree.m_GameObject.m_PathID,o]));
+  function chain(t){const parent=transforms.get(t.cab+':'+t.tree.m_Father.m_PathID);return parent?[...chain(parent),t]:[t];}
+  for(const o of e.objects.filter(o=>o.type==='ParticleSystemRenderer')){
+   const t=byGo.get(o.cab+':'+o.tree.m_GameObject.m_PathID);assert(t,'Renderer transform belongs to its CAB');const c=chain(t),p=c.map(t=>t.name).join('/'),ps=e.objects.find(x=>x.type==='ParticleSystem'&&x.cab===o.cab&&x.tree.m_GameObject.m_PathID===o.tree.m_GameObject.m_PathID);idx.set(p,{effect,rootName:c[0].name,path:p,o,particle:ps,chain:c.map(t=>({p:['x','y','z'].map(k=>t.tree.m_LocalPosition[k]),r:['x','y','z','w'].map(k=>t.tree.m_LocalRotation[k]),s:['x','y','z'].map(k=>t.tree.m_LocalScale[k])})),enabled:c.every(t=>t.activeSelf!==false)&&o.tree.m_Enabled!==false,materials:o.materials||[],nativeSource:{prefab:e.container,bundle:e.bundle,renderer:{cab:o.cab,pathID:o.pathID,rawObjectSHA256:o.rawObjectSHA256}}});
+  }
+ }
+ for(const{r}of [...uniq.values()].filter(x=>x.hero===h)){
+  stats[h].rows++;const candidates=[...idx.values()].filter(n=>(n.effect===r.effect||n.rootName===r.effect)&&n.o.name===r.name&&n.materials[0]?.textures?._MainTex?.rgbaSHA256===pixels[h+':'+r.tex]?.rgbaSHA256);const exact=idx.get(r.path),matching=candidates.filter(n=>chainEqual(r.transformChain,n.chain)||(chainEqual([n.chain[0]],[{p:[0,0,0],r:[0,0,0,1],s:[1,1,1]}])&&chainEqual(r.transformChain,n.chain.slice(1)))),sameMaterial=new Set(matching.map(n=>n.materials[0].cab+':'+n.materials[0].pathID));const native=exact||(!r.path&&matching.length&&sameMaterial.size===1&&new Set(matching.map(n=>n.enabled)).size===1?matching[0]:null);if(!native){stats[h].missingPath++;source.unresolved.push({hero:h,path:r.path,effect:r.effect,name:r.name,tex:r.tex,reason:'Exact native renderer hierarchy not inventoried'});continue;}
+  const material=native.materials[0];if(!material?.textures?._MainTex){source.unresolved.push({hero:h,path:r.path,reason:'No explicit native main texture'});continue;}
+  const pixel=pixels[h+':'+r.tex];if(pixel?.rgbaSHA256!==material.textures._MainTex.rgbaSHA256){stats[h].pixelMismatch++;source.unresolved.push({hero:h,path:r.path,reason:'Main texture decoded pixels differ',current:pixel?.rgbaSHA256,native:material.textures._MainTex.rgbaSHA256});continue;}
+  const props=Object.fromEntries(material.properties.m_Floats),pass=material.shader.passes[0],resolve=v=>v.name&&v.name!=='<noninit>'?props[v.name]:v.val,blend=pass.rtBlend0;
+  const state={srcBlend:resolve(blend.srcBlend),dstBlend:resolve(blend.destBlend),srcBlendAlpha:resolve(blend.srcBlendAlpha),dstBlendAlpha:resolve(blend.destBlendAlpha),blendOp:resolve(blend.blendOp),blendOpAlpha:resolve(blend.blendOpAlpha),zWrite:resolve(pass.zWrite||pass.m_ZWrite||{val:0}),zTest:resolve(pass.zTest||pass.m_ZTest||{val:4}),cull:resolve(pass.cullMode||pass.m_CullMode||{val:0})};
+  const key=material.cab+':'+material.pathID;source.nativeMaterials[key]={shader:material.shader.name,shaderState:state,mflt:props,mcol:Object.fromEntries(material.properties.m_Colors.map(([k,v])=>[k,[v.r,v.g,v.b,v.a]])),mainTextureRGBA:material.textures._MainTex.rgbaSHA256,source:{cab:material.cab,pathID:material.pathID,rawObjectSHA256:material.rawObjectSHA256,shader:{cab:material.shader.cab,pathID:material.shader.pathID,rawObjectSHA256:material.shader.rawObjectSHA256}}};
+  source.bindings[h+':'+(r.path||[r.effect,r.name,r.tex].join('#'))]={hero:h,path:r.path,nativePath194:native.path,effect:r.effect,tex:r.tex,material:key,enabled:native.enabled,legacySimulationSpeed:r.sim??1,nativeSimulationSpeed:native.particle?.tree.simulationSpeed??1,nativeCustomData194:normalizeCustomData194(native.particle?.tree.CustomDataModule,native.o.tree),nativeStartColor194:gradient(native.particle.tree.InitialModule.startColor),nativeColorOverLifetime194:{enabled:native.particle.tree.ColorModule.enabled,gradient:gradient(native.particle.tree.ColorModule.gradient)},nativeRenderer194:{sortingOrder:native.o.tree.m_SortingOrder,alignment:native.o.tree.m_RenderAlignment,renderMode:native.o.tree.m_RenderMode,vertexStreams:native.o.tree.m_VertexStreams,useCustomVertexStreams:native.o.tree.m_UseCustomVertexStreams},nativeEmission194:emission(native.particle?.tree.EmissionModule),nativeNoise194:noise(native.particle?.tree.NoiseModule?.enabled?native.particle.tree.NoiseModule:null),nativeTrail:native.particle?.tree.TrailModule?.enabled?native.particle.tree.TrailModule:null,legacyBlend:r.mflt?._DstBlend===1?'additive':'alpha',nativeSource:native.nativeSource};
+  stats[h].bound++;stats[h].active+=+native.enabled;stats[h].shaders[material.shader.name]=(stats[h].shaders[material.shader.name]||0)+1;if((r.mflt?._DstBlend===1)!==(state.dstBlend===1))stats[h].blendDisagreements++;
+ }
+ source.provenance[h]={nativeSourceRuntimeSHA256:native.sourceRuntimeSHA256,rig:JSON.parse(fs.readFileSync(path.join(dir,'native-'+h+'.json'))).currentBattleSource,reportSHA256:sha(fs.readFileSync(path.join(dir,'native-effects-'+h+'.json')))};
+}
+if(source.unresolved.length)fs.writeFileSync(path.join(dir,'source-unresolved-next.json'),JSON.stringify(source.unresolved,null,2)+'\n');
+assert.equal(source.unresolved.length,0,'Incomplete source bindings must never replace the previous valid inventory');
+source.stats=stats;source.registryRuntimeSHA256=registry.runtimeSHA256;fs.writeFileSync(path.join(__dirname,'source-bindings.json'),JSON.stringify(source,null,2)+'\n');console.log(JSON.stringify(stats,null,2));

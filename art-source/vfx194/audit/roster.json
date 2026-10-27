@@ -1,0 +1,682 @@
+{
+  "scope": "All32currentlyplayableoperators;Amiya-preview-recorded-separately",
+  "baselineRuntimeSHA256": "04aca3b2a9a6f3c183e06f90bb164a38a5dc9f8d061917b33b623e2bab674106",
+  "baselineCoreSHA256": "a9ee152c0180e8d9d9f2e9e598331f84c867bfb52712f67f4f20313306fc027e",
+  "skinRequest": {
+    "hero": "mudrock",
+    "skin": "黑曜石",
+    "confirmed": true,
+    "effectsOnly": true
+  },
+  "groups": {
+    "melee": [
+      "theresis",
+      "jian",
+      "chen",
+      "zuole",
+      "mlynar",
+      "surtr",
+      "ulpian",
+      "ascln",
+      "bagpipe",
+      "gladiia"
+    ],
+    "ranged": [
+      "eyja",
+      "logos",
+      "typhon",
+      "wisdel",
+      "schwarz",
+      "ceobe",
+      "gdglow",
+      "dusk",
+      "wang",
+      "exusiai"
+    ],
+    "support": [
+      "saria",
+      "hsguma",
+      "mon3tr",
+      "ines",
+      "swire2",
+      "silence2",
+      "dionysus",
+      "haruka",
+      "cqbw",
+      "nearl2"
+    ],
+    "special": [
+      "texas2",
+      "mudrock"
+    ]
+  },
+  "operators": [
+    {
+      "id": "texas2",
+      "name": "缄默德克萨斯",
+      "available": true,
+      "group": "special",
+      "reference": "https://prts.wiki/w/%E7%BC%84%E9%BB%98%E5%BE%B7%E5%85%8B%E8%90%A8%E6%96%AF",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "theresis",
+      "name": "特雷西斯",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E7%89%B9%E9%9B%B7%E8%A5%BF%E6%96%AF",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "jian",
+      "name": "锏",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E9%94%8F",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "ulpian",
+      "name": "乌尔比安",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E4%B9%8C%E5%B0%94%E6%AF%94%E5%AE%89",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "wisdel",
+      "name": "维什戴尔",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E7%BB%B4%E4%BB%80%E6%88%B4%E5%B0%94",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "eyja",
+      "name": "艾雅法拉",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E8%89%BE%E9%9B%85%E6%B3%95%E6%8B%89",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "saria",
+      "name": "赛雷娅",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E5%A1%9E%E9%9B%B7%E5%A8%85",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "ascln",
+      "name": "阿斯卡伦",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E9%98%BF%E6%96%AF%E5%8D%A1%E4%BC%A6",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "hsguma",
+      "name": "星熊",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E6%98%9F%E7%86%8A",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "typhon",
+      "name": "提丰",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E6%8F%90%E4%B8%B0",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "logos",
+      "name": "逻各斯",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E9%80%BB%E5%90%84%E6%96%AF",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "surtr",
+      "name": "史尔特尔",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E5%8F%B2%E5%B0%94%E7%89%B9%E5%B0%94",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "zuole",
+      "name": "左乐",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E5%B7%A6%E4%B9%90",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "mlynar",
+      "name": "玛恩纳",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E7%8E%9B%E6%81%A9%E7%BA%B3",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "mon3tr",
+      "name": "Mon3tr",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/Mon3tr",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "exusiai",
+      "name": "新约能天使",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E6%96%B0%E7%BA%A6%E8%83%BD%E5%A4%A9%E4%BD%BF",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "dionysus",
+      "name": "酒神",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E9%85%92%E7%A5%9E",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "wang",
+      "name": "望",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E6%9C%9B",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "ines",
+      "name": "伊内丝",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E4%BC%8A%E5%86%85%E4%B8%9D",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "schwarz",
+      "name": "黑",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E9%BB%91",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "ceobe",
+      "name": "刻俄柏",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E5%88%BB%E4%BF%84%E6%9F%8F",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "bagpipe",
+      "name": "风笛",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E9%A3%8E%E7%AC%9B",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "haruka",
+      "name": "遥",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E9%81%A5",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "chen",
+      "name": "陈",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E9%99%88",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "swire2",
+      "name": "琳琅诗怀雅",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E7%90%B3%E7%90%85%E8%AF%97%E6%80%80%E9%9B%85",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "silence2",
+      "name": "淬羽赫默",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E6%B7%AC%E7%BE%BD%E8%B5%AB%E9%BB%98",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "amiya",
+      "name": "阿米娅",
+      "available": false,
+      "group": "preview",
+      "reference": "https://prts.wiki/w/%E9%98%BF%E7%B1%B3%E5%A8%85",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "mudrock",
+      "name": "泥岩",
+      "available": true,
+      "group": "special",
+      "reference": "https://prts.wiki/w/%E6%B3%A5%E5%B2%A9",
+      "skin": "黑曜石（音律联觉）",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "cqbw",
+      "name": "W",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/W",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "gdglow",
+      "name": "澄闪",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E6%BE%84%E9%97%AA",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "dusk",
+      "name": "夕",
+      "available": true,
+      "group": "ranged",
+      "reference": "https://prts.wiki/w/%E5%A4%95",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "nearl2",
+      "name": "耀骑士临光",
+      "available": true,
+      "group": "support",
+      "reference": "https://prts.wiki/w/%E8%80%80%E9%AA%91%E5%A3%AB%E4%B8%B4%E5%85%89",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    },
+    {
+      "id": "gladiia",
+      "name": "歌蕾蒂娅",
+      "available": true,
+      "group": "melee",
+      "reference": "https://prts.wiki/w/%E6%AD%8C%E8%95%BE%E8%92%82%E5%A8%85",
+      "skin": "current authored selection",
+      "checks": {
+        "basic": "not-yet-verified",
+        "Q": "not-yet-verified",
+        "E": "not-yet-verified",
+        "R": "not-yet-verified",
+        "passiveOrSummon": "not-yet-verified",
+        "cleanup": "not-yet-verified",
+        "bothTeams": "not-yet-verified",
+        "PC": "not-yet-verified",
+        "mobile": "not-yet-verified"
+      }
+    }
+  ]
+}

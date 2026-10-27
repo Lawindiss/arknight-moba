@@ -1,0 +1,195 @@
+{
+  "runtimeSHA256": "8d3c90e5b2199019f2fa208a3dc98bc6ceb19e70676ba3ff0727de19b041c57a",
+  "notVisualAcceptance": true,
+  "rows": [
+    {
+      "hero": "mlynar",
+      "path": "mlynar_attack_01_buff_R_03_iteration#3/static_offset/fixed/jian_flow_012",
+      "name": "authored-mesh:jian_flow_012",
+      "shader": "Torappu/Particles/Dissolve/Dissolve(CustomData)",
+      "tex": "flow_201",
+      "transformChain": [
+        {
+          "p": [
+            0,
+            0,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "s": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "p": [
+            0,
+            0,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "s": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "p": [
+            0.21400000154972076,
+            0.03099999949336052,
+            -0.003000000026077032
+          ],
+          "r": [
+            1.5942035247462627e-8,
+            -5.495648736086878e-8,
+            -0.02452043816447258,
+            0.9996993541717529
+          ],
+          "s": [
+            0.6825864315032959,
+            2.155195713043213,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "mlynar",
+      "path": "mlynar_attack_01_buff_R_03_iteration#3/static_offset/fixed/glow_01",
+      "name": "authored-mesh:glow_01",
+      "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+      "tex": "flow_67",
+      "transformChain": [
+        {
+          "p": [
+            0,
+            0,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "s": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "p": [
+            0,
+            0,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "s": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "p": [
+            0.29699990153312683,
+            0.008000105619430542,
+            -0.005999910645186901
+          ],
+          "r": [
+            1.4408232829055123e-8,
+            -3.800908920936763e-9,
+            1.4901154088420299e-8,
+            1
+          ],
+          "s": [
+            -0.3639233410358429,
+            1.055692195892334,
+            0.36392325162887573
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "mlynar",
+      "path": "mlynar_attack_01_buff_front_R_03_iteration#3/static_offset/fixed/huan",
+      "name": "authored-mesh:huan",
+      "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+      "tex": "mlynar_xx07",
+      "transformChain": [
+        {
+          "p": [
+            0,
+            0,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "s": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "p": [
+            0,
+            0,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "s": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "p": [
+            0,
+            -0.11500000208616257,
+            0.15299999713897705
+          ],
+          "r": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "s": [
+            0.356563925743103,
+            0.35656389594078064,
+            0.023767227306962013
+          ]
+        }
+      ]
+    }
+  ]
+}

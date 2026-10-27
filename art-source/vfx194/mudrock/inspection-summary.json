@@ -1,0 +1,296 @@
+{
+  "prefabs": 21,
+  "particleRenderers": 143,
+  "meshRenderers": 26,
+  "materials": 64,
+  "clips": 7,
+  "shaderFamilies": {
+    "Legacy Shaders/Particles/Alpha Blended Premultiply": 1,
+    "Torappu/Particles/Additive": 29,
+    "Torappu/Particles/AlphaBlend": 19,
+    "Torappu/Particles/Dissolve/Dissolve AB (VertexColor Major)": 2,
+    "Torappu/Particles/Dissolve/Dissolve Add Double": 1,
+    "Torappu/Particles/Dissolve/Dissolve AB Double": 1,
+    "Torappu/Particles/Dissolve/Dissolve AB UVTween": 1,
+    "Torappu/Particles/Dissolve/Dissolve Add": 5,
+    "Torappu/Particles/Dissolve/Dissolve AB": 4,
+    "Torappu/Particles/Disturb/Disturb Anchor": 1
+  },
+  "profiles": {
+    "mudrok_attack_01_hit_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 14,
+        "MonoBehaviour": 5,
+        "Transform": 14,
+        "ParticleSystemRenderer": 12,
+        "ParticleSystem": 12
+      },
+      "activeRenderers": 11,
+      "clips": []
+    },
+    "mudrok_attack_01_start_02_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 8,
+        "MonoBehaviour": 4,
+        "Animator": 1,
+        "Transform": 8,
+        "ParticleSystemRenderer": 6,
+        "ParticleSystem": 6
+      },
+      "activeRenderers": 5,
+      "clips": [
+        "mudrok_attack_01_start_02_ambienceSynesthesia#2_animation"
+      ]
+    },
+    "mudrok_attack_01_start_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 8,
+        "MonoBehaviour": 4,
+        "Transform": 8,
+        "ParticleSystemRenderer": 6,
+        "ParticleSystem": 6
+      },
+      "activeRenderers": 5,
+      "clips": []
+    },
+    "mudrok_birth_01_start_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 12,
+        "MonoBehaviour": 1,
+        "Animator": 1,
+        "Transform": 12,
+        "ParticleSystemRenderer": 10,
+        "ParticleSystem": 10
+      },
+      "activeRenderers": 9,
+      "clips": [
+        "mudrok_birth_01_start_ambienceSynesthesia#2_animation"
+      ]
+    },
+    "mudrok_buff_01_begin_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 7,
+        "MonoBehaviour": 4,
+        "Animator": 1,
+        "Transform": 7,
+        "ParticleSystemRenderer": 4,
+        "ParticleSystem": 4,
+        "MeshRenderer": 1,
+        "MeshFilter": 1
+      },
+      "activeRenderers": 4,
+      "clips": [
+        "mudrok_buff_01_begin_ambienceSynesthesia#2_animation"
+      ]
+    },
+    "mudrok_buff_01_end_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 7,
+        "MonoBehaviour": 3,
+        "Transform": 7,
+        "ParticleSystemRenderer": 5,
+        "ParticleSystem": 5
+      },
+      "activeRenderers": 4,
+      "clips": []
+    },
+    "mudrok_buff_01_hit_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 7,
+        "MonoBehaviour": 4,
+        "Animator": 1,
+        "Transform": 7,
+        "ParticleSystemRenderer": 4,
+        "ParticleSystem": 4,
+        "MeshRenderer": 1,
+        "MeshFilter": 1
+      },
+      "activeRenderers": 4,
+      "clips": [
+        "mudrok_buff_01_hit_ambienceSynesthesia#2_animation"
+      ]
+    },
+    "mudrok_buff_01_start_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 12,
+        "MonoBehaviour": 8,
+        "Transform": 12,
+        "ParticleSystemRenderer": 5,
+        "ParticleSystem": 5,
+        "MeshRenderer": 5,
+        "MeshFilter": 5,
+        "MeshCollider": 2
+      },
+      "activeRenderers": 9,
+      "clips": []
+    },
+    "mudrok_buff_02_start_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 10,
+        "MonoBehaviour": 7,
+        "Transform": 10,
+        "ParticleSystemRenderer": 4,
+        "ParticleSystem": 4,
+        "MeshRenderer": 4,
+        "MeshFilter": 4,
+        "MeshCollider": 1
+      },
+      "activeRenderers": 7,
+      "clips": []
+    },
+    "mudrok_buff_03_start_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 10,
+        "MonoBehaviour": 5,
+        "Transform": 10,
+        "ParticleSystemRenderer": 3,
+        "ParticleSystem": 3,
+        "MeshRenderer": 5,
+        "MeshCollider": 2,
+        "MeshFilter": 5
+      },
+      "activeRenderers": 6,
+      "clips": []
+    },
+    "mudrok_skill_01_buff_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 12,
+        "MonoBehaviour": 5,
+        "Transform": 12,
+        "ParticleSystemRenderer": 7,
+        "ParticleSystem": 7,
+        "MeshRenderer": 3,
+        "MeshFilter": 3
+      },
+      "activeRenderers": 7,
+      "clips": []
+    },
+    "mudrok_skill_02_range_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 17,
+        "MonoBehaviour": 7,
+        "Animator": 1,
+        "Transform": 17,
+        "ParticleSystemRenderer": 12,
+        "ParticleSystem": 12,
+        "MeshRenderer": 2,
+        "MeshFilter": 2
+      },
+      "activeRenderers": 11,
+      "clips": [
+        "mudrok_skill_02_range_ambienceSynesthesia#2_animation"
+      ]
+    },
+    "mudrok_skill_03_awake_02_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 18,
+        "MonoBehaviour": 9,
+        "Transform": 18,
+        "ParticleSystemRenderer": 16,
+        "ParticleSystem": 16
+      },
+      "activeRenderers": 14,
+      "clips": []
+    },
+    "mudrok_skill_03_awake_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 5,
+        "MonoBehaviour": 2,
+        "Transform": 5,
+        "ParticleSystemRenderer": 3,
+        "ParticleSystem": 3
+      },
+      "activeRenderers": 2,
+      "clips": []
+    },
+    "mudrok_skill_03_buff_02_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 3,
+        "MonoBehaviour": 2,
+        "Transform": 3,
+        "ParticleSystemRenderer": 1,
+        "ParticleSystem": 1
+      },
+      "activeRenderers": 0,
+      "clips": []
+    },
+    "mudrok_skill_03_buff_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 9,
+        "MonoBehaviour": 3,
+        "Transform": 9,
+        "ParticleSystemRenderer": 5,
+        "ParticleSystem": 5,
+        "MeshRenderer": 2,
+        "MeshFilter": 2
+      },
+      "activeRenderers": 6,
+      "clips": []
+    },
+    "mudrok_skill_03_hit_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 12,
+        "MonoBehaviour": 3,
+        "Transform": 12,
+        "ParticleSystemRenderer": 10,
+        "ParticleSystem": 10
+      },
+      "activeRenderers": 9,
+      "clips": []
+    },
+    "mudrok_skill_03_range_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 19,
+        "MonoBehaviour": 8,
+        "Animator": 1,
+        "Transform": 19,
+        "ParticleSystemRenderer": 14,
+        "ParticleSystem": 14,
+        "MeshRenderer": 3,
+        "MeshCollider": 1,
+        "MeshFilter": 3
+      },
+      "activeRenderers": 15,
+      "clips": [
+        "mudrok_skill_03_range_ambienceSynesthesia#2_animation"
+      ]
+    },
+    "mudrok_skill_03_sleep_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 3,
+        "MonoBehaviour": 1,
+        "Transform": 3,
+        "MeshFilter": 1,
+        "ParticleSystemRenderer": 1,
+        "ParticleSystem": 1
+      },
+      "activeRenderers": 0,
+      "clips": []
+    },
+    "mudrok_skill_03_start_02_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 13,
+        "MonoBehaviour": 5,
+        "Animator": 1,
+        "Transform": 13,
+        "ParticleSystemRenderer": 10,
+        "ParticleSystem": 10
+      },
+      "activeRenderers": 8,
+      "clips": [
+        "mudrok_skill_03_start_02_ambienceSynesthesia#2_animation"
+      ]
+    },
+    "mudrok_skill_03_start_ambienceSynesthesia#2": {
+      "types": {
+        "GameObject": 7,
+        "MonoBehaviour": 4,
+        "Transform": 7,
+        "ParticleSystemRenderer": 5,
+        "ParticleSystem": 5
+      },
+      "activeRenderers": 4,
+      "clips": []
+    }
+  }
+}

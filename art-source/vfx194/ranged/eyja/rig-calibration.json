@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "skin": "char_180_amgoat_summer#5",
+  "skeletonDataAsset": {
+    "cab": "CAB-b043ee3a1c109558f50e1f0d118efd76",
+    "pathID": "-3727815999618371136",
+    "scale": 0.009999999776482582
+  },
+  "skeletonTextAsset": {
+    "pathID": "-2411894658105622201",
+    "sha256": "ff5dac110936cf0f43b76c5a47fbc88d246ede208af93c49f857ab78b5b659ac"
+  },
+  "rule": "Current displayed raw-Spine matrix times inverse(original selected Skin-relative SkeletonRenderer TRS * SkeletonDataAsset.scale). Skin instance/world placement is excluded. Preserve native mesh XY/TRS, requested phase scale and source sorting; no artistic lift or 1.12 multiplier.",
+  "appliesTo": [
+    "amgoat_skill_03_buff_summer#5",
+    "amgoat_skill_03_buff_end_summer#5"
+  ],
+  "productionProbe": {
+    "modelScale": 0.01747810576528061,
+    "CHAR_SCALE": 1.1,
+    "expectedScaleForSize1": 7.120709632434126,
+    "previousIncompleteAssetScaleOnly": 1.9225916771541403,
+    "nativeRendererScale": 0.27000001072883606
+  },
+  "orientation": "Every original ordinary mesh has XY vertices (z approximately zero); retain camera-facing prefab plane, do not reinterpret names as XZ ground geometry.",
+  "particleBudget": {
+    "loop": 90,
+    "other": 144,
+    "activeLayers": 13,
+    "loopCapPerLayer": 6
+  }
+}

@@ -24,7 +24,7 @@
    p.dest={x:u.x,z:u.z};p.destAt=this.t;p.destStall=0;return true;
   }
   const moving=actor(p)&&c&&((c.type==='move'&&Math.hypot(c.x||0,c.z||0)>.05)||c.type==='moveTo');
-  if(moving&&p.attack188?.phase==='windup')return false;
+  if(moving&&p.attack188?.phase==='windup'&&c.retarget194!==true)return true;
   if(actor(p)&&c&&(moving||['skill','summon','recall','heal'].includes(c.type)))cancel(p);
   return O.intent.call(this,id,c,...args);
  };

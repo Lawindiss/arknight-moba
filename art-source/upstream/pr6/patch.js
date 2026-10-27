@@ -5,7 +5,12 @@ function exact(source,old,next,label){if(source.includes(next)){U.uniqueIndex(so
 function stripMeta(s){if(!s.includes(BEGIN)){assert(!s.includes(END));return s;}const a=U.uniqueIndex(s,BEGIN),b=U.uniqueIndex(s,END)+END.length;assert.equal(s.slice(a,b),meta);assert.equal(s[a-1],'\n');assert.equal(s[b],'\n');return s.slice(0,a-1)+s.slice(b+1);}
 function originalLane(s){return Object.values(anchors).find(v=>s.includes(v.laneOld));}
 function originalTick(s){return Object.values(anchors).find(v=>s.includes(v.tickOld));}
-function patchCore(source){let s=stripMeta(source);if(s.includes(S.BEGIN))s=S.unpatchCore(s);if(!s.includes(S.PR6)){
+function patchCore(source){if(source.includes(BEGIN)){
+ // An already installed owner may be followed by unrelated 195 modules.
+ // Validate its complete retained source and metadata in place, without moving
+ // either installed block to the end of the file.
+ stripMeta(source);const a=U.uniqueIndex(source,S.PR6),b=U.uniqueIndex(source,'/* MINION_BODIES189_END */')+'/* MINION_BODIES189_END */'.length;assert.equal(source.slice(a,b),body,'Original upstream body solver preserved');assert(Object.values(anchors).some(v=>source.includes(v.tickNew)),'Original upstream minion targeting preserved');assert(Object.values(anchors).some(v=>source.includes(v.laneNew)),'Original upstream lane solver preserved');assert.equal(S.patchCore(source),source,'Exact installed PR6 compatibility block required');return U.syntax(source,'upstream-pr6-installed-core.cjs');
+ }let s=stripMeta(source);if(s.includes(S.BEGIN))s=S.unpatchCore(s);if(!s.includes(S.PR6)){
  const t=originalTick(s);assert(t,'Exact PR6 pre-update minionTick170 anchor');s=exact(s,t.tickOld,t.tickNew,'minion target body');const l=originalLane(s);assert(l,'Exact PR6 pre-update lane navigation anchor');s=exact(s,l.laneOld,l.laneNew,'lane navigation');const at=U.uniqueIndex(s,'/* LANE_NAVIGATION176_BEGIN */');s=s.slice(0,at)+body+'\n\n'+s.slice(at);
  }else{const a=U.uniqueIndex(s,S.PR6),b=U.uniqueIndex(s,'/* MINION_BODIES189_END */')+'/* MINION_BODIES189_END */'.length;assert.equal(s.slice(a,b),body,'Original upstream body solver preserved');assert(Object.values(anchors).some(v=>s.includes(v.tickNew)),'Original upstream minion targeting preserved');assert(Object.values(anchors).some(v=>s.includes(v.laneNew)),'Original upstream lane solver preserved');}
  s=S.patchCore(s);return U.syntax(s+'\n'+meta+'\n','upstream-pr6-core.cjs');}

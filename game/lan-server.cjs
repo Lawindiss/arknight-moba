@@ -224,7 +224,7 @@ function buildDelta41(r,team,snap){
     else if(pd.f.length)units.push(pd.d);
   }
   const removed=prev?prev.alive.filter(id=>alive.indexOf(id)<0):[];
-  const events=snap.events||[];const zonesChanged171=!prev||prev.gladiiaZonesJson171!==JSON.stringify(snap.gladiiaZones171||[]);
+  const events=snap.events||[];const tables195JSON=JSON.stringify([snap.flyingProjectiles195||[],snap.logosFields195||[],snap.ewProjectiles195||[]]),tablesChanged195=!prev||prev.tables195JSON!==tables195JSON;const zonesChanged171=!prev||prev.gladiiaZonesJson171!==JSON.stringify(snap.gladiiaZones171||[]);
   /* roster/vision：只在内容变化时补发。
      两个必须规避的坑：
        · 不能把「存活单位数/阶段」当变化信号 —— 每帧都变；
@@ -238,23 +238,23 @@ function buildDelta41(r,team,snap){
   if(!prev){
     /* 首帧：整份快照即是增量（客户端累积器此时为空） */
     const rj=JSON.stringify(snap.roster),vj=JSON.stringify(snap.vision);
-    r.delta41[team]={units:snap.units,alive:alive,rosterJson:rj,visionJson:vj,fields23:snap.fields23,gladiiaZonesJson171:JSON.stringify(snap.gladiiaZones171||[])};
+    r.delta41[team]={units:snap.units,alive:alive,rosterJson:rj,visionJson:vj,fields23:snap.fields23,tables195JSON,gladiiaZonesJson171:JSON.stringify(snap.gladiiaZones171||[])};
     return {d41:1,time:snap.time,winner:snap.winner,units:snap.units.slice(),removed:[],
-      events:events,gladiiaZones171:snap.gladiiaZones171||[],balance149k:snap.balance149k,balanceRevision149k:snap.balanceRevision149k,cost:snap.cost,fields23:snap.fields23||[],ceobeAxes149w:snap.ceobeAxes149w||[],harukaFields149y:snap.harukaFields149y||[],harukaWaves149y:snap.harukaWaves149y||[],swireTraps158:snap.swireTraps158||[],cqbwObjects1514:snap.cqbwObjects1514||[],gdglowMarks1516:snap.gdglowMarks1516||[],boards167:snap.boards167||[],warnings167:snap.warnings167||[],jungle163:snap.jungle163||null,wards160:snap.wards160||[],duskSummons1517:snap.duskSummons1517||[],swireShots158:snap.swireShots158||[],roster:snap.roster,vision:snap.vision,
+      events:events,gladiiaZones171:snap.gladiiaZones171||[],balance149k:snap.balance149k,balanceRevision149k:snap.balanceRevision149k,cost:snap.cost,fields23:snap.fields23||[],ceobeAxes149w:snap.ceobeAxes149w||[],harukaFields149y:snap.harukaFields149y||[],harukaWaves149y:snap.harukaWaves149y||[],swireTraps158:snap.swireTraps158||[],cqbwObjects1514:snap.cqbwObjects1514||[],gdglowMarks1516:snap.gdglowMarks1516||[],boards167:snap.boards167||[],warnings167:snap.warnings167||[],jungle163:snap.jungle163||null,wards160:snap.wards160||[],duskSummons1517:snap.duskSummons1517||[],flyingProjectiles195:snap.flyingProjectiles195||[],logosFields195:snap.logosFields195||[],ewProjectiles195:snap.ewProjectiles195||[],swireShots158:snap.swireShots158||[],roster:snap.roster,vision:snap.vision,
       ...(snap.fields23?{fields23:snap.fields23}:{}),changed:true};
   }
   else if(due){
     const rj=JSON.stringify(rosterForSend),vj=JSON.stringify(snap.vision);
     if(prev.rosterJson!==rj)roster=rosterForSend;
     if(prev.visionJson!==vj)vision=snap.vision;
-    r.delta41[team]={units:snap.units,alive:alive,rosterJson:rj,visionJson:vj,fields23:snap.fields23,gladiiaZonesJson171:JSON.stringify(snap.gladiiaZones171||[])};
-    const changed=!!(zonesChanged171||removed.length||units.length||events.length||roster||vision);
-    return {d41:1,time:snap.time,winner:snap.winner,units:units,removed:removed,events:events,gladiiaZones171:snap.gladiiaZones171||[],balance149k:snap.balance149k,balanceRevision149k:snap.balanceRevision149k,cost:snap.cost,fields23:snap.fields23||[],ceobeAxes149w:snap.ceobeAxes149w||[],harukaFields149y:snap.harukaFields149y||[],harukaWaves149y:snap.harukaWaves149y||[],swireTraps158:snap.swireTraps158||[],cqbwObjects1514:snap.cqbwObjects1514||[],gdglowMarks1516:snap.gdglowMarks1516||[],boards167:snap.boards167||[],warnings167:snap.warnings167||[],jungle163:snap.jungle163||null,wards160:snap.wards160||[],duskSummons1517:snap.duskSummons1517||[],swireShots158:snap.swireShots158||[],
+    r.delta41[team]={units:snap.units,alive:alive,rosterJson:rj,visionJson:vj,fields23:snap.fields23,tables195JSON,gladiiaZonesJson171:JSON.stringify(snap.gladiiaZones171||[])};
+    const changed=!!(tablesChanged195||zonesChanged171||removed.length||units.length||events.length||roster||vision);
+    return {d41:1,time:snap.time,winner:snap.winner,units:units,removed:removed,events:events,gladiiaZones171:snap.gladiiaZones171||[],balance149k:snap.balance149k,balanceRevision149k:snap.balanceRevision149k,cost:snap.cost,fields23:snap.fields23||[],ceobeAxes149w:snap.ceobeAxes149w||[],harukaFields149y:snap.harukaFields149y||[],harukaWaves149y:snap.harukaWaves149y||[],swireTraps158:snap.swireTraps158||[],cqbwObjects1514:snap.cqbwObjects1514||[],gdglowMarks1516:snap.gdglowMarks1516||[],boards167:snap.boards167||[],warnings167:snap.warnings167||[],jungle163:snap.jungle163||null,wards160:snap.wards160||[],duskSummons1517:snap.duskSummons1517||[],flyingProjectiles195:snap.flyingProjectiles195||[],logosFields195:snap.logosFields195||[],ewProjectiles195:snap.ewProjectiles195||[],swireShots158:snap.swireShots158||[],
       ...(roster?{roster:roster}:{}),...(vision?{vision:vision}:{}),changed:changed};
   } else {
-    r.delta41[team]={units:snap.units,alive:alive,rosterJson:prev.rosterJson,visionJson:prev.visionJson,fields23:snap.fields23,gladiiaZonesJson171:JSON.stringify(snap.gladiiaZones171||[])};
-    const changed=!!(zonesChanged171||removed.length||units.length||events.length);
-    return {d41:1,time:snap.time,winner:snap.winner,units:units,removed:removed,events:events,gladiiaZones171:snap.gladiiaZones171||[],balance149k:snap.balance149k,balanceRevision149k:snap.balanceRevision149k,cost:snap.cost,fields23:snap.fields23||[],ceobeAxes149w:snap.ceobeAxes149w||[],harukaFields149y:snap.harukaFields149y||[],harukaWaves149y:snap.harukaWaves149y||[],swireTraps158:snap.swireTraps158||[],cqbwObjects1514:snap.cqbwObjects1514||[],gdglowMarks1516:snap.gdglowMarks1516||[],boards167:snap.boards167||[],warnings167:snap.warnings167||[],jungle163:snap.jungle163||null,wards160:snap.wards160||[],duskSummons1517:snap.duskSummons1517||[],swireShots158:snap.swireShots158||[],changed:changed};
+    r.delta41[team]={units:snap.units,alive:alive,rosterJson:prev.rosterJson,visionJson:prev.visionJson,fields23:snap.fields23,tables195JSON,gladiiaZonesJson171:JSON.stringify(snap.gladiiaZones171||[])};
+    const changed=!!(tablesChanged195||zonesChanged171||removed.length||units.length||events.length);
+    return {d41:1,time:snap.time,winner:snap.winner,units:units,removed:removed,events:events,gladiiaZones171:snap.gladiiaZones171||[],balance149k:snap.balance149k,balanceRevision149k:snap.balanceRevision149k,cost:snap.cost,fields23:snap.fields23||[],ceobeAxes149w:snap.ceobeAxes149w||[],harukaFields149y:snap.harukaFields149y||[],harukaWaves149y:snap.harukaWaves149y||[],swireTraps158:snap.swireTraps158||[],cqbwObjects1514:snap.cqbwObjects1514||[],gdglowMarks1516:snap.gdglowMarks1516||[],boards167:snap.boards167||[],warnings167:snap.warnings167||[],jungle163:snap.jungle163||null,wards160:snap.wards160||[],duskSummons1517:snap.duskSummons1517||[],flyingProjectiles195:snap.flyingProjectiles195||[],logosFields195:snap.logosFields195||[],ewProjectiles195:snap.ewProjectiles195||[],swireShots158:snap.swireShots158||[],changed:changed};
   }
 }
 function credential(req){const tok=req.headers.authorization?.replace(/^Bearer /,'')||new URL(req.url,'http://local').searchParams.get('token');return tokens.get(tok);}

@@ -1,0 +1,21 @@
+{
+  "version":195,
+  "kind":"authoritative-projectile-integration-contract",
+  "runtimeAcceptance":false,
+  "pointHook":{"method":"projectileFields195","returns":["speedFactor","canExist"],"overlap":"minimum factor, no multiplication"},
+  "stepHook":{"method":"projectileStep195","sampleDistanceMaximum":0.25,"affectsActualHitSchedule":true},
+  "homingQueue":{"property":"pending13[].flying195","snapshot":"flyingProjectiles195","eventLink":"projectile195Id","clearEvent":"logos195projectileClear","outsideField":"original callback due time retained"},
+  "typedCollections":[
+    {"property":"ceobeProjectiles149w","kinds":"Ceobe Q/R free-flying projectiles"},
+    {"property":"schwarzProjectiles149m","kinds":"Schwarz Q piercing bullet"},
+    {"property":"swireShots158","kinds":"Swire coin shots"},
+    {"property":"harukaWaves149y","kinds":"Haruka travelling water wave"},
+    {"property":"cqbwObjects1514","kinds":"CQBW Q/R flight and E before landing only"},
+    {"property":"jungle163.shots","kinds":"Neutral orbs"},
+    {"property":"ewProjectiles195","kinds":"EW owner and shadow shots; point hook integrated by EW module"}
+  ],
+  "homingSources":["ordinary ranged AA","Exusiai ranged AA","Eyja summon AA","Schwarz AA/R","Ceobe AA/E","Haruka ranged AA","Silence medical projectile","Amiya caster/medic projectile","tower/base projectile","CQBW AA","Goldenglow AA/Q","Dusk AA/Q","Logos AA and new Q bolts"],
+  "excluded":["friendly projectiles","melee windups and delayed sword swings","persistent beams and E channels","already landed traps","ground damage zones","Mlynar R ranged-reach melee swing","Theresis sword shockwaves"],
+  "clearPolicy":{"reason":["expired","manual","death","interrupted"],"position":"actual current projectile position in the ending 240-degree field","cancelCallback":true,"releaseNativeFlightAndAmmoTokens":true},
+  "verificationRequired":"Both actual engines; actual launch/hit callbacks and typed collection movement, not metadata-only asserts or synthetic speed labels"
+}

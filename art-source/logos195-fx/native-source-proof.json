@@ -1,0 +1,1203 @@
+{
+  "kind": "reused-original-logos194-source",
+  "phaseKeys": {
+    "0:cast": "logos:logos_skill1_start_01",
+    "0:loop": "logos:logos_skill1_buff_01",
+    "1:loop": "logos:logos_skill2_buff_01",
+    "2:loop": "logos:logos_skill3_buff_01"
+  },
+  "rendererCounts": {
+    "logos:logos_skill1_start_01": 3,
+    "logos:logos_skill1_buff_01": 7,
+    "logos:logos_skill2_buff_01": 9,
+    "logos:logos_skill3_buff_01": 21
+  },
+  "nativeSourceHashes": [
+    {
+      "file": "art-source/vfx194/ranged/ordinary.js",
+      "sha256": "13048ad1a6aacb4009f5aa8f9e58df2f1e6e5a7ade8e3d558c177ef08dab210b"
+    },
+    {
+      "file": "art-source/vfx194/ranged/native-materials.js",
+      "sha256": "3c6ad28e5a3f1c3bc0736380db6a66622a98136129ba06a272fad9001b8deccb"
+    },
+    {
+      "file": "art-source/vfx194/ranged/body-space.js",
+      "sha256": "ef899ce5ae4e42a547867d7dd54e608f55a05b08a4906284e1b850e330f6fa2d"
+    },
+    {
+      "file": "art-source/vfx194/ranged/client.js",
+      "sha256": "cbd4c079d03612a077f841ecd2ed0bb2055da6a1a64e019c5aeec47f7c9cfa4f"
+    },
+    {
+      "file": "art-source/vfx194/ranged/custom-materials.js",
+      "sha256": "80bcc45d7bab2488d539d953068953672a01efeb686ae911dd9d41008b9283fa"
+    }
+  ],
+  "body": {
+    "hero": "logos",
+    "renderer": {
+      "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+      "pathID": "5252941236420642409",
+      "rawObjectSHA256": "8aca886de193be5dfb1a13eb733d42886d1052cb338894b53dea1102471e3b8f"
+    },
+    "skeletonDataAsset": {
+      "scale": 0.009999999776482582,
+      "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+      "pathID": "5230879633012341408",
+      "rawObjectSHA256": "a30367bf8783c6e19ef969d51dddaeb649358603dee758fb523591012a091c4d",
+      "skeletonSHA256": "f6fe452c5c12b7fc4a2fd3819c0c9067ac880383e4369243576299cc5eb59477",
+      "nativeSkeleton": {
+        "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+        "pathID": "-2397917745116681493",
+        "type": "TextAsset",
+        "rawObjectSHA256": "175cb27f78b609859ed14543879319dcb814a8041741aec6b9349fe94afab1c9",
+        "name": "char_4133_logos.skel",
+        "bytes": 756022,
+        "contentSHA256": "f6fe452c5c12b7fc4a2fd3819c0c9067ac880383e4369243576299cc5eb59477"
+      },
+      "raw": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 1,
+          "m_PathID": -6887505452609034000
+        },
+        "m_Name": "char_4133_logos_SkeletonData",
+        "atlasAssets": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 4385569926984041500
+          }
+        ],
+        "scale": 0.009999999776482582,
+        "skeletonJSON": {
+          "m_FileID": 0,
+          "m_PathID": -2397917745116681700
+        },
+        "isUpgradingBlendModeMaterials": 0,
+        "blendModeMaterials": {
+          "requiresBlendModeMaterials": 0,
+          "applyAdditiveMaterial": 0,
+          "additiveMaterials": [],
+          "multiplyMaterials": [],
+          "screenMaterials": []
+        },
+        "skeletonDataModifiers": [],
+        "fromAnimation": [],
+        "toAnimation": [],
+        "duration": [],
+        "defaultMix": 0,
+        "controller": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      }
+    },
+    "skinRootExcluded": {
+      "name": "DefaultSkin",
+      "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+      "pathID": "-1222110967596480919",
+      "rawObjectSHA256": "62a4336fd7b0d756367586000a68427faf2168972323485c47a56b72f127f9b9",
+      "p": [
+        0,
+        0,
+        0
+      ],
+      "r": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "s": [
+        1,
+        1,
+        1
+      ]
+    },
+    "controllerSpineScale": {
+      "value": 1,
+      "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+      "pathID": "-6382699740000188823",
+      "rawObjectSHA256": "93e623e00182677a14ef164ec3849b904689acb10e05f6cc0c9f89f1b5253c9f"
+    },
+    "rendererFromSkinRoot": [
+      {
+        "name": "FaceSwitcher",
+        "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+        "pathID": "8429200839004423785",
+        "rawObjectSHA256": "10d6d266165dc31615a322aefa5ba6e65dc8f533faaefe41daa750afe743db8b",
+        "p": [
+          0,
+          -0.1599999964237213,
+          -0.10000000149011612
+        ],
+        "r": [
+          0,
+          0,
+          -3.102349310779573e-8,
+          1
+        ],
+        "s": [
+          0.27000001072883606,
+          0.27000001072883606,
+          0.27000001072883606
+        ]
+      },
+      {
+        "name": "Front",
+        "cab": "CAB-ea79cf01b64b81c9d1ac29352df8c514",
+        "pathID": "5578100961834206825",
+        "rawObjectSHA256": "6c989fab103d2ec1385d9734aef6525d352ac964672538bb1285c066bb7475cc",
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "mapping": "displayRawSpineToWorld * inverse(nativeRendererFromSkinRoot * nativeAssetScale); root instance placement excluded"
+  },
+  "renderers": {
+    "logos:logos_skill1_start_01": [
+      {
+        "path": "static_offset/rotation_y/1/dg (2)",
+        "renderer": {
+          "pathID": "2917824240445044866",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "e13f7b5c379cf4ab1baf556939233670f60f3e8171aa04742a2132ca5bdc1975"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-7649056389327831991",
+            "shader": "Torappu/Particles/Dissolve/Dissolve AB",
+            "shaderSource": {
+              "pathID": "422379319589426989",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "f1a3c9b1fddfe4324c0d17cc4d02fe6ca41bc43552a5fc11def88d6744c1f336"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-7649056389327831991",
+              "rawObjectSHA256": "18a5437019bb19e37176d57a065d52ef3a53e121e2f40869e3d18a35e3d4ed07"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane007@1155bb6cd2ca"
+      },
+      {
+        "path": "static_offset/rotation_y/1/dg",
+        "renderer": {
+          "pathID": "4433048648400779394",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "c9808754f261ae9d2f71ab6015cfaf8994b1aa575e587dedceb53f77aa785a61"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-288907643861826912",
+            "shader": "Torappu/Particles/Dissolve/Dissolve AB",
+            "shaderSource": {
+              "pathID": "422379319589426989",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "f1a3c9b1fddfe4324c0d17cc4d02fe6ca41bc43552a5fc11def88d6744c1f336"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-288907643861826912",
+              "rawObjectSHA256": "7feda33e7620f989de22f2b87d02ee699ccebf18dde796f939b1326bcfa30eb6"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane007@1155bb6cd2ca"
+      },
+      {
+        "path": "static_offset/rotation_y/dg (1)",
+        "renderer": {
+          "pathID": "-3557057688275634046",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "1fc94fd84d0680367fa507b06eb25171b811d0dcd489d4dddbc021610a21b853"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:813995794575986317",
+            "shader": "Torappu/Particles/Dissolve/Dissolve AB",
+            "shaderSource": {
+              "pathID": "422379319589426989",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "f1a3c9b1fddfe4324c0d17cc4d02fe6ca41bc43552a5fc11def88d6744c1f336"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "813995794575986317",
+              "rawObjectSHA256": "d459fd7118abc572f8a009045ad86dcaeac3416941e4a631c38036206f41f7e6"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_plane_29@f713f61905c8"
+      }
+    ],
+    "logos:logos_skill1_buff_01": [
+      {
+        "path": "static_offset/rotation_y/andi (3)",
+        "renderer": {
+          "pathID": "4037044642251465652",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "c6464ee9b72b6fb448e54367bcaf2a91f1c15849bc930628742a0369efb6d2c2"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:5171213722857944959",
+            "shader": "Torappu/Particles/Additive",
+            "shaderSource": {
+              "pathID": "8628681890072029720",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "4f897ef21361be25af8fadc4ebe27c62e5fc0afa3ab3882f183daba6e9719046"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "5171213722857944959",
+              "rawObjectSHA256": "5401d40785e3ae8fcc4cb860cef0ef969c6c164387e2f8fae2345658f223d5e2"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Quad@9c09568c3b08"
+      },
+      {
+        "path": "static_offset/rotation_y/yan (1)",
+        "renderer": {
+          "pathID": "8321721549090186164",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "c3613fb6933c324fdd767ac94ec876b64142d23097523bfbddb7f44665c8a013"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-5029997332451275910",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-5029997332451275910",
+              "rawObjectSHA256": "1b8d2a9108f2efa399b04460a481fd92277149b42e5d811a1633326afd39a39d"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane002@56e605d3f834"
+      },
+      {
+        "path": "static_offset/rotation_y/yan",
+        "renderer": {
+          "pathID": "-9006668991396191308",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "dcff554b10809c3adb53ea7e201095ac10df7fc011aed99a276de9e225af6ff1"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-1460619444895918446",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-1460619444895918446",
+              "rawObjectSHA256": "895f70b40bf135c54906b2e9b3ee9e74e0e96864e4d493e4febe160b28515b98"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane001@fd9d0f573640"
+      },
+      {
+        "path": "static_offset/rotation_y/andi (2)",
+        "renderer": {
+          "pathID": "1856580541733987252",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "5e8a97e1254a5be711bd8cd9be613009b08e9dbc0b3e38cef9a10d136f3570ff"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:6255658134618891494",
+            "shader": "Torappu/Particles/AlphaBlend",
+            "shaderSource": {
+              "pathID": "757084602282282584",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "dc0828d18729b792950d0887a44fbf2ddd55021736a451a9013fbba618c4c0d4"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "6255658134618891494",
+              "rawObjectSHA256": "2beaeb25d33bb48dee0a6dd02146bfbd49363c97259974dd17ab3a069633b672"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Quad@9c09568c3b08"
+      },
+      {
+        "path": "static_offset/rotation_y/quan_black",
+        "renderer": {
+          "pathID": "5198539662622385076",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "f32898a1f7c4c2cd00e5a452e9a888adb2395080f3c6956b82ddf5788d7c6025"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:1497075742970822473",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "1497075742970822473",
+              "rawObjectSHA256": "13566a901c81264f1008652dcdc18d7f5a733e902aa4b246972efd5535624b42"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_ring_06_3_4@88b7643873f9"
+      },
+      {
+        "path": "static_offset/rotation_y/quan_orange_add",
+        "renderer": {
+          "pathID": "-2308238369617157196",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "f398969d55cf6a507d6d64f510166233786ef70e0f0ceb5aae79c9437ac10de6"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:6164995543170513838",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "6164995543170513838",
+              "rawObjectSHA256": "ede71b9b2a026eeaa2180d8e2d000f147d2164715dc18216aa3715c3a0e73028"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_ring_05_2@551d3114f9b0"
+      },
+      {
+        "path": "static_offset/rotation_y/line",
+        "renderer": {
+          "pathID": "-7143344982575881292",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "1d41df57cd70feb18d1ef7107cd2d4e0f5143665c21665661ac3a9099f08a3cb"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-1785990756811719168",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-1785990756811719168",
+              "rawObjectSHA256": "8b116d22fe2fe77b7cf6ba277de8bc9937461f13543c0a429b2ddfba943a5f0b"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_ring_06_3_4@88b7643873f9"
+      }
+    ],
+    "logos:logos_skill2_buff_01": [
+      {
+        "path": "static_offset/rotation_y/quan_black_ab",
+        "renderer": {
+          "pathID": "5071340710776190101",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "d0e9493e0d3b1f48faf98fd3e2c1b8bc4de67b4517900484e5459872f24274a9"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-4351014578753320162",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-4351014578753320162",
+              "rawObjectSHA256": "cdc1fb07af23723fd4dff380fc394195ef2d9af55554a85f7fa7643ab4100f57"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:RingC02@ca0b61e5320c"
+      },
+      {
+        "path": "static_offset/rotation_y/quan_blue_add",
+        "renderer": {
+          "pathID": "9073446600118154389",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "f7503485ca36f154ba4bc1ddb91accab0b3cdd120f38cb87e7739b8ddf065987"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-9105476599863591545",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-9105476599863591545",
+              "rawObjectSHA256": "4c78f872466db316dc7402a8ae70eb252277e9c46a0d2f3fbbc96256ee3818ad"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_ring_03_4@6e234ba61de8"
+      },
+      {
+        "path": "static_offset/rotation_y/quan_orange_add",
+        "renderer": {
+          "pathID": "1654200835000218773",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "9470536262a4f13a90beced78979c7ba7ffbfd0fd5aed6cb4755e4d9e2e0bcf4"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-9141093803126155470",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-9141093803126155470",
+              "rawObjectSHA256": "8d2a0ee7bee0a9346ef2de0823b540e0dda6cf17392e73ffd90d96f13945dc22"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_ring_12@3ad2cfa28b7b"
+      },
+      {
+        "path": "static_offset/rotation_y/02 (2)",
+        "renderer": {
+          "pathID": "7779768347465790613",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "5aa2706fbdd4d7c13d7e1e31300c0f775e0fa324adcc021e328a70352eff236d"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:2448782908496176058",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "2448782908496176058",
+              "rawObjectSHA256": "c71eeb76965d3f76796f402a6ba856ddb46afcae92a1e461a0bb370285a83f88"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane002@cbcc2c904436"
+      },
+      {
+        "path": "static_offset/rotation_y/02",
+        "renderer": {
+          "pathID": "5981100823261197461",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "4eb1b306bc4fdf49d6c84e63bccedb4273a4f83a8fe376871044a0af18a5e9b5"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:6448419323316744017",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "6448419323316744017",
+              "rawObjectSHA256": "28df6e28262b3033e648c9d92f623cd3d84299d9e2b04c38157de15e154a4120"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane002@cbcc2c904436"
+      },
+      {
+        "path": "static_offset/rotation_y/01 (1)",
+        "renderer": {
+          "pathID": "-807593104466922347",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "7ccb47cc8a0b48d7ac648aa60c2d3c30b1970dd553bec3d653ad23898c22c654"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:2448782908496176058",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "2448782908496176058",
+              "rawObjectSHA256": "c71eeb76965d3f76796f402a6ba856ddb46afcae92a1e461a0bb370285a83f88"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane002@cbcc2c904436"
+      },
+      {
+        "path": "static_offset/rotation_y/01",
+        "renderer": {
+          "pathID": "4370121657753711765",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "8c91953913930d8ac1ca4e872c24042d7968dbbfe6e27a1c9dc0498e26d3a167"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:6448419323316744017",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "6448419323316744017",
+              "rawObjectSHA256": "28df6e28262b3033e648c9d92f623cd3d84299d9e2b04c38157de15e154a4120"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane002@cbcc2c904436"
+      },
+      {
+        "path": "static_offset/rotation_y/andi (2)",
+        "renderer": {
+          "pathID": "1905258248741893269",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "1adf53227bbcf98bb649b0341aecdb4342fb4f506f24552c3a2d11b99313cce2"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:3554072903069245803",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "3554072903069245803",
+              "rawObjectSHA256": "68653f58d3dcd0098feb94b6eeb73d9092f260bccddbf45c1b69e82941ea9d02"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Quad@9c09568c3b08"
+      },
+      {
+        "path": "static_offset/rotation_y/andi (1)",
+        "renderer": {
+          "pathID": "-39358138116688747",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "28abfdad564e34dcf1438567cf805ebac0dac54c9765158732d799a19f88e5b9"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:1653702410600500000",
+            "shader": "Torappu/Particles/AlphaBlend",
+            "shaderSource": {
+              "pathID": "757084602282282584",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "dc0828d18729b792950d0887a44fbf2ddd55021736a451a9013fbba618c4c0d4"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "1653702410600500000",
+              "rawObjectSHA256": "66da8a2ebf917d60844557771f88a0d66ea6e0ee9075226e4f45755d7d6bdfb7"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Quad@9c09568c3b08"
+      }
+    ],
+    "logos:logos_skill3_buff_01": [
+      {
+        "path": "static_offset/rotation_y/quan_black_ab",
+        "renderer": {
+          "pathID": "8493446191450132874",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "512b213f8ec517fabbee1dea36682d9496b43999496bf706df2bd5c7809d7f8e"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-4351014578753320162",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-4351014578753320162",
+              "rawObjectSHA256": "cdc1fb07af23723fd4dff380fc394195ef2d9af55554a85f7fa7643ab4100f57"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:RingC02@ca0b61e5320c"
+      },
+      {
+        "path": "static_offset/rotation_y/q_glow (3)",
+        "renderer": {
+          "pathID": "-4521797741936143990",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "3d6cb871e705bc2caabfae40406a1db9e5c40786daf18efbc876cb1e0b1906ee"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-731053083901920549",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-731053083901920549",
+              "rawObjectSHA256": "07d624029c9220b67d6c6e6a0fa0a2b2529035072550ef8bf10918692ebed25c"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:sss_daoguang@c2d02be0f8b1"
+      },
+      {
+        "path": "static_offset/rotation_y/q_glow (2)",
+        "renderer": {
+          "pathID": "-1846428930626449014",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "38bb58d31ec985524f05eb1f47177f8f47d54bb2d1b58dff5ef9b488b6ba7f88"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-731053083901920549",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-731053083901920549",
+              "rawObjectSHA256": "07d624029c9220b67d6c6e6a0fa0a2b2529035072550ef8bf10918692ebed25c"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:sss_daoguang@c2d02be0f8b1"
+      },
+      {
+        "path": "static_offset/rotation_y/q_glow (1)",
+        "renderer": {
+          "pathID": "-212203328422178422",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "d486058caf26411589ed66edb4c4923e82167c21fd3c1144c1786da30bde80ed"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-731053083901920549",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-731053083901920549",
+              "rawObjectSHA256": "07d624029c9220b67d6c6e6a0fa0a2b2529035072550ef8bf10918692ebed25c"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:sss_daoguang@c2d02be0f8b1"
+      },
+      {
+        "path": "static_offset/rotation_y/q_glow",
+        "renderer": {
+          "pathID": "-5082440095715192438",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "f9299edf01d847791be7a3deba016f2568d1b6e5f0535256a4f748b7bd90dbd7"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-731053083901920549",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-731053083901920549",
+              "rawObjectSHA256": "07d624029c9220b67d6c6e6a0fa0a2b2529035072550ef8bf10918692ebed25c"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:sss_daoguang@c2d02be0f8b1"
+      },
+      {
+        "path": "static_offset/rotation_y/andi (1)",
+        "renderer": {
+          "pathID": "2697981765737550218",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "8e0695aa96d6d49ad133815f6b0d6d9ea2f9486dceec26446f748424caca0581"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-3325024643365385509",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-3325024643365385509",
+              "rawObjectSHA256": "37fe5fd86777c953846f1309987da072c2c270ca344b77bdc4c8a625e26e077b"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Quad@9c09568c3b08"
+      },
+      {
+        "path": "static_offset/rotation_y/andi",
+        "renderer": {
+          "pathID": "-7987992633549221494",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "3333a19566ffa4ba1b8087b0dbed36eb94ad7b77e317fb135980b54c1cdcb5c6"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-6612495615064240893",
+            "shader": "Torappu/Particles/AlphaBlend",
+            "shaderSource": {
+              "pathID": "757084602282282584",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "dc0828d18729b792950d0887a44fbf2ddd55021736a451a9013fbba618c4c0d4"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-6612495615064240893",
+              "rawObjectSHA256": "7ac98a15a22693b2db082615012dacdc75bc3cbccc46e34e47bf4867751c4b10"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Quad@9c09568c3b08"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_03",
+        "renderer": {
+          "pathID": "2371354685141979530",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "e92e4baee80ef24bcd0df7aa024b9b52804c06ac2ecfe7a75a1b184721de5b7e"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:3409561048337787384",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "3409561048337787384",
+              "rawObjectSHA256": "1b1886f998f6fc85c1e094d61d6e45ccc1bc87fb49df262b9c96350492087918"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_plane_50_2@58700b31cbbf"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_black (3)",
+        "renderer": {
+          "pathID": "9208863312208171402",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "dcc24f8c3c6bc7252b798a3833944df7e2cc1be336623de7d1a569b8034c2758"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-1372703060035022501",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-1372703060035022501",
+              "rawObjectSHA256": "07afae684e1e62c828f3f73f581ee3c57407e6f7007d10ca2e810f64287c48f1"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_plane_50_2@58700b31cbbf"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_02",
+        "renderer": {
+          "pathID": "4315748138361459082",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "3831d59cfdfd2bff1a4d2c1dd2495146a556ccb29370e03b676241550240f483"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:3409561048337787384",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "3409561048337787384",
+              "rawObjectSHA256": "1b1886f998f6fc85c1e094d61d6e45ccc1bc87fb49df262b9c96350492087918"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_plane_50_2@58700b31cbbf"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_black (2)",
+        "renderer": {
+          "pathID": "-4376710921739202166",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "2f4534511a0750658333ca393b9725609e4b6bb116fdbe551ab75933add6055e"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-1372703060035022501",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-1372703060035022501",
+              "rawObjectSHA256": "07afae684e1e62c828f3f73f581ee3c57407e6f7007d10ca2e810f64287c48f1"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_plane_50_2@58700b31cbbf"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_01",
+        "renderer": {
+          "pathID": "1068971899567313290",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "e27314c1ce3c83b6e88c7ae8dfad5c742a116fa40339dbadfa9e47517f063d78"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:3409561048337787384",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "3409561048337787384",
+              "rawObjectSHA256": "1b1886f998f6fc85c1e094d61d6e45ccc1bc87fb49df262b9c96350492087918"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane005@140822286954"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_black (1)",
+        "renderer": {
+          "pathID": "-6687841804062125686",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "508c513cbdeee6ce5ccec78799116547a0a3861776a867349a9764601614668a"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-1372703060035022501",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-1372703060035022501",
+              "rawObjectSHA256": "07afae684e1e62c828f3f73f581ee3c57407e6f7007d10ca2e810f64287c48f1"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane005@140822286954"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_0",
+        "renderer": {
+          "pathID": "-6578282281259855478",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "7f8af6d19a8cd38c94a3fec230ecbd348b11f2d488237a8079e7df3dd9b20f41"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:3409561048337787384",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "3409561048337787384",
+              "rawObjectSHA256": "1b1886f998f6fc85c1e094d61d6e45ccc1bc87fb49df262b9c96350492087918"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane005@140822286954"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu_black",
+        "renderer": {
+          "pathID": "7417316493282021770",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "faa3c9db50d655fd160e739c9ceb9239f44a7d952d4931211ebd6f4102fb8f5b"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-1372703060035022501",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-1372703060035022501",
+              "rawObjectSHA256": "07afae684e1e62c828f3f73f581ee3c57407e6f7007d10ca2e810f64287c48f1"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane005@140822286954"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu (3)",
+        "renderer": {
+          "pathID": "-7143332314348744310",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "93ae01edc6931dc05d9f9f0a8e65fdbde22083a77b093dde0c73217204d9cb00"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-6673891930926561649",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-6673891930926561649",
+              "rawObjectSHA256": "8d58e0e7e029b118824b1a717955f1481db4e9e0a59003a66f9612f608082485"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_plane_46@059c94a3a6b4"
+      },
+      {
+        "path": "static_offset/rotation_y/qiliu (2)",
+        "renderer": {
+          "pathID": "3083131071565828490",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "67917b3e233588383793b1a5425d5d9eadfba88d26d2fcc77f109c951f873511"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-6673891930926561649",
+            "shader": "Torappu/Particles/Disturb/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-2057019055204260810",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "11f3b7f4e32235c25dbd02edcaa666d15a2a1a3c35ed6e841bf8e3104f253a25"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-6673891930926561649",
+              "rawObjectSHA256": "8d58e0e7e029b118824b1a717955f1481db4e9e0a59003a66f9612f608082485"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:general_plane_46@059c94a3a6b4"
+      },
+      {
+        "path": "static_offset/rotation_y/quan_03",
+        "renderer": {
+          "pathID": "6396517189047914890",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "673347020ccb2cb160ad67af51051cf5f32efd34a67db9e30bb9f3f0b2a68eb6"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-3258234616892982816",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-3258234616892982816",
+              "rawObjectSHA256": "83f9e7542ed0a2300c1ddf5876d32fbef7d1e6b7317668d739954f6aaea2285a"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane004@45c910eb1c99"
+      },
+      {
+        "path": "static_offset/rotation_y/quan_02",
+        "renderer": {
+          "pathID": "4742457814268547466",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "00c5a89117f768b51f94cc554dc37dd3902caebf306c17804b39e4d41653d56a"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-3258234616892982816",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-3258234616892982816",
+              "rawObjectSHA256": "83f9e7542ed0a2300c1ddf5876d32fbef7d1e6b7317668d739954f6aaea2285a"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane003@dcef2a95a9f6"
+      },
+      {
+        "path": "static_offset/rotation_y/quan_01",
+        "renderer": {
+          "pathID": "8799938365108294026",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "7ec8b041e161cf5f77d55135ae4dcca5ec0b709412defc8977b34486cce599d2"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-7594719559820855685",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-7594719559820855685",
+              "rawObjectSHA256": "8b18202ccdd6f9a1aa9cd94e8207d3178319598da3322655a476688399251ed4"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane002@a979be16738a"
+      },
+      {
+        "path": "static_offset/rotation_y/quan",
+        "renderer": {
+          "pathID": "5432028271691534730",
+          "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+          "rawObjectSHA256": "966bf53e2de1dc4c16a411216b1528353898972a239b9534149338d779f2594f"
+        },
+        "material": [
+          {
+            "key": "ranged194ordinary:logos:CAB-edbed401d6c527c6be2c1469e635bbae:-7594719559820855685",
+            "shader": "Torappu/Particles/Ram/Disturb(CustomData)",
+            "shaderSource": {
+              "pathID": "-4133577075748414779",
+              "cab": "CAB-1b70e77fd118dea4a32415ac87839ac6",
+              "rawObjectSHA256": "1af71fc71571f7c8e42cef0e36df32358dcb7b8cddeec42ccbd87c547fbdf2fe"
+            },
+            "source": {
+              "cab": "CAB-edbed401d6c527c6be2c1469e635bbae",
+              "pathID": "-7594719559820855685",
+              "rawObjectSHA256": "8b18202ccdd6f9a1aa9cd94e8207d3178319598da3322655a476688399251ed4"
+            }
+          }
+        ],
+        "mesh": "ranged194ordinary:logos:Plane001@f65bcc9c4a4d"
+      }
+    ]
+  },
+  "adaptation": {
+    "originalAssetsUnchanged": true,
+    "field": {
+      "rad": 18,
+      "arc": 240,
+      "shaderClip": "world XZ, discard rear120 and radius overflow"
+    },
+    "beam": "existing nBeam10 trail_65 asset/geometry convention"
+  },
+  "existingBeamOwner": {
+    "file": "game/assets/runtime-05-98888b5f57de1cbf2f91.js",
+    "runtimeSHA256": "98888b5f57de1cbf2f910f6db25b03114fd1f972f2a94f45f19b8782277e3d48",
+    "functionName": "nBeam10",
+    "sourceSHA256": "a7744ac53c4102cdff407519e007302d71ac418b1c10c282f60c5d1e345dceb7",
+    "textureAlias": "trail_65",
+    "originalWidth": 1.5
+  }
+}

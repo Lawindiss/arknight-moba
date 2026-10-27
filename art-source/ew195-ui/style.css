@@ -1,0 +1,7 @@
+html.ew195UIActive .skillAction.ew195Disabled img,html.ew195UIActive .mobileSkill149o.ew195Disabled img{filter:grayscale(.65) brightness(.62)}
+html.ew195UIActive .skillAction.ew195Active{border-color:#d4bd78}
+html.ew195UIActive #mobileSkill0 .mobileState149o,html.ew195UIActive #mobileSkill1 .mobileState149o,html.ew195UIActive #mobileSkill2 .mobileState149o{font-size:9px;line-height:11px;white-space:nowrap;max-width:86px}
+#ewSkillDetails195{margin:4px 0;padding:7px 9px;border:1px solid #7e999166;max-height:42vh;overflow-y:auto;text-align:left;box-sizing:border-box}
+#ewSkillDetails195[hidden]{display:none!important}
+#ewSkillDetails195 summary{font:600 12px/18px 'Microsoft YaHei',sans-serif;cursor:pointer;color:#f0dfab}
+#ewSkillDetails195 p{font:11px/17px 'Microsoft YaHei',sans-serif;white-space:pre-line;margin:8px 0;color:#e0ece8}

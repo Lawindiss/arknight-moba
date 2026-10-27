@@ -1,0 +1,56 @@
+{
+  "kind": "logos195-ui-contract-proposal",
+  "status": "core-schema-confirmed-source-ready-gpu-pending",
+  "coreWrites": false,
+  "assets": [],
+  "snapshotSource": "LAN.me.logos195",
+  "requestedFields": {
+    "life": "actual owner life",
+    "progress": "authoritative partial evolution progress0..99.999",
+    "credits": "authoritative pending evolution count",
+    "evolved": "array3 booleans",
+    "canEvolve": "array3 actual eligibility booleans",
+    "nextQEnhanced": "authoritative token",
+    "nextEEnhanced": "authoritative token",
+    "Qactive": "boolean",
+    "Qremaining": "core-computed duration",
+    "Eactive": "boolean",
+    "Eremaining": "core-computed duration",
+    "Ractive": "boolean",
+    "Rremaining": "core-computed duration",
+    "skillCd": "array3 actual cooldown",
+    "gates": "array3 actual canCast/canCancel/reason"
+  },
+  "evolutionAction": {
+    "proposedIntent": {
+      "type": "evolveLogos195",
+      "i": "0|1|2"
+    },
+    "rootConfirmationRequired": false,
+    "triggers": [
+      "same PC skillLearn blue+ explicit click",
+      "same mobileLearn blue+ explicit touch",
+      "explicit Ctrl+Q/E/R only if native wrapper confirms priority"
+    ],
+    "priority": "Native canLearn(i) yellow upgrade wins for the same slot. Never show separate overlapping yellow/blue buttons. Never auto-evolve."
+  },
+  "compactRows": {
+    "containers": [
+      "playerResources194",
+      "playerMobileResources194"
+    ],
+    "maximumRows": 4,
+    "planned": [
+      "progress and available evolution count",
+      "combined next-Q/next-E enhancement tokens only when active",
+      "Q actual remaining only when active",
+      "E or R actual remaining only when active"
+    ],
+    "headRows": 0,
+    "uiTimers": false
+  },
+  "independentOwnerDirectory": "art-source/logos195-ui",
+  "pendingActualGPU": "After root final installed SHA only; narrow PC/mobile actions, no unrelated operator retest",
+  "formatBridgeDependency": "EW195 UI installed first; compact195:true precise text/description",
+  "CPUProof": "reports/logos195-ui/cpu-r1.json"
+}

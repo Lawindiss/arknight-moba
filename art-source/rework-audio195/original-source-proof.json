@@ -1,0 +1,53 @@
+{
+  "kind": "original-route37-audio-source-proof",
+  "file": "game/assets/runtime-05-f6bbd6d08981eb384cc5.js",
+  "runtimeSHA256": "f6bbd6d08981eb384cc5ce6d8365bea4004d53e5110b9ef726ff34d84fb88a37",
+  "mapSHA256": "31d328eb5f259d17c7d6dc6ce5867ec5306ae2be3b5ec78e476f81cce09d1f72",
+  "routeAndLoopSHA256": "90f2d87b12d8b3b849622719fd6a2ed822be8dc2d8cd4f9ea87b4698cab342d4",
+  "maps": {
+    "wisdel": {
+      "cast": [
+        "b_char_atkboost",
+        "b_char_atkboost",
+        "b_char_atkboost"
+      ],
+      "attack": [
+        "p_atk_dkmrcaygnfr_n",
+        "p_atk_dkmrcaygnfr_d",
+        "p_atk_dkmrcaygnfr_h",
+        "p_atk_dkmrcaygnfr_s"
+      ],
+      "hit": [
+        "p_imp_dkmrcaygn_n",
+        "p_imp_dkmrcaygn_d",
+        "p_imp_dkmrcaygn_h",
+        "p_imp_dkmrcaygn_s"
+      ]
+    },
+    "logos": {
+      "cast": [
+        "p_skill_mgcqilpnsd",
+        "b_char_atkboost",
+        "p_skill_mgcqilpnae"
+      ],
+      "attack": [
+        "p_atk_mgcqilpnfr_n",
+        "p_atk_mgcqilpnfr_d",
+        "p_atk_mgcqilpnfr_h",
+        "p_atk_mgcqilpnfr_s"
+      ],
+      "hit": [
+        "p_imp_mgcqilpn_n",
+        "p_imp_mgcqilpn_d",
+        "p_imp_mgcqilpn_h",
+        "p_imp_mgcqilpn_s"
+      ],
+      "loop": {
+        "2": "p_skill_mgcqilpnfld"
+      }
+    }
+  },
+  "originalSfxMuteControlFound": false,
+  "BgmEnabledUsedAsSfxMute": false,
+  "newSourceBus": false
+}

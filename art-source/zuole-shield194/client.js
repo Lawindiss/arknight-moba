@@ -48,7 +48,7 @@ const ZUOLE_SHIELD194=(()=>{
   for(const r of part.h.rows)r.mesh.material.uniforms.zuoleShieldOpacity194.value=strength;
  }
  function update(h,u,snap){const a=actor(u);if(!a){for(const p of h.parts)p.g.root.visible=false;return;}if(a.side!==h.side){for(const p of h.parts)releaseGroup(p);h.parts=[group(h,'zuole_shield_'+a.side+'_01',a),group(h,'zuole_shield_02',a)];h.side=a.side;}
-  h.shieldRemaining=u.shield;h.buffRemaining=u.buffs.zuole1.t;h.ratio=Math.min(1,Math.max(0,u.shield/Math.max(1,u.maxHp*.9)));h.actor=a;h.strength=.55+.45*h.ratio;const age=NATIVE10.clock-h.born;
+  h.shieldRemaining=u.shield;h.buffRemaining=u.buffs.zuole1.t;const shieldRatio=db.shieldRatios194[Math.max(0,Math.min(4,(u.skillLv?.[1]||1)-1))];h.ratio=Math.min(1,Math.max(0,u.shield/Math.max(1,u.maxHp*shieldRatio)));h.actor=a;h.strength=.55+.45*h.ratio;const age=NATIVE10.clock-h.born;
   for(const part of h.parts){part.g.root.visible=true;const mapping=place(part.g.root,a);h.mapping=mapping.matrix.toArray();if(part.effect==='zuole_shield_02'){poseSkeleton(a.model,a.x,a.z,a.direction,a.size*CHAR_SCALE);const bone=a.model.skeleton.findBone(db.skin[a.side].special0.bone);if(!bone){part.g.root.visible=false;continue;}const depth=new THREE.Vector3(a.x,0,a.z).project(camera).z,world=new THREE.Vector3(bone.worldX/(fxCanvas.width*.5),bone.worldY/(fxCanvas.height*.5),depth).unproject(camera),local=part.g.root.worldToLocal(world.clone());part.h.nodes.get(part.nativeRoot).position.copy(local);h.nativeBone=db.skin[a.side].special0.bone;}animatePart(part,age,h.strength);}
  }
  function release(h){for(const p of h.parts)releaseGroup(p);h.parts.length=0;}

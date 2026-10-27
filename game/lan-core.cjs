@@ -1328,12 +1328,16 @@ installRelicSmallCore149q(Match);
 function installCeobe149w(Match){
  const P=Match.prototype,O={};for(const k of ['stats','skill','attack','damage','tick','snapshot','assignRoles38'])O[k]=P[k];
  const isCeobe=p=>p?.hero==='ceobe',D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),building=u=>['tower','base'].includes(u?.kind),spec=m=>m.c.heroes.ceobe.mechanics149w;
+/* CEOBE_E194_CORE_BEGIN */
+ // The existing hot-knife cadence uses exactly this live AS / level-1 base AS basis.
+ P.ceobeAmmo194=function(p){const base=Number(this.base149k(p).as)||.76,ratio=Math.max(0,Number(p.as)||0)/Math.max(.05,base);return Math.max(10,Math.min(20,Math.floor(10*ratio+1e-9)));};
+/* CEOBE_E194_CORE_END */
  const rank=(p,i)=>Math.max(0,Math.min(i===2?2:4,(p.skillLv?.[i]||1)-1));
  const state=p=>p.ceobeState149w||(p.ceobeState149w={target:null,stacks:0,last:-Infinity,life:0,seq:0,wasAlive:p.alive});
  const live=(p,life)=>p.alive&&state(p).life===life;
  P.ceobeCooldown149w=function(p,i){return [spec(this).q,spec(this).e,spec(this).r][i].cd[rank(p,i)]*100/(100+Math.max(0,p.haste||0));};
  P.stats=function(p){const r=O.stats.call(this,p);if(isCeobe(p)&&this.c.heroes.ceobe){state(p);if(p.buffs.ceobe1)p.speed*=1+spec(this).e.moveBonus;p.range=this.baseRange149k(p);p.atkCd=p.buffs.ceobe1?Math.max(spec(this).e.minimumInterval,spec(this).e.interval*(this.base149k(p).as||.76)/Math.max(.05,p.as)):1/Math.max(.25,p.as);}return r;};
- P.endCeobe149w=function(p,reason='cancel'){if(!p.buffs.ceobe1)return false;delete p.buffs.ceobe1;p.skillCd[1]=this.ceobeCooldown149w(p,1);this.stats(p);this.emit({type:'ceobeVolley149w',from:p.id,hero:'ceobe',active:false,ammo:0,max:spec(this).e.ammo,duration:0,reason,x:p.x,z:p.z,team:p.team});return true;};
+ P.endCeobe149w=function(p,reason='cancel'){if(!p.buffs.ceobe1)return false;const castMax=p.buffs.ceobe1.maxCharges;delete p.buffs.ceobe1;p.skillCd[1]=this.ceobeCooldown149w(p,1);this.stats(p);this.emit({type:'ceobeVolley149w',from:p.id,hero:'ceobe',active:false,ammo:0,max:castMax,duration:0,reason,x:p.x,z:p.z,team:p.team});return true;};
  P.clearCeobe149w=function(p,reason='death'){
   const s=state(p);s.life++;s.target=null;s.stacks=0;s.last=-Infinity;s.wasAlive=p.alive;if(s.windup)s.windup.cancelled=true;
   for(const a of this.ceobeAxes149w||[])if(a.owner===p.id&&!a.done){a.done=true;this.emit({type:'ceobeAxe149w',action:'expire',active:false,from:p.id,hero:'ceobe',axeId:a.id,x:a.x,z:a.z,reason,team:p.team});}
@@ -1377,7 +1381,7 @@ function installCeobe149w(Match){
   if(!validPoint(point)||D(p,point)<.01)point={x:p.x+(p.face>=0?1:-1)*10,z:p.z};
   const from={x:p.x,z:p.z},len=D(p,point)||1,dx=(point.x-p.x)/len,dz=(point.z-p.z)/len,life=state(p).life,boost=p.buffs.ceobe1?1+s.e.damageBonus:1;
   p.mp-=sk.mana;this.cancelRecall(p,'技能中断');p.anim='attack';p.animUntil=this.t+.45;if(Math.abs(dz)>.01)p.face=dz>=0?1:-1;
-  if(i===1){const b=p.buffs.ceobe1={t:s.e.duration,duration:s.e.duration,slot:1,charges:s.e.ammo,maxCharges:s.e.ammo};this.beginAmmo149m(p,1,b,s.e.ammo);p.skillCd[1]=0;this.stats(p);this.emit({type:'skill',from:p.id,hero:'ceobe',slot:1,x:p.x,z:p.z,ox:from.x,oz:from.z,team:p.team});this.emit({type:'ceobeVolley149w',from:p.id,hero:'ceobe',active:true,ammo:s.e.ammo,max:s.e.ammo,duration:s.e.duration,x:p.x,z:p.z,team:p.team});return true;}
+  if(i===1){const castMax=this.ceobeAmmo194(p);p.ceobeLastMax194=castMax;const b=p.buffs.ceobe1={t:s.e.duration,duration:s.e.duration,slot:1,charges:castMax,maxCharges:castMax,castMax194:castMax};this.beginAmmo149m(p,1,b,castMax);p.skillCd[1]=0;this.stats(p);this.emit({type:'skill',from:p.id,hero:'ceobe',slot:1,x:p.x,z:p.z,ox:from.x,oz:from.z,team:p.team});this.emit({type:'ceobeVolley149w',from:p.id,hero:'ceobe',active:true,ammo:castMax,max:castMax,duration:s.e.duration,x:p.x,z:p.z,team:p.team});return true;}
   p.skillCd[i]=this.ceobeCooldown149w(p,i);
   const range=i===0?this.range149k(p,s.q.range):Math.max(s.r.range,Math.hypot((this.map.halfX||84)*2,(this.map.halfZ||this.map.halfX||84)*2)+4),to={x:from.x+dx*range,z:from.z+dz*range},weapon=i===0?'axe':'spear';
   this.emit({type:'skill',from:p.id,hero:'ceobe',slot:i,x:to.x,z:to.z,ox:from.x,oz:from.z,team:p.team});
@@ -1397,7 +1401,7 @@ function installCeobe149w(Match){
   const s=spec(this),b=p.buffs.ceobe1,empowered=!!b,weapon=empowered?'knife':'normal',slot=empowered?1:-1,from={x:p.x,z:p.z},target={x:u.x,z:u.z},life=state(p).life,n=p.ad+(p.ap||0)*s.basic.ap,boost=empowered?1+s.e.damageBonus:1,flight=Math.max(.08,D(from,u)/s.basic.speed);
   p.cd=empowered?Math.max(s.e.minimumInterval,s.e.interval*(this.base149k(p).as||.76)/Math.max(.05,p.as)):p.atkCd;p.anim='attack';p.animUntil=this.t+Math.min(.45,p.cd);if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
   let ammo=b?.charges||0;if(b){ammo=this.consumeAmmo149m(p,1,1,b);if(ammo<=0)this.endCeobe149w(p,'ammo');}
-  this.emit({type:'attack',from:p.id,to:u.id,hero:'ceobe',slot,x:u.x,z:u.z,ox:from.x,oz:from.z,team:p.team,flight40:flight});const shot=this.ceobeShot149w(p,weapon,slot,from,target,{to:u.id,target:u.id,flight,ammo,max:s.e.ammo,width:1});
+  this.emit({type:'attack',from:p.id,to:u.id,hero:'ceobe',slot,x:u.x,z:u.z,ox:from.x,oz:from.z,team:p.team,flight40:flight});const shot=this.ceobeShot149w(p,weapon,slot,from,target,{to:u.id,target:u.id,flight,ammo,max:b?.maxCharges??p.ceobeLastMax194??this.ceobeAmmo194(p),width:1});
   this.pending13.push({at:this.t+flight,run:()=>{if(!live(p,life)||!u.alive||u.team===p.team){this.ceobeEnd149w(p,shot.projectileId);return;}const hp=u.hp,basic=p.basic23;p.basic23=true;let landed;try{landed=this.hitCeobe149w(p,u,n,true,slot,boost);}finally{p.basic23=basic;}if(landed){if(u.hp<hp&&p.items.includes('relic_blood')&&!building(u)&&this.t-(p.relicAt13??-99)>=.8){p.relicAt13=this.t;p.skillCd[0]=Math.max(0,p.skillCd[0]-.35);p.skillCd[1]=Math.max(0,p.skillCd[1]-.35);}this.fire23?.(p,u);this.emit({type:'ceobeHit149w',from:p.id,to:u.id,hero:'ceobe',slot,weapon,projectile:weapon==='normal'?'bolt':weapon,projectileId:shot.projectileId,x:u.x,z:u.z,n:Math.round(hp-u.hp),team:p.team});}this.ceobeEnd149w(p,shot.projectileId);}});return true;
  };
  P.tick=function(dt=.05){
@@ -1421,7 +1425,7 @@ function installCeobe149w(Match){
   for(const a of this.ceobeAxes149w||[]){if(a.done)continue;const p=this.players.find(p=>p.id===a.owner),dead=!p||!live(p,a.life),expired=this.t>=a.expires;if(dead||expired){a.done=true;this.emit({type:'ceobeAxe149w',action:'expire',active:false,axeId:a.id,from:a.owner,hero:'ceobe',x:a.x,z:a.z,team:a.team});}else if(this.t>=a.armed&&D(p,a)<=a.pickupRadius){a.done=true;p.skillCd[0]=0;this.emit({type:'ceobeAxe149w',action:'pickup',active:false,axeId:a.id,from:p.id,hero:'ceobe',x:a.x,z:a.z,team:p.team});}}
   this.ceobeAxes149w=(this.ceobeAxes149w||[]).filter(a=>!a.done);return result;
  };
- P.snapshot=function(team){const out=O.snapshot.call(this,team);if(!this.c.heroes.ceobe)return out;for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(isCeobe(p)){const s=state(p),active=p.buffs?.ceobe1;row.ceobe149w={target:s.target,stacks:s.stacks,coefficient:Math.min(spec(this).passive.max,s.stacks*spec(this).passive.step),resetIn:Math.max(0,spec(this).passive.reset-(this.t-s.last)),ammo:active?.charges||0,maxAmmo:spec(this).e.ammo,active:!!active};}}
+ P.snapshot=function(team){const out=O.snapshot.call(this,team);if(!this.c.heroes.ceobe)return out;for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(isCeobe(p)){const s=state(p),active=p.buffs?.ceobe1;row.ceobe149w={target:s.target,stacks:s.stacks,coefficient:Math.min(spec(this).passive.max,s.stacks*spec(this).passive.step),resetIn:Math.max(0,spec(this).passive.reset-(this.t-s.last)),ammo:active?.charges||0,maxAmmo:active?.maxCharges??p.ceobeLastMax194??this.ceobeAmmo194(p),active:!!active};}}
   out.ceobeAxes149w=(this.ceobeAxes149w||[]).filter(a=>!a.done&&(!team||a.team===team||this.visible(team,a))).map(a=>({id:a.id,owner:a.owner,team:a.team,x:a.x,z:a.z,remaining:Math.max(0,a.expires-this.t),pickupRadius:a.pickupRadius}));return out;
  };
  P.assignRoles38=function(){const r=O.assignRoles38.call(this);if(!this.c.heroes.ceobe||this.teamSize149h===1)return r;for(const p of this.players.filter(p=>p.bot&&isCeobe(p))){if(p.lane!=='mid'){const other=this.players.find(q=>q!==p&&q.bot&&q.team===p.team&&q.lane==='mid');if(other){other.lane=p.lane;other.homeLane38=p.lane;other.path=null;other.routeIndex=1;}p.lane='mid';p.homeLane38='mid';p.path=null;p.routeIndex=1;}p.support38=false;p.summons=['flash','heal'];}return r;};
@@ -1664,7 +1668,7 @@ function installZuoleE154(Match){
  P.startZuoleE154=function(p){
   p.hp*=.5;p.buffs.zuole1={t:8,duration:8,slot:1};
   // shield23 owns the ordinary shield and applies the E shield setting exactly once.
-  this.shield23(p,p,p.maxHp*.9,8,1);this.stats(p);
+  this.shield23(p,p,p.maxHp*[0.3,0.3375,0.375,0.4125,0.45][Math.max(0,Math.min(4,(p.skillLv?.[1]||1)-1))],8,1);this.stats(p);
  };
  P.attack=function(p,u,...args){
   if(!active(p))return O.attack.call(this,p,u,...args);

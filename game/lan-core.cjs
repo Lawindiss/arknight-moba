@@ -490,12 +490,12 @@ function m3Heal41(p){
  }catch(e){try{console.warn("[ARK] M3治疗异常已忽略",e&&e.message);}catch(_){}return false;}}
 Match.prototype.m3Heal41=function(p){return m3Heal41.call(this,p);};
 P.attack=function(p,u){if(p?.hero==='mon3tr'&&this.mon3trAttack170)return this.mon3trAttack170(p,u);if(p?.hero==='nearl2'&&this.nearlAttack167)return this.nearlAttack167(p,u);if(!NEW.has(p.hero)){const ammo=Object.values(p.buffs||{}).some(b=>b.charges>0),before=u?.hp;old.attack.call(this,p,u);if(ammo&&u?.hp<before)this.fire23(p,u);return;}
-  if(!p.alive||p.cd>0||p.stun>0)return;if(p.hero==="mon3tr"){let h=false;try{h=!!m3Heal41.call(this,p);}catch(e){h=false;try{console.warn("[ARK] M3治疗调用异常已忽略",e&&e.message);}catch(_){}}if(h)return;}if(!u?.alive||p.team===u.team||u.chess23||!this.visible(p.team,u)||D(p,u)>p.range+1)return;let n=this.artsAttack160(p),magic=['mon3tr','dionysus','wang'].includes(p.hero),slot=null,count=1,empowered36=false,refund169=false;const s=this.state23(p),b=p.buffs;p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.4;const attackSeq=s.attackSeq||0,proc38=p.hero==='mlynar'?p.buffs.mlynarEmp38:null,procAD38=p.ad;if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
+  if(!p.alive||p.cd>0||p.stun>0)return;if(p.hero==="mon3tr"){let h=false;try{h=!!m3Heal41.call(this,p);}catch(e){h=false;try{console.warn("[ARK] M3治疗调用异常已忽略",e&&e.message);}catch(_){}}if(h)return;}if(!u?.alive||p.team===u.team||u.chess23||!this.visible(p.team,u)||D(p,u)>p.range+1)return;let n=this.artsAttack160(p),magic=['mon3tr','dionysus','wang'].includes(p.hero),slot=null,count=1,empowered36=false,refund169=false;const s=this.state23(p),b=p.buffs;p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.4;const attackLife199=p.deaths||0,proc38=p.hero==='mlynar'?p.buffs.mlynarEmp38:null,procAD38=p.ad;if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
   if(b.mlynar2){slot=2;n*=1.28+.19*(p.skillLv[2]-1);p.cd=Math.max(.9,p.cd);this.sound36(p,'m36Wave');}else if(b.double23){n*=1.5+.1*(p.skillLv[1]-1);delete b.double23;count=2;empowered36=true;this.sound36(p,'m36Double');}
   if(p.hero==='mon3tr'){if(b.mon3tr2){magic=false;slot=2;}else n*=.75;}
   if(p.hero==='exusiai'){if(b.exusiai2){slot=2;count=5;n*=.35+.04*(p.skillLv[2]-1);if(this.consumeAmmo149m(p,2,1,b.exusiai2)<=0)this.end23(p,2);p.cd=Math.max(.9,p.cd);}else if(b.exusiai0){slot=0;n=18+8*(p.skillLv[0]-1)+1.15*p.ad;const hq51=this.heal(p,p.maxHp*.06,p);if(hq51>0)this.emit({type:'exusiaiAmmoHeal51',from:p.id,x:p.x,z:p.z,n:Math.round(hq51)});const aoe51=p.ad*(.3+.1*(Math.max(1,p.skillLv[0])-1)),at51={x:u.x,z:u.z};if(this.t!=null)this.pending13.push({at:this.t+.06,run:()=>{if(!p.alive)return;this.area(p,at51,2.5,aoe51,false,0);}});if(this.consumeAmmo149m(p,0,1,b.exusiai0)<=0)this.end23(p,0);}}
   this.fx23(p,slot??-1,u,'attack',{to:u.id,empowered:slot!==null,hits:count,flight40:p.range>9?Math.max(.08,D(p,u)/55):.08});
-  const targets=b.mlynar2?[u,...this.enemies(p,14).filter(v=>v!==u)].slice(0,5):(b.logos2?[u,...this.enemies(p,14).filter(v=>v!==u)].slice(0,4):[u]),from={x:p.x,z:p.z};for(const v of targets){if(v!==u)this.fx23(p,slot??-1,v,'attack',{to:v.id,empowered:true,hits:1,silent:true});const travel=p.range>9?Math.max(.08,D(p,v)/55):.08;this.pending13.push({at:this.t+travel,run:()=>{if(!v.alive||!p.alive||(s.attackSeq||0)!==attackSeq)return;const saved=p.visualSlot13,was=v.hp,shield154=v.shield||0,hitSeq154=this.eventSeq||0;p.visualSlot13=slot;p.basic23=true;try{const landed36=this.hit36(p,v,n*(p.hero==='exusiai'?count:1),magic,slot);if(landed36&&p.hero==='mlynar'){if(empowered36&&!refund169&&v===u&&['hero','minion','camp','crab'].includes(v.kind)){refund169=true;this.cut36(p,0);}if(p.alive&&v===u&&proc38&&p.buffs.mlynarEmp38===proc38&&!['tower','base','construct'].includes(v.kind)){delete p.buffs.mlynarEmp38;const extra38=this.extra23;this.extra23=true;try{this.damage(p,v,procAD38*.15,false,true,3,false,1);}finally{this.extra23=extra38;}const healed38=this.heal(p,procAD38*1.2,p,'ability',1);this.emit({type:'mlynarEmpowerHit38',from:p.id,hero:p.hero,to:v.id,x:v.x,z:v.z,heal:Math.round(healed38||0)});}if(slot===null&&!empowered36)this.sound36(p,'m36Basic');}}finally{p.basic23=false;p.visualSlot13=saved;}if(v.hp<was&&p.items.includes('relic_blood')&&this.t-(p.relicAt13??-99)>=.8&&!['tower','base'].includes(v.kind)){p.relicAt13=this.t;p.skillCd[0]=Math.max(0,p.skillCd[0]-.35);p.skillCd[1]=Math.max(0,p.skillCd[1]-.35);}const realHit154=v.hp<was||(v.shield||0)<shield154||this.events.some(e=>e.id>hitSeq154&&e.type==='hit'&&e.from===p.id&&e.to===v.id&&e.n>0);if(p.hero==='dionysus'&&realHit154)this.neuro23(p,v,10,true);if(p.hero==='mon3tr'&&b.mon3tr2&&realHit154){try{const sl41=Math.max(1,(p.skillLv&&p.skillLv[2])||1);this.damage(p,v,p.ad*(1.3+.2*(sl41-1)),false,true,3,false,2);const hr41=sl41>=3?.35:sl41===2?.30:.35;if(this.t-(s.healAt??-99)>=1){s.healAt=this.t;if(p.hp<p.maxHp)this.heal(p,p.ad*hr41,p,'ability',2);}}catch(e){}}if(p.hero==='exusiai'&&slot!==null)this.fire23(p,v);}});}
+  const targets=b.mlynar2?[u,...this.enemies(p,14).filter(v=>v!==u)].slice(0,5):(b.logos2?[u,...this.enemies(p,14).filter(v=>v!==u)].slice(0,4):[u]),from={x:p.x,z:p.z};for(const v of targets){if(v!==u)this.fx23(p,slot??-1,v,'attack',{to:v.id,empowered:true,hits:1,silent:true});const travel=p.range>9?Math.max(.08,D(p,v)/55):.08;this.pending13.push({at:this.t+travel,run:()=>{if(!v.alive||!p.alive||(p.deaths||0)!==attackLife199)return;const saved=p.visualSlot13,was=v.hp,shield154=v.shield||0,hitSeq154=this.eventSeq||0;p.visualSlot13=slot;p.basic23=true;try{const landed36=this.hit36(p,v,n*(p.hero==='exusiai'?count:1),magic,slot);if(landed36&&p.hero==='mlynar'){if(empowered36&&!refund169&&v===u&&['hero','minion','camp','crab'].includes(v.kind)){refund169=true;this.cut36(p,0);}if(p.alive&&v===u&&proc38&&p.buffs.mlynarEmp38===proc38&&!['tower','base','construct'].includes(v.kind)){delete p.buffs.mlynarEmp38;const extra38=this.extra23;this.extra23=true;try{this.damage(p,v,procAD38*.15,false,true,3,false,1);}finally{this.extra23=extra38;}const healed38=this.heal(p,procAD38*1.2,p,'ability',1);this.emit({type:'mlynarEmpowerHit38',from:p.id,hero:p.hero,to:v.id,x:v.x,z:v.z,heal:Math.round(healed38||0)});}if(slot===null&&!empowered36)this.sound36(p,'m36Basic');}}finally{p.basic23=false;p.visualSlot13=saved;}if(v.hp<was&&p.items.includes('relic_blood')&&this.t-(p.relicAt13??-99)>=.8&&!['tower','base'].includes(v.kind)){p.relicAt13=this.t;p.skillCd[0]=Math.max(0,p.skillCd[0]-.35);p.skillCd[1]=Math.max(0,p.skillCd[1]-.35);}const realHit154=v.hp<was||(v.shield||0)<shield154||this.events.some(e=>e.id>hitSeq154&&e.type==='hit'&&e.from===p.id&&e.to===v.id&&e.n>0);if(p.hero==='dionysus'&&realHit154)this.neuro23(p,v,10,true);if(p.hero==='mon3tr'&&b.mon3tr2&&realHit154){try{const sl41=Math.max(1,(p.skillLv&&p.skillLv[2])||1);this.damage(p,v,p.ad*(1.3+.2*(sl41-1)),false,true,3,false,2);const hr41=sl41>=3?.35:sl41===2?.30:.35;if(this.t-(s.healAt??-99)>=1){s.healAt=this.t;if(p.hp<p.maxHp)this.heal(p,p.ad*hr41,p,'ability',2);}}catch(e){}}if(p.hero==='exusiai'&&slot!==null)this.fire23(p,v);}});}
  };
  P.move=function(p,x,z,dt,speed){if(p.root23>0)return false;if(p.charm23?.t>0){const g=p.charm23;return old.move.call(this,p,g.x,g.z,dt,speed);}const factor=p.slow>0&&p.slowPct23!=null?(1-p.slowPct23)/.6:1;return old.move.call(this,p,x,z,dt,(speed||p.speed||7)*(p.buffs?.sprint23?1.15:1)*factor);};
  P.tick=function(dt=.05){if(this.result)return;if(!this.init23){this.init23=true;for(const o of this.map.objectives||[]){const u=this.add({id:o.id,kind:'camp',camp:o.kind||'golem',boss23:true,name:o.name,team:'N',x:o.x,z:o.z,home:{x:o.x,z:o.z},maxHp:o.hp||7000,ad:120,armor:65,mr:45,gold:180,range:7,atkCd:1.6,cd:0,speed:5,respawn:0});}}
@@ -1090,8 +1090,8 @@ function installInes149(Match){
  P.attack=function(p,u){if(p.costElite==='costCleaner'&&p.cd<=0&&u?.alive&&dist(p,u)<=p.range+1&&this.visible(p.team,u))p.cleanerReveal149=this.t+3;if(!isInes(p))return O.attack.call(this,p,u);
   if(!p.alive||p.stun>0||p.cd>0||!u?.alive||u.team===p.team||!this.visible(p.team,u)||dist(p,u)>p.range+1)return;
   p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.42;if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
-  const ad=p.ad,seq=this.state23(p).attackSeq||0,empowered=!!p.buffs.ines1,flight=empowered?.12+Math.min(.45,dist(p,u)/36):.16;this.emit({type:'attack',from:p.id,to:u.id,hero:'ines',slot:-1,x:u.x,z:u.z,empowered,flight40:flight});
-  this.pending13.push({at:this.t+flight,run:()=>{if(!p.alive||!u.alive||(this.state23(p).attackSeq||0)!==seq)return;const hp=u.hp,shield=u.shield||0;p.basic23=true;try{this.damage(p,u,ad,false,false,null);}finally{p.basic23=false;}if(u.hp>=hp&&(u.shield||0)>=shield)return;this.emit({type:'inesAttackHit149',from:p.id,to:u.id,hero:'ines',empowered,x:u.x,z:u.z});
+  const ad=p.ad,attackLife199=p.deaths||0,empowered=!!p.buffs.ines1,flight=empowered?.12+Math.min(.45,dist(p,u)/36):.16;this.emit({type:'attack',from:p.id,to:u.id,hero:'ines',slot:-1,x:u.x,z:u.z,empowered,flight40:flight});
+  this.pending13.push({at:this.t+flight,run:()=>{if(!p.alive||!u.alive||(p.deaths||0)!==attackLife199)return;const hp=u.hp,shield=u.shield||0;p.basic23=true;try{this.damage(p,u,ad,false,false,null);}finally{p.basic23=false;}if(u.hp>=hp&&(u.shield||0)>=shield)return;this.emit({type:'inesAttackHit149',from:p.id,to:u.id,hero:'ines',empowered,x:u.x,z:u.z});
    if(p.buffs.ines1&&u.kind==='hero'){const s=state(p);if(u.alive){s.targetAD[u.id]??=u.ad;const count=s.steals.filter(x=>x.target===u.id&&x.until>this.t).length,total=s.steals.reduce((n,x)=>n+x.amount,0),amount=Math.min(s.targetAD[u.id]*.02,Math.max(0,s.stealCap-total));if(count<5&&amount>0)s.steals.push({target:u.id,amount,until:this.t+p.buffs.ines1.t});}if(this.t-s.feeAt>=2){s.feeAt=this.t;this.costAward100(p.team,1,u,'inesAttack');}this.stats(p);this.stats(u);}
   }});
  };
@@ -1140,7 +1140,9 @@ function installEyja149f(Match){
    if(!u||s.cd>0)continue;
    s.target=u.id;s.cd=s.atkCd;s.anim='attack';s.animUntil=this.t+.45;s.face=u.z>=s.z?1:-1;
    const flight=Math.max(.22,Math.min(.48,dist(s,u)/36));this.emit({type:'attack',from:s.id,to:u.id,x:u.x,z:u.z,flight40:flight});
-   this.pending13.push({at:this.t+flight,run:()=>{if(s.alive&&valid(this,s)&&u.alive&&u.team!==p.team&&dist(u,s.eyjaSlot159F===1?s:p)<=p.range&&this.visible(p.team,u))this.damage(p,u,s.ad,true,false,s.eyjaSlot159F||0);}});
+   // The targeted bolt is committed at launch; range/vision only gate acquiring
+   // the next shot, not an already airborne hit on a living hostile target.
+   this.pending13.push({at:this.t+flight,run:()=>{if(s.alive&&valid(this,s)&&u.alive&&u.team!==p.team&&!this.schwarzUntargetable149m?.(u))this.damage(p,u,s.ad,true,false,s.eyjaSlot159F||0);}});
   }
   this.units=this.units.filter(s=>!s.eyjaSummon149f||s.alive);return r;
  };
@@ -1865,6 +1867,7 @@ function installMudrock1512(Match){
 
 installMudrock1512(Match);
 module.exports={Match,Navigator,validPoint,validateRoster,BRUSH9};
+
 Object.assign(module.exports,{Balance149k});
 // LEGACY_TALENTS154: original ten innate talents, authoritative offline/LAN rules.
 (function installLegacyTalents154(){
@@ -3737,7 +3740,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
   this.state23(p).seq++;p.anim=i===2?'skill':'attack';p.animUntil=i===2?s.transitionUntil188:this.t+.35;this.cancelRecall(p,'施法');sync(this,p);this.stats(p);return true;
  };
  P.mon3trAttack170=function(p,u){const s=state(p);if(switching(this,p)||!p.alive||p.cd>0||p.stun>0||p.disarm23>0||p.timeEnd159F?.until>this.t||p.shop160?.stasis>this.t||p.air149y?.until>this.t||!u?.alive||u.team===p.team||u.chess23||!this.visible(p.team,u)||D(p,u)>(s.mode==='medical'?11.5:meltRange(this))+1e-8||this.attackMovementBlocked153?.(p)||this.schwarzUntargetable149m?.(u))return false;
-  p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.4;const version=s.life,mode=s.mode,damage=mode==='medical'?p.ad*.95+(p.ap||0)*.15:p.ad;this.startAttackMovement153?.(p,p.cd);this.fx23(p,mode==='medical'?-1:2,u,'attack',{to:u.id,m3Protocol170:true,flight40:mode==='medical'?Math.max(.08,D(p,u)/55):.08});const seq=this.state23(p).attackSeq||0;this.pending13.push({at:this.t+(mode==='medical'?Math.max(.08,D(p,u)/55):.08),run:()=>{if(!p.alive||!u.alive||s.life!==version||(this.state23(p).attackSeq||0)!==seq)return;const before=u.hp,shield=u.shield||0,hitSeq188=this.eventSeq||0;p.basic23=true;try{this.damage(p,u,damage,mode==='medical',mode==='meltdown',null);}finally{p.basic23=false;}if(u.hp<before||(u.shield||0)<shield||this.events.some(e=>e.id>hitSeq188&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&((e.n||0)>0||(e.absorbed171||0)>0))){if(mode==='medical'&&u.alive){u.slow=Math.max(u.slow||0,1);u.slowPct23=Math.max(u.slowPct23||0,.05);this.recordHeroDebuff170?.(p,u,1,.05);}if(mode==='meltdown'){s.meltQ=Math.max(0,s.meltQ-.5);s.eRecharge=Math.max(0,s.eRecharge-.5);s.medCd=s.medCd.map(v=>Math.max(0,v-.5));if(s.eCharges<2&&s.eRecharge<=1e-8){s.eCharges++;s.eRecharge=s.eCharges<2?cd(p,12-(rank(p,1)-1)):0;}sync(this,p);event(this,p,'cooldown',p,{amount:.5});}}}});return true;
+  p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.4;const version=s.life,mode=s.mode,damage=mode==='medical'?p.ad*.95+(p.ap||0)*.15:p.ad;this.startAttackMovement153?.(p,p.cd);this.fx23(p,mode==='medical'?-1:2,u,'attack',{to:u.id,m3Protocol170:true,flight40:mode==='medical'?Math.max(.08,D(p,u)/55):.08});this.pending13.push({at:this.t+(mode==='medical'?Math.max(.08,D(p,u)/55):.08),run:()=>{if(!p.alive||!u.alive||s.life!==version)return;const before=u.hp,shield=u.shield||0,hitSeq188=this.eventSeq||0;p.basic23=true;try{this.damage(p,u,damage,mode==='medical',mode==='meltdown',null);}finally{p.basic23=false;}if(u.hp<before||(u.shield||0)<shield||this.events.some(e=>e.id>hitSeq188&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&((e.n||0)>0||(e.absorbed171||0)>0))){if(mode==='medical'&&u.alive){u.slow=Math.max(u.slow||0,1);u.slowPct23=Math.max(u.slowPct23||0,.05);this.recordHeroDebuff170?.(p,u,1,.05);}if(mode==='meltdown'){s.meltQ=Math.max(0,s.meltQ-.5);s.eRecharge=Math.max(0,s.eRecharge-.5);s.medCd=s.medCd.map(v=>Math.max(0,v-.5));if(s.eCharges<2&&s.eRecharge<=1e-8){s.eCharges++;s.eRecharge=s.eCharges<2?cd(p,12-(rank(p,1)-1)):0;}sync(this,p);event(this,p,'cooldown',p,{amount:.5});}}}});return true;
  };
  P.mon3trKill170=function(v,source,assist){for(const p of this.players){if(!is(p)||!p.alive||p.team===v.team)continue;const credited=this.creditedHero170?.(source,v)||source,participated=credited?.id===p.id||source?.id===p.id||Number.isFinite(assist?.[p.id])&&this.t-assist[p.id]<=10;if(participated){const s=state(p);s.eCharges=Math.min(2,s.eCharges+1);if(s.eCharges===2)s.eRecharge=0;event(this,p,'charge',p,{charges:s.eCharges});}}};
  P.damage=function(p,u,n,magic=false,trueDmg=false,slot=null,...args){expireArmor(this,p);expireArmor(this,u);if(is(u)&&state(u).invulnerableUntil>this.t)return;const was=!!u?.alive,assist=was&&u.kind==='hero'?{...(u.damageBy||{})}:null,s=is(p)?state(p):null,proc=!!this.itemProcDepth160||slot===3&&!!this.extra23,meltdown=s?.mode==='meltdown';this.m3DeathHandled170||(this.m3DeathHandled170=new WeakSet());if(was)this.m3DeathHandled170.delete(u);const crit=this.critContext1517;if(meltdown&&!proc&&slot===null&&!magic&&crit?.from===p.id&&crit.depth===0){if(!crit.rolled){crit.rolled=true;crit.critical=Math.random()<crit.chance;crit.seq=this.critSeq1517=(this.critSeq1517||0)+1;}if(crit.critical)n*=crit.multiplier;}if(meltdown&&(!proc||!magic)){trueDmg=true;magic=false;}if(meltdown&&s.penalty&&!proc&&slot!==null&&slot!==3)n*=.5;
@@ -4473,11 +4476,11 @@ const ReplayStatic173=(()=>{
 (function installMinionBodies189(Match){
  'use strict';
  const P=Match.prototype,O={add:P.add,move:P.move,tick:P.tick,snapshot:P.snapshot};
- const CELL=6.4,MAX_RADIUS=2.4,ALLY_GAP=1.6,PUSH_SPEED=4,PASSES=3,EPS=1e-6,contexts=new WeakMap(),pursuits192=new WeakMap(),detours193=new WeakMap(),planning193=new WeakMap(),tickStarts198=new WeakMap();
+ const CELL=6.4,MAX_RADIUS=2.15,ALLY_GAP=1,PUSH_SPEED=4,PASSES=3,EPS=1e-6,contexts=new WeakMap(),pursuits192=new WeakMap(),detours193=new WeakMap(),planning193=new WeakMap(),tickStarts198=new WeakMap();
  const body=u=>u?.kind==='minion'&&u.alive&&!u.chess23&&!u.trainingDummy176;
  // Wider bodies plus soft allied personal space for the oversized sprites.
  // Ordinary/siege opponents still fit inside their existing 4-unit melee range.
- const radius=u=>u.role==='harvester'||u.role==='harvester171'||u.harvester171?2.4:u.role==='siege'||u.costElite?2:1.9;
+ const radius=u=>u.role==='harvester'||u.role==='harvester171'||u.harvester171?2.15:u.role==='siege'||u.costElite?1.85:1.7;
  const attackReach193=(p,u,margin=.08)=>Math.max(p.range+margin,body(u)?radius(p)+radius(u)+margin:0);
  const order=(a,b)=>String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0;
  const key=(x,z)=>Math.floor(x/CELL)+','+Math.floor(z/CELL);
@@ -4688,7 +4691,7 @@ const ReplayStatic173=(()=>{
  };
  P.tick=function(...args){const before=this.t;tickStarts198.set(this,new Map(this.units.filter(body).map(u=>[u,{x:u.x,z:u.z}])));try{const result=O.tick.apply(this,args);if(this.t>before&&!this.result)this.separateMinions189(this.t-before);return result;}finally{tickStarts198.delete(this);}};
  P.snapshot=function(...args){const out=O.snapshot.apply(this,args);for(const row of out.units)if(row.kind==='minion')row.bodyRadius189=radius(row);return out;};
- module.exports.MinionBodies189=Object.freeze({version:'1.9.5-forward-crowd-motion-1',normalRadius:1.9,siegeRadius:2,maxRadius:MAX_RADIUS,allyGap:ALLY_GAP,separationSpeed:PUSH_SPEED,inspectDetour(p){const s=detours193.get(p);return s?{target:s.id,index:s.index,path:s.path?.map(q=>({...q}))||null,retryAt:s.retryAt,expires:s.expires,stall:s.stall,anchor:s.anchor?{...s.anchor}:null}:null;}});
+ module.exports.MinionBodies189=Object.freeze({version:'2.0.1-compact-lane-bodies-1',normalRadius:1.7,siegeRadius:1.85,maxRadius:MAX_RADIUS,allyGap:ALLY_GAP,separationSpeed:PUSH_SPEED,inspectDetour(p){const s=detours193.get(p);return s?{target:s.id,index:s.index,path:s.path?.map(q=>({...q}))||null,retryAt:s.retryAt,expires:s.expires,stall:s.stall,anchor:s.anchor?{...s.anchor}:null}:null;}});
 })(Match);
 /* MINION_BODIES189_END */
 
@@ -5602,7 +5605,7 @@ const ReplayStatic173=(()=>{
  P.attack=function(p,u,...a){
   if(!actor(p)||this.attackLaunch188?.p===p)return O.attack.call(this,p,u,...a);
   if(blocked(this,p)||p.cd>1e-8||p.attack188?.phase==='windup'||this.attackMovementBlocked153?.(p)||!u?.alive||u.chess23||!this.visible(p.team,u)||Math.hypot(p.x-u.x,p.z-u.z)>(p.range||0)+1)return false;
-  const interval=Math.max(.08,Number(p.atkCd)||1),windup=Math.min(.30,Math.max(.06,interval*.24));
+  const interval=Math.max(.08,Number(p.atkCd)||1),windup=Math.min(.18,Math.max(.06,interval*.15));
   const s={id:this.attackSequence188=(this.attackSequence188||0)+1,phase:'windup',startedAt:this.t,launchAt:this.t+windup,endAt:this.t+interval,target:u.id,windup,reservedCd:interval,cooldownBefore:Math.max(0,p.cd||0),sequence:this.state23(p).attackSeq||0};
   p.attack188=s;p.cd=interval;p.attackDuration153=Math.max(.08,interval*.81);p.attackMoveUntil153=s.launchAt;p.anim='attack';p.animUntil=s.startedAt+p.attackDuration153;if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
   this.cancelRecall(p,'普攻');this.emit({type:'attackWindup188',from:p.id,to:u.id,hero:p.hero,x:u.x,z:u.z,attack188Id:s.id,windup188:windup,launchAt:s.launchAt,endAt:s.endAt});
@@ -5625,11 +5628,29 @@ const ReplayStatic173=(()=>{
  };
  P.move=function(p,x,z,...a){if(actor(p)&&Math.hypot(x-p.x,z-p.z)>.05)moving(this,p);return O.move.call(this,p,x,z,...a);};
  P.navigate=function(p,goal,...a){if(actor(p)&&goal&&Math.hypot(goal.x-p.x,goal.z-p.z)>.05)moving(this,p);return O.navigate.call(this,p,goal,...a);};
- P.intent=function(id,c,...a){const p=this.players.find(u=>u.id===id);if(actor(p)&&((c?.type==='move'&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&Math.hypot(c.x,c.z)>.05)||(c?.type==='moveTo'&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&Math.hypot(c.x-p.x,c.z-p.z)>.05)))moving(this,p);return O.intent.call(this,id,c,...a);};
+ const targetable199=(m,p,u)=>u&&u!==p&&u.alive&&u.team!==p.team&&!u.chess23&&!m.schwarzUntargetable149m?.(u)&&m.visible(p.team,u)&&Math.hypot(p.x-u.x,p.z-u.z)<=p.range+1;
+ P.intent=function(id,c,...a){
+  const p=this.players.find(u=>u.id===id);
+  if(c?.type==='attack'&&c.autoAttack199===true){
+   if(!actor(p)||p.bot||this.result||blocked(this,p)||p.cd>1e-8||p.attack188?.phase==='windup'||p.duo149y?.cast?.type==='dash'||p.forcedMoveUntil153>this.t||p.charm23?.t>0||!Number.isFinite(c.p?.x)||!Number.isFinite(c.p?.z))return false;
+   const choices=this.units.filter(u=>targetable199(this,p,u));
+   const mouse=u=>Math.hypot(u.x-c.p.x,u.z-c.p.z),near=choices.filter(u=>mouse(u)<=4);
+   const u=c.target199!=null?choices.find(u=>u.id===c.target199):(near.length?near.sort((a,b)=>mouse(a)-mouse(b)):choices.sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z)))[0];
+   if(!u)return false;
+   const previous={input:p.input,inputTime:p.inputTime,dest:p.dest,path:p.path,goal:p.goal,target:p.target,attackUntil:p.attackUntil};
+   p.input={x:0,z:0};p.inputTime=this.t;p.dest=p.path=p.goal=null;p.target=null;p.attackUntil=0;
+   if(p.walkAttackTick153===this.tickNo){p.pendingAutoAttack199={target:u.id};return true;}
+   if(!this.attack(p,u)){Object.assign(p,previous);return false;}
+   p.target=u.id;p.attackUntil=this.t+6;return true;
+  }
+  if(actor(p)&&((c?.type==='move'&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&Math.hypot(c.x,c.z)>.05)||(c?.type==='moveTo'&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&Math.hypot(c.x-p.x,c.z-p.z)>.05))){p.pendingAutoAttack199=null;moving(this,p);}
+  if(actor(p)&&c?.type!=='move'&&c?.type!=='attack')p.pendingAutoAttack199=null;
+  return O.intent.call(this,id,c,...a);
+ };
  P.skill=function(p,...a){const s=p?.attack188,out=O.skill.call(this,p,...a);if(out&&s?.phase==='windup'&&p.attack188===s)cancel(this,p,'skill',true);return out;};
  P.control23=function(p,...a){const out=O.control23.call(this,p,...a);if(actor(p)&&blocked(this,p))cancel(this,p,'control');return out;};
- P.tick=function(dt=.05){for(const p of this.players)if(blocked(this,p))cancel(this,p,p.alive?'control':'death');const previous=this.attackTickDt188;this.attackTickDt188=dt;try{return O.tick.call(this,dt);}finally{this.attackTickDt188=previous;}};
- P.snapshot=function(...a){const out=O.snapshot.apply(this,a),lookup=new Map(this.players.map(p=>[p.id,p]));for(const row of [...out.units,...out.roster]){const s=lookup.get(row.id)?.attack188;if(s)row.attack188={id:s.id,phase:s.phase,startedAt:s.startedAt,launchAt:s.launchAt,endAt:s.endAt,target:s.target,reason:s.reason};}return out;};
+ P.tick=function(dt=.05){for(const p of this.players)if(blocked(this,p))cancel(this,p,p.alive?'control':'death');const previous=this.attackTickDt188;this.attackTickDt188=dt;try{const out=O.tick.call(this,dt);for(const p of this.players){const order=p.pendingAutoAttack199;if(!order)continue;p.pendingAutoAttack199=null;const u=this.units.find(u=>u.id===order.target);if(!this.result&&!blocked(this,p)&&targetable199(this,p,u)&&this.attack(p,u)){p.target=u.id;p.attackUntil=this.t+6;}}return out;}finally{this.attackTickDt188=previous;}};
+ P.snapshot=function(...a){const out=O.snapshot.apply(this,a),lookup=new Map(this.players.map(p=>[p.id,p]));for(const row of [...out.units,...out.roster]){const p=lookup.get(row.id),s=p?.attack188;if(p)row.basicAttackCd199=Math.max(0,p.cd||0);if(s)row.attack188={id:s.id,phase:s.phase,startedAt:s.startedAt,launchAt:s.launchAt,endAt:s.endAt,target:s.target,reason:s.reason};}return out;};
 })(Match);
 /* WALK_ATTACK188_CORE_END */
 /* THERESIS_HERO_BEGIN */
@@ -6101,3 +6122,63 @@ module.exports={installTheresisTrial,createTheresisTrialConfig,validateTheresisT
  module.exports.TheresisTrialNavigation193=Object.freeze({version:'1.9.3-trial-navigation-1',trialRivalOnly:true,usesExistingCollision:true,maxCandidates:MAX_CANDIDATES,retrySeconds:RETRY,state:p=>{const s=cache.get(p);return s?{goal:point(s.goal),lastPosition:point(s.lastPosition),nextAt:s.nextAt,attempts:s.attempts,candidatesTested:s.candidatesTested,routes:s.routes,anchor:s.anchor&&point(s.anchor)}:null;}});
 })(Match);
 /* THERESIS_TRIAL_NAVIGATION193_END */
+/* COMBAT_POLISH200_CORE_BEGIN */
+(function installCombatPolish200(Match){
+ 'use strict';
+ const P=Match.prototype,O={intent:P.intent,tick:P.tick,snapshot:P.snapshot};
+ const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),actor=p=>p?.kind==='hero'&&!p.trainingDummy176;
+ const legal=(m,p,u)=>u&&u!==p&&u.alive&&u.team!==p.team&&!u.chess23&&!m.schwarzUntargetable149m?.(u)&&m.visible(p.team,u);
+ const radius=u=>u?.kind==='hero'?1.35:u?.kind==='minion'?(u.bodyRadius189||1.9):u?.kind==='crab'?1.55:u?.kind==='camp'?(u.epic163||u.boss23?3.25:2.15):0;
+ const solid=u=>u?.alive&&radius(u)>0&&!u.chess23&&!u.trainingDummy176;
+ const canMove=(m,u)=>solid(u)&&!(u.stun>0||u.root23>0||u.forcedMoveUntil153>m.t);
+ const phasing=(m,u)=>u?.forcedMoveUntil153>m.t||u?.air149y?.until>m.t||u?.jian186?.j193?.rLockUntil>m.t||m.schwarzUntargetable149m?.(u);
+ function cancel(p){if(!p)return;p.autoAttackChase200=null;}
+ P.intent=function(id,c,...args){
+  const p=this.players.find(u=>u.id===id);
+  if(c?.type==='attack'&&c.autoAttack199===true){
+   const hard=c.hardLock200===true;
+   if(!actor(p)||p.bot||this.result||!p.alive||p.stun>0||p.disarm23>0||p.suppress23>0||!hard&&(p.attack188?.phase==='windup'||p.cd>.32)||!Number.isFinite(c.p?.x)||!Number.isFinite(c.p?.z))return false;
+   const acquisition=(p.range||0)+10,choices=this.units.filter(u=>legal(this,p,u)&&(hard||D(p,u)<=acquisition));
+   const mouse=u=>Math.hypot(u.x-c.p.x,u.z-c.p.z),near=choices.filter(u=>mouse(u)<=4);
+   const u=c.target199!=null?choices.find(u=>u.id===c.target199):(near.length?near.sort((a,b)=>mouse(a)-mouse(b)||D(p,a)-D(p,b)):choices.sort((a,b)=>D(p,a)-D(p,b)))[0];
+   if(!u)return false;
+   p.input={x:0,z:0};p.inputTime=this.t;p.path=null;p.goal=null;p.target=u.id;p.attackUntil=this.t+4;
+   p.autoAttackChase200={target:u.id,expires:hard?Infinity:this.t+4,hard};
+   if(D(p,u)<=p.range+1){p.dest=null;p.path=null;if(p.cd>1e-8||p.attack188?.phase==='windup')return true;if(p.walkAttackTick153===this.tickNo){p.pendingAutoAttack199={target:u.id};return true;}return !!this.attack(p,u);}
+   p.dest={x:u.x,z:u.z};p.destAt=this.t;p.destStall=0;return true;
+  }
+  const moving=actor(p)&&c&&((c.type==='move'&&Math.hypot(c.x||0,c.z||0)>.05)||c.type==='moveTo');
+  if(moving&&p.attack188?.phase==='windup')return false;
+  if(actor(p)&&c&&(moving||['skill','summon','recall','heal'].includes(c.type)))cancel(p);
+  return O.intent.call(this,id,c,...args);
+ };
+ function separate(m,starts,dt){
+  const rows=m.units.filter(solid).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  for(let pass=0;pass<8;pass++)for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+   const a=rows[i],b=rows[j];if(a.kind==='minion'&&b.kind==='minion'||a.kind==='hero'&&b.kind==='hero'||a.kind==='hero'&&b.kind==='minion'||a.kind==='minion'&&b.kind==='hero'||phasing(m,a)||phasing(m,b))continue;
+   const want=radius(a)+radius(b),dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);if(d>=want-1e-5)continue;
+   let nx,nz;if(d<1e-5){const flip=String(a.id)<String(b.id)?1:-1;nx=flip;nz=0;}else{nx=dx/d;nz=dz/d;}
+   const overlap=Math.min(.8,want-d),am=canMove(m,a),bm=canMove(m,b);if(!am&&!bm)continue;
+   const share=am&&bm?.5:am?1:0;
+   for(const [u,sign,part] of [[a,1,share],[b,-1,1-share]]){if(!canMove(m,u)||part<=0)continue;const q={x:u.x+nx*sign*overlap*part,z:u.z+nz*sign*overlap*part},start=starts.get(u),budget=Math.max(0,Number(u.speed)||0)*Math.max(0,dt);if(start&&D(start,q)>budget+1e-6)continue;if(m.nav.walkClear24(q.x,q.z)&&m.nav.walkLine24(u,q)){u.x=q.x;u.z=q.z;}}
+  }
+ }
+ P.tick=function(dt=.05){
+  for(const p of this.players){const s=p.autoAttackChase200;if(!s)continue;const u=this.units.find(u=>u.id===s.target);
+   if(this.t>s.expires||!legal(this,p,u)){cancel(p);continue;}
+   p.target=u.id;p.attackUntil=this.t+1;
+   if(D(p,u)<=p.range+1){p.dest=null;p.path=null;if(p.cd<=1e-8&&p.attack188?.phase!=='windup')this.attack(p,u);}
+   else {p.dest={x:u.x,z:u.z};p.destAt=Math.max(p.destAt||0,this.t-24);}
+  }
+  const starts=new Map(this.units.filter(solid).map(u=>[u,{x:u.x,z:u.z}])),out=O.tick.call(this,dt);separate(this,starts,dt);return out;
+ };
+ P.snapshot=function(...args){const out=O.snapshot.apply(this,args),lookup=new Map(this.units.map(u=>[u.id,u]));for(const row of out.units){const u=lookup.get(row.id);if(solid(u))row.bodyRadius200=radius(u);}return out;};
+ module.exports.CombatPolish200=Object.freeze({version:'2.0.5-committed-basic-windup-1',inputBuffer:.32,acquisitionPadding:10,heroMinionCollision:false,radii:{hero:1.35,minion:1.7,crab:1.55,camp:2.15,epic:3.25}});
+})(Match);
+/* COMBAT_POLISH200_CORE_END */
+
+
+
+
+
+

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const tests=[
- 'tests/minion-bodies.test.cjs','tests/player-commands.test.cjs',
+ 'tests/minion-bodies.test.cjs','tests/player-commands.test.cjs','tests/combat-targeting.test.cjs','tests/combat-polish200.test.cjs',
  'test-theresis.cjs','test-theresis-trial.cjs',
  'test-theresis-attack191.cjs','test-theresis-audio.cjs','test-theresis-attack-audio193.cjs','test-theresis-q191.cjs',
  'test-theresis-q192.cjs','test-theresis-portrait192.cjs','test-chen190.cjs',

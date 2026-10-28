@@ -47,7 +47,7 @@ const BLOCK=String.raw`/* CONTROLS194_CORE_BEGIN */
    if(p.hero==='mlynar')return O.intent.call(this,id,{...c,p:point(u)},...args);
    // Switching to another explicitly selected unit is an intentional new order.
    // Use the original unfired-attack cancellation/refund path without walking.
-   if(p.attack188?.phase==='windup'&&p.attack188.target!==u.id)O.intent.call(this,id,{type:'move',x:1,z:0});
+    if(p.attack188?.phase==='windup'&&p.attack188.target!==u.id)O.intent.call(this,id,{type:'move',x:1,z:0,retarget194:true});
    const previous={input:p.input,inputTime:p.inputTime,dest:p.dest,goal:p.goal,path:p.path};
    p.input={x:0,z:0};p.inputTime=0;p.dest=p.goal=p.path=null;
    let ok=O.intent.call(this,id,{...c,p:point(u)},...args);

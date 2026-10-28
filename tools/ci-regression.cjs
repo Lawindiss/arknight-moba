@@ -8,6 +8,8 @@ const tests=[
  {name:'tests/minion-bodies.test.cjs',args:['--engine=server'],label:'minion-bodies (server)'},
  {name:'tests/minion-bodies.test.cjs',args:['--engine=CORE23'],label:'minion-bodies (CORE23)'},
  'tests/player-commands.test.cjs',
+ 'tests/combat-polish200.test.cjs',
+ {name:'test-pr8-compat1951.cjs',installed:true,label:'PR8 + 195 dual-engine compatibility'},
  'test-theresis.cjs','test-theresis-trial.cjs',
  'test-theresis-attack191.cjs','test-theresis-audio.cjs','test-theresis-attack-audio193.cjs','test-theresis-q191.cjs',
  'test-theresis-q192.cjs','test-theresis-portrait192.cjs','test-chen190.cjs',

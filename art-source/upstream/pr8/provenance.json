@@ -1,0 +1,19 @@
+{
+  "head": "65b0fb0f042ceec50f251e93376fe514b87c98ec",
+  "base": "d7652ff49dacf798f08fbf269002753049bb5638",
+  "source": "origin/pr-8",
+  "files": {
+    "art-source/combat200/core.js": {
+      "retained": "original-combat200-core.js",
+      "sha256": "ae9576b844eef0e08e3f19d95cb86aef69f2c292bfa88e6f304800094c2d278a",
+      "bytes": 4608
+    },
+    "tools/patch-combat199.cjs": {
+      "retained": "original-patch-combat199.cjs",
+      "sha256": "7fc334b64400aa2f8a531d7ba48f1e47b1a5d199a488ad9274a69887fe2ccc1e",
+      "bytes": 4132
+    }
+  },
+  "scope": "Original author retained verbatim. Bounded195 integration is separate.",
+  "productionWritten": false
+}

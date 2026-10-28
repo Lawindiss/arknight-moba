@@ -2,11 +2,14 @@
 // Genuine Match simulation; only plain JSON configuration is cloned.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const U=require('./jian186-patch-utils.cjs'),A=require('./add-theresis.cjs'),P=require('../art-source/logos195/patch.js');
+const P8=require('../art-source/upstream/pr8/core-adapter.js');
+function ownCore(s){return s.includes(P8.BEGIN)?P8.patchCore(P.patchCore(P8.unpatchCore(s))):P.patchCore(s);}
+function ownRuntime(s){return s.includes(P8.BEGIN)?P8.patchRuntime(P.patchRuntime(P8.unpatchRuntime(s))):P.patchRuntime(s);}
 const ROOT=path.resolve(__dirname,'..'),arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3),game=path.resolve(arg('game')||path.join(ROOT,'game')),installed=process.argv.includes('--installed');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),copy=x=>JSON.parse(JSON.stringify(x)),read=f=>fs.readFileSync(path.join(game,f),'utf8');
 const runtime=U.linkedRuntime(read('moba_single.html')),files=['moba_single.html','lan-core.cjs','lan-config.json','lan-server.cjs','assets-manifest.json','assets/'+runtime],hashes=()=>Object.fromEntries(files.map(f=>[f,sha(fs.readFileSync(path.join(game,f)))])),before=hashes();
 if(arg('expected-sha'))assert.equal(before['assets/'+runtime],arg('expected-sha'));
-const raw={core:read('lan-core.cjs'),runtime:read('assets/'+runtime),config:read('lan-config.json')},code=installed?raw:{core:P.patchCore(raw.core),runtime:P.patchRuntime(raw.runtime),config:P.patchConfig(raw.config)},cfg=JSON.parse(code.config),checks=[];
+const raw={core:read('lan-core.cjs'),runtime:read('assets/'+runtime),config:read('lan-config.json')},code=installed?raw:{core:ownCore(raw.core),runtime:ownRuntime(raw.runtime),config:P.patchConfig(raw.config)},cfg=JSON.parse(code.config),checks=[];
 const near=(a,b,label='')=>assert(Math.abs(a-b)<1e-5,`${label}: ${a} != ${b}`),test=(name,fn)=>{const evidence=fn();checks.push({name,passed:true,evidence});console.log('PASS '+name);};
 function load(text,browser=false,random=.99){if(browser){const r=A.browserCoreRange(text);text=text.slice(r.bodyStart,r.bodyEnd);}const module={exports:{}},math=Object.create(Math);math.random=()=>random;return new Function('module','exports','console','require','Math',text+';return module.exports;')(module,module.exports,console,require,math);}
 const engines={server:load(code.core),CORE23:load(code.runtime,true)};
@@ -27,9 +30,9 @@ function addMinion(s,id,x,z,hp=1e6){return s.m.add({id,kind:'minion',team:'E',x,
 function snapUnit(s,id=s.p.id,team='A'){return s.m.snapshot(team).units.find(u=>u.id===id);}
 
 test('Bounded source patching, actual server/CORE23 and metadata are idempotent; installed mode cannot add missing code',()=>{
- for(const[k,fn]of[['core',P.patchCore],['runtime',P.patchRuntime],['config',P.patchConfig]])assert.equal(fn(code[k]),code[k]);
- if(installed)for(const[k,fn]of[['core',P.patchCore],['runtime',P.patchRuntime],['config',P.patchConfig]])assert.equal(fn(raw[k]),raw[k]);
- assert.deepEqual(P.assets(),[]);assert.equal((code.core.match(/LOGOS195_CORE_BEGIN/g)||[]).length,1);assert.equal((code.runtime.match(/LOGOS195_CORE_BEGIN/g)||[]).length,1);assert.throws(()=>P.patchCore(raw.core.replace(raw.core.includes(P.ANCHORS[0][1])?P.ANCHORS[0][1]:P.ANCHORS[0][0], 'UnknownLogosTalent195;')));return{installed,assets:0};
+ for(const[k,fn]of[['core',ownCore],['runtime',ownRuntime],['config',P.patchConfig]])assert.equal(fn(code[k]),code[k]);
+ if(installed)for(const[k,fn]of[['core',ownCore],['runtime',ownRuntime],['config',P.patchConfig]])assert.equal(fn(raw[k]),raw[k]);
+ assert.deepEqual(P.assets(),[]);assert.equal((code.core.match(/LOGOS195_CORE_BEGIN/g)||[]).length,1);assert.equal((code.runtime.match(/LOGOS195_CORE_BEGIN/g)||[]).length,1);assert.throws(()=>ownCore(raw.core.replace(raw.core.includes(P.ANCHORS[0][1])?P.ANCHORS[0][1]:P.ANCHORS[0][0], 'UnknownLogosTalent195;')));return{installed,assets:0};
 });
 test('Only Logos metadata changes; maps, collisions, other heroes, items and authoritative bases remain byte-equivalent JSON',()=>{const old=JSON.parse(raw.config),c=copy(cfg);c.heroes.logos=old.heroes.logos;assert.deepEqual(c,old);assert.deepEqual(cfg.heroes.logos.base,old.heroes.logos.base);for(const k of['passive','q','e','r'])assert.equal(typeof P.TEXT[k],'string');assert(!/60%.*概率|5 秒.*-10/.test(JSON.stringify(cfg.heroes.logos.desc)));return{onlyHero:'logos',baseUnchanged:true};});
 test('Actual HEROES and compact __EXPANSION.config receive all metadata without a fabricated config global',()=>{

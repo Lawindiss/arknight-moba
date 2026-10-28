@@ -5,8 +5,8 @@ const results=[],cadence=[],test=(name,fn)=>{fn();results.push(name);};
 function make(hero='chen',bot=false,Core=Match){const c=JSON.parse(cfgRaw);c.training176=true;c.devSandbox=true;c.theresisUnlocked=true;const m=new Core(c,[{id:'p',hero,team:'A'},{id:'q',hero:'chen',team:'E'}],{fillAI:false});m.t=20;m.wave=1e9;const p=m.players[0];p.x=p.z=0;p.level=6;p.skillLv=[0,0,0];p.skillCd=[0,0,0];p.input={x:0,z:0};m.stats(p);assert(m.intent(p.id,{type:'training176',action:'dummyAdd',x:0,z:3,maxHp:1000000,mode:'locked'}));const d=m.units.find(u=>u.trainingDummy176);d.x=0;d.z=Math.min(3,p.range*.8);d.home={x:d.x,z:d.z};m.units=[p,d];m.players=[p];p.bot=bot;m.ai=()=>{};return {m,p,d};}
 const attacks=m=>m.events.filter(e=>e.type==='attack'&&e.from==='p'),hits=m=>m.events.filter(e=>e.type==='hit'&&e.from==='p');
 function step(m,n,dt=.005){for(let i=0;i<n;i++)m.tick(dt);}
-test('前摇移动取消：释放未发射预留，无弹道、无命中、未提前消耗强化/弹药',()=>{const {m,p,d}=make('exusiai');p.skillLv=[1,0,0];p.buffs.exusiai0={t:10,charges:6,maxCharges:6,ammo:6};m.beginAmmo149m(p,0,p.buffs.exusiai0,6);assert(m.attack(p,d));const until=p.attack188.launchAt;assert.equal(attacks(m).length,0);assert.equal(hits(m).length,0);assert.equal(p.buffs.exusiai0.charges,6);assert(m.intent(p.id,{type:'move',x:1,z:0}));assert.equal(p.attack188.phase,'cancelled');assert.equal(p.cd,0);assert.equal(p.attack188.cooldownReleased188,true);step(m,Math.ceil((until-m.t+.1)/.005));assert.equal(attacks(m).length,0);assert.equal(hits(m).length,0);assert.equal(p.buffs.exusiai0.charges,6);});
-test('取消后站定可立刻重新起手；旧队列零误发，新普通攻击仅一次命中',()=>{const {m,p,d}=make('exusiai');assert(m.attack(p,d));const old=p.attack188;step(m,10);m.intent(p.id,{type:'move',x:1,z:0});assert.equal(p.cd,0);p.input={x:0,z:0};p.dest=null;p.walkAttackTick153=-1;assert(m.attack(p,d));assert.notEqual(p.attack188.id,old.id);assert.equal(old.phase,'cancelled');while(m.t<old.launchAt+.001)m.tick(.005);assert.equal(attacks(m).length,0);while(p.attack188.phase==='windup')m.tick(.005);step(m,100);assert.equal(attacks(m).length,1);assert.equal(hits(m).length,1);assert.equal(attacks(m)[0].attack188Id,p.attack188.id);});
+test('前摇提交后移动不取消：弹道、命中和强化消耗都在发射时正常结算',()=>{const {m,p,d}=make('exusiai');p.skillLv=[1,0,0];p.buffs.exusiai0={t:10,charges:6,maxCharges:6,ammo:6};m.beginAmmo149m(p,0,p.buffs.exusiai0,6);assert(m.attack(p,d));const until=p.attack188.launchAt;assert.equal(attacks(m).length,0);assert.equal(hits(m).length,0);assert.equal(p.buffs.exusiai0.charges,6);assert(m.intent(p.id,{type:'move',x:1,z:0}));assert.equal(p.attack188.phase,'windup');assert(!p.dest);step(m,Math.ceil((until-m.t+.3)/.005));assert.equal(attacks(m).length,1);assert(hits(m).length>=1);assert.equal(p.buffs.exusiai0.charges,5);});
+test('前摇期间不能重复起手，原攻击完成且只命中一次',()=>{const {m,p,d}=make('exusiai');assert(m.attack(p,d));const old=p.attack188;step(m,10);assert(m.intent(p.id,{type:'move',x:1,z:0}));assert.equal(old.phase,'windup');assert.equal(m.attack(p,d),false);while(p.attack188.phase==='windup')m.tick(.005);step(m,100);assert.equal(attacks(m).length,1);assert.equal(hits(m).length,1);assert.equal(attacks(m)[0].attack188Id,old.id);});
 test('已经发射：移动截后摇但保留在途命中、间隔和一次附效',()=>{const {m,p,d}=make('mon3tr');p.skillLv=[1,1,1];d.z=9;assert(m.attack(p,d));while(p.attack188.phase==='windup')m.tick(.005);assert.equal(attacks(m).length,1);assert.equal(hits(m).length,0);const cd=p.cd;assert(m.intent(p.id,{type:'move',x:1,z:0}));assert.equal(p.cd,cd);assert.equal(p.attackMoveUntil153,0);step(m,60);assert.equal(attacks(m).length,1);assert.equal(hits(m).length,1);assert(d.slow>0);});
 test('非零移动意图取消，闲置0,0消息不取消',()=>{const {m,p,d}=make();assert(m.attack(p,d));assert(m.intent(p.id,{type:'move',x:0,z:0}));assert.equal(p.attack188.phase,'windup');step(m,80);assert.equal(attacks(m).length,1);assert.equal(hits(m).length,1);});
 test('前摇眩晕取消保留原timer；正常眩晕/变身施法锁不能绕过',()=>{const {m,p,d}=make();assert(m.attack(p,d));const cd=p.cd;m.control23(p,'stun',1);assert.equal(p.cd,cd);step(m,80);assert.equal(attacks(m).length,0);assert.equal(hits(m).length,0);assert.equal(p.attack188.phase,'cancelled');const f=make('mon3tr');f.p.skillLv=[1,1,1];assert(f.m.skill(f.p,2,f.p));assert.equal(f.m.attack(f.p,f.d),false);assert.equal(f.m.intent(f.p.id,{type:'moveTo',x:4,z:0}),false);});
@@ -22,7 +22,7 @@ test('成功技能在旧skill实现中写入的新普攻CD不会被取消退款�
 });
 test('移动不清除另行设置的CD，目标失效取消也维持原timer边界',()=>{const a=make();assert(a.m.attack(a.p,a.d));a.p.cd=2.75;a.m.intent(a.p.id,{type:'move',x:1,z:0});assert.equal(a.p.cd,2.75);assert(!a.p.attack188.cooldownReleased188);const {m,p,d}=make();assert(m.attack(p,d));d.alive=false;step(m,60);assert.equal(p.attack188.phase,'cancelled');assert(p.cd>0);assert(!p.attack188.cooldownReleased188);assert.equal(attacks(m).length,0);});
 test('强化普攻的弹药/治疗延至发射且只消费一次，移动不抹已发奖励',()=>{const {m,p,d}=make('exusiai');p.skillLv=[1,0,0];p.hp=p.maxHp*.5;p.buffs.exusiai0={t:10,charges:6,maxCharges:6};m.beginAmmo149m(p,0,p.buffs.exusiai0,6);assert(m.attack(p,d));assert.equal(p.buffs.exusiai0.charges,6);assert.equal(m.events.filter(e=>e.type==='exusiaiAmmoHeal51').length,0);while(p.attack188.phase==='windup')m.tick(.005);assert.equal(p.buffs.exusiai0.charges,5);assert.equal(m.events.filter(e=>e.type==='exusiaiAmmoHeal51').length,1);assert(m.intent(p.id,{type:'move',x:1,z:0}));step(m,70);assert.equal(p.buffs.exusiai0.charges,5);assert.equal(m.events.filter(e=>e.type==='exusiaiAmmoHeal51').length,1);assert.equal(attacks(m).length,1);});
-test('双击强化前摇取消不消耗，眩晕前置拒绝不保留伪动作',()=>{const {m,p,d}=make('mlynar');p.buffs.double23={t:5};assert(m.attack(p,d));assert(p.buffs.double23);m.intent(p.id,{type:'moveTo',x:4,z:0});step(m,100);assert(p.buffs.double23);assert.equal(hits(m).length,0);const f=make();f.p.stun=1;assert.equal(f.m.attack(f.p,f.d),false);assert.equal(f.p.attack188,undefined);});
+test('双击强化前摇提交后正常命中，眩晕前置拒绝不保留伪动作',()=>{const {m,p,d}=make('mlynar');p.buffs.double23={t:5};assert(m.attack(p,d));assert(p.buffs.double23);assert(m.intent(p.id,{type:'moveTo',x:4,z:0}));step(m,100);assert(hits(m).length>=1);const f=make();f.p.stun=1;assert.equal(f.m.attack(f.p,f.d),false);assert.equal(f.p.attack188,undefined);});
 test('训练锁血目标的Dionysus附效仍只结算一次',()=>{const {m,p,d}=make('dionysus');assert(m.attack(p,d));while(p.attack188.phase==='windup')m.tick(.005);m.intent(p.id,{type:'move',x:1,z:0});step(m,70);assert.equal(hits(m).length,1);assert.equal(m.state23(p).neuro[d.id].n,10);});
 test('全部可用干员普通目标普攻能完成前摇并发射/命中，无跨角色脚本异常',()=>{const heroes=Object.values(JSON.parse(cfgRaw).heroes).filter(h=>h.key&&h.implemented!==false&&!h.disabled&&!h.previewOnly).map(h=>h.key);assert(heroes.length>=20);for(const hero of heroes){const {m,p,d}=make(hero);const started=m.attack(p,d);assert.equal(started,true,'start '+hero);step(m,160);assert(attacks(m).length>=1,'launch '+hero);assert(hits(m).length>=1,'hit '+hero);}});
 for(const [hero,bot]of [['chen',false],['schwarz',false],['chen',true],['schwarz',true]])test(`${hero}/${bot?'AI':'player'} 连续六次真实发射与原atkCd对齐，无额外前摇、无双重命中`,()=>{
@@ -42,31 +42,26 @@ test('高攻速能天使R保留原0.9秒特殊间隔下限，不加一份前摇'
 function cancellationCadence(hero,highAS=false){
  const {m,p,d}=make(hero);
  if(highAS){m.c.items.push({id:'test-cancel-as188',cost:1,stats:{as:3}});p.items=['test-cancel-as188'];p.skillLv=[0,0,1];p.buffs.exusiai2={t:20,charges:30,maxCharges:30};m.stats(p);assert(p.atkCd<.9);}
- const minimum=highAS?.9:p.atkCd,times=[];let cancellations=0;
+ const minimum=highAS?.9:p.atkCd,times=[];let protectedMoves=0;
  // Exusiai's independent periodic passive can also hit during this longer
  // stress scenario. Its slot3 events are not an extra R basic projectile.
  const basicHits=()=>hits(m).filter(e=>!highAS||e.slot===2);
  const stationary=()=>{p.input={x:0,z:0};p.dest=null;p.goal=null;p.walkAttackTick153=-1;p.target=null;p.attackUntil=0;};
  for(let i=0;i<6;i++){
   while(p.cd>1e-8)m.tick(.005);stationary();
-  // Four cancelled windups in each of the five gaps = twenty cancellations
-  // between actual shots, rather than only before the first measured shot.
-  if(i)for(let j=0;j<4;j++){
-   const beforeAmmo=highAS?p.buffs.exusiai2.charges:null;assert(m.attack(p,d));if(highAS)assert.equal(p.buffs.exusiai2.charges,beforeAmmo);step(m,10);assert.equal(p.attack188.phase,'windup');
-   const cancelAmmo=highAS?p.buffs.exusiai2.charges:null;assert(m.intent(p.id,{type:'move',x:1,z:0}));if(highAS)assert.equal(p.buffs.exusiai2.charges,cancelAmmo);assert.equal(p.cd,0);assert.equal(p.attack188.phase,'cancelled');
-   cancellations++;stationary();assert.equal(attacks(m).length,i);assert.equal(basicHits().length,i);
-  }
-  assert(m.attack(p,d));while(p.attack188.phase==='windup')m.tick(.005);
+  const beforeAmmo=highAS?p.buffs.exusiai2.charges:null;assert(m.attack(p,d));if(highAS)assert.equal(p.buffs.exusiai2.charges,beforeAmmo);step(m,10);assert.equal(p.attack188.phase,'windup');
+  assert(m.intent(p.id,{type:'move',x:1,z:0}));assert.equal(p.attack188.phase,'windup');assert.equal(p.dest,null);protectedMoves++;
+  while(p.attack188.phase==='windup')m.tick(.005);
   times.push(attacks(m).at(-1).time);assert.equal(attacks(m).length,i+1);
   const cd=p.cd;assert(m.intent(p.id,{type:'move',x:1,z:0}));stationary();assert.equal(p.cd,cd);assert.equal(m.attack(p,d),false);
  }
- step(m,140);assert.equal(cancellations,20);assert.equal(attacks(m).length,6);assert.equal(basicHits().length,6);
+ step(m,140);assert.equal(protectedMoves,6);assert.equal(attacks(m).length,6);assert.equal(basicHits().length,6);
  const deltas=times.slice(1).map((t,i)=>t-times[i]);assert(deltas.every(t=>t>=minimum-.011),JSON.stringify({minimum,deltas}));
- assert.equal(m.events.filter(e=>e.type==='attackCancel188'&&e.from===p.id).length,20);
- cadence.push({hero:highAS?'exusiai R + 20 cancellations':hero+' + 20 cancellations',baseAtkCd:p.atkCd,minimum,cancellations,shots:times,deltas,unfiredQueueLeaks:0,basicHits:6,independentPassiveHits:hits(m).length-basicHits().length});
+ assert.equal(m.events.filter(e=>e.type==='attackCancel188'&&e.from===p.id).length,0);
+ cadence.push({hero:highAS?'exusiai R + protected windups':hero+' + protected windups',baseAtkCd:p.atkCd,minimum,protectedMoves,shots:times,deltas,unfiredQueueLeaks:0,basicHits:6,independentPassiveHits:hits(m).length-basicHits().length});
 }
-for(const hero of ['chen','schwarz'])test(hero+'：20次未发射取消后重起，六次真实射击间隔不会缩短且无旧队列误发',()=>cancellationCadence(hero));
-test('高攻速能天使R：20次取消仍保留0.9秒下限，不消耗未发射弹药',()=>cancellationCadence('exusiai',true));
+for(const hero of ['chen','schwarz'])test(hero+'：抬手期间移动不打断，六次真实射击间隔不会缩短',()=>cancellationCadence(hero));
+test('高攻速能天使R：抬手保护仍保留0.9秒下限',()=>cancellationCadence('exusiai',true));
 test('patcher只插入有界走A块，重复运行字节幂等且不写game',()=>{const patch=require('./patch-walk-attack188.cjs'),html=fs.readFileSync(path.join(ROOT,'game/moba_single.html'),'utf8'),file=html.match(/src="(assets\/runtime-05-[^"]+)"/)[1],source=fs.readFileSync(path.join(ROOT,'game',file),'utf8'),core=fs.readFileSync(path.join(ROOT,'game/lan-core.cjs'),'utf8'),out=patch.buildRuntime(source,core);assert.equal(patch.buildRuntime(out,core),out);assert.equal(fs.readFileSync(path.join(ROOT,'game',file),'utf8'),source);});
-const report={passed:true,tests:results.length,results,cadence,cancellationPolicy:'Only movement during an unfired windup releases its matching reserved cooldown. Fired recovery, control, skill, death and invalid-target cancellations retain their existing timers; a separately assigned CD is not cleared.',scope:'normal targeted hero basic attacks, including AI. Independent medical auto-heal casts, skill casts, and Mlynar empty-ground skill-like swings keep their original dedicated protocols.'};
+const report={passed:true,tests:results.length,results,cadence,cancellationPolicy:'Movement during an unfired windup is accepted but ignored until the attack launches. Control, skill, death and invalid-target cancellation retain their existing behavior.',scope:'normal targeted hero basic attacks, including AI. Independent medical auto-heal casts, skill casts, and Mlynar empty-ground skill-like swings keep their original dedicated protocols.'};
 const output=path.join(ROOT,'reports','walk-attack188-cpu.json');fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

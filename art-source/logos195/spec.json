@@ -1,0 +1,9 @@
+{
+  "version":195,
+  "passive":{"manaStep":40,"layersPerStep":5,"layersPerEvolution":100,"maximumEvolutions":3,"completeAPBonus":0.15,"penetrationByPassiveRank":[0.02,0.03,0.04,0.05,0.06],"penetrationPerMaxMana":0.00001,"penetrationCap":0.25},
+  "q":{"duration":6,"cd":[1,1,1,1,1],"manaPerSecond":20,"range":18,"boltsPerSecond":3,"enhancedBoltsPerSecond":4,"base":[20,25,30,35,40],"ap":0.12,"minionExecuteRatio":0.2,"enhancedSlow":0.2,"slowDuration":0.5},
+  "decay":{"maximumStacks":5,"duration":4,"mrPerStack":[2,2.5,3,3.5,4],"burstMaxHPRatio":[0.02,0.0225,0.025,0.0275,0.03],"targetCooldown":1,"monsterCapBase":[100,125,150,175,200],"monsterCapAP":0.4},
+  "e":{"duration":6,"mana":60,"range":22,"breakRange":24,"interval":0.5,"base":[20,25,30,35,40],"ap":0.15,"selfMoveMultiplier":0.8,"evolvedMRBonus":[0.4,0.45,0.5,0.55,0.65],"evolvedSlow":0.15,"slowDuration":0.5,"enhancedDrainMaxHPRatioPerSecond":0.02,"cd":[15,14.5,14,13.5,12.5]},
+  "r":{"duration":6,"mana":100,"range":18,"angleDegrees":240,"interval":0.6,"maximumTargets":[3,3,4],"base":[85,90,100],"ap":0.25,"projectileSpeedMultiplier":0.2,"evolvedExecuteRatio":0.1,"cd":[75,70,65]},
+  "policy":{"qAndRStopOrdinaryAttacks":true,"eAndRMutuallyExclusive":true,"qAndEMutuallyEnhanceNextCast":true,"nextCastTokensExpireOnDeath":true,"evolutionPersistsOnDeath":true,"upgradeButtonPrecedesEvolution":true,"evolutionIntent":"evolveLogos195","evolutionRequiresLearnedSkill":true,"noAutomaticHumanEvolution":true,"decayDoesNotRecursivelyTrigger":true,"projectileClearOnlyEnemyFlyingProjectiles":true}
+}

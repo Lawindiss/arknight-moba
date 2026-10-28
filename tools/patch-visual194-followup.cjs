@@ -1,0 +1,26 @@
+'use strict';
+// The released v1.9.4 stage is immutable. Compose only the three requested
+// visual corrections, preserving every byte outside their bounded adapters.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const U=require('./jian186-patch-utils.cjs'),A=require('./add-theresis.cjs');
+const root=path.resolve(__dirname,'..'),arg=k=>process.argv.find(x=>x.startsWith('--'+k+'='))?.slice(k.length+3);
+function prepare(game=path.join(root,'game')){
+ game=path.resolve(game);assert.notEqual(game.toLowerCase(),'d:\\codexbuild\\ark-moba-art194\\game','Published release stage is immutable');
+ const mods=[require('../art-source/minions194/patch.js'),require('../art-source/zuole-shield194/patch.js'),require('../art-source/dionysus-qe194/patch.js')];
+ const authorBlocks=()=>mods.map(m=>U.sha256(m.block())),authorsBefore=authorBlocks();
+ const names=['moba_single.html','assets-manifest.json','lan-core.cjs','lan-config.json','lan-server.cjs','editor-map.js','PRTS地图编辑器.html'];
+ const before=Object.fromEntries(names.map(n=>[n,fs.readFileSync(path.join(game,n))]));
+ const old=U.linkedRuntime(before['moba_single.html'].toString()),oldFile=path.join(game,'assets',old),input=fs.readFileSync(oldFile),source=input.toString();
+ const transform=s=>mods.reduce((s,m)=>m.patchRuntime(s),s),output=transform(source);assert.equal(transform(output),output,'Idempotent three-adapter composition');U.syntax(output,'visual194-followup.js');
+ function normalize(s){for(const m of mods){const begin=m.BEGIN||m.MARK_BEGIN,end=m.END||m.MARK_END;const i=s.indexOf(begin);if(i<0)continue;const j=U.uniqueIndex(s,end)+end.length;if(m===mods[0])s=s.slice(0,i)+'/* ORIGINAL_MINIONS194_BLOCK */'+s.slice(j);else{assert.equal(s[i-1],'\n');assert.equal(s[j],'\n');s=s.slice(0,i-1)+s.slice(j+1);}}return s;}
+ assert.equal(normalize(output),normalize(source),'Every runtime byte outside the three scoped visual blocks is unchanged, including Nearl E');
+ const a=A.browserCoreRange(source),b=A.browserCoreRange(output);assert.equal(source.slice(a.bodyStart,a.bodyEnd),output.slice(b.bodyStart,b.bodyEnd),'Embedded battle rules unchanged');
+ const runtime=Buffer.from(output),sha=U.sha256(runtime),name='runtime-05-'+sha.slice(0,20)+'.js',manifest=JSON.parse(before['assets-manifest.json']);assert.equal(manifest[old]?.bytes,input.length);const entry=manifest[old];delete manifest[old];manifest[name]={...entry,bytes:runtime.length};
+ const assets=new Map(),assetGuards=new Map();for(const m of mods)for(const a of m.assets()){assert.equal(a.file,path.basename(a.file));assert(/^[a-f0-9]{64}\.[a-z0-9]+$/.test(a.file));assert(typeof a.mime==='string'&&a.mime.includes('/'),'Explicit asset MIME');const bytes=fs.readFileSync(a.source);assert.equal(bytes.length,a.bytes);assert.equal(U.sha256(bytes),a.sha256);assert.equal(a.file.split('.')[0],a.sha256);assetGuards.set(a.source,a.sha256);const meta={mime:a.mime,bytes:bytes.length};if(manifest[a.file])assert.deepEqual(manifest[a.file],meta);else manifest[a.file]=meta;const dest=path.join(game,'assets',a.file);if(fs.existsSync(dest)){assert(fs.readFileSync(dest).equals(bytes));assetGuards.set(dest,a.sha256);}else assets.set(dest,bytes);}
+ assert.deepEqual(authorBlocks(),authorsBefore,'Visual author source changed during composition');
+ const protectedFiles=Object.fromEntries(names.filter(n=>!['moba_single.html','assets-manifest.json'].includes(n)).map(n=>[n,U.sha256(before[n])]));
+ const changes=[[path.join(game,'moba_single.html'),Buffer.from(before['moba_single.html'].toString().replaceAll(old,name))],[path.join(game,'assets-manifest.json'),Buffer.from(JSON.stringify(manifest))],[path.join(game,'assets',name),runtime],...assets];
+ return{before,oldFile,input,changes,assetGuards,verifyAuthors:()=>assert.deepEqual(authorBlocks(),authorsBefore,'Visual author source changed before apply'),removals:old===name?[]:[oldFile],report:{kind:'visual194-followup',passed:true,visualAccepted:false,game,beforeRuntime:old,beforeRuntimeSHA256:U.sha256(input),runtime:name,runtimeSHA256:sha,bytes:runtime.length,protectedFiles,newAssets:assets.size,onlyScopedVisualChanges:true}};
+}
+function run(){const result=prepare(arg('game')||path.join(root,'game')),out=arg('out');if(out)assert(!fs.existsSync(path.resolve(out)),'Preserve existing evidence');if(process.argv.includes('--apply')){result.verifyAuthors();for(const[f,h]of result.assetGuards)assert.equal(U.sha256(fs.readFileSync(f)),h,'Concurrent asset change '+f);for(const[n,b]of Object.entries(result.before))assert(fs.readFileSync(path.join(result.report.game,n)).equals(b),'Concurrent change '+n);assert(fs.readFileSync(result.oldFile).equals(result.input));result.report.changedFiles=U.commitFiles(result.changes,result.removals);for(const[n,h]of Object.entries(result.report.protectedFiles))assert.equal(U.sha256(fs.readFileSync(path.join(result.report.game,n))),h);}result.report.applied=process.argv.includes('--apply');if(out){fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(result.report,null,2)+'\n',{flag:'wx'});}console.log(JSON.stringify(result.report));return result;}
+if(require.main===module)run();module.exports={prepare,run};

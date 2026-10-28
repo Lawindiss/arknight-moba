@@ -16,9 +16,10 @@ jobs:
   verify:
     name: Verify (${{ matrix.os }}, Node.js 22)
     runs-on: ${{ matrix.os }}
-    # Full lane/crowd simulations and native material/mesh regressions run on
-    # both platforms. Keep their complete scenarios on slower hosted runners.
-    timeout-minutes: 25
+    # All 82 full gameplay/presentation suites run on both platforms. Windows
+    # can spend nearly 25 minutes in them; leave time for the portable build
+    # and HTTP smoke checks too. Per-suite timeouts remain unchanged.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:

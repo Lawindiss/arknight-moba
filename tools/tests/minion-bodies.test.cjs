@@ -22,9 +22,9 @@ function minGap(rows){let gap=Infinity;for(let i=0;i<rows.length;i++)for(let j=i
 
 test('ordinary and siege minions expose appropriate collision radii in authoritative snapshots',()=>{
  const m=fixture(),a=unit(m,'a',0,0),b=unit(m,'b',5,0,{role:'siege'});
- assert.equal(a.bodyRadius189,1.9);assert.equal(b.bodyRadius189,2);
- const snap=m.snapshot('A');assert.equal(snap.units.find(u=>u.id===a.id).bodyRadius189,1.9);
- assert.equal(MinionBodies189.normalRadius,1.9);
+ assert.equal(a.bodyRadius189,1.7);assert.equal(b.bodyRadius189,1.85);
+ const snap=m.snapshot('A');assert.equal(snap.units.find(u=>u.id===a.id).bodyRadius189,1.7);
+ assert.equal(MinionBodies189.normalRadius,1.7);
 });
 test('exactly stacked units separate gradually and deterministically',()=>{
  const m=fixture(),rows=Array.from({length:12},(_,i)=>unit(m,'stack-'+i,0,0));
@@ -39,7 +39,7 @@ test('exactly stacked units separate gradually and deterministically',()=>{
 test('walking minions cannot pass through another minion and can sidestep it',()=>{
  const m=fixture(),walker=unit(m,'walker',-5,0),blocker=unit(m,'blocker',0,0,{root23:100});
  let progress=-5;
- for(let n=0;n<120;n++){m.tickNo++;const before={x:walker.x,z:walker.z};m.move(walker,8,0,.05);m.separateMinions189(.05);assert.ok(distance(walker,blocker)>=3.79999);assert.ok(distance(before,walker)<=.450001);progress=Math.max(progress,walker.x);}
+ for(let n=0;n<120;n++){m.tickNo++;const before={x:walker.x,z:walker.z};m.move(walker,8,0,.05);m.separateMinions189(.05);assert.ok(distance(walker,blocker)>=walker.bodyRadius189+blocker.bodyRadius189-.00001);assert.ok(distance(before,walker)<=.450001);progress=Math.max(progress,walker.x);}
  assert.ok(progress>2,'a stationary minion must not permanently block the lane');
  assert.equal(blocker.x,0);assert.equal(blocker.z,0);
 });
@@ -47,7 +47,7 @@ test('collision checks cover the swept movement segment at high speeds',()=>{
  const m=fixture(),a=unit(m,'a',-4,0,{speed:100}),b=unit(m,'b',0,0,{root23:100});
  m.tickNo++;m.move(a,8,0,.1);
  assert.ok(!(a.x>3.8&&Math.abs(a.z)<.1),'do not tunnel straight through the blocker');
- assert.ok(distance(a,b)>=3.79999);
+ assert.ok(distance(a,b)>=a.bodyRadius189+b.bodyRadius189-.00001);
 });
 test('body separation respects walls and map bounds',()=>{
  const m=fixture();m.map.walls23=[{collision:true,blocking28:true,points:[{x:0,z:-10},{x:5,z:-10},{x:5,z:10},{x:0,z:10}]}];m.nav.setArena160(m.map);
@@ -211,7 +211,7 @@ test('a friendly body blocking the closest enemy causes a reachable enemy to be 
  const m=fixture(),a=unit(m,'rear',0,0,{ad:1}),ally=unit(m,'ally',3.8,0,{root23:100}),blocked=unit(m,'blocked',7.6,0,{team:'E',root23:100}),free=unit(m,'free',0,9,{team:'E',root23:100});
  a.laneTarget170=blocked.id;m.minionTick170(a,.05);assert.equal(a.target,free.id,'straight-line distance alone must not win over a clear approach');
  for(let i=0;i<80;i++)m.tick(.05);
- assert.ok(m.events.some(e=>e.type==='attack'&&e.from===a.id&&e.to===free.id));assert.ok(distance(a,ally)>=3.79999);
+ assert.ok(m.events.some(e=>e.type==='attack'&&e.from===a.id&&e.to===free.id));assert.ok(distance(a,ally)>=a.bodyRadius189+ally.bodyRadius189-.00001);
 });
 
 test('a blocked lane minion does not prevent attacking an in-range enemy of another unit class',()=>{
@@ -224,7 +224,7 @@ test('a blocked lane minion does not prevent attacking an in-range enemy of anot
 test('a lone blocked target is still reached by sidestepping a teammate rather than losing aggro',()=>{
  const m=fixture(),a=unit(m,'rear',0,0,{ad:1}),ally=unit(m,'ally',3.8,0,{root23:100}),enemy=unit(m,'enemy',7.6,0,{team:'E',root23:100});
  a.laneTarget170=enemy.id;let attacked=false;
- for(let i=0;i<160;i++){m.tick(.05);assert.ok(distance(a,ally)>=3.79999);assert.ok(a.x>=-1.001,'only a short bounded backwards sidestep is permitted');attacked||=m.events.some(e=>e.type==='attack'&&e.from===a.id&&e.to===enemy.id);}
+ for(let i=0;i<160;i++){m.tick(.05);assert.ok(distance(a,ally)>=a.bodyRadius189+ally.bodyRadius189-.00001);assert.ok(a.x>=-1.001,'only a short bounded backwards sidestep is permitted');attacked||=m.events.some(e=>e.type==='attack'&&e.from===a.id&&e.to===enemy.id);}
  assert.ok(attacked);assert.equal(a.target,enemy.id);
 });
 
@@ -234,7 +234,7 @@ test('a fully blocked narrow lane resumes acquisition after the teammate leaves 
   {collision:true,blocking28:true,points:[{x:-20,z:-12},{x:20,z:-12},{x:20,z:-3},{x:-20,z:-3}]}
  ];m.nav.setArena160(m.map);
  const a=unit(m,'rear',0,0,{ad:1}),ally=unit(m,'ally',3.8,0,{root23:100}),enemy=unit(m,'enemy',7.6,0,{team:'E',root23:100});
- for(let i=0;i<60;i++){m.tick(.05);assert.ok(distance(a,ally)>=3.79999);assert.ok(m.nav.walkClear24(a.x,a.z));}
+ for(let i=0;i<60;i++){m.tick(.05);assert.ok(distance(a,ally)>=a.bodyRadius189+ally.bodyRadius189-.00001);assert.ok(m.nav.walkClear24(a.x,a.z));}
  assert.ok(!m.events.some(e=>e.type==='attack'&&e.from===a.id));ally.alive=false;
  let attacked=false;for(let i=0;i<100;i++){m.tick(.05);attacked||=m.events.some(e=>e.type==='attack'&&e.from===a.id&&e.to===enemy.id);}
  assert.ok(attacked,'a temporary friendly block must not permanently suppress targeting');
@@ -269,7 +269,7 @@ test('both teams can route around two stationary teammates instead of entering a
 
 test('an already wedged shield uses a bounded backwards sidestep then rejoins combat',()=>{
  const m=fixture(),{rear,allies,enemy}=wedge193(m,'A',true,true);const start=rear.x;let back=0,attacked=false;
- for(let i=0;i<160;i++){m.tick(.05);back=Math.max(back,start-rear.x);for(const ally of allies)assert.ok(distance(rear,ally)>=3.89999);attacked||=m.events.some(e=>e.type==='attack'&&e.from===rear.id&&e.to===enemy.id);}
+ for(let i=0;i<160;i++){m.tick(.05);back=Math.max(back,start-rear.x);for(const ally of allies)assert.ok(distance(rear,ally)>=rear.bodyRadius189+ally.bodyRadius189-.00001);attacked||=m.events.some(e=>e.type==='attack'&&e.from===rear.id&&e.to===enemy.id);}
  assert.ok(back>.1&&back<=1.00001,'the approved escape is brief, not tactical retreat');assert.ok(attacked);
 });
 
@@ -291,7 +291,7 @@ test('a teammate entering a cached detour invalidates it safely and allows repla
 test('large minion bodies cannot make melee contact permanently outside the attack gate',()=>{
  const m=fixture(),rear=unit(m,'shield',-7,0,{role:'siege',ad:1}),enemy=unit(m,'large',0,0,{team:'E',role:'harvester',root23:100});let attacked=false;
  for(let i=0;i<100;i++){m.tick(.05);attacked||=m.events.some(e=>e.type==='attack'&&e.from===rear.id&&e.to===enemy.id);}
- assert.ok(attacked);assert.ok(distance(rear,enemy)>=4.39999);assert.equal(rear.range,4,'weapon stats must not be changed');
+ assert.ok(attacked);assert.ok(distance(rear,enemy)>=rear.bodyRadius189+enemy.bodyRadius189-.00001);assert.equal(rear.range,4,'weapon stats must not be changed');
 });
 
 test('lane resumption advances past stale waypoints for both teams without walking backwards',()=>{
@@ -343,7 +343,7 @@ test('allied comfort spacing cannot push a post-combat survivor backwards during
  const rear=unit(m,'rear',12,0,{route:structuredClone(route),routeIndex:1}),front=unit(m,'front',16,0,{route:structuredClone(route),routeIndex:1});
  rear.attackMoveUntil153=front.attackMoveUntil153=m.t+10;
  for(let i=0;i<20;i++){m.tick(.05);assert.ok(rear.x>=12-1e-8);assert.ok(front.x>=16-1e-8);}
- assert.ok(distance(rear,front)>=3.79999);
+ assert.ok(distance(rear,front)>=rear.bodyRadius189+front.bodyRadius189-.00001);
 });
 
 test('off-center survivors of both teams never choose backwards collision-avoidance steps after a wave dies',()=>{

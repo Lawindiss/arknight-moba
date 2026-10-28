@@ -1,0 +1,222 @@
+{
+  "sources": {
+    "zuole": {
+      "file": "zuole-ordinary-source.json",
+      "sha256": "dd81052b4e05b510442053d7c93ee59c64d14994ebdabce19e3377fafa377f04",
+      "exporter": "c6aab97a2298f145f62aaa6f10a6b833e3aa304754d86f2f0f37fc4300c1c0d1"
+    }
+  },
+  "meshes": {
+    "melee194scene:Plane001@6f47c9e9d9a8": {
+      "name": "Plane001",
+      "pathID": "-5154527812131761208",
+      "cab": "CAB-1663c12f3ac8da6b48632e0a00fbb7d5",
+      "rawObjectSHA256": "6f47c9e9d9a8254ee0ab741ef661ef7ca3d432c278f8a3564594cf88ef1fc0ea",
+      "decodedSHA256": "046bee10782225c75dd4d725c597f67cd6cff274493bf8b86fce327eda473c64",
+      "file": "art-source/zuole-shield194/ordinary/meshes/046bee10782225c75dd4d725c597f67cd6cff274493bf8b86fce327eda473c64.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    },
+    "melee194scene:Quad@9c09568c3b08": {
+      "name": "Quad",
+      "pathID": "10210",
+      "cab": "unity default resources",
+      "rawObjectSHA256": "9c09568c3b080a71b9a6c6d7eb017b6de02ff8598e35c2decf389e9ebd9824f2",
+      "decodedSHA256": "07d255d68a3dc0a4f6dced58a910e8107670af6b957a2bf2f85dd3e910da582a",
+      "file": "art-source/zuole-shield194/ordinary/meshes/07d255d68a3dc0a4f6dced58a910e8107670af6b957a2bf2f85dd3e910da582a.json",
+      "vertexCount": 4,
+      "uvSpan": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "channels": [
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 12,
+          "format": 0,
+          "dimension": 3
+        },
+        {
+          "stream": 0,
+          "offset": 24,
+          "format": 0,
+          "dimension": 4
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 40,
+          "format": 0,
+          "dimension": 2
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        },
+        {
+          "stream": 0,
+          "offset": 0,
+          "format": 0,
+          "dimension": 0
+        }
+      ],
+      "decoder": "UnityPy MeshHandler semantic UV0; original normalized COLOR and all submeshes"
+    }
+  },
+  "pending": [],
+  "counts": {
+    "effects": 3,
+    "renderers": 5,
+    "meshCount": 2,
+    "materialCount": 14,
+    "textures": 12
+  },
+  "runtimeSHA256": "95f0c319acb9242af4f802190b5a79659ffe2e04b427b4f665ec8c6346b6ad17"
+}

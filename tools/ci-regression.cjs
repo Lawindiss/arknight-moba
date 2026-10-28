@@ -8,6 +8,8 @@ const tests=[
  {name:'tests/minion-bodies.test.cjs',args:['--engine=server'],label:'minion-bodies (server)'},
  {name:'tests/minion-bodies.test.cjs',args:['--engine=CORE23'],label:'minion-bodies (CORE23)'},
  'tests/player-commands.test.cjs',
+ 'tests/combat-polish200.test.cjs',
+ {name:'test-pr8-compat1951.cjs',installed:true,label:'PR8 + 195 dual-engine compatibility'},
  'test-theresis.cjs','test-theresis-trial.cjs',
  'test-theresis-attack191.cjs','test-theresis-audio.cjs','test-theresis-attack-audio193.cjs','test-theresis-q191.cjs',
  'test-theresis-q192.cjs','test-theresis-portrait192.cjs','test-chen190.cjs',
@@ -30,6 +32,11 @@ const tests=[
  'test-ranged-body-space194.cjs','test-support-special194-fixtures.cjs','test-support-portable194.cjs',
  'test-support-anchors194.cjs','test-ranged-attachments194.cjs',
  'test-summoners194.cjs','test-playerhud194.cjs','test-shop194.cjs',
+ 'test-zuole-shield194.cjs','test-dionysus-qer194.cjs','test-zuole-e194.cjs','test-ceobe-e194.cjs',
+ {name:'test-ines195.cjs',installed:true},{name:'test-ew195.cjs',installed:true},
+ {name:'test-logos195.cjs',installed:true},{name:'test-snapshot195.cjs',installed:true},
+ {name:'test-ew195-fx.cjs',installed:true},{name:'test-logos195-fx.cjs',installed:true},
+ {name:'test-rework-audio195.cjs',installed:true},
  {name:'test-qa-resource-clock194.cjs',installed:false,label:'QA resource-clock scheduling contract'}
 ];
 if(process.argv.includes('--list')){console.log(JSON.stringify(tests.map(t=>typeof t==='string'?{name:t}:t),null,2));process.exit(0);}

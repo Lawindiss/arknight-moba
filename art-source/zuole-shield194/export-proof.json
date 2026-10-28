@@ -1,0 +1,56 @@
+{
+  "kind": "original-zuole-shield-export",
+  "manifest": {
+    "file": "074c396967a291d157f01a3e40c79119.idx",
+    "sha256": "884b2741ea9d833cddc16dde105aadbc48c4da7bffc38b033fe0b9fce8daf9f4"
+  },
+  "bundle": "battle/prefabs/effects/zuole.ab",
+  "prefabs": [
+    "zuole_shield_front_01",
+    "zuole_shield_back_01",
+    "zuole_shield_02"
+  ],
+  "dependencies": [
+    "battle/prefabs/effects/zuole.ab",
+    "[uc]shaders.ab",
+    "refs/fx/material.ab",
+    "refs/fx/sharedbattle.ab",
+    "refs/fx/texture/blood.ab",
+    "refs/fx/texture/color.ab",
+    "refs/fx/texture/fire.ab",
+    "refs/fx/texture/flipbook.ab",
+    "refs/fx/texture/flow.ab",
+    "refs/fx/texture/lighting.ab",
+    "refs/fx/texture/mask.ab",
+    "refs/fx/texture/object.ab",
+    "refs/fx/texture/overseas/char_003_kalts_sale#14.ab",
+    "refs/fx/texture/overseas/char_010_chen_sale#10.ab",
+    "refs/fx/texture/overseas/char_103_angel_sale#8.ab",
+    "refs/fx/texture/overseas/char_1037_amiya3_sale#13.ab",
+    "refs/fx/texture/overseas/live2d/dyn_char_1037_amiya3_sale#13.ab",
+    "refs/fx/texture/pattern.ab",
+    "refs/fx/texture/ray.ab",
+    "refs/fx/texture/smoke.ab",
+    "refs/fx/texture/star.ab",
+    "refs/fx/texture/trail.ab",
+    "refs/fx/texture/ui.ab",
+    "refs/fx/texture/vein.ab",
+    "refs/fx/texture/water.ab",
+    "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+    "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+  ],
+  "decoders": {
+    "ordinaryDecoder": {
+      "path": "tools\\export-melee194-ordinary.py",
+      "sha256": "e4961220becc42ffaaafcb2d9527716e8b1fd4af6c60e5a4e2a66f7146c22295",
+      "selectedExecutedSourceSHA256": "23a2e7205bb730d2ae28d68c85fe816175155c9f7a35b543db950ea70e931381"
+    },
+    "particleDecoder": {
+      "path": "art-source\\vfx194\\mudrock\\export_particles.py",
+      "sha256": "7b355bd820a9e396fa130bf19faf771f130d7368b77607e09aa8298bd4e658fd",
+      "selectedExecutedSourceSHA256": "a6327ae246c57046a8dbd2532a9dac85196d67f0cb1c787c556c86a23082f7ef"
+    }
+  },
+  "exporterSHA256": "c6aab97a2298f145f62aaa6f10a6b833e3aa304754d86f2f0f37fc4300c1c0d1",
+  "productWrites": false
+}

@@ -1,0 +1,124 @@
+{
+  "kind": "original-skin-table-pointer-proof",
+  "bundle": "anon/2da7225e825baf5d0edc1e7dbe34102c.bin",
+  "cab": "CAB-2b4b2258b773df4cf158bb8827bc6466",
+  "pathID": "992975567717064097",
+  "rawObjectSHA256": "12761720b3a6778dada2b2fa72461b0189f943b5c3275312e756af0e6dc69edc",
+  "textAssetName": "skin_tablea2c857",
+  "payloadSHA256": "8ddb519f7732a6d8615f68ac6aacfde4e9b847561ee76104da9f2f085a95b57f",
+  "strings": {
+    "char_1035_wisdel_sale#14": {
+      "offset": 631064,
+      "prefix": 631060,
+      "parents": [
+        {
+          "table": 630996,
+          "field": 17,
+          "pointer": 631008
+        }
+      ]
+    },
+    "char_1035_wisdel@sale#14": {
+      "offset": 631188,
+      "prefix": 631184,
+      "parents": [
+        {
+          "table": 630996,
+          "field": 0,
+          "pointer": 631016
+        }
+      ]
+    },
+    "超新星": {
+      "offset": 631636,
+      "prefix": 631632,
+      "parents": [
+        {
+          "table": 631516,
+          "field": 0,
+          "pointer": 631552
+        }
+      ]
+    }
+  },
+  "chains": [
+    {
+      "idTable": 630996,
+      "displayNameTable": 631516,
+      "links": [
+        {
+          "field": 19,
+          "pointer": 631052,
+          "target": 631516
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "631516": {
+      "offset": 631516,
+      "vtable": 651042,
+      "vtableBytes": 42,
+      "objectBytes": 76,
+      "fields": [
+        631552,
+        631588,
+        631548,
+        631568,
+        631572,
+        null,
+        631560,
+        631556,
+        631524,
+        631584,
+        631576,
+        631544,
+        631580,
+        631564,
+        631520,
+        null,
+        631536,
+        631528,
+        631532
+      ],
+      "objectHex": "bab3ffff14000000100000000600000001000000c0f11268000000003000000050000000500000005c000000700000007c0000008c00000098000000a80000006c0100002802000008030000",
+      "vtableHex": "2a004c002400480020003400380000002c002800080044003c001c00400030000400000014000c001000"
+    },
+    "630996": {
+      "offset": 630996,
+      "vtable": 630952,
+      "vtableBytes": 44,
+      "objectBytes": 64,
+      "fields": [
+        631016,
+        631056,
+        631012,
+        631024,
+        null,
+        631032,
+        null,
+        631048,
+        null,
+        631020,
+        null,
+        631028,
+        631036,
+        631040,
+        631044,
+        631007,
+        null,
+        631008,
+        631000,
+        631052
+      ],
+      "objectHex": "2c00000002000000000000013400000050000000a8000000c4000000e000000000010000280100004c0100007401000090010000b4010000d001000088050000",
+      "vtableHex": "2c00400014003c0010001c000000240000003400000018000000200028002c0030000b0000000c0004003800"
+    }
+  },
+  "result": {
+    "character": "char_1035_wisdel",
+    "skin": "sale#14",
+    "displayName": "超新星"
+  },
+  "productWrites": false
+}

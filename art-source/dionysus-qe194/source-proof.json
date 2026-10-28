@@ -1,0 +1,51 @@
+{
+  "kind": "requested-stable193-Dionysus-Q-E-renderer-rollback",
+  "oldRuntime": {
+    "path": "D:\\CodexBuild\\ark-moba-art193-hud\\game\\assets\\runtime-05-23938599d904272bca4a.js",
+    "sha256": "23938599d904272bca4aa621e74b2da488aae0a156003ee95816db2d07301f51"
+  },
+  "baselineRuntime": {
+    "path": "D:\\CodexBuild\\ark-moba-art194\\game\\assets\\runtime-05-673c10c43b6563d64afd.js",
+    "sha256": "673c10c43b6563d64afd92e0103b90e2dd4ed2cf04c30fada87ce82d6ea85a1f"
+  },
+  "retainedRuntimeReference": "cullFactory173, followed by the original NATIVE_CULL173.meshes.add registration",
+  "scope": [
+    "dionysus slot0 Q",
+    "dionysus slot1 E"
+  ],
+  "unchanged": [
+    "basic attack slot -1",
+    "R native material/animation ownership",
+    "Q/E/R authority and audio",
+    "other heroes",
+    "map and collision"
+  ],
+  "sections": [
+    {
+      "name": "baseConstructor",
+      "start": "function nNewSystem10(",
+      "end": "function nSpawnParticle10(",
+      "sha256": "8cdbfea4a4520efa0454fa914285379c10d40d2eae4fe8a6650667ecf1e5714a",
+      "bytes": 2131,
+      "exactBetween193And673": true
+    },
+    {
+      "name": "renderMode157",
+      "start": "const nativeNewBase157=nNewSystem10;",
+      "end": "const stretchedVelocity157=",
+      "sha256": "4b54be9f4b69e7ad5d78850a1f6612e2d1d487bdee01fa64d2164c54f3da22a8",
+      "bytes": 1158,
+      "exactBetween193And673": true
+    },
+    {
+      "name": "oldCullWrapper",
+      "start": "const cullFactory173=nNewSystem10;",
+      "end": "nNewSystem10=function(){const s=cullFactory173.apply(this,arguments);if(s?.mesh)NATIVE_CULL173.meshes.add(s.mesh);return s;};",
+      "sha256": "cd8346ae1ea32309d38a1e73ce6ad0117cffcdaa66b34b5555002ecc22fb7c1c",
+      "bytes": 161,
+      "exactBetween193And673": true
+    }
+  ],
+  "radiusContract": "Use actual authoritative snapshot.fields23.r for matching owner + i2 + exact field identity; never a UI constant or range estimate",
+  "notVisualAcceptance": true
+}

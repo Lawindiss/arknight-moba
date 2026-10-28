@@ -1,0 +1,82 @@
+{
+  "kind": "original-ew195-selected-fx-export",
+  "manifest": {
+    "file": "074c396967a291d157f01a3e40c79119.idx",
+    "sha256": "884b2741ea9d833cddc16dde105aadbc48c4da7bffc38b033fe0b9fce8daf9f4"
+  },
+  "bundle": "battle/prefabs/effects/wisdel.ab",
+  "prefabs": [
+    "wisdel_attack_a_start_sale#14",
+    "wisdel_attack_b_start_sale#14",
+    "wisdel_attack_c_start_sale#14",
+    "wisdel_attack_down_a_start_sale#14",
+    "wisdel_attack_down_b_start_sale#14",
+    "wisdel_attack_down_c_start_sale#14",
+    "wisdel_attack_01_trail_sale#14",
+    "wisdel_attack_01_hit_sale#14",
+    "wisdel_attack_01_hit_02_sale#14",
+    "token_wisdel_attack_01_start",
+    "token_wisdel_attack_01_line",
+    "token_wisdel_attack_01_hit",
+    "token_wisdel_attack_01_hit_02",
+    "token_wisdel_birth_01_start",
+    "token_wisdel_buff_01",
+    "wisdel_bomb_01_hit",
+    "wisdel_bomb_buff_01"
+  ],
+  "dependencies": [
+    "battle/prefabs/effects/wisdel.ab",
+    "[uc]shaders.ab",
+    "refs/fx/material.ab",
+    "refs/fx/sharedbattle.ab",
+    "refs/fx/texture/blood.ab",
+    "refs/fx/texture/color.ab",
+    "refs/fx/texture/fire.ab",
+    "refs/fx/texture/flipbook.ab",
+    "refs/fx/texture/flow.ab",
+    "refs/fx/texture/lighting.ab",
+    "refs/fx/texture/mask.ab",
+    "refs/fx/texture/object.ab",
+    "refs/fx/texture/overseas/char_003_kalts_sale#14.ab",
+    "refs/fx/texture/overseas/char_010_chen_sale#10.ab",
+    "refs/fx/texture/overseas/char_103_angel_sale#8.ab",
+    "refs/fx/texture/overseas/char_1037_amiya3_sale#13.ab",
+    "refs/fx/texture/overseas/live2d/dyn_char_1037_amiya3_sale#13.ab",
+    "refs/fx/texture/pattern.ab",
+    "refs/fx/texture/ray.ab",
+    "refs/fx/texture/smoke.ab",
+    "refs/fx/texture/star.ab",
+    "refs/fx/texture/trail.ab",
+    "refs/fx/texture/ui.ab",
+    "refs/fx/texture/vein.ab",
+    "refs/fx/texture/water.ab",
+    "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+    "anon/88b3c3ecaaefa6003de730686dd5ac53.bin",
+    "pkgrps/btl_pfb_fx_token_2.ab",
+    "pkgrps/btl_pfb_fx_token_3.ab"
+  ],
+  "decoders": {
+    "ordinaryDecoder": {
+      "path": "tools\\export-melee194-ordinary.py",
+      "sha256": "e4961220becc42ffaaafcb2d9527716e8b1fd4af6c60e5a4e2a66f7146c22295",
+      "selectedExecutedSourceSHA256": "0bc4d887691e8b9a06e831bd56d4df43aa77e300b9a8a0a605e71d53d7be14ec"
+    },
+    "particleDecoder-group0": {
+      "path": "art-source\\vfx194\\mudrock\\export_particles.py",
+      "sha256": "7b355bd820a9e396fa130bf19faf771f130d7368b77607e09aa8298bd4e658fd",
+      "selectedExecutedSourceSHA256": "476701d3643011bb4bb53cd73f0cf7f79f7b285478cb877f5cfe1b207879b16c"
+    },
+    "particleDecoder-group1": {
+      "path": "art-source\\vfx194\\mudrock\\export_particles.py",
+      "sha256": "7b355bd820a9e396fa130bf19faf771f130d7368b77607e09aa8298bd4e658fd",
+      "selectedExecutedSourceSHA256": "4afa12b16ed82da59744d7c13ec56c7d41cda9418e700d0ac011748373c7bf03"
+    },
+    "particleDecoder-group2": {
+      "path": "art-source\\vfx194\\mudrock\\export_particles.py",
+      "sha256": "7b355bd820a9e396fa130bf19faf771f130d7368b77607e09aa8298bd4e658fd",
+      "selectedExecutedSourceSHA256": "390fc6d29121abd4f0131ef1d212f06fe2a6dba08af46dafb3a2950926398acd"
+    }
+  },
+  "exporterSHA256": "07ff03f0b82c8fa1d74351b3fa0c2cea3a64048a237fb7b939020b35850228d7",
+  "productWrites": false
+}

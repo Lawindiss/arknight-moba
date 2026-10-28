@@ -1,0 +1,12 @@
+html.logos195UIActive #combatDock .skillLearn.logosEvolve195,
+html.logos195UIActive #mobileControls149o #mobileLearn0.logosEvolve195,
+html.logos195UIActive #mobileControls149o #mobileLearn1.logosEvolve195,
+html.logos195UIActive #mobileControls149o #mobileLearn2.logosEvolve195{background:#245579!important;border-color:#79c9f5!important;color:#e3f6ff!important;box-shadow:inset 0 0 0 1px #9bdcff44!important}
+html.logos195UIActive .skillAction.logos195Disabled img{filter:grayscale(.6) brightness(.65)}
+html.logos195UIActive .logos195Evolved{border-color:#6fbee4!important}
+html.logos195UIActive .logos195Evolved::after{content:'演';position:absolute;left:1px;bottom:1px;font:600 8px/10px 'Microsoft YaHei',sans-serif;background:#163c54e6;color:#cceeff;padding:1px 2px;pointer-events:none}
+html.logos195UIActive #mobileSkill0 .mobileState149o,html.logos195UIActive #mobileSkill1 .mobileState149o,html.logos195UIActive #mobileSkill2 .mobileState149o{font-size:9px;line-height:11px;white-space:nowrap}
+#logosSkillDetails195{margin:4px 0;padding:7px 9px;border:1px solid #7e999166;max-height:42vh;overflow-y:auto;text-align:left;box-sizing:border-box}
+#logosSkillDetails195[hidden]{display:none!important}
+#logosSkillDetails195 summary{font:600 12px/18px 'Microsoft YaHei',sans-serif;cursor:pointer;color:#bee5ff}
+#logosSkillDetails195 p{font:11px/17px 'Microsoft YaHei',sans-serif;white-space:pre-line;margin:8px 0;color:#e0ece8}

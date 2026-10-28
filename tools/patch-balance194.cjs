@@ -1,0 +1,22 @@
+'use strict';
+// Atomic rule/config/client update; published stages are immutable.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),U=require('./jian186-patch-utils.cjs'),A=require('./add-theresis.cjs');
+const root=path.resolve(__dirname,'..'),arg=k=>process.argv.find(x=>x.startsWith('--'+k+'='))?.slice(k.length+3);
+function prepare(game=path.join(root,'game')){
+ game=path.resolve(game);assert.notEqual(game.toLowerCase(),'d:\\codexbuild\\ark-moba-art194\\game','Published stage is immutable');
+ const balance=[require('../art-source/zuole-e194/patch.js'),require('../art-source/ceobe-e194/patch.js')],shield=require('../art-source/zuole-shield194/patch.js'),mods=[shield,...balance];
+ const authored=()=>mods.map(m=>U.sha256(m.block())),authors=authored(),names=['moba_single.html','assets-manifest.json','lan-core.cjs','lan-config.json','lan-server.cjs','editor-map.js'];
+ const before=Object.fromEntries(names.map(n=>[n,fs.readFileSync(path.join(game,n))])),old=U.linkedRuntime(before['moba_single.html'].toString()),oldFile=path.join(game,'assets',old),input=fs.readFileSync(oldFile),source=input.toString();
+ const transform=(s,method)=>mods.reduce((s,m)=>m[method]?m[method](s):s,s),output=transform(source,'patchRuntime'),core=Buffer.from(transform(before['lan-core.cjs'].toString(),'patchCore')),config=Buffer.from(transform(before['lan-config.json'].toString(),'patchConfig'));
+ assert.equal(transform(output,'patchRuntime'),output);assert.equal(transform(core.toString(),'patchCore'),core.toString());assert.equal(transform(config.toString(),'patchConfig'),config.toString());
+ const oldCore=A.browserCoreRange(source),newCore=A.browserCoreRange(output);assert.equal(output.slice(newCore.bodyStart,newCore.bodyEnd),transform(source.slice(oldCore.bodyStart,oldCore.bodyEnd),'patchCore'),'Same rule transform in both engines');
+ function normalize(s){const r=A.browserCoreRange(s);s=s.slice(0,r.bodyStart)+'/* RULES_PLACEHOLDER */'+s.slice(r.bodyEnd);for(const m of mods){const i=s.indexOf(m.BEGIN);if(i<0)continue;const j=U.uniqueIndex(s,m.END)+m.END.length;if(m===shield)s=s.slice(0,i)+'/* SHIELD_OWNER_PLACEHOLDER */'+s.slice(j);else{assert.equal(s[i-1],'\n');assert.equal(s[j],'\n');s=s.slice(0,i-1)+s.slice(j+1);}}return s;}
+ assert.equal(normalize(output),normalize(source),'All map, input, other hero art and runtime bytes outside scoped rule/client blocks are preserved');
+ const runtime=Buffer.from(output),sha=U.sha256(runtime),name='runtime-05-'+sha.slice(0,20)+'.js',manifest=JSON.parse(before['assets-manifest.json']);assert.equal(manifest[old]?.bytes,input.length);const entry=manifest[old];delete manifest[old];manifest[name]={...entry,bytes:runtime.length};
+ for(const m of mods)for(const a of m.assets()){const b=fs.readFileSync(path.join(game,'assets',a.file));assert.equal(b.length,a.bytes);assert.equal(U.sha256(b),a.sha256,'No new art payload in balance update');}
+ assert.deepEqual(authored(),authors,'Author changed during composition');
+ const changes=[[path.join(game,'moba_single.html'),Buffer.from(before['moba_single.html'].toString().replaceAll(old,name))],[path.join(game,'assets-manifest.json'),Buffer.from(JSON.stringify(manifest))],[path.join(game,'assets',name),runtime],[path.join(game,'lan-core.cjs'),core],[path.join(game,'lan-config.json'),config]];
+ return{game,before,oldFile,input,changes,removals:old===name?[]:[oldFile],verifyAuthors:()=>assert.deepEqual(authored(),authors),report:{kind:'zuole-ceobe-e194-balance',passed:true,applied:false,game,beforeRuntime:old,beforeRuntimeSHA256:U.sha256(input),runtime:name,runtimeSHA256:sha,bytes:runtime.length,coreSHA256:U.sha256(core),configSHA256:U.sha256(config),sameRuleTransformsInBothEngines:true,otherRuntimeBytesUnchanged:true}};
+}
+function run(){const p=prepare(arg('game')||path.join(root,'game')),out=arg('out');if(out)assert(!fs.existsSync(out),'Preserve earlier evidence');if(process.argv.includes('--apply')){p.verifyAuthors();for(const[n,b]of Object.entries(p.before))assert(fs.readFileSync(path.join(p.game,n)).equals(b),'Concurrent game change '+n);assert(fs.readFileSync(p.oldFile).equals(p.input));p.report.changedFiles=U.commitFiles(p.changes,p.removals);p.report.applied=true;}if(out){fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(p.report,null,2)+'\n',{flag:'wx'});}console.log(JSON.stringify(p.report));return p;}
+if(require.main===module)run();module.exports={prepare,run};

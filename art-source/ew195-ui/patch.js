@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),U=require('../../tools/jian186-patch-utils.cjs'),A=require('../../tools/add-theresis.cjs');
 const BEGIN='/* EW195_UI_BEGIN */',END='/* EW195_UI_END */',FORMAT_BEGIN='/* EW195_UI_FORMAT_BEGIN */',FORMAT_END='/* EW195_UI_FORMAT_END */';
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const hud=fs.readFileSync(path.join(__dirname,'../playerHud194/client.js'),'utf8'),NORMAL=hud.match(/function normalized\(rows\)\{[^\r\n]+/)[0];
+const hud=fs.readFileSync(path.join(__dirname,'../playerhud194/client.js'),'utf8'),NORMAL=hud.match(/function normalized\(rows\)\{[^\r\n]+/)[0];
 const FORMATTED=NORMAL.replace("text=r.kind==='ammo'","text=r.compact195===true&&typeof r.text==='string'?r.text:r.kind==='ammo'").replace("infinite:!!r.infinite};","infinite:!!r.infinite,...(r.compact195===true?{description:String(r.description||r.label||'')}:{})};");
 assert.notEqual(FORMATTED,NORMAL);
 const OLD_ROWS='function skillRows10(unit){',NEW_ROWS=OLD_ROWS+'if(window.__EW195_UI&&window.__EW195_UI.owns(unit))return window.__EW195_UI.rows(unit);';

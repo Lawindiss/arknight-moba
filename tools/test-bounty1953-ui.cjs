@@ -1,7 +1,9 @@
 'use strict';
 // Execute the real scoreboard and kill-feed functions with authoritative quotes.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const U=require('./jian186-patch-utils.cjs'),P=require('../art-source/bounty1953/client-patch.js');
+const U=require('./jian186-patch-utils.cjs'),OriginalP=require('../art-source/bounty1953/client-patch.js');
+require('./optimization197-test-compat.cjs');const Preserve=require('./viviana196-test-compat.cjs');
+const P={...OriginalP,patchRuntime:s=>Preserve.runtime(s,OriginalP.patchRuntime),stripRuntime:s=>Preserve.runtime(s,OriginalP.stripRuntime)};
 const root=path.resolve(__dirname,'..'),arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3),game=path.resolve(arg('game')||path.join(root,'game'));
 const html=fs.readFileSync(path.join(game,'moba_single.html'),'utf8'),name=U.linkedRuntime(html),file=path.join(game,'assets',name),original=fs.readFileSync(file,'utf8'),hash=U.sha256(original),installed=process.argv.includes('--installed');
 if(arg('expected-sha'))assert.equal(hash,arg('expected-sha'));

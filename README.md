@@ -77,7 +77,7 @@ npm run test:regression
 
 ## 持续集成（CI）
 
-GitHub Actions 配置位于 `.github/workflows/ci.yml`。每次推送分支或创建、更新 PR 时，会在 Linux 和 Windows 的 Node.js 22 环境中自动执行：
+GitHub Actions 配置位于 `.github/workflows/ci.yml`。推送 `main` 或创建、更新 PR 时，会在 Linux 和 Windows 的 Node.js 22 环境中自动执行，避免同一 PR 提交同时触发两份重复检查：
 
 检查／构建与回归分别运行；完整回归分成三组并行，所有原有测试仍在清单中。每个回归任务先核对 1.9.7 的完整发行哈希。部分旧版美术测试需要内嵌 JSON，会在 `.local/` 下创建独立夹具，将拆分的数据按原变量位置展开；197 的功能代码保留，实际游戏文件不改动。当前战斗核心、薇薇安娜和资源优化检查直接读取原始 1.9.7。
 

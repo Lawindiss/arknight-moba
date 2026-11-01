@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),arg=k=>process.argv.find(v=>v.startsWith('--'+k+'='))?.slice(k.length+3);
 const U=require('./jian186-patch-utils.cjs'),OriginalAmmo=require('../art-source/ammo-hud1951/patch.js'),BountyOrder=require('./bounty1953-test-compat.cjs');
-const P={...OriginalAmmo,patchRuntime:s=>BountyOrder.runtime(s,OriginalAmmo.patchRuntime),stripRuntime:s=>BountyOrder.runtime(s,OriginalAmmo.stripRuntime)};
+require('./optimization197-test-compat.cjs');const Preserve=require('./viviana196-test-compat.cjs');
+const P={...OriginalAmmo,patchRuntime:s=>Preserve.runtime(s,x=>BountyOrder.runtime(x,OriginalAmmo.patchRuntime)),stripRuntime:s=>Preserve.runtime(s,x=>BountyOrder.runtime(x,OriginalAmmo.stripRuntime))};
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex'),game=path.resolve(arg('game')||path.join(root,'game'));
 const runtime=U.linkedRuntime(fs.readFileSync(path.join(game,'moba_single.html'),'utf8')),file=path.join(game,'assets',runtime),raw=fs.readFileSync(file,'utf8');
 const source=fs.readFileSync(path.join(root,'art-source/ammo-hud1951/client.js'),'utf8'),ewModel=fs.readFileSync(path.join(root,'art-source/ew195-ui/model.js'),'utf8');

@@ -11,3 +11,5 @@
 game/** -text
 # Native-source provenance and reproducible art builds include raw file bytes.
 art-source/** -text
+# Native runtime sources preserve the reviewed release bytes across platforms.
+native/** -text

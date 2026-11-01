@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto'),U=require('./jian186-patch-utils.cjs');
 const ROOT=path.resolve(__dirname,'..'),arg=k=>process.argv.find(v=>v.startsWith('--'+k+'='))?.slice(k.length+3),game=path.resolve(arg('game')||path.join(ROOT,'game')),html=fs.readFileSync(path.join(game,'moba_single.html'),'utf8'),runtime=fs.readFileSync(path.join(game,'assets',U.linkedRuntime(html)),'utf8'),source=fs.readFileSync(path.join(ROOT,'art-source/vfx194/support/haruka/rule-boundary.js'),'utf8'),client=fs.readFileSync(path.join(ROOT,'art-source/vfx194/support/haruka/client.js'),'utf8'),sha=b=>crypto.createHash('sha256').update(b).digest('hex'),THREE=require(path.join(game,'assets/72c8a8302444fb39cb8e04be1f556b2fdca798e606a99b4b37c8cfe3e3ee3272.js')),checks=[];
-if(arg('expected-sha'))assert.equal(sha(runtime),arg('expected-sha'));if(process.argv.includes('--installed')){assert(runtime.includes(source));assert(runtime.includes(client));}
+if(arg('expected-sha'))assert.equal(sha(runtime),arg('expected-sha'));if(process.argv.includes('--installed')){assert(runtime.includes(source));assert(runtime.includes(require('./presentation-expectations197.cjs').expected(client)));}
 function test(name,fn){checks.push({name,passed:true,evidence:fn()});}
 function fixture(){const arena=new THREE.Group(),c=vm.createContext({THREE,fxArena:arena,Math,Map,Set,Number,Error});vm.runInContext(source,c);return{arena,rule:c.createHarukaWaveBoundary194()};}
 const sample=()=>({id:'actual-wave',owner:'caster',team:'A',x:4,z:-5,dx:1,dz:0,width:6,remaining:1});

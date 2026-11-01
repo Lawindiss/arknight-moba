@@ -1,0 +1,426 @@
+{
+  "passed": true,
+  "gameWrites": false,
+  "cpuSpineParsed": [
+    "battle",
+    "battle-back",
+    "walk"
+  ],
+  "metadataHashes": {
+    "model.json": {
+      "bytes": 18132,
+      "sha256": "4dbb022ed915bc6b1d21865009b327ad8ef53c541545355230d17fed415997d4"
+    },
+    "icons.json": {
+      "bytes": 5645,
+      "sha256": "97ee78f982fb8a4ad68dd455a6fe8fc7cc6ab583b83b54769652508f2cccb1f7"
+    },
+    "fx.json": {
+      "bytes": 2766165,
+      "sha256": "3ec6c51dbf7941d0b8d6a6c4ab5f061d97fa8fc9c2938c6d540a0e7d5352c850"
+    },
+    "audio.json": {
+      "bytes": 13857,
+      "sha256": "ebf1f080674ed4e98f2943f296386b72ac3a2519437b893a7eba136a7e9dfe80"
+    },
+    "resource-use.json": {
+      "bytes": 1544,
+      "sha256": "c780334ef4e9480c18cc995fe7efe522bc2421a28317b109571f058284934c77"
+    }
+  },
+  "emissionSourceChecks": {
+    "passed": true,
+    "layers": 93,
+    "correctedFields": 26,
+    "correctedRate": 25,
+    "correctedRateDist": 1,
+    "sourceBundleSHA256": "da9723b53338b6a4282200996bf7fb64771bef6f4c1b633f4cb9c8598a6408c4",
+    "sourceAuditSHA256": "09db817794441b45bacfd7714f1048ba08222647bd228ac02d00f15c2a66c44d",
+    "correctionSHA256": "01536f8defd7e2dd3275867273415b596ce923939515363ce32ef72b889f5028"
+  },
+  "hashAndBytesValidated": [
+    {
+      "path": "art-source/viviana196/assets/model/battle/char_4098_vvana.skel",
+      "sha256": "d6d6e62b376b37c6f208e79b8640a14d6d51909d33b3fbf46bbd20ba2e59321a",
+      "bytes": 939062
+    },
+    {
+      "path": "art-source/viviana196/assets/model/battle/char_4098_vvana.atlas",
+      "sha256": "b780d50f2e30a9498024c74ff4045f0893a74a8320f64b0ee46fda4b22662d4a",
+      "bytes": 15808
+    },
+    {
+      "path": "art-source/viviana196/assets/model/battle/char_4098_vvana.png",
+      "sha256": "3b3a383b2cc128c66ec89234d772cf522a5987fade2cf487ebbeb4f7f08528a1",
+      "bytes": 160021
+    },
+    {
+      "path": "art-source/viviana196/assets/model/battle-back/char_4098_vvana.skel",
+      "sha256": "9d9912cd3ca4384ee9fe609a5754b9596c6d88fb13e59b69e3f91e94c668b9a4",
+      "bytes": 616758
+    },
+    {
+      "path": "art-source/viviana196/assets/model/battle-back/char_4098_vvana.atlas",
+      "sha256": "1e2f787c87a5e87a27152f8248ffd8c9725216a2e686527fff4ad3af36db9885",
+      "bytes": 12414
+    },
+    {
+      "path": "art-source/viviana196/assets/model/battle-back/char_4098_vvana.png",
+      "sha256": "5c489d725815ac68230f3261e67534733e94c2c32af0bfb7c3cd0ecf5d628fa8",
+      "bytes": 155145
+    },
+    {
+      "path": "art-source/viviana196/assets/model/walk/char_4098_vvana.skel",
+      "sha256": "d356dd9a205547643c00e1372e87326b2577b5662b98758774cc60f36ddc4b77",
+      "bytes": 369724
+    },
+    {
+      "path": "art-source/viviana196/assets/model/walk/char_4098_vvana.atlas",
+      "sha256": "329eb56649b7321c3db74cca00c6725553c64b72e4ebc091e10d1f7e57aebe5e",
+      "bytes": 14081
+    },
+    {
+      "path": "art-source/viviana196/assets/model/walk/char_4098_vvana.png",
+      "sha256": "260866cd56a9f54ff7b5a9002e145e61d5fc4e719ab10c1ab1f8ce456694b067",
+      "bytes": 494500
+    },
+    {
+      "path": "art-source/viviana196/assets/portraits/char_4098_vvana_2.png",
+      "sha256": "a44856ff9c71d7d9276e05eb56e496cc64c2a49817efb4bb992ff1100d1d9c67",
+      "bytes": 7829905
+    },
+    {
+      "path": "art-source/viviana196/assets/portraits/char_4098_vvana_1.png",
+      "sha256": "de9d428a53b3174b3335f9c4f8e92c7dabed24f7fe5ed4d15c40656bce96137c",
+      "bytes": 2529767
+    },
+    {
+      "path": "art-source/viviana196/assets/icons/skill_icon_skchr_vvana_1.png",
+      "sha256": "6dffab34c2b40ac416a4e8015cd527b13d89df098b6c069dbcff260985d5ee5a",
+      "bytes": 21661
+    },
+    {
+      "path": "art-source/viviana196/assets/icons/skill_icon_skchr_vvana_2.png",
+      "sha256": "e8a3e3d18308dba1df94ac27b635c96301407405a5502044f8ea1b42b357d6e3",
+      "bytes": 24133
+    },
+    {
+      "path": "art-source/viviana196/assets/icons/skill_icon_skchr_vvana_3.png",
+      "sha256": "06877c71a004eb90626a0729b7a93dc763ed2c74cf903b38e38e03028bab281e",
+      "bytes": 24431
+    },
+    {
+      "path": "art-source/viviana196/assets/ui/avatar/char_4098_vvana.png",
+      "sha256": "8be8a13bc10f6e79694500c8e5d8f8143cbc3f7d871c74d28d6a8966b2b96817",
+      "bytes": 74061
+    },
+    {
+      "path": "art-source/viviana196/assets/ui/portrait/char_4098_vvana_2.png",
+      "sha256": "b4d0c0c8b0b396ad5f66e1c5dbed8de0009efb492b6b621a39482c83ed053711",
+      "bytes": 149849
+    },
+    {
+      "path": "art-source/viviana196/assets/ui/portrait/char_4098_vvana_1.png",
+      "sha256": "9e2b3ccbffd0ae034701e86c9c2a846b28d4328d647344133cd4ec374fd63447",
+      "bytes": 145613
+    },
+    {
+      "path": "art-source/viviana196/assets/ui/avatar/char_4098_vvana_2.png",
+      "sha256": "9631a2a1da8d7ec5f9682d9eb6f4cdba83c618e3962474cc1509525604935d92",
+      "bytes": 80694
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/59ae74f7020b951de58f0eaab693fda3396a18b4b30821effd2e1d855d791f50.png",
+      "sha256": "59ae74f7020b951de58f0eaab693fda3396a18b4b30821effd2e1d855d791f50",
+      "bytes": 28747
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/239931159086243e24eb0549181c9d734132ee6de1be2ede5a8dc024a47f17ed.png",
+      "sha256": "239931159086243e24eb0549181c9d734132ee6de1be2ede5a8dc024a47f17ed",
+      "bytes": 13240
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/380968146bc22bcf74f4db1e8214b41b44ae24f79ef33e276721dc4195e75074.png",
+      "sha256": "380968146bc22bcf74f4db1e8214b41b44ae24f79ef33e276721dc4195e75074",
+      "bytes": 29587
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/aa217e4b93cf7c5503f2d71b105105d044119cda2d3cd2c25b438dee6aff7381.png",
+      "sha256": "aa217e4b93cf7c5503f2d71b105105d044119cda2d3cd2c25b438dee6aff7381",
+      "bytes": 18930
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/2a5bf5539a6e6d6be50ace9c36a54c4cf9030a3630532a5a1fb97b75337690ab.png",
+      "sha256": "2a5bf5539a6e6d6be50ace9c36a54c4cf9030a3630532a5a1fb97b75337690ab",
+      "bytes": 22860
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/5da6d23a10fce3471371a061bd942d8f75d53e9aed023aeecc68795747cd4a30.png",
+      "sha256": "5da6d23a10fce3471371a061bd942d8f75d53e9aed023aeecc68795747cd4a30",
+      "bytes": 3258
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/6e2616be4c9a4c323463df21a3587803c0f7ccce2a70c35a57477ee5405f4ef2.png",
+      "sha256": "6e2616be4c9a4c323463df21a3587803c0f7ccce2a70c35a57477ee5405f4ef2",
+      "bytes": 55923
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/f74fe25ec860fd1893d58227f19ee76b6edd827f53f60f8f84801c934c5e71bc.png",
+      "sha256": "f74fe25ec860fd1893d58227f19ee76b6edd827f53f60f8f84801c934c5e71bc",
+      "bytes": 6284
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/2cf15e07f98eeb771e6fa9ba7e93ae7989a0db7e9d405ca071aa6e8a8feb49c7.png",
+      "sha256": "2cf15e07f98eeb771e6fa9ba7e93ae7989a0db7e9d405ca071aa6e8a8feb49c7",
+      "bytes": 866
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/b856186983143d0cdca2313afacde55515aac67938a4ba4f45f503e5132a18a9.png",
+      "sha256": "b856186983143d0cdca2313afacde55515aac67938a4ba4f45f503e5132a18a9",
+      "bytes": 9863
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/692a84d5657170b6bf756e1b10cf592b912da4b9d34999a3100e25d7e49062a6.png",
+      "sha256": "692a84d5657170b6bf756e1b10cf592b912da4b9d34999a3100e25d7e49062a6",
+      "bytes": 7916
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/ddd6e05f47e2bc272dde7b482e0b97c7c7d1380ed551f4845422ae686c9e8a2a.png",
+      "sha256": "ddd6e05f47e2bc272dde7b482e0b97c7c7d1380ed551f4845422ae686c9e8a2a",
+      "bytes": 32579
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/f823470c2e3367e794313c1ff83f999768b72cd8376dd1b3bf77101b23d51479.png",
+      "sha256": "f823470c2e3367e794313c1ff83f999768b72cd8376dd1b3bf77101b23d51479",
+      "bytes": 5513
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/571ec06f70136dfbeb36656b040b47ae1506cf421ead2f8df9288271bcae52ef.png",
+      "sha256": "571ec06f70136dfbeb36656b040b47ae1506cf421ead2f8df9288271bcae52ef",
+      "bytes": 10411
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/da985e70186120a8d43b75bc73c3649c545e03b1b9c69385c666b91bfe20f33b.png",
+      "sha256": "da985e70186120a8d43b75bc73c3649c545e03b1b9c69385c666b91bfe20f33b",
+      "bytes": 71524
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/259915b7a32638fddf0b283492f975e4ea2328d1e8d43f9fd2994662b38be2df.png",
+      "sha256": "259915b7a32638fddf0b283492f975e4ea2328d1e8d43f9fd2994662b38be2df",
+      "bytes": 12484
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/4a2d8222131bf630dfbf3289df3d8caf357864b7bf4976344a335ed4e61f655e.png",
+      "sha256": "4a2d8222131bf630dfbf3289df3d8caf357864b7bf4976344a335ed4e61f655e",
+      "bytes": 15568
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/1262e39a7f4f2a3e6da6f5ee6f1d74f433ed1841febf25c1a7a6010f572e1518.png",
+      "sha256": "1262e39a7f4f2a3e6da6f5ee6f1d74f433ed1841febf25c1a7a6010f572e1518",
+      "bytes": 2740
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/8ff3e0121ea32f603f8d3a7e9094f2edf5255666b58c2de39952b11d1389b7dc.png",
+      "sha256": "8ff3e0121ea32f603f8d3a7e9094f2edf5255666b58c2de39952b11d1389b7dc",
+      "bytes": 13148
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/25332ebba8d3a7608cf453cccf5bf623f670b7930d20c457549727acd96da0b9.png",
+      "sha256": "25332ebba8d3a7608cf453cccf5bf623f670b7930d20c457549727acd96da0b9",
+      "bytes": 14930
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/4e9e44e278c8463244e99bf26349d4d3bd31a78e752a2d7eae7e93ccfa391a66.png",
+      "sha256": "4e9e44e278c8463244e99bf26349d4d3bd31a78e752a2d7eae7e93ccfa391a66",
+      "bytes": 840
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/3a58789d2409692e36a168202c5fc4ef54bd883a50db204704c2d598ea09a6fe.png",
+      "sha256": "3a58789d2409692e36a168202c5fc4ef54bd883a50db204704c2d598ea09a6fe",
+      "bytes": 4096
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/bdc096d4d3f4eaf5d862b90079d0fffaf366f835eb49ad2c43fb0f4ec1d60a2e.png",
+      "sha256": "bdc096d4d3f4eaf5d862b90079d0fffaf366f835eb49ad2c43fb0f4ec1d60a2e",
+      "bytes": 28165
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/25e633dac1caa3838b8e3316bce242efffb2e0dcb4a1561eab3bea705ba341bb.png",
+      "sha256": "25e633dac1caa3838b8e3316bce242efffb2e0dcb4a1561eab3bea705ba341bb",
+      "bytes": 12508
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/7f9c95adc355ced4c00028c27a924a58c9c2b90226575178c52dbd6c5dcdc617.png",
+      "sha256": "7f9c95adc355ced4c00028c27a924a58c9c2b90226575178c52dbd6c5dcdc617",
+      "bytes": 42063
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/d669c86c3fe2c250a355e9bfbc232100212988d8fd0379185b721d2f494b60ab.png",
+      "sha256": "d669c86c3fe2c250a355e9bfbc232100212988d8fd0379185b721d2f494b60ab",
+      "bytes": 152048
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/9c1ea8cbca3394a0e6712c3957c423e1af6dfba3d16c91c338c5a4a05ca8c959.png",
+      "sha256": "9c1ea8cbca3394a0e6712c3957c423e1af6dfba3d16c91c338c5a4a05ca8c959",
+      "bytes": 5422
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/7f4b52851b3f26ec1f4a9b1c18c5c1f92886077b2f612934a9f33bf013a36c2d.png",
+      "sha256": "7f4b52851b3f26ec1f4a9b1c18c5c1f92886077b2f612934a9f33bf013a36c2d",
+      "bytes": 6259
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/b14810db8c44135e427e39857db4e0ac30011f6d7ce463c6df11569f66d535b8.png",
+      "sha256": "b14810db8c44135e427e39857db4e0ac30011f6d7ce463c6df11569f66d535b8",
+      "bytes": 11800
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/268eac0c7e34b1a6ee89c27987864de6460a7edc4b7262775f0410c50302ae38.png",
+      "sha256": "268eac0c7e34b1a6ee89c27987864de6460a7edc4b7262775f0410c50302ae38",
+      "bytes": 1020
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/64e937f85047d938dc12f821effe1990b3dd6bbf83b8f0309c8900f4e15e87ab.png",
+      "sha256": "64e937f85047d938dc12f821effe1990b3dd6bbf83b8f0309c8900f4e15e87ab",
+      "bytes": 18759
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/11626a534291cd5780a6691b08cfd131132e15a9d29e52bc04e0b007f2a16702.png",
+      "sha256": "11626a534291cd5780a6691b08cfd131132e15a9d29e52bc04e0b007f2a16702",
+      "bytes": 5616
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/6e8d7667b2585e4a5704bd4b7b1e876016522c087048978a5a2c419d4e23ce7c.png",
+      "sha256": "6e8d7667b2585e4a5704bd4b7b1e876016522c087048978a5a2c419d4e23ce7c",
+      "bytes": 10487
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/e6af1508514c7245768e75ef68484d1fe6b02b1abc452f249f290f9590a221d8.png",
+      "sha256": "e6af1508514c7245768e75ef68484d1fe6b02b1abc452f249f290f9590a221d8",
+      "bytes": 6550
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/8e1890d68bd93223303c85d595164224aa955d18360a8dc57c23d99201986cf3.png",
+      "sha256": "8e1890d68bd93223303c85d595164224aa955d18360a8dc57c23d99201986cf3",
+      "bytes": 67345
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/2f3abfa6d3eb311670dcd34dba4ec66ca5a25e5987f7493b78dab46b3f15d312.png",
+      "sha256": "2f3abfa6d3eb311670dcd34dba4ec66ca5a25e5987f7493b78dab46b3f15d312",
+      "bytes": 137868
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/63abed1d206716c43f249f91e1b0c42decd7191af725d336212524d40cd4a567.png",
+      "sha256": "63abed1d206716c43f249f91e1b0c42decd7191af725d336212524d40cd4a567",
+      "bytes": 7767
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/a5df99d4ba549c605f14e8d423a40009366e056bb86f7664e6ba19cd165a2343.png",
+      "sha256": "a5df99d4ba549c605f14e8d423a40009366e056bb86f7664e6ba19cd165a2343",
+      "bytes": 4781
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/d9f372b2f9f63d8e2e282d0d24aceb84784dbac7a345c6c477f7a700500d27c2.png",
+      "sha256": "d9f372b2f9f63d8e2e282d0d24aceb84784dbac7a345c6c477f7a700500d27c2",
+      "bytes": 23359
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/f9c3f35bf560dcb5fc5121aab12edc14cf1d650b2bd0ec8a395175280a304442.png",
+      "sha256": "f9c3f35bf560dcb5fc5121aab12edc14cf1d650b2bd0ec8a395175280a304442",
+      "bytes": 9748
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/5d5bd420cb4ae2690d5fd1e892cb1f19318ab2cbb1c560151f64146ed6fc53f2.png",
+      "sha256": "5d5bd420cb4ae2690d5fd1e892cb1f19318ab2cbb1c560151f64146ed6fc53f2",
+      "bytes": 13936
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/f56f9a04ea281cfe5bec554f227066f9706639f5536d068f9f5529909ee5cb15.png",
+      "sha256": "f56f9a04ea281cfe5bec554f227066f9706639f5536d068f9f5529909ee5cb15",
+      "bytes": 42928
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/a208956316596ab47f9e9df6aefa5b36411b1e6e6c84d64dab6e3ce114e8ffef.png",
+      "sha256": "a208956316596ab47f9e9df6aefa5b36411b1e6e6c84d64dab6e3ce114e8ffef",
+      "bytes": 41707
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/f9298960018ce94566a5e4362368b11877676ba7c437cf501b7a0eaa4688f63b.png",
+      "sha256": "f9298960018ce94566a5e4362368b11877676ba7c437cf501b7a0eaa4688f63b",
+      "bytes": 14360
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/52829be02b990bedbd4f5b035d7a6ed3b16ff72963d33fada1e10aecfb64b92d.png",
+      "sha256": "52829be02b990bedbd4f5b035d7a6ed3b16ff72963d33fada1e10aecfb64b92d",
+      "bytes": 456
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/14d0219df9d3672c28e5ad31c567e50730a55155a828bbcd72217088e8b6c384.png",
+      "sha256": "14d0219df9d3672c28e5ad31c567e50730a55155a828bbcd72217088e8b6c384",
+      "bytes": 23335
+    },
+    {
+      "path": "art-source/viviana196/assets/fx/textures/c3d27b0165fb0e84fc74c4c4d2cf1ccf67e9d056fd2474e4ab70314f37c74484.png",
+      "sha256": "c3d27b0165fb0e84fc74c4c4d2cf1ccf67e9d056fd2474e4ab70314f37c74484",
+      "bytes": 2875
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_dblswrd_h.wav",
+      "sha256": "5b7c8632bd1fbb270c36dcb66ced2d4c5f016d957673d69ad319ae88e806f72e",
+      "bytes": 79694
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_lghtnswrd_s.wav",
+      "sha256": "9b8f8dda2a5970f7ce3ea5a708f16bbfc0eaa9619a32223accc9b65b5ae0c04b",
+      "bytes": 116022
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_lghtnswrd_n.wav",
+      "sha256": "8778f0db3376cb397be9792cdad64fb424d9643909de426dc45d6bbc423407bb",
+      "bytes": 67990
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_shdswrd_dcast.wav",
+      "sha256": "96b66809cd91c8a5d5542c9d0ddb092c2805463812c49d4e0366e8bd9e5d10d9",
+      "bytes": 64706
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_shdswrd_drel.wav",
+      "sha256": "f5a18d553f3c4d0dc0922ea6e574b5793869cc64becd9e44f03d6dd5589bdb1c",
+      "bytes": 116792
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_lghtnswrd_s.wav",
+      "sha256": "5212ac55150489c2b31513ecaba9bdda9495765670d9fd621944063abf7bf3c9",
+      "bytes": 129486
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_dblswrd_h.wav",
+      "sha256": "cde28396ab5989d264b29fd696c9dd49e5285c9d9bd86ba31652af48d8f636be",
+      "bytes": 86688
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_shdswrd_d.wav",
+      "sha256": "4381988c0ff5fad4f586074341ff50dc156445a2987985940e7162fdf9c77895",
+      "bytes": 75036
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_lghtnswrd_n.wav",
+      "sha256": "1a642e3a18ce41c889624f7613bd8ead57e72fad757a0eac103a869785d615c6",
+      "bytes": 46754
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_skill_vvshield.wav",
+      "sha256": "0481f2dafbc938483b5ff97eed1941e6267cac2fb52cedba2c806ccb8ded04a5",
+      "bytes": 148956
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/b_char_atkboost.wav",
+      "sha256": "c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1",
+      "bytes": 373568
+    }
+  ],
+  "files": 76,
+  "bytes": 16035788,
+  "limitation": "Source integrity, CPU skeleton parse and original decoded PCM checks; live GPU playback/audio scheduling verified by integration owner."
+}

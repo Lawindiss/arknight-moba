@@ -1,0 +1,5 @@
+{
+  "AUDIO_INSTALL": "(function(){if(window.__ANDROID_AUDIO149X)return;const a=window.__ANDROID_AUDIO149X={contexts:[],media:[],resume:[]};document.addEventListener('webglcontextlost',function(e){e.preventDefault();location.href='https://appassets.androidplatform.net/webgl-lost';},true);for(const key of ['AudioContext','webkitAudioContext']){const Base=window[key];if(!Base)continue;function Wrapped(){const c=Reflect.construct(Base,Array.from(arguments));a.contexts.push(c);return c;}Wrapped.prototype=Base.prototype;Object.setPrototypeOf(Wrapped,Base);window[key]=Wrapped;}})()",
+  "AUDIO_PAUSE": "(function(){const a=window.__ANDROID_AUDIO149X;if(!a)return;a.media=Array.from(document.querySelectorAll('audio,video')).filter(x=>!x.paused);a.media.forEach(x=>x.pause());a.resume=a.contexts.filter(x=>x.state==='running');a.resume.forEach(x=>x.suspend().catch(()=>{}));})()",
+  "AUDIO_RESUME": "(function(){const a=window.__ANDROID_AUDIO149X;if(!a)return;a.resume.forEach(x=>{if(x.state==='suspended')x.resume().catch(()=>{});});a.media.forEach(x=>{const p=x.play();if(p)p.catch(()=>{});});a.resume=[];a.media=[];})()"
+}

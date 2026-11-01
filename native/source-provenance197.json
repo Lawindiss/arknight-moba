@@ -1,0 +1,199 @@
+{
+  "build": "ark-moba-release-197",
+  "files": {
+    "package197.ps1": {
+      "originalSHA256": "17f777955cfd4f0a6a7783e914b7d35f879fc1c5f708f2df2e4ec5f388d32333",
+      "bytes": 7340,
+      "templateSHA256": "02e743f1421390367a67159bdcfa99c3db3aba253fb2d395a30081def4a0b490"
+    },
+    "release-zip197.ps1": {
+      "originalSHA256": "bdd0d2d3b0a84fde34f12fe51074705da225f2652d9194e5780e9e1e5a9bdcf6",
+      "bytes": 4253,
+      "templateSHA256": "79c70bfb5ede491ebc63eee7beac9325bbde50c6af4da96ca91ac7a6ef0dc21c"
+    },
+    "freeze-game197.cjs": {
+      "originalSHA256": "b51d483b42131fc19d81439bd453923f9c4b3244fd6e61c9c30608f4531ff0c3",
+      "bytes": 2721,
+      "templateSHA256": "be1004d1231d6f3e9538b66cdcb8cedc6fa20c558829ef367405092afa01fc67"
+    },
+    "package-final/Launcher.cs": {
+      "originalSHA256": "047e2234feb643f2b1c67aa9be30d0365dfb5c224a5ebef3e53cb1c537d4ab37",
+      "bytes": 24119,
+      "templateSHA256": "ddec93a449fea139abda0a6e89ea3a9cf56fb109d78e76a7ca13fa34111e659e"
+    },
+    "package-final/launcher-art/splash-cover.png": {
+      "originalSHA256": "a9518174be96db478ab84e3395d78af58716ac3f420b27d9205e77eb763df794",
+      "bytes": 2858481
+    },
+    "package-final/更新说明.txt": {
+      "originalSHA256": "801f402d6a29b02349c6154d2bc3bbf2572fdcec783a31530a76779033e9e367",
+      "bytes": 355,
+      "templateSHA256": "801f402d6a29b02349c6154d2bc3bbf2572fdcec783a31530a76779033e9e367"
+    },
+    "verification/smoke-pc197.cjs": {
+      "originalSHA256": "e392b2aa183d3e004b44c3f078d9c9983b1f1656bd793da81391a43270aa0316",
+      "bytes": 12284,
+      "templateSHA256": "f452f3ee51ee6fed852a072601874b09fe5322a2778a7112012188be0e58f9cd"
+    },
+    "android/build.ps1": {
+      "originalSHA256": "87be21ee942cb415ca960fcc55c376dc7c9064542040a6b8f8052df61870204f",
+      "bytes": 12170,
+      "templateSHA256": "860ec95442e1fe7efcde05cb8557a16f50bf42374f374eba5ee920d4afd9c981"
+    },
+    "android/prepare-assets.cjs": {
+      "originalSHA256": "ef5d714761abd9c2ccc1f46215f3e215aed943a9aa068e06d6f3f1557ade3c21",
+      "bytes": 3290,
+      "templateSHA256": "0f6502239422e183e9c5c7ff38a6d2195bc9cfa336befa20222788ad5155ef96"
+    },
+    "android/normalize-apk.py": {
+      "originalSHA256": "53834d5fcdf8b1d5d244ebcfb9e3ba329ef24cab3a38356e65dbfff4055d6fef",
+      "bytes": 1799,
+      "templateSHA256": "cd1b172d82cb7d5f4e03056ec488bfa8f45ba5b7e478e6088e488d37f11346a4"
+    },
+    "android/freeze-source197.cjs": {
+      "originalSHA256": "8109c7fe37763cd75aaaa3608ea012b452e8d750befdb4b37817cbf75e9e72e9",
+      "bytes": 1460,
+      "templateSHA256": "0326f37d12656d0b28a71c124f2aa0159f0fa86dbb3883eeefcf9c89ea0a0e4f"
+    },
+    "android/generate-audio197.cjs": {
+      "originalSHA256": "48cabae0ae5a567e06345661b4c3820c78537d1e08bf7d8898774e6090281d58",
+      "bytes": 964,
+      "templateSHA256": "48cabae0ae5a567e06345661b4c3820c78537d1e08bf7d8898774e6090281d58"
+    },
+    "android/verify-apk197.py": {
+      "originalSHA256": "693d645a076f8205daa74734dccc273ad4b3073adae72664a5e8285d2d599c56",
+      "bytes": 6535,
+      "templateSHA256": "7f407728b0ad4dfbed35c52fdbc6060b8cb3873a6a5f34da21221ea3a4048da6"
+    },
+    "android/test-address195.ps1": {
+      "originalSHA256": "8f6160f26abb6fecbef9fb74bde52426cc50d9c4ab4bbb7500e644bd5c00add8",
+      "bytes": 2916,
+      "templateSHA256": "d8676f5a0a35690fd9b0566459a44d7155295b8b2a196b0f2e5729f8c6a50d60"
+    },
+    "android/test-local-assets195.ps1": {
+      "originalSHA256": "69f048c6298b645ef6851cd8aef49bfcad139b25e6f2184051e054859c6d2804",
+      "bytes": 3520,
+      "templateSHA256": "ea098a7e671f89c8a6ec2027c6ca4d4d5125ef3547fb8862dc65314c86646aee"
+    },
+    "android/test-renderer195.ps1": {
+      "originalSHA256": "5ab79e3181de48cfce3200860bc756db7cf0b13b792bf50f4504dbf6b8d1c6b3",
+      "bytes": 3034,
+      "templateSHA256": "ba540668f63767bb327ad4b9ace5d5942ca189b874722dfca71d348cecdda3f5"
+    },
+    "android/test-replay195.ps1": {
+      "originalSHA256": "e61de8869a3b46b618d08e552bf3f606518999e1c2f27b043db65d9bdc85c63c",
+      "bytes": 2345,
+      "templateSHA256": "c10a2fe23278545999dd63bc4dd564c0cb88ed82345a128fb36210409db4cb87"
+    },
+    "android/app/src/main/AndroidManifest.xml": {
+      "originalSHA256": "2bbfb6bd2eb1dcf1ef18697a45ade2f2010e668f087b7707038cfaf2e863c869",
+      "bytes": 1331,
+      "templateSHA256": "2bbfb6bd2eb1dcf1ef18697a45ade2f2010e668f087b7707038cfaf2e863c869"
+    },
+    "android/app/src/main/java/cn/prts/arknightmoba/AudioLifecycle197.java": {
+      "originalSHA256": "33b108cf9635c090edf22677e28452f2c5372b5bac8c0afa1f8df54a0d581346",
+      "bytes": 3082,
+      "templateSHA256": "33b108cf9635c090edf22677e28452f2c5372b5bac8c0afa1f8df54a0d581346"
+    },
+    "android/app/src/main/java/cn/prts/arknightmoba/HostAddress.java": {
+      "originalSHA256": "ba0f9bbdda43b09055f76d8951609436bf62d0f903107c0b32de1ea471571fdb",
+      "bytes": 7211,
+      "templateSHA256": "ba0f9bbdda43b09055f76d8951609436bf62d0f903107c0b32de1ea471571fdb"
+    },
+    "android/app/src/main/java/cn/prts/arknightmoba/LocalAssetStore.java": {
+      "originalSHA256": "1668e6f4b883958845f9b52610d28c850b57095a292a25ac978ebae9cf7766fd",
+      "bytes": 3085,
+      "templateSHA256": "1668e6f4b883958845f9b52610d28c850b57095a292a25ac978ebae9cf7766fd"
+    },
+    "android/app/src/main/java/cn/prts/arknightmoba/MainActivity.java": {
+      "originalSHA256": "fa61d0ff3bbe436bb77935501a2183e3c7c78217a8b34f285871074344656633",
+      "bytes": 41053,
+      "templateSHA256": "fa61d0ff3bbe436bb77935501a2183e3c7c78217a8b34f285871074344656633"
+    },
+    "android/app/src/main/java/cn/prts/arknightmoba/RendererDiagnostics.java": {
+      "originalSHA256": "ab03face6ebe2f090839cb071c87e8ade02873fcaaee8bab9b2d0628aaaff613",
+      "bytes": 4853,
+      "templateSHA256": "ab03face6ebe2f090839cb071c87e8ade02873fcaaee8bab9b2d0628aaaff613"
+    },
+    "android/app/src/main/java/cn/prts/arknightmoba/ReplayExport.java": {
+      "originalSHA256": "4b2706b60eba6aa6d1f3c8b84574e0e115c8f8e55c80fbb4c803b09edc3f925a",
+      "bytes": 1642,
+      "templateSHA256": "4b2706b60eba6aa6d1f3c8b84574e0e115c8f8e55c80fbb4c803b09edc3f925a"
+    },
+    "android/app/src/main/res/mipmap-nodpi/ic_launcher.png": {
+      "originalSHA256": "d3e3d44f93f258d249b774d13964401f7d5b0405ad4cc2ea2af1835eeda36733",
+      "bytes": 163070
+    },
+    "android/app/src/main/res/values/strings.xml": {
+      "originalSHA256": "a22287a1769e89c61ab2f8960f9e837451b4bfed8a63f7deb334f60c74254d64",
+      "bytes": 108,
+      "templateSHA256": "a22287a1769e89c61ab2f8960f9e837451b4bfed8a63f7deb334f60c74254d64"
+    },
+    "android/app/src/main/res/values/styles.xml": {
+      "originalSHA256": "803694009150836256d08aae4cc472243d62ebc53d2eb9ad9edc5d185d438253",
+      "bytes": 693,
+      "templateSHA256": "803694009150836256d08aae4cc472243d62ebc53d2eb9ad9edc5d185d438253"
+    },
+    "android/app/src/main/assets/shell/audio-lifecycle197.js": {
+      "originalSHA256": "67f6e78ac86df5375e02d782f1787480da611824ba16ac9fc55f07c0b573c70f",
+      "bytes": 2631,
+      "templateSHA256": "67f6e78ac86df5375e02d782f1787480da611824ba16ac9fc55f07c0b573c70f"
+    },
+    "android/app/src/main/assets/shell/index.html": {
+      "originalSHA256": "8bf05ea539b4215c6cf2422b0d22f3a8e54fa1a1617b397a02543073d665cd2b",
+      "bytes": 2733,
+      "templateSHA256": "8bf05ea539b4215c6cf2422b0d22f3a8e54fa1a1617b397a02543073d665cd2b"
+    },
+    "android/app/src/main/assets/shell/terminal.css": {
+      "originalSHA256": "4092394bb088042ecbb94e3d1564ec9e13ab6d64845ce6da0cb48e69b89740a0",
+      "bytes": 7517,
+      "templateSHA256": "4092394bb088042ecbb94e3d1564ec9e13ab6d64845ce6da0cb48e69b89740a0"
+    },
+    "android/app/src/main/assets/shell/terminal.js": {
+      "originalSHA256": "ce941eeca0ae36147a387b41e31e880cab90e4f2e42702471ab428553caa08f6",
+      "bytes": 588,
+      "templateSHA256": "ce941eeca0ae36147a387b41e31e880cab90e4f2e42702471ab428553caa08f6"
+    },
+    "android/tests/audio-browser197.cjs": {
+      "originalSHA256": "241a7dbca89e6de243a990bfbf08abc227350dbe9a4d259d57b65c2a629a10b4",
+      "bytes": 2287,
+      "templateSHA256": "1f0c81569932b4faa7e746c7bdc48076ee20f78dd2862742ff78c2bb8549c692"
+    },
+    "android/tests/audio-lifecycle197.cjs": {
+      "originalSHA256": "27dd5be2a5da8992746c8ae959e3196c5da038404d9373d3aad0e92b7f05c8b7",
+      "bytes": 5717,
+      "templateSHA256": "c130419d75891650f19523aa6d4b1eee3cab60c71f8d2b242c1ff4198551d35e"
+    },
+    "android/tests/HostAddressTest.java": {
+      "originalSHA256": "82e7e0accc7e4bd2428d3bb5e6a347c478a366c02ca2ca0de614691c3a4df66d",
+      "bytes": 8631,
+      "templateSHA256": "82e7e0accc7e4bd2428d3bb5e6a347c478a366c02ca2ca0de614691c3a4df66d"
+    },
+    "android/tests/LocalAssetStoreTest.java": {
+      "originalSHA256": "a976f207dd788d3889b95af9a9c539bf3b084363fa439e6f12b55ca601d6dff9",
+      "bytes": 4109,
+      "templateSHA256": "a976f207dd788d3889b95af9a9c539bf3b084363fa439e6f12b55ca601d6dff9"
+    },
+    "android/tests/RendererDiagnosticsTest.java": {
+      "originalSHA256": "4989d77a2aba957736aa108d8c15529a9356a61e1bbefaf9bfd850a3cdc5745a",
+      "bytes": 5845,
+      "templateSHA256": "4989d77a2aba957736aa108d8c15529a9356a61e1bbefaf9bfd850a3cdc5745a"
+    },
+    "android/tests/ReplayExportTest.java": {
+      "originalSHA256": "b18e29993663f6884ad22270ee71d2be1ef9ebf0c214e802644c60a779fa7376",
+      "bytes": 1227,
+      "templateSHA256": "b18e29993663f6884ad22270ee71d2be1ef9ebf0c214e802644c60a779fa7376"
+    },
+    "android/tests/SpecificSvg1513.java": {
+      "originalSHA256": "6a311e04cf079cebae737df950bd1953629e7a7079792b065c581b459b96a46f",
+      "bytes": 1198,
+      "templateSHA256": "6a311e04cf079cebae737df950bd1953629e7a7079792b065c581b459b96a46f"
+    },
+    "android/tests/fixtures/audio1954.json": {
+      "templateSHA256": "b93339d4acf6dbd974405d2b26f8b459fc14afa74d86f2a795ef42ffa4d9b1f0",
+      "generatedFixture": true,
+      "bytes": 1129
+    }
+  },
+  "note": "Android Java/resources/shell and PC launcher behavior preserved. Build paths are template tokens; preparation substitutes only those paths. No signing material or bundled executables included."
+}

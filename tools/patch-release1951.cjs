@@ -3,12 +3,13 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),U=require('./jian186-patch-utils.cjs'),A=require('./add-theresis.cjs');
 const root=path.resolve(__dirname,'..'),arg=k=>process.argv.find(x=>x.startsWith('--'+k+'='))?.slice(k.length+3);
 const BASE=require('./patch-release195.cjs'),P8=require('../art-source/upstream/pr8/core-adapter.js'),C8=require('../art-source/upstream/pr8/patch-client.cjs'),META=require('../art-source/release1951/patch.js');
-const directories=['ines195','ew195','logos195','snapshot195','ew195-ui','logos195-ui','ew195-fx','logos195-fx','rework-audio195','upstream/pr8','release1951','combat199','combat200'];
+const AMMO=require('../art-source/ammo-hud1951/patch.js');
+const directories=['ines195','ew195','logos195','snapshot195','ew195-ui','logos195-ui','ew195-fx','logos195-fx','rework-audio195','upstream/pr8','release1951','combat199','combat200','ammo-hud1951'];
 function authorSnapshot(){const out={};function visit(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory()){if(!['__pycache__','node_modules'].includes(e.name))visit(f);}else if(/\.(?:js|cjs|json|py|css|svg|png)$/.test(e.name))out[path.relative(root,f).replaceAll('\\','/')]=U.sha256(fs.readFileSync(f));}}for(const d of directories)visit(path.join(root,'art-source',d));return out;}
-function adapters(){return [...BASE.adapters(),P8,C8,META];}
+function adapters(){return [...BASE.adapters(),P8,C8,META,AMMO];}
 function removeBlock(s,begin,end){if(!s.includes(begin))return s;const a=U.uniqueIndex(s,begin),b=U.uniqueIndex(s,end)+end.length;assert.equal(s[a-1],'\n');assert.equal(s[b],'\n');return s.slice(0,a-1)+s.slice(b+1);}
 function normalizeCore(s){return BASE.normalizeCore(P8.unpatchCore(s),BASE.adapters());}
-function normalizeRuntime(s){return BASE.normalizeRuntime(P8.unpatchRuntime(C8.stripRuntime(META.unpatchRuntime(s))),BASE.adapters());}
+function normalizeRuntime(s){return BASE.normalizeRuntime(P8.unpatchRuntime(C8.stripRuntime(META.unpatchRuntime(AMMO.stripRuntime(s)))),BASE.adapters());}
 function prepare(game=path.join(root,'game')){
  game=path.resolve(game);assert(!/^d:\\codexbuild\\ark-moba-art\d+(?:\\|$)/i.test(game),'Frozen release workspaces are immutable authoring targets');
  const authors=authorSnapshot(),mods=adapters(),names=['moba_single.html','assets-manifest.json','lan-core.cjs','lan-config.json','lan-server.cjs','editor-map.js','PRTS地图编辑器.html','地图工作室说明.txt'];

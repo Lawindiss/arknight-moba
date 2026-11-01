@@ -3,8 +3,9 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const U=require('./jian186-patch-utils.cjs'),A=require('./add-theresis.cjs'),P=require('../art-source/logos195/patch.js');
 const P8=require('../art-source/upstream/pr8/core-adapter.js');
-function ownCore(s){return s.includes(P8.BEGIN)?P8.patchCore(P.patchCore(P8.unpatchCore(s))):P.patchCore(s);}
-function ownRuntime(s){return s.includes(P8.BEGIN)?P8.patchRuntime(P.patchRuntime(P8.unpatchRuntime(s))):P.patchRuntime(s);}
+const BountyOrder=require('./bounty1953-test-compat.cjs');
+function ownCore(s){return BountyOrder.core(s,s=>s.includes(P8.BEGIN)?P8.patchCore(P.patchCore(P8.unpatchCore(s))):P.patchCore(s));}
+function ownRuntime(s){return BountyOrder.runtime(s,s=>s.includes(P8.BEGIN)?P8.patchRuntime(P.patchRuntime(P8.unpatchRuntime(s))):P.patchRuntime(s));}
 const ROOT=path.resolve(__dirname,'..'),arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3),game=path.resolve(arg('game')||path.join(ROOT,'game')),installed=process.argv.includes('--installed');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),copy=x=>JSON.parse(JSON.stringify(x)),read=f=>fs.readFileSync(path.join(game,f),'utf8');
 const runtime=U.linkedRuntime(read('moba_single.html')),files=['moba_single.html','lan-core.cjs','lan-config.json','lan-server.cjs','assets-manifest.json','assets/'+runtime],hashes=()=>Object.fromEntries(files.map(f=>[f,sha(fs.readFileSync(path.join(game,f)))])),before=hashes();

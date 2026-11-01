@@ -1,0 +1,508 @@
+{
+  "hero": "viviana",
+  "nativeKey": "char_4098_vvana",
+  "originalDecodedPCM": true,
+  "signalTable": "d85fe6e6983dc1d9fb7298a5dab150856d7ea5546ae9bea3565b3fb62f328f41",
+  "clips": [
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_dblswrd_h.wav",
+      "file": "p_atk_dblswrd_h.wav",
+      "bytes": 79694,
+      "sha256": "5b7c8632bd1fbb270c36dcb66ced2d4c5f016d957673d69ad319ae88e806f72e",
+      "nativeName": "p_atk_dblswrd_h",
+      "sample": "p_atk_dblswrd_h.wav",
+      "native": {
+        "cab": "CAB-26920894970ea0f668980798e1718a24",
+        "pathID": "6414805059220426029",
+        "rawObjectSHA256": "2acdcf8d1aa2ef7e863e1968e011ada548197d96a2772a6ecd49376855c3010b"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_atk_0.ab",
+      "sourceBundleSHA256": "08a7c3f08d3f9133f52fea4975618519498d98a60fd40d76ab5493002d910eb9",
+      "duration": 0.8296875,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 39825,
+      "peak": 0.928375244140625,
+      "rms": 0.1593394198687945,
+      "sourceEvents": [
+        "battle.ON_ABILITY_START.char_4098_vvana.attack.2.1",
+        "battle.ON_ABILITY_START.char_4098_vvana.attack.2.2"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_lghtnswrd_s.wav",
+      "file": "p_atk_lghtnswrd_s.wav",
+      "bytes": 116022,
+      "sha256": "9b8f8dda2a5970f7ce3ea5a708f16bbfc0eaa9619a32223accc9b65b5ae0c04b",
+      "nativeName": "p_atk_lghtnswrd_s",
+      "sample": "p_atk_lghtnswrd_s.wav",
+      "native": {
+        "cab": "CAB-ed233dbe1afa896787b115f1654f5bde",
+        "pathID": "-7676187377825070336",
+        "rawObjectSHA256": "1d76027204b91c5fc92cc36869cde6107b0b964200c5f20fd3e81e445bf864e6"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_atk_1.ab",
+      "sourceBundleSHA256": "6771f126e039725d625e47951df5b10d2c3e9f2d0a44ba8b24e4feed0c58950b",
+      "duration": 1.2081041666666668,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 57989,
+      "peak": 0.983551025390625,
+      "rms": 0.13711284290447845,
+      "sourceEvents": [
+        "battle.ON_ABILITY_ON.char_4098_vvana.attack.3",
+        "battle.ON_ABILITY_ON.char_4098_vvana.combat.3"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_lghtnswrd_d.wav",
+      "file": "p_atk_lghtnswrd_d.wav",
+      "bytes": 38444,
+      "sha256": "8d9652e653063e2927a7e9a987c8ab9cdb9faed09c37a1948ffd348af3cac18c",
+      "nativeName": "p_atk_lghtnswrd_d",
+      "sample": "p_atk_lghtnswrd_d.wav",
+      "native": {
+        "cab": "CAB-ed233dbe1afa896787b115f1654f5bde",
+        "pathID": "-3852909674534362675",
+        "rawObjectSHA256": "96462e7fccafef4bc3964a02bc28f396c6c901a8dc2a81851968fc71ca816bd1"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_atk_1.ab",
+      "sourceBundleSHA256": "6771f126e039725d625e47951df5b10d2c3e9f2d0a44ba8b24e4feed0c58950b",
+      "duration": 0.4,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 19200,
+      "peak": 0.9425048828125,
+      "rms": 0.13441651050629205,
+      "sourceEvents": [
+        "battle.ON_ABILITY_ON.skchr_vvana_1.2"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_lghtnswrd_n.wav",
+      "file": "p_atk_lghtnswrd_n.wav",
+      "bytes": 67990,
+      "sha256": "8778f0db3376cb397be9792cdad64fb424d9643909de426dc45d6bbc423407bb",
+      "nativeName": "p_atk_lghtnswrd_n",
+      "sample": "p_atk_lghtnswrd_n.wav",
+      "native": {
+        "cab": "CAB-ed233dbe1afa896787b115f1654f5bde",
+        "pathID": "4009839141756553052",
+        "rawObjectSHA256": "587cab21d732253e46d6a5e4b33dd98018d82d4362772b3385bf9228caf7af80"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_atk_1.ab",
+      "sourceBundleSHA256": "6771f126e039725d625e47951df5b10d2c3e9f2d0a44ba8b24e4feed0c58950b",
+      "duration": 0.7077708333333333,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 33973,
+      "peak": 0.999969482421875,
+      "rms": 0.1203324773098695,
+      "sourceEvents": [
+        "battle.ON_ABILITY_START.char_4098_vvana.attack.0",
+        "battle.ON_ABILITY_START.skchr_vvana_1.2"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_shdswrd_dcast.wav",
+      "file": "p_atk_shdswrd_dcast.wav",
+      "bytes": 64706,
+      "sha256": "96b66809cd91c8a5d5542c9d0ddb092c2805463812c49d4e0366e8bd9e5d10d9",
+      "nativeName": "p_atk_shdswrd_dcast",
+      "sample": "p_atk_shdswrd_dcast.wav",
+      "native": {
+        "cab": "CAB-77d04cb81c875e7ca380b6ade4515737",
+        "pathID": "-4164859408439137432",
+        "rawObjectSHA256": "d71ecf75f6640e485d26dd507495810f07e165ed24341b27e2210a0cfe419ed6"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_atk_2.ab",
+      "sourceBundleSHA256": "c61110615467e38d0a39333bcd4faf1ca4beca377167ed49b06717d3d5326d0a",
+      "duration": 0.6735625,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 32331,
+      "peak": 0.218231201171875,
+      "rms": 0.03183865881424072,
+      "sourceEvents": [
+        "battle.ON_ABILITY_START.skchr_vvana_1.1"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_shdswrd_drel.wav",
+      "file": "p_atk_shdswrd_drel.wav",
+      "bytes": 116792,
+      "sha256": "f5a18d553f3c4d0dc0922ea6e574b5793869cc64becd9e44f03d6dd5589bdb1c",
+      "nativeName": "p_atk_shdswrd_drel",
+      "sample": "p_atk_shdswrd_drel.wav",
+      "native": {
+        "cab": "CAB-77d04cb81c875e7ca380b6ade4515737",
+        "pathID": "7342713529195887235",
+        "rawObjectSHA256": "7854f198fbf649f085202581592dc6a8d096f520bbcf0e34f17980a15c601d3d"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_atk_2.ab",
+      "sourceBundleSHA256": "c61110615467e38d0a39333bcd4faf1ca4beca377167ed49b06717d3d5326d0a",
+      "duration": 1.216125,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 58374,
+      "peak": 0.989654541015625,
+      "rms": 0.10996692509966119,
+      "sourceEvents": [
+        "battle.ON_SPINE_EVENT_TRIGGER.char_4098_vvana.Audio_Attack_S1"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_atk_shdswrd_s.wav",
+      "file": "p_atk_shdswrd_s.wav",
+      "bytes": 105252,
+      "sha256": "3544694d03b7dbffc2ac10f6755d6e817e90b9c7a740c2df9353e714f13730ca",
+      "nativeName": "p_atk_shdswrd_s",
+      "sample": "p_atk_shdswrd_s.wav",
+      "native": {
+        "cab": "CAB-77d04cb81c875e7ca380b6ade4515737",
+        "pathID": "7406008460123496029",
+        "rawObjectSHA256": "9255e8b3ece3f37d20329f532220faa2ba964aebbdd7ed876fd1645ae3a7acbb"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_atk_2.ab",
+      "sourceBundleSHA256": "c61110615467e38d0a39333bcd4faf1ca4beca377167ed49b06717d3d5326d0a",
+      "duration": 1.0959166666666667,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 52604,
+      "peak": 0.96875,
+      "rms": 0.10711778450273574,
+      "sourceEvents": [
+        "battle.ON_ABILITY_START.char_4098_vvana.attack.4"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_lghtnswrd_s.wav",
+      "file": "p_imp_lghtnswrd_s.wav",
+      "bytes": 129486,
+      "sha256": "5212ac55150489c2b31513ecaba9bdda9495765670d9fd621944063abf7bf3c9",
+      "nativeName": "p_imp_lghtnswrd_s",
+      "sample": "p_imp_lghtnswrd_s.wav",
+      "native": {
+        "cab": "CAB-e60e2efba955fbdc703bfc69cd27aeb5",
+        "pathID": "-957869380845429096",
+        "rawObjectSHA256": "721228651899d1073b168a6d88182a7530536fd13233e09004f3e94bab5f2380"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_imp_0.ab",
+      "sourceBundleSHA256": "2f12037eb6f6d12fa092f3559f382a656741ce1eff0a6bdebd57c01cbc7ac775",
+      "duration": 1.3483541666666667,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 64721,
+      "peak": 0.999114990234375,
+      "rms": 0.12975948005901014,
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.char_4098_vvana.attack.3",
+        "battle.ON_ABILITY_HIT.char_4098_vvana.combat.3"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_dblswrd_h.wav",
+      "file": "p_imp_dblswrd_h.wav",
+      "bytes": 86688,
+      "sha256": "cde28396ab5989d264b29fd696c9dd49e5285c9d9bd86ba31652af48d8f636be",
+      "nativeName": "p_imp_dblswrd_h",
+      "sample": "p_imp_dblswrd_h.wav",
+      "native": {
+        "cab": "CAB-e60e2efba955fbdc703bfc69cd27aeb5",
+        "pathID": "902078235659093963",
+        "rawObjectSHA256": "ebb65ad8deb98508c033af3d2b0817d67cebc5169abd17fc84b2b9c5215712ff"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_imp_0.ab",
+      "sourceBundleSHA256": "2f12037eb6f6d12fa092f3559f382a656741ce1eff0a6bdebd57c01cbc7ac775",
+      "duration": 0.9025416666666667,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 43322,
+      "peak": 0.999969482421875,
+      "rms": 0.13984854351933904,
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.char_4098_vvana.attack.2.1",
+        "battle.ON_ABILITY_HIT.char_4098_vvana.attack.2.2"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_shdswrd_d.wav",
+      "file": "p_imp_shdswrd_d.wav",
+      "bytes": 75036,
+      "sha256": "4381988c0ff5fad4f586074341ff50dc156445a2987985940e7162fdf9c77895",
+      "nativeName": "p_imp_shdswrd_d",
+      "sample": "p_imp_shdswrd_d.wav",
+      "native": {
+        "cab": "CAB-e60e2efba955fbdc703bfc69cd27aeb5",
+        "pathID": "3396684390312562665",
+        "rawObjectSHA256": "0a015dc874c682e531723fce9c0cc9aa0a807938a47f25eb8ce870ac04c0a364"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_imp_0.ab",
+      "sourceBundleSHA256": "2f12037eb6f6d12fa092f3559f382a656741ce1eff0a6bdebd57c01cbc7ac775",
+      "duration": 0.7811666666666667,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 37496,
+      "peak": 0.908172607421875,
+      "rms": 0.1442850966560638,
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.skchr_vvana_1.1"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_lghtnswrd_d.wav",
+      "file": "p_imp_lghtnswrd_d.wav",
+      "bytes": 43308,
+      "sha256": "287204926c20d9d0bb1a7250484cd412a8f962f50fbc2771ec7cc4c9c1323c8f",
+      "nativeName": "p_imp_lghtnswrd_d",
+      "sample": "p_imp_lghtnswrd_d.wav",
+      "native": {
+        "cab": "CAB-81564ac4544be2f531a7c4ed9a5fc88b",
+        "pathID": "2796981235666661314",
+        "rawObjectSHA256": "87cdb96434c8bc5595a5b148075cb3b265f7b6eeb86d21ed70787827ac5684af"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_imp_1.ab",
+      "sourceBundleSHA256": "a0a475a9a1863db701e11aa3f066a895bccdc324e40a5a0af3feebfaa98e726b",
+      "duration": 0.45066666666666666,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 21632,
+      "peak": 0.999969482421875,
+      "rms": 0.13591270855469903,
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.skchr_vvana_1.2"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_shdswrd_s.wav",
+      "file": "p_imp_shdswrd_s.wav",
+      "bytes": 48990,
+      "sha256": "ab2c26fbdca008f5c5166f986d0f17f967e6cb92a7a97b8e26725b531d5b2ab7",
+      "nativeName": "p_imp_shdswrd_s",
+      "sample": "p_imp_shdswrd_s.wav",
+      "native": {
+        "cab": "CAB-e335bf0506196910a7a524a4ceb6d730",
+        "pathID": "8324008431062055862",
+        "rawObjectSHA256": "10591e7dda358cdd65d71db4f914414eb2223d4caa58a36fa1a60ad6cbd45ad9"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_imp_2.ab",
+      "sourceBundleSHA256": "89fd0983a0288ecc1046cba775c3bfeda0f60dd400128a350b07c981c305cb31",
+      "duration": 0.5098541666666667,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 24473,
+      "peak": 0.948577880859375,
+      "rms": 0.12504825267116432,
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.char_4098_vvana.attack.4"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_imp_lghtnswrd_n.wav",
+      "file": "p_imp_lghtnswrd_n.wav",
+      "bytes": 46754,
+      "sha256": "1a642e3a18ce41c889624f7613bd8ead57e72fad757a0eac103a869785d615c6",
+      "nativeName": "p_imp_lghtnswrd_n",
+      "sample": "p_imp_lghtnswrd_n.wav",
+      "native": {
+        "cab": "CAB-984ff4bf3faf5e8c95c1a7c79f5ea440",
+        "pathID": "3478834292487748247",
+        "rawObjectSHA256": "c27d44c251d5013a8eaa059747fc7f0eac7d32ebe97d3ee3b864422143824e1f"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_imp_3.ab",
+      "sourceBundleSHA256": "c10e69ff7ceee878daf66ec7d74f2ec4164a2b1bff70c235dbd3b30a9f7d2f23",
+      "duration": 0.4865625,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 23355,
+      "peak": 0.921661376953125,
+      "rms": 0.08249816589383602,
+      "sourceEvents": [
+        "battle.ON_ABILITY_HIT.char_4098_vvana.attack.0"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_skill_shdswrdboost.wav",
+      "file": "p_skill_shdswrdboost.wav",
+      "bytes": 762356,
+      "sha256": "b54b5352addc5e56f2eb412e1d9eed8e67e526be1889d314888ce2ad09949734",
+      "nativeName": "p_skill_shdswrdboost",
+      "sample": "p_skill_shdswrdboost.wav",
+      "native": {
+        "cab": "CAB-0ee502689e95247824af1e4d2e02c6be",
+        "pathID": "-7581706883515304213",
+        "rawObjectSHA256": "f9d07c9c14fea56470c5130eeb8dca19095301b1c0c600b4cf48e574ab786ebe"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_skill_12.ab",
+      "sourceBundleSHA256": "e61bbcc9871c7ef07e08597b66508cad8dca53ca76f8fabf0c103198c466d6a8",
+      "duration": 3.970375,
+      "channels": 2,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 190578,
+      "peak": 0.805023193359375,
+      "rms": 0.10845271177020567,
+      "sourceEvents": [
+        "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_ENHANCE_S3"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_skill_vvshield.wav",
+      "file": "p_skill_vvshield.wav",
+      "bytes": 148956,
+      "sha256": "0481f2dafbc938483b5ff97eed1941e6267cac2fb52cedba2c806ccb8ded04a5",
+      "nativeName": "p_skill_vvshield",
+      "sample": "p_skill_vvshield.wav",
+      "native": {
+        "cab": "CAB-934b7d6ef18eb78f01d0a5b5fa2e3c25",
+        "pathID": "4848086058430512402",
+        "rawObjectSHA256": "6533d5734c2e8965111e6a33e9a8b3f35cd9a9b07d7034ddbd13dd600fc59051"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_skill_15.ab",
+      "sourceBundleSHA256": "48d54c5f9d3886203f47692e1a03e803d9fb7476e4946220841cec8c6dfca308",
+      "duration": 1.5511666666666666,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 74456,
+      "peak": 0.212127685546875,
+      "rms": 0.01708415319418542,
+      "sourceEvents": [
+        "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_ADD_BLOCK"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_skill_lghtnswrdboost.wav",
+      "file": "p_skill_lghtnswrdboost.wav",
+      "bytes": 586648,
+      "sha256": "ba33999380ea6e96f205e40d850bb57ac9f75994a13847430084fe7a5181dc2a",
+      "nativeName": "p_skill_lghtnswrdboost",
+      "sample": "p_skill_lghtnswrdboost.wav",
+      "native": {
+        "cab": "CAB-24f4ab8538cad78dc4473eeea7c510ec",
+        "pathID": "-8172837181183672734",
+        "rawObjectSHA256": "93749c245c2942da0467001e371b7c051c450a8bf8070a1ba59dd0574da5a9fb"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_skill_9.ab",
+      "sourceBundleSHA256": "1a1651d1c93edb812c9299e16663010887d1b63a3ba3058c7d5d834333d48e48",
+      "duration": 3.055229166666667,
+      "channels": 2,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 146651,
+      "peak": 0.6611328125,
+      "rms": 0.06268390243890495,
+      "sourceEvents": [
+        "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_S3"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/p_skill_lghtshdw.wav",
+      "file": "p_skill_lghtshdw.wav",
+      "bytes": 116662,
+      "sha256": "28154212dd6340fdc16c018029a3fc86817fe82d6788a2f9ab5b10a18fbf9a08",
+      "nativeName": "p_skill_lghtshdw",
+      "sample": "p_skill_lghtshdw.wav",
+      "native": {
+        "cab": "CAB-24f4ab8538cad78dc4473eeea7c510ec",
+        "pathID": "-3240909694907034741",
+        "rawObjectSHA256": "c4ba4264308e3cc5ef549705e4457609ceb4c44e1d03d163d27c3457f22578c9"
+      },
+      "sourceBundle": "audio/sound_beta_2/player/p_skill_9.ab",
+      "sourceBundleSHA256": "1a1651d1c93edb812c9299e16663010887d1b63a3ba3058c7d5d834333d48e48",
+      "duration": 1.2147708333333334,
+      "channels": 1,
+      "sampleRate": 48000,
+      "sampleWidth": 2,
+      "frames": 58309,
+      "peak": 0.278167724609375,
+      "rms": 0.020676954381510956,
+      "sourceEvents": [
+        "battle.ON_BUFF_START.ON_VVANA_ENHANCE_S1"
+      ]
+    },
+    {
+      "path": "art-source/viviana196/assets/audio/clips/b_char_atkboost.wav",
+      "file": "b_char_atkboost.wav",
+      "bytes": 373568,
+      "sha256": "c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1",
+      "nativeName": "b_char_atkboost",
+      "sample": "b_char_atkboost.wav",
+      "native": {
+        "cab": "CAB-f2351dde0d7b64c6cff0ee5a05461106",
+        "pathID": "-6285796641923630363",
+        "rawObjectSHA256": "1612a38996b56ecd00aff891027611c47faeb06d8e180e8bd877973e219b9618"
+      },
+      "sourceBundle": "audio/sound_beta_2/btl_snd_0.ab",
+      "sourceBundleSHA256": "86e6e4adecad2ec80189663ecb92e5bf9b1c4d2cc6e873540628c70b52dbcbab",
+      "duration": 2.117482993197279,
+      "channels": 2,
+      "sampleRate": 44100,
+      "sampleWidth": 2,
+      "frames": 93381,
+      "peak": 0.999969482421875,
+      "rms": 0.12177792196986655,
+      "sourceEvents": [
+        "battle.ON_SKILL_START.skchr_vvana_2"
+      ]
+    }
+  ],
+  "missing": [],
+  "errors": [],
+  "searchedBanks": [
+    "audio/sound_beta_2/player/p_aoe.ab",
+    "audio/sound_beta_2/player/p_atk_0.ab",
+    "audio/sound_beta_2/player/p_atk_1.ab",
+    "audio/sound_beta_2/player/p_atk_2.ab",
+    "audio/sound_beta_2/player/p_atk_3.ab",
+    "audio/sound_beta_2/player/p_atk_4.ab",
+    "audio/sound_beta_2/player/p_atk_5.ab",
+    "audio/sound_beta_2/player/p_atk_6.ab",
+    "audio/sound_beta_2/player/p_imp_0.ab",
+    "audio/sound_beta_2/player/p_imp_1.ab",
+    "audio/sound_beta_2/player/p_imp_2.ab",
+    "audio/sound_beta_2/player/p_imp_3.ab",
+    "audio/sound_beta_2/player/p_skill_0.ab",
+    "audio/sound_beta_2/player/p_skill_1.ab",
+    "audio/sound_beta_2/player/p_skill_10.ab",
+    "audio/sound_beta_2/player/p_skill_11.ab",
+    "audio/sound_beta_2/player/p_skill_12.ab",
+    "audio/sound_beta_2/player/p_skill_13.ab",
+    "audio/sound_beta_2/player/p_skill_14.ab",
+    "audio/sound_beta_2/player/p_skill_15.ab",
+    "audio/sound_beta_2/player/p_skill_16.ab",
+    "audio/sound_beta_2/player/p_skill_17.ab",
+    "audio/sound_beta_2/player/p_skill_18.ab",
+    "audio/sound_beta_2/player/p_skill_19.ab",
+    "audio/sound_beta_2/player/p_skill_2.ab",
+    "audio/sound_beta_2/player/p_skill_20.ab",
+    "audio/sound_beta_2/player/p_skill_21.ab",
+    "audio/sound_beta_2/player/p_skill_22.ab",
+    "audio/sound_beta_2/player/p_skill_23.ab",
+    "audio/sound_beta_2/player/p_skill_3.ab",
+    "audio/sound_beta_2/player/p_skill_4.ab",
+    "audio/sound_beta_2/player/p_skill_5.ab",
+    "audio/sound_beta_2/player/p_skill_6.ab",
+    "audio/sound_beta_2/player/p_skill_7.ab",
+    "audio/sound_beta_2/player/p_skill_8.ab",
+    "audio/sound_beta_2/player/p_skill_9.ab",
+    "audio/sound_beta_2/btl_snd_0.ab",
+    "audio/sound_beta_2/btl_snd_1.ab",
+    "audio/sound_beta_2/btl_snd_2.ab",
+    "audio/sound_beta_2/btl_snd_3.ab",
+    "audio/sound_beta_2/btl_snd_4.ab"
+  ]
+}

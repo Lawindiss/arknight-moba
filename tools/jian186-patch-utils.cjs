@@ -12,6 +12,15 @@ function uniqueIndex(source, needle, label = needle) {
 }
 function linkedRuntime(html) {
   const names = [...new Set([...html.matchAll(/\bsrc\s*=\s*["'](?:\.\/)?assets\/(runtime-05-[a-f\d]+\.js)(?:\?[^"']*)?["']/gi)].map(m => m[1]))];
+  // Resource-optimized releases load 04/05 serially after their external JSON.
+  // Accept only the explicit runtime metadata on that script tag; never guess
+  // from a changelog, an arbitrary string, or the directory's newest file.
+  if (!names.length) {
+    const tags = [...html.matchAll(/<script\b[^>]*>/gi)].map(m => m[0]);
+    const serial = tags.filter(tag => /\bsrc\s*=\s*["'](?:\.\/)?assets\/(?:android-bootstrap1954|pc-bootstrap1955|bootstrap196|bootstrap197)-[a-f\d]+\.js["']/i.test(tag));
+    const linked = serial.flatMap(tag => [...tag.matchAll(/\bdata-runtime-05\s*=\s*["']assets\/(runtime-05-[a-f\d]+\.js)["']/gi)].map(m => m[1]));
+    if (serial.length === 1 && linked.length === 1) names.push(linked[0]);
+  }
   if (names.length !== 1) throw Error('HTML must link exactly one runtime-05 script');
   return names[0];
 }

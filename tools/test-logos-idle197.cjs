@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),P=require('../art-source/optimization197/logos-idle.cjs');
+const arg=k=>process.argv.find(a=>a.startsWith('--'+k+'='))?.slice(k.length+3),game=arg('game')||path.resolve(__dirname,'../game'),manifest=JSON.parse(fs.readFileSync(path.join(game,'assets-manifest.json'),'utf8')),runtime=Object.keys(manifest).find(k=>/^runtime-05-/.test(k)),original=fs.readFileSync(path.join(game,'assets',runtime),'utf8'),s=P.patchRuntime(original),checks=[];
+assert.equal(P.patchRuntime(P.stripRuntime(s)),s);new vm.Script(s);
+const begin=s.indexOf(' function events(snapshot){const units=new Map'),end=s.indexOf(' function sync(){',begin);assert(begin>0&&end>begin);
+const mobBegin=s.indexOf('function mobPlay(m,name,loop){'),mobEnd=s.indexOf('function movementPressed()',mobBegin),enemyBegin=s.indexOf('function enemyPlay(e,m){'),enemyEnd=s.indexOf('/* v49',enemyBegin);assert(mobBegin>0&&mobEnd>mobBegin&&enemyBegin>0&&enemyEnd>enemyBegin);
+function run(local,active=false,unpatched=false){
+ const played=[],data={findAnimation:()=>true},state={setAnimation:(...a)=>{played.push(a);return{};}},battle={state,data},remote={state,skeleton:{data},type:{idle:'Idle',attack:'Attack'},mode:'attack'},u={id:local?'me':'other',hero:'logos',alive:true,logos195:{Qactive:active,Eactive:false,Ractive:false}},ctx=vm.createContext({seen:new Set(),LAN:{id:'me',views:new Map([['other',remote]])},battle,mode:'attack',neutralAnimation163(){},schedule(){},HEROES:{},SHOTS10:[]});
+ const events=unpatched?P.stripRuntime(s).slice(P.stripRuntime(s).indexOf(' function events(snapshot){const units=new Map'),P.stripRuntime(s).indexOf(' function sync(){',begin)):s.slice(begin,end);
+ vm.runInContext(s.slice(mobBegin,mobEnd)+';'+s.slice(enemyBegin,enemyEnd)+';'+events+';this.events=events;',ctx);
+ const snap={time:1,units:[u],events:[{id:1,time:1,type:'logos195qEnd',from:u.id}]};if(unpatched){assert.throws(()=>ctx.events(snap),/findAnimation/);checks.push({name:'Original remote hero object reproduces the reported findAnimation failure',passed:true});return;}
+ ctx.events(snap);assert.equal(played.length,active?0:1);if(!active){assert.equal(played[0][1],'Idle');assert.equal(local?ctx.mode:remote.mode,'idle');}ctx.events(snap);assert.equal(played.length,active?0:1,'Duplicate event cannot restart an animation');checks.push({name:active?'A still-active skill keeps its current animation':local?'Local skill-end retains native idle animation':'Remote skill-end uses actual enemy animation path without a data field',passed:true});
+}
+run(false,false,true);run(false);run(true);run(false,true);const report={passed:true,game,runtime,exactPatchRoundTrip:true,checks};if(arg('out')){const out=path.resolve(arg('out'));fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');}console.log(JSON.stringify(report));

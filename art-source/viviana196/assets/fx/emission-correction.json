@@ -1,0 +1,2422 @@
+{
+  "hero": "viviana",
+  "sourceBundle": "battle/prefabs/effects/vvana.ab",
+  "sourceBundleSHA256": "da9723b53338b6a4282200996bf7fb64771bef6f4c1b633f4cb9c8598a6408c4",
+  "checkedProductionLayers": 93,
+  "correctedLayers": 26,
+  "correctedFields": 26,
+  "unchangedProductionLayers": 67,
+  "sourceField": "EmissionModule.rateOverTime.scalar / rateOverDistance.scalar when minMaxState=0",
+  "cause": "Retained legacy exporter num() reads .value and float(object); native UnityPy MinMaxCurve has .scalar. Correct exact constants only.",
+  "nonEmissionFieldsUnchanged": true,
+  "disabledLayersEnabled": false,
+  "otherHeroesModified": false,
+  "checked": [
+    {
+      "effect": "vvana_skill_01_L_buff",
+      "path": "vvana_skill_01_L_buff/static_offset/fixed/adjust (1)/star (1)",
+      "pathID": "-9213094058825167441",
+      "rawObjectSHA256": "826f2ad85fc4ce4b3aa71869b9d9880c77d7ce63673029c8b2ac185cae6288b7",
+      "rate": 10000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/Line01 (4)",
+      "pathID": "-8874846991370762250",
+      "rawObjectSHA256": "6066bacf6cd24bcf199545dee63eb87e46008f2efa1e9db784c4adaece3926b8",
+      "rate": 2.5,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/star_g (1)",
+      "pathID": "-8735527703731953033",
+      "rawObjectSHA256": "5fe5effdb122a2348857712f8ceee1dc1ba2335eb384937a28868b478a8650d6",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_start_03",
+      "path": "vvana_skill_03_L_start_03/static_offset/rotation_y/adjust/tip01",
+      "pathID": "-8496882766091907621",
+      "rawObjectSHA256": "f72666a2ae688152a539fc5299c814e7f5d2de94ed17fa56e2144c22e4ec3787",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_01",
+      "path": "vvana_skill_01_L_start_01/static_offset/rotation_y/adjust/hit01",
+      "pathID": "-8461492586045532773",
+      "rawObjectSHA256": "a9cb5de28f9afe8482b0fd6a830f7d40d99f5582a680bbe83763d042df6fb353",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/dot02",
+      "pathID": "-8460537613355268106",
+      "rawObjectSHA256": "d602d2975e929357e396d8bc846cafd4e4d28bfcb8f75a4a46dea92bf0cb8e5c",
+      "rate": 10.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_start_03",
+      "path": "vvana_skill_03_L_start_03/static_offset/rotation_y/adjust/Helix02",
+      "pathID": "-8427666248244785701",
+      "rawObjectSHA256": "02f126f7526b48eb996b99baa2da47b3f537cff2a036345659ce98c41c53ea67",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_02",
+      "path": "vvana_skill_01_L_start_02/static_offset/rotation_y/adjust/hit01",
+      "pathID": "-8159574305347144788",
+      "rawObjectSHA256": "783cbe4a842efa32d91876d1417702c1dc679b2fcb67c3113a65106406d43833",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_01",
+      "path": "vvana_skill_01_L_start_01/static_offset/rotation_y/adjust/blade01",
+      "pathID": "-8156591604812180069",
+      "rawObjectSHA256": "1a38838f451a12ed842f9c542024f539b70d0bc0841abf33ef81bee6e2718903",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/spark_add_01 (1)",
+      "pathID": "-7984175089673821577",
+      "rawObjectSHA256": "108c8103d46fd4b7f5d58a6b5a0f01ebd83c0b2cf4a48cd8d091dae7e7a1123d",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/constellation01",
+      "pathID": "-7500796500128037111",
+      "rawObjectSHA256": "8ecfc2fae5158f7982f306bf8b8bf7f43dcae2134e153391ad32c5f8a3660d43",
+      "rate": 1.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/hit01",
+      "pathID": "-7300843584865754505",
+      "rawObjectSHA256": "6452d26d0bbe5813dd594af109efa5979e108215c8e9eec06fd990fc282c242c",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_hit_02",
+      "path": "vvana_skill_01_L_hit_02/static_offset/rotation_y/bg01 (4)",
+      "pathID": "-7273839447481259182",
+      "rawObjectSHA256": "eeffd9463efc417a4d68f33de9398afc47c23167073207ba798df2fe3bc852b2",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_01",
+      "path": "vvana_skill_01_L_start_01/static_offset/rotation_y/adjust/ring",
+      "pathID": "-6981960216010451557",
+      "rawObjectSHA256": "c29a50b11091e7c4d66ee486b6051f22a052b8fb16a56078d7129eca41e18f7e",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow04",
+      "pathID": "-6775468347374909450",
+      "rawObjectSHA256": "4034ecbe5c9f09e507b7befb09536f2a9672d7ef08fe002c31efe1eb342e8bd1",
+      "rate": 100.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fg01 (1)",
+      "pathID": "-6543160707919788042",
+      "rawObjectSHA256": "0e209ee722e365abc0f275ac3b21cbd12af5040a5522305cb092b043f6e85b03",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_start",
+      "path": "vvana_attack_01_start/static_offset/rotation_y/adjust/hit01",
+      "pathID": "-6502211893376918360",
+      "rawObjectSHA256": "55e5d448aac50a3aafec873614fc8b04b5f51ab910f35a3b0be828285dd3d490",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_start",
+      "path": "vvana_attack_01_start/static_offset/rotation_y/adjust/tip01",
+      "pathID": "-6414675320742617944",
+      "rawObjectSHA256": "62e98c9600dc32c3bc6911d9342f409bd35b5c35397b18343fb603f0e89c073d",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_hit_02",
+      "path": "vvana_skill_01_L_hit_02/static_offset/rotation_y/spike01 (1)",
+      "pathID": "-6104995077741679790",
+      "rawObjectSHA256": "d9635cad8210bb523218be289fe7a8c6c887d1902eb762851cfbca1dfde1c7dd",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_02",
+      "path": "vvana_skill_02_start_02/static_offset/rotation_y/shadow (2)",
+      "pathID": "-6019481037978526783",
+      "rawObjectSHA256": "f0b00ce6f1521e5bac728ff539d074646e5e9d607373c86466916d5669d4e96e",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_hit_01",
+      "path": "vvana_skill_02_hit_01/static_offset/rotation_y/adjust/hit01 (2)",
+      "pathID": "-5839619603482298287",
+      "rawObjectSHA256": "85775d4310552072111d25d09c6c8de96d5136030a2cb300cf93dae2f782220b",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_02",
+      "path": "vvana_skill_01_L_start_02/static_offset/rotation_y/adjust/blade01",
+      "pathID": "-5761917565795896404",
+      "rawObjectSHA256": "d95918f4872ee5c73e8d75ebcae4de9053d4924d4c2c1c46bbaa415df42904e5",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_02",
+      "path": "vvana_skill_02_start_02/static_offset/rotation_y/fg01 (9)",
+      "pathID": "-5420610134584910911",
+      "rawObjectSHA256": "22c1f4649af9f8fecba7d845a22fba0527d8533c20e8c5b8213701a0de2ee298",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_hit",
+      "path": "vvana_attack_01_hit/static_offset/rotation_y/hit01",
+      "pathID": "-5245055350159240211",
+      "rawObjectSHA256": "0e7a8c16c9199dcb9acd346e235d4566eec93fde03da699c9dc017d0d035583b",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/bg01 (4)",
+      "pathID": "-5018233617716427545",
+      "rawObjectSHA256": "d983f323229ec3264a30730a25c2b01f7e9c423152e1c278299deee9e6694f2b",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_hit_02",
+      "path": "vvana_skill_01_L_hit_02/static_offset/rotation_y/hit02",
+      "pathID": "-4947847064433005742",
+      "rawObjectSHA256": "a23123a8d2df699eb7b16254b020884abbf1380e2887849f67db6c8aa8471658",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/hit02",
+      "pathID": "-4841293988819230089",
+      "rawObjectSHA256": "44e5da264db9ebca3fbffd97196338d0a52fddb7b88c368a61630a342bdfd8dc",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/hit01",
+      "pathID": "-4685047172196940569",
+      "rawObjectSHA256": "2ccd028bc3d623bb9babece93e38d721a2838a06ebf50bf8c19851c703ed77b4",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_02",
+      "path": "vvana_skill_01_L_start_02/static_offset/rotation_y/adjust/fire",
+      "pathID": "-4314624094103145556",
+      "rawObjectSHA256": "2039ce94ba2e20e5683678c4af50d1a7ad76e160baae70a3e897c0dd69b62f7a",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_hit_01",
+      "path": "vvana_skill_02_hit_01/static_offset/rotation_y/adjust/spark_add_01 (2)",
+      "pathID": "-4223635185643833263",
+      "rawObjectSHA256": "11b077f5eb5db0f16a41ff91c0e507c2499b4626a4f61e27ec7a3fd498b57045",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_01",
+      "path": "vvana_skill_02_start_01/static_offset/rotation_y/adjust/star (2)",
+      "pathID": "-4003992045615529415",
+      "rawObjectSHA256": "c2070fda980367d91651e96223e3efb189fe5aa04faa1689c65f7c583c27870e",
+      "rate": 0.0,
+      "rateDist": 3.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/hit02",
+      "pathID": "-3757249636371938073",
+      "rawObjectSHA256": "fcd867d118aa075d035b62191c18c275fac1ed9411b504f05080438acadc304c",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_02",
+      "path": "vvana_skill_02_start_02/static_offset/rotation_y/shadow",
+      "pathID": "-3727448641449550911",
+      "rawObjectSHA256": "7452317f9a86f9b915ce9ee0c3d3e1ccacfdebda42219d347c7c8bbd908029d2",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_01",
+      "path": "vvana_skill_02_start_01/static_offset/rotation_y/adjust/hit01 (1)",
+      "pathID": "-3623754659952016839",
+      "rawObjectSHA256": "659358ad943a09578219cabfe2cae1884407a2f0c9b99a2176884de978e23a62",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle01",
+      "pathID": "-3432859587370547447",
+      "rawObjectSHA256": "54f8b6832a4be40c99eea9f20d8ff6df0fe7c19360022991fbaba39b8d84f6c4",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_start_03",
+      "path": "vvana_skill_03_L_start_03/static_offset/rotation_y/adjust/fg01",
+      "pathID": "-3265684189332632101",
+      "rawObjectSHA256": "d257988f4941b24bc2f5cf655c5959db90b7788493da761698dfc3f2b098392a",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/fg01 (4)",
+      "pathID": "-3262767710429854489",
+      "rawObjectSHA256": "b1a7c07a14a55a6e28d4485a2f9f62f1d0438453b4edf19fa96635b0678b80c9",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_hit_02",
+      "path": "vvana_skill_01_L_hit_02/static_offset/rotation_y/spark_add_02",
+      "pathID": "-2552378278189339822",
+      "rawObjectSHA256": "483956a1b4a99e2c58b185a04e03b5a9a3428a1d0437b7059a3f93845bdfe7e0",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle01/fire/fg01 (1)",
+      "pathID": "-2480538676920318199",
+      "rawObjectSHA256": "f7dfcf5a55e88c6a0be56b01a0b5cd290fb22278f36c349b37a56221854c5c4b",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_02",
+      "path": "vvana_skill_01_L_start_02/static_offset/rotation_y/adjust/ring",
+      "pathID": "-1978465568920046676",
+      "rawObjectSHA256": "b8324b39582c556ccef024c117b38a0d654b3fa49f74f838990bc239a5f198b1",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/star_g",
+      "pathID": "-1929579045430746505",
+      "rawObjectSHA256": "23b9187ee8b3f1be4c39cd451834387e8f0ec5592b70615eab2d2b17d26451e5",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/bg01 (1)",
+      "pathID": "-1662057717099083786",
+      "rawObjectSHA256": "f8153a7106c758d1598780228376abcfff74bc4638bb3c271207d4a6f78614dd",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/bg01 (4)",
+      "pathID": "-1330493922209357193",
+      "rawObjectSHA256": "8372e25734c2e9b8f1227bb40a81125cb1692fe8efd1add08d668bed7a88d9d2",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_hit_02",
+      "path": "vvana_skill_01_L_hit_02/static_offset/rotation_y/fire (3)",
+      "pathID": "-1251087111356355758",
+      "rawObjectSHA256": "d70deed2e4a23d3f3e0af25885c4b053d1b6f36a45719b9eddab5161c1694d5c",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fire01_L",
+      "pathID": "-1176933560673515530",
+      "rawObjectSHA256": "fcda183ba12ca414e811faa0cb3b6660931149874a62a14ec19208e1c567a7a8",
+      "rate": 3.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_hit",
+      "path": "vvana_attack_01_hit/static_offset/rotation_y/hit02",
+      "pathID": "-1027980236280228883",
+      "rawObjectSHA256": "30cecd0fc767588e6341de9c691549804f8ad3ab09578e1400e15d17b7d0189f",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_hit_01",
+      "path": "vvana_skill_02_hit_01/static_offset/rotation_y/adjust/spike01 (1)",
+      "pathID": "-1015189713430398895",
+      "rawObjectSHA256": "f2e66bb97bbba675ea32e6055812da1facf479325744cb756d7a62c74576cccc",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/bubble",
+      "pathID": "-552883220562049271",
+      "rawObjectSHA256": "fd1d0f8d0be976202e20c24ee2074142962d824824fd0e44a617f63dfa8532f1",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow01",
+      "pathID": "-268343781915441162",
+      "rawObjectSHA256": "83a2b2c10dfd41a8e53fada77145c550d314a66c54055b5e3930ec3ee65189d0",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_02",
+      "path": "vvana_skill_01_L_start_02/static_offset/rotation_y/adjust/sparks (1)",
+      "pathID": "-225299191699016788",
+      "rawObjectSHA256": "d41f9cd442264c62a4a438bbe3aacdd140e9dc6afedd1fc36314042cc139c8ac",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_hit_01",
+      "path": "vvana_skill_02_hit_01/static_offset/rotation_y/adjust/bg01 (6)",
+      "pathID": "-69370452825425839",
+      "rawObjectSHA256": "4d27d73267c68427324e53a1b942b28bb32f608d5b705ad4576819ac1cc5fa5e",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle01/fire",
+      "pathID": "-63044435218659575",
+      "rawObjectSHA256": "6c824cf32d13c83809585f967b624c48214df286fe3585d89722779c8ddcfafe",
+      "rate": 2.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_start_03",
+      "path": "vvana_skill_03_L_start_03/static_offset/rotation_y/adjust/blade01",
+      "pathID": "130827363960425947",
+      "rawObjectSHA256": "1b38d248670871591381287311d085266b7c622df03360bf14f7066d0c6ac97e",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_hit_02",
+      "path": "vvana_skill_01_L_hit_02/static_offset/rotation_y/hit01",
+      "pathID": "700174672062049106",
+      "rawObjectSHA256": "eba6b3ae1cd10eb238165a4406e3d5000069edb85b0de102aad84c962fff79b7",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_01",
+      "path": "vvana_skill_01_L_start_01/static_offset/rotation_y/adjust/fire",
+      "pathID": "700525451153806747",
+      "rawObjectSHA256": "a8f492b5e8d529f0706a35c1f9f9828a3c54cfe823aa0d5784f3143e121f83c4",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_buff",
+      "path": "vvana_skill_01_L_buff/static_offset/fixed/adjust (1)/sparks (2)",
+      "pathID": "727011675961675183",
+      "rawObjectSHA256": "73b147a458c47de30363886a1ff9bdddc97b2f65ed3fb650651f2601a496495c",
+      "rate": 12.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_01",
+      "path": "vvana_skill_02_start_01/static_offset/rotation_y/adjust/blade01 (1)",
+      "pathID": "878005116127527481",
+      "rawObjectSHA256": "a5f96b5a238646d0dc3acf5003fba5743f828bd266210d7b1036333f4d473be1",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_01",
+      "path": "vvana_skill_02_start_01/static_offset/rotation_y/adjust/tip01 (1)",
+      "pathID": "1588362096248209977",
+      "rawObjectSHA256": "ddb8954aa09be501ea004fbe29608853535b330347458eebc189dda7aef0f4d3",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_hit",
+      "path": "vvana_attack_01_hit/static_offset/rotation_y/bg01 (4)",
+      "pathID": "1633640454423122925",
+      "rawObjectSHA256": "60eb4b7c1d29a04ca64754f115140e0e99fd82cf4a36c8917713864e044d8ff2",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_start_03",
+      "path": "vvana_skill_03_L_start_03/static_offset/rotation_y/adjust/Helix01",
+      "pathID": "1763908739012824539",
+      "rawObjectSHA256": "c91798cbfeb1ae2ed72a27eae7dffe6086603f474177c49ac43219b67327f389",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_start",
+      "path": "vvana_attack_01_start/static_offset/rotation_y/adjust/blade01",
+      "pathID": "1900883937304829096",
+      "rawObjectSHA256": "5854598f012a0d241cd2944476559665eaf42ddddd88e29d85f7a77574ed1611",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow02",
+      "pathID": "1951160357088970742",
+      "rawObjectSHA256": "29ce3d91d8831540e5d0fa1e9f98533e4217ea6b8870a6ef4dd163f14135a9dc",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/dot01",
+      "pathID": "2605838611771803638",
+      "rawObjectSHA256": "42dbce00fba174f1e3b21c3a135ecf6d91f73bcf349f5217267a63e9698915b8",
+      "rate": 10.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fire01_S",
+      "pathID": "3249394316720261110",
+      "rawObjectSHA256": "a67a93c8c3822c1a4912fd783ae389dbefbc02cc27f9f9a0e4372913ff6b77bf",
+      "rate": 3.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_start_03",
+      "path": "vvana_skill_03_L_start_03/static_offset/rotation_y/adjust/sparks",
+      "pathID": "3315791722144796123",
+      "rawObjectSHA256": "a9a0c4f719fa796ef1b7d716c1e1fe2c8ae2d5f7bbf1cb4d87918aa5700a0b88",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_01",
+      "path": "vvana_skill_02_start_01/static_offset/rotation_y/adjust/flow01 (2)",
+      "pathID": "4081113601627111993",
+      "rawObjectSHA256": "1aea9fb30b69e13c85d3b9bc8380dc109c668eecb36fe10c3eb0c938c15a7f8b",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_start_03",
+      "path": "vvana_skill_03_L_start_03/static_offset/rotation_y/adjust/hit01",
+      "pathID": "4094294429616901595",
+      "rawObjectSHA256": "ee4cd608cb40356125461ce7a2d88f6e256dae7e444be6493edcc46a07328a76",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_hit_01",
+      "path": "vvana_skill_02_hit_01/static_offset/rotation_y/adjust/hit02 (2)",
+      "pathID": "4130404061855529041",
+      "rawObjectSHA256": "603db68498f0e61688ab185b6c24af0037c19697c27b043c8a7afe46ed6be5be",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/spark_add_01 (1)",
+      "pathID": "4362492893075129575",
+      "rawObjectSHA256": "cebddeff12e99518d81646bd95bada0643dc59c6cc3c183e9b1dcabf6c676c02",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_hit_02",
+      "path": "vvana_skill_01_L_hit_02/static_offset/rotation_y/fg01 (4)",
+      "pathID": "4373819065357822802",
+      "rawObjectSHA256": "2b250ced160daec046036d6036b75d5affc9aa05cb0ade1362776a9b977150ed",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_02",
+      "path": "vvana_skill_01_L_start_02/static_offset/rotation_y/adjust/tip01",
+      "pathID": "4546451147169657772",
+      "rawObjectSHA256": "eae555accd63ad37c066db43b25aa50ee6accf4c07ecf4c21dc138103a88c144",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_hit",
+      "path": "vvana_attack_01_hit/static_offset/rotation_y/spark_add_02",
+      "pathID": "4564737612726473709",
+      "rawObjectSHA256": "80f5a0d336c5ba4c8fd2b4f6bf9b377b66363322a96d03aa6c35c7e9217a18cb",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_01",
+      "path": "vvana_skill_02_start_01/static_offset/rotation_y/adjust/Line01 (5)",
+      "pathID": "5047121687167550009",
+      "rawObjectSHA256": "51fa3d94beab973e87fec42f84752533e260681af9c9c9ebc3bb62c5057f9b2c",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/fg01 (4)",
+      "pathID": "5076078301494518391",
+      "rawObjectSHA256": "e95a7e82ca91c2154623e27fc7faaaddf54e1274a1a42f1ac5e247fc1c8a453c",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle02/fire/fg01 (1)",
+      "pathID": "5248240505585862409",
+      "rawObjectSHA256": "99766171189ea6844bc0b89ac33cb5e0861b25b0f4a95c4c44562d3448a86c2e",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_01",
+      "path": "vvana_skill_01_L_start_01/static_offset/rotation_y/adjust/tip01",
+      "pathID": "5621321798934828443",
+      "rawObjectSHA256": "2bc3b4b6bb9d14f292d66337cb75cb7a0e52c71b2d0b07431ad582965a7e1335",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle02/fire",
+      "pathID": "5628106818980546313",
+      "rawObjectSHA256": "a1a373eaa93a0e15273237d9d8d678e946a6c39e378043f3e73c74d1693b59b5",
+      "rate": 2.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle02",
+      "pathID": "5804506672596518665",
+      "rawObjectSHA256": "466cde1ff63d6352ae2f1a745fecbedd209ce5e54947a81c4ffaaec79bc90400",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/star_g",
+      "pathID": "5849825536583189735",
+      "rawObjectSHA256": "3e4e03e6af4d12154c1a84d8a4cc64ba788a7fd77b1537601d302c0b7f16a5d1",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/spark_add_02",
+      "pathID": "6362546126459159783",
+      "rawObjectSHA256": "1b083ff372b6b8f546703bfbb18f860ccbd510785e1e1a5c6c3c73e6700bc5b5",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_S_buff_02",
+      "path": "vvana_skill_03_S_buff_02/static_offset/fixed/fire",
+      "pathID": "6405491030774006727",
+      "rawObjectSHA256": "8319902ced8ba24138557ff52ffeec4b955d88f0101703a5213015bf7ad2e14a",
+      "rate": 4.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow03",
+      "pathID": "6804851961835538422",
+      "rawObjectSHA256": "e8264b256be7da8fcd6593c1512ba059cde3c48fb8c123abfb49a702bbc1e79d",
+      "rate": 100.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_01",
+      "path": "vvana_skill_03_L_hit_01/static_offset/rotation_y/star_g (1)",
+      "pathID": "6835054387157386471",
+      "rawObjectSHA256": "c5519c10d665a113875d33e140b5e047be32e59cec0081bcba47fa6d3e2b9316",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_start_02",
+      "path": "vvana_skill_02_start_02/static_offset/rotation_y/star (1)",
+      "pathID": "6908177941766872001",
+      "rawObjectSHA256": "badc2c0764ed575443cdd6e5f26da57a4e9a2d4b07a33a3213fbd104f395b4d2",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_hit_01",
+      "path": "vvana_skill_02_hit_01/static_offset/rotation_y/adjust/spark_add_02 (2)",
+      "pathID": "6950103037967775825",
+      "rawObjectSHA256": "405533fee3c623cb05d881673d307963349df7fa76926cf9f03f048515c0e151",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/Line01 (3)",
+      "pathID": "7025549204828375030",
+      "rawObjectSHA256": "249f6d382c2fca638ed05b95ed2b9069e2037b2bcfb1f77275210f9d301c9323",
+      "rate": 2.5,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_hit",
+      "path": "vvana_attack_01_hit/static_offset/rotation_y/fg01 (4)",
+      "pathID": "7284802008344368109",
+      "rawObjectSHA256": "40b696a7cacbe35db4f09ca0e8d2b9096d2fa5b1949b96e15dc7e690fb1069e9",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_S_buff_02",
+      "path": "vvana_skill_03_S_buff_02/static_offset/fixed/fg01 (1)",
+      "pathID": "7289594870206120903",
+      "rawObjectSHA256": "50f414ce309faf3b766d920fdb37c43a3f92f944b47c2d2956bc75e5d65011a8",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_hit_01",
+      "path": "vvana_skill_02_hit_01/static_offset/rotation_y/adjust/fg01 (6)",
+      "pathID": "7360588304562501713",
+      "rawObjectSHA256": "f3fc13afecbf57ffdc71be8006f356f982e6d3879b5009e1f28f1efb6b8b1c08",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_03_L_hit_02",
+      "path": "vvana_skill_03_L_hit_02/static_offset/rotation_y/spark_add_02",
+      "pathID": "7471385907420078711",
+      "rawObjectSHA256": "58c9a4411d9c0d56b20718ae26206ebfd8ff6d84be961d2699d8e0b4cef8d766",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_attack_01_start",
+      "path": "vvana_attack_01_start/static_offset/rotation_y/adjust/sparks",
+      "pathID": "7736393219890142376",
+      "rawObjectSHA256": "747c178ef4852c0a8422ee321665bd139b5c08e8e95de77b52573b8eb819b0b0",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fg01 (2)",
+      "pathID": "8802200669006645238",
+      "rawObjectSHA256": "ea2df83908342d52558040bfc06a5187ca1934fb80b695525f1e9c601e92c10d",
+      "rate": 1000.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    },
+    {
+      "effect": "vvana_skill_01_L_start_01",
+      "path": "vvana_skill_01_L_start_01/static_offset/rotation_y/adjust/sparks (1)",
+      "pathID": "9168250078745171355",
+      "rawObjectSHA256": "e658c88e8f2a2aae2b82c5fd8b095a6f6d61faeb4156de5f5045eefb2a2937f1",
+      "rate": 0.0,
+      "rateDist": 0.0,
+      "nativeStateOverTime": 0,
+      "nativeStateOverDistance": 0
+    }
+  ],
+  "changes": [
+    {
+      "effect": "vvana_skill_01_L_buff",
+      "path": "vvana_skill_01_L_buff/static_offset/fixed/adjust (1)/star (1)",
+      "pathID": "-9213094058825167441",
+      "rawObjectSHA256": "826f2ad85fc4ce4b3aa71869b9d9880c77d7ce63673029c8b2ac185cae6288b7",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 10000.0,
+          "nativeScalar": 10000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 10000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 1,
+        "m_Bursts": [
+          {
+            "time": 0.0,
+            "countCurve": {
+              "minMaxState": 0,
+              "scalar": 0.0,
+              "minScalar": 0.0,
+              "maxCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              },
+              "minCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              }
+            },
+            "cycleCount": 1,
+            "repeatInterval": 0.009999999776482582,
+            "probability": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/Line01 (4)",
+      "pathID": "-8874846991370762250",
+      "rawObjectSHA256": "6066bacf6cd24bcf199545dee63eb87e46008f2efa1e9db784c4adaece3926b8",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 2.5,
+          "nativeScalar": 2.5,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 2.5,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/dot02",
+      "pathID": "-8460537613355268106",
+      "rawObjectSHA256": "d602d2975e929357e396d8bc846cafd4e4d28bfcb8f75a4a46dea92bf0cb8e5c",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 10.0,
+          "nativeScalar": 10.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 10.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/constellation01",
+      "pathID": "-7500796500128037111",
+      "rawObjectSHA256": "8ecfc2fae5158f7982f306bf8b8bf7f43dcae2134e153391ad32c5f8a3660d43",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1.0,
+          "nativeScalar": 1.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow04",
+      "pathID": "-6775468347374909450",
+      "rawObjectSHA256": "4034ecbe5c9f09e507b7befb09536f2a9672d7ef08fe002c31efe1eb342e8bd1",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 100.0,
+          "nativeScalar": 100.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 100.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fg01 (1)",
+      "pathID": "-6543160707919788042",
+      "rawObjectSHA256": "0e209ee722e365abc0f275ac3b21cbd12af5040a5522305cb092b043f6e85b03",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_start_01",
+      "path": "vvana_skill_02_start_01/static_offset/rotation_y/adjust/star (2)",
+      "pathID": "-4003992045615529415",
+      "rawObjectSHA256": "c2070fda980367d91651e96223e3efb189fe5aa04faa1689c65f7c583c27870e",
+      "changes": {
+        "rateDist": {
+          "before": 0.0,
+          "after": 3.0,
+          "nativeScalar": 3.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 3.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle01",
+      "pathID": "-3432859587370547447",
+      "rawObjectSHA256": "54f8b6832a4be40c99eea9f20d8ff6df0fe7c19360022991fbaba39b8d84f6c4",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle01/fire/fg01 (1)",
+      "pathID": "-2480538676920318199",
+      "rawObjectSHA256": "f7dfcf5a55e88c6a0be56b01a0b5cd290fb22278f36c349b37a56221854c5c4b",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/bg01 (1)",
+      "pathID": "-1662057717099083786",
+      "rawObjectSHA256": "f8153a7106c758d1598780228376abcfff74bc4638bb3c271207d4a6f78614dd",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fire01_L",
+      "pathID": "-1176933560673515530",
+      "rawObjectSHA256": "fcda183ba12ca414e811faa0cb3b6660931149874a62a14ec19208e1c567a7a8",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 3.0,
+          "nativeScalar": 3.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 3.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/bubble",
+      "pathID": "-552883220562049271",
+      "rawObjectSHA256": "fd1d0f8d0be976202e20c24ee2074142962d824824fd0e44a617f63dfa8532f1",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow01",
+      "pathID": "-268343781915441162",
+      "rawObjectSHA256": "83a2b2c10dfd41a8e53fada77145c550d314a66c54055b5e3930ec3ee65189d0",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle01/fire",
+      "pathID": "-63044435218659575",
+      "rawObjectSHA256": "6c824cf32d13c83809585f967b624c48214df286fe3585d89722779c8ddcfafe",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 2.0,
+          "nativeScalar": 2.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 2.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 1,
+        "m_Bursts": [
+          {
+            "time": 0.0,
+            "countCurve": {
+              "minMaxState": 0,
+              "scalar": 0.0,
+              "minScalar": 0.0,
+              "maxCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              },
+              "minCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              }
+            },
+            "cycleCount": 1,
+            "repeatInterval": 0.009999999776482582,
+            "probability": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "effect": "vvana_skill_01_L_buff",
+      "path": "vvana_skill_01_L_buff/static_offset/fixed/adjust (1)/sparks (2)",
+      "pathID": "727011675961675183",
+      "rawObjectSHA256": "73b147a458c47de30363886a1ff9bdddc97b2f65ed3fb650651f2601a496495c",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 12.0,
+          "nativeScalar": 12.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 12.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow02",
+      "pathID": "1951160357088970742",
+      "rawObjectSHA256": "29ce3d91d8831540e5d0fa1e9f98533e4217ea6b8870a6ef4dd163f14135a9dc",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/dot01",
+      "pathID": "2605838611771803638",
+      "rawObjectSHA256": "42dbce00fba174f1e3b21c3a135ecf6d91f73bcf349f5217267a63e9698915b8",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 10.0,
+          "nativeScalar": 10.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 10.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fire01_S",
+      "pathID": "3249394316720261110",
+      "rawObjectSHA256": "a67a93c8c3822c1a4912fd783ae389dbefbc02cc27f9f9a0e4372913ff6b77bf",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 3.0,
+          "nativeScalar": 3.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 3.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle02/fire/fg01 (1)",
+      "pathID": "5248240505585862409",
+      "rawObjectSHA256": "99766171189ea6844bc0b89ac33cb5e0861b25b0f4a95c4c44562d3448a86c2e",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle02/fire",
+      "pathID": "5628106818980546313",
+      "rawObjectSHA256": "a1a373eaa93a0e15273237d9d8d678e946a6c39e378043f3e73c74d1693b59b5",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 2.0,
+          "nativeScalar": 2.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 2.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 1,
+        "m_Bursts": [
+          {
+            "time": 0.0,
+            "countCurve": {
+              "minMaxState": 0,
+              "scalar": 0.0,
+              "minScalar": 0.0,
+              "maxCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              },
+              "minCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              }
+            },
+            "cycleCount": 1,
+            "repeatInterval": 0.009999999776482582,
+            "probability": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "effect": "vvana_buff_01",
+      "path": "vvana_buff_01/static_offset/rotation_y/candle02",
+      "pathID": "5804506672596518665",
+      "rawObjectSHA256": "466cde1ff63d6352ae2f1a745fecbedd209ce5e54947a81c4ffaaec79bc90400",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_03_S_buff_02",
+      "path": "vvana_skill_03_S_buff_02/static_offset/fixed/fire",
+      "pathID": "6405491030774006727",
+      "rawObjectSHA256": "8319902ced8ba24138557ff52ffeec4b955d88f0101703a5213015bf7ad2e14a",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 4.0,
+          "nativeScalar": 4.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 4.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 1,
+        "m_Bursts": [
+          {
+            "time": 0.0,
+            "countCurve": {
+              "minMaxState": 0,
+              "scalar": 0.0,
+              "minScalar": 0.0,
+              "maxCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              },
+              "minCurve": {
+                "m_Curve": [],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+              }
+            },
+            "cycleCount": 1,
+            "repeatInterval": 0.009999999776482582,
+            "probability": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/flow03",
+      "pathID": "6804851961835538422",
+      "rawObjectSHA256": "e8264b256be7da8fcd6593c1512ba059cde3c48fb8c123abfb49a702bbc1e79d",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 100.0,
+          "nativeScalar": 100.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 100.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/Line01 (3)",
+      "pathID": "7025549204828375030",
+      "rawObjectSHA256": "249f6d382c2fca638ed05b95ed2b9069e2037b2bcfb1f77275210f9d301c9323",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 2.5,
+          "nativeScalar": 2.5,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 2.5,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_03_S_buff_02",
+      "path": "vvana_skill_03_S_buff_02/static_offset/fixed/fg01 (1)",
+      "pathID": "7289594870206120903",
+      "rawObjectSHA256": "50f414ce309faf3b766d920fdb37c43a3f92f944b47c2d2956bc75e5d65011a8",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    },
+    {
+      "effect": "vvana_skill_02_buff_01",
+      "path": "vvana_skill_02_buff_01/static_offset/rotation_y/fg01 (2)",
+      "pathID": "8802200669006645238",
+      "rawObjectSHA256": "ea2df83908342d52558040bfc06a5187ca1934fb80b695525f1e9c601e92c10d",
+      "changes": {
+        "rate": {
+          "before": 0.0,
+          "after": 1000.0,
+          "nativeScalar": 1000.0,
+          "nativeMinMaxState": 0
+        }
+      },
+      "nativeEmissionModule": {
+        "enabled": true,
+        "rateOverTime": {
+          "minMaxState": 0,
+          "scalar": 1000.0,
+          "minScalar": 10.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "rateOverDistance": {
+          "minMaxState": 0,
+          "scalar": 0.0,
+          "minScalar": 0.0,
+          "maxCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          },
+          "minCurve": {
+            "m_Curve": [],
+            "m_PreInfinity": 2,
+            "m_PostInfinity": 2,
+            "m_RotationOrder": 4
+          }
+        },
+        "m_BurstCount": 0,
+        "m_Bursts": []
+      }
+    }
+  ]
+}

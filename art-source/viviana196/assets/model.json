@@ -1,0 +1,584 @@
+{
+  "hero": "viviana",
+  "nativeKey": "char_4098_vvana",
+  "source": [
+    {
+      "file": "chararts/char_4098_vvana.ab",
+      "absoluteSource": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows\\chararts\\char_4098_vvana.ab",
+      "bytes": 7795014,
+      "sha256": "2461a0ed97a38af7593f999e7ce1545380f92caed1ec0f2a01342c8520185946"
+    }
+  ],
+  "models": {
+    "battle": {
+      "skel": {
+        "path": "art-source/viviana196/assets/model/battle/char_4098_vvana.skel",
+        "file": "char_4098_vvana.skel",
+        "bytes": 939062,
+        "sha256": "d6d6e62b376b37c6f208e79b8640a14d6d51909d33b3fbf46bbd20ba2e59321a",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-4546280278303598068",
+          "rawObjectSHA256": "9eafc70ab628e3a881ea94a57f6cace0894496f7de6061f5e8cd6f2f6b7cc983"
+        }
+      },
+      "atlas": {
+        "path": "art-source/viviana196/assets/model/battle/char_4098_vvana.atlas",
+        "file": "char_4098_vvana.atlas",
+        "bytes": 15808,
+        "sha256": "b780d50f2e30a9498024c74ff4045f0893a74a8320f64b0ee46fda4b22662d4a",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-2056231687585963514",
+          "rawObjectSHA256": "1faab4657cab9f5841c390ed010c0b9e9c82ef08f275566c2801fc727497025e"
+        }
+      },
+      "sourceBundle": "chararts/char_4098_vvana.ab",
+      "skeletonData": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-2077585222775057094",
+        "rawObjectSHA256": "114a85649f158900c4c9bcda58d9a4caaa7ce9a630dac190cb39a66214168ca6"
+      },
+      "material": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-7793586055025440038",
+        "rawObjectSHA256": "600eea588580b7c7cfc90f686a5c43c274e8f16b1affca912db0397abfcb2f0c"
+      },
+      "nativeScale": 0.009999999776482582,
+      "splitAlpha": {
+        "rgb": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "5782044238408313779",
+          "rawObjectSHA256": "cd2a006405d17358168b83b9e6f6eda3a6a69d89f84cd3182a7897ccc20f2490"
+        },
+        "alpha": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "2777728781412033404",
+          "rawObjectSHA256": "336e39a9c5be5d9cf8af2a5228a1f00edc52d3d199656f6403dd754287e54088"
+        },
+        "decoded": "Unchanged native RGB plus native _AlphaTex R channel; no mask synthesis"
+      },
+      "png": {
+        "path": "art-source/viviana196/assets/model/battle/char_4098_vvana.png",
+        "file": "char_4098_vvana.png",
+        "bytes": 160021,
+        "sha256": "3b3a383b2cc128c66ec89234d772cf522a5987fade2cf487ebbeb4f7f08528a1",
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "5782044238408313779",
+          "rawObjectSHA256": "cd2a006405d17358168b83b9e6f6eda3a6a69d89f84cd3182a7897ccc20f2490"
+        },
+        "preservedUV": true
+      }
+    },
+    "battle-back": {
+      "skel": {
+        "path": "art-source/viviana196/assets/model/battle-back/char_4098_vvana.skel",
+        "file": "char_4098_vvana.skel",
+        "bytes": 616758,
+        "sha256": "9d9912cd3ca4384ee9fe609a5754b9596c6d88fb13e59b69e3f91e94c668b9a4",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-6395198320363718210",
+          "rawObjectSHA256": "1d67ea37a4c5829b7b85ff634313a0700ba7c75b23cc7e0194c36056e8f90dcf"
+        }
+      },
+      "atlas": {
+        "path": "art-source/viviana196/assets/model/battle-back/char_4098_vvana.atlas",
+        "file": "char_4098_vvana.atlas",
+        "bytes": 12414,
+        "sha256": "1e2f787c87a5e87a27152f8248ffd8c9725216a2e686527fff4ad3af36db9885",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-4628070217931598950",
+          "rawObjectSHA256": "a0a61fe07f20125efe2b73c133315f0f7827b20df83d932cfe2e05cb9fbaec35"
+        }
+      },
+      "sourceBundle": "chararts/char_4098_vvana.ab",
+      "skeletonData": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-4776809589557994580",
+        "rawObjectSHA256": "ab443bbe95a0dd29964f54e7de278eaf5e80a5dfa207f3325fa2f2b67da4da6a"
+      },
+      "material": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-4296726181761694486",
+        "rawObjectSHA256": "e125cd8d8d5d9d281c3b2a7bc3d2ee25821819b659d00aeb8cc17646576f7a4f"
+      },
+      "nativeScale": 0.009999999776482582,
+      "splitAlpha": {
+        "rgb": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-3677753598300647583",
+          "rawObjectSHA256": "e85cd2c795c18abf98adb6fda1386bff46927ffd8cdf07515c6f7de6cbad6747"
+        },
+        "alpha": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "9060246830777546980",
+          "rawObjectSHA256": "7e846e51d466d72a1527ed46b12283a5edf5778529960359da00c429e90d5320"
+        },
+        "decoded": "Unchanged native RGB plus native _AlphaTex R channel; no mask synthesis"
+      },
+      "png": {
+        "path": "art-source/viviana196/assets/model/battle-back/char_4098_vvana.png",
+        "file": "char_4098_vvana.png",
+        "bytes": 155145,
+        "sha256": "5c489d725815ac68230f3261e67534733e94c2c32af0bfb7c3cd0ecf5d628fa8",
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-3677753598300647583",
+          "rawObjectSHA256": "e85cd2c795c18abf98adb6fda1386bff46927ffd8cdf07515c6f7de6cbad6747"
+        },
+        "preservedUV": true
+      }
+    },
+    "walk": {
+      "skel": {
+        "path": "art-source/viviana196/assets/model/walk/char_4098_vvana.skel",
+        "file": "char_4098_vvana.skel",
+        "bytes": 369724,
+        "sha256": "d356dd9a205547643c00e1372e87326b2577b5662b98758774cc60f36ddc4b77",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "4596717101814244428",
+          "rawObjectSHA256": "9822a6c848d7532b9587080be142582578f287d39513577e7864fd362adb4b44"
+        }
+      },
+      "atlas": {
+        "path": "art-source/viviana196/assets/model/walk/char_4098_vvana.atlas",
+        "file": "char_4098_vvana.atlas",
+        "bytes": 14081,
+        "sha256": "329eb56649b7321c3db74cca00c6725553c64b72e4ebc091e10d1f7e57aebe5e",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-8098641843564715701",
+          "rawObjectSHA256": "bd79bd5aeecf4e224ab0be97ea499f3a03f76011455de11459978b87c9e098e3"
+        }
+      },
+      "sourceBundle": "chararts/char_4098_vvana.ab",
+      "skeletonData": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-1038985777616946625",
+        "rawObjectSHA256": "3ff16363070585fa94b91a865ebaa3999703f73fe71d17bc8a4fb9fb6c3a821b"
+      },
+      "material": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-6768032820795705010",
+        "rawObjectSHA256": "58ddae36d88b95c7ba717d15432416d3f339e2f1945c4a99a25ce2f6218e2212"
+      },
+      "nativeScale": 0.009999999776482582,
+      "png": {
+        "path": "art-source/viviana196/assets/model/walk/char_4098_vvana.png",
+        "file": "char_4098_vvana.png",
+        "bytes": 494500,
+        "sha256": "260866cd56a9f54ff7b5a9002e145e61d5fc4e719ab10c1ab1f8ce456694b067",
+        "width": 828,
+        "height": 828,
+        "mode": "RGBA",
+        "native": {
+          "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+          "pathID": "-1642981457933747210",
+          "rawObjectSHA256": "5db792bb350332671632448fd52f9a4fd7109fc1360a03fac1d2ab9d09fb7c9e"
+        },
+        "preservedUV": true
+      }
+    }
+  },
+  "nativeAnimationMapping": [
+    {
+      "animKey": "Default",
+      "animName": "Default",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Born",
+      "animName": "Start",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Die",
+      "animName": "Die",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Idle",
+      "animName": "Idle",
+      "loop": 1,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Attack",
+      "animName": "Attack",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Attack_Down",
+      "animName": "Attack_Down",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_1_Attack",
+      "animName": "Skill_1_Attack",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_1_Begin",
+      "animName": "Skill_1_Begin",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_1_Idle",
+      "animName": "Skill_1_Idle",
+      "loop": 1,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_2_Begin",
+      "animName": "Skill_2_Begin",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_2_End",
+      "animName": "Skill_2_End",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_2_Idle",
+      "animName": "Skill_2_Idle",
+      "loop": 1,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_2_Loop",
+      "animName": "Skill_2_Loop",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_Attack_A",
+      "animName": "Skill_3_Attack_A",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_Attack_B",
+      "animName": "Skill_3_Attack_B",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_Begin_A",
+      "animName": "Skill_3_Begin_A",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_Begin_B",
+      "animName": "Skill_3_Begin_B",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_End_A",
+      "animName": "Skill_3_End_A",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_End_B",
+      "animName": "Skill_3_End_B",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_Idle_A",
+      "animName": "Skill_3_Idle_A",
+      "loop": 1,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_3_Idle_B",
+      "animName": "Skill_3_Idle_B",
+      "loop": 1,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    },
+    {
+      "animKey": "Skill_Down_3_Attack_A",
+      "animName": "Skill_Down_3_Attack_A",
+      "loop": 0,
+      "speed": 1.0,
+      "ignoreMissing": 1
+    }
+  ],
+  "nativeMixes": [],
+  "anchors": {
+    "battle": {
+      "hitTransform": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "9022678237818832206",
+        "rawObjectSHA256": "a5c6dbbd6b487b1d5f26cb35e236736984a7f08df7700c9cda561a027781356e",
+        "name": "HitPoint",
+        "localPosition": {
+          "x": 0.0,
+          "y": 1.8000004291534424,
+          "z": 0.0
+        },
+        "localRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": 3.102349310779573e-08,
+          "w": 1.0
+        },
+        "localScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "headTransform": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-8469732710092454578",
+        "rawObjectSHA256": "bdb5875db38a1804815b578e0029eebef9d1aa343f183b32f834c58dd36164b2",
+        "name": "HeadPoint",
+        "localPosition": {
+          "x": 0.0,
+          "y": 4.0,
+          "z": 0.0
+        },
+        "localRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "localScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "specialPoint0": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "3044525011998131534",
+        "rawObjectSHA256": "79cba605c8fe56378a9b815d1714acd6c51e7a4f319f644d09a6ef8795c1d5bd",
+        "name": "SpecialPoint0",
+        "localPosition": {
+          "x": -0.9673829674720764,
+          "y": 1.3793367147445679,
+          "z": 0.0
+        },
+        "localRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.9581229090690613,
+          "w": 0.2863573133945465
+        },
+        "localScale": {
+          "x": 1.0,
+          "y": -0.906000018119812,
+          "z": 1.0
+        }
+      }
+    },
+    "battle-back": {
+      "hitTransform": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "1557600519202915662",
+        "rawObjectSHA256": "68a7505389120e1c69a669814903cedf0bb628349798aae9366e8c984e3ee5ae",
+        "name": "HitPoint",
+        "localPosition": {
+          "x": 0.0,
+          "y": 1.8000004291534424,
+          "z": 0.0
+        },
+        "localRotation": {
+          "x": -0.0,
+          "y": -0.0,
+          "z": 3.102349310779573e-08,
+          "w": 1.0
+        },
+        "localScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "headTransform": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-8469732710092454578",
+        "rawObjectSHA256": "bdb5875db38a1804815b578e0029eebef9d1aa343f183b32f834c58dd36164b2",
+        "name": "HeadPoint",
+        "localPosition": {
+          "x": 0.0,
+          "y": 4.0,
+          "z": 0.0
+        },
+        "localRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "localScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "specialPoint0": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-7486268551951170226",
+        "rawObjectSHA256": "4f8a635af21a183f655cbf4dfb0fcde74f4f4ab197b91e656ff6772c40100b31",
+        "name": "SpecialPoint0",
+        "localPosition": {
+          "x": -0.9673829674720764,
+          "y": 1.3793367147445679,
+          "z": 0.0
+        },
+        "localRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.9581229090690613,
+          "w": 0.2863573133945465
+        },
+        "localScale": {
+          "x": 1.0,
+          "y": -0.906000018119812,
+          "z": 1.0
+        }
+      }
+    }
+  },
+  "portraits": {
+    "char_4098_vvana_2": {
+      "path": "art-source/viviana196/assets/portraits/char_4098_vvana_2.png",
+      "file": "char_4098_vvana_2.png",
+      "bytes": 7829905,
+      "sha256": "a44856ff9c71d7d9276e05eb56e496cc64c2a49817efb4bb992ff1100d1d9c67",
+      "width": 2560,
+      "height": 2560,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "-5552417357918416266",
+        "rawObjectSHA256": "80ed368da1ddb02a5684b0771731b2d7d46973e36a3607551e333bf5f3e62c8b"
+      },
+      "sourceBundle": "chararts/char_4098_vvana.ab",
+      "decoder": "UnityPy Texture2D BC7 RGBA, unchanged native canvas and alpha",
+      "alphaBounds": [
+        89,
+        3,
+        2542,
+        2546
+      ],
+      "alphaZeroPixels": 2629191
+    },
+    "char_4098_vvana_1": {
+      "path": "art-source/viviana196/assets/portraits/char_4098_vvana_1.png",
+      "file": "char_4098_vvana_1.png",
+      "bytes": 2529767,
+      "sha256": "de9d428a53b3174b3335f9c4f8e92c7dabed24f7fe5ed4d15c40656bce96137c",
+      "width": 1736,
+      "height": 1736,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+        "pathID": "9137295965298541507",
+        "rawObjectSHA256": "f795ff615f8ce4a710fcdc8829a10f7e4b53b837e03a358280111501872f9979"
+      },
+      "sourceBundle": "chararts/char_4098_vvana.ab",
+      "decoder": "UnityPy Texture2D BC7 RGBA, unchanged native canvas and alpha",
+      "alphaBounds": [
+        0,
+        1,
+        1736,
+        1736
+      ],
+      "alphaZeroPixels": 2098739
+    }
+  },
+  "chosenPortrait": {
+    "path": "art-source/viviana196/assets/portraits/char_4098_vvana_1.png",
+    "file": "char_4098_vvana_1.png",
+    "bytes": 2529767,
+    "sha256": "de9d428a53b3174b3335f9c4f8e92c7dabed24f7fe5ed4d15c40656bce96137c",
+    "width": 1736,
+    "height": 1736,
+    "mode": "RGBA",
+    "native": {
+      "cab": "CAB-04aaa98ad474dd6637ce40760a0f2167",
+      "pathID": "9137295965298541507",
+      "rawObjectSHA256": "f795ff615f8ce4a710fcdc8829a10f7e4b53b837e03a358280111501872f9979"
+    },
+    "sourceBundle": "chararts/char_4098_vvana.ab",
+    "decoder": "UnityPy Texture2D BC7 RGBA, unchanged native canvas and alpha",
+    "alphaBounds": [
+      0,
+      1,
+      1736,
+      1736
+    ],
+    "alphaZeroPixels": 2098739,
+    "w": 1736,
+    "h": 1736,
+    "eye": [
+      960,
+      422
+    ],
+    "eyes": [
+      [
+        932,
+        428
+      ],
+      [
+        987,
+        416
+      ]
+    ],
+    "face": 112,
+    "faceBounds": [
+      899,
+      395,
+      1011,
+      482
+    ],
+    "measurement": "Original E0 full canvas pixel coordinates; eye midpoint and face width measured with source pixel grid. No crop or resize.",
+    "sourceOnlyMeasurement": "qa/eye-measure.png"
+  }
+}

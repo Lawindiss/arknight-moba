@@ -1,0 +1,888 @@
+{
+  "sourceBundle": "anon/c794e3498cab3d9f80c71014c6841157.bin",
+  "sourceBundleSHA256": "a55698220b1de506df885a573f5e80b59a6fef9838b5a159bd610a6a2fdad816",
+  "sourceAsset": "audio_dataf6aac9",
+  "sourceAssetSHA256": "d85fe6e6983dc1d9fb7298a5dab150856d7ea5546ae9bea3565b3fb62f328f41",
+  "cab": "CAB-5d3fb152a65eb99f6040539f530a3534",
+  "pathID": "4689797773651745361",
+  "decode": "Original signed flatbuffer: 128-byte signature prefix; root field1 records, record field5 emitted signal, record field0 samples, sample field0 native clip path. Scalar fields retained as raw bytes.",
+  "records": [
+    {
+      "recordIndex": 6011,
+      "tableOffset": 1472388,
+      "sourceEvent": "battle.ON_ABILITY_START.char_4098_vvana.attack.0",
+      "stringFields": {
+        "3": "Battle_P_NAtk",
+        "5": "battle.ON_ABILITY_START.char_4098_vvana.attack.0"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_lghtnswrd_n",
+          "tableOffset": 1472420,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6012,
+      "tableOffset": 1472200,
+      "sourceEvent": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.0",
+      "stringFields": {
+        "3": "Battle_P_NImp",
+        "5": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.0"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_lghtnswrd_n",
+          "tableOffset": 1472232,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6013,
+      "tableOffset": 1472012,
+      "sourceEvent": "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_ADD_BLOCK",
+      "stringFields": {
+        "3": "Battle_P_NAtk",
+        "5": "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_ADD_BLOCK"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_skill/p_skill_vvshield",
+          "tableOffset": 1472044,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6014,
+      "tableOffset": 1471828,
+      "sourceEvent": "battle.ON_BUFF_START.ON_VVANA_ENHANCE_S1",
+      "stringFields": {
+        "3": "Battle_P_NAtk",
+        "5": "battle.ON_BUFF_START.ON_VVANA_ENHANCE_S1"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_skill/p_skill_lghtshdw",
+          "tableOffset": 1471860,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6015,
+      "tableOffset": 1471648,
+      "sourceEvent": "battle.ON_ABILITY_START.skchr_vvana_1.2",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_START.skchr_vvana_1.2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_lghtnswrd_n",
+          "tableOffset": 1471680,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6016,
+      "tableOffset": 1471468,
+      "sourceEvent": "battle.ON_ABILITY_ON.skchr_vvana_1.2",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_ON.skchr_vvana_1.2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_lghtnswrd_d",
+          "tableOffset": 1471500,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6017,
+      "tableOffset": 1471288,
+      "sourceEvent": "battle.ON_ABILITY_HIT.skchr_vvana_1.2",
+      "stringFields": {
+        "2": "Battle_P_SAtk",
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_HIT.skchr_vvana_1.2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_lghtnswrd_d",
+          "tableOffset": 1471320,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6018,
+      "tableOffset": 1471108,
+      "sourceEvent": "battle.ON_ABILITY_START.skchr_vvana_1.1",
+      "stringFields": {
+        "2": "Battle_P_SAtk",
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_START.skchr_vvana_1.1"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_shdswrd_dcast",
+          "tableOffset": 1471140,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6019,
+      "tableOffset": 1470904,
+      "sourceEvent": "battle.ON_SPINE_EVENT_TRIGGER.char_4098_vvana.Audio_Attack_S1",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_SPINE_EVENT_TRIGGER.char_4098_vvana.Audio_Attack_S1"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_shdswrd_drel",
+          "tableOffset": 1470936,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6020,
+      "tableOffset": 1470728,
+      "sourceEvent": "battle.ON_ABILITY_HIT.skchr_vvana_1.1",
+      "stringFields": {
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_HIT.skchr_vvana_1.1"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_shdswrd_d",
+          "tableOffset": 1470760,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6021,
+      "tableOffset": 1470556,
+      "sourceEvent": "battle.ON_SKILL_START.skchr_vvana_2",
+      "stringFields": {
+        "3": "Battle_UI_Boost",
+        "5": "battle.ON_SKILL_START.skchr_vvana_2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Battle/b_char/b_char_atkboost",
+          "tableOffset": 1470580,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "2": {
+              "offset": 27,
+              "first4Bytes": "01040000"
+            },
+            "3": {
+              "offset": 26,
+              "first4Bytes": "01010400"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "0000803f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "0000803f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6022,
+      "tableOffset": 1470368,
+      "sourceEvent": "battle.ON_ABILITY_START.char_4098_vvana.attack.2.1",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_START.char_4098_vvana.attack.2.1"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_dblswrd_h",
+          "tableOffset": 1470400,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6023,
+      "tableOffset": 1470180,
+      "sourceEvent": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.2.1",
+      "stringFields": {
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.2.1"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_dblswrd_h",
+          "tableOffset": 1470212,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6024,
+      "tableOffset": 1469992,
+      "sourceEvent": "battle.ON_ABILITY_START.char_4098_vvana.attack.2.2",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_START.char_4098_vvana.attack.2.2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_dblswrd_h",
+          "tableOffset": 1470024,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6025,
+      "tableOffset": 1469804,
+      "sourceEvent": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.2.2",
+      "stringFields": {
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.2.2"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_dblswrd_h",
+          "tableOffset": 1469836,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6026,
+      "tableOffset": 1469620,
+      "sourceEvent": "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_S3",
+      "stringFields": {
+        "3": "Battle_UI_Boost",
+        "5": "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_S3"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_skill/p_skill_lghtnswrdboost",
+          "tableOffset": 1469644,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "2": {
+              "offset": 27,
+              "first4Bytes": "01040000"
+            },
+            "3": {
+              "offset": 26,
+              "first4Bytes": "01010400"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "0000803f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "0000803f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6027,
+      "tableOffset": 1469432,
+      "sourceEvent": "battle.ON_ABILITY_ON.char_4098_vvana.attack.3",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_ON.char_4098_vvana.attack.3"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_lghtnswrd_s",
+          "tableOffset": 1469464,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6028,
+      "tableOffset": 1469244,
+      "sourceEvent": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.3",
+      "stringFields": {
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.3"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_lghtnswrd_s",
+          "tableOffset": 1469276,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6029,
+      "tableOffset": 1469056,
+      "sourceEvent": "battle.ON_ABILITY_ON.char_4098_vvana.combat.3",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_ON.char_4098_vvana.combat.3"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_lghtnswrd_s",
+          "tableOffset": 1469088,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6030,
+      "tableOffset": 1468868,
+      "sourceEvent": "battle.ON_ABILITY_HIT.char_4098_vvana.combat.3",
+      "stringFields": {
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_HIT.char_4098_vvana.combat.3"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_lghtnswrd_s",
+          "tableOffset": 1468900,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6031,
+      "tableOffset": 1468680,
+      "sourceEvent": "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_ENHANCE_S3",
+      "stringFields": {
+        "3": "Battle_UI_Boost",
+        "5": "battle.ON_BUFF_SHOW_EFFECT.ON_VVANA_ENHANCE_S3"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_skill/p_skill_shdswrdboost",
+          "tableOffset": 1468704,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "2": {
+              "offset": 27,
+              "first4Bytes": "01040000"
+            },
+            "3": {
+              "offset": 26,
+              "first4Bytes": "01010400"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "0000803f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "0000803f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6032,
+      "tableOffset": 1468492,
+      "sourceEvent": "battle.ON_ABILITY_START.char_4098_vvana.attack.4",
+      "stringFields": {
+        "3": "Battle_P_SAtk",
+        "5": "battle.ON_ABILITY_START.char_4098_vvana.attack.4"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_atk/p_atk_shdswrd_s",
+          "tableOffset": 1468524,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "recordIndex": 6033,
+      "tableOffset": 1468308,
+      "sourceEvent": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.4",
+      "stringFields": {
+        "3": "Battle_P_SImp",
+        "5": "battle.ON_ABILITY_HIT.char_4098_vvana.attack.4"
+      },
+      "samples": [
+        {
+          "path": "Audio/Sound_Beta_2/Player/p_imp/p_imp_shdswrd_s",
+          "tableOffset": 1468340,
+          "rawScalarFields": {
+            "1": {
+              "offset": 4,
+              "first4Bytes": "0000803f"
+            },
+            "5": {
+              "offset": 12,
+              "first4Bytes": "cdcc4c3f"
+            },
+            "6": {
+              "offset": 20,
+              "first4Bytes": "9a99993f"
+            },
+            "7": {
+              "offset": 8,
+              "first4Bytes": "0000803f"
+            },
+            "8": {
+              "offset": 16,
+              "first4Bytes": "0000803f"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

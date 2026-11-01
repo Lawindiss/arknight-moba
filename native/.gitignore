@@ -1,0 +1,11 @@
+**/verification/*.json
+**/verification/*/
+**/build/
+**/cache/
+**/outputs/
+**/app/src/main/assets/game/
+**/package-final/release/
+**/package-final/extracted/
+**/package-final/resource-files/
+**/package-final/temp/
+**/*.idsig

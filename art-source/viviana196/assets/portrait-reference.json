@@ -1,0 +1,9 @@
+{
+  "sourcePage": "https://prts.wiki/w/文件:立绘_薇薇安娜_1.png",
+  "sourceURL": "https://media.prts.wiki/6/60/%E7%AB%8B%E7%BB%98_%E8%96%87%E8%96%87%E5%AE%89%E5%A8%9C_1.png",
+  "localSourceOnly": "portraits/prts-viviana-1.png",
+  "bytes": 1559110,
+  "sha256": "3f4229bc0a4f03b0e22f9795523b15512d3172cc553bea4e1dfd006f352fe6cb",
+  "production": false,
+  "note": "Reference confirms transparent RGB padding is expected. Production uses original local bundle RGBA."
+}

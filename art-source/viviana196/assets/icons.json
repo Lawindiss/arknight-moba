@@ -1,0 +1,138 @@
+{
+  "hero": "viviana",
+  "sources": [
+    {
+      "file": "spritepack/ui_char_avatar_10.ab",
+      "absoluteSource": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows\\spritepack\\ui_char_avatar_10.ab",
+      "bytes": 3251200,
+      "sha256": "08fb3139d504495f0758a65ced1f2502797369822b9aa5ce4e06071bfe117956"
+    },
+    {
+      "file": "spritepack/char_portrait_9.ab",
+      "absoluteSource": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows\\spritepack\\char_portrait_9.ab",
+      "bytes": 5981061,
+      "sha256": "e9f7dcda1b650eaf68f0e4d10a6d6f674685906ef101059ca5b47ad7756cd60f"
+    },
+    {
+      "file": "spritepack/skill_icons_1.ab",
+      "absoluteSource": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows\\spritepack\\skill_icons_1.ab",
+      "bytes": 5197513,
+      "sha256": "0836e10c1c12e8896313086074aa34dd5f3e14c93200f93bdc8b35a341cfd7bb"
+    },
+    {
+      "file": "spritepack/ui_char_avatar_2.ab",
+      "absoluteSource": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows\\spritepack\\ui_char_avatar_2.ab",
+      "bytes": 3552470,
+      "sha256": "1feb7a35280c84ddcff9fd35611ca2e8225a2d36741f62071f34b334bdce5b37"
+    }
+  ],
+  "icons": {
+    "Q": {
+      "path": "art-source/viviana196/assets/icons/skill_icon_skchr_vvana_1.png",
+      "file": "skill_icon_skchr_vvana_1.png",
+      "bytes": 21661,
+      "sha256": "6dffab34c2b40ac416a4e8015cd527b13d89df098b6c069dbcff260985d5ee5a",
+      "width": 128,
+      "height": 128,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-15d2913536238c2975adceba9a1a5343",
+        "pathID": "-2660302899937334942",
+        "rawObjectSHA256": "9a66f76b6a4c99d5cd2252c1e75e480984fef71e88b09a22438106546a344344"
+      },
+      "sourceBundle": "spritepack/skill_icons_1.ab"
+    },
+    "E": {
+      "path": "art-source/viviana196/assets/icons/skill_icon_skchr_vvana_2.png",
+      "file": "skill_icon_skchr_vvana_2.png",
+      "bytes": 24133,
+      "sha256": "e8a3e3d18308dba1df94ac27b635c96301407405a5502044f8ea1b42b357d6e3",
+      "width": 128,
+      "height": 128,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-15d2913536238c2975adceba9a1a5343",
+        "pathID": "3639074448841327770",
+        "rawObjectSHA256": "f78ec6feff753be894a926c73efb81c6e47174dce9a6e19d9ae55cbedd537ed4"
+      },
+      "sourceBundle": "spritepack/skill_icons_1.ab"
+    },
+    "R": {
+      "path": "art-source/viviana196/assets/icons/skill_icon_skchr_vvana_3.png",
+      "file": "skill_icon_skchr_vvana_3.png",
+      "bytes": 24431,
+      "sha256": "06877c71a004eb90626a0729b7a93dc763ed2c74cf903b38e38e03028bab281e",
+      "width": 128,
+      "height": 128,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-15d2913536238c2975adceba9a1a5343",
+        "pathID": "6846251693648458000",
+        "rawObjectSHA256": "cb61a8f7511adfb5877a24a3b0914bbf82e0b072b14a6ce0afd8e99f829f0c62"
+      },
+      "sourceBundle": "spritepack/skill_icons_1.ab"
+    }
+  },
+  "images": {
+    "avatar/char_4098_vvana": {
+      "path": "art-source/viviana196/assets/ui/avatar/char_4098_vvana.png",
+      "file": "char_4098_vvana.png",
+      "bytes": 74061,
+      "sha256": "8be8a13bc10f6e79694500c8e5d8f8143cbc3f7d871c74d28d6a8966b2b96817",
+      "width": 180,
+      "height": 180,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-910cbf36a139762c7f195b39b776a9eb",
+        "pathID": "-1191490799450701856",
+        "rawObjectSHA256": "299ac6aa9069ecb6a461e4f9bcb67c3dfbccf020729d0eec3c9afdea5d79e111"
+      },
+      "sourceBundle": "spritepack/ui_char_avatar_10.ab"
+    },
+    "portrait/char_4098_vvana_2": {
+      "path": "art-source/viviana196/assets/ui/portrait/char_4098_vvana_2.png",
+      "file": "char_4098_vvana_2.png",
+      "bytes": 149849,
+      "sha256": "b4d0c0c8b0b396ad5f66e1c5dbed8de0009efb492b6b621a39482c83ed053711",
+      "width": 180,
+      "height": 360,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-ee1b078ebccf4b711417db078938eb86",
+        "pathID": "-4624012739324632187",
+        "rawObjectSHA256": "c622ddcc35d4fe44ff98e01a1182fdc0444c683bfac4c9faad88ba6f66682624"
+      },
+      "sourceBundle": "spritepack/char_portrait_9.ab"
+    },
+    "portrait/char_4098_vvana_1": {
+      "path": "art-source/viviana196/assets/ui/portrait/char_4098_vvana_1.png",
+      "file": "char_4098_vvana_1.png",
+      "bytes": 145613,
+      "sha256": "9e2b3ccbffd0ae034701e86c9c2a846b28d4328d647344133cd4ec374fd63447",
+      "width": 180,
+      "height": 360,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-ee1b078ebccf4b711417db078938eb86",
+        "pathID": "661671030968542509",
+        "rawObjectSHA256": "7fbcf4004546507f7c41293d1862b7985f2c44d42adcd9b94cfe7cb616a26508"
+      },
+      "sourceBundle": "spritepack/char_portrait_9.ab"
+    },
+    "avatar/char_4098_vvana_2": {
+      "path": "art-source/viviana196/assets/ui/avatar/char_4098_vvana_2.png",
+      "file": "char_4098_vvana_2.png",
+      "bytes": 80694,
+      "sha256": "9631a2a1da8d7ec5f9682d9eb6f4cdba83c618e3962474cc1509525604935d92",
+      "width": 180,
+      "height": 180,
+      "mode": "RGBA",
+      "native": {
+        "cab": "CAB-66e793be0899e9892664b61c3e372adf",
+        "pathID": "-2326651041329593352",
+        "rawObjectSHA256": "4e4983e9e50c54510e4413ebb695c8b443dfa00997fc89e6957791738bc67c3f"
+      },
+      "sourceBundle": "spritepack/ui_char_avatar_2.ab"
+    }
+  }
+}

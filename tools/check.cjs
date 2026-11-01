@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 // Diagnostics and package output are ignored by Git and are never source input.
 // Keep checking all authored code/assets while allowing local report attachments.
 const ignoredDirs = new Set(['.git', '.local', 'node_modules', 'dist', 'coverage', 'reports', 'build', '__pycache__']);
-const textExtensions = new Set(['.cjs', '.js', '.json', '.html', '.md', '.txt', '.svg', '.atlas']);
+const textExtensions = new Set(['.cjs', '.js', '.json', '.html', '.md', '.txt', '.svg', '.atlas', '.ps1', '.cs', '.java', '.py', '.xml', '.yml', '.yaml', '.properties', '.gradle']);
 const credentialPatterns = [
   /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/,
   /gh[pousr]_[A-Za-z0-9]{30,}/,

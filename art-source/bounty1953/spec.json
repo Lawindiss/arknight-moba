@@ -1,0 +1,20 @@
+{
+  "version": 1953,
+  "name": "Champion bounty adapted for Arknight MOBA",
+  "policy": "LoL-inspired local adaptation; not a claim to reproduce every rule of the current League of Legends client.",
+  "references": [
+    "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-21-notes/",
+    "https://www.leagueoflegends.com/en-us/news/game-updates/patch-25-09-notes/",
+    "https://www.leagueoflegends.com/en-us/news/game-updates/patch-26-1-notes/"
+  ],
+  "ordinaryKill": "300 gold, +10 per victim level above 6, capped at 420; negative value debt can reduce it to 60.",
+  "assists": "Actual damageBy attribution less than 10 seconds old, matching the existing strict KDA assist boundary and excluding the credited killer; dead or distant allies remain eligible. Half of the base kill gold is shared as an integer pool in stable ID order; no eligible assist means zero pool. No old proximity-only 8 gold on champion deaths. XP rules are unchanged.",
+  "positiveBounty": "Ordinary champion kill/assist income divided by 3.5; minion and jungle last-hit income divided by 17.5. First 100 potential is free. Actual integer bonus is capped at 700 per death. When paid, subtract the paid bonus and 100 free potential; retain excess. A suppressed payout of zero retains potential.",
+  "negativeBounty": "A credited death adds debt equal to 40% of actual ordinary base and assist-pool payout, capped at normal base minus 60. Ordinary combat/farm earnings recover debt at 20%; only income beyond debt recovery starts accumulating positive bounty. Bonus payouts can repay debt but never create positive bounty.",
+  "teamSuppression": "Before 360 seconds, unsuppressed. Afterwards, bonus is payable only if team average eligible cumulative income leads enemy team average by at least max(100, 5% of enemy average). Current wallet and item purchases are irrelevant.",
+  "incomeScope": "Only explicit ordinary hero kills/assists and personal minion/jungle last hits enter the eligible income ledger. Passive gold, item sale, cheats, item/champion-specific rewards, and global objective gold do not. A baron killer's personal extra 100 gold is jungle last-hit income; the global 150 gold per teammate is not.",
+  "display": "Only bonuses of at least 150 appear as a bounty, rounded down to increments of 50; actual payout always uses the exact integer bonus. Snapshot supplies {base,bonus,display,total} on roster and already-visible units, without hidden positions.",
+  "settlement": "One settlement per authoritative deathCredit170 object. Summon ownership uses the existing heroDeathSource170 pipeline. Genuine environmental executions retain potential/debt and award no bounty. The existing trusted boolean devSandbox/training176 mode gate disables bounty ledgers while preserving legacy real-hero and farm rewards. Units flagged training, dummy, trainingDummy176 or noBounty149f never create a bounty ledger or reward.",
+  "killEvent": "heroKill36 includes bounty1953 {base,bonus,total,assistPool}. Existing killstreak and multikill announcements remain; shutdown requires an actual paid bonus of at least 150.",
+  "integration": "Same core installer and exact reversible anchors in server lan-core and embedded CORE23; generic credit is not used to classify income; no unrelated skills, collision, XP or map changes."
+}

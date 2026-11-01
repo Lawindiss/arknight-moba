@@ -1,0 +1,13 @@
+{
+  "adaptedFrom": "art-source/texas193/export_native_assets.py",
+  "originalScriptSHA256": "e3237d7ef432399af2df3e3e3ec8531cb4961818ecd78f2903a8c3c6a3ad4041",
+  "adaptedScriptSHA256": "dc9ebb85744465e3e27d933bb04372fd435fedea9cb68bcd29596537559bf113",
+  "changes": [
+    "Viviana original base-only 41 prefab filter",
+    "char_4098_vvana identity",
+    "existing exact model inspection",
+    "output folder only"
+  ],
+  "noGameWrites": true,
+  "legacyDecoderUnchanged": true
+}

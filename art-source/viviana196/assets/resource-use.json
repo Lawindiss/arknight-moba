@@ -1,0 +1,42 @@
+{
+  "hero": "viviana",
+  "nativeKey": "char_4098_vvana",
+  "model": "model.json",
+  "modelValidation": "spine-inspection.json",
+  "icons": "icons.json",
+  "productionFX": "fx.json",
+  "productionAudio": "audio.json",
+  "fx": {
+    "effects": 15,
+    "activeLayers": 93,
+    "textures": 49,
+    "meshes": 4,
+    "textureBytes": 1079619
+  },
+  "audio": {
+    "clips": 11,
+    "bytes": 1305692,
+    "missing": []
+  },
+  "emission": {
+    "source": "fx/emission-native-source.json",
+    "correction": "fx/emission-correction.json",
+    "checkedProductionLayers": 93,
+    "correctedLayers": 26,
+    "correctedFields": 26,
+    "constantCurvesOnly": true,
+    "syntheticRates": false
+  },
+  "sourceOnlyNotForProduct": [
+    "model/*/original/*",
+    "portraits/* (use one chosen illustration only)",
+    "fx/textures-original/*",
+    "fx/native-assets.json and fx/native-data.json are full base source audits, production uses reduced fx.json",
+    "audio/audio-source.json contains 18 audited clips, production audio.json uses 11"
+  ],
+  "limitations": [
+    "Original gameplay differs from the approved custom MOBA kit; custom light-orb trajectory and teleport use original same-character particle assets.",
+    "Full native AnimatorController state playback is not exported into particle runtime. Fully disabled source layers are excluded, not forcibly enabled.",
+    "These are source exports plus CPU Spine and PCM decoding checks, not an in-browser rendering or audible playback acceptance claim."
+  ]
+}

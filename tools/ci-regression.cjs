@@ -31,31 +31,45 @@ const tests=[
  'test-eyja-composite-alpha194.cjs','test-ranged-mesh-colors194.cjs','test-ranged-mobile-ui194.cjs',
  'test-ranged-body-space194.cjs','test-support-special194-fixtures.cjs','test-support-portable194.cjs',
  'test-support-anchors194.cjs','test-ranged-attachments194.cjs',
- 'test-summoners194.cjs','test-playerhud194.cjs','test-shop194.cjs',
+ 'test-summoners194.cjs','test-playerhud194.cjs','test-skill-icons1951.cjs',
+ {name:'test-ammo-hud1951.cjs',installed:true},'test-shop194.cjs',
  'test-zuole-shield194.cjs','test-dionysus-qer194.cjs','test-zuole-e194.cjs','test-ceobe-e194.cjs',
  {name:'test-ines195.cjs',installed:true},{name:'test-ew195.cjs',installed:true},
  {name:'test-logos195.cjs',installed:true},{name:'test-snapshot195.cjs',installed:true},
  {name:'test-ew195-fx.cjs',installed:true},{name:'test-logos195-fx.cjs',installed:true},
  {name:'test-rework-audio195.cjs',installed:true},
- {name:'test-qa-resource-clock194.cjs',installed:false,label:'QA resource-clock scheduling contract'}
+ {name:'test-bounty1953.cjs',installed:true},
+ {name:'test-bounty1953-ui.cjs',installed:true},
+ {name:'test-bounty1953-transport.cjs',installed:true},
+ {name:'test-qa-resource-clock194.cjs',installed:false,label:'QA resource-clock scheduling contract'},
+ {name:'test-viviana196.cjs',installed:true,raw:true},
+ {name:'test-viviana196-transport.cjs',installed:true,raw:true},
+ {name:'test-viviana196-ui.cjs',installed:true,raw:true,args:['--game',game]},
+ ...['test-release197.cjs','test-render197.cjs','test-fx-budget197.cjs','test-logos-idle197.cjs','test-pc-load197.cjs'].map(name=>({name,raw:true}))
 ];
 if(process.argv.includes('--list')){console.log(JSON.stringify(tests.map(t=>typeof t==='string'?{name:t}:t),null,2));process.exit(0);}
-for(const entry of tests){
- const spec=typeof entry==='string'?{name:entry}:entry,name=spec.name,label=spec.label||name;
- const file=path.join(__dirname,name);
+const shardArg=process.argv.find(a=>a.startsWith('--shard='))?.slice(8),shard=shardArg?shardArg.split('/').map(Number):[1,1];
+if(shard.length!==2||!shard.every(Number.isInteger)||shard[0]<1||shard[0]>shard[1]||shard[1]>8)throw Error('Use --shard=N/M, 1 <= N <= M <= 8');
+const selected=tests.filter((_,i)=>i%shard[1]===shard[0]-1),rawNames=new Set(['test-upstream-pr6.cjs','tests/minion-bodies.test.cjs','tests/player-commands.test.cjs','tests/combat-polish200.test.cjs','test-bounty1953-transport.cjs','test-bounty1953-ui.cjs','test-ammo-hud1951.cjs']);
+const compatibility=new Map([['test-ew195.cjs','ew195'],['test-logos195.cjs','logos195'],['test-bounty1953.cjs','bounty1953'],['test-pr8-compat1951.cjs','pr8-compat1951']]);
+let fixture=null,passed=0;
+// Fixture assets are read-only hardlinks. Recheck the actual delivered source
+// on success and on test failure so no legacy test can silently mutate them.
+process.on('exit',()=>{try{require('./test-release197.cjs');}catch(e){console.error('Final installed-source integrity failed: '+e.message);process.exitCode=1;}});
+function presentation(){if(!fixture){fs.mkdirSync(path.join(root,'.local'),{recursive:true});fixture=require('./ci-presentation-fixture197.cjs').prepare();console.log('Presentation fixture: exact JSON inlining, all 197 logic retained: '+fixture.target);}return fixture;}
+for(const entry of selected){
+ const spec=typeof entry==='string'?{name:entry}:entry,name=spec.name,label=spec.label||name,worker=compatibility.get(name),raw=spec.raw||rawNames.has(name)||worker;
+ const scope=raw?root:presentation().target,scopeGame=path.join(scope,'game'),scopeRuntime=raw?runtime:fixture.runtimes.at(-1).name,expected=raw?runtimeSHA256:fixture.runtimes.at(-1).fixtureSHA256;
+ const file=path.join(scope,'tools',worker?'test-viviana196-compat.cjs':name);
  if(!fs.existsSync(file))throw Error('Missing regression check: '+name);
- // This host's Node24 has exited silently while processing large native data.
- // Disable optimization there while keeping WebAssembly/HTTP probes available.
  const installed=spec.installed??(name.includes('194')||['test-theresis-q193.cjs','test-theresis-e193.cjs','test-theresis-attack-audio193.cjs','test-jian193.cjs','test-jian193-availability.cjs','test-lane-navigation193.cjs','test-texas193.cjs','test-texas193-availability.cjs','test-texas193-visuals.cjs','test-mobile-status193.cjs','test-theresis-trial-navigation193.cjs'].includes(name));
- const args=['--max-old-space-size=4096',...(Number(process.versions.node.split('.')[0])>=24?['--no-opt']:[]),file,...(installed?['--installed','--expected-sha='+runtimeSHA256]:[]),...(spec.args||[])];
- // This suite completes 43k+ real collision/movement ticks in both engines.
- // Keep the complete scenarios on busy CI runners with a bounded 5-minute cap.
+ const args=['--max-old-space-size=4096',...(Number(process.versions.node.split('.')[0])>=24?['--no-opt']:[]),...(worker?['--require',path.join(root,'tools/optimization197-test-compat.cjs')]:[]),file,'--game='+scopeGame,...(worker?['--worker='+worker,'--outdir='+path.join(root,'reports/ci197/installed-'+worker)]:[]),...(installed?['--installed','--expected-sha='+expected]:[]),...(spec.args||[])];
  const timeout=['test-theresis-trial-navigation193.cjs','test-lane-navigation193.cjs'].includes(name)?300000:120000;
- const started=Date.now(),r=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',windowsHide:true,timeout,maxBuffer:8*1024*1024});
+ const started=Date.now(),r=spawnSync(process.execPath,args,{cwd:scope,encoding:'utf8',windowsHide:true,timeout,maxBuffer:8*1024*1024});
  if(r.error||r.status!==0){
-  console.error('FAIL '+label+'\n'+JSON.stringify({node:process.version,status:r.status,signal:r.signal,elapsedMs:Date.now()-started,error:r.error?{code:r.error.code,message:r.error.message}:null,stdoutTail:String(r.stdout||'').slice(-5000),stderrTail:String(r.stderr||'').slice(-5000)}));
-  process.exitCode=1;break;
+  console.error('FAIL '+label+' ['+(raw?'raw installed197':'inline-JSON presentation197')+']\n'+JSON.stringify({node:process.version,status:r.status,signal:r.signal,elapsedMs:Date.now()-started,error:r.error?{code:r.error.code,message:r.error.message}:null,stdoutTail:String(r.stdout||'').slice(-5000),stderrHead:String(r.stderr||'').slice(0,5000),stderrTail:String(r.stderr||'').slice(-1500)}));
+  process.exitCode=1;continue;
  }
- console.log('PASS '+label);
+ passed++;console.log('PASS '+label+' ['+(raw?'raw installed197':'inline-JSON presentation197')+']');
 }
-if(!process.exitCode)console.log('Passed '+tests.length+' gameplay and presentation regression suites.');
+console.log('Passed '+passed+'/'+selected.length+' suites (shard '+shard.join('/')+', '+tests.length+' suites total).');

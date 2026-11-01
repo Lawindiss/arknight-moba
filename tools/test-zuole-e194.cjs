@@ -84,8 +84,9 @@ function snapshot(m, id) { const s = m.snapshot('A'); return s.units.find(x => x
 test('Adapter exports the five requested shield ratios and is pure/idempotent on all three actual inputs', () => {
   assert.deepEqual(P.RATIOS, [.3, .3375, .375, .4125, .45]);
   for (const [key, fn] of [['core', P.patchCore], ['runtime', P.patchRuntime], ['config', P.patchConfig]]) {
-    assert.equal(fn(source[key]), source[key], key + ' adapter must be idempotent');
-    if (installed) assert.equal(fn(input[key]), input[key], 'Installed mode must reject missing/stale ' + key + ' bytes');
+    const proof = s => key === 'config' ? require('./presentation-expectations197.cjs').terminalLF(s,fn(s)) : fn(s);
+    assert.equal(proof(source[key]), source[key], key + ' adapter must be idempotent');
+    if (installed) assert.equal(proof(input[key]), input[key], 'Installed mode must reject missing/stale ' + key + ' bytes');
   }
   if (typeof P.assets === 'function') assert.deepEqual(P.assets(), []);
   const a = A.browserCoreRange(source.runtime);

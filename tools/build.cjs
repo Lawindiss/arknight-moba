@@ -19,6 +19,13 @@ try {
   if (fs.existsSync(path.join(root, 'art-source'))) {
     fs.cpSync(path.join(root, 'art-source'), path.join(output, 'art-source'), { recursive: true });
   }
+  // Release identity checks and native preparation are part of the portable
+  // source tree; keep their relative paths valid outside the Git checkout.
+  for (const name of ['docs', 'native']) {
+    if (fs.existsSync(path.join(root, name))) {
+      fs.cpSync(path.join(root, name), path.join(output, name), { recursive: true });
+    }
+  }
   for (const name of ['package.json', 'README.md', 'CHANGELOG.md', '.gitignore', '.gitattributes']) {
     fs.copyFileSync(path.join(root, name), path.join(output, name));
   }

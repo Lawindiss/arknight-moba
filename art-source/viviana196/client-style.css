@@ -1,0 +1,6 @@
+.skillAction[data-viviana196],#mobileSkill2[data-viviana196]{position:relative}
+.vivianaActive196{box-shadow:inset 0 0 0 1px #e8c8fa!important}
+.vivianaCharging196{box-shadow:inset 0 0 0 2px #dfb9f5,0 0 8px #c49ce244!important}
+.vivianaCharge196{position:absolute;left:4px;right:4px;bottom:3px;height:3px;background:#1c202ba8;pointer-events:none;overflow:hidden}
+.vivianaCharge196:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#b88bc8,#fff4d9);transform:scaleX(var(--viviana-charge196,0));transform-origin:left center}
+.vivianaCharge196[hidden]{display:none!important}

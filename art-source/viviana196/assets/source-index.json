@@ -1,0 +1,420 @@
+{
+  "hero": "viviana",
+  "nativeKey": "char_4098_vvana",
+  "readOnlySourceRoot": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows",
+  "index": {
+    "file": "D:\\Hypergryph Launcher\\games\\Arknights Game\\Arknights_Data\\StreamingAssets\\AB\\Windows\\074c396967a291d157f01a3e40c79119.idx",
+    "sha256": "884b2741ea9d833cddc16dde105aadbc48c4da7bffc38b033fe0b9fce8daf9f4"
+  },
+  "bundles": [
+    {
+      "bundle": "spritepack/ui_char_avatar_10.ab",
+      "bytes": 3251200,
+      "assets": [
+        "dyn/arts/charavatars/char_4098_vvana.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/char_portrait_9.ab",
+      "bytes": 5981061,
+      "assets": [
+        "dyn/arts/charportraits/char_4098_vvana_1.png",
+        "dyn/arts/charportraits/char_4098_vvana_2.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/arts_shop_skin_portrait_9.ab",
+      "bytes": 4315967,
+      "assets": [
+        "dyn/arts/shopskinportraits/char_4098_vvana_epoque#40.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/skill_icons_1.ab",
+      "bytes": 5197513,
+      "assets": [
+        "dyn/arts/skills/skill_icon_skchr_vvana_1.png",
+        "dyn/arts/skills/skill_icon_skchr_vvana_2.png",
+        "dyn/arts/skills/skill_icon_skchr_vvana_3.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "avg/characters/avg_4098_vvana_1.ab",
+      "bytes": 656766,
+      "assets": [
+        "dyn/avg/characters/avg_4098_vvana_1.prefab"
+      ],
+      "dependencies": [
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "chararts/char_4098_vvana.ab",
+      "bytes": 7795014,
+      "assets": [
+        "dyn/arts/characters/char_4098_vvana/illust_char_4098_vvana_1.prefab",
+        "dyn/arts/characters/char_4098_vvana/illust_char_4098_vvana_1b.prefab",
+        "dyn/arts/characters/char_4098_vvana/illust_char_4098_vvana_2.prefab",
+        "dyn/arts/characters/char_4098_vvana/illust_char_4098_vvana_2b.prefab",
+        "dyn/building/vault/characters/build_char_4098_vvana.prefab",
+        "dyn/battle/prefabs/skins/character/char_4098_vvana/defaultskin.prefab"
+      ],
+      "dependencies": [
+        "[uc]shaders.ab",
+        "arts/[pack]common.ab",
+        "arts/ui/[uc]battlecommon.ab",
+        "arts/ui/[uc]fxcommon.ab",
+        "battle/[pack]common.ab",
+        "anon/eaabd67166d06be4cecb7b07813bfc03.bin",
+        "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "skinpack/char_4098_vvana.ab",
+      "bytes": 5636989,
+      "assets": [
+        "dyn/arts/characters/char_4098_vvana/illust_char_4098_vvana_epoque#40.prefab",
+        "dyn/arts/characters/char_4098_vvana/illust_char_4098_vvana_epoque#40b.prefab",
+        "dyn/building/vault/characters/build_char_4098_vvana_epoque#40.prefab",
+        "dyn/battle/prefabs/skins/character/char_4098_vvana/char_4098_vvana_epoque#40.prefab"
+      ],
+      "dependencies": [
+        "[uc]shaders.ab",
+        "arts/[pack]common.ab",
+        "arts/ui/[uc]battlecommon.ab",
+        "arts/ui/[uc]fxcommon.ab",
+        "battle/[pack]common.ab",
+        "anon/eaabd67166d06be4cecb7b07813bfc03.bin",
+        "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "spritepack/ui_char_avatar_2.ab",
+      "bytes": 3552470,
+      "assets": [
+        "dyn/arts/charavatars/elite/char_4098_vvana_2.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/ui_char_avatar_6.ab",
+      "bytes": 3501909,
+      "assets": [
+        "dyn/arts/charavatars/skins/char_4098_vvana_epoque#40.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/char_portrait_3.ab",
+      "bytes": 6042858,
+      "assets": [
+        "dyn/arts/charportraits/skins/char_4098_vvana_epoque#40.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/ui_medal_icons_12.ab",
+      "bytes": 3192599,
+      "assets": [
+        "dyn/arts/ui/medalicon/story/medal_story_vvana_1.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/ui_equip_big_img_hub_17.ab",
+      "bytes": 3515027,
+      "assets": [
+        "dyn/arts/ui/uniequipimg/uniequip_002_vvana.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/ui_equip_big_img_hub_23.ab",
+      "bytes": 3398712,
+      "assets": [
+        "dyn/arts/ui/uniequipimg/uniequip_003_vvana.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/ui_equip_small_img_hub_23.ab",
+      "bytes": 757772,
+      "assets": [
+        "dyn/arts/ui/uniequipimgsmall/uniequip_003_vvana.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "spritepack/ui_equip_small_img_hub_14.ab",
+      "bytes": 660189,
+      "assets": [
+        "dyn/arts/ui/uniequipimgsmall/uniequip_002_vvana.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "charpack/char_4098_vvana.ab",
+      "bytes": 36781,
+      "assets": [
+        "dyn/battle/prefabs/characters/char_4098_vvana.prefab"
+      ],
+      "dependencies": [
+        "[uc]shaders.ab",
+        "arts/[pack]common.ab",
+        "arts/ui/[uc]battlecommon.ab",
+        "arts/ui/[uc]fxcommon.ab",
+        "battle/[pack]common.ab",
+        "anon/eaabd67166d06be4cecb7b07813bfc03.bin",
+        "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "battle/prefabs/effects/vvana.ab",
+      "bytes": 2001443,
+      "assets": [
+        "dyn/battle/prefabs/effects/vvana_attack_01_hit.prefab",
+        "dyn/battle/prefabs/effects/vvana_attack_01_hit_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_attack_01_start.prefab",
+        "dyn/battle/prefabs/effects/vvana_attack_01_start_down.prefab",
+        "dyn/battle/prefabs/effects/vvana_attack_01_start_down_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_attack_01_start_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_attack_01_start_up.prefab",
+        "dyn/battle/prefabs/effects/vvana_attack_01_start_up_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_birth_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_birth_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_birth_03_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_buff_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_buff_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_buff.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_buff_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_hit_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_hit_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_hit_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_hit_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_01_down.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_01_down_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_01_up.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_01_up_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_02_down.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_02_down_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_02_up.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_l_start_02_up_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_buff.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_buff_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_hit_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_hit_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_hit_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_hit_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_hit_03.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_hit_03_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_start_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_01_s_start_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_buff_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_buff_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_hit_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_hit_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_hit_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_hit_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_start_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_start_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_start_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_02_start_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_buff_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_buff_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_hit_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_hit_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_hit_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_hit_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_02_down.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_02_down_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_02_up.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_02_up_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_03.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_03_down.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_03_down_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_03_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_03_up.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_l_start_03_up_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_buff_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_buff_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_buff_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_buff_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_hit_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_hit_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_hit_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_hit_02_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_hit_03.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_hit_03_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_start_01.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_start_01_epoque#40.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_start_02.prefab",
+        "dyn/battle/prefabs/effects/vvana_skill_03_s_start_02_epoque#40.prefab"
+      ],
+      "dependencies": [
+        "[uc]shaders.ab",
+        "refs/fx/sharedbattle.ab",
+        "refs/fx/texture/blood.ab",
+        "refs/fx/texture/color.ab",
+        "refs/fx/texture/fire.ab",
+        "refs/fx/texture/flipbook.ab",
+        "refs/fx/texture/flow.ab",
+        "refs/fx/texture/lighting.ab",
+        "refs/fx/texture/mask.ab",
+        "refs/fx/texture/object.ab",
+        "refs/fx/texture/overseas/char_003_kalts_sale#14.ab",
+        "refs/fx/texture/overseas/char_010_chen_sale#10.ab",
+        "refs/fx/texture/overseas/char_103_angel_sale#8.ab",
+        "refs/fx/texture/overseas/char_1037_amiya3_sale#13.ab",
+        "refs/fx/texture/overseas/live2d/dyn_char_1037_amiya3_sale#13.ab",
+        "refs/fx/texture/pattern.ab",
+        "refs/fx/texture/ray.ab",
+        "refs/fx/texture/smoke.ab",
+        "refs/fx/texture/star.ab",
+        "refs/fx/texture/trail.ab",
+        "refs/fx/texture/ui.ab",
+        "refs/fx/texture/vein.ab",
+        "refs/fx/texture/water.ab",
+        "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.ab",
+      "bytes": 730733,
+      "assets": [
+        "dyn/battle/prefabs/[uc]equips/uniequip_002_vvana.prefab",
+        "dyn/battle/prefabs/[uc]equips/uniequip_003_vvana.prefab",
+        "dyn/battle/prefabs/[uc]equips/vvana_equip_1_1_p1.prefab",
+        "dyn/battle/prefabs/[uc]equips/vvana_equip_1_2_p1.prefab",
+        "dyn/battle/prefabs/[uc]equips/vvana_equip_1_3_p1.prefab",
+        "dyn/battle/prefabs/[uc]equips/vvana_equip_2_1_p1.prefab",
+        "dyn/battle/prefabs/[uc]equips/vvana_equip_2_2_p1.prefab",
+        "dyn/battle/prefabs/[uc]equips/vvana_equip_2_3_p1.prefab"
+      ],
+      "dependencies": [
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.ab",
+      "bytes": 1343313,
+      "assets": [
+        "dyn/battle/prefabs/[uc]skills/skchr_vvana_1.prefab",
+        "dyn/battle/prefabs/[uc]skills/skchr_vvana_2.prefab",
+        "dyn/battle/prefabs/[uc]skills/skchr_vvana_3.prefab"
+      ],
+      "dependencies": [
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "anon/1374dd17da796d9182c1dff5dd2d8600.bin",
+      "bytes": 1345064,
+      "assets": [
+        "dyn/gamedata/bakemuzzledata/character/char_4098_vvana_char_4098_vvana_epoque#40.bytes",
+        "dyn/gamedata/bakemuzzledata/character/char_4098_vvana_defaultskin.bytes"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "anon/5e7a01e59211dce470abf7c1d97d5ae3.bin",
+      "bytes": 11136686,
+      "assets": [
+        "dyn/gamedata/story/obt/memory/story_vvana_1_1.txt"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "arts/ui_item_icons_3.ab",
+      "bytes": 3825801,
+      "assets": [
+        "dyn/arts/items/icons/potential/p_char_4098_vvana.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "arts/ui/stage_mappreview_h2_mem_v_0.ab",
+      "bytes": 1568771,
+      "assets": [
+        "dyn/arts/ui/stage/mappreviews/mem_vvana_1.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "anon/e8de77eccd0724da5340d67d1eadd614.bin",
+      "bytes": 1175285,
+      "assets": [
+        "dyn/gamedata/levels/obt/memory/level_memory_vvana_1.bytes"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1.ab",
+      "bytes": 1317338,
+      "assets": [
+        "dyn/scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1.unity"
+      ],
+      "dependencies": [
+        "[uc]shaders.ab",
+        "arts/[pack]common.ab",
+        "arts/maps/effect.ab",
+        "arts/maps/map_fatory/res.ab",
+        "arts/maps/playmodeprofile.ab",
+        "arts/maps/sceneeffectprofile.ab",
+        "arts/ui/[uc]battlecommon.ab",
+        "arts/ui/[uc]fxcommon.ab",
+        "battle/[pack]common.ab",
+        "anon/eaabd67166d06be4cecb7b07813bfc03.bin",
+        "scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1/lightingdata.ab",
+        "scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1_lighting_settings.ab",
+        "shaders/special.ab",
+        "shaders/standardbloom.ab",
+        "anon/dfba18b16546da2b44cbbe0fa4019066.bin",
+        "anon/88b3c3ecaaefa6003de730686dd5ac53.bin"
+      ]
+    },
+    {
+      "bundle": "scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1_lighting_settings.ab",
+      "bytes": 1757,
+      "assets": [
+        "dyn/scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1_lighting_settings.asset"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "anon/c57163a2e6fed5fce908f09acc6812f7.bin",
+      "bytes": 392099,
+      "assets": [
+        "dyn/gamedata/story/[uc]info/obt/memory/story_vvana_1_1.txt"
+      ],
+      "dependencies": []
+    },
+    {
+      "bundle": "scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1/lightingdata.ab",
+      "bytes": 903097,
+      "assets": [
+        "dyn/scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1/lightingdata.asset",
+        "dyn/scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1/lightmap-0_comp_light.exr",
+        "dyn/scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1/lightmap-0_comp_shadowmask.png",
+        "dyn/scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1/reflectionprobe-0.exr",
+        "dyn/scenes/obt/memory/level_memory_vvana_1/level_memory_vvana_1/reflectionprobe-1.exr"
+      ],
+      "dependencies": []
+    }
+  ]
+}

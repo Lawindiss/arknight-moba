@@ -42,7 +42,7 @@ function textDiff(a,b,prefix='',out=[]){if(JSON.stringify(a)===JSON.stringify(b)
 
 test('The adapter is pure/idempotent and changes only the existing Ines pickup refund in both real rule sources',()=>{
  assert.equal(P.RATIO,.2);const old='s.recharge-=cd*.5',next='s.recharge-=cd*.2';
- for(const[k,fn]of[['core',P.patchCore],['runtime',P.patchRuntime],['config',P.patchConfig]]){assert.equal(fn(code[k]),code[k]);if(installed)assert.equal(fn(raw[k]),raw[k],'Installed mode cannot patch missing/stale '+k);}
+ for(const[k,fn]of[['core',P.patchCore],['runtime',P.patchRuntime],['config',P.patchConfig]]){const proof=s=>k==='config'?require('./presentation-expectations197.cjs').terminalLF(s,fn(s)):fn(s);assert.equal(proof(code[k]),code[k]);if(installed)assert.equal(proof(raw[k]),raw[k],'Installed mode cannot patch missing/stale '+k);}
  assert.equal(sha(code.core.replace(next,old)),sha(raw.core.replace(next,old)),'No other server rules may change');
  const a=A.browserCoreRange(raw.runtime),b=A.browserCoreRange(code.runtime);assert.equal(sha(code.runtime.slice(b.bodyStart,b.bodyEnd).replace(next,old)),sha(raw.runtime.slice(a.bodyStart,a.bodyEnd).replace(next,old)),'No other CORE23 rules may change');
  assert.throws(()=>P.patchCore(raw.core.replace(old,'s.recharge-=cd*.51').replace(next,'s.recharge-=cd*.51')));

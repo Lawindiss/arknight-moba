@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_2002_bearmi",
+  "role": "red",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 168,
+  "span": 9.22072030134748,
+  "bodyWidth": 7.135081185566501,
+  "bodyHeight": 8.685330319789008,
+  "attackPoint": 0.30645161848534674,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.5491524439288843,
+      "pivotY": 0.028301886792452824,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Move",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.5387120828310697,
+      "pivotY": 0.04258729359706681,
+      "scale": 1.0599786391661177,
+      "sourceRow": 1
+    },
+    {
+      "name": "Attack",
+      "duration": 4.133333206176758,
+      "pivotX": 0.48584698275573573,
+      "pivotY": 0.1591142821195511,
+      "scale": 1.3967913916941106,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 4.133333206176758,
+      "pivotX": 0.48584698275573573,
+      "pivotY": 0.1591142821195511,
+      "scale": 1.3967913916941106,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 4.133333206176758,
+      "pivotX": 0.48584698275573573,
+      "pivotY": 0.1591142821195511,
+      "scale": 1.3967913916941106,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 4.133333206176758,
+      "pivotX": 0.48584698275573573,
+      "pivotY": 0.1591142821195511,
+      "scale": 1.3967913916941106,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die",
+      "duration": 2.3333332538604736,
+      "pivotX": 0.5960084170437581,
+      "pivotY": 0.2743435801238182,
+      "scale": 2.4507610583638537,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.5491524439288843,
+      "pivotY": 0.028301886792452824,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

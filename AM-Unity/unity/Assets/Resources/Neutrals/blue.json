@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_2034_sythef",
+  "role": "blue",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 168,
+  "span": 7.849040078697733,
+  "bodyWidth": 4.438445282596932,
+  "bodyHeight": 7.346574575007514,
+  "attackPoint": 0.4893616847508421,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 2,
+      "pivotX": 0.4088548902977075,
+      "pivotY": 0.02830188679245288,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Move",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.4020804641897296,
+      "pivotY": 0.05594044514577917,
+      "scale": 1.0428922731643402,
+      "sourceRow": 1
+    },
+    {
+      "name": "Attack",
+      "duration": 1.5666667222976685,
+      "pivotX": 0.4991388038219846,
+      "pivotY": 0.0382994123850664,
+      "scale": 1.0411023445076009,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1.5666667222976685,
+      "pivotX": 0.4991388038219846,
+      "pivotY": 0.0382994123850664,
+      "scale": 1.0411023445076009,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1.5666667222976685,
+      "pivotX": 0.4991388038219846,
+      "pivotY": 0.0382994123850664,
+      "scale": 1.0411023445076009,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1.5666667222976685,
+      "pivotX": 0.4991388038219846,
+      "pivotY": 0.0382994123850664,
+      "scale": 1.0411023445076009,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "pivotX": 0.4273586248241803,
+      "pivotY": 0.05722117845874597,
+      "scale": 1.1126447307712448,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 2,
+      "pivotX": 0.4088548902977075,
+      "pivotY": 0.02830188679245288,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

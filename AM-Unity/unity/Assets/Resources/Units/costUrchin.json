@@ -1,0 +1,79 @@
+{
+  "sourceId": "enemy_1152_dsurch",
+  "role": "costUrchin",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 6.607333074023944,
+  "bodyWidth": 6.190921074511191,
+  "bodyHeight": 5.9399999999999995,
+  "attackPoint": 0.35,
+  "attackMarker": null,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5009474391005093,
+      "pivotY": 0.051632506081599305
+    },
+    {
+      "name": "Move",
+      "duration": 0.5333333611488342,
+      "sourceRow": 1,
+      "scale": 1.0403809971915576,
+      "pivotX": 0.4804955908546144,
+      "pivotY": 0.059941756117462996
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5009474391005093,
+      "pivotY": 0.051632506081599305
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5009474391005093,
+      "pivotY": 0.051632506081599305
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5009474391005093,
+      "pivotY": 0.051632506081599305
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5009474391005093,
+      "pivotY": 0.051632506081599305
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.2810659721177018,
+      "pivotX": 0.43186186413956107,
+      "pivotY": 0.199652728152156
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5009474391005093,
+      "pivotY": 0.051632506081599305
+    }
+  ]
+}

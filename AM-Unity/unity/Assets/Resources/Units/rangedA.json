@@ -1,0 +1,80 @@
+{
+  "sourceId": "enemy_1213_mtrsnp",
+  "role": "ranged",
+  "team": "A",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 5.5929478961346835,
+  "bodyWidth": 5.223501754806506,
+  "bodyHeight": 5.148,
+  "attackPoint": 0.5,
+  "attackMarker": 0.5,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5021235559398985,
+      "pivotY": 0.03909242608401359
+    },
+    {
+      "name": "Move",
+      "duration": 1,
+      "sourceRow": 1,
+      "scale": 1.006889540875738,
+      "pivotX": 0.543362072241719,
+      "pivotY": 0.03155058484647605
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.063870059188541,
+      "pivotX": 0.520579200650686,
+      "pivotY": 0.06744106065399741
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.063870059188541,
+      "pivotX": 0.520579200650686,
+      "pivotY": 0.06744106065399741
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.063870059188541,
+      "pivotX": 0.520579200650686,
+      "pivotY": 0.06744106065399741
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.063870059188541,
+      "pivotX": 0.520579200650686,
+      "pivotY": 0.06744106065399741
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.340802307495187,
+      "pivotX": 0.5576277738100892,
+      "pivotY": 0.2203335620658845
+    },
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5021235559398985,
+      "pivotY": 0.03909242608401359
+    }
+  ]
+}

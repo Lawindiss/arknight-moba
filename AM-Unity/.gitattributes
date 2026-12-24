@@ -1,0 +1,11 @@
+# Retain the original bytes of Unity assets, match inputs and native build sources.
+* -text
+.gitignore text eol=lf
+.gitattributes text eol=lf
+*.md text eol=lf
+*.png binary
+*.wav binary
+*.fbx binary
+*.blend binary
+*.dll binary
+*.so binary

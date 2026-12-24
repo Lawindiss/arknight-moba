@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_1000_gopro",
+  "role": "wolf",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 168,
+  "span": 7.98677401778396,
+  "bodyWidth": 7.606451445508533,
+  "bodyHeight": 5.30733373178938,
+  "attackPoint": 0.6000000238418579,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1,
+      "pivotX": 0.5100646292716504,
+      "pivotY": 0.16881800837588923,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Move_Loop",
+      "duration": 0.800000011920929,
+      "pivotX": 0.5216906312779205,
+      "pivotY": 0.18634666958541862,
+      "scale": 1.0294890829718515,
+      "sourceRow": 1
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.42626254475819303,
+      "pivotY": 0.22360001174791827,
+      "scale": 1.365605947728899,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.42626254475819303,
+      "pivotY": 0.22360001174791827,
+      "scale": 1.365605947728899,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.42626254475819303,
+      "pivotY": 0.22360001174791827,
+      "scale": 1.365605947728899,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.42626254475819303,
+      "pivotY": 0.22360001174791827,
+      "scale": 1.365605947728899,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die",
+      "duration": 0.6666666865348816,
+      "pivotX": 0.4748739241287031,
+      "pivotY": 0.2912149072483784,
+      "scale": 1.2847496276538615,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "pivotX": 0.5100646292716504,
+      "pivotY": 0.16881800837588923,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

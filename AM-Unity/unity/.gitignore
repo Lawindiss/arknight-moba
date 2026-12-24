@@ -1,0 +1,21 @@
+/[Ll]ibrary/
+/[Ll]ogs/
+/[Tt]emp/
+/[Uu]ser[Ss]ettings/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/MemoryCaptures/
+/Recordings/
+/ExportedObj/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.suo
+*.pidb
+*.opendb
+*.VC.db
+*.booproj
+# Keep authored editor scripts despite the repository's build/ ignore rule.
+!/Assets/Editor/Build/

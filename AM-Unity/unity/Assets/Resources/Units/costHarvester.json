@@ -1,0 +1,79 @@
+{
+  "sourceId": "enemy_1151_dslntc",
+  "role": "costHarvester",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 23.639506078045592,
+  "bodyWidth": 21.464286343721113,
+  "bodyHeight": 16.5,
+  "attackPoint": 0.5,
+  "attackMarker": 0.6000000238418579,
+  "clips": [
+    {
+      "name": "Skill_Idle",
+      "duration": 2,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4924552945303895,
+      "pivotY": 0.1670296229728152
+    },
+    {
+      "name": "Skill_Move",
+      "duration": 2,
+      "sourceRow": 1,
+      "scale": 0.9437763021079281,
+      "pivotX": 0.4549211465192229,
+      "pivotY": 0.14719353890971443
+    },
+    {
+      "name": "Skill_Attack",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1.5293070937202369,
+      "pivotX": 0.6082713974109711,
+      "pivotY": 0.18540286496916003
+    },
+    {
+      "name": "Skill_Attack",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1.5293070937202369,
+      "pivotX": 0.6082713974109711,
+      "pivotY": 0.18540286496916003
+    },
+    {
+      "name": "Skill_Attack",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1.5293070937202369,
+      "pivotX": 0.6082713974109711,
+      "pivotY": 0.18540286496916003
+    },
+    {
+      "name": "Skill_Attack",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1.5293070937202369,
+      "pivotX": 0.6082713974109711,
+      "pivotY": 0.18540286496916003
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.2957364962335434,
+      "pivotX": 0.5539176951696065,
+      "pivotY": 0.20287724663778883
+    },
+    {
+      "name": "Skill_Idle",
+      "duration": 2,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4924552945303895,
+      "pivotY": 0.1670296229728152
+    }
+  ]
+}

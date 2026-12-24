@@ -1,0 +1,121 @@
+{
+  "entries": [
+    {
+      "name": "vvana_skill_01_L_start_01",
+      "slot": 0,
+      "duration": 0.5,
+      "span": 24,
+      "loop": false,
+      "layers": 6,
+      "visible": 6681
+    },
+    {
+      "name": "vvana_skill_01_L_start_02",
+      "slot": 0,
+      "duration": 0.7,
+      "span": 24,
+      "loop": false,
+      "layers": 6,
+      "visible": 5174
+    },
+    {
+      "name": "vvana_skill_01_L_hit_02",
+      "slot": 0,
+      "duration": 0.7,
+      "span": 24,
+      "loop": false,
+      "layers": 7,
+      "visible": 2514
+    },
+    {
+      "name": "vvana_skill_02_start_01",
+      "slot": 1,
+      "duration": 0.7,
+      "span": 24,
+      "loop": false,
+      "layers": 6,
+      "visible": 29877
+    },
+    {
+      "name": "vvana_skill_02_start_02",
+      "slot": 1,
+      "duration": 0.7,
+      "span": 24,
+      "loop": false,
+      "layers": 4,
+      "visible": 13467
+    },
+    {
+      "name": "vvana_skill_02_hit_01",
+      "slot": 1,
+      "duration": 0.7,
+      "span": 24,
+      "loop": false,
+      "layers": 7,
+      "visible": 13922
+    },
+    {
+      "name": "vvana_skill_03_L_start_03",
+      "slot": 2,
+      "duration": 0.8,
+      "span": 24,
+      "loop": false,
+      "layers": 7,
+      "visible": 3771
+    },
+    {
+      "name": "vvana_skill_03_L_hit_01",
+      "slot": 2,
+      "duration": 0.9,
+      "span": 24,
+      "loop": false,
+      "layers": 8,
+      "visible": 8312
+    },
+    {
+      "name": "vvana_skill_03_L_hit_02",
+      "slot": 2,
+      "duration": 0.8,
+      "span": 24,
+      "loop": false,
+      "layers": 8,
+      "visible": 8979
+    },
+    {
+      "name": "vvana_buff_01",
+      "slot": 1,
+      "duration": 0.55,
+      "span": 24,
+      "loop": false,
+      "layers": 8,
+      "visible": 16746
+    },
+    {
+      "name": "vvana_skill_01_L_buff",
+      "slot": 2,
+      "duration": 1.5,
+      "span": 24,
+      "loop": true,
+      "layers": 2,
+      "visible": 211
+    },
+    {
+      "name": "vvana_skill_02_buff_01",
+      "slot": 1,
+      "duration": 1.5,
+      "span": 24,
+      "loop": true,
+      "layers": 13,
+      "visible": 41481
+    },
+    {
+      "name": "vvana_skill_03_S_buff_02",
+      "slot": 2,
+      "duration": 1.5,
+      "span": 24,
+      "loop": true,
+      "layers": 2,
+      "visible": 855
+    }
+  ]
+}

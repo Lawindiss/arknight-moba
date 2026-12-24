@@ -1,0 +1,79 @@
+{
+  "sourceId": "enemy_1349_rckshp",
+  "role": "costBig",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 10.23412969465939,
+  "bodyWidth": 9.237459783557233,
+  "bodyHeight": 7.26,
+  "attackPoint": 0.441176473681902,
+  "attackMarker": 0.5,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.6666666269302368,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5064894495286077,
+      "pivotY": 0.15106241658190245
+    },
+    {
+      "name": "Move",
+      "duration": 1,
+      "sourceRow": 1,
+      "scale": 1.0371511804983675,
+      "pivotX": 0.5092846949926434,
+      "pivotY": 0.15327867497940878
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.1333333253860474,
+      "sourceRow": 2,
+      "scale": 1.1492493223351445,
+      "pivotX": 0.5341556901710891,
+      "pivotY": 0.1535880460159194
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.1333333253860474,
+      "sourceRow": 2,
+      "scale": 1.1492493223351445,
+      "pivotX": 0.5341556901710891,
+      "pivotY": 0.1535880460159194
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.1333333253860474,
+      "sourceRow": 2,
+      "scale": 1.1492493223351445,
+      "pivotX": 0.5341556901710891,
+      "pivotY": 0.1535880460159194
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.1333333253860474,
+      "sourceRow": 2,
+      "scale": 1.1492493223351445,
+      "pivotX": 0.5341556901710891,
+      "pivotY": 0.1535880460159194
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.0227816840158956,
+      "pivotX": 0.4989436905950223,
+      "pivotY": 0.17034498209872156
+    },
+    {
+      "name": "Idle",
+      "duration": 1.6666666269302368,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5064894495286077,
+      "pivotY": 0.15106241658190245
+    }
+  ]
+}

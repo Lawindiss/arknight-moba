@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_1016_diaman",
+  "role": "golem",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 168,
+  "span": 7.807724699290642,
+  "bodyWidth": 7.435928285038707,
+  "bodyHeight": 6.9509032590537725,
+  "attackPoint": 0.4000000059604645,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1,
+      "pivotX": 0.4997423894068979,
+      "pivotY": 0.05616879322644225,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Move",
+      "duration": 1,
+      "pivotX": 0.5037248476180352,
+      "pivotY": 0.14524224296051885,
+      "scale": 1.3057759382541871,
+      "sourceRow": 1
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.4930321574589898,
+      "pivotY": 0.24861472234742193,
+      "scale": 1.7902280520599714,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.4930321574589898,
+      "pivotY": 0.24861472234742193,
+      "scale": 1.7902280520599714,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.4930321574589898,
+      "pivotY": 0.24861472234742193,
+      "scale": 1.7902280520599714,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "pivotX": 0.4930321574589898,
+      "pivotY": 0.24861472234742193,
+      "scale": 1.7902280520599714,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die",
+      "duration": 1.2000000476837158,
+      "pivotX": 0.5386703314135799,
+      "pivotY": 0.24323074624444996,
+      "scale": 1.54255592645259,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "pivotX": 0.4997423894068979,
+      "pivotY": 0.05616879322644225,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

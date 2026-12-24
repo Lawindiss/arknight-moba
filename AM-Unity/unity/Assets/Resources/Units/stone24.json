@@ -1,0 +1,79 @@
+{
+  "sourceId": "stone24",
+  "role": "stone24",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 3.7212156327689185,
+  "bodyWidth": 3.300000145236969,
+  "bodyHeight": 3.3,
+  "attackPoint": 0.5,
+  "attackMarker": 0.1666666716337204,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.6666666269302368,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4999408748272472,
+      "pivotY": 0.07645703009476557
+    },
+    {
+      "name": "Idle",
+      "duration": 1.6666666269302368,
+      "sourceRow": 1,
+      "scale": 1,
+      "pivotX": 0.4999408748272472,
+      "pivotY": 0.07645703009476557
+    },
+    {
+      "name": "Attack",
+      "duration": 0.3333333432674408,
+      "sourceRow": 2,
+      "scale": 1.2579847571202323,
+      "pivotX": 0.49736329639284754,
+      "pivotY": 0.16002382764989231
+    },
+    {
+      "name": "Attack",
+      "duration": 0.3333333432674408,
+      "sourceRow": 2,
+      "scale": 1.2579847571202323,
+      "pivotX": 0.49736329639284754,
+      "pivotY": 0.16002382764989231
+    },
+    {
+      "name": "Attack",
+      "duration": 0.3333333432674408,
+      "sourceRow": 2,
+      "scale": 1.2579847571202323,
+      "pivotX": 0.49736329639284754,
+      "pivotY": 0.16002382764989231
+    },
+    {
+      "name": "Attack",
+      "duration": 0.3333333432674408,
+      "sourceRow": 2,
+      "scale": 1.2579847571202323,
+      "pivotX": 0.49736329639284754,
+      "pivotY": 0.16002382764989231
+    },
+    {
+      "name": "Idle",
+      "duration": 1.6666666269302368,
+      "sourceRow": 3,
+      "scale": 1,
+      "pivotX": 0.4999408748272472,
+      "pivotY": 0.07645703009476557
+    },
+    {
+      "name": "Idle",
+      "duration": 1.6666666269302368,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4999408748272472,
+      "pivotY": 0.07645703009476557
+    }
+  ]
+}

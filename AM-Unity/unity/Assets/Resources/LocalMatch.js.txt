@@ -1,0 +1,580 @@
+'use strict';
+// The core is evaluated with a private CommonJS exports object.
+let settings, battle, perspective, draft, recordChunks=[], playbackFrames=[], priorReplayFrames=[], playbackChunk=-1;
+let walkGrid, replayOffset=0;
+let previousDelta, deltaSequence=0;
+function ashHero(key,hero){
+    // Eyja E resolves reach(6) at the core's 0.9 scale. Its legacy aoe is 4.5.
+    return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),aim:hero.skills.map(s=>({
+        shape:s.shape||s.kind||'point',color:s.color,range:Number(s.range)||0,
+        radius:s.kind==='eyje'?5.4:Number(s.radius)||0,angle:Number(s.angle)||0}))};
+}
+function ashCatalog(config) {
+    settings = config;
+    const pool = module.exports.Match.theresisTrialRules.humanPool(config.heroes);
+    return JSON.stringify({
+        heroes: pool.map(key=>ashHero(key,config.heroes[key])),
+        maps: Object.values(config.maps17).map(({map})=>({id:map.id,name:map.name,teamSize:map.teamSize})),
+        items: config.items.filter(i=>!i.hidden160).map(({id,name,cost,category,group,unique,desc,effects160})=>
+            ({id,name,cost,category,group,unique,desc,active:effects160?.active||null}))
+    });
+}
+// The baked sanctuary is the source for both editions. Work only on the
+// per-match clone: the old board remains usable by recordings and the editor.
+function ashGrandSanctuary(config) {
+    const m=config.map;
+    if(m.id!=='sanctuary-forest-185' || m.unityJungle!==4)return;
+    const scale=n=>+(n*1.125).toFixed(6);
+    function project(o) {
+        if(!o || typeof o!=='object')return;
+        for(const k of Object.keys(o)){
+            if(['x','z','rx','rz','pitRadius','innerRadius','outerRadius','before','after','radius'].includes(k) &&
+               typeof o[k]==='number')o[k]=scale(o[k]);
+            else if(typeof o[k]==='object')project(o[k]);
+        }
+    }
+    for(const key of ['half','halfX','halfZ','laneHalf','laneW','riverW'])if(Number.isFinite(m[key]))m[key]=scale(m[key]);
+    for(const key of ['allyBase','enemyBase','towersA','towersE','lanes','walls23','brushes','camps',
+        'objectives','crabs','fountains28','river23','surfaces28','arenaDressing162','pitEntrances163','pitWidenAgain163'])
+        project(m[key]);
+    m.unityJungle=8;
+    // Move only the inside shoulders of mid. Leave bases, side lanes, camps,
+    // towers and the centre line in place. See ReedLane.cginc for the meshes.
+    const clamp=v=>Math.max(0,Math.min(1,v));
+    function widen(p,road) {
+        const s=Math.abs(p.x+p.z)*Math.SQRT1_2, t=(p.z-p.x)*Math.SQRT1_2;
+        const d=Math.abs(t);
+        const shift=road ? (11.4-d)*clamp((162-s)/16) :
+            2.4*clamp((s-20)/15)*clamp((162-s)/16)*clamp(Math.min((d-6)/3.8,(18.5-d)/8.7));
+        if(!shift)return;
+        const offset=Math.sign(t)*shift*Math.SQRT1_2;
+        p.x=+(p.x-offset).toFixed(6);
+        p.z=+(p.z+offset).toFixed(6);
+    }
+    for(const wall of m.walls23)for(const p of wall.points)widen(p,false);
+    const mid=m.surfaces28.find(path=>path.id==='sr-road-001');
+    for(const p of mid.points)widen(p,true);
+    // Top is the Baron/scuttle side (+X,-Z) in the live lane data.
+    // Extend the ruined headrace into that bank only. The main channel
+    // and both entrances to the existing lane brush remain walkable.
+    const outer=[],inner=[];
+    for(let i=0;i<=12;i++){
+        const a=(78+i*8.5)*Math.PI/180;
+        const at=r=>({x:+(108+r*Math.cos(a)).toFixed(5),z:+(-91+r*Math.sin(a)).toFixed(5)});
+        outer.push(at(13.6-.9*Math.cos(i*.75)));
+        inner.push(at(8.6+.48*Math.sin(i*.95)));
+    }
+    m.walls23.push({id:'top-headrace',kind:'headrace',points:outer.concat(inner.reverse()),
+        collision:true,blocking28:true,height:4});
+    m.name='圣堂遗迹 · 堕落大教堂';
+    // Two mirrored, walkable pockets beside the jungle exits. Keep the
+    // bridge and the river centre clear for crossing from either lane.
+    for(const side of [-1,1]){
+        const s=-7.55*side,t=47*side;
+        const x=(s-t)*Math.SQRT1_2,z=(s+t)*Math.SQRT1_2;
+        const rx=7.25,rz=2.55,a=-Math.PI/4,points28=[];
+        for(let i=0;i<24;i++){
+            const u=rx*Math.cos(i*Math.PI/12),v=rz*Math.sin(i*Math.PI/12);
+            points28.push({x:x+(u+v)*Math.SQRT1_2,z:z+(v-u)*Math.SQRT1_2});
+        }
+        m.brushes.push({id:'bank-reeds-'+side,x,z,rx,rz,a,points28});
+    }
+    // Re-sample rather than stretching the old perimeter points, so the
+    // spacing used by navigation stays <= 1.1 even on the long outer walls.
+    const solids=[],seen=new Set();
+    for(const w of m.walls23){
+        if(w.collision===false || w.blocking28===false)continue;
+        const pts=w.points;
+        for(let i=0;i<pts.length;i++){
+            const a=pts[i], b=pts[(i+1)%pts.length], dx=b.x-a.x, dz=b.z-a.z;
+            const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/1.1));
+            for(let j=0;j<n;j++){
+                const x=+(a.x+dx*j/n).toFixed(4), z=+(a.z+dz*j/n).toFixed(4);
+                const key=x+','+z;
+                if(!seen.has(key)){seen.add(key);solids.push({x,z,r:.22,sourceWall28:w.id});}
+            }
+        }
+    }
+    config.solids=m.solids23=m.solids149j=solids;
+}
+function ashBegin(options) {
+    const layer = settings.maps17[options.map];
+    if (!layer) throw Error("Unknown map");
+    // Match installs mutable geometry and encounter state. Give each rematch
+    // a fresh selected map; the catalog is reused for the next session.
+    let config = {...settings, ...JSON.parse(JSON.stringify(layer)),
+                    training176:!!options.training, devSandbox:!!options.training};
+    perspective = options.team;
+    let seats=options.seats?.length ? options.seats : [{id:'local',team:perspective,hero:options.hero,
+        name:'Player',summons:options.summons,theresisTrialUnlocked:options.unlocked===true}];
+    if(options.trial){
+        config=module.exports.TheresisTrial.createTheresisTrialConfig(settings,{playerId:'local'});
+        seats=[{...seats[0],team:'A'},{id:'rival',team:'E',hero:'theresis',bot:true}];
+        perspective='A';
+    }
+    if(options.draft && !options.trial){
+        seats=draft.roster();
+        config.squads166=draft.snapshot().squads166;
+        config.draftRoles163=Object.fromEntries(seats.map(s=>[s.id,s.lane163]));
+    }
+    if(options.scrim?.length && !options.trial && !options.training && !options.draft){
+        const lanes=['top','jungle','mid','bot','support'];
+        if(config.map.teamSize!==5 || options.scrim.length!==10 || new Set(options.scrim).size!==10)
+            throw Error("Invalid 5v5 lineup");
+        const players=seats;
+        const jobs=config.draftRoles163={};
+        seats=options.scrim.map((hero,index)=>{
+            const team=index<5?'A':'E', lane=lanes[index%5];
+            const seat=players.find(s=>s.team===team && s.hero===hero) ||
+                {id:'scrim'+index,team,hero,bot:true,name:config.heroes[hero].name};
+            jobs[seat.id]=lane;
+            return seat;
+        });
+        if(players.some(p=>!seats.includes(p)))throw Error("Unavailable 5v5 seat");
+    }
+    if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
+    battle = new module.exports.Match(config,seats,{fillAI:true});
+    previousDelta=null;
+    walkGrid = ashCreateWalkGrid(battle,options.map);
+    recordChunks=[];
+    replayOffset=0;
+    if(options.record) battle.startReplay165(module.exports.ReplayStaticPerformance173.registerLocalSink(
+        (_meta,chunk)=>recordChunks.push(chunk)),{mode:'unity'});
+    // The local renderer deserializes MapData only. Keep full gameplay geometry
+    // on the VM for navigation, recording, remote seats and map editing.
+    const {id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}=battle.map;
+    return JSON.stringify({map:{id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}});
+}
+// An enemy can see a star caster while its owner is in fog. Never use the
+// public roster or another frame to identify the hidden hero.
+function ashVisibleEyjaOwner(unit,units) {
+    if(!unit.owner || !units)return;
+    for(const actor of units)
+        if(actor.id===unit.owner && actor.kind==='hero' && actor.hero==='eyja' &&
+           actor.team===unit.team && actor.alive)return actor.id;
+}
+// The only reliable recast point is the collision-resolved anchor. Events
+// contain the initial aim point and must never reconstruct an unseen anchor.
+function ashUlpianR(row,u,side) {
+    if((side!=='A' && side!=='E') || u.team!==side || !u.alive || u.kind!=='hero')return;
+    const a=u.anchor;
+    if(!a)row.ulpianR=1;
+    else if(Number.isFinite(a.x) && Number.isFinite(a.z)) {
+        row.ulpianR=2;
+        row.anchor={x:a.x,z:a.z};
+    }
+}
+function ashPresentationRows(rows,visible,side) {
+    let result=rows;
+    for(let i=0;i<(rows?.length||0);i++) {
+        const u=rows[i];
+        if(u?.hero==='ulpian' && u.kind==='hero') {
+            if(result===rows)result=rows.slice();
+            const row=result[i]={...u,anchor:undefined,ulpianR:undefined};
+            ashUlpianR(row,u,side);
+            continue;
+        }
+        if(!u?.eyjaSummon149f || !u.owner || ashVisibleEyjaOwner(u,visible))continue;
+        if(result===rows)result=rows.slice();
+        result[i]={...u,owner:undefined};
+    }
+    return result;
+}
+// JsonUtility turns a null projectile slot into Q. Preserve real skill slots.
+function ashShots(rows) {
+    if(!rows?.length)return rows;
+    return rows.map(q=>q.kind==='homing' && q.slot==null ? {...q,slot:-1} : q);
+}
+function ashPresentationView(view,side) {
+    const shots=ashShots(view.flyingProjectiles195);
+    if(shots!==view.flyingProjectiles195)view={...view,flyingProjectiles195:shots};
+    return {...view, units:ashPresentationRows(view.units,view.units,view.winner?null:side),roster:ashPresentationRows(view.roster),
+        events:(view.events||[]).map(e=>({...e,audioSlot:Number.isInteger(e.slot)?e.slot:-1}))};
+}
+function ashNetworkSnapshot(view,side) {return JSON.stringify(ashPresentationView(view,side));}
+function ashNetworkPacket(packet) {
+    if(packet.snapshot)packet.snapshot=ashPresentationView(packet.snapshot);
+    return JSON.stringify(packet);
+}
+// Only Step is consumed directly by JsonUtility as Snapshot. Team views, packets
+// and replay storage retain the original protocol, including unknown extension fields.
+function ashLocalUnit(u,units,side) {
+    if (!u) return u;
+    const row={
+        id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, anim:u.anim, role:u.role, camp:u.camp,
+        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner,
+        equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
+        level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
+        chess23:u.chess23, color167:u.color167, trainingDummy176:u.trainingDummy176, nearlSun167:u.nearlSun167,
+        wisShadow154:u.wisShadow154, duskSummon1517:u.duskSummon1517, support1512:u.support1512,
+        deaths:u.deaths, assists:u.assists, cs:u.cs, respawn:u.respawn, stun:u.stun,
+        epic163:u.epic163, element163:u.element163, baron163:u.baron163, neutral163:u.neutral163,
+        spawnVersion163:u.spawnVersion163, level163:u.level163, nativeCast170:u.nativeCast170, leash170:u.leash170,
+        attackDuration153:u.attackDuration153, attackMoveUntil153:u.attackMoveUntil153, attack188:u.attack188,
+        basicAttackCd199:u.basicAttackCd199,
+        recall:units && u.recall?{t:u.recall.t}:undefined,autoShop:units && u.autoShop,
+        saria1511:u.saria1511, zlQCharges:u.zlQCharges,
+        skillCd:u.skillCd, sumCd:u.sumCd, skillLv:u.skillLv, items:u.items, autoEquip171:u.autoEquip171, customBuild171:u.customBuild171,
+        chen152:u.chen152, swire158:u.swire158, duo149y:u.duo149y, logos195:u.logos195,
+        viviana196:u.viviana196, texas193:u.texas193, statusBuffs:u.statusBuffs, buffs:u.buffs && {eyja0:u.buffs.eyja0,eyja2:u.buffs.eyja2,saria2:u.buffs.saria2,red:u.buffs.red,blue:u.buffs.blue}
+    };
+    if(u.hero==='ulpian')ashUlpianR(row,u,side);
+    if(u.eyjaSummon149f) {
+        row.eyjaSummon149f=true;
+        row.eyjaSlot159F=u.eyjaSlot159F;
+        row.expires149f=u.expires149f;
+        row.owner=ashVisibleEyjaOwner(u,units);
+    }
+    return row;
+}
+
+function ashLocalRows(rows,visible,side) {
+    if(!rows)return rows;
+    const result=new Array(rows.length);
+    for(let i=0;i<rows.length;i++)result[i]=ashLocalUnit(rows[i],visible,side);
+    return result;
+}
+function ashLocalView(view,side) {
+    const cost=view.cost, jungle=view.jungle163;
+    return {
+        time:view.time, winner:view.winner, units:ashLocalRows(view.units,view.units,view.winner?null:side),
+        roster:ashLocalRows(view.roster),
+        events:(view.events||[]).map(e=>({...e,audioSlot:Number.isInteger(e.slot)?e.slot:-1})),
+        vision:view.vision, fields23:view.fields23, wards160:view.wards160,
+        flyingProjectiles195:ashShots(view.flyingProjectiles195), vivianaProjectiles196:view.vivianaProjectiles196,
+        campTimers163:view.campTimers163,
+        jungle163:jungle && {shots:jungle.shots,zones:jungle.zones,timers:jungle.timers},
+        cost:cost && {A:cost.A,E:cost.E,aiEnabled159G:cost.aiEnabled159G,harvester171:cost.harvester171},
+        training176:view.training176 && {controls:view.training176.controls}, theresisTrial:view.theresisTrial
+    };
+}
+function ashLocalSnapshot(view,side) { return JSON.stringify(ashLocalView(view,side)); }
+
+// Local, ordered VM calls only. Keep one previous *visible* projection.
+// A row's serialized content is its key: nested changes, reused IDs and
+// different event orders must all survive. No mutable rule objects are cached.
+function ashDeltaSnapshot(view,full,shareTeam,side) {
+    const frame=ashLocalView(view,side);
+    const prior=full ? null : previousDelta;
+    const sequence=deltaSequence=deltaSequence%0x7fffffff+1;
+    const wire={sequence,basis:prior ? prior.sequence : 0,frame};
+    const next={sequence};
+    // A packed subscriber with exactly this perspective requested the last
+    // frame. Freeze the complete, fog-filtered projection before replacing
+    // unchanged rows. Neither mutable objects nor delta slots go to peers.
+    if (shareTeam) next.shared={team:shareTeam, text:JSON.stringify(frame)};
+    for (const group of ['units','roster','events']) {
+        const rows=frame[group], index=next[group]=new Map();
+        const slots=[], changed=[];
+        for (let i=0;i<rows.length;i++) {
+            const key=JSON.stringify(rows[i]);
+            index.set(key,i+1);
+            if (prior) {
+                const slot=prior[group].get(key)||0;
+                slots.push(slot);
+                if (!slot) changed.push(rows[i]);
+            }
+        }
+        if (prior) {
+            wire[group]=slots;
+            frame[group]=changed;
+        }
+    }
+    const json=JSON.stringify(wire);
+    previousDelta=next;
+    return json;
+}
+// A one-unit cell is conclusive only when its entire square is outside the wall
+// margin or inside a polygon. All cells near an edge use the original rule.
+function ashCreateWalkGrid(match,mapId) {
+    const nav=match.nav, map=match.map;
+    // Each grid is built from the current match. Accept earlier recordings
+    // only when their original wall signature is known.
+    const known=mapId==='sanctuary-forest-185' ? [map?.unityJungle===8?[3480335876]:map?.unityJungle===7?[3857485747]:map?.unityJungle===6?[3313390491]:map?.unityJungle===5?[2687752097]:map?.unityJungle===4?[242987559]:
+        map?.unityJungle===3?[2645815123]:map?.unityJungle===2?[1144363071]:
+        map?.unityJungle===1?[2215239482,3422978067]:[1824941121],'sanctuary-forest-1.8.5'] :
+        mapId==='summoners-rift-14-1' ? [[508878353,3639563325],'kazimierz-arena-1.6.0'] : null;
+    if (!known || !map || !nav || !(nav.arenaBins160 instanceof Map) || map.id!==mapId || map.version!==known[1] || map.teamSize!==5 || !map.arena160 ||
+        nav.duel149h || !known[0].includes(nav.laneMapSignature176) || !Array.isArray(nav.arenaWalls160) ||
+        module.exports.CollisionPerformance173?.version!=='1.7.3-collision-broadphase-1') return null;
+
+    const walls=nav.arenaWalls160, bins=nav.arenaBins160, half=nav.h, h=Math.ceil(half)+2, side=h*2+1;
+    const clear=nav.walkClear24, line=nav.walkLine24, inside=nav.inside149h;
+    if (!Number.isFinite(half) || half<=0 || half>200 || typeof clear!=='function' || typeof line!=='function' ||
+        Object.hasOwn(nav,'walkClear24') || Object.hasOwn(nav,'walkLine24')) return null;
+    const cells=new Uint8Array(side*side), touched=new Uint16Array(cells.length);
+    const shapes=[], margin=.65+Math.SQRT1_2+1e-9;
+    for (let i=0;i<walls.length;i++) {
+        const wall=walls[i], points=wall.points;
+        if (!Array.isArray(points) || points.length<3 || points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z))) return null;
+        const coords=new Float64Array(points.length*2), stamp=i+1;
+        let minZ=Infinity, maxZ=-Infinity;
+        for (let j=0;j<points.length;j++) {
+            const a=points[j], b=points[(j+1)%points.length], dx=b.x-a.x, dz=b.z-a.z, den=dx*dx+dz*dz||1;
+            coords[j*2]=a.x; coords[j*2+1]=a.z;
+            minZ=Math.min(minZ,a.z); maxZ=Math.max(maxZ,a.z);
+            const x0=Math.max(-h,Math.floor(Math.min(a.x,b.x)-margin)), x1=Math.min(h,Math.ceil(Math.max(a.x,b.x)+margin));
+            const z0=Math.max(-h,Math.floor(Math.min(a.z,b.z)-margin)), z1=Math.min(h,Math.ceil(Math.max(a.z,b.z)+margin));
+            for (let z=z0;z<=z1;z++) for (let x=x0;x<=x1;x++) {
+                const k=(z+h)*side+x+h;
+                if (cells[k]===2 || touched[k]===stamp) continue;
+                const cx=x+.5-a.x, cz=z+.5-a.z, t=Math.max(0,Math.min(1,(cx*dx+cz*dz)/den));
+                if (Math.hypot(cx-t*dx,cz-t*dz)<=margin) { cells[k]=1; touched[k]=stamp; }
+            }
+        }
+        const crossings=[];
+        for (let z=Math.max(-h,Math.floor(minZ));z<=Math.min(h,Math.ceil(maxZ));z++) {
+            crossings.length=0;
+            const cz=z+.5;
+            for (let j=0,k=points.length-1;j<points.length;k=j++) {
+                const a=points[j], b=points[k];
+                if ((a.z>cz)!==(b.z>cz)) crossings.push((b.x-a.x)*(cz-a.z)/(b.z-a.z)+a.x);
+            }
+            crossings.sort((a,b)=>a-b);
+            for (let j=0;j+1<crossings.length;j+=2) {
+                const lo=Math.max(-h,Math.ceil(crossings[j]-.5)), hi=Math.min(h,Math.floor(crossings[j+1]-.5));
+                for (let x=lo;x<=hi;x++) {
+                    const k=(z+h)*side+x+h;
+                    if (touched[k]!==stamp) cells[k]=2;
+                }
+            }
+        }
+        shapes.push({wall,points,coords,minX:wall.minX,maxX:wall.maxX,minZ:wall.minZ,maxZ:wall.maxZ});
+    }
+    const buckets=Array.from(bins,([key,rows])=>({key,rows,original:rows.slice()}));
+    function current() {
+        if (match.nav!==nav || nav.h!==half || nav.duel149h || nav.arenaWalls160!==walls || nav.arenaBins160!==bins ||
+            nav.walkClear24!==clear || nav.walkLine24!==line || nav.inside149h!==inside ||
+            walls.length!==shapes.length || bins.size!==buckets.length) return false;
+        for (const bucket of buckets) {
+            const rows=bins.get(bucket.key);
+            if (rows!==bucket.rows || rows.length!==bucket.original.length) return false;
+            for (let j=0;j<rows.length;j++) if (rows[j]!==bucket.original[j]) return false;
+        }
+        for (let i=0;i<shapes.length;i++) {
+            const s=shapes[i], w=walls[i], ps=w.points, coords=s.coords;
+            if (w!==s.wall || ps!==s.points || ps.length*2!==coords.length ||
+                w.minX!==s.minX || w.maxX!==s.maxX || w.minZ!==s.minZ || w.maxZ!==s.maxZ) return false;
+            for (let j=0;j<ps.length;j++) if (ps[j].x!==coords[j*2] || ps[j].z!==coords[j*2+1]) return false;
+        }
+        return true;
+    }
+    function point(x,z) {
+        if (nav.arenaWalls160!==walls || nav.arenaBins160!==bins) return clear.call(nav,x,z);
+        if (!nav.inside149h(x,z)) return false;
+        const cell=cells[(Math.floor(z)+h)*side+Math.floor(x)+h];
+        return cell===1 ? clear.call(nav,x,z) : cell===0;
+    }
+    function segment(a,b) {
+        // Only omit repeated boundary checks strictly inside the convex arena.
+        const limit=half-3-1e-8;
+        if (nav.walkClear24!==point || nav.arenaWalls160!==walls || nav.arenaBins160!==bins ||
+            !(Math.max(Math.abs(a.x),Math.abs(a.z),Math.abs(b.x),Math.abs(b.z))<limit)) return line.call(nav,a,b);
+        const dx=b.x-a.x, dz=b.z-a.z, n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.25));
+        for (let i=1;i<=n;i++) {
+            const x=a.x+dx*i/n, z=a.z+dz*i/n, cell=cells[(Math.floor(z)+h)*side+Math.floor(x)+h];
+            if (cell===2 || cell===1&&!clear.call(nav,x,z)) return false;
+        }
+        return true;
+    }
+    return {nav,current,point,segment};
+}
+function ashLocalTick() {
+    const grid=walkGrid;
+    if (!grid || !grid.current()) { walkGrid=null; battle.tick(.05); return; }
+    const nav=grid.nav;
+    nav.walkClear24=grid.point; nav.walkLine24=grid.segment;
+    try { battle.tick(.05); } finally {
+        if (nav.walkClear24===grid.point) delete nav.walkClear24;
+        if (nav.walkLine24===grid.segment) delete nav.walkLine24;
+    }
+}
+function ashStep(count) {
+    previousDelta=null;
+    for (let i=0;i<count && !battle.result;i++) ashLocalTick();
+    return ashLocalSnapshot(battle.snapshot(perspective),perspective);
+}
+function ashDeltaStep(count) {
+    for (let i=0;i<count && !battle.result;i++) ashLocalTick();
+    // Zero advances no simulation time and recovers a dropped base frame.
+    const shareTeam=previousDelta?.requestedTeam===perspective ? perspective : null;
+    return ashDeltaSnapshot(battle.snapshot(perspective),count===0,shareTeam,perspective);
+}
+function ashOrder(order) {
+    return ashRemoteOrder({player:'local',order});
+}
+function ashTeamView(team) { return ashNetworkSnapshot(battle.snapshot(team),team); }
+// Only packed team broadcasts use the compact projection. A fresh query
+// covers first subscription, mixed legacy rooms and changed subscriptions.
+function ashUnityTeamView(team) {
+    if (previousDelta && team===perspective && (team==='A' || team==='E')) {
+        previousDelta.requestedTeam=team;
+        const shared=previousDelta.shared;
+        previousDelta.shared=null;
+        if (shared?.team===team) return shared.text;
+    }
+    return ashLocalSnapshot(battle.snapshot(team),team);
+}
+// An order or connection change may update the same simulation instant.
+// Preserve the renderer's basis. Begin, rematches and ashStep reset it.
+function ashInvalidateTeamView() { if(previousDelta) previousDelta.shared=null; }
+function ashRemoteOrder({player,order}) {
+    ashInvalidateTeamView();
+    if(order.type==='customBuild171' && order.op==='default')order.items=null;
+    // A repeated key can arrive before the client has seen the first swing.
+    // Reject it before intent clears the current path or buffered movement.
+    if(order.type==='attack' && order.action==='cursorAttack') {
+        const me=battle.players.find(p=>p.id===player);
+        if(!me || me.cd>1e-8 || me.attack188?.phase==='windup')return 'rejected';
+        // A stale position must not turn an in-range attack into a chase.
+        const target=battle.units.find(u=>u.id===order.target);
+        if(!target || Math.hypot(target.x-me.x,target.z-me.z)>me.range+1)return 'rejected';
+    }
+    return battle.intent(player,order) ? 'ok' : 'rejected';
+}
+function ashReconnect(id) {
+    ashInvalidateTeamView();
+    const unit=battle.players.find(p=>p.id===id);
+    if(unit){unit.bot=false;unit.connected=true;}
+}
+function ashDisconnect(id) {
+    ashInvalidateTeamView();
+    const unit=battle.players.find(p=>p.id===id);
+    if(unit){unit.bot=true;unit.connected=false;}
+}
+function ashMap(key) { return JSON.stringify({map:settings.maps17[key].map}); }
+function ashDrainReplay() {
+    if(replayOffset)throw Error('Cannot mix partial and whole replay reads');
+    if(!recordChunks.length)return '';
+    return JSON.stringify(recordChunks.shift());
+}
+// Normal gameplay records ten frames per second but advances twenty ticks.
+// Serialize one completed frame per tick to avoid a whole-chunk pause. The
+// fragments concatenate to the exact JSON consumed by existing replay readers.
+function ashDrainReplayPart(budget) {
+    if(!Number.isInteger(budget) || budget<1 || budget>5)throw Error('Invalid replay frame budget');
+    if(!recordChunks.length)return '';
+    const chunk=recordChunks[0];
+    const end=Math.min(replayOffset+budget,chunk.frames.length);
+    let part=replayOffset?'':'{"index":'+chunk.index+',"frames":[';
+    while(replayOffset<end) {
+        part+=JSON.stringify(chunk.frames[replayOffset++]);
+        if(replayOffset<chunk.frames.length)part+=',';
+    }
+    if(replayOffset===chunk.frames.length) {
+        part+=']}';
+        replayOffset=0;
+        recordChunks.shift();
+    }
+    return part;
+}
+function ashFinishReplay() {
+    if(!battle?.replay165)return '';
+    battle.finishReplay165(battle.result?'Battle ended':'Player left');
+    return JSON.stringify(battle.replay165.meta);
+}
+function ashOpenReplay(meta) {
+    module.exports.ReplayCodec165.validateMeta(meta);
+    playbackFrames=[];priorReplayFrames=[];playbackChunk=-1;
+    return JSON.stringify({map:meta.map});
+}
+function ashReadChunk(chunk) {
+    module.exports.ReplayCodec165.validateChunk(chunk);
+    const warmStart=chunk.frames[0].full.time-6;
+    priorReplayFrames=playbackChunk+1===chunk.index?[...priorReplayFrames,...playbackFrames].filter(f=>f.time>=warmStart):[];
+    playbackChunk=chunk.index;
+    let frame=null;
+    playbackFrames=chunk.frames.map(f=>(frame=module.exports.ReplayCodec165.decode(frame,f)));
+}
+function ashReplayFrame({time,previous,team}) {
+    const s=playbackFrames.findLast(f=>f.time<=time+1e-5)||playbackFrames[0];
+    if(!s)throw Error('录像缺少已解码帧');
+    if(previous>=0 && s.time<=previous+1e-5)return '';
+    const all=team==='all';
+    const from=previous>=0?previous+1e-5:time-6;
+    const events=[],seen=new Set();
+    for(const frames of [priorReplayFrames,playbackFrames]){
+        for(const frame of frames){
+            if(frame.time<=from || frame.time>s.time)continue;
+            const visible=all?null:new Set(frame.visibleTeams165?.[team]||[]);
+            for(const event of frame.events||[]){
+                if(seen.has(event.id))continue;
+                const shared=['heroKill36','towerDestroyed','end'].includes(event.type);
+                const harpoon=event.type==='gladiia171' && ['qHit','eHit'].includes(event.stage) && event.visibleTeams171?.includes(team);
+                if(!all && !shared && ((event.from && !visible.has(event.from)) || (!harpoon && event.to && !visible.has(event.to))))continue;
+                seen.add(event.id);events.push(event);
+            }
+        }
+    }
+    const {visionTeams165,visibleTeams165,teamVisuals165,...frame}=s;
+    if(all)return ashNetworkSnapshot({...frame,vision:[],events});
+    const visible=new Set(visibleTeams165?.[team]||[]);
+    const units=frame.units.filter(u=>visible.has(u.id));
+    let jungle=teamVisuals165?.[team]?.jungle163;
+    if(!jungle && frame.jungle163){
+        // Replay v165 stores the omniscient jungle object. Recover the same owner/hero
+        // proximity filter as the live snapshot before handing it to the renderer.
+        const heroes=units.filter(u=>u.kind==='hero' && u.team===team && u.alive);
+        const allowed=(q,r)=>visible.has(q.owner)||heroes.some(h=>Math.hypot(h.x-q.x,h.z-q.z)<r);
+        jungle={...frame.jungle163,shots:(frame.jungle163.shots||[]).filter(q=>allowed(q,22)),
+            zones:(frame.jungle163.zones||[]).filter(q=>allowed(q,28)),
+            vision:(frame.jungle163.vision||[]).filter(q=>q.team===team)};
+    }
+    return ashNetworkSnapshot({...frame,...teamVisuals165?.[team],jungle163:jungle,vision:visionTeams165?.[team]||[],units,events},team);
+}
+function ashStartDraft(options){
+    draft=createDraft149s({id:'unity-'+Date.now(),heroes:settings.heroes,teamSize:settings.maps17[options.map].map.teamSize,
+        fillAI:true,seats:options.seats?.length?options.seats:[{id:'local',name:'Player',team:options.team,
+        hero:options.hero,summons:options.summons,theresisTrialUnlocked:options.unlocked}]});
+    return JSON.stringify(draft.snapshot());
+}
+function ashDraftUpdate(input){
+    const now=Date.now();draft.tick(now);
+    if(input?.pick)draft.choose(input.player,input.pick,now);
+    if(input?.summons?.length)draft.confirm(input.player,input.summons,now);
+    return JSON.stringify(draft.snapshot(now));
+}
+function ashUnlockedHero(){const h=settings.heroes.theresis;return JSON.stringify(ashHero('theresis',h));}
+let editing;
+function ashEditMap(key){
+    const layer=settings.maps17[key];
+    if(!layer)throw Error('Unknown map');
+    editing=key.startsWith('custom-')?JSON.parse(JSON.stringify(layer.map)):unityStudio.studioTemplate157(layer.map,layer.solids);
+    return JSON.stringify(editing);
+}
+function ashValidateMap(raw){
+    const id=unityStudio.MapStudio157.source(raw);
+    const source=settings.maps17[id];
+    if(!source)throw Error('Unknown source map');
+    const template=unityStudio.studioTemplate157(source.map,source.solids);
+    const map=unityStudio.MapStudio157.normalize(raw,template);
+    settings.maps17[map.id]={map,solids:map.solids23};
+    return JSON.stringify({id:map.id,name:map.name,teamSize:map.teamSize});
+}
+function ashLayer(key){
+    if(!Object.hasOwn(editing,key))throw Error('Unknown layer');
+    return JSON.stringify(editing[key],null,2);
+}
+function ashReplaceLayer({key,value}){
+    if(!Object.hasOwn(editing,key)||!Array.isArray(editing[key])||!Array.isArray(value))throw Error('Expected a layer array');
+    const candidate={...editing,[key]:value},id=unityStudio.MapStudio157.source(candidate),source=settings.maps17[id];
+    unityStudio.MapStudio157.normalize(candidate,unityStudio.studioTemplate157(source.map,source.solids));
+    editing=candidate;
+    return JSON.stringify(editing);
+}
+function ashRestoreMap(raw){editing=raw;return JSON.stringify(editing);}
+function ashMapHandles(category){
+    const rows=[];
+    const add=(p,i,j)=>{if(p&&Number.isFinite(p.x)&&Number.isFinite(p.z))rows.push({x:p.x,z:p.z,i,j,label:p.id||category+' '+(i+1)});};
+    for(const [i,obj] of (Array.isArray(editing[category])?editing[category]:[]).entries()){
+        if(Array.isArray(obj.points))obj.points.forEach((p,j)=>add(p,i,j));else add(obj,i,-1);
+    }
+    return JSON.stringify({rows});
+}
+function ashMoveHandle({category,i,j,x,z}){
+    const entry=editing[category]?.[i],p=j<0?entry:entry?.points?.[j];
+    if(!p||!Number.isFinite(x)||!Number.isFinite(z))throw Error('Invalid control point');
+    const dx=x-p.x,dz=z-p.z;p.x=x;p.z=z;
+    if(j<0 && p.points28)for(const q of p.points28){q.x+=dx;q.z+=dz;}
+    return JSON.stringify(editing);
+}

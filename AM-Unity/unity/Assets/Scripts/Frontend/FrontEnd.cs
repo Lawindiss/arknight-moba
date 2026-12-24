@@ -1,0 +1,160 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using AshRules;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace AshLan
+{
+    public sealed partial class LanClient
+    {
+        RuleCatalog frontRules;
+        [NonSerialized] byte[] matchSettings;
+        MatchCatalog frontCatalog;
+        MatchCatalog BattleCatalog => localMatch?.Catalog ?? frontCatalog;
+        Texture2D deploymentCity;
+        float loadFraction;
+        string loadStage, loadFailure;
+        bool frontReady, frontTransition, initialSelection = true;
+
+        IEnumerator LoadFrontEnd()
+        {
+            RestoreTerminal();
+            loadFailure = null;
+            loadStage = "正在连接战术终端";
+            loadFraction = 0;
+            var art = Resources.LoadAsync<Texture2D>("FrontEnd/DeploymentCity");
+            yield return art;
+            deploymentCity = (Texture2D)art.asset;
+            loadFraction = .2f;
+            loadStage = "正在读取作战配置";
+            var config = Resources.LoadAsync<TextAsset>("Match/Config");
+            yield return config;
+            if (config.asset == null) { loadFailure = "未找到对局配置 Match/Config"; yield break; }
+
+            loadFraction = .48f;
+            loadStage = "正在编制干员与地图目录";
+            string json = ((TextAsset)config.asset).text;
+            var bindings = Resources.Load<TextAsset>("FrontEnd/Roster");
+            string rosterJson = bindings != null ? bindings.text : "{}";
+            bool unlocked = PlayerPrefs.GetInt("theresisTrial") == 1;
+#if UNITY_EDITOR_WIN
+            // Queue the default arena while the roster is loading. A menu visit
+            // must not instantiate the arena, start the VM or wait for this task.
+            if (!Application.isBatchMode)
+            {
+                Resources.LoadAsync<GameObject>("Battlefields/sanctuary-forest-185");
+                Resources.LoadAsync<GameObject>("Relief/Tideworks");
+            }
+#endif
+            var read = Task.Run(() => {
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+                var rules = RuleCatalog.ParseForMatch(json, out var settings);
+#else
+                var rules = RuleCatalog.Parse(json);
+                byte[] settings = null;
+#endif
+                return (rules, ProjectCatalog(rules, unlocked, JObject.Parse(rosterJson)), settings);
+            });
+            while (!read.IsCompleted) yield return null;
+            if (read.IsFaulted) { loadFailure = read.Exception.GetBaseException().Message; yield break; }
+            (frontRules, frontCatalog, matchSettings) = read.Result;
+
+            loadStage = "部署资源准备完毕";
+            loadFraction = 1;
+            yield return new WaitForSecondsRealtime(.30f);
+            frontReady = true;
+        }
+
+        static MatchCatalog ProjectCatalog(RuleCatalog rules, bool unlocked, JObject display)
+        {
+            var selectable = new HashSet<string>(unlocked ? rules.TrialUnlockedHeroIds : rules.DefaultHeroIds);
+            var cards = (display["heroes"] as JArray ?? new JArray()).ToDictionary(h => (string)h["id"]);
+            var heroIds = (display["heroes"] as JArray ?? new JArray()).Select(h => (string)h["id"])
+                .Intersect(rules.HeroIds).Union(rules.HeroIds);
+            var mapIds = (display["maps"] as JArray ?? new JArray()).Values<string>()
+                .Intersect(rules.MapIds).Union(rules.MapIds);
+            var items = rules.ShopItemIds.Select(id => {
+                var item = rules.GetItem(id);
+                return new ContentEntry { id = id, name = (string)item["name"], cost = (int?)item["cost"] ?? 0,
+                    category = (string)item["category"], group = (string)item["group"], desc = (string)item["desc"],
+                    unique = (bool?)item["unique"] ?? false, active = (string)item["effects160"]?["active"] };
+            }).ToArray();
+            var names = items.ToDictionary(i => i.id, i => i.name);
+            return new MatchCatalog {
+                items = items,
+                maps = mapIds.Select(id => {
+                    var map = rules.GetMap(id)["map"];
+                    return new ContentEntry { id = id, name = (string)map["name"], teamSize = (int)map["teamSize"] };
+                }).ToArray(),
+                heroes = heroIds.Select(id => {
+                    var h = rules.GetHero(id);
+                    string role = cards.TryGetValue(id, out var card) ? (string)card["role"] : null;
+                    return new ContentEntry { id = id, name = (string)h["name"], role = role ?? (string)h["role"],
+                        unavailable = !selectable.Contains(id),
+                        skills = h["skills"].Select(s => (string)s["name"]).ToArray(),
+                        aim = h["skills"].Select(NetworkProjection.Aim).ToArray(),
+                        skillDescriptions = h["skills"].Select(s => (string)s["desc"] ?? "").ToArray(),
+                        talents = (h["talents"] as JArray ?? new JArray()).Select(t => (string)t["name"] + "　" + (string)t["desc"]).ToArray(),
+                        build = ((h["recommendedBuild149m"] ?? (id=="theresis"?rules.GetHero("chen")["recommendedBuild149m"]:null)) as JArray
+                            ?? new JArray()).Values<string>().ToArray(),
+                        recommended = (h["recommendedBuild149m"] as JArray ?? new JArray()).Values<string>()
+                            .Select(item => names.TryGetValue(item, out var name) ? name : item).ToArray() };
+                }).ToArray()
+            };
+        }
+
+        bool EnsureLocalEngine()
+        {
+            if (localMatch == null) OpenLocal();
+            return localMatch != null;
+        }
+
+        void LaunchRulesPreview()
+        {
+            StartCoroutine(EnterRulesFromMenu());
+        }
+
+        IEnumerator EnterRulesFromMenu()
+        {
+            if (frontTransition) yield break;
+            frontTransition = true;
+            loadStage = "正在部署陈与训练场";
+            loadFraction = 0;
+            yield return null;
+            yield return null;
+            CloseLocal();
+            OpenRulesTraining();
+            frontTransition = false;
+        }
+
+        void DrawFrontEnd(float width, float height)
+        {
+            if (!frontReady || frontTransition) { DrawTerminal(width, height); return; }
+            if (!terminalEntered) { DrawTerminal(width, height); return; }
+            if (NeedsControlSetup || ControlsOpen) { DrawControlSetup(width, height); return; }
+            if (initialSelection)
+            {
+                initialSelection = false;
+                options.hero = "ulpian";
+                options.map = "sanctuary-forest-185";
+                options.summons = new[] { "flash", "ignite" };
+            }
+            GUI.enabled = !busy;
+            DrawSelection(width, height);
+            GUI.enabled = true;
+        }
+
+#if UNITY_EDITOR
+        public void DrawEditorLaunchPreview(float width, float height)
+        {
+            if (deploymentCity == null) deploymentCity = Resources.Load<Texture2D>("FrontEnd/DeploymentCity");
+            DrawTerminal(width, height, true);
+        }
+#endif
+
+    }
+}

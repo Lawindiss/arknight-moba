@@ -1,0 +1,79 @@
+{
+  "sourceId": "duskDrgn",
+  "role": "duskSummon1517",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 8.677246018572236,
+  "bodyWidth": 7.835195530726256,
+  "bodyHeight": 5.5,
+  "attackPoint": 0.4333333373069763,
+  "attackMarker": 0.4333333373069763,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 4,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4971750876754692,
+      "pivotY": 0.2077860230288181
+    },
+    {
+      "name": "Idle",
+      "duration": 4,
+      "sourceRow": 1,
+      "scale": 1,
+      "pivotX": 0.4971750876754692,
+      "pivotY": 0.2077860230288181
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.781069778855833,
+      "pivotX": 0.3733487639744518,
+      "pivotY": 0.3599715069403745
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.781069778855833,
+      "pivotX": 0.3733487639744518,
+      "pivotY": 0.3599715069403745
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.781069778855833,
+      "pivotX": 0.3733487639744518,
+      "pivotY": 0.3599715069403745
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.781069778855833,
+      "pivotX": 0.3733487639744518,
+      "pivotY": 0.3599715069403745
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 0.9862638679406924,
+      "pivotX": 0.5046444070931849,
+      "pivotY": 0.26534064436855354
+    },
+    {
+      "name": "Idle",
+      "duration": 4,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4971750876754692,
+      "pivotY": 0.2077860230288181
+    }
+  ]
+}

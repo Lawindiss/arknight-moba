@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_1526_sfsui",
+  "role": "bossSui",
+  "pages": 6,
+  "columns": 32,
+  "rows": 4,
+  "cellSize": 256,
+  "span": 14.88652037617555,
+  "bodyWidth": 10.292633228840126,
+  "bodyHeight": 14,
+  "attackPoint": 0.28571428710448155,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 16.66666603088379,
+      "pivotX": 0.49309842558826117,
+      "pivotY": 0.028301886792452935,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Idle",
+      "duration": 16.66666603088379,
+      "pivotX": 0.49309842558826117,
+      "pivotY": 0.028301886792452935,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Attack",
+      "duration": 3.2666666507720947,
+      "pivotX": 0.4469480579050915,
+      "pivotY": 0.07341401608203868,
+      "scale": 1.0669259287219248,
+      "sourceRow": 1
+    },
+    {
+      "name": "Skill_1",
+      "duration": 2,
+      "pivotX": 0.45591380797749376,
+      "pivotY": 0.028301886792452935,
+      "scale": 0.9999634135946965,
+      "sourceRow": 2
+    },
+    {
+      "name": "Skill_1",
+      "duration": 2,
+      "pivotX": 0.45591380797749376,
+      "pivotY": 0.028301886792452935,
+      "scale": 0.9999634135946965,
+      "sourceRow": 2
+    },
+    {
+      "name": "Skill_1",
+      "duration": 2,
+      "pivotX": 0.45591380797749376,
+      "pivotY": 0.028301886792452935,
+      "scale": 0.9999634135946965,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die_1",
+      "duration": 3.933333396911621,
+      "pivotX": 0.47539725127795684,
+      "pivotY": 0.028301886792452935,
+      "scale": 1.0019510134067182,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 16.66666603088379,
+      "pivotX": 0.49309842558826117,
+      "pivotY": 0.028301886792452935,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

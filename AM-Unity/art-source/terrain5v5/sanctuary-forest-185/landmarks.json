@@ -1,0 +1,14 @@
+{
+  "items": [
+    {"id": "dawn-abbey", "kind": "RoseChapel", "x": -104.148, "z": -69.136, "yaw": 25.35, "scale": 0.79},
+    {"id": "dawn-confectionery", "kind": "CakeKiosk", "x": -98.286, "z": -72.244, "yaw": 30.51, "scale": 0.87},
+    {"id": "dawn-orchard-gelato", "kind": "GelatoCart", "x": -3.459, "z": 107.75, "yaw": 0, "scale": 0.8},
+    {"id": "dawn-orchard-cakes", "kind": "CakeKiosk", "x": 3.683, "z": 107.75, "yaw": 0, "scale": 0.75},
+    {"id": "dawn-oratory", "kind": "VotivePavilion", "x": -96.967, "z": -33.039, "yaw": 18.12, "scale": 0.78},
+    {"id": "vespers-abbey", "kind": "RoseChapel", "x": 104.148, "z": 69.136, "yaw": 205.35, "scale": 0.79},
+    {"id": "vespers-confectionery", "kind": "CakeKiosk", "x": 98.286, "z": 72.244, "yaw": 210.51, "scale": 0.87},
+    {"id": "vespers-orchard-gelato", "kind": "GelatoCart", "x": 3.459, "z": -107.75, "yaw": 180, "scale": 0.8},
+    {"id": "vespers-orchard-cakes", "kind": "CakeKiosk", "x": -3.683, "z": -107.75, "yaw": 180, "scale": 0.75},
+    {"id": "vespers-oratory", "kind": "VotivePavilion", "x": 96.967, "z": 33.039, "yaw": 198.12, "scale": 0.78}
+  ]
+}

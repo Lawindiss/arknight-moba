@@ -1,0 +1,13 @@
+{
+  "summoners-rift-14-1": {
+    "seed": 417, "iterations": 110, "ridgeHeight": 0.78, "campHeight": 0.22, "riverHeight": -0.18,
+    "court": "#d3d7d7", "terrace": "#edeae4", "lane": "#e9e4d8", "water": "#78aaac", "gold": "#bba477", "inlay": "#8798ab"
+  },
+  "sanctuary-forest-185": {
+    "seed": 185, "iterations": 135, "ridgeHeight": 0.94, "campHeight": 0.26, "riverHeight": -0.22,
+    "court": "#dfb97f", "terrace": "#efe7d6", "lane": "#eee5d6", "curb": "#dfd3b4", "gold": "#c6994f", "inlay": "#968569",
+    "water": "#11858a", "shallows": "#8bd1ba", "silt": "#b9b588",
+    "olive": {"ground": "#a1b84f", "shade": "#4c7525", "leafBed": "#50852d", "leafTip": "#c6ce84", "treeBudget": 94},
+    "objectiveMedallionRadius": 6.45
+  }
+}

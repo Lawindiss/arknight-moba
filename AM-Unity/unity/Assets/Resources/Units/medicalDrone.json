@@ -1,0 +1,79 @@
+{
+  "sourceId": "healDrone1512",
+  "role": "medicalDrone",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 5.136263673465375,
+  "bodyWidth": 4.466113932062891,
+  "bodyHeight": 4.18,
+  "attackPoint": 0.35,
+  "attackMarker": null,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 1,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5000900437798627,
+      "pivotY": 0.14048917395703914
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "sourceId": "enemy_1216_cansld_2",
+  "role": "siege",
+  "team": "E",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 6.471610068269977,
+  "bodyWidth": 5.218505712723364,
+  "bodyHeight": 6.072,
+  "attackPoint": 0.555555542310079,
+  "attackMarker": 0.8333333134651184,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.5,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.506160315269058,
+      "pivotY": 0.030524665166564158
+    },
+    {
+      "name": "Move",
+      "duration": 1.2000000476837158,
+      "sourceRow": 1,
+      "scale": 1.0008348521895287,
+      "pivotX": 0.5133661229306865,
+      "pivotY": 0.032400557860980395
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.5,
+      "sourceRow": 2,
+      "scale": 1.2169449587974472,
+      "pivotX": 0.4932168673842244,
+      "pivotY": 0.11618494115502326
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.5,
+      "sourceRow": 2,
+      "scale": 1.2169449587974472,
+      "pivotX": 0.4932168673842244,
+      "pivotY": 0.11618494115502326
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.5,
+      "sourceRow": 2,
+      "scale": 1.2169449587974472,
+      "pivotX": 0.4932168673842244,
+      "pivotY": 0.11618494115502326
+    },
+    {
+      "name": "Attack_A",
+      "duration": 1.5,
+      "sourceRow": 2,
+      "scale": 1.2169449587974472,
+      "pivotX": 0.4932168673842244,
+      "pivotY": 0.11618494115502326
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.2599370568760562,
+      "pivotX": 0.5291150638511595,
+      "pivotY": 0.2242794128239935
+    },
+    {
+      "name": "Idle",
+      "duration": 1.5,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.506160315269058,
+      "pivotY": 0.030524665166564158
+    }
+  ]
+}

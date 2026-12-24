@@ -1,0 +1,119 @@
+const unityStudio=(()=>{const module={};
+const round=n=>+n.toFixed(8);
+function distanceToSegment(p,a,b){const dx=b.x-a.x,dz=b.z-a.z,den=dx*dx+dz*dz,t=den?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/den)):0;return Math.hypot(p.x-a.x-t*dx,p.z-a.z-t*dz);}
+function geometry1517(v,f){
+ if(Array.isArray(v))return v.map(a=>geometry1517(a,f));if(!v||typeof v!=='object')return v;
+ const o={};for(const[k,a]of Object.entries(v)){
+  if(/pixel|imageSize/i.test(k)||/^expansion\d+/.test(k)||['theme','amb','view9','styleSource28','compact29'].includes(k)){o[k]=structuredClone(a);continue;}
+  if((k==='pxPerWorldX'||k==='pxPerWorldZ')&&typeof a==='number'){o[k]=a/f;continue;}
+  if(typeof a==='number'&&['x','z','half','halfX','halfZ','laneW','riverW','laneHalf','r','rx','rz','radius','pitRadius','width','depth','nominalWidth','halfLength','halfWidth','laneHalfWidth'].includes(k))o[k]=a*f;
+  else o[k]=geometry1517(a,f);
+ }return o;
+}
+function collision157(map){
+ if(map.expansion1517&&!map.unscaledCollision1517){const factor=map.expansion1517.factor,raw=geometry1517(map,1/factor);delete raw.expansion1517;raw.unscaledCollision1517=true;return geometry1517(collision157(raw),factor);}
+
+ const scale=map.expansion149j.scale,H=map.halfX,raw=[];
+ const lanes=map.lanes.flatMap(l=>l.points.slice(1).map((b,i)=>({a:l.points[i],b})));
+ const distance=p=>Math.min(...lanes.map(s=>distanceToSegment(p,s.a,s.b)));
+ const add=(x,z,r)=>raw.push({x:round(x),z:round(z),r});
+ const building=(x,z,w,d)=>{for(let gx=x-w/2+1;gx<=x+w/2+1e-8;gx+=1.7)for(let gz=z-d/2+1;gz<=z+d/2+1e-8;gz+=1.7)add(gx,gz,1.15);};
+ const blocks=[[-54,12,5,9],[-38,26,8,4],[-15,-55,7,4]].map(([x,z,w,d])=>[x*scale,z*scale,w,d]).filter(([x,z,w,d])=>!map.camps.some(c=>Math.hypot(Math.max(0,Math.abs(c.x-x)-w/2),Math.max(0,Math.abs(c.z-z)-d/2))<8.6));
+ for(const sign of[-1,1])for(const[x,z,w,d]of blocks)building(x*sign,z*sign,w,d);
+ for(const sign of[-1,1])for(const v of[-48,-24,0,24,48]){building(v*scale,75*scale*sign,12,6);building(75*scale*sign,v*scale,6,12);}
+ for(const c of map.camps)for(let j=5;j<20;j++){const a=c.open+j*Math.PI/12,x=c.x+Math.cos(a)*(c.pitRadius??7.6)*(6.4/7.6),z=c.z+Math.sin(a)*(c.pitRadius??7.6)*(6.4/7.6);if(distance({x,z})<8.3||Math.abs(x+z)/Math.SQRT2<9.8)continue;add(x,z,1);}
+ for(const sign of[-1,1])for(const[x,z]of[[-48,43],[-43,51],[-22,49]]){const p={x:x*scale*sign,z:z*scale*sign};if(distance(p)>=10)add(p.x,p.z,1.8);}
+ for(const o of map.objectives||[])for(let i=0;i<12;i++){if([1,2,7,8].includes(i))continue;const a=i*Math.PI/6;add(o.x+Math.cos(a)*10.2,o.z+Math.sin(a)*10.2,1);}
+ for(const w of map.jungleWalls){const n=Math.ceil(Math.hypot(w.b.x-w.a.x,w.b.z-w.a.z)/1.2);for(let j=0;j<=n;j++)add(w.a.x+(w.b.x-w.a.x)*j/n,w.a.z+(w.b.z-w.a.z)*j/n,w.width/2);}
+ const clear=(map.laneW||16)/2+2,river=(map.riverW||18)/2+1.5;
+ const corridors=[...lanes.map(s=>({...s,r:map.laneW/2})),{a:map.allyBase,b:map.enemyBase,r:clear},{a:{x:-H,z:-H},b:{x:H,z:H},r:clear},{a:{x:-H,z:H},b:{x:H,z:-H},r:river}];
+ const positive=[];
+ for(const p of raw){if(!map.editor157?.geometryChanged&&!(p.x>0||(p.x===0&&p.z>=0)))continue;if(corridors.some(s=>distanceToSegment(p,s.a,s.b)<s.r+p.r))continue;if(positive.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<Math.min(p.r,q.r)*.9))continue;positive.push(p);}
+ if(map.editor157?.geometryChanged)return positive;
+ return positive.flatMap(p=>p.x===0&&p.z===0?[p]:[p,{x:-p.x,z:-p.z,r:p.r}]);
+}
+/* Shared editor / offline / server schema. Only trusted catalogs provide art and rules. */
+/* v1.6: one geometry contract for arena import, editor, server and client. */
+const Arena160=(()=>{
+ const id='summoners-rift-14-1',copy=o=>JSON.parse(JSON.stringify(o));
+ function inside(p,ps){let yes=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b=ps[j];if((a.z>p.z)!==(b.z>p.z)&&p.x<(b.x-a.x)*(p.z-a.z)/(b.z-a.z)+a.x)yes=!yes;}return yes;}
+ function segment(p,a,b){const x=b.x-a.x,z=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z||1)));return Math.hypot(p.x-a.x-t*x,p.z-a.z-t*z);}
+ function is(m){return m?.arena160===true||m?.id===id||m?.id==='custom-'+id||m?.sourceMapId157===id;}
+ function normalize(raw,base){
+  const m=copy(raw),h=m.halfX;if(!Number.isFinite(h)||h<80||h>180)throw Error('竞技场尺寸须为 80～180');
+  const point=p=>{if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||Math.abs(p.x)>h+.0001||Math.abs(p.z)>h+.0001)throw Error('地图坐标超出边界');};
+  if(typeof m.name!=='string'||!m.name.trim()||m.name.length>40||/[<>\x00-\x1f]/.test(m.name))throw Error('地图名称不正确');
+  for(const [key,max]of [['walls23',160],['brushes',160],['surfaces28',512],['camps',60],['objectives',8],['crabs',12],['landmarks28',128],['towersA',32],['towersE',32],['fountains28',2]]){if(!Array.isArray(m[key])||m[key].length>max)throw Error('地图字段无效：'+key);for(const q of m[key]){if(q.points||q.points28){const a=q.points||q.points28;if(a.length<3||a.length>12000)throw Error('多边形顶点数量无效');a.forEach(point);}else point(q);}}
+  point(m.allyBase);point(m.enemyBase);if(m.lanes?.length!==3)throw Error('竞技场必须保留三路');for(const l of m.lanes){if(!['top','mid','bot'].includes(l.id)||l.points.length<2||l.points.length>64)throw Error('兵线路点无效');l.points.forEach(point);}
+  for(const p of [...m.camps,...m.objectives])if(!['blue','red','wolf','gromp','golem','raptor'].includes(p.kind))throw Error('无效的营地模型');
+  for(const t of [...m.towersA,...m.towersE])if(!(t.range>=1&&t.range<=40&&t.hp>0&&t.hp<=100000&&t.ad>=0&&t.ad<=10000))throw Error('防御塔参数无效');
+  for(const w of m.walls23)if(!Array.isArray(w.points)||!Number.isFinite(w.height)||w.height<.2||w.height>15)throw Error('墙体高度须为 0.2～15');
+  for(const b of m.brushes)if(b.points28&&!Array.isArray(b.points28)||b.a!=null&&!Number.isFinite(b.a))throw Error('草丛参数无效');
+  for(const f of m.fountains28)if(!['A','E'].includes(f.team)||!Number.isFinite(f.radius)||f.radius<2||f.radius>30)throw Error('泉水参数无效');
+  if(m.fountains28.length!==2||new Set(m.fountains28.map(f=>f.team)).size!==2)throw Error('须保留双方各一处泉水');
+  if(m.paving28){const p=m.paving28;if(p.palette?.length>32||p.palette?.some(c=>!/^#[0-9a-f]{6}$/i.test(c)))throw Error('石板配色无效');for(const a of [p.underlay,p.tiles]){if(!Array.isArray(a)||a.length>16000)throw Error('石板数量无效');for(const t of a){if(t.p.length<3||t.p.length>2048||!Number.isInteger(t.c)||t.c<0||t.c>=p.palette.length)throw Error('石板参数无效');t.p.forEach(v=>point({x:v[0],z:v[1]}));}}}
+  m.arena160=true;const source185=(raw.sourceMapId157==='sanctuary-forest-185'||raw.id==='sanctuary-forest-185'||raw.id==='custom-sanctuary-forest-185')?'sanctuary-forest-185':id;m.id='custom-'+source185;m.sourceMapId157=source185;m.layout='ark-three-lane';m.mode='standard';m.teamSize=5;m.half=m.halfZ=h;m.view9={az:Math.PI*1.5,el:.78,north:'x',east:'z'};
+  m.arenaDecor160=copy(base?.arenaDecor160||raw.arenaDecor160||[]);m.theme=copy(base?.theme||m.theme);if(base?.mob)m.mob=copy(base.mob);m.solids23=solids(m);m.solids149j=copy(m.solids23);return m;
+ }
+ function warnings(m){const messages=[];for(const q of [...m.camps,...m.objectives,...m.crabs])if(m.walls23.some(w=>w.collision!==false&&w.blocking28!==false&&inside(q,w.points)))messages.push((q.name||q.id||'营地')+'中心落在阻挡墙体内，请调整位置');for(const l of m.lanes)for(const q of l.points.slice(1,-1))if(m.walls23.some(w=>w.collision!==false&&w.blocking28!==false&&inside(q,w.points))){messages.push(l.id+'路存在墙内路点，兵线会尝试绕行');break;}return [...new Set(messages)];}
+ function solids(m){const out=[],seen=new Set;for(const w of m.walls23||[]){if(w.collision===false||w.blocking28===false)continue;for(let i=0;i<w.points.length;i++){const a=w.points[i],b=w.points[(i+1)%w.points.length],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/1.1));for(let j=0;j<n;j++){const x=+(a.x+(b.x-a.x)*j/n).toFixed(4),z=+(a.z+(b.z-a.z)*j/n).toFixed(4),k=x+','+z;if(!seen.has(k)){seen.add(k);out.push({x,z,r:.22,sourceWall28:w.id});}}}}return out;}
+ return {id,is,copy,inside,segment,normalize,solids,warnings};
+})();
+
+const MAP_STUDIO_IDS157=['sanctuary-forest-185','summoners-rift-14-1','chernobog-crossing','chernobog-industrial','chernobog-painted','prts-duel149h'];
+const MapStudio157=(()=>{
+ const clone=o=>JSON.parse(JSON.stringify(o)),round=n=>+n.toFixed(8);
+ const customId=id=>'custom-'+id;
+ const source=raw=>MAP_STUDIO_IDS157.find(id=>id===(raw?.sourceMapId157||raw?.sourceMapId28||raw?.id))||null;
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ function polygons(walls,duel,scale1517=1){
+  const out=[],step=1.6*scale1517,r=(duel?.78:.9)*scale1517;
+  for(const w of walls||[]){if(w.collision===false||w.blocking28===false)continue;const ps=w.points;
+   for(let x=Math.min(...ps.map(p=>p.x));x<=Math.max(...ps.map(p=>p.x));x+=step)for(let z=Math.min(...ps.map(p=>p.z));z<=Math.max(...ps.map(p=>p.z));z+=step)if(MapStudio25.inside({x,z},ps)){out.push({x:round(x),z:round(z),r,sourceWall28:w.id,boss:!!w.boss});if(out.length>24000)throw Error('墙体面积过大，请减少墙体后再保存');}
+  }return out;
+ }
+ function normalize(raw,base){
+  if(Arena160.is(raw))return Arena160.normalize(raw,base);
+  const id=source(raw);if(!id)return MapStudio25.normalize(raw,base);
+  if(!base||base.id!==id)throw Error('未找到对应的当前版本底图');
+  const m=clone(base),duel=id==='prts-duel149h';if(!raw.expansion1517)delete m.expansion1517;
+  const num=(v,min,max,label)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)throw Error(label+' 必须为 '+min+'～'+max+' 的数字');return v;};
+  const text=(v,label,max=40)=>{if(typeof v!=='string'||!v.trim()||v.length>max||/[<>\x00-\x1f]/.test(v))throw Error(label+'格式不正确');return v.trim();};
+  const arr=(v,min,max,label)=>{if(!Array.isArray(v)||v.length<min||v.length>max)throw Error(label+'数量应为 '+min+'～'+max);return v;};
+  const h=num(raw.halfX,80,180,'地图半径'),pt=p=>({x:num(p?.x,-h+.1,h-.1,'X 坐标'),z:num(p?.z,-h+.1,h-.1,'Z 坐标')});
+  const uid=(s,f)=>typeof s==='string'&&/^[\w-]{1,100}$/.test(s)?s:f;
+  const point=(p,keys=[])=>{const out=pt(p);if(p.id)out.id=uid(p.id,'point');for(const k of keys)if(p[k]!==undefined)out[k]=p[k];return out;};
+  const kind=v=>{if(!['blue','red','wolf','raptor','golem','gromp'].includes(v))throw Error('无效野怪类型');return v;};
+  m.id=customId(id);m.sourceMapId157=id;m.version='editor-1.5.7';m.name=text(raw.name,'地图名称');m.half=m.halfX=m.halfZ=h;
+  m.brief17='地图工作室 · '+(duel?'1V1':'5V5');m.rules17='自定义布局 · '+(duel?'单路双人':'三路十人');
+  m.mode=duel?'duel':'standard';m.teamSize=duel?1:5;m.art17=base.art17;
+  m.laneW=num(raw.laneW,6,24,'道路宽度');m.laneHalf=m.laneW/2;m.riverW=duel?0:num(raw.riverW,6,26,'河道宽度');
+  m.allyBase=pt(raw.allyBase);m.enemyBase=pt(raw.enemyBase);
+  m.lanes=arr(raw.lanes,duel?1:3,duel?1:3,'兵线').map((l,i)=>({id:duel?'mid':['top','mid','bot'][i],points:arr(l.points,2,32,'兵线路点').map(pt)}));
+  // The three native art variants share the authored diagonal river; 1V1 has no river.
+  m.river23=duel?[]:(raw.river23?.length?raw.river23.map(pt):[{x:-h+.1,z:h-.1},{x:h-.1,z:-h+.1}]);
+  for(const key of ['towersA','towersE'])m[key]=arr(raw[key],1,16,'防御塔').map((p,i)=>{const o=point(p);o.id=uid(p.id,key+'-'+i);o.range=num(p.range,8,30,'防御塔范围');o.inner=!!p.inner;o.lane=duel?'mid':['top','mid','bot'].includes(p.lane)?p.lane:'mid';for(const[k,lo,hi]of [['hp',100,50000],['ad',0,5000],['armor',0,1000],['mr',0,1000]])if(p[k]!==undefined)o[k]=num(p[k],lo,hi,'防御塔 '+k);return o;});
+  m.camps=arr(raw.camps,0,duel?0:30,'野怪营地').map((p,i)=>({...pt(p),id:uid(p.id,'camp-'+i),kind:kind(p.kind),team:p.team==='E'?'E':'A',open:num(p.open??0,-Math.PI*4,Math.PI*4,'营地开口方向'),pitRadius:num(p.pitRadius??7.6,4,15,'营地半径')}));
+  m.objectives=arr(raw.objectives,0,duel?0:4,'首领').map((p,i)=>({...pt(p),id:uid(p.id,'boss-'+i),kind:kind(p.kind),name:text(p.name,'首领名称'),label:text(p.label||p.name,'首领标签'),hp:num(p.hp,1000,50000,'首领生命')}));
+  if(new Set(m.objectives.map(p=>p.id)).size!==m.objectives.length)throw Error('首领 ID 不可重复');
+  m.crabs=arr(raw.crabs,0,duel?0:6,'河蟹').map(p=>({...pt(p),hp:num(p.hp??1200,100,10000,'河蟹生命'),gold:num(p.gold??150,0,1000,'河蟹奖励')}));
+  m.brushes=arr(raw.brushes,0,100,'草丛').map((p,i)=>({...pt(p),id:uid(p.id,'brush-'+i),kind:typeof p.kind==='string'?p.kind:'custom',rx:num(p.rx,1,30,'草丛 X 半径'),rz:num(p.rz,1,30,'草丛 Z 半径'),a:num(p.a??0,-Math.PI*2,Math.PI*2,'草丛方向')}));
+  m.fountains28=arr(raw.fountains28,2,2,'泉水').map((p,i)=>({...pt(p),team:p.team==='E'?'E':'A',radius:num(p.radius??7.2,3,20,'泉水半径')}));if(new Set(m.fountains28.map(p=>p.team)).size!==2)throw Error('泉水应分别属于红蓝两方');
+  m.jungleWalls=arr(raw.jungleWalls||[],0,duel?0:150,'野区实体墙').map((w,i)=>({id:uid(w.id,'ridge-edit-'+i),kind:typeof w.kind==='string'?w.kind:'edge',a:pt(w.a),b:pt(w.b),width:num(w.width,1,15,'墙体厚度'),height:num(w.height,.2,10,'墙体高度')}));
+  for(const w of m.jungleWalls)if(Math.hypot(w.a.x-w.b.x,w.a.z-w.b.z)<.1)throw Error('墙体两端不可重合');
+  m.walls23=arr(raw.walls23||[],0,100,'多边形墙体').map((w,i)=>{const points=arr(w.points,3,100,'墙顶点').map(pt);let area=0;for(let a=0;a<points.length;a++){const p=points[a],q=points[(a+1)%points.length];area+=p.x*q.z-q.x*p.z;for(let b=a+2;b<points.length;b++){if(a===0&&b===points.length-1)continue;const r=points[b],s=points[(b+1)%points.length],cross=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);if(cross(p,q,r)*cross(p,q,s)<0&&cross(r,s,p)*cross(r,s,q)<0)throw Error('墙体顶点不可交叉');}}if(Math.abs(area)<.1)throw Error('墙体面积过小');return{id:uid(w.id,'wall-'+i),points,height:num(w.height,.2,10,'墙高'),collision:w.collision!==false&&w.blocking28!==false,blocking28:w.collision!==false&&w.blocking28!==false,boss:!!w.boss};});
+  const geometry=['halfX','laneW','riverW','allyBase','enemyBase','lanes','camps','objectives','jungleWalls','walls23'];
+  const shape=o=>Object.fromEntries(geometry.map(k=>[k,k==='camps'?(o[k]||[]).map(({x,z,open,pitRadius})=>({x,z,open,pitRadius})):k==='walls23'?(o[k]||[]).map(({points,height,collision,blocking28})=>({points,height,collision:collision!==false&&blocking28!==false})):o[k]||[]]));
+  m.editor157={version:1,source:id,geometryChanged:!same(shape(m),shape(base)),symmetry:raw.editor157?.symmetry!==false};
+  let solids;if(!m.editor157.geometryChanged)solids=clone(base.solids149j||base.solids23||[]);else if(duel)solids=polygons(m.walls23,true,m.expansion1517?.factor||1);else solids=collision157(m).concat(polygons(m.walls23,false,m.expansion1517?.factor||1));
+  m.solids23=solids;if(!duel)m.solids149j=clone(solids);
+  return m;
+ }
+ function warnings(m){if(Arena160.is(m))return Arena160.warnings(m);const messages=MapStudio25.warnings(m),all=m.solids23||[];for(const k of ['camps','brushes','towersA','towersE'])for(const p of m[k]||[]){const opposite=k==='towersA'?'towersE':k==='towersE'?'towersA':k;if(!(m[opposite]||[]).some(q=>Math.hypot(p.x+q.x,p.z+q.z)<.3))messages.push({p,text:'中心对称提示：'+k+' 缺少对侧点位'});}return messages;}
+ return {clone,customId,source,normalize,warnings,polygons};
+})();
+if(typeof module!=='undefined')module.exports=MapStudio157;
+
+function studioTemplate157(map,solids){const m=JSON.parse(JSON.stringify(map));m.sourceMapId157=m.id;m.walls23=m.walls23||[];m.jungleWalls=m.jungleWalls||[];m.river23=m.river23||[{x:-m.halfX+.1,z:m.halfX-.1},{x:m.halfX-.1,z:-m.halfX+.1}];m.fountains28=m.fountains28||['A','E'].map(team=>{const b=team==='A'?m.allyBase:m.enemyBase,d=Math.hypot(b.x,b.z)||1;return{x:b.x+b.x/d*15,z:b.z+b.z/d*15,team,radius:7.2}});for(const k of ['camps','crabs','towersA','towersE','fountains28'])m[k].forEach((p,i)=>p.id=p.id||k+'-'+i);m.solids23=JSON.parse(JSON.stringify(solids||m.solids149j||m.solids23||[]));return m;}
+
+return {studioTemplate157,MapStudio157};})();

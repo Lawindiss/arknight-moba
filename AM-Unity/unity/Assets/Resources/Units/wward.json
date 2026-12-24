@@ -1,0 +1,79 @@
+{
+  "sourceId": "wward",
+  "role": "wward",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 4.796407901642728,
+  "bodyWidth": 4.503669391213829,
+  "bodyHeight": 4.092,
+  "attackPoint": 0.016393443734230663,
+  "attackMarker": 0.03333333507180214,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 2,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    },
+    {
+      "name": "Idle",
+      "duration": 2,
+      "sourceRow": 1,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    },
+    {
+      "name": "Attack",
+      "duration": 2.0333333015441895,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    },
+    {
+      "name": "Attack",
+      "duration": 2.0333333015441895,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    },
+    {
+      "name": "Attack",
+      "duration": 2.0333333015441895,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    },
+    {
+      "name": "Attack",
+      "duration": 2.0333333015441895,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    },
+    {
+      "name": "Idle",
+      "duration": 2,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.07343077528930281
+    }
+  ]
+}

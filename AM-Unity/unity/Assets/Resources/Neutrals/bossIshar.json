@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_2039_syskad",
+  "role": "bossIshar",
+  "pages": 1,
+  "columns": 32,
+  "rows": 4,
+  "cellSize": 256,
+  "span": 14.871369294605808,
+  "bodyWidth": 14,
+  "bodyHeight": 12.173621583429474,
+  "attackPoint": 0.4999999850988392,
+  "clips": [
+    {
+      "name": "Idle_02",
+      "duration": 2,
+      "pivotX": 0.5228782163266258,
+      "pivotY": 0.08765546830175674,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Move_02",
+      "duration": 5.833333492279053,
+      "pivotX": 0.514358210992066,
+      "pivotY": 0.0806550487330927,
+      "scale": 1.0174543755311725,
+      "sourceRow": 1
+    },
+    {
+      "name": "Attack_02",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.5578066209470731,
+      "pivotY": 0.17366719145475845,
+      "scale": 1.150960453789554,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack_02",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.5578066209470731,
+      "pivotY": 0.17366719145475845,
+      "scale": 1.150960453789554,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack_02",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.5578066209470731,
+      "pivotY": 0.17366719145475845,
+      "scale": 1.150960453789554,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack_02",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.5578066209470731,
+      "pivotY": 0.17366719145475845,
+      "scale": 1.150960453789554,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die_02",
+      "duration": 1,
+      "pivotX": 0.5752110823873762,
+      "pivotY": 0.20868650408913925,
+      "scale": 1.2769917269409974,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle_02",
+      "duration": 2,
+      "pivotX": 0.5228782163266258,
+      "pivotY": 0.08765546830175674,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "sourceId": "enemy_1350_mgcshp",
+  "role": "costStar",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 6.894745253214674,
+  "bodyWidth": 6.448208937315561,
+  "bodyHeight": 6.072,
+  "attackPoint": 0.5,
+  "attackMarker": 0.5,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.500315586982126,
+      "pivotY": 0.05970157043704111
+    },
+    {
+      "name": "Move",
+      "duration": 0.9333333373069763,
+      "sourceRow": 1,
+      "scale": 1.0020303595415334,
+      "pivotX": 0.4992531732511734,
+      "pivotY": 0.07264628913659166
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.1229363196274678,
+      "pivotX": 0.4519853445641576,
+      "pivotY": 0.08793703622997712
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.1229363196274678,
+      "pivotX": 0.4519853445641576,
+      "pivotY": 0.08793703622997712
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.1229363196274678,
+      "pivotX": 0.4519853445641576,
+      "pivotY": 0.08793703622997712
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.1229363196274678,
+      "pivotX": 0.4519853445641576,
+      "pivotY": 0.08793703622997712
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.0530563272459472,
+      "pivotX": 0.4763822524146118,
+      "pivotY": 0.11012714457806799
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.500315586982126,
+      "pivotY": 0.05970157043704111
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "heroes": [
+    {
+      "id": "ulpian",
+      "role": "战士 · 特种"
+    },
+    {
+      "id": "wisdel",
+      "role": "狙击 · 投掷手"
+    },
+    {
+      "id": "eyja",
+      "role": "术士"
+    },
+    {
+      "id": "saria",
+      "role": "辅助"
+    },
+    {
+      "id": "ascln",
+      "role": "特种 · 打野"
+    },
+    {
+      "id": "hsguma",
+      "role": "重装 · 辅助"
+    },
+    {
+      "id": "typhon",
+      "role": "狙击 · ADC"
+    },
+    {
+      "id": "logos",
+      "role": "术士 · 中路"
+    },
+    {
+      "id": "surtr",
+      "role": "源石技艺战士 · 特种"
+    },
+    {
+      "id": "zuole",
+      "role": "战士 · 上单"
+    },
+    {
+      "id": "mlynar",
+      "role": "灵活特种 · 切入／追击／侧翼剑气"
+    },
+    {
+      "id": "mon3tr",
+      "role": "辅助 / 战士"
+    },
+    {
+      "id": "exusiai",
+      "role": "弹药持续狙击 · 下路"
+    },
+    {
+      "id": "dionysus",
+      "role": "神经损伤控制术士 · 中路"
+    },
+    {
+      "id": "wang",
+      "role": "棋阵控制术师 · 中路／辅助"
+    },
+    {
+      "id": "ines",
+      "role": "先锋 · 影哨侦察／游走回费"
+    },
+    {
+      "id": "schwarz",
+      "role": "狙击 · 破甲爆发／六发重弩"
+    },
+    {
+      "id": "ceobe",
+      "role": "术师 · 剥壳连击／三种投掷武器"
+    },
+    {
+      "id": "bagpipe",
+      "role": "先锋 · 弹药突击／近战打野"
+    },
+    {
+      "id": "haruka",
+      "role": "辅助 · 浮泡守护／击飞控制"
+    },
+    {
+      "id": "chen",
+      "role": "近卫 · 剑意斗士／连续斩击"
+    },
+    {
+      "id": "swire2",
+      "role": "特种 · 行商／布阵控制与近战支援"
+    },
+    {
+      "id": "silence2",
+      "role": "辅助 · 庇护支援／濒死保护"
+    },
+    {
+      "id": "amiya",
+      "role": "三形态 · 中路／近卫／支援"
+    },
+    {
+      "id": "mudrock",
+      "role": "重装 · 石盾反击／蓄势控场"
+    },
+    {
+      "id": "cqbw",
+      "role": "狙击 · 机动爆破／控制衔接"
+    },
+    {
+      "id": "gdglow",
+      "role": "源石技艺 · 中路／全图支援"
+    },
+    {
+      "id": "dusk",
+      "role": "源石技艺 · 中路／范围收割"
+    },
+    {
+      "id": "nearl2",
+      "role": "近卫 · 上路／全图支援"
+    },
+    {
+      "id": "gladiia",
+      "role": "上路／打野 · 持续续航、牵引开团"
+    },
+    {
+      "id": "jian",
+      "role": "战士|刺客"
+    },
+    {
+      "id": "texas2",
+      "role": "特种 · 法术刺客"
+    },
+    {
+      "id": "theresis",
+      "role": "战士|刺客"
+    },
+    {
+      "id": "viviana",
+      "role": "战士|法师"
+    }
+  ],
+  "maps": [
+    "sanctuary-forest-185",
+    "summoners-rift-14-1",
+    "prts-duel149h"
+  ]
+}

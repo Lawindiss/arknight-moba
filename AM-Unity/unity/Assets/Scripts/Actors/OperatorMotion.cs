@@ -1,0 +1,256 @@
+using System;
+using UnityEngine;
+
+namespace AshLan
+{
+    [Serializable] public class TexasPose { public int slot; public float startedAt,until; }
+    [Serializable] public class TexasMotion
+    {
+        public TexasPose animation;
+        public float rUntil,eRecastUntil;
+        public bool eRecastAvailable;
+    }
+    public partial class Unit { public TexasMotion texas193; }
+
+    // The rules' face flag is based on Z. In this camera X is horizontal.
+    // Use confirmed travel for direction, and only distance actually drawn for steps.
+    internal struct OperatorStride
+    {
+        Vector2 foot;
+        float phase;
+        bool travelling;
+        public bool Left { get; private set; }
+
+        // One cycle is both footfalls. The baked stride is the combined ankle
+        // excursion at the standard 7.5 scale. Limit cadence for shorter rigs
+        // so a fast unit still shows each foot planting at game-view scale.
+        public static float ClipDistance(float stride,int cycles)
+        {
+            float distance=stride>0?Mathf.Clamp(1.65f*stride,4.1f,5.6f):4.6f;
+            return distance*Mathf.Max(cycles,1);
+        }
+
+        public bool Observe(Unit previous,Unit unit,float span)
+        {
+            var next=new Vector2(unit.x,unit.z);
+            bool continuous=previous!=null && previous.alive && unit.alive && previous.team==unit.team &&
+                previous.spawnVersion163==unit.spawnVersion163 && span>=0 && span<=.251f;
+            var delta=continuous?next-new Vector2(previous.x,previous.z):Vector2.zero;
+            float distanceSq=delta.sqrMagnitude;
+            if(continuous && span==0 && distanceSq==0)return travelling;
+            float speed=unit.speed>0?unit.speed:12f;
+            float limit=span*speed*1.8f+.01f;
+            if(!continuous || distanceSq>limit*limit)
+            {
+                this=default;
+                foot=next;
+                Left=unit.face<0;
+                return false;
+            }
+            // Ignore tiny collision corrections when inferring a chase from idle.
+            float minimum=span*speed*.12f;
+            travelling=distanceSq>minimum*minimum;
+            if((travelling || unit.anim=="move") && Mathf.Abs(delta.x)>.01f &&
+                Mathf.Abs(delta.x)>.12f*Mathf.Abs(delta.y))Left=delta.x<0;
+            return travelling;
+        }
+
+        public void ActionFacing(bool left) => Left=left;
+
+        public float Sample(Vector3 displayed,float clipDistance,bool moving)
+        {
+            var next=new Vector2(displayed.x,displayed.z);
+            phase=moving?Mathf.Repeat(phase+Vector2.Distance(foot,next)/clipDistance,1):0;
+            foot=next;
+            return phase;
+        }
+    }
+
+    // Times are in match seconds. Network latency, pause and replay speed do not
+    // change the point in a clip corresponding to an authoritative snapshot.
+    public sealed class OperatorMotion
+    {
+        public struct Pose
+        {
+            public int row;
+            public float normalized;
+            readonly float speed,limit;
+            readonly bool loop;
+            public Pose(int row,float normalized,float speed=0,float limit=1,bool loop=false)
+            { this.row=row;this.normalized=normalized;this.speed=speed;this.limit=limit;this.loop=loop; }
+            public float At(float elapsed)
+            {
+                float phase=normalized+Mathf.Max(0,elapsed)*speed;
+                return loop?Mathf.Repeat(phase,1):Mathf.Min(limit,phase);
+            }
+        }
+
+        int lastEvent,interruptedAttack,actionRow=-1,lastLocomotion=-1;
+        float lastTime=float.NegativeInfinity,actionStart,actionDuration,locomotionStart,deathTime;
+        bool alive,eventWindup,stunned;
+        float stunStart;
+        int aimedAttack;
+        bool attackLeft;
+
+        // A client can join mid-swing or skip the opening event. Use only
+        // visible coordinates and lock the direction once per attack.
+        internal void RecoverAim(Unit unit,Unit[] visible)
+        {
+            var attack=unit.attack188;
+            if(attack==null || attack.id<=0 || attack.id==aimedAttack ||
+                string.IsNullOrEmpty(attack.target))return;
+            foreach(var other in visible)
+            {
+                if(other.id!=attack.target)continue;
+                if(Mathf.Abs(other.x-unit.x)>.05f)
+                {
+                    aimedAttack=attack.id;
+                    attackLeft=other.x<unit.x;
+                }
+                break;
+            }
+        }
+
+        internal bool AttackLeft(Unit unit) =>
+            aimedAttack!=0 && aimedAttack==unit.attack188?.id ? attackLeft : unit.face<0;
+        float hitTime=float.NegativeInfinity;
+        float texasCancel=float.NegativeInfinity;
+        const float HitSeconds=.16f;
+        public float HitIntensity(float time) => alive?Mathf.Clamp01(1-(time-hitTime)/HitSeconds):0;
+
+        public void Reset()
+        {
+            texasCancel=float.NegativeInfinity;
+            lastTime=hitTime=float.NegativeInfinity;aimedAttack=lastEvent=interruptedAttack=0;actionRow=lastLocomotion=-1;alive=eventWindup=stunned=false;
+        }
+
+        public Pose Sample(Unit unit,CombatEvent[] events,float now,float[] durations,float attackPoint,
+            bool hasHitClip=false,bool hasStunClip=false,bool travelling=false)
+        {
+            if(now<lastTime)Reset();
+            bool first=float.IsNegativeInfinity(lastTime),revived=!first && !alive && unit.alive;
+            if(!unit.alive && (first || alive))
+                deathTime=first?now-durations[6]:now;
+            if(revived){aimedAttack=0;actionRow=lastLocomotion=-1;hitTime=float.NegativeInfinity;eventWindup=false;interruptedAttack=0;}
+            alive=unit.alive;
+            foreach(var e in events??Array.Empty<CombatEvent>())
+            {
+                if(e.id<=lastEvent || e.time>now+.0001f)continue;
+                lastEvent=e.id;
+                if(!alive && e.to==unit.id && e.type=="heroKill36"){deathTime=e.time;continue;}
+                if(alive && e.to==unit.id && e.type=="hit" && e.n>0 && (!revived || e.time>lastTime))hitTime=e.time;
+                if(e.from!=unit.id || !alive || revived && e.time<=lastTime)continue;
+                if(unit.hero=="texas2" && e.type=="texas193" && e.phase=="cancel" && e.slot==0)
+                    texasCancel=e.time;
+                int slot=e.type=="skill"?e.slot:SkillEventRouter.SpecialCastSlot(e);
+                if((uint)slot<3 && (e.type=="skill" || string.IsNullOrEmpty(e.hero) || e.hero==unit.hero))
+                {
+                    if(unit.hero=="logos" && e.life>0 && unit.logos195?.life>0 && e.life!=unit.logos195.life)continue;
+                    actionRow=3+slot;actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
+                }
+                else if(e.type=="attack" && e.attack188Id==0)
+                {
+                    actionRow=2;
+                    actionDuration=e.attackDuration153>0?e.attackDuration153:durations[2];
+                    actionStart=eventWindup?e.time-Mathf.Clamp01(attackPoint)*actionDuration:e.time;
+                    eventWindup=false;
+                }
+                else if(e.type=="attackWindup188")
+                {
+                    if(e.attack188Id>0 && !string.IsNullOrEmpty(e.to) && Mathf.Abs(e.x-unit.x)>.05f)
+                    {
+                        aimedAttack=e.attack188Id;
+                        attackLeft=e.x<unit.x;
+                    }
+                    eventWindup=unit.attack188==null;
+                    actionRow=eventWindup?2:-1;actionStart=e.time;actionDuration=durations[2];
+                }
+                else if(e.type=="attackCancel188" && eventWindup){actionRow=-1;eventWindup=false;}
+            }
+            lastTime=now;
+            if(alive && unit.stun>0 && !stunned)stunStart=now;
+            stunned=alive && unit.stun>0;
+            if(!alive){actionRow=-1;return Once(6,now-deathTime,durations[6]);}
+
+            // An interrupted cast may still be in a seek frame's event window.
+            var logos=unit.logos195;
+            if(unit.hero=="logos" && logos?.life>0 && actionRow>=3 && !logos.Active(actionRow-3))actionRow=-1;
+            var attack=unit.attack188;
+            // Explicit pursuit can advance a hero while the snapshot still says
+            // idle and carries the previous attack's recovery. Never replace a
+            // fresh windup, an active cast or a timed skill with inferred steps.
+            bool protectedAction=(attack?.phase=="windup" && now<attack.endAt) ||
+                ((eventWindup || actionRow>=3) && now-actionStart<actionDuration);
+            bool walking=unit.anim=="move" || (travelling && unit.anim=="idle" && !protectedAction);
+            if((walking || unit.stun>0) && attack!=null)interruptedAttack=attack.id;
+            var cast=unit.hero=="chen"?unit.chen152?.cast:unit.hero=="swire2"?unit.swire158?.cast:unit.duo149y?.cast;
+            if(cast!=null && cast.slot>=0 && cast.slot<3 && cast.remaining>0 && cast.duration>0)
+            {
+                actionRow=-1;lastLocomotion=-1;
+                return Once(3+cast.slot,cast.duration-cast.remaining,cast.duration);
+            }
+            if(stunned)
+            {
+                actionRow=lastLocomotion=-1;eventWindup=false;
+                return hasStunClip?Once(7,now-stunStart,durations[7]):new Pose(0,0);
+            }
+            var texas=unit.texas193?.animation;
+            // A short stun can end before Q's cached animation (and its
+            // legacy attack flag). Neither may restart the cancelled slash.
+            bool cancelledQ=texas?.slot==0 && texasCancel>=texas.startedAt && now<texas.until;
+            if(!cancelledQ && texas!=null && texas.slot>=0 && texas.slot<3 && now>=texas.startedAt && now<texas.until)
+            {
+                actionRow=lastLocomotion=-1;
+                return Once(3+texas.slot,now-texas.startedAt,texas.until-texas.startedAt);
+            }
+
+            if(attack!=null && (attack.phase=="windup" || attack.phase=="recovery") &&
+               attack.id!=interruptedAttack && now>=attack.startedAt && now<attack.endAt &&
+               (actionRow<0 || actionStart<attack.startedAt))
+            {
+                float point=attackPoint>0 && attackPoint<1?attackPoint:.35f;
+                lastLocomotion=-1;
+                if(now<attack.launchAt)
+                    return new Pose(2,point*Mathf.InverseLerp(attack.startedAt,attack.launchAt,now),
+                        point/Mathf.Max(.001f,attack.launchAt-attack.startedAt),point);
+                return new Pose(2,Mathf.Lerp(point,1,Mathf.InverseLerp(attack.launchAt,attack.endAt,now)),
+                    (1-point)/Mathf.Max(.001f,attack.endAt-attack.launchAt));
+            }
+            if(walking){actionRow=-1;eventWindup=false;}
+            if(actionRow>=0 && now-actionStart<actionDuration)
+            {
+                lastLocomotion=-1;
+                if(eventWindup)
+                    return new Pose(2,Mathf.Min(attackPoint,(now-actionStart)/Mathf.Max(.01f,actionDuration)),
+                        1/Mathf.Max(.01f,actionDuration),attackPoint);
+                return Once(actionRow,now-actionStart,actionDuration);
+            }
+            bool legacyAttack=!cancelledQ && unit.anim=="attack" && (attack==null || attack.id==0);
+            if(legacyAttack && unit.attackDuration153>0 && unit.attackMoveUntil153>now)
+            {
+                lastLocomotion=-1;
+                return Once(2,now-unit.attackMoveUntil153+unit.attackDuration153,unit.attackDuration153);
+            }
+            int row=walking?1:legacyAttack?2:0;
+            if(row==0 && hasHitClip && now-hitTime<HitSeconds)
+            {
+                lastLocomotion=-1;return Once(7,now-hitTime,HitSeconds);
+            }
+            if(row!=lastLocomotion)
+            {
+                // Idle/walk loops have no timestamp in the network protocol.
+                // On a seek, pick a repeatable phase; for observed transitions
+                // begin on the first frame.
+                locomotionStart=first?0:now;
+                lastLocomotion=row;
+            }
+            float phase=(now-locomotionStart)/Mathf.Max(.01f,durations[row]);
+            return new Pose(row,row==2?Mathf.Clamp01(phase):Mathf.Repeat(phase,1),1/Mathf.Max(.01f,durations[row]),1,row!=2);
+        }
+
+        static Pose Once(int row,float elapsed,float duration)
+        {
+            return new Pose(row,Mathf.Clamp01(elapsed/Mathf.Max(.01f,duration)),1/Mathf.Max(.01f,duration));
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AshRules",
+  "rootNamespace": "AshRules",
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

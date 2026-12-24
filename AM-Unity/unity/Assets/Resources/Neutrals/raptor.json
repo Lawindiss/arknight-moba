@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_1007_slime",
+  "role": "raptor",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 168,
+  "span": 9.785473996970744,
+  "bodyWidth": 9.319499044734041,
+  "bodyHeight": 5.983454700342702,
+  "attackPoint": 0.43478263066711903,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 2,
+      "pivotX": 0.500314410193702,
+      "pivotY": 0.19806086943577905,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Move_Loop",
+      "duration": 2,
+      "pivotX": 0.5019539992451031,
+      "pivotY": 0.19735398132826537,
+      "scale": 1.0012154508873505,
+      "sourceRow": 1
+    },
+    {
+      "name": "Attack",
+      "duration": 0.7666666507720947,
+      "pivotX": 0.49397821808711495,
+      "pivotY": 0.2120753354929487,
+      "scale": 1.0722122495292306,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 0.7666666507720947,
+      "pivotX": 0.49397821808711495,
+      "pivotY": 0.2120753354929487,
+      "scale": 1.0722122495292306,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 0.7666666507720947,
+      "pivotX": 0.49397821808711495,
+      "pivotY": 0.2120753354929487,
+      "scale": 1.0722122495292306,
+      "sourceRow": 2
+    },
+    {
+      "name": "Attack",
+      "duration": 0.7666666507720947,
+      "pivotX": 0.49397821808711495,
+      "pivotY": 0.2120753354929487,
+      "scale": 1.0722122495292306,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die",
+      "duration": 0.5,
+      "pivotX": 0.4947525277705838,
+      "pivotY": 0.21411024064782241,
+      "scale": 1.032101706236483,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 2,
+      "pivotX": 0.500314410193702,
+      "pivotY": 0.19806086943577905,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

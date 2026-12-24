@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_2054_smdeer",
+  "role": "bossSami",
+  "pages": 1,
+  "columns": 32,
+  "rows": 4,
+  "cellSize": 256,
+  "span": 14.87136929460581,
+  "bodyWidth": 14,
+  "bodyHeight": 11.739053312852393,
+  "attackPoint": 0.3333333333333333,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 4,
+      "pivotX": 0.5003719705021415,
+      "pivotY": 0.10515852444268226,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Idle",
+      "duration": 4,
+      "pivotX": 0.5003719705021415,
+      "pivotY": 0.10515852444268226,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Attack",
+      "duration": 3,
+      "pivotX": 0.5003636757008828,
+      "pivotY": 0.09124887257162245,
+      "scale": 0.9999824014529838,
+      "sourceRow": 1
+    },
+    {
+      "name": "Skill_02",
+      "duration": 2.6666667461395264,
+      "pivotX": 0.5002172630187242,
+      "pivotY": 0.08992003951021288,
+      "scale": 0.9996718689988036,
+      "sourceRow": 2
+    },
+    {
+      "name": "Skill_02",
+      "duration": 2.6666667461395264,
+      "pivotX": 0.5002172630187242,
+      "pivotY": 0.08992003951021288,
+      "scale": 0.9996718689988036,
+      "sourceRow": 2
+    },
+    {
+      "name": "Skill_02",
+      "duration": 2.6666667461395264,
+      "pivotX": 0.5002172630187242,
+      "pivotY": 0.08992003951021288,
+      "scale": 0.9996718689988036,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die",
+      "duration": 1.100000023841858,
+      "pivotX": 0.45763066855466933,
+      "pivotY": 0.028301886792452824,
+      "scale": 1.198281509735462,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 4,
+      "pivotX": 0.5003719705021415,
+      "pivotY": 0.10515852444268226,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

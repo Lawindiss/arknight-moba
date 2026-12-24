@@ -1,0 +1,79 @@
+{
+  "sourceId": "silenceDrone1512",
+  "role": "silenceDrone1512",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 5.228222999330085,
+  "bodyWidth": 1.3360501896886392,
+  "bodyHeight": 4.18,
+  "attackPoint": 0.35,
+  "attackMarker": null,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.2000000476837158,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4929373672354559,
+      "pivotY": 0.154461387792389
+    },
+    {
+      "name": "Idle",
+      "duration": 1.2000000476837158,
+      "sourceRow": 1,
+      "scale": 1,
+      "pivotX": 0.4929373672354559,
+      "pivotY": 0.154461387792389
+    },
+    {
+      "name": "Idle",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.4929373672354559,
+      "pivotY": 0.154461387792389
+    },
+    {
+      "name": "Idle",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.4929373672354559,
+      "pivotY": 0.154461387792389
+    },
+    {
+      "name": "Idle",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.4929373672354559,
+      "pivotY": 0.154461387792389
+    },
+    {
+      "name": "Idle",
+      "duration": 1.2000000476837158,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.4929373672354559,
+      "pivotY": 0.154461387792389
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.777115703986533,
+      "pivotX": 0.4810707060458798,
+      "pivotY": 0.09705368567023515
+    },
+    {
+      "name": "Idle",
+      "duration": 1.2000000476837158,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.4929373672354559,
+      "pivotY": 0.154461387792389
+    }
+  ]
+}

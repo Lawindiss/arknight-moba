@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_1563_fthlgj_water",
+  "role": "dragonwater",
+  "pages": 1,
+  "columns": 24,
+  "rows": 5,
+  "cellSize": 320,
+  "span": 19.136212624584715,
+  "bodyWidth": 18,
+  "bodyHeight": 11.423420251171143,
+  "attackPoint": 0.5399999985694884,
+  "clips": [
+    {
+      "name": "A_Idle",
+      "duration": 2.6666667461395264,
+      "pivotX": 0.4990230523734412,
+      "pivotY": 0.19679696256900786,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "A_Move",
+      "duration": 2,
+      "pivotX": 0.5037467738773722,
+      "pivotY": 0.2013037920241046,
+      "scale": 0.9920194584357914,
+      "sourceRow": 1
+    },
+    {
+      "name": "A_Attack",
+      "duration": 1.6666666269302368,
+      "pivotX": 0.5195707309944783,
+      "pivotY": 0.2761632506404683,
+      "scale": 1.1463738772370426,
+      "sourceRow": 2
+    },
+    {
+      "name": "A_Skill_1",
+      "duration": 2,
+      "pivotX": 0.4945796453991671,
+      "pivotY": 0.2596366617702224,
+      "scale": 1.183071555398294,
+      "sourceRow": 3
+    },
+    {
+      "name": "A_Skill_1",
+      "duration": 2,
+      "pivotX": 0.4945796453991671,
+      "pivotY": 0.2596366617702224,
+      "scale": 1.183071555398294,
+      "sourceRow": 3
+    },
+    {
+      "name": "A_Skill_1",
+      "duration": 2,
+      "pivotX": 0.4945796453991671,
+      "pivotY": 0.2596366617702224,
+      "scale": 1.183071555398294,
+      "sourceRow": 3
+    },
+    {
+      "name": "A_Die_Start",
+      "duration": 1,
+      "pivotX": 0.4891657681912817,
+      "pivotY": 0.2809702021657027,
+      "scale": 1.065694424426789,
+      "sourceRow": 4
+    },
+    {
+      "name": "A_Idle",
+      "duration": 2.6666667461395264,
+      "pivotX": 0.4990230523734412,
+      "pivotY": 0.19679696256900786,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

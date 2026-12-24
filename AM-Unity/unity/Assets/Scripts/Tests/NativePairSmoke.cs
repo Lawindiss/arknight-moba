@@ -1,0 +1,456 @@
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace AshLan
+{
+    // A Windows host and an opt-in rendered guest on loopback. The host observes
+    // the exact E packet published by its normal VM worker, never an additional
+    // call into the rules engine or any data from the guest process.
+    public sealed partial class NativeRoom
+    {
+        internal Snapshot ReadPairPacket(ref int sequence)
+        {
+            byte[] packet;
+            lock(enemyView)
+            {
+                if(enemyView.packet==null || enemyView.sequence<=sequence)return null;
+                packet=enemyView.packet;
+                sequence=enemyView.sequence;
+            }
+            var body=new byte[RoomFrames.Size(packet)];
+            Buffer.BlockCopy(packet,4,body,0,body.Length);
+            if(RoomFrames.Sequence(body)!=sequence)throw new InvalidDataException("Pair packet sequence");
+            return JsonUtility.FromJson<Snapshot>(RoomFrames.Unpack(body));
+        }
+
+        internal bool ConnectedPairGuest(int port)
+        {
+            return !Host && peers.Count==1 &&
+                peers[0].socket.Client.RemoteEndPoint is System.Net.IPEndPoint endpoint &&
+                System.Net.IPAddress.IsLoopback(endpoint.Address) && endpoint.Port==port;
+        }
+
+        internal void InterruptPairGuest(int port)
+        {
+            if(!Playing || Reconnecting || !ConnectedPairGuest(port))
+                throw new InvalidOperationException("Expected one loopback guest connection");
+            peers[0].socket.Close();
+        }
+    }
+
+    public sealed partial class LanClient
+    {
+        [Serializable] class PairFrame
+        {
+            public string source,winner;
+            public int tick,sequence,hostHp,guestHp;
+            public string[] units,vision,events;
+            public int[] eventTicks;
+        }
+
+        [Serializable] class PairScore
+        {
+            public int level,kills,deaths,assists,cs,gold,totalGold;
+            public string[] items;
+        }
+
+        [Serializable] class PairResult
+        {
+            public string role,version,seat,other,winner;
+            public int sentHit,receivedHit,initialHp,damagedHp,cutSequence,resumeSequence,
+                firstOrder,lastOrder,restores,samples,rendered;
+            public bool moved,movedAfter,spawnHidden,relay;
+            public long tx,rx;
+            public bool untilWin;
+            public string coreId,lastHitFrom,tailType;
+            public int pushOrders,finalTick,endId,endTick,lastHitId,lastHitTick,lastHitDamage100,
+                blueCoreHp100,redCoreHp100,tailId,tailTick;
+            public PairScore blueScore,redScore;
+        }
+
+        static void PairCheck(bool ok,string reason)
+        {
+            if(!ok)throw new InvalidOperationException("Native pair: "+reason);
+        }
+
+        static int PairNumber(float value)=>Mathf.RoundToInt(value*100);
+
+        static void PairTrace(string text)
+        {
+#if UNITY_ANDROID
+            androidPairLog.WriteLine(text);
+#else
+            Debug.Log(text);
+#endif
+        }
+
+        static bool RecordPairView(string source,Snapshot frame,string guest,int sequence,bool untilWin)
+        {
+            int tick=Mathf.RoundToInt(frame.time*20);
+            bool terminal=!string.IsNullOrEmpty(frame.winner);
+            // Always retain the trade, first disconnect, recovery and decisive
+            // snapshot. Sample only the log during the subsequent lane push.
+            if(untilWin && !terminal && tick>600 && tick%10!=0)return false;
+            var units=frame.units;
+            int Hp(string id)
+            {
+                var unit=Array.Find(units,u=>u.id==id);
+                return unit==null?-1:PairNumber(unit.hp);
+            }
+            var sample=new PairFrame{
+                source=source,tick=tick,sequence=sequence,winner=frame.winner,
+                hostHp=Hp("local"),guestHp=Hp(guest),
+                units=Array.ConvertAll(units,u=>$"{u.id}/{u.team}/{u.alive}/{PairNumber(u.hp)}/{PairNumber(u.x)}/{PairNumber(u.z)}"),
+                vision=Array.ConvertAll(frame.vision??Array.Empty<WorldEffect>(),
+                    v=>$"{PairNumber(v.x)}/{PairNumber(v.z)}/{PairNumber(v.r)}"),
+                events=Array.ConvertAll(frame.events??Array.Empty<CombatEvent>(),
+                    e=>$"{e.id}/{e.type}/{e.from}/{e.to}/{PairNumber(e.n)}")
+            };
+            if(untilWin && terminal)
+                sample.eventTicks=Array.ConvertAll(frame.events,e=>Mathf.RoundToInt(e.time*20));
+            PairTrace("ASH_PAIR_VIEW "+JsonUtility.ToJson(sample));
+            return true;
+        }
+
+        // Decisions are made from the host's visible projection and travel
+        // through the same order queue used by the HUD. Both clocks stay live.
+        sealed class PairPush
+        {
+            int nextDecision,lastOrder;
+            string last;
+            static float Distance(Unit a,Unit b) => Vector2.Distance(new Vector2(a.x,a.z),new Vector2(b.x,b.z));
+            public BattleOrder Next(Snapshot view,Unit me)
+            {
+                int tick=Mathf.RoundToInt(view.time*20);
+                if(tick<nextDecision)return null;
+                nextDecision=tick+10;
+                if(!me.alive){last=null;return null;}
+                BattleOrder Issue(string key,BattleOrder order)
+                {
+                    if(key==last && tick-lastOrder<27)return null;
+                    last=key;lastOrder=tick;return order;
+                }
+                BattleOrder MoveTo(float at)=>Issue("go"+at,new BattleOrder{type="moveTo",x=at,z=at});
+                BattleOrder Hit(Unit u)=>Issue(u.id,new BattleOrder{type="attack",target=u.id,p=new Point{x=u.x,z=u.z}});
+                var home=Array.Find(view.units,u=>u.id=="baseA");
+                var tower=Array.Find(view.units,u=>u.id=="towerE0");
+                var fort=tower?.alive==true?tower:Array.Find(view.units,u=>u.id=="baseE");
+                PairCheck(home!=null && fort!=null,"duel structures");
+                if(me.skillLv[0]==0 && me.points>0)return Issue("learn",new BattleOrder{type="learn",i=0});
+                int count=me.items?.Length??0;
+                if(Distance(me,home)<22 && count<6 && me.gold>=250)
+                    return Issue("buy"+count,new BattleOrder{type="buy",id=me.gold>=350 && count%2==0?"arena_1036":"arena_1042"});
+                if(me.attack188?.phase=="windup" || me.attackMoveUntil153>view.time || me.stun>0)return null;
+                float front=-3,closest=float.PositiveInfinity;
+                bool covered=false;
+                Unit enemy=null;
+                foreach(var u in view.units)
+                {
+                    if(!u.alive || u.kind!="minion")continue;
+                    if(u.team==me.team)
+                    {
+                        front=Mathf.Max(front,(u.x+u.z)*.5f);
+                        covered|=Distance(u,fort)<=17;
+                    }
+                    else
+                    {
+                        float d=Distance(me,u);
+                        if(d<closest){closest=d;enemy=u;}
+                    }
+                }
+                float range=Distance(me,fort);
+                if(tower?.alive!=true || covered || fort.hp<700)
+                    return range<23 ? Hit(fort) : MoveTo(tower?.alive==true?26:55);
+                if(closest<8.8f && me.skillCd[0]<=0 && me.mp>=40)
+                {
+                    float x=Mathf.Round(enemy.x),z=Mathf.Round(enemy.z);
+                    return Issue("q",new BattleOrder{type="skill",i=0,x=x,z=z,p=new Point{x=x,z=z}});
+                }
+                if(closest<23 && Distance(enemy,fort)>19)return Hit(enemy);
+                float at=Mathf.Round(Mathf.Clamp(front-2.5f,-3,17));
+                return Vector2.Distance(new Vector2(me.x,me.z),new Vector2(at,at))>4.5f || range<=17 ? MoveTo(at) : null;
+            }
+        }
+
+        PairScore PairScoreFor(Unit u)=>new PairScore {
+            level=u.level,kills=u.kills,deaths=u.deaths,assists=u.assists,cs=u.cs,
+            gold=Mathf.FloorToInt(u.gold),totalGold=ScoreTotalGold(u),items=u.items??Array.Empty<string>()
+        };
+
+        void PairFinish(PairResult result)
+        {
+            var frame=localView;
+            PairCheck(frame.winner=="A" || frame.winner=="E","duel winner");
+            string defeated=frame.winner=="A"?"E":"A";
+            Unit Find(string id)=>Array.Find(frame.units,u=>u.id==id);
+            var blue=Find("baseA");var red=Find("baseE");
+            var core=defeated=="A"?blue:red;
+            var other=defeated=="A"?red:blue;
+            var tower=Find("tower"+defeated+"0");
+            PairCheck(core!=null && !core.alive && core.hp==0 && other?.alive==true && other.hp>0 &&
+                tower!=null && !tower.alive,"standing defeated structures");
+            var hit=Array.FindLast(frame.events,e=>e.type=="hit" && e.to==core.id && e.n>0);
+            var end=Array.FindLast(frame.events,e=>e.type=="end");
+            PairCheck(hit!=null && !string.IsNullOrEmpty(hit.from) && end!=null && hit.id<end.id,
+                "missing last hit or end event");
+            // An attack presentation event can follow end on this same tick.
+            var tail=frame.events[frame.events.Length-1];
+            result.finalTick=Mathf.RoundToInt(frame.time*20);
+            result.coreId=core.id;
+            result.blueCoreHp100=PairNumber(blue.hp);result.redCoreHp100=PairNumber(red.hp);
+            result.lastHitFrom=hit.from;result.lastHitId=hit.id;
+            result.lastHitDamage100=PairNumber(hit.n);result.lastHitTick=Mathf.RoundToInt(hit.time*20);
+            result.endId=end.id;result.endTick=Mathf.RoundToInt(end.time*20);
+            result.tailId=tail.id;result.tailType=tail.type;result.tailTick=Mathf.RoundToInt(tail.time*20);
+            PairCheck(result.finalTick==result.lastHitTick && result.endTick==result.finalTick &&
+                result.tailTick==result.finalTick && tail.id>=end.id,"terminal tick");
+            result.blueScore=PairScoreFor(Array.Find(frame.roster,u=>u.team=="A"));
+            result.redScore=PairScoreFor(Array.Find(frame.roster,u=>u.team=="E"));
+            PairCheck(result.blueScore.items.Length>0 && Array.IndexOf(result.redScore.items,"arena_1036")>=0,
+                "missing purchases on scoreboard");
+        }
+
+        bool PairIconsReady()
+        {
+#if UNITY_ANDROID
+            foreach(var row in localView.roster)
+                foreach(string key in row.items??Array.Empty<string>())
+                    if(!string.IsNullOrEmpty(key) && media.VisibleIcon(key)==null)return false;
+            return true;
+#else
+            return ScoreIconsReady(localView.roster);
+#endif
+        }
+
+        static void SavePairScore(string[] args)
+        {
+#if UNITY_ANDROID
+            string path=Path.ChangeExtension(((FileStream)androidPairLog.BaseStream).Name,".png");
+            var image=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+            try
+            {
+                image.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0);
+                image.Apply();
+                using var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None);
+                var png=image.EncodeToPNG();
+                output.Write(png,0,png.Length);
+            }
+            finally { Destroy(image); }
+#else
+            int at=Array.IndexOf(args,"-logFile");
+            PairCheck(at>=0 && at+1<args.Length,"missing local log folder");
+            SaveFrontFrame(Path.GetDirectoryName(Path.GetFullPath(args[at+1])),"host-finish");
+#endif
+        }
+
+#if UNITY_STANDALONE_WIN
+        IEnumerator VerifyNativePair(string[] args)
+        {
+            var run=RunNativePair(args);
+            while(true)
+            {
+                try{if(!run.MoveNext())break;}
+                catch(Exception exception){FailSmoke(exception.ToString());yield break;}
+                yield return run.Current;
+            }
+            Application.Quit(0);
+        }
+
+#endif
+        IEnumerator RunNativePair(string[] args)
+        {
+            int arg=Array.IndexOf(args,"-nativePairSmoke")+1;
+            PairCheck(arg<args.Length && (args[arg]=="host" || args[arg]=="guest"),"expected host or guest");
+            PairCheck(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Null,"real graphics device required");
+            bool host=args[arg]=="host";
+            bool relay=Array.IndexOf(args,"-pairRelay")>=0;
+            PairCheck(!relay || !host,"relay is guest only");
+            int guestPort=relay?48789:NativeRoom.Port;
+            bool untilWin=Array.IndexOf(args,"-pairUntilWin")>=0;
+            PairCheck(!untilWin || !relay,"finish test requires a direct pair");
+            var result=new PairResult{role=args[arg],version=Application.version,relay=relay,untilWin=untilWin};
+            double deadline=Time.realtimeSinceStartupAsDouble+60;
+            while(!frontReady && loadFailure==null && Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            PairCheck(frontReady && (host ? EnsureLocalEngine() : localMatch==null),"front end "+loadFailure);
+            if(!host)PairTrace("ASH_GUEST_ENGINE managed");
+#if UNITY_STANDALONE_WIN
+            soakActive=true; // Keep the real input methods below isolated from physical input.
+#else
+            PairCheck(!host && !relay && androidPairLog!=null,"Android pair must be a local guest");
+#endif
+            hostAddress="127.0.0.1";
+            // A remembered terminal alias or a visited loadout screen must
+            // not affect this test. Leave the persisted preferences alone.
+            terminalAlias=null;
+            options.summons=new[]{"flash","heal"};
+            options.map="prts-duel149h";options.team=host?"A":"E";options.hero="chen";
+            options.training=options.trial=options.draft=options.record=false;
+            OpenRoom(host,loopbackOnly:true,loopbackPort:relay?guestPort:-1);
+            PairCheck(nativeRoom!=null && nativeRoom.Host==host,"open room "+notice);
+            var peer=nativeRoom;
+            int welcomes=0,starts=0,lost=0,lastPacket=0,sequence=0;
+            bool postOrder=false,retrying=false;
+            string failure=null;
+            peer.LostSeat+=id=>lost++;
+            peer.RestoredSeat+=id=>result.restores++;
+            peer.Received+=m=>
+            {
+                if(m.type=="error")failure=m.error;
+                if(m.type=="welcome")
+                {
+                    if(!peer.ConnectedPairGuest(guestPort))failure="unexpected loopback endpoint";
+                    if(m.roomProtocol!=1 || (welcomes>0 && m.player!=result.seat))failure="changed resume identity";
+                    welcomes++;
+                    if(welcomes>1)result.restores++;
+                }
+                if(m.type=="start")starts++;
+                if(m.type=="snapshot")sequence=m.snapshotSequence;
+                if(m.type!="order")return;
+                if(m.orderSequence<=result.lastOrder || m.player!=result.other)failure="order sequence or seat";
+                if(result.firstOrder==0)result.firstOrder=m.orderSequence;
+                result.lastOrder=m.orderSequence;
+                if(result.restores>0 && m.order.type=="moveTo")postOrder=true;
+            };
+            if(host)PairTrace("ASH_PAIR_LISTEN");
+            deadline=Time.realtimeSinceStartupAsDouble+90;
+            bool ready=false;
+            while(localView==null)
+            {
+                PairCheck(nativeRoom==peer && failure==null && Time.realtimeSinceStartupAsDouble<deadline,"lobby "+failure+" "+notice);
+                if(!host && !ready && peer.PlayerId!=null){peer.Ready();ready=true;}
+                if(host && !peer.Playing && peer.Seats.Length==2 && peer.CanStart)
+                {
+                    Deploy();
+                    PairCheck(peer.Playing && localView!=null,"deployment "+notice);
+                    break;
+                }
+                yield return null;
+            }
+            PairCheck(peer.Playing && localView.roster?.Length==2 && activeMap?.id==options.map,"duel roster or map");
+            result.seat=peer.PlayerId;
+            result.other=Array.Find(localView.roster,u=>u.id!=result.seat)?.id;
+            PairCheck(!string.IsNullOrEmpty(result.other) && (host?result.seat:result.other)=="local","seat assignment");
+            string guest=host?result.other:result.seat;
+            Unit Find(string id)=>Array.Find(localView.units,u=>u.id==id);
+            var origin=Find(result.seat);
+            result.spawnHidden=origin!=null && origin.team==options.team && Find(result.other)==null;
+            PairCheck(result.spawnHidden,"unexpected spawn visibility");
+            result.initialHp=PairNumber(origin.hp);
+            int renderStart=Time.renderedFrameCount;
+            bool attacked=false,cut=false,resumed=false;
+            bool settled=false,retreated=false;
+            var push=new PairPush();
+            float last=-1,resumeAt=-1;
+            Vector2 after=default;
+            LocalPoint(new Point{x=0,z=0},null);
+            deadline=Time.realtimeSinceStartupAsDouble+(untilWin?1500:90);
+            while(true)
+            {
+                PairCheck(nativeRoom==peer && failure==null && Time.realtimeSinceStartupAsDouble<deadline,
+                    "combat timeout or session loss "+failure+" "+notice);
+                if(host)
+                {
+                    var sent=peer.ReadPairPacket(ref lastPacket);
+                    if(sent!=null)RecordPairView("authority",sent,guest,lastPacket,untilWin);
+                    if(settled && lost>=2)break;
+                }
+                else retrying|=peer.Reconnecting;
+                if(localView==null || localView.time<=last){yield return null;continue;}
+                last=localView.time;
+                var me=Find(result.seat);
+                var other=Find(result.other);
+                PairCheck(me!=null && peer.PlayerId==result.seat,"missing self or changed seat");
+                if(RecordPairView(result.role,localView,guest,host?0:sequence,untilWin))result.samples++;
+                if(untilWin && !string.IsNullOrEmpty(localView.winner))
+                {
+                    PairCheck(resumed && result.movedAfter && (host ? result.pushOrders>0 : retreated),
+                        "missing post-recovery input");
+                    PairFinish(result);
+                    settled=true;
+                    deadline=Time.realtimeSinceStartupAsDouble+35;
+                    while(!PairIconsReady() && Time.realtimeSinceStartupAsDouble<deadline-15)yield return null;
+                    PairCheck(PairIconsReady(),"missing scoreboard icons");
+                    yield return null;
+                    yield return new WaitForEndOfFrame();
+                    SavePairScore(args);
+                    if(!host)break;
+                    continue;
+                }
+                var position=new Vector2(me.x,me.z);
+                result.moved|=Vector2.Distance(position,new Vector2(origin.x,origin.z))>3;
+                if(!attacked && last>=12 && result.moved && other!=null &&
+                    Vector2.Distance(position,new Vector2(other.x,other.z))<7)
+                {
+                    LocalPoint(new Point{x=other.x,z=other.z},other);
+                    attacked=true;
+                }
+                if(attacked)foreach(var e in localView.events??Array.Empty<CombatEvent>())
+                {
+                    if(e.type!="hit" || !e.attackLaunched188 || e.audioSlot>=0 || e.n<=0)continue;
+                    if(e.from==result.seat && e.to==result.other && result.sentHit==0)result.sentHit=e.id;
+                    if(e.to==result.seat && e.from==result.other && result.receivedHit==0)
+                    {
+                        result.receivedHit=e.id;
+                        result.damagedHp=PairNumber(me.hp);
+                    }
+                }
+                bool traded=result.sentHit>0 && result.receivedHit>0 && result.damagedHp<result.initialHp;
+                if(!host && !cut && traded && last>=14)
+                {
+                    result.cutSequence=sequence;
+                    peer.InterruptPairGuest(guestPort);
+                    cut=true;
+                }
+                if(!resumed && traded && result.restores>0 && (host?postOrder:
+                    retrying && !peer.Reconnecting && starts>=2 && sequence>result.cutSequence))
+                {
+                    resumed=true;resumeAt=last;
+                    result.resumeSequence=host?lastPacket:sequence;
+                    var unit=Find(guest);
+                    PairCheck(unit!=null,"guest hidden before post-resume movement");
+                    after=new Vector2(unit.x,unit.z);
+                    if(!host)LocalPoint(new Point{x=5,z=5},null);
+                }
+                if(resumed)
+                {
+                    var unit=Find(guest);
+                    if(unit!=null && Vector2.Distance(after,new Vector2(unit.x,unit.z))>1.5f)result.movedAfter=true;
+                    if(result.movedAfter && last>=resumeAt+3)
+                    {
+                        if(!untilWin){if(!host || lost>=2)break;}
+                        else if(host)
+                        {
+                            var command=push.Next(localView,me);
+                            if(command!=null){Order(command);result.pushOrders++;}
+                        }
+                        else if(!retreated)
+                        {
+                            LocalPoint(new Point{x=70,z=70},null);
+                            result.pushOrders++;
+                            retreated=true;
+                        }
+                        else if(result.pushOrders==1 && last>=36 && me.alive && me.x>65 && me.z>65 && me.gold>=350)
+                        {
+                            // One ordinary guest purchase after walking back to
+                            // the shop. Both clients must see it on the scoreboard.
+                            Order(new BattleOrder{type="buy",id="arena_1036"});
+                            result.pushOrders++;
+                        }
+                    }
+                }
+                yield return null;
+            }
+            PairCheck(!untilWin || settled,"missing settlement");
+            result.winner=localView.winner;
+            result.rendered=Time.renderedFrameCount-renderStart;
+            result.tx=peer.SentBytes;result.rx=peer.ReceivedBytes;
+            PairCheck(result.rendered>0 && result.tx>0 && result.rx>0 && result.restores==1,"render, transport or reconnect counters");
+            PairTrace("ASH_PAIR_RESULT "+JsonUtility.ToJson(result));
+        }
+    }
+}
+#endif

@@ -1,0 +1,78 @@
+{
+  "sourceId": "enemy_2001_duckmi",
+  "role": "duck163",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 168,
+  "span": 6.046372390995581,
+  "bodyWidth": 4.390818045842028,
+  "bodyHeight": 5.690093669165829,
+  "attackPoint": 0.35,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.4933463407351912,
+      "pivotY": 0.029162471507134247,
+      "scale": 1,
+      "sourceRow": 0
+    },
+    {
+      "name": "Move",
+      "duration": 1.100000023841858,
+      "pivotX": 0.5328630247536877,
+      "pivotY": 0.07864326154222012,
+      "scale": 1.0470277388613822,
+      "sourceRow": 1
+    },
+    {
+      "name": "Run",
+      "duration": 2.133333444595337,
+      "pivotX": 0.4295157748690116,
+      "pivotY": 0.086971739286262,
+      "scale": 1.0738483029030625,
+      "sourceRow": 2
+    },
+    {
+      "name": "Run",
+      "duration": 2.133333444595337,
+      "pivotX": 0.4295157748690116,
+      "pivotY": 0.086971739286262,
+      "scale": 1.0738483029030625,
+      "sourceRow": 2
+    },
+    {
+      "name": "Run",
+      "duration": 2.133333444595337,
+      "pivotX": 0.4295157748690116,
+      "pivotY": 0.086971739286262,
+      "scale": 1.0738483029030625,
+      "sourceRow": 2
+    },
+    {
+      "name": "Run",
+      "duration": 2.133333444595337,
+      "pivotX": 0.4295157748690116,
+      "pivotY": 0.086971739286262,
+      "scale": 1.0738483029030625,
+      "sourceRow": 2
+    },
+    {
+      "name": "Die",
+      "duration": 2,
+      "pivotX": 0.3474127927535585,
+      "pivotY": 0.2995881810871063,
+      "scale": 3.2227954688948786,
+      "sourceRow": 3
+    },
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "pivotX": 0.4933463407351912,
+      "pivotY": 0.029162471507134247,
+      "scale": 1,
+      "sourceRow": 0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "items": [
+    {"id": "south-gelateria", "kind": "GelatoCart", "x": -26, "z": -92, "yaw": -12, "scale": 1.04},
+    {"id": "south-patisserie", "kind": "CakeKiosk", "x": -14.5, "z": -92, "yaw": 10, "scale": 1.02},
+    {"id": "market-gate-votive", "kind": "VotivePavilion", "x": -34, "z": -57.5, "yaw": 18, "scale": 0.99},
+    {"id": "market-gate-confections", "kind": "CakeKiosk", "x": -31.5, "z": -68, "yaw": -16, "scale": 0.94},
+    {"id": "west-rose-oratory", "kind": "RoseChapel", "x": -54, "z": -35, "yaw": -18, "scale": 1.04},
+    {"id": "west-votive-court", "kind": "VotivePavilion", "x": -48, "z": -29.5, "yaw": 15, "scale": 0.94},
+    {"id": "midway-rose-chapel", "kind": "RoseChapel", "x": 1.5, "z": -29.5, "yaw": 14, "scale": 1.08},
+    {"id": "east-milk-ice", "kind": "GelatoCart", "x": 59.5, "z": -55.5, "yaw": 18, "scale": 1.02},
+    {"id": "east-tea-kiosk", "kind": "CakeKiosk", "x": 65, "z": -47, "yaw": -15, "scale": 0.94},
+    {"id": "north-rose-oratory", "kind": "RoseChapel", "x": -2, "z": 29.5, "yaw": -10, "scale": 1.03},
+    {"id": "pilgrim-lantern", "kind": "VotivePavilion", "x": 27.5, "z": 9, "yaw": 20, "scale": 0.94},
+    {"id": "upper-arcade-cakes", "kind": "CakeKiosk", "x": 36, "z": 57.5, "yaw": 8, "scale": 0.92},
+    {"id": "upper-arcade-gelato", "kind": "GelatoCart", "x": 32, "z": 68.5, "yaw": -16, "scale": 0.92},
+    {"id": "terrace-rose-chapel", "kind": "RoseChapel", "x": -83, "z": 68, "yaw": -22, "scale": 1.0},
+    {"id": "terrace-votive", "kind": "VotivePavilion", "x": -77, "z": 62, "yaw": 16, "scale": 0.96},
+    {"id": "west-departure-gelato", "kind": "GelatoCart", "x": -101, "z": -123.5, "yaw": 10, "scale": 0.97},
+    {"id": "west-departure-cakes", "kind": "CakeKiosk", "x": -92, "z": -123.5, "yaw": -12, "scale": 0.94},
+    {"id": "east-gate-votive", "kind": "VotivePavilion", "x": 100, "z": 124, "yaw": -8, "scale": 1.0},
+    {"id": "east-gate-rose-oratory", "kind": "RoseChapel", "x": 90, "z": 123.5, "yaw": 8, "scale": 0.9}
+  ]
+}

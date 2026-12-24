@@ -1,0 +1,86 @@
+{
+  "sourceId": "nearlSun167",
+  "role": "nearlSun167",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 11.715,
+  "bodyWidth": 6.713435514442742,
+  "bodyHeight": 11,
+  "attackPoint": 0.35,
+  "attackMarker": null,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1,
+      "staticPose": true,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882514
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "staticPose": true,
+      "sourceRow": 1,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882514
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "staticPose": true,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882514
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "staticPose": true,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882514
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "staticPose": true,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882514
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "staticPose": true,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882514
+    },
+    {
+      "name": "End",
+      "duration": 0.6666666865348816,
+      "sourceRow": 3,
+      "scale": 1.015801759105599,
+      "pivotX": 0.4437449859470961,
+      "pivotY": 0.045122955649141816
+    },
+    {
+      "name": "Idle",
+      "duration": 1,
+      "staticPose": true,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882514
+    }
+  ]
+}

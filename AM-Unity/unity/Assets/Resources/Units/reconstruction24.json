@@ -1,0 +1,79 @@
+{
+  "sourceId": "reconstruction24",
+  "role": "reconstruction24",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 5.857499999999999,
+  "bodyWidth": 3.9549468390732714,
+  "bodyHeight": 5.5,
+  "attackPoint": 0.025000000558793527,
+  "attackMarker": 0.03333333507180214,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 2,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    },
+    {
+      "name": "Idle",
+      "duration": 2,
+      "sourceRow": 1,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    },
+    {
+      "name": "Attack",
+      "duration": 1.3333333730697632,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    },
+    {
+      "name": "Attack",
+      "duration": 1.3333333730697632,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    },
+    {
+      "name": "Attack",
+      "duration": 1.3333333730697632,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    },
+    {
+      "name": "Attack",
+      "duration": 1.3333333730697632,
+      "sourceRow": 2,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    },
+    {
+      "name": "Idle",
+      "duration": 2,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.5,
+      "pivotY": 0.030516431924882625
+    }
+  ]
+}

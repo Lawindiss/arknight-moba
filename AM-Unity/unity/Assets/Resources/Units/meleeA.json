@@ -1,0 +1,80 @@
+{
+  "sourceId": "enemy_1212_mtrfol",
+  "role": "melee",
+  "team": "A",
+  "pages": 1,
+  "columns": 24,
+  "rows": 4,
+  "cellSize": 160,
+  "span": 5.532167653406166,
+  "bodyWidth": 5.05077726313883,
+  "bodyHeight": 5.148,
+  "attackPoint": 0.4000000059604645,
+  "attackMarker": 0.4000000059604645,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.48996451828151266,
+      "pivotY": 0.030529582973965352
+    },
+    {
+      "name": "Move",
+      "duration": 0.8333333134651184,
+      "sourceRow": 1,
+      "scale": 1.1233022164708035,
+      "pivotX": 0.4285124267526481,
+      "pivotY": 0.12251974347512273
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.3851673065350214,
+      "pivotX": 0.5579575303534061,
+      "pivotY": 0.13830271650987663
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.3851673065350214,
+      "pivotX": 0.5579575303534061,
+      "pivotY": 0.13830271650987663
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.3851673065350214,
+      "pivotX": 0.5579575303534061,
+      "pivotY": 0.13830271650987663
+    },
+    {
+      "name": "Attack",
+      "duration": 1,
+      "sourceRow": 2,
+      "scale": 1.3851673065350214,
+      "pivotX": 0.5579575303534061,
+      "pivotY": 0.13830271650987663
+    },
+    {
+      "name": "Die",
+      "duration": 1,
+      "sourceRow": 3,
+      "scale": 1.22950046982174,
+      "pivotX": 0.5223561731229882,
+      "pivotY": 0.21297015930610141
+    },
+    {
+      "name": "Idle",
+      "duration": 1.3333333730697632,
+      "sourceRow": 0,
+      "scale": 1,
+      "pivotX": 0.48996451828151266,
+      "pivotY": 0.030529582973965352
+    }
+  ]
+}

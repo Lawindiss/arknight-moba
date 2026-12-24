@@ -1,0 +1,20 @@
+{
+  "compiler": "Android (7714059, based on r416183c1) clang version 12.0.8 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee)",
+  "flags": [
+    "-std=gnu11",
+    "-O2",
+    "-shared",
+    "--target=aarch64-linux-android22",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-Wl,-z,max-page-size=16384",
+    "-Wl,-soname,libashmatch.so"
+  ],
+  "output": "libashmatch.so",
+  "sha256": {
+    "bridge.c": "58a43556936f1f964819cdfe7f76aba88b175e0cce0e20311b1a7a797b206594",
+    "pesapi.h": "30f34da035e1060dad9af3b7d67197ad65f7f2b39651d9fe0ebc588299f94e0a",
+    "build.py": "4f9b190356288a97efa5e406113c9d3073d2b198dab55dea1577a14d07638ad6",
+    "libashmatch.so": "931bc8b60c49727b0a73b8a1a409e8475f3053f84767f783a7067ed582b120e5"
+  }
+}

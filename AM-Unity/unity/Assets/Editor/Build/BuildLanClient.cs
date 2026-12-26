@@ -45,7 +45,7 @@ public static class BuildLanClient
         int original=PlayerSettings.Android.bundleVersionCode;
         try
         {
-            PlayerSettings.Android.bundleVersionCode=System.Math.Max(5,original);
+            PlayerSettings.Android.bundleVersionCode=System.Math.Max(6,original);
             AndroidBuild(output);
         }
         finally {PlayerSettings.Android.bundleVersionCode=original;}

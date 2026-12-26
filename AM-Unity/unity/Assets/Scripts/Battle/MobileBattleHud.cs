@@ -37,6 +37,7 @@ namespace AshLan
                     aiming=null;
                 }
                 else return false;
+                battlefield?.CancelMapPing();
                 mobileTouches.Reset(count>1);
                 ResetTouchAttack();
                 return true;
@@ -155,6 +156,7 @@ namespace AshLan
                 return;
             }
             if(Event.current.type!=EventType.Repaint)return;
+            if(aiming==null)DrawTouchPing(layout);
             var hints=new Rect(safe.center.x-170,safe.yMax-77,340,0);
             var buffs=BuffBounds(new Rect(safe.x+2,safe.yMax-5,0,0),me);
             string status=mobileTouches.Dragging && !mobileTouches.CanCast(layout)?"松开取消":null;

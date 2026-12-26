@@ -46,6 +46,7 @@ namespace AshLan
         {
             if (cancelMovement || mobileGate.Blocked || duel && (duelStore || !rulesDuel.Ready || rulesDuel.State.Ended))
             {
+                battlefield?.CancelMapPing();
                 EndTouchPan();
                 mobileTouches.Reset(count > 0);
                 return;
@@ -55,8 +56,9 @@ namespace AshLan
             var layout = TrainingLayout(area,duel);
             int skillCount = duel && DuelSkills != null ? 3 : 0;
             bool held=mobileTouches.CapturingSkill;
-            var action=mobileTouches.Read(layout,samples,count,duel ? DuelAiming : previewAim,skillCount,allowPan:true);
+            var action=mobileTouches.Read(layout,samples,count,duel ? DuelAiming : previewAim,skillCount,allowPan:true,allowPings:true);
             ApplyTouchPan(area);
+            if(HandleTouchPing(action,area,layout,true))return;
             if(lookingAtMap && (mobileTouches.NewStick || action==MobileAction.Attack || action==MobileAction.Aim))
                 EndCameraGesture();
             switch (action)
@@ -135,6 +137,7 @@ namespace AshLan
                 groundOnly:previewMode == PreviewAim.Dummy);
             if (Event.current.type != EventType.Repaint) return;
             var layout = TrainingLayout(area,false);
+            if(!previewAim)DrawTouchPing(layout);
             DrawTouchPad(layout,mobileTouches);
             if (previewAim) DrawTouchCancel(layout,mobileTouches);
         }
@@ -160,6 +163,7 @@ namespace AshLan
                 }
             }
             DrawMapTools(layout.Mini);
+            if(!DuelAiming)DrawTouchPing(layout);
             if (DuelAiming) DrawTouchCancel(layout,mobileTouches);
         }
     }

@@ -536,6 +536,10 @@ namespace AshLan
             ClearHover();HeroesOnly=false;
             hudPlates.Clear();current=null;nextFog=0;lastTeam=null;followedActor=null;attackRangeUntil=0;lastCursorShot=float.NegativeInfinity;
             hits.Clear();shieldBreaks.Clear();hitIds.Clear();hudHitsDirty=true;minimapDirty=true;effects.Reset();skills.Reset();impacts.Reset();leashPool.Reset();
+            mapDeaths.Clear();
+            mapPortraits.Clear();
+            mapPings.Clear();
+            CancelMapPing();
             ClearCommandFeedback();
             foreach(var actor in actors.Values)
             {
@@ -553,6 +557,7 @@ namespace AshLan
         void SyncHits(Snapshot view)
         {
             recentVictims.Clear();
+            ExpireMapDeaths(view);
             var jungle=view.jungle163;
             hasNeutralEffects=jungle!=null && (jungle.shots?.Length>0 || jungle.zones?.Length>0);
             for(int i=shieldBreaks.Count-1;i>=0;i--)
@@ -569,6 +574,7 @@ namespace AshLan
             foreach(var hit in view.events??Array.Empty<CombatEvent>())
             {
                 float age=view.time-hit.time;
+                if(hit.type=="heroKill36" && age>=0 && age<MapDeathDuration)RecordMapDeath(view,hit);
                 if(!hasNeutralEffects && jungle!=null && age>=0 && age<=.32f &&
                    (hit.type=="neutralImpact163" || hit.type=="neutralChain163" && hit.ids!=null && age<.18f))
                     hasNeutralEffects=true;
@@ -958,10 +964,9 @@ namespace AshLan
         }
         readonly Texture2D minimapChart;
         Texture2D minimapSymbols;
-        // Waves, buildings and camps, operators, then the followed player.
+        // Draw waves, buildings and camps under the operator portraits.
         readonly List<MinimapMarker>[] minimapLayers={
-            new List<MinimapMarker>(64),new List<MinimapMarker>(48),
-            new List<MinimapMarker>(10),new List<MinimapMarker>(1)
+            new List<MinimapMarker>(64),new List<MinimapMarker>(48)
         };
         bool minimapDirty=true,hasNeutralEffects;
         Rect minimapBounds;
@@ -1087,6 +1092,8 @@ namespace AshLan
                 GUI.DrawTextureWithTexCoords(marker.bounds,minimapSymbols,marker.uv);
             }
             DrawCampTimers();
+            DrawMapPortraits();
+            DrawMinimapPings(rect);
             DrawPitTimers(rect);
             GUI.color=previous;
         }
@@ -1121,19 +1128,21 @@ namespace AshLan
                 AddSiteMarkers(rect,pitSites,pit:true);
                 AddSiteMarkers(rect,riverSites,river:true);
             }
+            mapPortraits.Clear();
             foreach(var u in current.units)
             {
                 if(!u.alive)continue;
+                if(IsMapHero(u))
+                {
+                    AddMapHero(rect,u,team,!string.IsNullOrEmpty(self) && u.id==self);
+                    continue;
+                }
                 bool neutral=NeutralMotion.IsNeutral(u);
                 int layer=1;
                 var shape=Symbol.Circle;
                 var color=u.team==team ? new Color(.22f,.91f,1) : new Color(1,.37f,.31f);
                 float size;
-                if(!string.IsNullOrEmpty(self) && u.id==self)
-                {
-                    layer=3;shape=Symbol.Player;size=9;color=new Color(1,.9f,.23f);
-                }
-                else if(u.kind=="hero"){layer=2;size=7;}
+                if(u.kind=="hero"){shape=Symbol.Player;size=7;}
                 else if(u.kind=="tower"){shape=Symbol.Square;size=4.6f;}
                 else if(u.kind=="base"){shape=Symbol.Diamond;size=8;}
                 else if(neutral && NeutralMotion.IsEpic(u))
@@ -1154,6 +1163,7 @@ namespace AshLan
                 minimapLayers[layer].Add(new MinimapMarker{bounds=new Rect(x-r,y-r,size,size),
                     uv=SymbolUV(shape),color=color});
             }
+            LayoutMapPortraits(rect,team);
             LayoutCampTimers(rect);
         }
 
@@ -1176,8 +1186,7 @@ namespace AshLan
             if(current.training176?.controls?.jungle==false || current.campTimers163==null)return;
             timerSpace.Clear();
             // Keep all heroes legible, especially the player standing on a kill.
-            for(int i=2;i<minimapLayers.Length;i++)
-                foreach(var marker in minimapLayers[i])timerSpace.Add(marker.bounds);
+            foreach(var marker in mapPortraits)timerSpace.Add(marker.bounds);
             foreach(var clock in current.campTimers163)
             {
                 int left=clock.seconds;
@@ -1572,6 +1581,7 @@ namespace AshLan
             }
             else attackRangeUntil=0;
             DrawCombatHud(area,team,self,IndicatorHint==null?selected:null,minimap,blocked);
+            DrawWorldPings(area,blocked);
             if(minimap.width>0)DrawMinimap(minimap,team,self);
         }
 
@@ -1632,6 +1642,7 @@ namespace AshLan
             DestroyOwned(hoverMaterial);
             DestroyOwned(indicatorMaterial);
             DisposeCommandFeedback();
+            DestroyOwned(pingGlyphs);
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();
             impacts.Dispose();

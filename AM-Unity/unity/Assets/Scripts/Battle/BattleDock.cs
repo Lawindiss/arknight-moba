@@ -413,8 +413,8 @@ namespace AshLan
             if(!TouchInterface && new Rect(x,y,161,DockHeight).Contains(Event.current.mousePosition))
                 hint=MouseScheme?"右键移动    左键普攻    A 索敌    Q/W/E 瞄准    左键确认    Ctrl + 技能键升级":"WASD 或右键移动    左键普攻    Q/E/R 瞄准    左键确认    Ctrl + 技能键升级";
             if(dockMenu && !TouchInterface && hint==null)
-                hint=FreeCamera?"F2 切换镜头    移到屏幕边缘或中键拖动    按住空格跟随，松开停留":
-                    "F2 切换镜头    按住小地图左键拖动查看，松开回到角色";
+                hint=FreeCamera?"F2 切换镜头    边缘或中键拖动平移    空格跟随    长按中键或 C 标记":
+                    "F2 切换镜头    左键拖动小地图查看    长按中键或 C 标记";
             if(hint==null && aiming==null && Time.unscaledTime<cooldownTipUntil)hint=cooldownTip;
             if(hint==null && battlefield?.IndicatorHint!=null && (aiming==null || aiming=="skill" || aiming=="summon"))
                 hint=battlefield.IndicatorHint+(aiming==null?"":!TouchInterface?

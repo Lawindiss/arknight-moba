@@ -15,7 +15,8 @@ namespace AshLan
 
         public MatchThread()
         {
-            owner = new Thread(Loop) { IsBackground = true, Name = "AshLAN match" };
+            // Keep enough native stack for the embedded V8 isolate on ARM64.
+            owner = new Thread(Loop,4*1024*1024) { IsBackground = true, Name = "AshLAN match" };
             owner.Start();
         }
 

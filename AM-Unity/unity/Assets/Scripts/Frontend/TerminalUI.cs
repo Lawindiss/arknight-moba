@@ -64,7 +64,7 @@ namespace AshLan
         {
             if(busy || frontTransition || room!=null || nativeRoom!=null || localView!=null)return;
             terminalEntered=false;
-            deploymentSetup=webSetup=smallDossier=false;
+            deploymentSetup=internetSetup=webSetup=smallDossier=false;
             options.scrim=null;
             notice="";
             ResetRosterBrowser();

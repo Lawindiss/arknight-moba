@@ -57,6 +57,7 @@ namespace AshLan
             public Color drawnColor;
             public int sortOrder=int.MinValue;
             public ConfirmedMotion path;
+            public RemoteTrack remote;
             public OperatorStride stride;
             public float walkDistance;
             public float blendDuration;
@@ -530,6 +531,8 @@ namespace AshLan
 
         public void ResetPresentation()
         {
+            ResetGuestMotion();
+            remoteClock=null;
             ClearHover();HeroesOnly=false;
             hudPlates.Clear();current=null;nextFog=0;lastTeam=null;followedActor=null;attackRangeUntil=0;lastCursorShot=float.NegativeInfinity;
             hits.Clear();shieldBreaks.Clear();hitIds.Clear();hudHitsDirty=true;minimapDirty=true;effects.Reset();skills.Reset();impacts.Reset();leashPool.Reset();
@@ -537,7 +540,7 @@ namespace AshLan
             foreach(var actor in actors.Values)
             {
                 actor.motion.Reset();actor.neutral?.Reset();
-                actor.path=default;actor.stride=default;actor.blendDuration=0;
+                actor.remote=null;actor.path=default;actor.stride=default;actor.blendDuration=0;
                 actor.troopDeathAt=actor.heroDeathAt=float.NegativeInfinity;
                 actor.healthLostAt=float.NegativeInfinity;
                 actor.observedLivingHero=false;
@@ -717,7 +720,7 @@ namespace AshLan
                 }
                 a.spawnVersion=u.spawnVersion163;
                 if(u.kind=="hero")TrackHeroDeath(a,u,view,previousTime);
-                if(u.kind=="hero" && !u.alive && !float.IsNegativeInfinity(a.heroDeathAt))a.blendDuration=0;
+                if(u.kind=="hero" && !u.alive && !float.IsNegativeInfinity(a.heroDeathAt)){a.remote=null;a.blendDuration=0;}
                 else PlaceActor(a,u,span,followAlive && u.id==self);
                 if(followAlive && u.id==self){followedActor=a;followPoint=a.root.transform.position;}
                 bool hero=a.walkDistance>0;
@@ -782,8 +785,11 @@ namespace AshLan
         // spawn, fog reveal, death or a discontinuous time jump.
         void PlaceActor(Actor a,Unit u,float span,bool player)
         {
+            if(player && guestMotion?.Active==true)return;
             var t=a.root.transform;
             var target=new Vector3(u.x,Height(u.x,u.z)+(a.image==null && a.standing==null?t.localScale.y:0),u.z);
+            if(!player && PlaceRemote(a,u,span,target))return;
+            a.remote=null;
             if(SmoothMovement && span>=0 && span<=.151f && u.alive && a.unit!=null && a.unit.alive
                 && a.unit.spawnVersion163==u.spawnVersion163 && a.unit.team==u.team && u.kind!="base" && u.kind!="tower")
             {
@@ -816,13 +822,19 @@ namespace AshLan
         public void AnimateOperators(float? replayTime)
         {
             if(current==null)return;
+            if(!replayTime.HasValue)RenderGuestMotion();
+            remoteClock?.Advance(Time.unscaledTime);
             // Animate only the current pose between authoritative samples. Hold on
             // a stalled feed. Replays use their own clock, including pause and seek.
             float elapsed=replayTime.HasValue?replayTime.Value-current.time:Time.unscaledTime-poseReceivedAt;
             // At most the remainder of one preceding segment and one current
             // segment are pending. Let them reach their endpoint on a lost feed.
             elapsed=Mathf.Clamp(elapsed,0,.31f);
-            if(elapsed==lastAnimatedElapsed)return;
+            if(elapsed==lastAnimatedElapsed)
+            {
+                if(guestMotion?.Active==true && followedActor?.sheet!=null)DrawPose(followedActor,elapsed);
+                return;
+            }
             float poseElapsed=Mathf.Min(elapsed,.15f);
             lastAnimatedElapsed=elapsed;
             skills.Animate(poseElapsed);
@@ -834,7 +846,8 @@ namespace AshLan
             }
             foreach(var a in actors.Values)
             {
-                if(a!=followedActor && a.blendDuration>0)BlendActor(a,elapsed+firstFrame);
+                if(a.remote!=null)a.root.transform.position=a.remote.At(remoteClock.Cursor);
+                else if(a!=followedActor && a.blendDuration>0)BlendActor(a,elapsed+firstFrame);
                 if(a.sheet!=null)DrawPose(a,poseElapsed);
             }
             DrawImpacts(current.time+poseElapsed);
@@ -849,11 +862,15 @@ namespace AshLan
                 if(actor.root.activeSelf)actor.root.SetActive(false);
                 return;
             }
-            int row=sheet.rows[actor.pose.row];
+            int poseRow=actor.pose.row;
+            if(actor==followedActor && guestMotion?.Active==true && poseRow<=1)
+                poseRow=guestMotion.Direction.sqrMagnitude>0?1:0;
             float phase=actor.pose.At(elapsed);
+            if(actor==followedActor)previewCast.Draw(guestAck,Time.unscaledTime,ref poseRow,ref phase);
+            int row=sheet.rows[poseRow];
             if(actor.walkDistance>0)
             {
-                bool walking=actor.pose.row==1;
+                bool walking=poseRow==1;
                 if(walking || elapsed==0)
                 {
                     float step=actor.stride.Sample(actor.root.transform.position,actor.walkDistance,walking);

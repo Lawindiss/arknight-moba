@@ -34,6 +34,23 @@ public static class BuildLanClient
         UnityRoomSmoke.VerifyResilience();
     }
 
+    // Keep the installed LAN builds available during cross-network tests.
+    public static void InternetWindows()=>Build(BuildTarget.StandaloneWindows64,"Builds/Windows-Relay/AshLAN.exe");
+    public static void FiveWindows()=>Build(BuildTarget.StandaloneWindows64,"Builds/Windows-5v5/AshLAN.exe");
+    public static void FiveAndroid()=>BuildRelayAndroid("Builds/Android-5v5/AshLAN.apk");
+    public static void InternetAndroid()=>BuildRelayAndroid("Builds/Android-Relay/AshLAN.apk");
+
+    static void BuildRelayAndroid(string output)
+    {
+        int original=PlayerSettings.Android.bundleVersionCode;
+        try
+        {
+            PlayerSettings.Android.bundleVersionCode=System.Math.Max(5,original);
+            AndroidBuild(output);
+        }
+        finally {PlayerSettings.Android.bundleVersionCode=original;}
+    }
+
     [MenuItem("LAN/Build Windows client")]
     public static void Windows()
     {
@@ -42,14 +59,16 @@ public static class BuildLanClient
     }
 
     [MenuItem("LAN/Build Android client")]
-    public static void Android()
+    public static void Android()=>AndroidBuild("Builds/Android/AshLAN.apk");
+
+    static void AndroidBuild(string output)
     {
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "org.ashcrossroads.lanprototype");
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.forceInternetPermission = true;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-        Build(BuildTarget.Android, "Builds/Android/AshLAN.apk");
+        Build(BuildTarget.Android, output);
     }
 
     static void Build(BuildTarget target, string output)

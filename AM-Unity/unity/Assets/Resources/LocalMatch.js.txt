@@ -3,6 +3,7 @@
 let settings, battle, perspective, draft, recordChunks=[], playbackFrames=[], priorReplayFrames=[], playbackChunk=-1;
 let walkGrid, replayOffset=0;
 let previousDelta, deltaSequence=0;
+let processedOrders;
 function ashHero(key,hero){
     // Eyja E resolves reach(6) at the core's 0.9 scale. Its legacy aoe is 4.5.
     return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),aim:hero.skills.map(s=>({
@@ -97,7 +98,54 @@ function ashGrandSanctuary(config) {
     }
     config.solids=m.solids23=m.solids149j=solids;
 }
-function ashBegin(options) {
+let tickSeconds=.05, primedEdges;
+// The AI computes static eight-way walk masks lazily. Only these masks may
+// cross from the lobby. Never carry search scores, routes or visited cells.
+function ashEdgeGeometry(nav) {
+    return JSON.stringify([nav.laneMapSignature176,nav.n,nav.step,nav.h,nav.arenaWalls160.map(w=>w.points)]);
+}
+function ashReuseEdges(nav,cache) {
+    const total=nav.block.length;
+    if(nav.arenaSearch160 || cache.block.length!==total || cache.geometry!==ashEdgeGeometry(nav))return;
+    for(let i=0;i<total;i++)if(cache.block[i]!==nav.block[i])return;
+    nav.arenaSearch160={g:new Float64Array(total),seen:new Uint32Array(total),closed:new Uint32Array(total),
+        prev:new Int32Array(total),edge:cache.edge,stamp:0};
+}
+// Exercise the actual navigation, replay and snapshot paths before kickoff.
+// The VM owner runs this synchronously, before any live match exists. Keep
+// the lobby RNG, frame counters and recording buffers completely separate.
+function ashPrimeRoom({map,hero,grandSanctuary,record}) {
+    if(!settings.maps17[map] || battle)return '';
+    const random=Math.random, sequence=deltaSequence, step=tickSeconds;
+    const chunks=recordChunks, offset=replayOffset, side=perspective;
+    try {
+        let seed=42205;
+        Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+        ashBeginRoom({map,hero,grandSanctuary,record,team:'A',summons:['flash','heal']});
+        for(const p of battle.players)p.bot=true;
+        const first=ashRoomBroadcastStep(1);
+        for(let n=2;n<=6;n++) {
+            ashDeltaStep(1,n%2===0);
+            if(n%2===0)for(const team of ['A','E'])ashRoomView({team,compact:true});
+        }
+        const nav=walkGrid?.nav;
+        if(nav?.arenaSearch160 && walkGrid.current()) {
+            primedEdges={geometry:ashEdgeGeometry(nav),block:nav.block.slice(),edge:nav.arenaSearch160.edge};
+        }
+        return first;
+    } finally {
+        Math.random=random;
+        deltaSequence=sequence;
+        tickSeconds=step;
+        recordChunks=chunks;
+        replayOffset=offset;
+        perspective=side;
+        battle=walkGrid=processedOrders=previousDelta=null;
+    }
+}
+function ashBeginRoom(options) { return ashBegin(options,.025); }
+function ashBegin(options,step=.05) {
+    tickSeconds=step;
     const layer = settings.maps17[options.map];
     if (!layer) throw Error("Unknown map");
     // Match installs mutable geometry and encounter state. Give each rematch
@@ -134,12 +182,15 @@ function ashBegin(options) {
     }
     if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
     battle = new module.exports.Match(config,seats,{fillAI:true});
+    processedOrders = new Map();
     previousDelta=null;
     walkGrid = ashCreateWalkGrid(battle,options.map);
+    if(primedEdges && walkGrid && step===.025)ashReuseEdges(walkGrid.nav,primedEdges);
+    primedEdges=null;
     recordChunks=[];
     replayOffset=0;
     if(options.record) battle.startReplay165(module.exports.ReplayStaticPerformance173.registerLocalSink(
-        (_meta,chunk)=>recordChunks.push(chunk)),{mode:'unity'});
+        (_meta,chunk)=>recordChunks.push(chunk),{onlyChunks:true}),{mode:'unity'});
     // The local renderer deserializes MapData only. Keep full gameplay geometry
     // on the VM for navigation, recording, remote seats and map editing.
     const {id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}=battle.map;
@@ -379,12 +430,13 @@ function ashCreateWalkGrid(match,mapId) {
     }
     return {nav,current,point,segment};
 }
-function ashLocalTick() {
+function ashLocalTick(views) {
+    const advance=()=>views ? battle.tickWithViews(tickSeconds,views) : battle.tick(tickSeconds);
     const grid=walkGrid;
-    if (!grid || !grid.current()) { walkGrid=null; battle.tick(.05); return; }
+    if (!grid || !grid.current()) { walkGrid=null; advance(); return; }
     const nav=grid.nav;
     nav.walkClear24=grid.point; nav.walkLine24=grid.segment;
-    try { battle.tick(.05); } finally {
+    try { advance(); } finally {
         if (nav.walkClear24===grid.point) delete nav.walkClear24;
         if (nav.walkLine24===grid.segment) delete nav.walkLine24;
     }
@@ -394,11 +446,22 @@ function ashStep(count) {
     for (let i=0;i<count && !battle.result;i++) ashLocalTick();
     return ashLocalSnapshot(battle.snapshot(perspective),perspective);
 }
-function ashDeltaStep(count) {
-    for (let i=0;i<count && !battle.result;i++) ashLocalTick();
+// The 40 Hz worker publishes on selected steps. A subscription from the
+// previous broadcast may be two or more simulation steps old.
+function ashRoomBroadcastStep(count) { return ashDeltaStep(count,true); }
+function ashDeltaStep(count,broadcast=false) {
+    const views=broadcast && battle.replay165 ? {} : null;
+    for (let i=0;i<count && !battle.result;i++) ashLocalTick(i===count-1?views:null);
     // Zero advances no simulation time and recovers a dropped base frame.
-    const shareTeam=previousDelta?.requestedTeam===perspective ? perspective : null;
-    return ashDeltaSnapshot(battle.snapshot(perspective),count===0,shareTeam,perspective);
+    const shareTeam=broadcast || previousDelta?.requestedTeam===perspective ? perspective : null;
+    const view=views?.[perspective] || battle.snapshot(perspective);
+    const text=ashDeltaSnapshot(view,count===0,shareTeam,perspective);
+    previousDelta.broadcast=broadcast;
+    // Freeze only the opposing team's own projection. The next step, any
+    // order, and seat changes all discard both projections.
+    const other=perspective==='A'?'E':'A';
+    if(views?.[other]) previousDelta.opponent={team:other,text:ashLocalSnapshot(views[other],other)};
+    return text;
 }
 function ashOrder(order) {
     return ashRemoteOrder({player:'local',order});
@@ -407,8 +470,13 @@ function ashTeamView(team) { return ashNetworkSnapshot(battle.snapshot(team),tea
 // Only packed team broadcasts use the compact projection. A fresh query
 // covers first subscription, mixed legacy rooms and changed subscriptions.
 function ashUnityTeamView(team) {
+    if(previousDelta?.opponent?.team===team && (team==='A' || team==='E')) {
+        const text=previousDelta.opponent.text;
+        previousDelta.opponent=null;
+        return text;
+    }
     if (previousDelta && team===perspective && (team==='A' || team==='E')) {
-        previousDelta.requestedTeam=team;
+        if(!previousDelta.broadcast)previousDelta.requestedTeam=team;
         const shared=previousDelta.shared;
         previousDelta.shared=null;
         if (shared?.team===team) return shared.text;
@@ -417,9 +485,28 @@ function ashUnityTeamView(team) {
 }
 // An order or connection change may update the same simulation instant.
 // Preserve the renderer's basis. Begin, rematches and ashStep reset it.
-function ashInvalidateTeamView() { if(previousDelta) previousDelta.shared=null; }
-function ashRemoteOrder({player,order}) {
+function ashInvalidateTeamView() { if(previousDelta) previousDelta.shared=previousDelta.opponent=null; }
+// Only live Unity rooms need input acknowledgements. Keep them out of
+// replays, local deltas and enemy views, including cached team projections.
+function ashRoomView({team,compact}) {
+    const text=compact ? ashUnityTeamView(team) : ashTeamView(team);
+    const motion=[];
+    for(const p of battle.players) {
+        if(p.team!==team || p.bot || p.id==='local')continue;
+        const locked=!p.alive || p.stun>0 || p.root23>0 || p.charm23?.t>0 ||
+            p.air149y?.until>battle.t || battle.attackMovementLocked153?.(p);
+        const axis=battle.t-p.inputTime<.8 && p.input && Math.hypot(p.input.x,p.input.z)>.05;
+        const speed=p.speed*(p.buffs?.sprint23?1.15:1)*(p.buffs?.haste?1.4:1)*
+            Math.max(0,p.slow>0 ? 1-(p.slowPct23??.4) : 1);
+        motion.push({id:p.id,ack:processedOrders.get(p.id)||0,step:tickSeconds,speed:locked?0:speed,
+            moving:!!(p.dest || axis)});
+    }
+    return '{"guestMotion":'+JSON.stringify(motion)+','+text.slice(1);
+}
+function ashRemoteOrder({player,order,sequence}) {
     ashInvalidateTeamView();
+    // Executed on the same VM queue as the step, even for rejected inputs.
+    if(sequence>0)processedOrders.set(player,sequence);
     if(order.type==='customBuild171' && order.op==='default')order.items=null;
     // A repeated key can arrive before the client has seen the first swing.
     // Reject it before intent clears the current path or buffered movement.
@@ -448,7 +535,7 @@ function ashDrainReplay() {
     if(!recordChunks.length)return '';
     return JSON.stringify(recordChunks.shift());
 }
-// Normal gameplay records ten frames per second but advances twenty ticks.
+// Replays record ten frames per second regardless of simulation frequency.
 // Serialize one completed frame per tick to avoid a whole-chunk pause. The
 // fragments concatenate to the exact JSON consumed by existing replay readers.
 function ashDrainReplayPart(budget) {

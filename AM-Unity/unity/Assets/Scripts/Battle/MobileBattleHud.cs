@@ -104,11 +104,34 @@ namespace AshLan
             BattleLabel(toggle,expanded?"收起  >":"<  展开",dockBadge,expanded?DockInk:DockMint);
         }
 
+        string networkCaption;
+        int networkFrame;
+        float networkAt;
+
+        void DrawStreamStats(MobileBattleLayout layout)
+        {
+            if(nativeRoom?.InternetCode==null || nativeRoom.Host || Event.current.type!=EventType.Repaint)return;
+            float now=Time.realtimeSinceStartup;
+            if(now-networkAt>=.5f || networkCaption==null)
+            {
+                int fps=Mathf.RoundToInt((Time.frameCount-networkFrame)/Mathf.Max(.001f,now-networkAt));
+                networkFrame=Time.frameCount;
+                networkAt=now;
+                string ping=nativeRoom.PingMs>0?nativeRoom.PingMs+" ms":"-- ms";
+                networkCaption=(nativeRoom.PreferDirect?"UDP ":nativeRoom.RelayName+" ")+ping+"  "+fps+" FPS  距更新 "+nativeRoom.SnapshotAgeMs+" ms";
+            }
+            var r=new Rect(layout.Score.center.x-145,layout.Score.yMax+3,290,21);
+            Glass(r,DockInk,6);
+            bool late=nativeRoom.PingMs>200 || nativeRoom.SnapshotAgeMs>200;
+            BattleLabel(r,nativeRoom.Reconnecting?"正在重新连接":networkCaption,dockBadge,late?BattleGold:Color.white);
+        }
+
         void DrawTouchHud(Rect area,Unit me,ContentEntry hero)
         {
             PrepareDock();
             var layout=TouchLayout(area);
             TouchHeader(layout,me,hero,false);
+            if(!dockMenu)DrawStreamStats(layout);
             var shop=layout.Shop;
             Glass(shop,DockInk,8);
             Glass(shop,BattleGold,8,1);

@@ -579,7 +579,10 @@ P.attack=function(p,u){if(p?.hero==='mon3tr'&&this.mon3trAttack170)return this.m
   for(const p of this.players){const z=this.state23(p);if(p.buffs?.tenacity23?.t>0&&p.stun>(z.stunSeen||0))p.stun*=.8;z.stunSeen=p.stun||0;if(p.buffs?.mlynar2)p.range=this.range149k(p,14);if(p.buffs?.mon3tr2)p.range=this.range149k(p,6);if(p.buffs?.exusiai2)p.range=this.range149k(p,17);}
   this.units=this.units.filter(u=>u.kind!=='construct'||u.alive);
  };
- P.snapshot=function(team){const snap=old.snapshot.call(this,team);const lookup164=SnapshotIndex173.map(this,'units');for(const row of snap.units){const u=lookup164.get(row.id);for(const k of ['v23','owner','chess23','armed23','expires23','created23','boss23','root23','charm23'])if(u[k]!==undefined)row[k]=JSON.parse(JSON.stringify(u[k]));}snap.fields23=(this.fields23||[]).filter(f=>!team||this.players.some(p=>p.id===f.owner&&p.team===team)||this.visible(team,f));return snap;};
+ P.snapshot=function(team){const snap=old.snapshot.call(this,team);const lookup164=SnapshotIndex173.map(this,'units');for(const row of snap.units){const u=lookup164.get(row.id);for(const k of ['v23','owner','chess23','armed23','expires23','created23','boss23','root23','charm23']){
+   const value=u[k];
+   if(value!==undefined)row[k]=typeof value==='string'||typeof value==='boolean'||Number.isFinite(value)?value:JSON.parse(JSON.stringify(value));
+  }}snap.fields23=(this.fields23||[]).filter(f=>!team||this.players.some(p=>p.id===f.owner&&p.team===team)||this.visible(team,f));return snap;};
  P.ai=function(p,dt){if(p.hero==='mon3tr'&&p.skillLv[0]&&p.skillCd[0]<=0){const u=this.friends(p,13).filter(u=>u.hp<u.maxHp*.75).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(u)this.skill(p,0,u);}old.ai.call(this,p,dt);};
 }
 install23(Match,Navigator);
@@ -2670,10 +2673,34 @@ const Arena160=(()=>{
  const contains=BRUSH9.contains;BRUSH9.contains=function(b,p){return b.points28?.length?Arena160.inside(p,b.points28):contains(b,p);};
  const path=N.path;
  N.path=function(a,b){if(!this.arenaWalls160)return path.call(this,a,b);b=this.resolve(b.x,b.z);if(this.walkLine24(a,b))return [b];const nearCell=p=>{const c=this.cell(p),x=c%this.n,z=Math.floor(c/this.n);let best=-1,d=Infinity;for(let r=0;r<=5;r++){for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const xx=x+dx,zz=z+dz,id=zz*this.n+xx;if(xx<1||zz<1||xx>=this.n-1||zz>=this.n-1||this.block[id])continue;const q=this.point(id),len=dist(p,q);if(len<d&&this.walkLine24(p,q)){best=id;d=len;}}if(best>=0)return best;}return -1;};
-  const start=nearCell(a),end=nearCell(b);if(start<0||end<0)return[];if(start===end)return[this.point(start),b];const total=this.block.length;if(!this.arenaSearch160)this.arenaSearch160={g:new Float64Array(total),seen:new Uint32Array(total),closed:new Uint32Array(total),prev:new Int32Array(total),edge:new Int16Array(total).fill(-1),stamp:0};const q=this.arenaSearch160,stamp=++q.stamp,n=this.n,goal=this.point(end),heap=[];
-  const push=(id,f)=>{let i=heap.length;heap.push({id,f});while(i){const parent=(i-1)>>1;if(heap[parent].f<=f)break;heap[i]=heap[parent];i=parent;}heap[i]={id,f};},pop=()=>{const out=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let child=i*2+1;if(child+1<heap.length&&heap[child+1].f<heap[child].f)child++;if(heap[child].f>=last.f)break;heap[i]=heap[child];i=child;}heap[i]=last;}return out.id;};
+  const start=nearCell(a),end=nearCell(b);if(start<0||end<0)return[];if(start===end)return[this.point(start),b];const total=this.block.length;if(!this.arenaSearch160)this.arenaSearch160={g:new Float64Array(total),seen:new Uint32Array(total),closed:new Uint32Array(total),prev:new Int32Array(total),edge:new Int16Array(total).fill(-1),stamp:0};const q=this.arenaSearch160,stamp=++q.stamp,n=this.n,goal=this.point(end);
+  // Searches on one navigator are sequential. Reuse numeric heap storage,
+  // preserving the original left-child preference and equal-score order.
+  const ids=q.heapIds??=[],scores=q.heapScores??=[];
+  let length=0;
+  const push=(id,f)=>{
+   let i=length++;
+   while(i){
+    const parent=(i-1)>>1;
+    if(scores[parent]<=f)break;
+    ids[i]=ids[parent];scores[i]=scores[parent];i=parent;
+   }
+   ids[i]=id;scores[i]=f;
+  };
+  const pop=()=>{
+   const out=ids[0],last=ids[--length],f=scores[length];
+   let i=0;
+   while(i*2+1<length){
+    let child=i*2+1;
+    if(child+1<length&&scores[child+1]<scores[child])child++;
+    if(scores[child]>=f)break;
+    ids[i]=ids[child];scores[i]=scores[child];i=child;
+   }
+   ids[i]=last;scores[i]=f;
+   return out;
+  };
   const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[-1,1],[1,-1]];q.g[start]=0;q.seen[start]=stamp;push(start,dist(a,goal));let found=false;
-  while(heap.length){const u=pop();if(q.closed[u]===stamp)continue;if(u===end){found=true;break;}q.closed[u]=stamp;const x=u%n,z=Math.floor(u/n),pos=this.point(u);if(q.edge[u]<0){let mask=0;for(let j=0;j<8;j++){const [dx,dz]=dirs[j],xx=x+dx,zz=z+dz,v=zz*n+xx;if(xx<1||zz<1||xx>=n-1||zz>=n-1||this.block[v]||dx&&dz&&(this.block[u+dx]||this.block[u+dz*n]))continue;if(this.walkLine24(pos,this.point(v)))mask|=1<<j;}q.edge[u]=mask;}
+  while(length){const u=pop();if(q.closed[u]===stamp)continue;if(u===end){found=true;break;}q.closed[u]=stamp;const x=u%n,z=Math.floor(u/n),pos=this.point(u);if(q.edge[u]<0){let mask=0;for(let j=0;j<8;j++){const [dx,dz]=dirs[j],xx=x+dx,zz=z+dz,v=zz*n+xx;if(xx<1||zz<1||xx>=n-1||zz>=n-1||this.block[v]||dx&&dz&&(this.block[u+dx]||this.block[u+dz*n]))continue;if(this.walkLine24(pos,this.point(v)))mask|=1<<j;}q.edge[u]=mask;}
    for(let j=0;j<8;j++){if(!(q.edge[u]&(1<<j)))continue;const [dx,dz]=dirs[j],v=u+dx+dz*n;if(q.closed[v]===stamp)continue;const score=q.g[u]+this.step*(dx&&dz?Math.SQRT2:1);if(q.seen[v]!==stamp||score<q.g[v]){q.seen[v]=stamp;q.g[v]=score;q.prev[v]=u;push(v,score+dist(this.point(v),goal));}}
   }
   if(!found)return[];const route=[b];for(let u=end;u!==start;u=q.prev[u])route.push(this.point(u));route.push(this.point(start));route.reverse();return route;
@@ -3161,7 +3188,19 @@ Match.prototype.fountainSpawn165=function(team,index){if(typeof team==='object')
 // Portable, versioned state/delta format. No executable scripts are accepted.
 const ReplayCodec165=(()=>{
  const copy=x=>JSON.parse(JSON.stringify(x)),safe=k=>!['__proto__','prototype','constructor'].includes(k);
- function diff(a,b){const out={},drop=[];for(const k of Object.keys(b)){if(!safe(k))continue;const v=b[k],p=a?.[k];if(JSON.stringify(v)!==JSON.stringify(p))out[k]=v;}for(const k of Object.keys(a||{}))if(!(k in b))drop.push(k);return {set:out,drop};}
+ function scalar(v){return v===null||typeof v==='string'||typeof v==='boolean'||v===undefined||Number.isFinite(v);}
+ function diff(a,b){
+  const out={},drop=[];
+  for(const k of Object.keys(b)){
+   if(!safe(k))continue;
+   const v=b[k],p=a?.[k];
+   if(v===p)continue;
+   // Keep JSON equality for nested data and non-finite numbers (NaN vs null).
+   if((scalar(v)&&scalar(p))||JSON.stringify(v)!==JSON.stringify(p))out[k]=v;
+  }
+  for(const k of Object.keys(a||{}))if(!(k in b))drop.push(k);
+  return {set:out,drop};
+ }
  function patch(a,d){a={...a};for(const k of d.drop||[])if(safe(k))delete a[k];for(const[k,v]of Object.entries(d.set||{}))if(safe(k))a[k]=v;return a;}
  function encode(previous,snapshot){if(!previous)return {full:snapshot};const rows=new Map(previous.units.map(u=>[u.id,u])),d=diff({...previous,units:undefined,events:undefined},{...snapshot,units:undefined,events:undefined});const units=[];for(const u of snapshot.units){const before=rows.get(u.id);if(!before)units.push({full:u});else{const v=diff(before,u);if(Object.keys(v.set).length||v.drop.length)units.push({id:u.id,...v});}rows.delete(u.id);}return {...d,units,removed:[...rows.keys()],events:snapshot.events||[]};}
  function decode(previous,frame){if(frame.full)return copy(frame.full);if(!previous)throw Error('回放缺少关键帧');const out=patch(previous,frame),rows=new Map(previous.units.map(u=>[u.id,u]));for(const id of frame.removed||[])rows.delete(id);for(const d of frame.units||[]){if(d.full)rows.set(d.full.id,copy(d.full));else if(rows.has(d.id))rows.set(d.id,patch(rows.get(d.id),d));}out.units=[...rows.values()];out.events=frame.events||[];return out;}
@@ -3188,8 +3227,8 @@ function settleReplayEvent165(match,event){
   this.replay165={meta,sink,frames:[],events:[],previous:null,next:this.t,last:this.t,index:0,done:false,errors:[]};
   this.captureReplay165(true);return meta;
  };
- P.captureReplay165=function(force=false){const r=this.replay165;if(!r||r.done||(!force&&this.t+1e-8<r.next))return;
-  const s=SnapshotIndex173.captureViews(this);
+ P.captureReplay165=function(force=false,views){const r=this.replay165;if(!r||r.done||(!force&&this.t+1e-8<r.next))return;
+  const s=SnapshotIndex173.captureViews(this,views);
   s.events=ReplayCodec165.copy(r.events);r.events.length=0;
   if(r.frames.length&&Math.abs(this.t-r.last)<1e-7){r.frames[r.frames.length-1]=ReplayCodec165.encode(r.beforePrevious,s);}else{r.beforePrevious=r.previous;r.frames.push(ReplayCodec165.encode(r.previous,s));}
   r.previous=s;r.last=this.t;r.next=this.t+.1;r.meta.duration=this.t;r.meta.winner=this.result||null;
@@ -4172,7 +4211,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
   if(u.kind==='hero'&&(list.filter(q=>q.kind==='hero'&&D(q,u)<6).length>=2||u.hp/u.maxHp<.55)&&this.skill(p,2,{x:u.x,z:u.z,target:u.id}))return out;
   if(D(p,u)>9&&this.skill(p,0,u))return out;if(D(p,u)<13&&(state(p).qCharges>0||p.skillCd[2]<=0)&&this.skill(p,1,u))return out;this.skill(p,0,u);return out;
  };
- P.captureReplay165=function(force=false){if(this.gladiiaReplayGate171){const request=this.gladiiaReplayRequest171||(this.gladiiaReplayRequest171={});request.capture=true;request.force=!!(request.force||force);return;}return O.captureReplay165.call(this,force);};
+ P.captureReplay165=function(force=false,views){if(this.gladiiaReplayGate171){const request=this.gladiiaReplayRequest171||(this.gladiiaReplayRequest171={});request.capture=true;request.force=!!(request.force||force);return;}return O.captureReplay165.call(this,force,views);};
  P.finishReplay165=function(reason='对局结束'){if(this.gladiiaReplayGate171){const request=this.gladiiaReplayRequest171||(this.gladiiaReplayRequest171={});request.finishReason=reason;return this.replay165?.meta;}return O.finishReplay165.call(this,reason);};
  P.tick=function(dt=.05){if(this.result)return O.tick.call(this,dt);const deferReplay=!!(this.replay165&&!this.replay165.done&&this.players.some(is)),previousGate=this.gladiiaReplayGate171||0;let completed=false;if(deferReplay)this.gladiiaReplayGate171=previousGate+1;try{updateMotions(this);for(const p of this.players.filter(is)){if(state(p).r&&(!p.alive||cc(this,p)))finishR(this,p,!p.alive?'death':'control');}updateFieldSlow(this);const before=this.t,out=O.tick.call(this,dt),elapsed=this.t-before;
   updateMotions(this);for(const p of this.players.filter(is)){const s=state(p);if(!p.alive){if(s.r)finishR(this,p,'death');s.cast=null;s.followupUntil=0;s.wasAlive=false;}else{if(!s.wasAlive){s.life++;s.wasAlive=true;}updateCast(this,p);updateR(this,p);}charges(this,p,elapsed);}
@@ -4632,10 +4671,12 @@ const SnapshotIndex173=(()=>{
   return ix?(id===id?ix.first.get(id):undefined):match[kind].find(row=>row.id===id);
  }
  function map(match,kind){const ix=index(match,kind);return ix?ix.last:new Map(match[kind].map(row=>[row.id,row]));}
- function captureViews(match){return scope(match,()=>{
+ function captureViews(match,views){return scope(match,()=>{
   const s=match.snapshot();s.visionTeams165={};s.visibleTeams165={};s.teamVisuals165={};
   for(const team of ['A','E']){
-   const view=match.snapshot(team);s.visionTeams165[team]=view.vision;s.visibleTeams165[team]=view.units.map(u=>u.id);
+   const view=match.snapshot(team);
+   if(views)views[team]=view;
+   s.visionTeams165[team]=view.vision;s.visibleTeams165[team]=view.units.map(u=>u.id);
    s.teamVisuals165[team]=Object.fromEntries(Object.entries(view).filter(([k,v])=>Array.isArray(v)&&!['units','roster','events','vision'].includes(k)));
   }
   // Snapshot fields are shared with the scheduler and advance on later pulses.
@@ -4697,7 +4738,7 @@ const BrushQuery173=(()=>{
 /* REPLAY_STATIC173_CORE_BEGIN */
 const ReplayStatic173=(()=>{
  'use strict';
- const localSinks=new WeakSet(),maps=new WeakMap();
+ const localSinks=new WeakSet(),chunksOnly=new WeakSet(),maps=new WeakMap();
  let enabled=true,registered=0,fullCopies=0,sharedCopies=0,mapFreezes=0;
  function freezeMap(map){
   // startReplay165 already made this private JSON copy, independent of Match.map.
@@ -4706,12 +4747,14 @@ const ReplayStatic173=(()=>{
   }return map;
  }
  function metaFor(record){
+  // A chunk-only writer obtains the final metadata at finish, not on flush.
+  if(chunksOnly.has(record.sink))return null;
   if(!enabled||!localSinks.has(record.sink)){fullCopies++;return ReplayCodec165.copy(record.meta);}
   let entry=maps.get(record);if(!entry||entry.source!==record.meta.map){const map=freezeMap(record.meta.map);entry={source:map,map};maps.set(record,entry);mapFreezes++;}
   // Preserve key order and deep isolation for every changing metadata field.
   const out=ReplayCodec165.copy({...record.meta,map:null});out.map=entry.map;sharedCopies++;return out;
  }
- function registerLocalSink(sink){if(typeof sink!=='function')throw new TypeError('Replay sink must be a function');if(!localSinks.has(sink)){localSinks.add(sink);registered++;}return sink;}
+ function registerLocalSink(sink,{onlyChunks=false}={}){if(typeof sink!=='function')throw new TypeError('Replay sink must be a function');if(!localSinks.has(sink)){localSinks.add(sink);registered++;}if(onlyChunks)chunksOnly.add(sink);return sink;}
  const status=()=>({enabled,registered,fullCopies,sharedCopies,mapFreezes,contract:'registered local sinks receive an immutable private replay map; changing metadata stays deeply isolated'});
  module.exports.ReplayStaticPerformance173=Object.freeze({registerLocalSink,status,setEnabled(value){enabled=!!value;return status();}});
  return {metaFor};
@@ -7332,12 +7375,16 @@ module.exports.UpstreamPR6=Object.freeze({head:'eb25978e59416a2064f6ac17eedd1486
 // movement and cooldowns. Sample once the entire logic step has completed.
 (function(Match){
  const tick=Match.prototype.tick;
- Match.prototype.tick=function(dt=.05,...args){
-  const out=tick.call(this,dt,...args);
-  if(this.replay165&&!this.replay165.done){
-   this.captureReplay165();
-   if(this.result)this.finishReplay165();
+ function advance(match,dt,args,views){
+  const out=tick.call(match,dt,...args);
+  if(match.replay165&&!match.replay165.done){
+   match.captureReplay165(false,views);
+   if(match.result)match.finishReplay165();
   }
   return out;
- };
+ }
+ Match.prototype.tick=function(dt=.05,...args){return advance(this,dt,args);};
+ // Only the last step in a live batch may hand its two read-only, already
+ // filtered team snapshots to the renderer. Never expose the replay itself.
+ Match.prototype.tickWithViews=function(dt,views){return advance(this,dt,[],views);};
 })(Match);

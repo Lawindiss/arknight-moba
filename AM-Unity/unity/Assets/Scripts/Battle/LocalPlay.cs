@@ -46,6 +46,8 @@ namespace AshLan
         readonly MatchOptions options = new MatchOptions { grandSanctuary=true };
         Snapshot localView;
         double tickDebt;
+        int roomSteps;
+        bool roomInput;
         // At most one unpublished step. Inputs share the VM's FIFO so an order
         // submitted during a tick is applied before the following tick.
         Task<Snapshot> pendingStep;
@@ -137,11 +139,55 @@ namespace AshLan
             }
         }
 
+        ResourceRequest roomArenaAsset;
+        readonly HashSet<string> roomHeroes=new HashSet<string>();
+        readonly List<ResourceRequest> roomLoads=new List<ResourceRequest>();
+        bool roomStaged;
+
+        void WarmRoom(string map,Seat[] seats=null)
+        {
+            if(nativeRoom?.InternetCode==null || nativeRoom.Playing || battlefield!=null)return;
+            if(roomLoads.Count==0)
+            {
+                roomLoads.Add(Resources.LoadAsync<Shader>(BattleEffectPool.ShaderPath));
+                media.QueueDockIcons(roomLoads,options.hero,options.summons);
+            }
+            if(roomArenaAsset==null && (map=="prts-duel149h" || map=="sanctuary-forest-185" || map=="summoners-rift-14-1"))
+                roomArenaAsset=Resources.LoadAsync<GameObject>("Battlefields/"+map);
+            void Queue(string hero)
+            {
+                if(string.IsNullOrEmpty(hero) || roomHeroes.Count>=10 || !Array.Exists(BattleCatalog.heroes,h=>h.id==hero) ||
+                    !roomHeroes.Add(hero))return;
+                roomLoads.Add(Resources.LoadAsync<TextAsset>("Actors/"+hero));
+                roomLoads.Add(Resources.LoadAsync<GameObject>("Operators/"+hero));
+            }
+            Queue(options.hero);
+            if(seats!=null)foreach(var seat in seats)Queue(seat.hero);
+        }
+
+        void ReleaseRoomArt()
+        {
+            roomHeroes.Clear();
+            roomLoads.Clear();
+            roomArenaAsset=null;
+            if(roomStaged)ReleaseDeploymentArt();
+            roomStaged=false;
+        }
+
+        ArenaArt RoomArena(MapData map)
+        {
+            if(!roomStaged || loadingArena==null || !loadingArena.isDone || loadingArena.Result?.Length!=1)return null;
+            var instance=loadingArena.Result[0];
+            return instance!=null && instance.mapId==map.id?instance:null;
+        }
+
         void BeginLocal()
         {
             try
             {
-                PrepareLocalField(localMatch.Begin(options));
+                var map=nativeRoom?.Host==true?localMatch.BeginRoom(options):localMatch.Begin(options);
+                PrepareLocalField(map,RoomArena(map));
+                ReleaseRoomArt();
                 CommitLocalView(localMatch.Step(0));
             }
             catch (Exception e) { notice = e.Message; Debug.LogException(e); }
@@ -192,6 +238,8 @@ namespace AshLan
             ConfigureBattleCamera();
             PrepareMatchAssets();
             tickDebt = 0;
+            roomSteps=0;
+            roomInput=false;
             movement = default;
             notice = "";
             BeginBattleShopping();
@@ -271,6 +319,7 @@ namespace AshLan
 
         void CloseLocal()
         {
+            ReleaseRoomArt();
             CancelDeployment();
             scheduledBattle=false;
             afterScheduledStep=null;
@@ -300,6 +349,10 @@ namespace AshLan
 
         void LateUpdate()
         {
+            // A mobile decode submitted in Update may already be available
+            // before rendering. Never wait for it or render two views per frame.
+            try { nativeRoom?.PresentGuestFrame(); }
+            catch(Exception e){CloseLocal();notice=e.Message;return;}
 #if UNITY_ANDROID && !UNITY_EDITOR
             SampleMobileBattle();
 #endif
@@ -307,10 +360,10 @@ namespace AshLan
             UpdateEnemyHover();
         }
 
-        void ApplyLiveFrame(Snapshot view,int steps=1)
+        void ApplyLiveFrame(Snapshot view,int steps=1,bool publish=true)
         {
-            // Non-threaded platforms also publish every completed 50 ms tick.
-            if(!scheduledBattle && nativeRoom?.Host==true)nativeRoom.Publish(localMatch);
+            if(!scheduledBattle && nativeRoom?.Host==true && (publish || !string.IsNullOrEmpty(view.winner)))
+                nativeRoom.Publish(localMatch);
             localView=view;
             battlefield.Sync(view,options.team,LocalId);
             media.Play(view,LocalId);
@@ -348,13 +401,22 @@ namespace AshLan
             // loading frame and the first VM warm-up are not elapsed play time.
             bool opening = scheduledBattle && localView.time==0;
             if(opening && pendingStep!=null)return;
-            tickDebt=Math.Min(tickDebt+Time.unscaledDeltaTime,opening ? .05 : .25);
+            bool host=nativeRoom?.Host==true;
+            double step=host?1.0/EmbeddedMatch.RoomHz:.05;
+            tickDebt=Math.Min(tickDebt+Time.unscaledDeltaTime,opening ? step : .25);
             if(pendingStep!=null)return;
-            int steps=Math.Min(movement.ReleasePending ? 1 : 5,(int)Math.Floor((tickDebt+.000001)/.05));
+            int steps=Math.Min(movement.ReleasePending ? 1 : 5,(int)Math.Floor((tickDebt+.000001)/step));
             if(steps<1)return;
-            tickDebt-=steps*.05;
-            if(scheduledBattle)pendingStep=localMatch.ScheduleStep(steps,afterScheduledStep);
-            else ApplyLiveFrame(localMatch.Step(steps),steps);
+            tickDebt-=steps*step;
+            // Keep the simulation at 40 Hz even when the relay needs fewer views.
+            bool publish=true;
+            if(host)
+            {
+                publish=nativeRoom.PublishDue(ref roomSteps,steps,roomInput);
+                roomInput=false;
+            }
+            if(scheduledBattle)pendingStep=localMatch.ScheduleLiveStep(steps,afterScheduledStep,publish);
+            else ApplyLiveFrame(localMatch.Step(steps),steps,publish);
             if(movement.AfterTick())Order(new BattleOrder{type="move"});
         }
 
@@ -411,7 +473,23 @@ namespace AshLan
             }
             if(nativeRoom!=null)
             {
-                try{nativeRoom.Pump();}
+                try
+                {
+                    nativeRoom.Pump();
+                    if(nativeRoom.InternetCode!=null && !nativeRoom.Host && nativeRoom.PlayerId==null && !string.IsNullOrEmpty(notice))
+                    {
+                        ReleaseRoomArt();
+                        nativeRoom.Dispose();
+                        nativeRoom=null;
+                        return;
+                    }
+                    if(!nativeRoom.Playing && !roomStaged && roomArenaAsset?.isDone==true)
+                    {
+                        roomStaged=true;
+                        StageArena(roomArenaAsset.asset as GameObject);
+                    }
+                    if(nativeRoom.Reconnecting)battlefield?.ResetGuestMotion();
+                }
                 catch(Exception e){CloseLocal();notice=e.Message;return;}
             }
             if(room!=null && room.phase=="playing" && webMap!=null && snapshot?.units!=null && snapshot!=localView)
@@ -711,8 +789,19 @@ namespace AshLan
             {
                 QueueWeb(WebCommandJson(order),order.type);return;
             }
-            if(nativeRoom!=null && !nativeRoom.Host){nativeRoom.Order(order);return;}
+            if(nativeRoom!=null && !nativeRoom.Host)
+            {
+                int sequence=nativeRoom.SendOrder(order);
+                if(sequence>0)
+                {
+                    battlefield?.PredictOrder(order,sequence);
+                    if(order.type=="skill" && CastCooldown(InputCaster(),"skill",order.i)<=0)
+                        battlefield?.PreviewSkill(order,sequence);
+                }
+                return;
+            }
             string command=order.CommandJson();
+            if(nativeRoom?.Host==true)roomInput=true;
             if(scheduledBattle)orderResults.Enqueue((localMatch.ScheduleOrder(command),order.type,order.i));
             else ShowOrderResult(localMatch.Order(command),order.type,order.i);
         }
@@ -796,7 +885,8 @@ namespace AshLan
             if(draftView!=null){DrawDraft(height);return;}
             if (localView == null)
             {
-                if (nativeRoom != null) DrawRoom();
+                if(nativeRoom?.InternetCode!=null)DrawInternetLobby(width-28,height-24);
+                else if (nativeRoom != null) DrawRoom();
                 else if (ControlsOpen || NeedsControlSetup) DrawControlSetup(width, height);
                 else DrawSelection(width, height);
                 return;
@@ -867,15 +957,19 @@ namespace AshLan
 
         void DrawSelection(float width, float height) => DrawDeployment(width, height);
 
-        void OpenRoom(bool host,bool loopbackOnly=false,int loopbackPort=-1)
+        void OpenRoom(bool host,bool loopbackOnly=false,int loopbackPort=-1,string internetCode=null)
         {
             try
             {
                 options.training=false;options.trial=false;
                 if(!host)options.unlocked=PlayerPrefs.GetInt("theresisTrial")==1;
                 nativeRoom=new NativeRoom(options,BattleCatalog,host,hostAddress.Trim(),TerminalAlias,
-                    loopbackOnly:loopbackOnly,loopbackPort:loopbackPort);
+                    loopbackOnly:loopbackOnly,loopbackPort:loopbackPort,enableUdp:true,internetCode:internetCode,tryDirect:tryDirect);
                 nativeRoom.Received=ReceiveNative;
+                WarmRoom(host?options.map:null);
+                networkCaption=null;
+                if(host)localMatch.PrimeRoom(options);
+                else if(Application.isMobilePlatform)nativeRoom.EnableGuestDecoder();
                 if(host)nativeRoom.RestoredSeat=id=>
                 {
                     localMatch.Reconnect(id);
@@ -889,6 +983,7 @@ namespace AshLan
 
         void ReceiveNative(RoomMessage m)
         {
+            if(m.type=="welcome" || m.type=="lobby"){WarmRoom(nativeRoom.Map,m.seats);return;}
             if(m.type=="draft"){SetDraft(m.view);return;}
             if(m.type=="pick"||m.type=="confirm")
             {
@@ -899,8 +994,9 @@ namespace AshLan
             if(m.type=="order")
             {
                 if(!string.IsNullOrEmpty(localView?.winner))return;
-                if(scheduledBattle)remoteOrders.Enqueue(localMatch.ScheduleRemoteOrder(m.player,m.order));
-                else localMatch.RemoteOrder(m.player,m.order);
+                roomInput=true;
+                if(scheduledBattle)remoteOrders.Enqueue(localMatch.ScheduleRemoteOrder(m.player,m.order,m.orderSequence));
+                else localMatch.RemoteOrder(m.player,m.order,m.orderSequence);
                 return;
             }
             if(m.type=="start")
@@ -912,13 +1008,22 @@ namespace AshLan
                     draftView=null;
                 }
                 var map=string.IsNullOrEmpty(m.view)?NetworkProjection.Map(frontRules,m.map):JsonUtility.FromJson<Config>(m.view).map;
-                battlefield?.Dispose();media.Reset();localView=null;activeMap=map;arena.Configure(map);
-                OpenBattlefield(map);
+                battlefield?.Dispose();media.Reset();localView=null;activeMap=map;
+                var prepared=RoomArena(map);
+                bool legacy=map.id=="sanctuary-forest-185" && map.unityJungle!=MapData.SanctuaryLayout && !map.GrandSanctuary;
+                // Authored arenas supply both terrain and minimap. Only a custom
+                // or legacy map needs the CPU raster and texture upload.
+                var asset=legacy || string.IsNullOrEmpty(map.id)?null:Resources.Load<GameObject>("Battlefields/"+map.id);
+                if(asset!=null && asset.TryGetComponent<ArenaArt>(out _))arena.Clear();
+                else arena.Configure(map);
+                OpenBattlefield(map,prepared);
+                ReleaseRoomArt();
             }
             if(m.type=="snapshot" && battlefield!=null)
             {
                 bool initial=localView==null;
-                localView=NetworkProjection.Native(m.view);
+                localView=m.decoded??NetworkProjection.Native(m.view);
+                battlefield.ConfirmGuestMotion(localView,LocalId,nativeRoom.PingMs);
                 battlefield.Sync(localView,options.team,LocalId);
                 if(initial)BeginGuestView();else media.Play(localView,LocalId);
                 tickDebt=0;
@@ -927,7 +1032,7 @@ namespace AshLan
 
         void DrawRoom()
         {
-            GUILayout.Label("Unity LAN   /   TCP "+NativeRoom.Port+"   "+nativeRoom.Map);
+            GUILayout.Label("Unity LAN   /   TCP + UDP "+NativeRoom.Port+"   "+nativeRoom.Map);
             var seats=nativeRoom.Seats;
             if(nativeRoom.FixedTeams)
             {
@@ -946,7 +1051,7 @@ namespace AshLan
                 }
             }
             else foreach(var s in seats) GUILayout.Label(s.team+"    "+s.name+"    "+s.hero+"    "+(s.ready?"READY":""));
-            if(localMatch==null && !string.IsNullOrEmpty(notice))GUILayout.Label(notice);
+            if(!string.IsNullOrEmpty(notice))GUILayout.Label(notice);
             if(nativeRoom.Host)
             {
                 GUI.enabled=nativeRoom.CanStart;

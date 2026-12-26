@@ -6,18 +6,70 @@ using UnityEngine;
 
 public static partial class UnityRoomSmoke
 {
+    public static void VerifyRate()
+    {
+        RoomRateSmoke.Verify();
+        BuildLanClient.VerifyClient();
+        ScheduledMatchSmoke.Run();
+    }
+
     public static void Verify()
     {
+        GuestMotionSmoke.Run();
         VerifyStream();
+        VerifyPair(false);
+    }
+
+    // Explicit opt-in: unlike the normal suite this opens a temporary public room.
+    public static void VerifyInternet()=>VerifyPair(true);
+
+    public static void VerifyDirect()
+    {
+        NativeRoom.TestLocalDirect=true;
+        try {VerifyPair(true);}
+        finally {NativeRoom.TestLocalDirect=false;}
+    }
+
+    public static void VerifyInternetArenas()
+    {
+        NativeRoom.TestLocalDirect=true;
+        try
+        {
+            VerifyPair(true,"sanctuary-forest-185");
+            VerifyPair(true,"summoners-rift-14-1");
+        }
+        finally {NativeRoom.TestLocalDirect=false;}
+    }
+
+    // Opt-in only. Uses the local host's configured private SakuraFrp slot.
+    public static void VerifyDomestic()=>VerifyPair(true,null,true);
+    public static void VerifyRouteRecovery()
+    {
+        NativeRoom.TestLocalDirect=true;
+        try {VerifyPair(true,null,true);}
+        finally {NativeRoom.TestLocalDirect=false;}
+    }
+
+    static void VerifyPair(bool internet,string arenaId=null,bool domestic=false)
+    {
         var a=new MatchOptions {hero="ulpian",team="A"};
         var e=new MatchOptions {hero="chen",team="E"};
-        using(var core=new EmbeddedMatch())
-        using(var host=new NativeRoom(a,core.Catalog,true,"",loopbackOnly:true,loopbackPort:0))
-        using(var guest=new NativeRoom(e,core.Catalog,false,"127.0.0.1",loopbackOnly:true,loopbackPort:host.RoomPort))
+        if(arenaId!=null){a.map=e.map=arenaId;a.grandSanctuary=true;}
+        string code=internet?NativeRoom.NewInternetCode(domestic):null;
+        using var core=new EmbeddedMatch();
+        using var host=new NativeRoom(a,core.Catalog,true,"",loopbackOnly:true,loopbackPort:internet?-1:0,internetCode:code);
+        if(internet)Wait(()=>host.TunnelReady,()=>{host.Pump();Thread.Sleep(10);},30);
+        using(var guest=new NativeRoom(e,core.Catalog,false,"127.0.0.1",loopbackOnly:true,
+            loopbackPort:internet?-1:host.RoomPort,internetCode:code))
         {
             Snapshot snapshot=null;
             bool accepted=false,packed=false;
-            host.Received=m=>{if(m.type=="order")accepted=core.RemoteOrder(m.player,m.order);};
+            int handled=0;
+            host.Received=m=>{
+                if(m.type!="order")return;
+                accepted=core.RemoteOrder(m.player,m.order,m.orderSequence);
+                handled=m.orderSequence;
+            };
             bool restored=false,lost=false;
             host.RestoredSeat=id=>{core.Reconnect(id);restored=true;};
             host.LostSeat=id=>{core.Disconnect(id);lost=true;};
@@ -28,20 +80,63 @@ public static partial class UnityRoomSmoke
             }};
             Action pump=()=>{host.Pump();guest.Pump();Thread.Sleep(1);};
             Wait(()=>guest.PlayerId!=null,pump);
+            if(NativeRoom.TestLocalDirect)
+            {
+                Require(!host.DirectActive && !guest.DirectActive,"direct before consent");
+                guest.EnableDirect();
+                host.EnableDirect();
+            }
             guest.Ready();
             Wait(()=>host.Seats.Length==2 && host.CanStart,pump);
+            if(NativeRoom.TestLocalDirect)Wait(()=>host.DirectActive && guest.DirectActive,pump);
+            if(domestic && NativeRoom.TestLocalDirect)
+            {
+                string original=guest.PlayerId;
+                guest.DropTestRoute();
+                Wait(()=>host.DirectActive && guest.DirectActive,pump,15);
+                host.DropTestRoute();
+                Wait(()=>host.DirectActive && guest.DirectActive,pump,20);
+                Require(guest.PlayerId==original && !lost,"lost reliable seat on UDP retry");
+                Debug.Log("ROUTE_RECOVERY_PASS two fresh generations, original seat");
+            }
             a.seats=host.Seats;
-            core.Begin(a);
-            host.StartMatch(); host.Publish(core);
+            var map=core.Begin(a);
+            string geometry=NativeRoom.TestLocalDirect?JsonUtility.ToJson(new Config{map=map}):null;
+            int starts=0;
+            string receivedMap=null;
+            guest.Received+=m=>{if(m.type=="start"){starts++;receivedMap=m.view;}};
+            long before=host.SentBytes;
+            var startTime=System.Diagnostics.Stopwatch.StartNew();
+            host.StartMatch(geometry); host.Publish(core);
             Wait(()=>snapshot!=null && guest.Playing,pump);
             if(!packed)throw new Exception("Guest did not negotiate packed frames");
+            if(arenaId!=null)
+            {
+                Require(snapshot.roster.Length==10 && map.id==arenaId && receivedMap==geometry && starts==1,
+                    "5v5 compressed start and public roster");
+                Debug.Log($"ROOM_ARENA_PASS map={arenaId} geometryChars={geometry.Length} firstViewMs={startTime.ElapsedMilliseconds} reliableBytes={host.SentBytes-before}");
+                for(int i=0;i<28;i++){core.Step(1);host.Publish(core);pump();pump();}
+                Wait(()=>snapshot.time>=1.39f,pump);
+                Wait(()=>host.SentBytes>before && guest.ReceivedBytes>before,pump);
+                Require(starts==1 && guest.DirectFrames>0 && guest.DeltaReceived>0,"5v5 duplicate start or stale direct frames");
+                return;
+            }
             var first=snapshot.units.First(u=>u.id==guest.PlayerId);
+            var motion=snapshot.guestMotion.Single();
+            Require(motion.id==guest.PlayerId && motion.speed>0 && motion.ack==0,"initial motion");
             if(snapshot.units.Any(u=>u.id=="local"))throw new Exception("Opposing spawn visible");
             guest.Order(new BattleOrder {type="moveTo",x=0,z=0});
             Wait(()=>accepted,pump);
             core.Step(80);host.Publish(core);
             Wait(()=>snapshot.time>=3.99f,pump);
+            if(NativeRoom.TestLocalDirect)
+            {
+                Require(host.DirectFrames>0 && guest.DirectFrames>0,"fast order or view missing");
+                Require(starts==1 && receivedMap==geometry,"compressed geometry delivery");
+                Debug.Log("INTERNET_DIRECT_PASS loopback datagrams with live relay");
+            }
             var moved=snapshot.units.First(u=>u.id==guest.PlayerId);
+            Require(handled>0 && snapshot.guestMotion.Single().ack==handled,"missing processed input");
             if(Math.Abs(first.x-moved.x)<2)throw new Exception("Guest failed to move");
             // Break the established socket while keeping the client session alive.
             var members=typeof(NativeRoom).GetField("peers",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
@@ -56,7 +151,7 @@ public static partial class UnityRoomSmoke
             accepted=false;guest.Order(new BattleOrder{type="moveTo",x=3,z=3});
             Wait(()=>accepted,pump);
             if(guest.PlayerId!=seat || host.Seats.Length!=2)throw new Exception("Rejoin changed roster");
-            Debug.Log("NATIVE_ROOM_PASS guest movement, team vision and same-seat reconnect via TCP");
+            Debug.Log((internet?"INTERNET_ROOM_PASS":"NATIVE_ROOM_PASS")+" guest movement, team vision and same-seat reconnect");
         }
     }
     // Nine live TCP clients plus the host. Throttle reads for one guest
@@ -67,11 +162,27 @@ public static partial class UnityRoomSmoke
         var heroes=new[]{"ulpian","chen","eyja","exusiai","saria","nearl2","texas2","logos","typhon","haruka"};
         var a=new MatchOptions {map=map,hero=heroes[0],team="A"};
         using var core=new EmbeddedMatch(true);
-        using var host=new NativeRoom(a,core.Catalog,true,"",loopbackOnly:true,loopbackPort:0);
+        // Windows can reserve different port ranges for TCP and UDP. Check
+        // both before starting the fixture so a TCP-only fallback cannot
+        // accidentally turn this into a test without any UDP recipients.
+        int SharedPort()
+        {
+            for(int i=0;i<12;i++)
+            {
+                using var socket=new System.Net.Sockets.UdpClient(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback,0));
+                int port=((System.Net.IPEndPoint)socket.Client.LocalEndPoint).Port;
+                var probe=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,port);
+                try {probe.Start();return port;}
+                catch(System.Net.Sockets.SocketException) {}
+                finally {probe.Stop();}
+            }
+            throw new InvalidOperationException("No shared loopback port for TCP and UDP");
+        }
+        using var host=new NativeRoom(a,core.Catalog,true,"",loopbackOnly:true,loopbackPort:SharedPort(),enableUdp:true);
         var clients=new NativeRoom[9];
         var views=new Snapshot[9];
         var accepted=new System.Collections.Generic.HashSet<string>();
-        host.Received=m=>{if(m.type=="order" && core.RemoteOrder(m.player,m.order))accepted.Add(m.player);};
+        host.Received=m=>{if(m.type=="order" && core.RemoteOrder(m.player,m.order,m.orderSequence))accepted.Add(m.player);};
         bool pause=false;
         void Pump()
         {
@@ -85,7 +196,7 @@ public static partial class UnityRoomSmoke
             {
                 int index=i;
                 var options=new MatchOptions{map=map,hero=heroes[i+1],team=i<4?"A":"E"};
-                var c=clients[i]=new NativeRoom(options,core.Catalog,false,"127.0.0.1",loopbackOnly:true,loopbackPort:host.RoomPort);
+                var c=clients[i]=new NativeRoom(options,core.Catalog,false,"127.0.0.1",loopbackOnly:true,loopbackPort:host.RoomPort,enableUdp:i!=0);
                 c.Received=m=>{
                     if(m.type=="error")throw new Exception(m.error);
                     if(m.type=="snapshot")views[index]=JsonUtility.FromJson<Snapshot>(m.view);
@@ -109,15 +220,33 @@ public static partial class UnityRoomSmoke
             }
             Wait(()=>accepted.Count==9,Pump);
             pause=true;
-            for(int i=0;i<30;i++){core.Step(1);host.Publish(core);Pump();}
+            for(int i=0;i<30;i++){core.Step(1);host.Publish(core);Pump();Pump();Pump();}
             Wait(()=>views.Skip(1).All(v=>v.time>=1.49f),Pump);
             if(views[0].time>0)throw new Exception("Expected paused reader");
             pause=false;
             Wait(()=>views.All(v=>v.time>=1.49f),Pump);
+            for(int i=0;i<views.Length;i++)
+            {
+                var team=i<4?"A":"E";
+                var states=views[i].guestMotion;
+                Require(states.Length==(i<4?4:5) && states.All(state=>state.ack>0 &&
+                    views[i].units.Any(u=>u.id==state.id && u.team==team)),"team motion scope");
+            }
             for(int i=0;i<clients.Length;i++)
                 if(clients[i].Reconnecting || views[i].units.First(u=>u.id==clients[i].PlayerId).skillLv[0]!=1)
                     throw new Exception("Lost skill or timed out "+i);
-            Debug.Log("NATIVE_5V5_PASS nine peers, both teams, ability orders and a paused reader");
+            Require(host.UdpOnlyFrames>0 && clients[0].UdpFramesReceived==0 &&
+                clients.Skip(1).All(c=>c.UdpFramesReceived>0),"UDP delivery or TCP fallback");
+            Require(clients.Skip(1).All(c=>c.DeltaReceived>0),"missing negotiated deltas");
+            // Lose UDP after negotiation. The last tick is deliberately not a
+            // periodic TCP frame, so an abandoned stream would leave it stale.
+            typeof(NativeRoom).GetMethod("StopUdp",System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic).Invoke(clients[1],null);
+            for(int i=0;i<7;i++){core.Step(1);host.Publish(core);Pump();}
+            Wait(()=>views[1].time>=1.84f,Pump);
+            Require(!clients[1].Reconnecting,"UDP outage disconnected TCP");
+            Debug.Log("UDP_FALLBACK_PASS stopped live UDP and received non-periodic TCP frame");
+            Debug.Log("NATIVE_5V5_PASS mixed TCP/UDP, both teams, ability orders and a paused reader, UDP only="+host.UdpOnlyFrames);
         }
         finally { foreach(var c in clients)c?.Dispose(); }
     }
@@ -142,9 +271,9 @@ public static partial class UnityRoomSmoke
         if(Feed(new byte[4*1024*1024+1]))throw new Exception("Oversized SSE line accepted");
     }
 
-    static void Wait(Func<bool> condition,Action pump)
+    static void Wait(Func<bool> condition,Action pump,int seconds=10)
     {
-        var until=DateTime.UtcNow.AddSeconds(10);
+        var until=DateTime.UtcNow.AddSeconds(seconds);
         while(!condition()){if(DateTime.UtcNow>until)throw new TimeoutException();pump();}
     }
 }

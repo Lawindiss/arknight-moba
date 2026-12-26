@@ -15,8 +15,37 @@ namespace AshLan
         const byte DeflateJson=1;
         const byte NumberedDeflateJson=2;
         const int Prefix=4;
+        internal const byte ProbeKind=3,MoveKind=4,DestinationKind=5,StartKind=6;
 
-        static void PutSize(byte[] buffer,int offset,int value)
+        // Negotiated only on the ordered public stream. Movement and probes
+        // have no nested JSON, inventory, draft, or loadout fields.
+        internal static byte[] Compact(int sequence,BattleOrder move=null)
+        {
+            var frame=new byte[move==null?9:17];
+            PutSize(frame,0,frame.Length-Prefix);
+            frame[4]=move==null?ProbeKind:move.type=="move"?MoveKind:DestinationKind;
+            PutSize(frame,5,sequence);
+            if(move!=null)
+            {
+                PutSize(frame,9,BitConverter.SingleToInt32Bits(move.x));
+                PutSize(frame,13,BitConverter.SingleToInt32Bits(move.z));
+            }
+            return frame;
+        }
+
+        internal static RoomMessage Movement(byte[] body)
+        {
+            if(body.Length!=13 || (body[0]!=MoveKind && body[0]!=DestinationKind))
+                throw new InvalidDataException("Invalid movement");
+            float x=BitConverter.Int32BitsToSingle(Size(body,5)),z=BitConverter.Int32BitsToSingle(Size(body,9));
+            if(float.IsNaN(x) || float.IsInfinity(x) || float.IsNaN(z) || float.IsInfinity(z))
+                throw new InvalidDataException("Invalid position");
+            return new RoomMessage{type="order",orderSequence=Size(body,1),
+                order=new BattleOrder{type=body[0]==MoveKind?"move":"moveTo",x=x,z=z}};
+        }
+
+
+        internal static void PutSize(byte[] buffer,int offset,int value)
         {
             buffer[offset]=(byte)(value>>24);
             buffer[offset+1]=(byte)(value>>16);
@@ -42,16 +71,21 @@ namespace AshLan
         internal static byte[] Pack(string view,int sequence=0)
         {
             byte[] text=Encoding.UTF8.GetBytes(view);
-            if(sequence<0 || text.Length<2 || text.Length>MaxSnapshot)throw new InvalidDataException("Invalid room snapshot");
+            return PackBytes(text,text.Length,sequence);
+        }
+
+        internal static byte[] PackBytes(byte[] text,int count,int sequence)
+        {
+            if(sequence<0 || count<2 || count>MaxSnapshot)throw new InvalidDataException("Invalid room snapshot");
             using var stream=new MemoryStream(8192);
             stream.Position=Prefix+1+Prefix+(sequence>0?Prefix:0);
             using(var deflater=new DeflateStream(stream,CompressionLevel.Fastest,true))
-                deflater.Write(text,0,text.Length);
+                deflater.Write(text,0,count);
             if(stream.Length-Prefix>MaxSnapshot)throw new InvalidDataException("Room frame too large");
             var frame=stream.ToArray();
             PutSize(frame,0,frame.Length-Prefix);
             frame[Prefix]=sequence>0?NumberedDeflateJson:DeflateJson;
-            PutSize(frame,Prefix+1,text.Length);
+            PutSize(frame,Prefix+1,count);
             if(sequence>0)PutSize(frame,Prefix+1+Prefix,sequence);
             return frame;
         }
@@ -81,8 +115,22 @@ namespace AshLan
             return Size(body,1+Prefix);
         }
 
+        internal static byte[] PackStart(RoomMessage start)
+        {
+            var frame=Pack(JsonUtility.ToJson(start));
+            frame[4]=StartKind;
+            return frame;
+        }
+
         internal static RoomMessage Read(byte[] body,bool guest)
         {
+            if(guest && body.Length>0 && body[0]==StartKind)
+            {
+                body[0]=DeflateJson;
+                var message=JsonUtility.FromJson<RoomMessage>(Unpack(body));
+                if(message?.type!="start")throw new InvalidDataException("Invalid start");
+                return message;
+            }
             if(!IsPacked(body))
                 return JsonUtility.FromJson<RoomMessage>(Encoding.UTF8.GetString(body))
                     ?? throw new InvalidDataException("Invalid room message");
@@ -90,7 +138,9 @@ namespace AshLan
             return new RoomMessage{type="snapshot",packedSnapshots=true,snapshotSequence=Sequence(body),view=Unpack(body)};
         }
 
-        internal static string Unpack(byte[] body)
+        internal static string Unpack(byte[] body) => Encoding.UTF8.GetString(Inflate(body));
+
+        internal static byte[] Inflate(byte[] body)
         {
             if(body.Length<=1+Prefix || !IsPacked(body))throw new InvalidDataException("Invalid packed snapshot");
             int size=Size(body,1);
@@ -106,7 +156,7 @@ namespace AshLan
                 offset+=count;
             }
             if(inflater.ReadByte()!=-1)throw new InvalidDataException("Excess snapshot data");
-            return Encoding.UTF8.GetString(text);
+            return text;
         }
     }
 }

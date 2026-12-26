@@ -72,26 +72,32 @@ namespace AshLan
             readonly List<double> archives=new List<double>();
             readonly List<double> workers=new List<double>();
             readonly List<double> batches=new List<double>();
-            int catchupSteps,workerOverBudget;
+            int catchupSteps,workerOverBudget,completedSteps;
+            readonly List<string> spikes=new List<string>{
+                "step,count,logicAndDecodeMs,publishMs,recordMs,totalMs,gc0"};
 
             public void Measure(int count,double logicMs,double publishMs,double archiveMs)
             {
                 lock(ticks)
                 {
                     double totalMs=logicMs+publishMs+archiveMs;
+                    completedSteps+=count;
+                    if(completedSteps<=12 || totalMs>25*count)
+                        spikes.Add(string.Format(CultureInfo.InvariantCulture,"{0},{1},{2:F3},{3:F3},{4:F3},{5:F3},{6}",
+                            completedSteps,count,logicMs,publishMs,archiveMs,totalMs,GC.CollectionCount(0)));
                     if(count==1)
                     {
                         ticks.Add(logicMs);
                         broadcasts.Add(publishMs);
                         archives.Add(archiveMs);
                         workers.Add(totalMs);
-                        if(totalMs>50)workerOverBudget++;
-                        allTicks.Add(logicMs,50);
-                        allPublish.Add(publishMs,50);
-                        allArchive.Add(archiveMs,50);
-                        allWorker.Add(totalMs,50);
+                        if(totalMs>25)workerOverBudget++;
+                        allTicks.Add(logicMs,25);
+                        allPublish.Add(publishMs,25);
+                        allArchive.Add(archiveMs,25);
+                        allWorker.Add(totalMs,25);
                     }
-                    else { batches.Add(logicMs);catchupSteps+=count;allBatches.Add(totalMs,50*count); }
+                    else { batches.Add(logicMs);catchupSteps+=count;allBatches.Add(totalMs,25*count); }
                 }
             }
             public void Frame(double elapsedMs)
@@ -107,6 +113,7 @@ namespace AshLan
                     allWorker.Row("worker")};
                 if(allBatches.Count>0)rows.Add(allBatches.Row("catchupWorker"));
                 File.WriteAllLines(Path.Combine(folder,"soak-distribution.csv"),rows);
+                File.WriteAllLines(Path.Combine(folder,"soak-spikes.csv"),spikes);
             }
             static double Quantile(List<double> sorted,double q)=>
                 sorted.Count==0?0:sorted[(int)Math.Ceiling(q*sorted.Count)-1];
@@ -172,7 +179,7 @@ namespace AshLan
             return true;
         }
 
-        // Real 20 Hz player, VM owner, renderer and TCP fan-out. Hand control of
+        // Real 40 Hz player, VM owner, renderer and TCP fan-out. Hand control of
         // the ten seats to the normal disconnect AI, without closing the readers.
         // Sample one full client per team. The other seven still inflate every
         // received frame but only deserialize its clock and winner.
@@ -333,6 +340,11 @@ namespace AshLan
                         // drain before closing counters or disposing the host.
                         soakDrain=(!requireWinner || sawWinner) && completed+elapsed>=seconds &&
                             simulated+tick>=seconds;
+                        if(soakDrain && !won && pendingStep==null && roomSteps>0)
+                        {
+                            nativeRoom.Publish(localMatch);
+                            roomSteps=0;
+                        }
                         bool finish=won
                             ? Array.TrueForAll(winners,w=>w==localView.winner)
                             : soakDrain && pendingStep==null && slowest==tick;
@@ -363,13 +375,13 @@ namespace AshLan
                         {
                             replay.Folder=recording;
                             replay.Winner=localView.winner;
-                            replay.Ticks=Mathf.RoundToInt(tick*20);
+                            replay.Ticks=Mathf.RoundToInt(tick*EmbeddedMatch.RoomHz);
                         }
                         if(won)
                         {
                             SimulationCheck(Array.TrueForAll(clocks,clock=>clock==tick) && compared==tick,
                                 "Final guest clocks and team view must match the host");
-                            Debug.Log($"SOAK_WIN_PASS game={game} team={localView.winner} guests={winners.Length} ticks={Mathf.RoundToInt(tick*20)}");
+                            Debug.Log($"SOAK_WIN_PASS game={game} team={localView.winner} guests={winners.Length} ticks={Mathf.RoundToInt(tick*EmbeddedMatch.RoomHz)}");
                             if(!Application.isBatchMode && !sawWinner)
                             {
                                 // The normal score panel loads inventory icons asynchronously.

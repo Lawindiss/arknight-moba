@@ -79,7 +79,7 @@ namespace AshLan
         {
             try
             {
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN || (UNITY_ANDROID && !UNITY_EDITOR)
                 if(dedicated)owner=new MatchThread();
 #endif
                 // Read TextAssets only on the main thread. Menu deployments reuse
@@ -149,18 +149,20 @@ namespace AshLan
         // recording work, while retaining both in the total worker duration.
         internal Action<int,double,double,double> MeasureStep { get; set; }
         internal Action<int> ArchiveStep { get; set; }
-        internal Task<Snapshot> ScheduleStep(int count,Action drain) => owner.Submit(()=>
+        internal Task<Snapshot> ScheduleStep(int count,Action drain) => ScheduleLiveStep(count,drain,true);
+        internal Task<Snapshot> ScheduleLiveStep(int count,Action drain,bool publish) => owner.Submit(()=>
         {
             if((uint)count>=ShortSteps.Length)throw new ArgumentOutOfRangeException(nameof(count));
             var measure=MeasureStep;
             long start=measure==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
             // Both the delta baseline and its decoder live on the VM owner thread.
-            var view=frames.Decode(CallUtf8("ashDeltaStep",ShortSteps[count],1));
+            string entry=publish && drain!=null ? "ashRoomBroadcastStep" : "ashDeltaStep";
+            var view=frames.Decode(CallUtf8(entry,ShortSteps[count],1));
             if(view==null)
                 view=frames.Decode(CallUtf8("ashDeltaStep",ShortSteps[0],1))
                     ?? throw new InvalidOperationException("Incomplete local battle snapshot");
             long decoded=measure==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
-            drain?.Invoke();
+            if(publish || !string.IsNullOrEmpty(view.winner))drain?.Invoke();
             long published=measure==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
             ArchiveStep?.Invoke(Math.Max(1,count));
             if(measure!=null)
@@ -174,14 +176,43 @@ namespace AshLan
         });
         internal Task<bool> ScheduleOrder(string json) => owner.Submit(()=>Order(json));
 
-        internal Task<bool> ScheduleRemoteOrder(string player,BattleOrder order) =>
-            owner.Submit(()=>RemoteOrder(player,order));
+        internal Task<bool> ScheduleRemoteOrder(string player,BattleOrder order,int sequence=0) =>
+            owner.Submit(()=>RemoteOrder(player,order,sequence));
 
         static TextAsset Resource(string path) => Resources.Load<TextAsset>(path)
             ?? throw new InvalidOperationException("Missing match resource " + path);
 
         public MapData Begin(MatchOptions options) =>
             JsonUtility.FromJson<Config>(Call("ashBegin", JsonUtility.ToJson(options))).map;
+        internal const int RoomHz=40;
+        Task<bool> roomWarmup;
+        internal void PrimeRoom(MatchOptions options)
+        {
+            if(!CanSchedule || roomWarmup!=null || string.IsNullOrEmpty(options.map))return;
+            string json=JsonUtility.ToJson(options);
+            roomWarmup=owner.Submit(()=>
+            {
+                string sample=Call("ashPrimeRoom",json);
+                if(sample.Length==0)return true;
+                var data=Encoding.UTF8.GetBytes(sample);
+                var delta=new RoomDelta();
+                delta.Set(1,data,true);
+                delta.Encode(data,2);
+                return new LocalSnapshotDecoder().Decode(sample)!=null;
+            });
+        }
+        internal MapData BeginRoom(MatchOptions options)
+        {
+            if(roomWarmup!=null)
+            {
+                try
+                {
+                    if(!roomWarmup.GetAwaiter().GetResult())Debug.LogWarning("Room warmup returned no view");
+                }
+                catch(Exception e){Debug.LogWarning("Room warmup skipped: "+e.Message);}
+            }
+            return JsonUtility.FromJson<Config>(Call("ashBeginRoom", JsonUtility.ToJson(options))).map;
+        }
         // A rendered frame usually advances zero to five fixed ticks.
         static readonly byte[][] ShortSteps = Array.ConvertAll(new[]{"0","1","2","3","4","5"}, Encoding.UTF8.GetBytes);
         public Snapshot Step(int count)
@@ -200,9 +231,10 @@ namespace AshLan
                 ? NetworkProjection.Native(json)
                 : JsonUtility.FromJson<Snapshot>(Call("ashNetworkSnapshot",json));
         public string TeamView(string team) => Call("ashTeamView",Quote(team));
-        internal string UnityTeamView(string team) => Call("ashUnityTeamView",Quote(team));
-        public bool RemoteOrder(string player,BattleOrder order) =>
-            Call("ashRemoteOrder","{\"player\":"+Quote(player)+",\"order\":"+order.CommandJson()+"}")=="ok";
+        internal string RoomView(string team,bool compact) => Call("ashRoomView",
+            "{\"team\":"+Quote(team)+",\"compact\":"+(compact?"true":"false")+"}");
+        public bool RemoteOrder(string player,BattleOrder order,int sequence=0) =>
+            Call("ashRemoteOrder","{\"player\":"+Quote(player)+",\"sequence\":"+sequence+",\"order\":"+order.CommandJson()+"}")=="ok";
         public void Reconnect(string player) => Call("ashReconnect",Quote(player));
         public void Disconnect(string player) => Call("ashDisconnect",Quote(player));
         public string DrainReplay() => Call("ashDrainReplay","null");

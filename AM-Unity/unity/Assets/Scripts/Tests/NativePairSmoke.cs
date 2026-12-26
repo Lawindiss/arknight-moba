@@ -7,9 +7,15 @@ using UnityEngine.Rendering;
 
 namespace AshLan
 {
+    public sealed partial class Battlefield
+    {
+        internal Vector3 PairFoot => followedActor.root.transform.position;
+        internal bool PairCastingQ => followedActor.lastDrawnRow==followedActor.sheet.rows[3];
+    }
+
     // A Windows host and an opt-in rendered guest on loopback. The host observes
-    // the exact E packet published by its normal VM worker, never an additional
-    // call into the rules engine or any data from the guest process.
+    // the full E projection underlying the network frame, without consulting
+    // the rules engine again or using any data from the guest process.
     public sealed partial class NativeRoom
     {
         internal Snapshot ReadPairPacket(ref int sequence)
@@ -17,7 +23,7 @@ namespace AshLan
             byte[] packet;
             lock(enemyView)
             {
-                if(enemyView.packet==null || enemyView.sequence<=sequence)return null;
+                if(enemyView.sequence<=sequence || enemyView.packet==null)return null;
                 packet=enemyView.packet;
                 sequence=enemyView.sequence;
             }
@@ -90,11 +96,11 @@ namespace AshLan
 
         static bool RecordPairView(string source,Snapshot frame,string guest,int sequence,bool untilWin)
         {
-            int tick=Mathf.RoundToInt(frame.time*20);
+            int tick=Mathf.RoundToInt(frame.time*EmbeddedMatch.RoomHz);
             bool terminal=!string.IsNullOrEmpty(frame.winner);
             // Always retain the trade, first disconnect, recovery and decisive
             // snapshot. Sample only the log during the subsequent lane push.
-            if(untilWin && !terminal && tick>600 && tick%10!=0)return false;
+            if(untilWin && !terminal && tick>1200 && tick%20!=0)return false;
             var units=frame.units;
             int Hp(string id)
             {
@@ -111,7 +117,7 @@ namespace AshLan
                     e=>$"{e.id}/{e.type}/{e.from}/{e.to}/{PairNumber(e.n)}")
             };
             if(untilWin && terminal)
-                sample.eventTicks=Array.ConvertAll(frame.events,e=>Mathf.RoundToInt(e.time*20));
+                sample.eventTicks=Array.ConvertAll(frame.events,e=>Mathf.RoundToInt(e.time*EmbeddedMatch.RoomHz));
             PairTrace("ASH_PAIR_VIEW "+JsonUtility.ToJson(sample));
             return true;
         }
@@ -199,13 +205,13 @@ namespace AshLan
                 "missing last hit or end event");
             // An attack presentation event can follow end on this same tick.
             var tail=frame.events[frame.events.Length-1];
-            result.finalTick=Mathf.RoundToInt(frame.time*20);
+            result.finalTick=Mathf.RoundToInt(frame.time*EmbeddedMatch.RoomHz);
             result.coreId=core.id;
             result.blueCoreHp100=PairNumber(blue.hp);result.redCoreHp100=PairNumber(red.hp);
             result.lastHitFrom=hit.from;result.lastHitId=hit.id;
-            result.lastHitDamage100=PairNumber(hit.n);result.lastHitTick=Mathf.RoundToInt(hit.time*20);
-            result.endId=end.id;result.endTick=Mathf.RoundToInt(end.time*20);
-            result.tailId=tail.id;result.tailType=tail.type;result.tailTick=Mathf.RoundToInt(tail.time*20);
+            result.lastHitDamage100=PairNumber(hit.n);result.lastHitTick=Mathf.RoundToInt(hit.time*EmbeddedMatch.RoomHz);
+            result.endId=end.id;result.endTick=Mathf.RoundToInt(end.time*EmbeddedMatch.RoomHz);
+            result.tailId=tail.id;result.tailType=tail.type;result.tailTick=Mathf.RoundToInt(tail.time*EmbeddedMatch.RoomHz);
             PairCheck(result.finalTick==result.lastHitTick && result.endTick==result.finalTick &&
                 result.tailTick==result.finalTick && tail.id>=end.id,"terminal tick");
             result.blueScore=PairScoreFor(Array.Find(frame.roster,u=>u.team=="A"));
@@ -289,9 +295,27 @@ namespace AshLan
             options.summons=new[]{"flash","heal"};
             options.map="prts-duel149h";options.team=host?"A":"E";options.hero="chen";
             options.training=options.trial=options.draft=options.record=false;
-            OpenRoom(host,loopbackOnly:true,loopbackPort:relay?guestPort:-1);
+            string publicCode=null;
+#if UNITY_STANDALONE_WIN
+            int codeArg=Array.IndexOf(args,"-internetPair")+1;
+            if(codeArg>0)
+            {
+                PairCheck(!relay && codeArg<args.Length && RoomTunnel.Valid(args[codeArg]),"internet pair code");
+                publicCode=args[codeArg];
+                tryDirect=Array.IndexOf(args,"-tryDirect")>=0;
+                options.team="A"; // both defaults, host must assign the duel guest to red
+            }
+#endif
+            double opening=Time.realtimeSinceStartupAsDouble,welcomed=0;
+            bool optIn=Array.IndexOf(args,"-lobbyDirect")>=0;
+#if UNITY_STANDALONE_WIN
+            if(!host && Array.IndexOf(args,"-pairTouchHud")>=0)touchLayoutSmoke=true;
+#endif
+            OpenRoom(host,loopbackOnly:true,loopbackPort:relay?guestPort:-1,internetCode:publicCode);
             PairCheck(nativeRoom!=null && nativeRoom.Host==host,"open room "+notice);
             var peer=nativeRoom;
+            if(!host && Array.IndexOf(Environment.GetCommandLineArgs(),"-mobileGuestDecoder")>=0)
+                peer.EnableGuestDecoder();
             int welcomes=0,starts=0,lost=0,lastPacket=0,sequence=0;
             bool postOrder=false,retrying=false;
             string failure=null;
@@ -315,13 +339,28 @@ namespace AshLan
                 result.lastOrder=m.orderSequence;
                 if(result.restores>0 && m.order.type=="moveTo")postOrder=true;
             };
+            if(publicCode!=null)
+            {
+                guestPort=peer.RoomPort;
+                while(!peer.TunnelReady)
+                {
+                    PairCheck(nativeRoom==peer && Time.realtimeSinceStartupAsDouble<deadline,"public tunnel "+notice);
+                    yield return null;
+                }
+                PairTrace("ASH_PUBLIC_TUNNEL_READY");
+            }
             if(host)PairTrace("ASH_PAIR_LISTEN");
             deadline=Time.realtimeSinceStartupAsDouble+90;
             bool ready=false;
             while(localView==null)
             {
                 PairCheck(nativeRoom==peer && failure==null && Time.realtimeSinceStartupAsDouble<deadline,"lobby "+failure+" "+notice);
-                if(!host && !ready && peer.PlayerId!=null){peer.Ready();ready=true;}
+                if(optIn && !peer.WantsDirect && (host?peer.Seats.Length==2:peer.PlayerId!=null))peer.EnableDirect();
+                if(!host && !ready && peer.PlayerId!=null)
+                {
+                    welcomed=Time.realtimeSinceStartupAsDouble;
+                    peer.Ready();ready=true;
+                }
                 if(host && !peer.Playing && peer.Seats.Length==2 && peer.CanStart)
                 {
                     Deploy();
@@ -331,6 +370,8 @@ namespace AshLan
                 yield return null;
             }
             PairCheck(peer.Playing && localView.roster?.Length==2 && activeMap?.id==options.map,"duel roster or map");
+            if(publicCode!=null && !host)
+                PairTrace("ASH_ENTRY joinMs="+(int)((welcomed-opening)*1000)+" readyToPlayMs="+(int)((Time.realtimeSinceStartupAsDouble-welcomed)*1000));
             result.seat=peer.PlayerId;
             result.other=Array.Find(localView.roster,u=>u.id!=result.seat)?.id;
             PairCheck(!string.IsNullOrEmpty(result.other) && (host?result.seat:result.other)=="local","seat assignment");
@@ -346,7 +387,51 @@ namespace AshLan
             var push=new PairPush();
             float last=-1,resumeAt=-1;
             Vector2 after=default;
+            var initialFoot=battlefield.PairFoot;
             LocalPoint(new Point{x=0,z=0},null);
+            if(!host)
+            {
+                yield return new WaitForEndOfFrame();
+                var foot=battlefield.PairFoot;
+                float shift=Vector2.Distance(new Vector2(foot.x,foot.z),new Vector2(initialFoot.x,initialFoot.z));
+                PairCheck(shift>0 && Find(result.seat).x==origin.x && Find(result.seat).z==origin.z,
+                    "expected visual movement before first authoritative change");
+                PairTrace("ASH_PAIR_PREDICT firstFrameDistance="+shift+" frameMs="+Time.unscaledDeltaTime*1000);
+#if UNITY_STANDALONE_WIN
+                if(touchLayoutSmoke && !string.IsNullOrEmpty(Application.consoleLogPath))
+                    ScreenCapture.CaptureScreenshot(Path.Combine(Path.GetDirectoryName(Application.consoleLogPath),"guest-hud.png"));
+#endif
+                if(relay)
+                {
+                    // Sample the rendered root before and after LateUpdate on the
+                    // input frame. Keep server movement and hit tests unchanged.
+                    for(int i=0;i<=4;i++)
+                    {
+                        yield return new WaitForSecondsRealtime(.18f);
+                        float axis=i==4?0:(i%2==0?-1:1);
+                        float before=battlefield.PairFoot.x;
+                        Order(new BattleOrder{type="move",x=axis});
+                        yield return new WaitForEndOfFrame();
+                        float delta=battlefield.PairFoot.x-before;
+                        PairTrace("ASH_PAIR_TURN axis="+axis+" delta="+delta+" frameMs="+Time.unscaledDeltaTime*1000);
+                        PairCheck(axis==0?Mathf.Abs(delta)<.001f:delta*axis>0,"late turn or stop");
+                    }
+                    yield return null;
+                    Order(new BattleOrder{type="learn",i=0});
+                    float until=Time.unscaledTime+4;
+                    while(Find(result.seat).skillLv[0]==0 && Time.unscaledTime<until)yield return null;
+                    var caster=Find(result.seat);
+                    PairCheck(caster.skillLv[0]>0,"learn Q");
+                    Order(new BattleOrder{type="skill",i=0,p=new Point{x=caster.x-3,z=caster.z}});
+                    yield return new WaitForEndOfFrame();
+                    PairCheck(battlefield.PairCastingQ && Find(result.seat).skillCd[0]<=0,"missing predicted Q");
+                    while(Find(result.seat).skillCd[0]<=0 && Time.unscaledTime<until)yield return null;
+                    PairCheck(Find(result.seat).skillCd[0]>0,"Q not confirmed");
+                    PairTrace("ASH_PAIR_CAST_PASS Q before authoritative cooldown");
+                    yield return new WaitForSecondsRealtime(.5f);
+                    LocalPoint(new Point{x=0,z=0},null);
+                }
+            }
             deadline=Time.realtimeSinceStartupAsDouble+(untilWin?1500:90);
             while(true)
             {
@@ -448,6 +533,9 @@ namespace AshLan
             result.winner=localView.winner;
             result.rendered=Time.renderedFrameCount-renderStart;
             result.tx=peer.SentBytes;result.rx=peer.ReceivedBytes;
+            if(publicCode!=null && !host)PairTrace("ASH_STREAM rttMs="+peer.PingMs+" maxGapMs="+peer.MaxGapMs+
+                " direct="+peer.DirectFrames+" relayMs="+peer.RelayMs+" presented="+peer.ViewsPresented+" deltas="+peer.DeltaReceived+" in="+peer.ReceivedBytes+" out="+peer.SentBytes);
+            PairTrace("ASH_PAIR_TRANSPORT udpOnly="+peer.UdpOnlyFrames+" udpReceived="+peer.UdpFramesReceived+" delta="+peer.DeltaReceived);
             PairCheck(result.rendered>0 && result.tx>0 && result.rx>0 && result.restores==1,"render, transport or reconnect counters");
             PairTrace("ASH_PAIR_RESULT "+JsonUtility.ToJson(result));
         }

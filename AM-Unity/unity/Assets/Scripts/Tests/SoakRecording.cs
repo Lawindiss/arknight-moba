@@ -37,12 +37,12 @@ namespace AshLan
 
             public void Observe(string team,Snapshot frame)
             {
-                int tick=Mathf.RoundToInt(frame.time*20);
+                int tick=Mathf.RoundToInt(frame.time*EmbeddedMatch.RoomHz);
                 // Recordings capture at 10 Hz, plus the terminal frame even
                 // when the final hit occurs between two normal capture times.
-                if(string.IsNullOrEmpty(frame.winner) && (tick%2!=0 || tick<(team=="A"?nextA:nextE)))return;
-                if(team=="A")nextA=tick+100;
-                else nextE=tick+100;
+                if(string.IsNullOrEmpty(frame.winner) && (tick%4!=0 || tick<(team=="A"?nextA:nextE)))return;
+                if(team=="A")nextA=tick+200;
+                else nextE=tick+200;
                 samples.Add(new Sample{
                     tick=tick,team=team,winner=frame.winner,vision=frame.vision,fields=frame.fields23,
                     shots=frame.flyingProjectiles195,charges=frame.vivianaProjectiles196,
@@ -59,7 +59,7 @@ namespace AshLan
             static void Compare(Sample live,Snapshot replay)
             {
                 string key=live.team+" tick "+live.tick+" ";
-                Require(replay!=null && Mathf.RoundToInt(replay.time*20)==live.tick &&
+                Require(replay!=null && Mathf.RoundToInt(replay.time*EmbeddedMatch.RoomHz)==live.tick &&
                     (live.winner??"")==(replay.winner??""),key+"clock or winner");
                 Require(replay.units.Length==live.units.Length,key+"visible unit count");
                 var index=new Dictionary<string,Unit>();
@@ -97,7 +97,7 @@ namespace AshLan
                 string json=File.ReadAllText(Path.Combine(Folder,"meta.json"));
                 var meta=JsonUtility.FromJson<RecordingMeta>(json);
                 Require(meta.complete && meta.mode=="unity" && (meta.winner??"")==(Winner??"") &&
-                    meta.roster?.Length==10 && Mathf.RoundToInt(meta.duration*20)==Ticks,"metadata");
+                    meta.roster?.Length==10 && Mathf.RoundToInt(meta.duration*EmbeddedMatch.RoomHz)==Ticks,"metadata");
                 using var reader=new EmbeddedMatch();
                 var map=reader.OpenReplay(json);
                 Require(map.Tideworks && map.brushes.Length==26,"map");
@@ -107,9 +107,9 @@ namespace AshLan
                 for(int i=0;i<meta.chunks.Length;i++)
                 {
                     var chunk=meta.chunks[i];
-                    int first=Mathf.RoundToInt(chunk.start*20),end=Mathf.RoundToInt(chunk.end*20);
+                    int first=Mathf.RoundToInt(chunk.start*EmbeddedMatch.RoomHz),end=Mathf.RoundToInt(chunk.end*EmbeddedMatch.RoomHz);
                     Require(chunk.index==i && chunk.count>0 && chunk.count<=50 &&
-                        (i==0?first==0:first>=last && first-last<=2) && end>=first,"chunk "+i);
+                        (i==0?first==0:first>=last && first-last<=4) && end>=first,"chunk "+i);
                     string path=Path.Combine(Folder,"chunk-"+i+".json");
                     bytes+=new FileInfo(path).Length;
                     reader.ReadChunk(File.ReadAllText(path));
@@ -121,16 +121,16 @@ namespace AshLan
                         Require(sample.tick>=first,"sample outside chunk "+i);
                         // Query just inside the 100 ms frame to avoid rounding a
                         // long float timestamp down across an exact JS boundary.
-                        Compare(sample,reader.ReplayFrame(sample.tick/20f+.002f,sample.team));
+                        Compare(sample,reader.ReplayFrame(sample.tick/(float)EmbeddedMatch.RoomHz+.002f,sample.team));
                         if(sample.team=="A")blue++;else red++;
                         units+=sample.units.Length;
                     }
                     yield return i;
                 }
-                Require(last==Ticks && next==samples.Count && blue>=Math.Max(1,Ticks/200) &&
-                    red>=Math.Max(1,Ticks/200),"incomplete sample sequence");
-                var final=reader.ReplayFrame(Ticks/20f+.002f);
-                Require(Mathf.RoundToInt(final.time*20)==Ticks && (final.winner??"")==(Winner??""),"terminal state");
+                Require(last==Ticks && next==samples.Count && blue>=Math.Max(1,Ticks/400) &&
+                    red>=Math.Max(1,Ticks/400),"incomplete sample sequence");
+                var final=reader.ReplayFrame(Ticks/(float)EmbeddedMatch.RoomHz+.002f);
+                Require(Mathf.RoundToInt(final.time*EmbeddedMatch.RoomHz)==Ticks && (final.winner??"")==(Winner??""),"terminal state");
                 if(!string.IsNullOrEmpty(Winner))
                 {
                     string core=Winner=="A"?"baseE":"baseA";

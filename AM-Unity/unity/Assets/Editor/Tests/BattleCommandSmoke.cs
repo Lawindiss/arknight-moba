@@ -228,11 +228,20 @@ public static class BattleCommandSmoke
                 foreach(var entry in match.Catalog.heroes)
                 {
                     player.hero=entry.id;
+                    if(entry.id=="talulah")
+                    {
+                        Call("SkillKeyDown",0,false);
+                        Check(queue.Count==0 && Get("aiming")==null,scheme+" unlearned Talulah Q");
+                        player.skillLv[0]=1;
+                    }
                     for(int i=0;i<3;i++)
                     {
                         var shape=entry.aim[i].shape;
                         bool selfCast=(shape=="self" || shape=="selfCircle" || shape=="buff") &&
                             !(entry.id=="exusiai" && i==0);
+                        // The first shield press is instant. Its four-second
+                        // counter uses the cone defined in the catalog.
+                        if(entry.id=="talulah" && i==1)selfCast=true;
                         Call("SkillKeyDown",i,false);
                         string label=scheme+" "+entry.id+"/"+i;
                         if(selfCast)
@@ -244,6 +253,7 @@ public static class BattleCommandSmoke
                         Call("DispatchBattlePress",0,area,hover,Time.frameCount+7);
                         Check(Next("skill").i==i && Get("aiming")==null,label+" confirmation");
                     }
+                    if(entry.id=="talulah")player.skillLv[0]=0;
                 }
             }
             player.hero="chen";

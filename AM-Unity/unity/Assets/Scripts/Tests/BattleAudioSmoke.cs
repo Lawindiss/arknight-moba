@@ -15,6 +15,8 @@ namespace AshLan
             Check(table.jian.Length==11 && table.texas2.Length==6,"operator cue counts");
             foreach(var cue in table.jian)paths.Add(cue.path);
             foreach(var cue in table.texas2)paths.Add(cue.path);
+            Check(table.duke234?.Length==6,"blood court recording count");
+            foreach(var cue in table.duke234)paths.Add(cue.path);
             foreach(var row in table.heroes)
             {
                 paths.UnionWith(row.attack);
@@ -76,7 +78,8 @@ namespace AshLan
                 media.Reset();
                 Check(media.LoopCount==0 && !voice.enabled && voice.clip==null,"exit disables cached voice");
                 VerifyOperators(owner,media,table);
-                return $"{table.heroes.Length} profiles, {paths.Count} resource clips, cast pairing, hit throttle, Mon3tr stance, summon distance, silent seek, loops, Jian and Texas attacks, contacts, cancellations and voice limits passed";
+                VerifyCourt(media,table);
+                return $"{table.heroes.Length} profiles, {paths.Count} resource clips, cast pairing, hit throttle, Mon3tr stance, summon distance, silent seek, loops, Jian and Texas attacks, contacts, cancellations, voice limits and blood court cues passed";
             }
             finally
             {
@@ -224,6 +227,59 @@ namespace AshLan
             frame.winner="E";
             Expect("results screen",0,null,Skill(t,"qStart","finished"));
             Check(media.OperatorVoiceCount==0 && owner.GetComponents<AudioSource>().Length<=10,"cleanup and reuse");
+        }
+
+        static void VerifyCourt(BattleMedia media,BattleAudioTable table)
+        {
+            media.Reset();
+            var lord=new Unit{id="lord",hero="duke234",kind="hero",alive=true,x=60};
+            var viewer=new Unit{id="observer",hero="ulpian",kind="hero",alive=true};
+            var pet=new Unit{id="pet",kind="spawn234",alive=true};
+            var frame=new Snapshot{time=12,units=new[]{lord,viewer,pet}};
+            var preload=new HashSet<string>(media.MatchClips(new[]{lord}));
+            var ordinary=new HashSet<string>(media.MatchClips(new[]{viewer}));
+            foreach(var cue in table.duke234)
+                Check(preload.Contains(cue.path) && !ordinary.Contains(cue.path),"roster-scoped blood court "+cue.id);
+            int id=0;
+            CombatEvent Cue(string action,string target=null)=>new CombatEvent{
+                id=++id,time=frame.time,from=lord.id,to=target,type="duke234",action=action,x=lord.x,tx=4};
+            void Expect(int count,params CombatEvent[] cues)
+            {
+                int before=media.Played;
+                frame.events=cues;
+                media.Play(frame,viewer.id);
+                Check(media.Played==before+count,"blood court audio "+id);
+            }
+            var q=Cue("q");
+            Expect(2,q);
+            Check(media.LastClip==Array.Find(table.duke234,c=>c.id=="fog").path,"fog release");
+            Expect(0,q,Cue("q"),Cue("e"));
+            frame.units=new[]{viewer};
+            Expect(0,Cue("q"));
+            Check(media.CourtVoiceCount==0,"hidden caster cancels both scheduled clips");
+            frame.units=new[]{viewer,lord,pet};
+            frame.time+=1;
+            lord.x=2;
+            Expect(3,Cue("e"),Cue("spawn",pet.id),Cue("spawn",pet.id));
+#if UNITY_STANDALONE_WIN
+            // Windows restores the independent R windup. Check attack and
+            // amber too so an unrelated duplicate cannot satisfy the count.
+            var attack=Cue("attack",viewer.id);
+            var amber=Cue("amber",pet.id);
+            var cast=Cue("r");
+            Expect(1,attack);
+            Check(media.LastClip==Array.Find(table.duke234,c=>c.id=="attack").path,"attack impact");
+            Expect(1,amber);
+            Check(media.LastClip==Array.Find(table.duke234,c=>c.id=="amber").path,"amber formation");
+            Expect(1,cast);
+            Check(media.LastClip=="Audio/9398e5b5c0c53faf7b654dffbc146ce881fdea471c16e64cf29b7e5094c3cc09","blood column windup");
+            Expect(0,attack,amber,cast);
+#else
+            Expect(2,Cue("attack",viewer.id),Cue("amber",pet.id),Cue("r"));
+#endif
+            media.Prime(frame,viewer.id);
+            Check(media.CourtVoiceCount==0,"seek clears scheduled blood court clips");
+            Expect(0,frame.events);
         }
 
         static void Check(bool condition,string test)

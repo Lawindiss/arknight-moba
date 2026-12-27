@@ -32,6 +32,7 @@ namespace AshLan
         readonly Queue<(string,string,int,string,int)> operatorKeys=new Queue<(string,string,int,string,int)>();
 #if UNITY_EDITOR
         internal int OperatorVoiceCount=>operatorVoices.Count;
+        internal int CourtVoiceCount=>courtVoices.Count;
 #endif
 
         void StopVoice(int i)
@@ -47,6 +48,7 @@ namespace AshLan
         void ResetOperatorAudio()
         {
             while(operatorVoices.Count>0)StopVoice(operatorVoices.Count-1);
+            RetireCourt(true);
             texasCasts.Clear();
             operatorKeys.Clear();
             operatorSeen.Clear();
@@ -65,6 +67,7 @@ namespace AshLan
         void BeginOperatorFrame(Snapshot snapshot)
         {
             if(!string.IsNullOrEmpty(snapshot.winner)){ResetOperatorAudio();return;}
+            if(courtVoices.Count>0)RetireCourt(false);
             double now=AudioSettings.dspTime;
             for(int i=operatorVoices.Count-1;i>=0;i--)
             {
@@ -129,7 +132,7 @@ namespace AshLan
             voice.source.playOnAwake=false;
             voice.source.enabled=true;
             voice.source.clip=clip;
-            voice.source.volume=volume*gain*(tag=="hit"?HitGain(e):1);
+            voice.source.volume=BattleLevel*volume*gain*(tag=="hit"?HitGain(e):1);
             voice.source.Play();
             operatorVoices.Add(voice);
 #if UNITY_EDITOR
@@ -201,6 +204,92 @@ namespace AshLan
                 }
             }
             if(actor.hero=="texas2" && e.type=="texas193")RouteTexas(e);
+        }
+
+        // Reuse pooled AudioSources but keep the court's limits independent from
+        // the Jian/Texas channels. Each delayed release belongs to one visible caster.
+        readonly List<OperatorVoice> courtVoices=new List<OperatorVoice>(12);
+        readonly Dictionary<string,float> courtTimes=new Dictionary<string,float>();
+
+        #if UNITY_STANDALONE_WIN
+        double lastCourtQDsp=double.NegativeInfinity;
+        #endif
+
+        void RetireCourt(bool all)
+        {
+            if(all) courtTimes.Clear();
+            #if UNITY_STANDALONE_WIN
+            if(all)lastCourtQDsp=double.NegativeInfinity;
+            #endif
+            double now=AudioSettings.dspTime;
+            for(int i=courtVoices.Count-1;i>=0;i--)
+            {
+                var v=courtVoices[i];
+                if(!all && v.ends>now && units.TryGetValue(v.actor,out var actor) &&
+                    actor.alive && actor.hero=="duke234")continue;
+                courtVoices.RemoveAt(i);
+                v.source.Stop();
+                v.source.clip=null;
+                v.source.enabled=false;
+                spareVoices.Push(v);
+            }
+        }
+
+        void CourtSound(CombatEvent e,Unit actor,Snapshot snapshot)
+        {
+            if(actor?.hero!="duke234" || actor.kind!="hero" || !actor.alive || e.silent ||
+                !string.IsNullOrEmpty(snapshot.winner) || e.time>clock+.1f)return;
+            string first,release=null;
+            float volume,delay=0,releaseVolume=0;
+            switch(e.action)
+            {
+                case "attack":first="attack";volume=.82f;break;
+                case "q":first="windup";volume=.145f;release="fog";releaseVolume=.18f;delay=.26f;break;
+                case "e":first="windup";volume=.095f;release="fountain";releaseVolume=.15f;delay=.18f;break;
+                case "amber":first="amber";volume=.14f;break;
+                case "spawn":first="spawn";volume=.12f;break;
+                default:return;
+            }
+            bool birth=e.action=="amber" || e.action=="spawn";
+            if((birth || e.action=="attack") && !string.IsNullOrEmpty(e.to) && !units.ContainsKey(e.to))return;
+            float Distance(float x,float z)=>listener==null?0:Vector2.Distance(
+                new Vector2(listener.x,listener.z),new Vector2(x,z));
+            float range=birth?Distance(e.tx,e.tz):Distance(e.x,e.z);
+            if(e.action=="q")range=Mathf.Min(range,Distance(e.tx,e.tz));
+            if(range>55 || (courtTimes.TryGetValue(e.action,out float last) && e.time-last<(birth?.15f:.06f)))return;
+            #if UNITY_STANDALONE_WIN
+            // On catch-up, distinct event times may schedule both Q layers in one audio block.
+            // Keep the simulation guard above and also honor the original 60 ms playback gap.
+            double now=AudioSettings.dspTime;
+            if(e.action=="q" && now>=lastCourtQDsp && now-lastCourtQDsp<.06)return;
+            #endif
+            if(courtVoices.Count+(release==null?1:2)>(e.action=="q"?12:8))return;
+            if(!courtClips.TryGetValue(first,out var start))return;
+            var clip=Clip(start.path);
+            var tail=release!=null && courtClips.TryGetValue(release,out var end)?Clip(end.path):null;
+            if(!clip || release!=null && !tail)return;
+            courtTimes[e.action]=e.time;
+            #if UNITY_STANDALONE_WIN
+            if(e.action=="q")lastCourtQDsp=now;
+            #endif
+            void PlayCue(AudioClip cue,float level,float wait)
+            {
+                var v=spareVoices.Count>0?spareVoices.Pop():new OperatorVoice{source=source.gameObject.AddComponent<AudioSource>()};
+                v.actor=actor.id;
+                v.ends=AudioSettings.dspTime+wait+cue.length;
+                v.source.playOnAwake=false;
+                v.source.enabled=true;
+                v.source.clip=cue;
+                v.source.volume=BattleLevel*level*(1-range/65);
+                if(wait>0)v.source.PlayDelayed(wait);else v.source.Play();
+                courtVoices.Add(v);
+#if UNITY_EDITOR
+                Played++;
+                LastClip=courtClips[wait>0?release:first].path;
+#endif
+            }
+            PlayCue(clip,volume,0);
+            if(tail)PlayCue(tail,releaseVolume,delay);
         }
 
         void RouteTexas(CombatEvent e)

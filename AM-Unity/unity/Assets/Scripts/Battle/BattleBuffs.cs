@@ -149,7 +149,7 @@ namespace AshLan
             if(buff.key=="skill")
             {
                 int i=buff.slot;
-                title=ProfileSkillName(i<(hero?.skills?.Length??0)?hero.skills[i]:null,i);
+                title=hero?.id=="talulah"?FourthSkill.TalulahName(i):ProfileSkillName(i<(hero?.skills?.Length??0)?hero.skills[i]:null,i);
                 body=i<(hero?.skillDescriptions?.Length??0)?hero.skillDescriptions[i]:"";
             }
             else if(BuffInfo.TryGetValue(buff.key,out var info))

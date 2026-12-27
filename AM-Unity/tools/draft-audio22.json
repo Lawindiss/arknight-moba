@@ -1,0 +1,274 @@
+{
+  "reference": "f600154772715d40c0d3d67545cb4e20c20b3fe701246ce9e851e928a0b4387e",
+  "rows": [
+    {
+      "id": "amiya",
+      "relative": "assets/637ad78ac17cd52d886e0a69516700ae9aa652db3d32a87fa661011506549f19.wav",
+      "sha256": "637ad78ac17cd52d886e0a69516700ae9aa652db3d32a87fa661011506549f19"
+    },
+    {
+      "id": "ascln",
+      "relative": "assets/44176a2d46ea77f39cb4d4c720584e42fb420dcc412b450c6873450ee614649d.wav",
+      "sha256": "44176a2d46ea77f39cb4d4c720584e42fb420dcc412b450c6873450ee614649d"
+    },
+    {
+      "id": "bagpipe",
+      "relative": "assets/e58772cf8a71134678694bc9ccc08eb3cc24922cc476ec65e1ee546865f2de64.wav",
+      "sha256": "e58772cf8a71134678694bc9ccc08eb3cc24922cc476ec65e1ee546865f2de64"
+    },
+    {
+      "id": "ceobe",
+      "relative": "assets/dd63beae8682b76f9b0ef660b188fcad5b67336f614f438ba106de8e86b8fd62.wav",
+      "sha256": "dd63beae8682b76f9b0ef660b188fcad5b67336f614f438ba106de8e86b8fd62"
+    },
+    {
+      "id": "chen",
+      "relative": "assets/0ed3ce32c1407b85f4e1bfeaec2eb54e855ea11389e63395101db034c88eacbb.wav",
+      "sha256": "0ed3ce32c1407b85f4e1bfeaec2eb54e855ea11389e63395101db034c88eacbb"
+    },
+    {
+      "id": "chongyue",
+      "relative": "assets/a1e1d7a214f4aabf168438b962aca2c9592dc659f16908c4f139535e0520fa59.wav",
+      "sha256": "a1e1d7a214f4aabf168438b962aca2c9592dc659f16908c4f139535e0520fa59"
+    },
+    {
+      "id": "cqbw",
+      "relative": "assets/eb55b025c318899e892c868b30a6ce9a5706e7b1f1616e8ec3e018f1e82f7c5e.wav",
+      "sha256": "eb55b025c318899e892c868b30a6ce9a5706e7b1f1616e8ec3e018f1e82f7c5e"
+    },
+    {
+      "id": "crownslayer",
+      "relative": "assets/e8e4f1a224604d3c62d34e84add720330d69c01b12de19d127570117926c3fe7.wav",
+      "sha256": "e8e4f1a224604d3c62d34e84add720330d69c01b12de19d127570117926c3fe7"
+    },
+    {
+      "id": "dionysus",
+      "relative": "assets/b47f1ccdf001a1cf9bc3855f531db06ba4282e7f9a5c73b07a91e73290eab447.wav",
+      "sha256": "b47f1ccdf001a1cf9bc3855f531db06ba4282e7f9a5c73b07a91e73290eab447"
+    },
+    {
+      "id": "duke234",
+      "relative": "assets/51e685327c26d97d1dfe21cbb2de63759db2cdb045b0f19c2b888c57f4ffbf19.wav",
+      "sha256": "51e685327c26d97d1dfe21cbb2de63759db2cdb045b0f19c2b888c57f4ffbf19"
+    },
+    {
+      "id": "dusk",
+      "relative": "assets/27f3ed1e7d3c1c1c5a6cf4d5d5953e257b9090c49f2b6b1c570dafaea432e2e3.wav",
+      "sha256": "27f3ed1e7d3c1c1c5a6cf4d5d5953e257b9090c49f2b6b1c570dafaea432e2e3"
+    },
+    {
+      "id": "exusiai",
+      "relative": "assets/b927733749e793cb76131c81299a6225188737bf90e7410d3dade2495f704f9d.wav",
+      "sha256": "b927733749e793cb76131c81299a6225188737bf90e7410d3dade2495f704f9d"
+    },
+    {
+      "id": "eyja",
+      "relative": "assets/7c526362ef7e2c1961a703f27a3ce7ce59bbc0d7d1cf01d43ee6f78f7da2c3dc.wav",
+      "sha256": "7c526362ef7e2c1961a703f27a3ce7ce59bbc0d7d1cf01d43ee6f78f7da2c3dc"
+    },
+    {
+      "id": "gdglow",
+      "relative": "assets/260a7cfcbf380b03366ea218cae3ec3e48dc1255082860f1373b2f5a57e44fcf.wav",
+      "sha256": "260a7cfcbf380b03366ea218cae3ec3e48dc1255082860f1373b2f5a57e44fcf"
+    },
+    {
+      "id": "gladiia",
+      "relative": "assets/978651be9a9db02996bdbe1bc4e029ebebd1bc5bbfca2b3e540bb7b60a95893b.wav",
+      "sha256": "978651be9a9db02996bdbe1bc4e029ebebd1bc5bbfca2b3e540bb7b60a95893b"
+    },
+    {
+      "id": "haruka",
+      "relative": "assets/535503dd9259a384279f108d459b789d952f6bc257fcb75e42d2850a9b09551e.wav",
+      "sha256": "535503dd9259a384279f108d459b789d952f6bc257fcb75e42d2850a9b09551e"
+    },
+    {
+      "id": "hellagur",
+      "relative": "assets/eeefd2ff7471ba216520b42299e36bdefa8e64ab5b2d91d419fedaeca54ad17a.wav",
+      "sha256": "eeefd2ff7471ba216520b42299e36bdefa8e64ab5b2d91d419fedaeca54ad17a"
+    },
+    {
+      "id": "hsguma",
+      "relative": "assets/40304659782212e56eabb5a840237336cbeb76262e3dfa16cfa12dbbb4e9fe37.wav",
+      "sha256": "40304659782212e56eabb5a840237336cbeb76262e3dfa16cfa12dbbb4e9fe37"
+    },
+    {
+      "id": "ines",
+      "relative": "assets/c7595c2825a42601a12aa13217cc9a3778a6d23de68f253c803a810341f507c9.wav",
+      "sha256": "c7595c2825a42601a12aa13217cc9a3778a6d23de68f253c803a810341f507c9"
+    },
+    {
+      "id": "kaltsit",
+      "relative": "assets/release201-kaltsit-squad-86b21875f6282d6b.wav",
+      "sha256": "86b21875f6282d6b9811f61ce9a78946b27aa62a2454f20cb76cb6f532fe1dcc"
+    },
+    {
+      "id": "lee",
+      "relative": "assets/426ad3a0ee74a496cb0819ed2fc66960ed766f2a23b42328522e891ded77a4ee.wav",
+      "sha256": "426ad3a0ee74a496cb0819ed2fc66960ed766f2a23b42328522e891ded77a4ee"
+    },
+    {
+      "id": "logos",
+      "relative": "assets/33ba8468836424009d1b3e7c487c5ae81d241ddfa05394ad16938a547955a9f5.wav",
+      "sha256": "33ba8468836424009d1b3e7c487c5ae81d241ddfa05394ad16938a547955a9f5"
+    },
+    {
+      "id": "magallan",
+      "relative": "assets/de4bab8004ac963058fa3f745e6cf0f40415342f8b656d9558b2069eecf475c4.wav",
+      "sha256": "de4bab8004ac963058fa3f745e6cf0f40415342f8b656d9558b2069eecf475c4"
+    },
+    {
+      "id": "mlynar",
+      "relative": "assets/9e9249480fc99fa7f7ebb41a40ee0da09824af0f4cd1a51add8d0bf9db104732.wav",
+      "sha256": "9e9249480fc99fa7f7ebb41a40ee0da09824af0f4cd1a51add8d0bf9db104732"
+    },
+    {
+      "id": "mon3tr",
+      "relative": "assets/3f4162061ef299526eec941e914a6867f844aa3237a27a2dbbd02abd84a533a1.wav",
+      "sha256": "3f4162061ef299526eec941e914a6867f844aa3237a27a2dbbd02abd84a533a1"
+    },
+    {
+      "id": "mudrock",
+      "relative": "assets/1ba3e06cb0becab5fde113b4ba084996580663ab3dad5fbe8396732e5e420168.wav",
+      "sha256": "1ba3e06cb0becab5fde113b4ba084996580663ab3dad5fbe8396732e5e420168"
+    },
+    {
+      "id": "nearl2",
+      "relative": "assets/663d7ea6f29603442cb52f43706933d47aaee6d38cd49137dcc23fb0f9268dbd.wav",
+      "sha256": "663d7ea6f29603442cb52f43706933d47aaee6d38cd49137dcc23fb0f9268dbd"
+    },
+    {
+      "id": "qiubai",
+      "relative": "assets/de226c4245614c69360c70e682d6007ed3fed494d85d86c522b809f2c5fc6ae2.wav",
+      "sha256": "de226c4245614c69360c70e682d6007ed3fed494d85d86c522b809f2c5fc6ae2"
+    },
+    {
+      "id": "ray",
+      "relative": "assets/cc220c990dee0afd41928e83935220e339ccea02a9e02bca7cb50bf4bb8f0b9f.wav",
+      "sha256": "cc220c990dee0afd41928e83935220e339ccea02a9e02bca7cb50bf4bb8f0b9f"
+    },
+    {
+      "id": "saria",
+      "relative": "assets/1f24ca81d87923819a7fae85f0ff1717fefa4844e14d78af5bab4e0083da153b.wav",
+      "sha256": "1f24ca81d87923819a7fae85f0ff1717fefa4844e14d78af5bab4e0083da153b"
+    },
+    {
+      "id": "schwarz",
+      "relative": "assets/838aa2c53ae97d7c683d975727b4b2a1ff848b46c1856e862c1fbbde2e2682a5.wav",
+      "sha256": "838aa2c53ae97d7c683d975727b4b2a1ff848b46c1856e862c1fbbde2e2682a5"
+    },
+    {
+      "id": "silence2",
+      "relative": "assets/d6b5e2141ded76f19fd1b52b196c162a9f860b8bf6042e93a6b8f5320dc42681.wav",
+      "sha256": "d6b5e2141ded76f19fd1b52b196c162a9f860b8bf6042e93a6b8f5320dc42681"
+    },
+    {
+      "id": "skadi",
+      "relative": "assets/530f223a3f86a405d8ab9af8336de8ffaddfe855159a4adb238b1ff524079f9c.wav",
+      "sha256": "530f223a3f86a405d8ab9af8336de8ffaddfe855159a4adb238b1ff524079f9c"
+    },
+    {
+      "id": "surtr",
+      "relative": "assets/45b42a7006156f95f4a34f954e868ef2401913395a14b00d8e6c18ba38cd3dae.wav",
+      "sha256": "45b42a7006156f95f4a34f954e868ef2401913395a14b00d8e6c18ba38cd3dae"
+    },
+    {
+      "id": "swire2",
+      "relative": "assets/286169427002f95252def2d1e3ea3dd740950a9e92fc48245b176c19d24ab39f.wav",
+      "sha256": "286169427002f95252def2d1e3ea3dd740950a9e92fc48245b176c19d24ab39f"
+    },
+    {
+      "id": "talulah",
+      "relative": "assets/release201-talulah-squad-d594891f6060dc63.wav",
+      "sha256": "d594891f6060dc63b65d3085452d8f2a3783f2d4fdd2bb1e21847e8a4cc3db39"
+    },
+    {
+      "id": "typhon",
+      "relative": "assets/ff95fa403d982f75ce8992606c8673b954bcb28357c4efcc375a610315cd781e.wav",
+      "sha256": "ff95fa403d982f75ce8992606c8673b954bcb28357c4efcc375a610315cd781e"
+    },
+    {
+      "id": "ulpian",
+      "relative": "assets/ae1f36d3e4121823d29a1b082fca5a009aeaef83185f529c0317cb064b6a5f0c.wav",
+      "sha256": "ae1f36d3e4121823d29a1b082fca5a009aeaef83185f529c0317cb064b6a5f0c"
+    },
+    {
+      "id": "wang",
+      "relative": "assets/000ce625b424b37716d25ec92f26ca2d329973f6d419f4e32a87f036733a7f1a.wav",
+      "sha256": "000ce625b424b37716d25ec92f26ca2d329973f6d419f4e32a87f036733a7f1a"
+    },
+    {
+      "id": "wisdel",
+      "relative": "assets/782efbe63c7eca5f93825a202b2db092514f6ab33dc31b8ceb1c2e45d37adc49.wav",
+      "sha256": "782efbe63c7eca5f93825a202b2db092514f6ab33dc31b8ceb1c2e45d37adc49"
+    },
+    {
+      "id": "zuole",
+      "relative": "assets/4b6a8aad7f6abc5283489162170a67807668b304b839bf05be20a75233e11002.wav",
+      "sha256": "4b6a8aad7f6abc5283489162170a67807668b304b839bf05be20a75233e11002"
+    }
+  ],
+  "selectionExceptions": {
+    "duke234": "DUKE_ART234.sfx.e_atk_bldmnrchbr"
+  },
+  "withoutVoice": [
+    "jian",
+    "texas2",
+    "theresis",
+    "viviana"
+  ],
+  "configSHA256": "94b37f22537b58b773b64142cb0fe664efae3667481c0db4436c11f32a8f9b74",
+  "draftCues": {
+    "intro": {
+      "ogg": "151600f7866d1f8f20c798166db36db94897095d0f201da11a002a6cf57f16b6",
+      "wav": "8620246ef50e20ccd008a82eeb152d5cdacdb00783e16408ef19bec83a715366"
+    },
+    "select": {
+      "ogg": "f6ef880fc6b87c04329681d88f1893ec2d11ea6e7c3e5a24e627ff5f77481f73",
+      "wav": "e1f1b8601571c0c623e8d3ddc05bef6dd4b7f48e34de6c360b3f849b4c5c0acb"
+    },
+    "yourBan": {
+      "ogg": "96fca2b9fedde94aac56c7fe10004fcb925eac471a5d3b174c19ef1060a08be4",
+      "wav": "50b576073faf5fc81e40acf1243a8cf6f0af76d20efbd318a6316665ae5df613"
+    },
+    "yourPick": {
+      "ogg": "c62cea8ebd31b957ec01e61f20ea75e4e78ea88e51b43c9907718d8299161f3d",
+      "wav": "373e209364809b9f84fc40d7c54b78f5d5646207e9b2acbf0d28528639cf67be"
+    },
+    "allyBan": {
+      "ogg": "060ce297ea0cbc8bc4a1f9269531f43ebedcef2a0bbf68f90a88a548e9c56379",
+      "wav": "9473222d721586bc10c53e8b9fae1d7c08dd1a57e86b0213dc5c67828c7b52e8"
+    },
+    "enemyBan": {
+      "ogg": "2547c7831373692e652b80d3781e233e093454286754a990b60e0ccfdf009d30",
+      "wav": "31fd582234b1a6dfd29a0d991e36fad8a0910c250f012a5e70b9bc11822f3a0a"
+    },
+    "banComplete": {
+      "ogg": "57260611cee23bd544a8a0137811377836f6446d5f8ecf8a594b9938b0e3e247",
+      "wav": "2e1667576441daba5ef539767a422eff3621a7952bf23f07bce208b783de00d9"
+    },
+    "allyPick": {
+      "ogg": "82f000bce2180abfd9882059580fba7ffe6cf70de9387e489bba9dd7e3c5ad64",
+      "wav": "5e41cea6712cfcce3a85194c3a361520f74907578382d82449fb6220c012eec6"
+    },
+    "enemyPick": {
+      "ogg": "504da4084d08adc07b682f1d0393316040a3187ef2d2119b4df35fb54f436314",
+      "wav": "bc0eabfbe0ba57cdb46ed31d874079529f71e2e92a91e4a61c36f5e91111e109"
+    },
+    "lock": {
+      "ogg": "916fc03e08f160435a5892cc1a087edd81ed2d6d16b4186b14013ef16f7d448a",
+      "wav": "befb14b3b9fcae4c6dfdc046ec4e1267e1c83c7f0442f09263b0e82772a3dd3f"
+    },
+    "tick": {
+      "ogg": "649380181ae6d353cf4bdeff5b2f7346a14a6c93a962404539869552d94af2f0",
+      "wav": "e140e886cdfc64620cf155a65731fe3936bff96715bc17e4a0ac0184b8b9866e"
+    },
+    "finish": {
+      "ogg": "cbd0b84fe1dcf4a7f12fde884cee88c75278b97e7bb8d371d66519af43f11ce7",
+      "wav": "f04c17f97550f8c6da601463d684019a6823ff9c2a77bcf3412501988e2b825b"
+    },
+    "cancel": {
+      "ogg": "624ddc312028678fe48cec824ccf66ad0f655b5ee08e53aea89a247d15feee0a",
+      "wav": "abb3894b16796fd00a29fbba92baefe30c3ccd08dff46e451fabaf96041cf5ec"
+    }
+  }
+}

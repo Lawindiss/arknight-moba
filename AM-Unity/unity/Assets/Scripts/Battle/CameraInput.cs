@@ -14,7 +14,7 @@ namespace AshLan
             get
             {
                 if(Application.isMobilePlatform)return false;
-                if(cameraPreference<0)cameraPreference=PlayerPrefs.GetInt(cameraPrefsKey,0);
+                if(cameraPreference<0)cameraPreference=PcPreferences64.GetInt(cameraPrefsKey,0);
                 return cameraPreference==1;
             }
         }
@@ -34,8 +34,8 @@ namespace AshLan
         void SelectCameraMode(bool free)
         {
             cameraPreference=free?1:0;
-            PlayerPrefs.SetInt(cameraPrefsKey,cameraPreference);
-            PlayerPrefs.Save();
+            PcPreferences64.SetInt(cameraPrefsKey,cameraPreference);
+            PcPreferences64.Save();
             lookingAtMap=draggingCamera=false;
             battlefield?.SetCameraLock(!free);
         }
@@ -73,6 +73,8 @@ namespace AshLan
             battlefield.LookAtGround(point.x,point.z);
         }
 
+        KeyCode BattleFollowKey=>FollowF128(InputCaster()?.hero,MouseScheme)?KeyCode.F1:KeyCode.Space;
+
         void ReadBattleCamera(bool blocked,bool training=false)
         {
             if(Application.isMobilePlatform){if(blocked)EndTouchPan();return;}
@@ -94,8 +96,9 @@ namespace AshLan
             var mini=training?DuelMini(area):BattleMini(area);
             bool canPan=training ? !DuelAiming && (rulesDuel==null || !DuelHotbar(area).Contains(cursor))
                 : !dockMenu && aiming==null && WorldInput(area,cursor);
+            var follow=training?KeyCode.Space:BattleFollowKey;
             UpdateCameraGesture(area,mini,cursor,Input.GetMouseButton(0),Input.GetMouseButtonDown(2),
-                Input.GetMouseButton(2),Input.GetKeyDown(KeyCode.Space) || Input.GetKey(KeyCode.Space),
+                Input.GetMouseButton(2),Input.GetKeyDown(follow) || Input.GetKey(follow),
                 canPan,Time.unscaledDeltaTime);
         }
 

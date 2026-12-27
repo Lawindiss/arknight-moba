@@ -1,0 +1,36 @@
+{
+  "actors": [
+    {
+      "id": "tideknight206",
+      "battle": {
+        "atlas": "assets/hex206-add1bc473b885cb565ee3ee4e9ded3a8008875a19ac84be226ca3880b9ad2fe1.atlas",
+        "skel": "assets/hex206-17dc9fba5bf98e6a30a03d909a95b741a3f582f8044c87aa6c0368fe724e64fc.skel",
+        "png": "assets/hex206-9632db4aae9348f454b4737aa5343ffa506cc83773f13c197759da21f20bbe54.png",
+        "centerX": 0,
+        "bottom": -3.05,
+        "height": 553.5
+      },
+      "walk": {
+        "atlas": "assets/hex206-add1bc473b885cb565ee3ee4e9ded3a8008875a19ac84be226ca3880b9ad2fe1.atlas",
+        "skel": "assets/hex206-17dc9fba5bf98e6a30a03d909a95b741a3f582f8044c87aa6c0368fe724e64fc.skel",
+        "png": "assets/hex206-9632db4aae9348f454b4737aa5343ffa506cc83773f13c197759da21f20bbe54.png",
+        "centerX": 0,
+        "bottom": -3.05,
+        "height": 553.5
+      },
+      "names": [
+        "Idle",
+        "Idle",
+        "Attack",
+        "Skill",
+        "Die"
+      ],
+      "contact": 0.533333,
+      "companion": {
+        "span": 6.0,
+        "height": 553.5,
+        "premultiplied": true
+      }
+    }
+  ]
+}

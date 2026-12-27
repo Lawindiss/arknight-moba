@@ -4,7 +4,17 @@ using UnityEngine;
 namespace AshLan
 {
     [Serializable] public class DraftTurn { public string team,seatId; }
-    [Serializable] public class DraftView { public int revision; public string phase,id; public DraftTurn turn; public Seat[] seats; public int remainingMs; }
+    [Serializable] public class DraftBans { public string[] A,E; }
+    [Serializable] public class DraftSeat : Seat { public bool confirmed,bot; }
+    [Serializable] public class DraftView
+    {
+        public int revision,remainingMs,confirmMs,turnMs,banCount,teamSize;
+        public string phase,id;
+        public DraftTurn turn;
+        public DraftSeat[] seats;
+        public string[] available,systemBans149x;
+        public DraftBans bans;
+    }
     [Serializable] class DraftChoice { public string player,pick; public string[] summons; }
 
     [Serializable] class WebPick {public string type,draftId,hero;public int revision;public string[] summons;}
@@ -35,7 +45,32 @@ namespace AshLan
             }
             draftView=null;
             if(fromDraft && nativeRoom==null && room==null){LaunchDeployment(false,true);return;}
+#if UNITY_STANDALONE_WIN
+            if(nativeRoom?.Host==true && localMatch.CanSchedule && options.map=="sanctuary-forest-185")
+            {
+                // As in solo deployment, defer the expensive arena and unit work
+                // out of the GUI event. The room is not playable until commit.
+                if(deployment!=null || battlefield!=null)return;
+                frontTransition=true;loadingSeats=null;
+                loadStage="正在准备联机战场";loadFraction=.05f;notice="";
+                deployment=StartCoroutine(RunDeployment(PrepareRoomDeployment()));
+                return;
+            }
+#endif
             BeginLocal();
+            StartNativeBattle();
+        }
+
+        System.Collections.IEnumerator PrepareRoomDeployment()
+        {
+            var build=PrepareDeployment(true);
+            while(build.MoveNext())yield return build.Current;
+            if(localView==null || nativeRoom?.Host!=true)throw new InvalidOperationException("Missing room after deployment");
+            StartNativeBattle();
+        }
+
+        void StartNativeBattle()
+        {
             if(localView!=null && nativeRoom?.Host==true)
             {
                 // Guest and reconnect clients need the host's live geometry.
@@ -68,6 +103,12 @@ namespace AshLan
         }
         void DrawDraft(float height)
         {
+            if(!Application.isMobilePlatform)
+            {
+                var area=BattlePanelBounds(Screen.width/InterfaceScale,Screen.height/InterfaceScale);
+                DrawPrtsDraft(area.width,height);
+                return;
+            }
             GUILayout.Label("BP   /   "+draftView.phase+"   "+Mathf.CeilToInt(draftView.remainingMs/1000f)+" s");
             foreach(var s in draftView.seats)GUILayout.Label(s.team+"    "+s.name+"    "+s.hero);
             if(draftView.phase=="confirm")
@@ -77,8 +118,14 @@ namespace AshLan
             else if(draftView.turn?.seatId==LocalId)
             {
                 selectScroll=GUILayout.BeginScrollView(selectScroll,GUILayout.Height(Mathf.Max(90,height-265)));
-                foreach(var h in BattleCatalog.heroes)
-                    if(!h.unavailable && GUILayout.Button(h.name+"   "+h.id))AdvanceDraft(new DraftChoice{player=LocalId,pick=h.id});
+                // Bans include trial bosses. Picks follow this seat's current permissions.
+                var turn=draftView;
+                bool ban=turn.phase=="ban";
+                foreach(var h in (ban?frontCatalog??BattleCatalog:BattleCatalog).heroes)
+                {
+                    if((!ban && h.unavailable) || (turn.available!=null && Array.IndexOf(turn.available,h.id)<0))continue;
+                    if(GUILayout.Button(h.name+"   "+h.id))AdvanceDraft(new DraftChoice{player=LocalId,pick=h.id});
+                }
                 GUILayout.EndScrollView();
             }
             if(GUILayout.Button("退出"))ExitBattle();

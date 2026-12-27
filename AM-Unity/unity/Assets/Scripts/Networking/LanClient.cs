@@ -18,6 +18,7 @@ namespace AshLan
         readonly TacticalMap arena = new TacticalMap();
         bool busy, connected, loaded, sending;
         UnityWebRequest stream;
+        WebSync26E webSync;
         int generation;
         float lastFrame;
         readonly System.Collections.Generic.Queue<string> pendingOrders=new System.Collections.Generic.Queue<string>();
@@ -28,7 +29,7 @@ namespace AshLan
         // Canonical key-up payload. One extra slot is reserved for a release
         // so a full movement window cannot keep the hero walking.
         const string StopMotion="{\"type\":\"move\",\"x\":0,\"z\":0}";
-        bool webSetup,webAI=true;
+        bool webSetup,webAI=true,webHexMode;
         MapData webMap;
         void ExitBattle(){if(room!=null){if(!busy)StartCoroutine(LobbyAction("leave","{}"));}else CloseLocal();}
         [SerializeField] Camera arenaCamera;
@@ -54,6 +55,13 @@ namespace AshLan
             Debug.Log($"ASH_CLIENT version={Application.version} platform={Application.platform} unity={Application.unityVersion}");
             Application.runInBackground = true;
             Application.targetFrameRate = 60;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            ApplyDesktopResolution();
+            // Use the existing player budget on slow or virtualized swap chains.
+            // Do not wait again for a monitor refresh after a long frame.
+            if(Screen.currentResolution.refreshRateRatio.value<=60.1)QualitySettings.vSyncCount=0;
+            Debug.Log($"ASH_PACING refresh={Screen.currentResolution.refreshRateRatio.value:F2} sync={QualitySettings.vSyncCount} target={Application.targetFrameRate}");
+#endif
             if(sceneMap!=null){options.map=sceneMap.mapId;sceneMap.gameObject.SetActive(false);}
             var cam=arenaCamera!=null?arenaCamera:Camera.main;
             if(cam==null)cam=new GameObject("Battle Camera").AddComponent<Camera>();
@@ -62,30 +70,47 @@ namespace AshLan
             cam.backgroundColor = new Color(.06f,.09f,.11f);
             if(cam.GetComponent<AudioListener>()==null)cam.gameObject.AddComponent<AudioListener>();
             media=new BattleMedia(gameObject);
+            ReadSoundSettings();
             StartCoroutine(LoadFrontEnd());
 #if UNITY_STANDALONE_WIN
             CheckFrontEndSmokeArgs();
             CheckSimulationSmokeArgs();
+            CheckOperatorScaleSmokeArgs();
+            CheckTowerArtSmokeArgs();
 #endif
             interfaceFont=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","Noto Sans CJK SC","Droid Sans Fallback","Arial"},16);
         }
 
+        // Web room protocol paired with docs/releases/2.5.4-source.json.
+        // Never adopt an arbitrary capability returned by a remote server.
+        const string WebCapability21B="op250-v1-8df4dafc4f560401-94b37f22537b58b7";
+
         IEnumerator Post(string action, string body, Action<string> ok)
         {
             int session = generation;
+            var ack = action=="heartbeat" || action=="command" ||
+                action.StartsWith("command?",StringComparison.Ordinal) ? webSync : null;
+            if(ack!=null)body=ack.WithAck(body);
             using (var request = new UnityWebRequest(endpoint + "/api/" + action, "POST"))
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
                 request.downloadHandler = new DownloadHandlerBuffer();
                 request.SetRequestHeader("Content-Type", "application/json");
+                request.SetRequestHeader("X-Ark-Client-Capabilities", WebCapability21B);
                 if (token != null) request.SetRequestHeader("Authorization", "Bearer " + token);
                 request.timeout = 8;
+                if(webLobbyOpen28 || webRestricted28)request.redirectLimit=0;
                 yield return request.SendWebRequest();
                 if (session != generation) yield break;
                 string json = request.downloadHandler.text;
-                if (request.result == UnityWebRequest.Result.Success) ok?.Invoke(json);
+                if (request.result == UnityWebRequest.Result.Success)
+                {
+                    if(ack!=null && ack==webSync)ack.CheckResync(json);
+                    ok?.Invoke(json);
+                }
                 else
                 {
+                    if(webLobbyOpen28){notice=LobbyError28(request.responseCode);yield break;}
                     notice = request.error;
                     if (json.StartsWith("{")) notice = JsonUtility.FromJson<Packet>(json).error ?? notice;
                     if (request.responseCode == 401) ResetSession();
@@ -100,21 +125,34 @@ namespace AshLan
             return string.IsNullOrWhiteSpace(alias)?fallback:alias;
         }
 
-        IEnumerator Enter(bool create)
+        IEnumerator Enter(bool create)=>Enter28(create,null,false,null);
+
+        IEnumerator Enter28(bool create,string title,bool hidden,string password)
         {
+            if(title!=null && (!webLobbyOpen28 || lobbyBase28!=WebLobby28E.LocalOrigin(server) ||
+                !WebLobby28E.Title(title) || !create && !WebLobby28E.Code(code.Trim()) ||
+                password==null || password.Length>128)){notice="请检查房间号和房间设置。";yield break;}
             if (!Uri.TryCreate(server.Trim(), UriKind.Absolute, out var uri) ||
                 (uri.Scheme != "http" && uri.Scheme != "https"))
             { notice = "Enter a full http:// server address."; yield break; }
             endpoint = uri.GetLeftPart(UriPartial.Authority);
             busy = true;
             notice = "";
-            var entry = new Entry {code=code.Trim(),team=webSetup?options.team:create?"A":team,hero=webSetup?options.hero:"chen",
+            var entry = new WebEntry26E {code=code.Trim(),team=webSetup?options.team:create?"A":team,hero=webSetup?options.hero:"chen",
                 mapId=options.map,bpEnabled=webSetup && options.draft,fillAI=webSetup && webAI,
-                summons=options.summons,theresisTrialUnlocked=PlayerPrefs.GetInt("theresisTrial")==1};
+                hexMode206=create && webSetup && webHexMode,
+                summons=options.summons,theresisTrialUnlocked=CanPickTheresis,dukeTrialUnlocked=CanPickDuke};
             entry.name=RoomAlias(TerminalAlias,entry.name);
-            yield return Post(create ? "create" : "join", JsonUtility.ToJson(entry), json =>
+            var body=JsonUtility.ToJson(entry);
+            if(title!=null)body=WebLobby28E.Request(body,create,title,hidden,password);
+            password=null;
+            yield return Post(create ? "create" : "join", body, json =>
             {
                 var p = JsonUtility.FromJson<Packet>(json);
+                if(title!=null && (p?.room==null || string.IsNullOrEmpty(p.id) || string.IsNullOrEmpty(p.token)))
+                {notice=LobbyError28(0);return;}
+                webRestricted28=webLobbyOpen28;
+                webLobbyOpen28=false;
                 room = p.room; code = room.code; id = p.id; token = p.token;
                 options.training=options.trial=false;
                 StartCoroutine(Listen(generation));
@@ -128,13 +166,15 @@ namespace AshLan
             while (session == generation)
             {
                 orderedMoves=false;
-                using (var req = new UnityWebRequest(endpoint + "/api/events?unity=1", "GET"))
+                using (var req = new UnityWebRequest(endpoint + "/api/events?unity=1&roomElide199=1&cap202="+WebCapability21B, "GET"))
                 {
                     stream = req;
+                    if(webRestricted28)req.redirectLimit=0;
+                    var sync=webSync=new WebSync26E(id);
                     req.SetRequestHeader("Authorization", "Bearer " + token);
                     req.downloadHandler = new RoomStream(json =>
                     {
-                        if (session != generation) return;
+                        if (session != generation || sync!=webSync || sync.Broken) return;
                         Packet p;
                         if(json.StartsWith("{\"unityPacked\":",StringComparison.Ordinal))
                         {
@@ -146,8 +186,14 @@ namespace AshLan
                         }
                         else
                         {
-                            // Older hosts ignore the query and omit audioSlot on combat events.
-                            p=NetworkProjection.Web(json);
+                            try { p=sync.Read(json); }
+                            catch(Exception e)
+                            {
+                                // Let the coroutine reopen the stream outside the download callback.
+                                connected=false;
+                                Debug.LogWarning("Web snapshot resync: "+e.GetType().Name);
+                                return;
+                            }
                         }
                         if(p.room!=null)
                         {
@@ -168,11 +214,11 @@ namespace AshLan
                     var operation = req.SendWebRequest();
                     while (!operation.isDone && session == generation)
                     {
-                        if (Time.realtimeSinceStartup - lastFrame > 12) { req.Abort(); break; }
+                        if (sync.Broken || Time.realtimeSinceStartup - lastFrame > 12) { req.Abort(); break; }
                         yield return null;
                     }
                     if (session != generation) yield break;
-                    stream = null;
+                    stream = null; webSync=null;
                     connected = false;
                 }
                 yield return new WaitForSecondsRealtime(1);
@@ -214,6 +260,14 @@ namespace AshLan
             }
         }
 
+        [Serializable] sealed class ReadySettings
+        {
+            public bool ready,theresisTrialUnlocked,dukeTrialUnlocked;
+        }
+        string ReadyBody(bool ready)=>JsonUtility.ToJson(new ReadySettings {
+            ready=ready,theresisTrialUnlocked=CanPickTheresis,dukeTrialUnlocked=CanPickDuke
+        });
+
         IEnumerator LobbyAction(string action, string body)
         {
             busy = true;
@@ -223,10 +277,13 @@ namespace AshLan
 
         void ResetSession()
         {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(room!=null)replayTransfer?.Cancel();
+#endif
             generation++;
-            stream?.Abort(); stream = null;
+            stream?.Abort(); stream = null; webSync=null;
             if(room!=null)CloseLocal();
-            webSetup=false;webMap=null;
+            webSetup=false;webMap=null;webRestricted28=false;
             room = null; snapshot = null; token = null; id = null; selected = null;
             connected = false; loaded = false; sending = false; pendingOrders.Clear(); lastQueuedMotion=null;
             orderedMoves=false; motionSerial=activeMotions=0;
@@ -235,6 +292,8 @@ namespace AshLan
 
         static string WebCommandJson(BattleOrder order)
         {
+            if(order.type=="hexSelect206")return WebHex27E.Choice(order.cardId,order.round,order.token);
+            if(order.type=="hexActive206")return WebHex27E.Active(order.cardId,order.x,order.z);
             if(order.type=="move" && order.x==0 && order.z==0)return StopMotion;
             if(order.type=="move" || order.type=="moveTo")
                 return JsonUtility.ToJson(new Move{type=order.type,x=order.x,z=order.z});
@@ -262,7 +321,19 @@ namespace AshLan
                 if(CanOverlapMotion())
                     StartCoroutine(SendMotion(session,pendingOrders.Dequeue()));
                 else if(activeMotions==0)
-                    yield return Post("command",pendingOrders.Dequeue(),WebOrderResult);
+                {
+                    string next=pendingOrders.Dequeue();
+                    if(room?.hexMode206==true && next.StartsWith("{\"type\":\"hex",StringComparison.Ordinal))
+                        yield return Post("command",next,WebHexResult);
+                    else if(WebPlanTicket59(next,out int ticket))
+                    {
+                        yield return Post("command",next,json=>{
+                            PlanAnswer59(ticket,JsonUtility.FromJson<Packet>(json).accepted);
+                            WebOrderResult(json);
+                        });
+                    }
+                    else yield return Post("command",next,WebOrderResult);
+                }
                 else yield return null;
             }
             if (session == generation) sending = false;
@@ -278,6 +349,16 @@ namespace AshLan
                     result=>{if(serial==motionSerial)WebOrderResult(result);});
             }
             finally {if(session==generation)activeMotions--;}
+        }
+
+        void WebHexResult(string json)
+        {
+            var result=JsonUtility.FromJson<Packet>(json);
+            if(result.accepted)return; // Only a new snapshot commits cards and cooldowns.
+            hexSent=null;
+            notice=RejectedOrder;
+            orderReason=string.IsNullOrEmpty(result.reason)?"强化未生效，请核对当前选项或技能状态":result.reason;
+            orderNoticeUntil=Time.unscaledTime+2;
         }
 
         void WebOrderResult(string json)
@@ -315,10 +396,39 @@ namespace AshLan
 
         void OnGUI()
         {
+#if UNITY_STANDALONE_WIN
+            var trace=openingTrace;
+            if(trace==null){DrawClientGui();return;}
+            bool paint=Event.current.type==EventType.Repaint;
+            trace.Mark(paint?"paintBegin":"guiBegin");
+            try { DrawClientGui(); }
+            finally { trace.Mark(paint?"paintEnd":"guiEnd"); }
+#else
+            DrawClientGui();
+#endif
+        }
+        void DrawClientGui()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // hotControl may only be released inside the GUI event loop.
+            if(pcSliderRelease!=0)
+            {
+                if(GUIUtility.hotControl==pcSliderRelease)GUIUtility.hotControl=0;
+                pcSliderRelease=0;
+            }
+            if(pcBlurred && (Event.current.isKey || Event.current.isMouse || Event.current.type==EventType.ScrollWheel))
+            {Event.current.Use();return;}
+#endif
+            // Separate IMGUI actions can share a rendering frame.
+            if(Event.current.rawType==EventType.MouseUp || Event.current.rawType==EventType.KeyDown)uiFrame19A=-1;
+#if UNITY_STANDALONE_WIN
+            if(stallTrace!=null)stallTrace.guiStart=StallTrace.Clock;
+#endif
             float scale = InterfaceScale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             if(interfaceFont!=null && GUI.skin.font!=interfaceFont)GUI.skin.font=interfaceFont;
             float width = Screen.width / scale, height = Screen.height / scale;
+            if(webLobbyOpen28){DrawLobby28(width,height);return;}
             if (frontTransition || (rulesTraining == null && room == null && localView == null &&
                 nativeRoom == null && draftView == null && rawMap == null && !library && playingReplay == null))
             {
@@ -328,9 +438,18 @@ namespace AshLan
                     PrepareBattleStyles();
                     PrepareDock();
                     battlefield?.PrepareHud(width);
+#if UNITY_STANDALONE_WIN
+                    openingTrace?.Mark("hudBegin");
+#endif
                     PrepareOpeningHud(new Rect(0,0,width,height));
+#if UNITY_STANDALONE_WIN
+                    openingTrace?.Mark("hudEnd");
+#endif
                 }
                 DrawFrontEnd(width, height);
+#if UNITY_STANDALONE_WIN
+                stallTrace?.EndGui();
+#endif
                 return;
             }
             bool battleUi=localMatch!=null || nativeRoom!=null || room!=null;
@@ -347,9 +466,17 @@ namespace AshLan
             else
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("ROOM " + room.code + "    " + room.phase + (connected ? "" : "    Connecting..."));
+                GUILayout.Label("ROOM " + room.code + "    " + room.phase +
+                    (room.hexMode206?"    海克斯":"") + (connected ? "" : "    Connecting..."));
+                GUI.enabled = !busy && connected;
+                if(!Application.isMobilePlatform && room.host==id && room.phase=="waiting" &&
+                   GUILayout.Button(room.hexMode206?"切换标准":"切换海克斯",GUILayout.Width(115)))
+                {
+                    UiSound(UiCue.Confirm);
+                    StartCoroutine(LobbyAction("options",WebHex27E.Mode(!room.hexMode206)));
+                }
                 GUI.enabled = !busy;
-                if (GUILayout.Button("Leave", GUILayout.Width(70))) StartCoroutine(LobbyAction("leave", "{}"));
+                if (GUILayout.Button("Leave", GUILayout.Width(70))) {UiSound(UiCue.Back);StartCoroutine(LobbyAction("leave", "{}"));}
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
                 var me = Array.Find(room.players, p => p.id == id);
@@ -359,9 +486,9 @@ namespace AshLan
                         GUILayout.Label(p.team + "   " + p.name + "   /   " + p.hero + (p.ready ? "   READY" : ""));
                     GUI.enabled = !busy;
                     if (me != null && GUILayout.Button(me.ready ? "Cancel ready" : "Ready", GUILayout.Width(180)))
-                        StartCoroutine(LobbyAction("ready", me.ready ? "{\"ready\":false}" : "{\"ready\":true}"));
+                        {UiSound(me.ready?UiCue.Back:UiCue.Confirm);StartCoroutine(LobbyAction("ready", ReadyBody(!me.ready)));}
                     if (room.host == id && GUILayout.Button("Start match", GUILayout.Width(180)))
-                        StartCoroutine(LobbyAction("start", "{}"));
+                        {UiSound(UiCue.Confirm);StartCoroutine(LobbyAction("start", "{}"));}
                     GUI.enabled = true;
                 }
                 else if (snapshot?.units != null && me != null)
@@ -382,9 +509,12 @@ namespace AshLan
             }
             else if(room!=null || localMatch!=null)GUILayout.Label(notice);
             GUILayout.EndArea();
+#if UNITY_STANDALONE_WIN
+            if(stallTrace!=null)stallTrace.EndGui();
+#endif
         }
 
-        void OnApplicationQuit(){FinishRecording();}
-        void OnDestroy() { if(room!=null)ResetSession();else CloseLocal(); }
+        void OnApplicationQuit(){SaveSoundSettings();FinishRecording();PcPreferences64.Flush();}
+        void OnDestroy() { if(observer28!=null)EndObservation28("");StopDraftSound21B();SaveSoundSettings();DisposeUiSounds19A();if(room!=null)ResetSession();else CloseLocal(); }
     }
 }

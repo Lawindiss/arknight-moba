@@ -42,22 +42,26 @@ public static class RosterBrowserSmoke
             Set("selectScroll",new Vector2(0,48));
             filter(heroes);
             Check(((Vector2)Get("selectScroll")).y==48,"stable results changed scrolling");
-            Find("战士"," 陈 ");
+            Find("近卫"," 陈 ");
             Check(results.Count==1 && results[0]==chen && (Vector2)Get("selectScroll")==Vector2.zero,"new filter");
             Find("术师","");
-            Check(results.Exists(h=>h.id=="logos") && results.Exists(h=>h.id=="wang"),"role variants");
+            Check(results.Exists(h=>h.id=="logos") && results.Exists(h=>h.id=="duke234"),"casters");
+            Find("医疗","");
+            Check(results.Exists(h=>h.id=="kaltsit") && results.Exists(h=>h.id=="mon3tr"),"medics");
+            Find("特种","");
+            Check(results.Exists(h=>h.id=="crownslayer") && results.Exists(h=>h.id=="wang"),"specialists");
             Find("术师","陈");
             Check(results.Count==0,"combined filter");
-            Find("特种","TheReSis");
+            Find("近卫","TheReSis");
             Check(results.Count==1 && results[0].unavailable,"locked result");
             var groups=new HashSet<ContentEntry>();
             for(int i=1;i<tabs.Length;i++)
             {
                 Find(tabs[i],"");
                 Check(results.Count>0,"empty category "+tabs[i]);
-                groups.UnionWith(results);
+                foreach(var entry in results)Check(groups.Add(entry),"duplicate profession "+entry.id);
             }
-            Check(groups.Count==heroes.Length,"uncategorized operator");
+            Check(heroes.Length==45 && groups.Count==heroes.Length,"uncategorized operator");
             type.GetMethod("ResetRosterBrowser",Private).Invoke(client,null);
             filter(heroes);
             Check(results.Count==heroes.Length,"reset");

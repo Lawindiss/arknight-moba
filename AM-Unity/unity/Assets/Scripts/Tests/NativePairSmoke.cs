@@ -7,11 +7,33 @@ using UnityEngine.Rendering;
 
 namespace AshLan
 {
+#if UNITY_STANDALONE_WIN
+    public sealed partial class Battlefield
+    {
+        internal float PairActorX(string id) => actors[id].root.transform.position.x;
+    }
+#endif
+
     // A Windows host and an opt-in rendered guest on loopback. The host observes
     // the exact E packet published by its normal VM worker, never an additional
     // call into the rules engine or any data from the guest process.
     public sealed partial class NativeRoom
     {
+#if UNITY_STANDALONE_WIN
+        float pairReadUntil;
+        internal int PairSentOrder => sentOrder;
+        internal void HoldPairReader(float seconds)
+        {
+            if(!ConnectedPairGuest(Port))throw new InvalidOperationException("Expected loopback guest");
+            pairReadUntil=Time.realtimeSinceStartup+seconds;
+        }
+        internal void InterruptPairLobby()
+        {
+            if(Playing || Reconnecting || !ConnectedPairGuest(Port))throw new InvalidOperationException("Expected loopback lobby");
+            peers[0].socket.Close();
+        }
+        internal void StalePairReady()=>SendAction(new RoomMessage {type="ready",modeRevision=modeRevision-1});
+#endif
         internal Snapshot ReadPairPacket(ref int sequence)
         {
             byte[] packet;
@@ -248,9 +270,311 @@ namespace AshLan
         }
 
 #if UNITY_STANDALONE_WIN
+        [Serializable] sealed class PairMove
+        {
+            public int index,order,dir,fromSequence,feedbackSequence,fromTick,feedbackTick;
+            public float fromX,feedbackX,actorStartX,actorX;
+            public double snapshotMs,frameEndMs;
+        }
+
+        // Same guest clock throughout. ReceiveNative runs before our callback,
+        // so this observes an applied, authoritative snapshot, not socket arrival.
+        // The root transform at frame end is not a physical display timestamp.
+        sealed class PairMotion
+        {
+            public const int Count=12;
+            public int completed;
+            public bool Pending => sample!=null;
+            PairMove sample;
+            double start;
+            float warmUntil,stableSince;
+            Vector2 anchor;
+
+            public void Observe(Snapshot view,string seat,int sequence)
+            {
+                if(sample==null || sample.feedbackSequence!=0 || sequence<=sample.fromSequence)return;
+                var at=Time.realtimeSinceStartupAsDouble;
+                var unit=Array.Find(view.units,u=>u.id==seat);
+                if(unit==null || !unit.alive || (unit.x-sample.fromX)*sample.dir<=.01f)return;
+                sample.snapshotMs=(at-start)*1000;
+                sample.feedbackX=unit.x;
+                sample.feedbackSequence=sequence;
+                sample.feedbackTick=Mathf.RoundToInt(view.time*20);
+            }
+
+            public void Advance(LanClient client,NativeRoom peer,int sequence)
+            {
+                float now=client.localView.time;
+                if(completed==Count || now<8 || Pending)return;
+                // A nonzero directional input cancels the post-resume moveTo.
+                if(warmUntil==0)
+                {
+                    client.Order(new BattleOrder{type="move",z=1});
+                    warmUntil=now+.25f;
+                    return;
+                }
+                if(now<warmUntil)return;
+                if(warmUntil>0)
+                {
+                    client.Order(new BattleOrder{type="move"});
+                    warmUntil=-1;
+                    return;
+                }
+                var unit=Array.Find(client.localView.units,u=>u.id==peer.PlayerId);
+                PairCheck(unit!=null && unit.alive,"movement probe seat");
+                var position=new Vector2(unit.x,unit.z);
+                float x=client.battlefield.PairActorX(peer.PlayerId);
+                if(stableSince==0 || Vector2.Distance(position,anchor)>.001f || Mathf.Abs(x-unit.x)>.001f)
+                {
+                    stableSince=now;anchor=position;
+                    return;
+                }
+                if(now-stableSince<.3f)return;
+                sample=new PairMove{index=completed+1,dir=completed%2==0?1:-1,fromX=unit.x,actorStartX=x,
+                    fromSequence=sequence,fromTick=Mathf.RoundToInt(now*20),order=peer.PairSentOrder+1};
+                var order=new BattleOrder{type="move",x=sample.dir};
+                start=Time.realtimeSinceStartupAsDouble;
+                client.Order(order);
+                PairCheck(peer.PairSentOrder==sample.order,"motion command not sent");
+            }
+
+            public void FrameEnd(LanClient client,NativeRoom peer)
+            {
+                float x=client.battlefield.PairActorX(peer.PlayerId);
+                double elapsed=(Time.realtimeSinceStartupAsDouble-start)*1000;
+                PairCheck(elapsed<5000,"missing motion response "+sample.index);
+                if(sample.feedbackSequence==0 || (x-sample.actorStartX)*sample.dir<=.01f)return;
+                sample.actorX=x;sample.frameEndMs=elapsed;
+                client.Order(new BattleOrder{type="move"});
+                PairTrace("ASH_PAIR_MOVE "+JsonUtility.ToJson(sample));
+                completed++;sample=null;stableSince=0;
+            }
+        }
+
+        IEnumerator RunHexPair(string[] args)
+        {
+            int role=Array.IndexOf(args,"-nativePairSmoke")+1;
+            PairCheck(role>0 && role<args.Length && (args[role]=="host" || args[role]=="guest"),"hex pair role");
+            bool host=args[role]=="host",shot=Array.IndexOf(args,"-hexPairShot")>=0;
+            double deadline=Time.realtimeSinceStartupAsDouble+60;
+            while(!frontReady && loadFailure==null && Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            PairCheck(frontReady && (host?EnsureLocalEngine():localMatch==null),"hex front end");
+            soakActive=true;
+            hostAddress="127.0.0.1";
+            terminalAlias=host?"主机":"队员";
+            options.map="sanctuary-forest-185";options.team="A";options.hero=host?"chen":"eyja";
+            options.summons=new[]{"flash","heal"};
+            options.training=options.trial=options.draft=options.record=options.hexMode=false;
+            options.scrim=null;
+            OpenRoom(host,loopbackOnly:true);
+            var peer=nativeRoom;
+            PairCheck(peer!=null && peer.Host==host,"hex open "+notice);
+            bool weak=Array.IndexOf(args,"-hexWeakPair")>=0;
+            bool latency=Array.IndexOf(args,"-hexPairLatency")>=0;
+            var probe=latency && !host ? new PairMotion() : null;
+            int receivedMoves=0;
+            int restored=0,starts=0,welcomes=0,lost=0,sequence=0,orderHigh=0,duplicateStarts=0;
+            bool held=false,stalled=false,blocked=false;
+            float holdTime=0,resumeTime=0;int holdSequence=0,resumeSequence=-1;
+            double holdStarted=0;
+            string assigned=null,other=null;
+            var staleReady=false;
+            peer.LostSeat+=id=>lost++;
+            bool postOrder=false;
+            string error=null;
+            peer.RestoredSeat+=id=>restored++;
+            peer.Received+=msg=>{
+                if(msg.type=="error")error=msg.error;
+                if(msg.type=="welcome")
+                {
+                    if(assigned!=null && assigned!=msg.player)error="seat changed";
+                    assigned=msg.player;welcomes++;
+                }
+                if(msg.type=="start"){starts++;if(msg.resumed)duplicateStarts++;}
+                if(msg.type=="snapshot")
+                {
+                    if(msg.snapshotSequence<sequence)error="stale snapshot";
+                    sequence=msg.snapshotSequence;
+                    probe?.Observe(localView,peer.PlayerId,sequence);
+                }
+                if(msg.type=="order")
+                {
+                    if(msg.orderSequence<=orderHigh)error="stale command";
+                    orderHigh=msg.orderSequence;
+                    if(latency && host && msg.order.type=="move" && msg.order.x!=0)
+                    {
+                        if(!postOrder || restored!=(weak?2:1) || msg.player!=other)error="motion order seat or phase";
+                        receivedMoves++;
+                        PairTrace($"ASH_PAIR_ORDER index={receivedMoves} order={orderHigh} dir={Mathf.RoundToInt(msg.order.x)}");
+                    }
+                }
+                if(msg.type=="order" && restored>0 && msg.order.type=="moveTo")postOrder=true;
+            };
+            if(host)PairTrace("ASH_PAIR_LISTEN");
+            deadline=Time.realtimeSinceStartupAsDouble+65;
+            bool first=false,second=false,switched=false;
+            while(localView==null)
+            {
+                PairCheck(nativeRoom==peer && error==null && Time.realtimeSinceStartupAsDouble<deadline,"hex lobby "+error+" "+notice);
+                if(!host && !first && peer.PlayerId!=null)
+                {
+                    PairCheck(!peer.SetRoomHex(true),"guest changed mode");
+                    peer.Ready();first=true;
+                }
+                if(host && !switched && peer.Seats.Length==2 && peer.CanStart)
+                {
+                    PairCheck(peer.SetRoomHex(true) && !peer.CanStart,"changing mode must revoke readiness");
+                    switched=true;
+                }
+                if(peer.HexMode && !second)
+                {
+                    PairCheck(options.hexMode && peer.Seats.Length==2,"mode sync");
+                    if(shot)
+                    {
+                        yield return null;
+                        yield return new WaitForEndOfFrame();
+                        int log=Array.IndexOf(args,"-logFile");
+                        SaveFrontFrame(Path.GetDirectoryName(Path.GetFullPath(args[log+1])),host?"lan-host":"lan-guest");
+                    }
+                    second=true;
+                    if(!host && weak)
+                    {
+                        peer.StalePairReady();
+                        yield return new WaitForSecondsRealtime(.38f);
+                        PairCheck(!peer.Playing && !Array.Find(peer.Seats,q=>q.id==peer.PlayerId).ready,"stale ready accepted");
+                        staleReady=true;
+                        peer.InterruptPairLobby();
+                    }
+                    else if(!host)peer.Ready();
+                }
+                if(!host && staleReady && welcomes==2 && peer.Seats.Length==2 && !peer.Reconnecting)
+                {
+                    PairCheck(peer.PlayerId==assigned && peer.HexMode && !Array.Find(peer.Seats,q=>q.id==assigned).ready,"lobby restore");
+                    peer.Ready();staleReady=false;
+                    PairTrace("ASH_HEX_LOBBY_PASS stale=blocked ready=reset");
+                }
+                if(host && switched && peer.Seats.Length==2 && peer.CanStart && second)
+                {
+                    Deploy();
+                    while(deployment!=null && Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+                    PairCheck(deployment==null && peer.Playing && localView!=null,"hex deploy "+notice);
+                    break;
+                }
+                yield return null;
+            }
+            string id=peer.PlayerId;
+            other=Array.Find(peer.Seats,z=>z.id!=id).id;
+            PairCheck(peer.Playing && peer.HexMode && localView.hexMode && localView.roster.Length==10,"hex match start");
+            string selected=null,offerToken=null,offerCards=null;
+            var initialField=battlefield;
+            int matches=weak?2:1;
+            bool cut=false,after=false;
+            float finish=0;
+            while(true)
+            {
+                PairCheck(nativeRoom==peer && error==null && Time.realtimeSinceStartupAsDouble<deadline,"hex progress "+error+" "+notice);
+                if(weak && !host && peer.Reconnecting && offerToken!=null && selected==null && !blocked)
+                {
+                    var pending=Array.Find(localView.units,z=>z.id==id)?.hex254;
+                    PairCheck(HexRecovering && pending?.token==offerToken && HasOffer(pending),"offer unavailable during disconnect");
+                    ToggleHex(false);
+                    PairCheck(!hexPanel,"cannot collapse during disconnect");
+                    ToggleHex(true);
+                    PairCheck(hexPanel && !ChooseHex(pending,0) && !HexPending(pending),"queued offline choice");
+                    blocked=true;
+                    PairTrace("ASH_HEX_RECONNECT_UI_PASS toggle=1 submit=blocked");
+                }
+                if(peer.Reconnecting || localView==null){yield return null;continue;}
+                PairCheck(id==peer.PlayerId && peer.HexMode && localView.hexMode,"hex seat continuity");
+                foreach(var row in localView.units)
+                    if(row.id!=id)PairCheck(string.IsNullOrEmpty(row.hex254?.token) && (row.hex254?.cards?.Length??0)==0,"foreign offer in seat frame");
+                var me=Array.Find(localView.units,z=>z.id==id)?.hex254;
+                var ally=Array.Find(localView.units,z=>z.id==other)?.hex254;
+                PairCheck(me!=null && ally!=null,"missing allied units");
+                if(weak && !host && selected==null)
+                {
+                    if(offerToken==null)
+                    {
+                        PairCheck(me.cards?.Length==3 && !string.IsNullOrEmpty(me.token),"missing initial offer");
+                        offerToken=me.token;offerCards=string.Join(",",me.cards);
+                        peer.InterruptPairGuest(NativeRoom.Port);
+                        yield return null;continue;
+                    }
+                    if(starts<2){yield return null;continue;}
+                    PairCheck(ReferenceEquals(initialField,battlefield) && duplicateStarts==1,"arena rebuilt on first rejoin");
+                    PairCheck(me.token==offerToken && me.cards!=null && string.Join(",",me.cards)==offerCards,"lost private options");
+                    PairCheck(me.round==0,"offer advanced before submission, round="+me.round);
+                    if(!held)
+                    {
+                        // Recover can replay the last cached seat packet. While that
+                        // seat was offline, simulation time advanced without its
+                        // sequence advancing. Exclude that gap from the reader test.
+                        if(resumeSequence<0)
+                        {
+                            resumeSequence=sequence;resumeTime=localView.time;
+                        }
+                        if(sequence<=resumeSequence || localView.time<=resumeTime){yield return null;continue;}
+                        held=true;holdTime=localView.time;holdSequence=sequence;
+                        PairTrace($"ASH_HEX_LAG_START resume={resumeSequence} live={holdSequence} resumeTick={Mathf.RoundToInt(resumeTime*20)} liveTick={Mathf.RoundToInt(holdTime*20)}");
+                        holdStarted=Time.realtimeSinceStartupAsDouble;
+                        peer.HoldPairReader(1.35f);
+                        yield return null;continue;
+                    }
+                    if(localView.time<holdTime+1.1f){yield return null;continue;}
+                    int gap=sequence-holdSequence;
+                    int elapsedMs=Mathf.RoundToInt((float)((Time.realtimeSinceStartupAsDouble-holdStarted)*1000));
+                    PairCheck(gap>1 && elapsedMs>=1350,$"delayed reader did not catch up gap={gap} elapsedMs={elapsedMs}");
+                    stalled=true;
+                    PairTrace($"ASH_HEX_LAG_PASS readerMs=1350 gap={gap} private=unchanged elapsedMs={elapsedMs} tick={Mathf.RoundToInt(localView.time*20)}");
+                }
+                if(selected==null && me.cards?.Length==3 && !string.IsNullOrEmpty(me.token))
+                {
+                    selected=me.cards[host?0:1];
+                    var order=new BattleOrder{type="hexSelect206",cardId=selected,round=me.round,token=me.token};
+                    Order(order);
+                    Order(order); // A second copy of this offer must never grant a second card.
+                }
+                if(selected!=null && me.selected?.Length>0)
+                {
+                    PairCheck(me.selected.Length==1 && me.selected[0]==selected,"lost or duplicated choice");
+                    if(!host && !cut && ally.selected?.Length==1)
+                    {
+                        peer.InterruptPairGuest(NativeRoom.Port);
+                        cut=true;
+                    }
+                    if(!host && cut && !after && welcomes==(weak?4:2) && starts==matches+1)
+                    {
+                        PairCheck(localMatch==null,"guest opened local VM");
+                        PairCheck(ReferenceEquals(initialField,battlefield) && duplicateStarts==matches,"arena rebuilt after choice");
+                        Order(new BattleOrder{type="moveTo",x=0,z=0});
+                        after=true;finish=localView.time+1;
+                    }
+                    if(after && localView.time>=finish && probe!=null)
+                    {
+                        probe.Advance(this,peer,sequence);
+                        if(probe.Pending)
+                        {
+                            yield return new WaitForEndOfFrame();
+                            probe.FrameEnd(this,peer);
+                        }
+                    }
+                    if(ally.selected?.Length==1 && (host?restored==matches && postOrder && lost>=matches+1:
+                        after && localView.time>=finish && (probe==null || probe.completed==PairMotion.Count)))break;
+                }
+                yield return null;
+            }
+            if(latency)PairCheck((host?receivedMoves:probe.completed)==PairMotion.Count,"motion sample count");
+            if(weak)
+            {
+                PairCheck(host?orderHigh>0:stalled && blocked && !HexRecovering,"missing weak-network coverage");
+                PairTrace($"ASH_HEX_WEAK_PASS role={args[role]} seat={id} reconnects={matches} monotonic=1");
+            }
+            PairTrace($"ASH_HEX_PAIR_PASS role={args[role]} seat={id} pick={selected} ally={other} private=1 duplicate=blocked resumed={matches}");
+        }
+
         IEnumerator VerifyNativePair(string[] args)
         {
-            var run=RunNativePair(args);
+            var run=Array.IndexOf(args,"-hexPairSmoke")>=0?RunHexPair(args):RunNativePair(args);
             while(true)
             {
                 try{if(!run.MoveNext())break;}

@@ -54,6 +54,27 @@ public static class OperatorAuthoring
         Debug.Log("OPERATOR_TRACKS_READY actors="+count);
     }
 
+    // Materialize only the additional 2.5.4 sets. Never overwrite an existing authoring prefab.
+    [MenuItem("LAN/Import 2.5.4 operator additions")]
+    public static void ImportPort254()
+    {
+        if(Application.isPlaying || pending!=null)throw new InvalidOperationException("Finish playback or the current import first");
+        AssetDatabase.Refresh();
+        string[] ids={"qiubai","hellagur","chongyue","crownslayer","talulah","ray","skadi","kaltsit","lee","magallan"};
+        foreach(var id in ids)
+        {
+            Create(id);
+            var actor=AssetDatabase.LoadAssetAtPath<GameObject>(Folder+"/"+id+".prefab");
+            var art=actor.GetComponent<OperatorArt>();
+            var count=AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/Actors/"+id+".png").OfType<Sprite>().Count();
+            if(count!=192 || art==null || art.motions.Length!=Names.Length || !actor.GetComponent<SpriteRenderer>().sprite ||
+                art.motions.Any(clip=>!clip || clip.length<=0 || AnimationUtility.GetObjectReferenceCurveBindings(clip).Length==0))
+                throw new InvalidDataException(id+" incomplete 2.5.4 actor");
+            Debug.Log("PORT_ACTOR_PASS "+id+" frames="+count+" clips="+art.motions.Length);
+        }
+        AssetDatabase.SaveAssets();
+    }
+
     static void Create(string id,bool refresh=false)
     {
         string prefabPath=Folder+"/"+id+".prefab";

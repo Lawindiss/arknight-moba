@@ -17,10 +17,18 @@ namespace AshLan
             bool deploymentOnly=Array.IndexOf(args,"-deploymentSmoke")>=0;
             int soak=Array.IndexOf(args,"-soakSeconds");
             int fight=Array.IndexOf(args,"-teamfightSmoke");
-            if(!deploymentOnly && soak<0 && fight<0 && Array.IndexOf(args,"-simulationSmoke")<0)return;
+            bool emoteTest=Array.IndexOf(args,"-emoteSmoke")>=0;
+            bool trioTest=Array.IndexOf(args,"-trioFxSmoke")>=0;
+            bool burst=Array.IndexOf(args,"-burst16")>=0;
+            bool fourTest=Array.IndexOf(args,"-fourFx17")>=0;
+            if(!fourTest && !burst && !trioTest && !emoteTest && !deploymentOnly && soak<0 && fight<0 && Array.IndexOf(args,"-simulationSmoke")<0)return;
             int log=Array.IndexOf(args,"-logFile");
             string folder=log>=0 && log+1<args.Length ? Path.GetDirectoryName(Path.GetFullPath(args[log+1])) : Application.temporaryCachePath;
-            if(fight>=0)
+            if(fourTest)StartCoroutine(RunSimulationSmoke(ExerciseFourFx17(folder)));
+            else if(burst)StartCoroutine(RunSimulationSmoke(ExerciseBurst16(folder)));
+            else if(trioTest)StartCoroutine(RunSimulationSmoke(ExerciseTrioFx(folder)));
+            else if(emoteTest)StartCoroutine(RunSimulationSmoke(ExerciseEmotes(folder)));
+            else if(fight>=0)
             {
                 if(Application.isBatchMode || fight+1>=args.Length || !File.Exists(args[fight+1]))
                 { FailSmoke("-teamfightSmoke requires a fixture file and a visible player window"); return; }
@@ -32,7 +40,80 @@ namespace AshLan
                 { FailSmoke("-soakSeconds requires 5..86400 seconds"); return; }
                 StartCoroutine(RunSimulationSmoke(ExerciseSoak(folder,seconds)));
             }
-            else StartCoroutine(RunSimulationSmoke(deploymentOnly?ExerciseDeployment():ExerciseSimulation(folder)));
+            else StartCoroutine(RunSimulationSmoke(deploymentOnly?ExerciseDeployment(folder):ExerciseSimulation(folder)));
+        }
+
+        IEnumerator ExerciseEmotes(string folder)
+        {
+            float deadline=Time.realtimeSinceStartup+60;
+            while(!frontReady && loadFailure==null && Time.realtimeSinceStartup<deadline)yield return null;
+            SimulationCheck(frontReady && localMatch==null,"Emote test initial state");
+            bool? previous=frameHudPreference;
+            frameHudPreference=true;
+            options.map="sanctuary-forest-185";
+            options.hero="chen"; options.team="A";
+            options.record=options.training=options.trial=options.draft=false;
+            LaunchDeployment(false);
+            while((deployment!=null || localView==null || localView.time<.4f) && Time.realtimeSinceStartup<deadline)yield return null;
+            var area=DesktopBattleArea(out _);
+            var mini=BattleMini(area);
+            var tab=EmoteTab(mini);
+            Unit Self()=>Array.Find(localView.units,u=>u.id==LocalId);
+            SimulationCheck(BattlePointerReady && !WorldInput(area,tab.center),"Button leaks through");
+            SimulationCheck(PressEmote(mini,Self(),tab.center,0) && emoteOpen,"Button did not expand");
+            for(int i=0;i<6;i++)
+            {
+                var tile=EmoteChoice(EmoteGrid(tab),i);
+                SimulationCheck(EmoteArt.Read(i) && !WorldInput(area,tile.center) && area.Contains(tile.center),"Missing/unsafe tile "+i);
+            }
+            yield return new WaitForEndOfFrame();
+            SaveFrontFrame(folder,"01-picker");
+            int before=orderResults.Count;
+            var choice=EmoteChoice(EmoteGrid(tab),2).center;
+            SimulationCheck(PressEmote(mini,Self(),choice,0) && !emoteOpen && orderResults.Count==before+1,"Choice did not issue one command");
+            while(Self().emote001.seq<=0 && Time.realtimeSinceStartup<deadline && localView.time<5)yield return null;
+            var stamp=Self().emote001;
+            SimulationCheck(stamp.seq>0 && stamp.id==2 && Mathf.Abs(stamp.end-stamp.start-2.5f)<.01f &&
+                Mathf.Abs(Self().emote001ReadyAt-stamp.start-5)<.01f,"Authoritative emote timing");
+            SimulationCheck(PressEmote(mini,Self(),tab.center,0) && !emoteOpen,"Cooldown bypass");
+            while(localView.time<stamp.start+.4f && Time.realtimeSinceStartup<deadline)yield return null;
+            yield return new WaitForEndOfFrame();
+            SaveFrontFrame(folder,"02-emote");
+            while(localView.time<stamp.end+.15f && Time.realtimeSinceStartup<deadline)yield return null;
+            SimulationCheck(Self().emote001.seq==0 && !EmoteReady(Self()),"Stale bubble");
+            yield return new WaitForEndOfFrame();
+            SaveFrontFrame(folder,"03-expired");
+            // Test the same menu action without modifying the player's preference.
+            bool wasMenu=dockMenu;
+            try
+            {
+                SimulationCheck(frameWindow.fps>0 && frameWindow.tenths>0,"No frame measurement");
+                dockMenu=true;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                SaveFrontFrame(folder,"04-fps-on");
+                ToggleFrameHud(false);
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                SimulationCheck(!ShowFrameHud && frameWindow.fps==0 && battlefield.FrameReadout.width==0,"Frame HUD still present");
+                SaveFrontFrame(folder,"05-fps-off");
+                ToggleFrameHud(false);
+                SimulationCheck(ShowFrameHud,"Frame HUD did not return");
+                Debug.Log("PC_FRAME_MENU_PASS on=1 off=1 restored=1");
+            }
+            finally
+            {
+                frameHudPreference=previous;
+                dockMenu=wasMenu;
+            }
+            while(localView.time<stamp.start+5.1f && Time.realtimeSinceStartup<deadline)yield return null;
+            SimulationCheck(PressEmote(mini,Self(),tab.center,0) && emoteOpen,"Not ready after cooldown");
+            ReadPanelKeys(true,false,false);
+            SimulationCheck(!emoteOpen,"Escape did not close");
+            ExitBattle();
+            yield return null;
+            SimulationCheck(!emoteOpen && localView==null && emotePendingUntil==0,"Emote state after exit");
+            Debug.Log("EMOTE_UI_PASS tiles=6 local=2 display=2.5 cooldown=5 exit=clean");
         }
 
         IEnumerator RunSimulationSmoke(IEnumerator test)
@@ -56,8 +137,10 @@ namespace AshLan
 
         // Enter through the same asynchronous button path as a player. Keep
         // this timing probe separate from the seeded combat/last-hit fixtures.
-        IEnumerator ExerciseDeployment()
+        IEnumerator ExerciseDeployment(string folder)
         {
+            VerifyPcFrameHud();
+            bool trace=Array.IndexOf(Environment.GetCommandLineArgs(),"-traceOpening")>=0;
             float deadline=Time.realtimeSinceStartup+60;
             while(!frontReady && loadFailure==null && Time.realtimeSinceStartup<deadline)yield return null;
             SimulationCheck(frontReady && localMatch==null,"Expected fresh selection");
@@ -72,6 +155,7 @@ namespace AshLan
                 options.hero=run==2?"silence2":"chen";
                 options.record=options.training=options.trial=options.draft=false;
                 deadline=Time.realtimeSinceStartup+40;
+                if(trace && !cancel)openingTrace=new OpeningTrace(arenaCamera);
                 double start=Time.realtimeSinceStartupAsDouble;
                 LaunchDeployment(false);
                 SimulationCheck(deployment!=null && frontTransition,"Deployment did not start");
@@ -90,15 +174,19 @@ namespace AshLan
                         deployment==null && localMatch==null && battlefield==null && localView==null,"Staged arena leaked");
                     continue;
                 }
+                openingTrace?.Mark("observedReady");
                 double loadMs=(Time.realtimeSinceStartupAsDouble-start)*1000;
                 SimulationCheck(deployment==null && !frontTransition && loadingRoot==null && loadingArena==null &&
                     openingOperator==null && !openingOverlay && localView?.time==0 && orderResults.Count==0 &&
                     Array.FindAll(localView.roster,u=>u.team=="A").Length==5 &&
                     Array.FindAll(localView.roster,u=>u.team=="E").Length==5 &&
                     Array.Exists(localView.units,u=>u.id==LocalId && u.team==side && u.hero==options.hero),
-                    "Invalid first interactive snapshot");
+                    $"Invalid first interactive snapshot side={side} roster={localView?.roster?.Length} hero={options.hero} orders={orderResults.Count} transition={frontTransition}");
+                double vmMs=-1,decodeMs=-1;
+                localMatch.MeasureOpening=(vm,decode)=>{vmMs=vm;decodeMs=decode;};
                 var size=arenaCamera.orthographicSize;
                 yield return null;
+                openingTrace?.Mark("firstSample");
                 float firstMs=Time.unscaledDeltaTime*1000;
                 SimulationCheck(Mathf.Approximately(size,arenaCamera.orthographicSize),"Camera resize on first repaint");
                 var terrain=FindObjectsOfType<ArenaRelief>();
@@ -111,6 +199,10 @@ namespace AshLan
                     longest=Mathf.Max(longest,Time.unscaledDeltaTime*1000);
                 }
                 SimulationCheck(localView!=null && localView.time>=2,"Opening did not advance");
+                SimulationCheck(vmMs>=0 && decodeMs>=0,"Missing first tick timing");
+                openingTrace?.Save(folder,side);
+                openingTrace=null;
+                Debug.Log(FormattableString.Invariant($"DEPLOY_FIRST side={side} vmMs={vmMs:F2} decodeMs={decodeMs:F2}"));
                 Debug.Log($"DEPLOYMENT_TIMING side={side} loadMs={loadMs:F2} firstMs={firstMs:F2} openingMaxMs={longest:F2}");
                 ExitBattle();
                 yield return null;
@@ -168,6 +260,9 @@ namespace AshLan
             var spawn=Player();
             bool moved=false,cast=false,pose=false;
             int damage=0,peakUnits=0,longFrames=0;
+            float nextChase=0,firstCast=-1;
+            var samples=new System.Collections.Generic.List<float>[4];
+            for(int i=0;i<samples.Length;i++)samples[i]=new System.Collections.Generic.List<float>(2600);
             float maxFrame=0,started=Time.realtimeSinceStartup;
             deadline=started+105;
             Snapshot previous=null;
@@ -180,6 +275,8 @@ namespace AshLan
                 if(localView.time>2)
                 {
                     maxFrame=Mathf.Max(maxFrame,Time.unscaledDeltaTime);
+                    int phase=localView.time<37.5f?0:!cast?1:localView.time<firstCast+1?2:3;
+                    samples[phase].Add(Time.unscaledDeltaTime*1000);
                     if(Time.unscaledDeltaTime>.05f)
                     {
                         if(++longFrames<=10)Debug.Log($"SIMULATION_LONG_FRAME t={localView.time:F2} ms={Time.unscaledDeltaTime*1000:F1}");
@@ -201,14 +298,27 @@ namespace AshLan
                 {
                     SimulationCheck(me.skillLv[0]==1 && Mathf.Abs(me.x-spawn.x)>20,"Learning Q or movement");
                     Unit target=null;
-                    float nearest=36;
+                    float nearest=float.PositiveInfinity;
                     foreach(var u in localView.units)
                     {
-                        if(!u.alive || u.team!="E")continue;
+                        if(!u.alive || u.team!="E" || (u.kind!="hero" && u.kind!="minion"))continue;
                         float d=(u.x-me.x)*(u.x-me.x)+(u.z-me.z)*(u.z-me.z);
                         if(d<nearest){nearest=d;target=u;}
                     }
-                    if(target==null)continue;
+                    // The 2.5.4 waves may miss center on this map. Follow the
+                    // nearest visible enemy until the same six-unit test range.
+                    if(target==null || nearest>=36)
+                    {
+                        if(localView.time>=nextChase)
+                        {
+                            nextChase=localView.time+.5f;
+                            if(target!=null)LocalPoint(new Point{x=target.x,z=target.z},null);
+                            else LocalPoint(new Point{x=12,z=12},null);
+                            Debug.Log($"SIMULATION_CHASE me={me.x:F1},{me.z:F1} target={target?.id} dist={Mathf.Sqrt(nearest):F1} alive={me.alive}");
+                        }
+                        continue;
+                    }
+                    firstCast=localView.time;
                     BattleHotkey("skill",0);
                     LocalPoint(new Point{x=target.x,z=target.z},target);
                     cast=true;
@@ -218,6 +328,13 @@ namespace AshLan
                         if(ev.type=="hit" && ev.from==LocalId && ev.audioSlot==0 && ev.n>0){damage=(int)ev.n;break;}
             }
             float elapsed=Time.realtimeSinceStartup-started;
+            var phases=new[]{"opening","moving","firstQ","combat"};
+            for(int i=0;i<samples.Length;i++)
+            {
+                var list=samples[i];if(list.Count==0)continue;
+                list.Sort();
+                Debug.Log($"SIMULATION_STATS phase={phases[i]} n={list.Count} median={list[list.Count/2]:F2} p95={list[(list.Count-1)*95/100]:F2} max={list[list.Count-1]:F2}");
+            }
             SimulationCheck(localView!=null && localView.time>=61 && pose && damage>0,
                 $"Normal match timeout or no Q hit. cast={cast} pose={pose} damage={damage}");
             Debug.Log($"SIMULATION_COMBAT time={localView.time:F2} wall={elapsed:F2}s peakUnits={peakUnits} maxFrame={1000*maxFrame:F1}ms over50ms={longFrames} Q={damage} hp={Player().hp}");
@@ -236,13 +353,25 @@ namespace AshLan
             second=Player();
             // Choose a point on the ground directly under the model. A unit
             // pick here must still find us, but Flash must use the terrain.
-            var area=new Rect(0,0,800,450);
-            var world=GameObject.Find(LocalId).transform.position+new Vector3(0,0,3.4f);
-            var vp=arenaCamera.WorldToViewportPoint(world);
-            var cursor=new Vector2(vp.x*area.width,(1-vp.y)*area.height);
-            Unit picked=null;
-            battlefield.TouchPoint(area,cursor,options.team,true,(_,unit)=>picked=unit);
-            SimulationCheck(picked?.id==LocalId,"Flash setup must overlap the player, picked "+picked?.id);
+            // Cover the actual screen coordinates (plate bounds use UI space).
+            // Search the visible player silhouette: team E reverses the camera
+            // and a fixed +Z offset can now land on an allied operator.
+            var area=new Rect(0,0,Screen.width/InterfaceScale,Screen.height/InterfaceScale);
+            var foot=GameObject.Find(LocalId).transform.position;
+            Vector2 cursor=default;
+            Vector3 world=default;
+            bool overlap=false;
+            for(int y=14;y>=1 && !overlap;y--)
+            {
+                var vp=arenaCamera.WorldToViewportPoint(foot+Vector3.up*(y*.25f));
+                cursor=new Vector2(vp.x*area.width,(1-vp.y)*area.height);
+                Unit picked=null;
+                battlefield.TouchPoint(area,cursor,options.team,true,(_,unit)=>picked=unit);
+                if(picked?.id!=LocalId || !battlefield.TryGroundPoint(area,cursor,out world))continue;
+                float delta=Vector2.Distance(new Vector2(second.x,second.z),new Vector2(world.x,world.z));
+                overlap=delta>=1.8f && delta<=3.6f;
+            }
+            SimulationCheck(overlap,"Flash cursor must overlap the player");
             BattleHotkey("summon",0);
             SimulationCheck(aiming=="summon","Flash must wait for a click");
             DispatchBattlePress(0,area,cursor,Time.frameCount);
@@ -266,6 +395,15 @@ namespace AshLan
             var complete=localView;
             yield return new WaitForSecondsRealtime(.2f);
             SimulationCheck(complete==localView && localMatch.Step(5).time==complete.time,"Match advanced after victory");
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-prtsScoreSmoke")>=0)
+            {
+                yield return new WaitForEndOfFrame();
+                SimulationCheck(scoreHead!=null && complete.roster.Length==10 && !TouchInterface,"PC results panel");
+                for(int i=0;i<complete.roster.Length;i++)
+                    SimulationCheck(scoreEntries[i].total==ScoreTotalGold(complete.roster[i]),"Final score economy");
+                SaveFrontFrame(folder,"78-prts-results");
+                Debug.Log("PORT_PRTS_RESULTS_PASS rows=10 winner="+complete.winner);
+            }
             Debug.Log("SIMULATION_END_PASS final attack, both perspectives, frozen clock");
             ExitBattle();
             Debug.Log("SIMULATION_PASS 5v5 movement, Q animation and damage, cleanup, opposite team rematch");

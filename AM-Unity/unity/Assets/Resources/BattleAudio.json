@@ -386,5 +386,31 @@
       "id": "empoweredHit",
       "path": "Audio/c6d4e08b834d391551892ef208a42268460826e0ef9593500c11a8284832f865"
     }
+  ],
+  "duke234": [
+    {
+      "id": "attack",
+      "path": "Audio/fe8fc62c0378fbb0e33bc46a1ee9be9093462bf874fcd2a4a04e545220441064"
+    },
+    {
+      "id": "windup",
+      "path": "Audio/695633d440d88103a1b16c26ceaf1398bc510b2d2a61b26c60909e971ecd8f37"
+    },
+    {
+      "id": "fog",
+      "path": "Audio/1b63f6a4455276f166bd3713b63f8649c979b0f0b38170bf9ba51cc6457da25b"
+    },
+    {
+      "id": "fountain",
+      "path": "Audio/1a0222cf0b83ba2018d5864d464bfc8d9de40952cf3388b0d41258a4e1be8410"
+    },
+    {
+      "id": "amber",
+      "path": "Audio/1d1edbbc9ad4cf18b4456361217c1ffe49a2dbc89998924149b757a1dca4712c"
+    },
+    {
+      "id": "spawn",
+      "path": "Audio/e3e387d55812f872626974f0a74aa2b714a23d5b975ec24b87e2fe67d38bdb87"
+    }
   ]
 }

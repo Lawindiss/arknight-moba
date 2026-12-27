@@ -5,7 +5,7 @@ namespace AshLan
     // Client prediction only. Keep the dimensions in server X/Z units. A cast
     // distance limits the endpoint, while the footprint can extend beyond it.
     internal enum SkillArea { None, Sector, Strip, Capsule, Disk, Lock, Dash, Aura, Empower, Self }
-    internal enum SkillLock { None, Whirlpool, Link, Strike, Decay, Shield, Heal, Trap }
+    internal enum SkillLock { None, Whirlpool, Link, Strike, Decay, Shield, Heal, Trap, Fourth }
 
     internal struct SkillFootprint
     {
@@ -17,9 +17,23 @@ namespace AshLan
         internal static SkillFootprint For(Unit me,int slot,AimShape guide)
         {
             var s=new SkillFootprint {reach=guide?.range??0,radius=guide?.radius??0,angle=guide?.angle??0};
+            if(guide?.shape=="hexWater"){s.area=SkillArea.Sector;s.fixedLength=true;return s;}
+            if(guide?.shape=="hexArea"){s.area=SkillArea.Disk;return s;}
+            if(slot==FourthSkill.Slot && FourthSkill.Has(me?.hero))
+            {
+                if(me.hero=="chongyue"){s.area=SkillArea.Sector;s.fixedLength=true;}
+                else {s.area=SkillArea.Lock;s.pick=SkillLock.Fourth;}
+                return s;
+            }
             if((uint)slot>=3)return default;
             switch(me.hero)
             {
+                case "talulah":
+                    if(slot==0)s.area=SkillArea.Empower;
+                    if(slot==1 && FourthSkill.ShieldSlash(me))
+                    {s.area=SkillArea.Sector;s.reach=9;s.angle=100;s.fixedLength=true;}
+                    if(slot==2){s.area=SkillArea.Strip;s.reach=48;s.radius=22;s.fixedLength=true;}
+                    break;
                 case "chen":
                     s.area=slot==0?SkillArea.Sector:SkillArea.Strip;
                     s.fixedLength=true;
@@ -27,7 +41,7 @@ namespace AshLan
                     break;
                 case "gladiia":
                     if(slot==2){s.area=SkillArea.Disk;s.pick=SkillLock.Whirlpool;}
-                    else {s.area=SkillArea.Strip;s.radius=1.5f;s.fixedLength=true;}
+                    else {s.area=SkillArea.Strip;s.radius=slot==0?2.2f:1.5f;s.fixedLength=true;}
                     break;
                 case "eyja":
                     s.area=slot==1?SkillArea.Disk:SkillArea.Empower;
@@ -130,6 +144,9 @@ namespace AshLan
                 if(spec.pick!=SkillLock.Trap && range>spec.reach+spec.Padding)continue;
                 switch(spec.pick)
                 {
+                    case SkillLock.Fourth:
+                        if(!FourthSkill.CanTarget(me,u) || d>3.25f || HeroesOnly && (ally || u.kind!="hero"))continue;
+                        break;
                     case SkillLock.Link:
                         if(u==me || u.kind!="hero")continue;
                         if(!ally)d+=10000;
@@ -163,15 +180,76 @@ namespace AshLan
         {
             readonly Rect bounds;
             readonly Vector2[] points;
+            readonly string tower;
             internal SkillWall(PathLine wall)
             {
+                // The four nexus towers in the arena kept their original 2.5.4
+                // plinths. The relocated ones carry their live ID in the hull.
+                if(wall.id?.StartsWith("hull254-",System.StringComparison.Ordinal)==true)
+                    tower=wall.id.Substring("hull254-".Length);
+                else switch(wall.id)
+                {
+                    case "sr-wall-005":tower="towerA6";break;
+                    case "sr-wall-003":tower="towerA7";break;
+                    case "sr-wall-084":tower="towerE6";break;
+                    case "sr-wall-086":tower="towerE7";break;
+                }
                 points=System.Array.ConvertAll(wall.points,p=>new Vector2(p.x,p.z));
                 var lo=points[0];var hi=lo;
                 foreach(var p in points){lo=Vector2.Min(lo,p);hi=Vector2.Max(hi,p);}
                 bounds=Rect.MinMaxRect(lo.x-.65f,lo.y-.65f,hi.x+.65f,hi.y+.65f);
             }
+            bool Retired(Battlefield field)=>tower!=null && field.actors.TryGetValue(tower,out var a)
+                && a.unit?.kind=="tower" && !a.unit.alive && bounds.Contains(SkillPosition(a.unit));
+
+#if UNITY_STANDALONE_WIN
+            // The field's render vertices are floats. Keep the original coordinates for
+            // matching static walls, since two almost equidistant edges can be far apart.
+            double[] precise48;
+            internal void Bind48(Newtonsoft.Json.Linq.JArray raw)
+            {
+                if(raw==null || raw.Count!=points.Length)return;
+                var xy=new double[points.Length*2];
+                for(int i=0;i<points.Length;i++)
+                {
+                    if(raw[i]?["x"]==null || raw[i]["z"]==null)return;
+                    double x=(double)raw[i]["x"],z=(double)raw[i]["z"];
+                    if(points[i].x!=(float)x || points[i].y!=(float)z)return;
+                    xy[2*i]=x;xy[2*i+1]=z;
+                }
+                precise48=xy;
+            }
+
+            internal void Project48(Battlefield field,Vector2 p,ref Vector2 result,ref double best)
+            {
+                // Match the 6-unit bins with 1-unit padding. Bounds already include .65.
+                float x=Mathf.Floor(p.x/6),z=Mathf.Floor(p.y/6);
+                if(x<Mathf.Floor((bounds.xMin-.35f)/6) || x>Mathf.Floor((bounds.xMax+.35f)/6) ||
+                   z<Mathf.Floor((bounds.yMin-.35f)/6) || z>Mathf.Floor((bounds.yMax+.35f)/6) || Retired(field))return;
+                for(int i=0;i<points.Length;i++)
+                {
+                    int j=(i+1)%points.Length;
+                    double ax=precise48?[2*i]??points[i].x,az=precise48?[2*i+1]??points[i].y;
+                    double dx=(precise48?[2*j]??points[j].x)-ax,dz=(precise48?[2*j+1]??points[j].y)-az;
+                    double length=System.Math.Sqrt(dx*dx+dz*dz);
+                    if(length<1e-6)continue;
+                    double t=System.Math.Min(1,System.Math.Max(0,((p.x-ax)*dx+(p.y-az)*dz)/(length*length)));
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        double qx=ax+dx*t-dz/length*.76*side,qz=az+dz*t+dx/length*.76*side;
+                        double d=(qx-p.x)*(qx-p.x)+(qz-p.y)*(qz-p.y);
+                        if(d>=best)continue;
+                        var q=new Vector2((float)qx,(float)qz);
+                        if(!field.SkillClear(q))continue;
+                        best=d;result=q;
+                    }
+                }
+            }
+#endif
+
             internal void NearestEdge(Battlefield field,Vector2 p,ref Vector2 result,ref float best)
             {
+                if(Retired(field))return;
                 var a=points[points.Length-1];
                 foreach(var b in points)
                 {
@@ -192,9 +270,9 @@ namespace AshLan
                 }
             }
 
-            internal bool Blocks(Vector2 p)
+            internal bool Blocks(Battlefield field,Vector2 p)
             {
-                if(!bounds.Contains(p))return false;
+                if(!bounds.Contains(p) || Retired(field))return false;
                 var a=points[points.Length-1];
                 bool inside=false;
                 foreach(var b in points)
@@ -209,11 +287,57 @@ namespace AshLan
             }
         }
         readonly System.Collections.Generic.List<SkillWall> skillWalls=new System.Collections.Generic.List<SkillWall>();
+#if UNITY_STANDALONE_WIN
+        // The PRTS duel and both trials use rotated bounds and sampled solids,
+        // not the inflated polygons used by 5v5. Only bind the built-in geometry.
+        AshRules.DuelNavigation duelAim;
+        internal void BindDuelAim(MapData map,AshRules.RuleCatalog rules)
+        {
+            if(duelAim!=null || rules==null || map?.walls23==null)return;
+            if(map.id=="summoners-rift-14-1" && skillWalls.Count==map.walls23.Length &&
+                System.Linq.Enumerable.Contains(rules.MapIds,map.id))
+            {
+                if(rules.GetMap(map.id)?["map"]?["walls23"] is Newtonsoft.Json.Linq.JArray raw)
+                {
+                    var lookup=new System.Collections.Generic.Dictionary<string,Newtonsoft.Json.Linq.JArray>();
+                    foreach(var w in raw)
+                        if((string)w["id"] is string id && w["points"] is Newtonsoft.Json.Linq.JArray pts)lookup[id]=pts;
+                    for(int i=0;i<skillWalls.Count;i++)
+                        if(map.walls23[i].id is string key && lookup.TryGetValue(key,out var vertices))skillWalls[i].Bind48(vertices);
+                }
+                return;
+            }
+            if(!ExpandedDuel(map,halfX,halfZ))return;
+            var layer=rules.GetMap(map.id);
+            var walls=layer["map"]["walls23"] as Newtonsoft.Json.Linq.JArray;
+            if(walls==null || walls.Count!=map.walls23.Length)return;
+            for(int i=0;i<walls.Count;i++)
+            {
+                var wall=map.walls23[i];
+                var points=walls[i]["points"] as Newtonsoft.Json.Linq.JArray;
+                if(wall?.id!=(string)walls[i]["id"] || points==null || wall?.points?.Length!=points.Count)return;
+                for(int j=0;j<points.Count;j++)
+                {
+                    var p=wall.points[j];
+                    if(p==null || Mathf.Abs(p.x-(float)points[j]["x"])>.0001f ||
+                       Mathf.Abs(p.z-(float)points[j]["z"])>.0001f)return;
+                }
+            }
+            duelAim=new AshRules.DuelNavigation(layer);
+        }
+#endif
+        bool LandingClear(Vector2 p)
+        {
+#if UNITY_STANDALONE_WIN
+            if(duelAim!=null)return duelAim.Walkable(p.x,p.y);
+#endif
+            return SkillClear(p);
+        }
         bool SkillClear(Vector2 p)
         {
             if(Mathf.Abs(p.x)>halfX-.5f || Mathf.Abs(p.y)>halfZ-.5f)return false;
             if(skillWalls.Count>0 && (Mathf.Abs(p.x)>extent-3 || Mathf.Abs(p.y)>extent-3))return false;
-            foreach(var wall in skillWalls)if(wall.Blocks(p))return false;
+            foreach(var wall in skillWalls)if(wall.Blocks(this,p))return false;
             return true;
         }
 
@@ -225,7 +349,7 @@ namespace AshLan
             for(int i=1;i<=n;i++)
             {
                 var at=delta*((blink?n+1-i:i)/(float)n);
-                if(SkillClear(origin+at)){if(blink)return at;}
+                if(LandingClear(origin+at)){if(blink)return at;}
                 else if(!blink)return delta*((i-1)/(float)n);
             }
             return blink?Vector2.zero:delta;

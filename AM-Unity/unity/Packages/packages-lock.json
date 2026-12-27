@@ -1,5 +1,14 @@
 {
   "dependencies": {
+    "com.ashcrossroads.redcourt": {
+      "version": "file:com.ashcrossroads.redcourt-0.3.0.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {
+        "com.unity.modules.imageconversion": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    },
     "com.coplaydev.unity-mcp": {
       "version": "10.3.0",
       "depth": 0,
@@ -73,6 +82,12 @@
       "dependencies": {}
     },
     "com.unity.modules.jsonserialize": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.particlesystem": {
       "version": "1.0.0",
       "depth": 0,
       "source": "builtin",

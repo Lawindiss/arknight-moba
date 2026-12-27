@@ -128,7 +128,7 @@ namespace AshRules
                     HasFlag(hero, "disabled", true) || HasFlag(hero, "previewOnly", true) ||
                     HasFlag(hero, "implemented", false)) continue;
                 unlockedHeroIds.Add(prop.Name);
-                if (prop.Name != "theresis" || HasFlag(hero, "trialUnlocked", true)) defaultHeroIds.Add(prop.Name);
+                if (prop.Name != "theresis" && prop.Name != "duke234") defaultHeroIds.Add(prop.Name);
             }
             HeroIds = Array.AsReadOnly(heroes.Properties().Select(prop => prop.Name).ToArray());
             DefaultHeroIds = defaultHeroIds.AsReadOnly();

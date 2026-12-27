@@ -4,7 +4,7 @@ using UnityEngine.Networking;
 
 namespace AshLan
 {
-    [Serializable] public class Point { public float x, z; public string target; public bool release,cancel; }
+    [Serializable] public class Point { public float x, z; public string target,kaltsitMode; public bool release,cancel; }
     [Serializable] public class PathLine { public string id,kind; public Point[] points; }
     [Serializable] public class Brush { public string id; public float x,z,rx,rz,a; public Point[] points28; }
     [Serializable] public class MapTheme { public string groundColor, roadColor, riverColor, wallCapColor; }
@@ -28,8 +28,8 @@ namespace AshLan
         public MapTheme theme;
     }
     [Serializable] public class Config { public MapData map; }
-    [Serializable] public class Seat { public string id, team, name, hero; public bool ready,theresisTrialUnlocked; public string[] summons; }
-    [Serializable] public class Room { public string code, phase, host, mapId; public bool bpEnabled, trainingShop; public DraftView draft149s; public Seat[] players; }
+    [Serializable] public class Seat { public string id, team, name, hero; public bool ready,theresisTrialUnlocked,dukeTrialUnlocked; public string[] summons; }
+    [Serializable] public class Room { public string code, phase, host, mapId; public bool bpEnabled, trainingShop, hexMode206; public DraftView draft149s; public Seat[] players; }
     [Serializable] public class TeamSwitch { public bool A,E; }
     [Serializable] public class TrainingControls { public bool ai,minions,jungle; }
     [Serializable] public class TrainingView { public TrainingControls controls; }
@@ -67,8 +67,19 @@ namespace AshLan
         public string[] bought;
     }
     [Serializable] public class ShieldEquipment { public float magicShield; }
+    [Serializable] public class BeaconTimer53 { public float remaining; }
+    [Serializable] public class BeaconState53
+    {
+        public int charges;
+        public float cooldown;
+        public BeaconTimer53 pending;
+    }
     [Serializable] public partial class Unit
     {
+        public BeaconState53 beacon1512;
+        public BeaconTimer53 beaconIncoming1512;
+        public bool blockBeacon53;
+        public float healCd;
         public RecallState recall;
         public AutoShopState autoShop;
         public string id, team, name, hero, kind, anim, role, camp;
@@ -88,7 +99,7 @@ namespace AshLan
         public SariaCharges saria1511;
         public int zlQCharges;
         public int[] skillLv;
-        public string[] items;
+        public string[] items,summons;
         public bool autoEquip171;
         public string[] customBuild171;
         public Logos logos195;
@@ -103,6 +114,7 @@ namespace AshLan
     {
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;
+        public bool dukeCompleted234;
         public TeamCost cost;
         public WorldEffect[] vision,flyingProjectiles195,fields23,wards160;
     }
@@ -116,7 +128,7 @@ namespace AshLan
     [Serializable] public class Entry
     {
         public string code, team, hero = "chen", name = "Unity", mapId = "prts-duel149h";
-        public bool bpEnabled,fillAI,theresisTrialUnlocked;
+        public bool bpEnabled,fillAI,theresisTrialUnlocked,dukeTrialUnlocked;
         public string[] summons;
     }
     [Serializable] public class Move { public string type = "moveTo"; public float x, z; }

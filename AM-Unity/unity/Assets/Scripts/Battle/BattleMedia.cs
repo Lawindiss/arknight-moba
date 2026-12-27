@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace AshLan
 {
+#if UNITY_STANDALONE_WIN
+    public partial class CombatEvent { public bool equip212; }
+#endif
     [Serializable] class MediaRow { public string id,icon; public string[] audio; }
     [Serializable] class MediaTable { public MediaRow[] heroes,items,summons; }
     [Serializable] class SoundProfile
@@ -13,9 +16,9 @@ namespace AshLan
         public string[] cast,attack,hit;
     }
     [Serializable] class NamedClip { public string id,path; }
-    [Serializable] class BattleAudioTable { public SoundProfile[] heroes; public NamedClip[] mlynar,jian,texas2; public string shieldPulse,medicalHeal,minionReward,monsterReward; }
+    [Serializable] class BattleAudioTable { public SoundProfile[] heroes; public NamedClip[] mlynar,jian,texas2,duke234; public string shieldPulse,medicalHeal,minionReward,monsterReward; }
     [Serializable] public class TimedAudioBuff { public float t; }
-    [Serializable] public class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue; }
+    [Serializable] public partial class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue; }
     [Serializable] public sealed class StatusBuff
     {
         public string key;
@@ -42,7 +45,7 @@ namespace AshLan
         readonly Dictionary<(string,string,int,float),int> pairs=new Dictionary<(string,string,int,float),int>();
         readonly Queue<(string,string,int,float)> pairTimes=new Queue<(string,string,int,float)>();
         readonly Dictionary<string,SoundProfile> profiles;
-        readonly Dictionary<string,NamedClip> mlynar,jian,texas2;
+        readonly Dictionary<string,NamedClip> mlynar,jian,texas2,courtClips;
         readonly BattleAudioTable audio;
         readonly AudioSource source;
         Unit listener;
@@ -57,6 +60,38 @@ namespace AshLan
         internal int LoopCount=>loops.Count;
 #endif
 
+        internal float BattleLevel { get; private set; }=1f;
+        internal void SetBattleLevel(float level)
+        {
+            // Accessible only from the pre-match terminal. Pooled combat sources
+            // are assigned their current gain when borrowed, independent of UI.
+            #if UNITY_STANDALONE_WIN
+            float prior=BattleLevel;
+            #endif
+            BattleLevel=Mathf.Clamp01(level);
+            source.volume=BattleLevel;
+            #if UNITY_STANDALONE_WIN
+            // Do not rewind the event cursor or clear kill announcements on mute.
+            if(BattleLevel<=0)
+            {
+                source.Stop();
+                while(operatorVoices.Count>0)StopVoice(operatorVoices.Count-1);
+                StopBattleLoops();
+            }
+            else if(prior>0 && prior!=BattleLevel)
+            {
+                float scale=BattleLevel/prior;
+                foreach(var v in operatorVoices)v.source.volume*=scale;
+                foreach(var v in courtVoices)v.source.volume*=scale;
+                foreach(var v in loops.Values)v.volume*=scale;
+            }
+            RefreshBattleCueVolume();
+            if(BattleLevel<=0)RefreshItems(null);
+            else if(prior>0 && prior!=BattleLevel)
+                foreach(var v in itemVoices)if(v!=null && v.outcome!=null)v.channel.volume*=BattleLevel/prior;
+            #endif
+        }
+
         public BattleMedia(GameObject root)
         {
             source=root.AddComponent<AudioSource>();
@@ -69,6 +104,7 @@ namespace AshLan
             mlynar=audio.mlynar.ToDictionary(row=>row.id);
             jian=audio.jian.ToDictionary(row=>row.id);
             texas2=audio.texas2.ToDictionary(row=>row.id);
+            courtClips=(audio.duke234??Array.Empty<NamedClip>()).ToDictionary(row=>row.id);
         }
 
         struct LoadingIcon { public string path; public ResourceRequest request; }
@@ -90,7 +126,7 @@ namespace AshLan
 
         // The deployment coroutine can wait for a small, known set. Reuse any
         // request already issued by the UI and keep the scroll budget separate.
-        public void QueueDockIcons(List<ResourceRequest> requests,string hero,string[] summons)
+        public void QueueDockIcons(List<ResourceRequest> requests,string hero,string[] summons,Unit[] roster=null)
         {
             if(string.IsNullOrEmpty(hero))return;
             void Queue(string path)
@@ -99,20 +135,25 @@ namespace AshLan
                 foreach(var pending in loadingIcons)
                     if(pending.path==path)
                     {
-                        if(!requests.Contains(pending.request))requests.Add(pending.request);
+                        if(requests!=null && !requests.Contains(pending.request))requests.Add(pending.request);
                         return;
                     }
                 var request=Resources.LoadAsync<Texture2D>(path);
                 loadingIcons.Add(new LoadingIcon{path=path,request=request});
-                requests.Add(request);
+                requests?.Add(request);
             }
             Queue(IconPath(hero));
-            for(int i=0;i<3;i++)Queue("SkillIcons/"+hero+"_"+i);
+            for(int i=0;i<FourthSkill.Count(hero);i++)Queue("SkillIcons/"+hero+"_"+i);
             if(summons!=null)
                 for(int i=0;i<2 && i<summons.Length;i++)
                     if(!string.IsNullOrEmpty(summons[i]))Queue("FrontEnd/"+summons[i]);
             Queue("SkillIcons/recall");
             Queue(hero=="silence2"?"SkillIcons/drone":"SkillIcons/restore");
+#if UNITY_STANDALONE_WIN
+            // Preload public portraits only. Never request enemy models, items
+            // or position-dependent UI from hidden units on scoreboard open.
+            if(roster!=null)foreach(var seat in roster)Queue(IconPath(seat?.hero));
+#endif
         }
 
         // Windowed lists can request many new icons after a large scroll. Queue
@@ -137,6 +178,16 @@ namespace AshLan
             return null;
         }
 
+        void StopBattleLoops()
+        {
+            foreach(var voice in loops.Values)StopLoop(voice);
+            loops.Clear();
+            #if UNITY_STANDALONE_WIN
+            wantedLoops.Clear();
+            stoppedLoops.Clear();
+            #endif
+        }
+
         public void Reset()
         {
             lastEvent=0;
@@ -144,8 +195,16 @@ namespace AshLan
             source.Stop();
             lastEliminationTone=float.NegativeInfinity;eliminations.Clear();
             ResetOperatorAudio();
-            foreach(var voice in loops.Values)StopLoop(voice);
-            loops.Clear();
+            #if UNITY_STANDALONE_WIN
+            ClearBattleCues();
+            closedTides.Clear();
+            RefreshItems(null);
+            #endif
+            StopBattleLoops();
+            #if UNITY_STANDALONE_WIN
+            listener=null;
+            units.Clear();
+            #endif
             throttles.Clear();
             pairs.Clear();
             pairTimes.Clear();
@@ -159,6 +218,9 @@ namespace AshLan
             if(snapshot==null)return;
             foreach(var e in snapshot.events??Array.Empty<CombatEvent>())lastEvent=Math.Max(lastEvent,e.id);
             Play(snapshot,self);
+            #if UNITY_STANDALONE_WIN
+            ResumeTide(snapshot);
+            #endif
         }
 
         public void Suspend(bool inactive,Snapshot snapshot,string self)
@@ -168,7 +230,142 @@ namespace AshLan
             else Prime(snapshot,self);
         }
 
+#if UNITY_STANDALONE_WIN
+        // PC offline item outcomes only. Never infer a success from a click, a hit or an item slot.
+        // Source: release 2.5.4 installEquipmentFeedback212, local types plus delayed redemption.
+        static (string path,float life) EquipmentSkin(string kind)
+        {
+            switch(kind)
+            {
+                case "actualize":
+                    return ("Audio/c78e4bef442252ed27c2daeebcdaa6686ca76fe9196c49bf4a9bbe8dcb2dcbf5",0.67f);
+                case "artsElixir":
+                    return ("Audio/4c1a49b3a1f8e2f6717d5a6e2cdfa048397ebd23cb49708c058da2725d3cd145",0.6f);
+                case "cleanse":case "mikael":
+                    return ("Audio/1cb1812c4da12e2203078cf6f630e5e6a31fee2ad7708075c12f2907e6c3c9d6",0.61f);
+                case "ghostblade":case "rally":
+                    return ("Audio/6bdc5c3bd0b382d658868e6ee440983797487f8d514531506cf2528d1ca3c8e0",0.51f);
+                case "gunblade":
+                    return ("Audio/71d65ef36465563fe1a76c7f2f220f85288a18d7362fbc06e423316489a58806",0.32f);
+                case "healArea":
+                    return ("Audio/1cb1812c4da12e2203078cf6f630e5e6a31fee2ad7708075c12f2907e6c3c9d6",0.7f);
+                case "ironElixir":
+                    return ("Audio/10466d6e1e40b9750e04e33831e11b538cc9a347d4299f7c71ce5b2fdca8dec0",0.7f);
+                case "locket":
+                    return ("Audio/10466d6e1e40b9750e04e33831e11b538cc9a347d4299f7c71ce5b2fdca8dec0",0.67f);
+                case "potion":case "refill":
+                    return ("Audio/7727dd5591cd8c45894f3c0bf29c06d3e130091494384a9ced422cb6e7f112d0",0.68f);
+                case "profane":
+                    return ("Audio/a255f249ce01e4854444fb71066a13b8a42623024c73a9fd78f04cd45e25ada0",0.43f);
+                case "randuin":
+                    return ("Audio/e790974ff922443a8875d7f9bc051f0a1f82597beef062c278208b8cf694cc8f",0.56f);
+                case "ravenous":case "tiamat":
+                    return ("Audio/39e398e617afeb74d34760a54fc6a32242b3898e727a5aaf4bb2392f44a20e1f",0.41f);
+                case "redemption":
+                    return ("Audio/dc26d2d754e0c89e01405096e61bf41e796465674f8d5c2a72c4857eeda08ca9",2.5f);
+                case "rocket":
+                    return ("Audio/59efc0a787aa075262736af718234aab6879852cea6c110d2288d773a11e265e",0.42f);
+                case "stasis":
+                    return ("Audio/10466d6e1e40b9750e04e33831e11b538cc9a347d4299f7c71ce5b2fdca8dec0",2.5f);
+                case "stride":
+                    return ("Audio/4c1941b56bb07907f52ee4d0d0827ba3c240fc8bbc6d2c02c2ecf95b4292c421",0.42f);
+                case "supportWard":
+                    return ("Audio/eed4633ac1d2c2ad0ddaf51460742d81bcd696273e5cf2893a488d11b2ee3dab",0.58f);
+                case "titanic":case "wrathElixir":
+                    return ("Audio/c8d468288c9308cb56a496d24ede9b10ae15acb2b27c33bf48795241ef29c7e1",0.58f);
+                case "vow":
+                    return ("Audio/6988d3b9e098431b6c9a6b376ef678542ffb40b5bf6ea688619277fa8d6a9545",0.62f);
+                default:return (null,0f);
+            }
+        }
+
+        sealed class ItemVoice
+        {
+            internal AudioSource channel;
+            internal CombatEvent outcome;
+            internal double end;
+            internal float gain;
+        }
+
+        // Keep the old six-item limit independent of combat channels and their priority rules.
+        readonly ItemVoice[] itemVoices=new ItemVoice[6];
+
+        bool ItemVisible(Snapshot view,CombatEvent e,bool starting)
+        {
+            if(string.IsNullOrEmpty(e.from) || !units.TryGetValue(e.from,out var owner) || owner.kind!="hero")return false;
+            bool area=e.kind=="redemption" || e.kind=="healArea";
+            if(starting && !owner.alive && !area)return false;
+            if(e.kind=="gunblade" || e.kind=="mikael" || e.kind=="vow")
+            {
+                if(string.IsNullOrEmpty(e.to) || !units.TryGetValue(e.to,out var target))return false;
+                if(e.kind=="gunblade" ? target.team==owner.team : target.team!=owner.team)return false;
+            }
+            if(!area && e.kind!="supportWard" || area && owner==listener)return true;
+            foreach(var circle in view.vision??Array.Empty<WorldEffect>())
+            {
+                if(circle==null || !(circle.r>=0))continue;
+                float dx=circle.x-e.x,dz=circle.z-e.z;
+                if(dx*dx+dz*dz<=circle.r*circle.r)return true;
+            }
+            return false;
+        }
+
+        void RefreshItems(Snapshot view)
+        {
+            double now=AudioSettings.dspTime;
+            foreach(var v in itemVoices)
+            {
+                if(v==null || v.outcome==null)continue;
+                if(view==null || now>=v.end || !ItemVisible(view,v.outcome,false))
+                {
+                    v.channel.Stop();
+                    v.channel.clip=null;
+                    v.channel.enabled=false;
+                    v.outcome=null;
+                }
+                else v.channel.volume=v.gain*BattleLevel*Mathf.Clamp01((float)(v.end-now)/.045f);
+            }
+        }
+
+        void PlayItem(Snapshot view,CombatEvent e)
+        {
+            if(!e.equip212 || e.silent)return;
+            var skin=EquipmentSkin(e.kind);
+            float age=clock-e.time;
+            if(skin.path==null || !(age>-.1f && age<.85f && age<skin.life) || !ItemVisible(view,e,true))return;
+            bool ownCast=e.kind=="redemption" && e.from==listener.id;
+            float dx=listener.x-e.x,dz=listener.z-e.z;
+            float distance=Mathf.Sqrt(dx*dx+dz*dz);
+            if(!(distance<float.PositiveInfinity) || !ownCast && distance>52f)return;
+            for(int i=0;i<itemVoices.Length;++i)
+            {
+                var v=itemVoices[i];
+                if(v!=null && v.outcome!=null)continue;
+                var clip=Clip(skin.path);
+                if(!clip || !(clip.length>0))return;
+                if(v==null)itemVoices[i]=v=new ItemVoice{channel=source.gameObject.AddComponent<AudioSource>()};
+                v.outcome=e;
+                v.end=AudioSettings.dspTime+Mathf.Min(clip.length,.85f);
+                v.gain=.30f*Mathf.Max(ownCast?.46f:.09f,1f-distance/55f);
+                var ch=v.channel;
+                ch.playOnAwake=false;
+                ch.enabled=true;
+                ch.loop=false;
+                ch.clip=clip;
+                ch.time=0;
+                ch.volume=v.gain*BattleLevel;
+                ch.Play();
+                if(clip.length>.85f)ch.SetScheduledEndTime(v.end);
+                return;
+            }
+        }
+
+        public void Play(Snapshot snapshot,string self)=>Play(snapshot,self,false);
+
+        internal void Play(Snapshot snapshot,string self,bool offlineItems)
+#else
         public void Play(Snapshot snapshot,string self)
+#endif
         {
             if(suspended || snapshot==null)return;
             if(clock>=0 && snapshot.time<clock){Prime(snapshot,self);return;}
@@ -178,17 +375,32 @@ namespace AshLan
                 if(u!=null&&!string.IsNullOrEmpty(u.id))units[u.id]=u;
             units.TryGetValue(self??"",out listener);
             BeginOperatorFrame(snapshot);
+            #if UNITY_STANDALONE_WIN
+            RetireBattleCues(snapshot);
+            bool items=offlineItems && BattleLevel>0 && listener?.id=="local" &&
+                       listener.kind=="hero" && string.IsNullOrEmpty(snapshot.winner);
+            RefreshItems(items?snapshot:null);
+            #endif
             while(pairTimes.Count>0 && clock-pairTimes.Peek().Item4>1.5f)pairs.Remove(pairTimes.Dequeue());
             foreach(var e in snapshot.events??Array.Empty<CombatEvent>())
             {
                 if(e.id<=lastEvent)continue;
                 lastEvent=e.id;
                 if(e.type=="heroKill36"){RecordElimination(e,self,snapshot);continue;}
+                #if UNITY_STANDALONE_WIN
+                // Consume the packet while muted so re-enabling never replays history.
+                if(BattleLevel<=0)continue;
+                if(items && e.type=="equipment160"){PlayItem(snapshot,e);continue;}
+                #endif
                 if(clock-e.time>.7f)continue;
                 units.TryGetValue(e.from??"",out var actor);
                 Route(e,actor,snapshot);
             }
             ExpireEliminations();
+            #if UNITY_STANDALONE_WIN
+            if(BattleLevel<=0)return;
+            SyncTideWindows(snapshot);
+            #endif
             UpdateLoops(snapshot);
         }
 
@@ -207,6 +419,11 @@ namespace AshLan
             foreach(var u in roster??Array.Empty<Unit>())
             {
                 if(string.IsNullOrEmpty(u?.hero))continue;
+                #if UNITY_STANDALONE_WIN
+                if(eventClips.TryGetValue(u.hero,out var phaseBank))
+                    foreach(var clip in phaseBank.Values)paths.Add(clip.path);
+                #endif
+                if(u.hero=="duke234")foreach(var cue in courtClips.Values)paths.Add(cue.path);
                 if(u.hero=="mlynar")foreach(var cue in mlynar.Values)paths.Add(cue.path);
                 if(u.hero=="jian" || u.hero=="texas2")
                 {
@@ -302,6 +519,10 @@ namespace AshLan
 
         void Route(CombatEvent e,Unit actor,Snapshot snapshot)
         {
+            #if UNITY_STANDALONE_WIN
+            if(e.type=="duke234" && RouteBloodEvent(e,actor,snapshot))return;
+            #endif
+            if(e.type=="duke234"){CourtSound(e,actor,snapshot);return;}
             float x=actor?.x??e.x,z=actor?.z??e.z;
             if(e.type=="summon")
             {
@@ -329,6 +550,9 @@ namespace AshLan
             }
             var hero=string.IsNullOrEmpty(e.hero)?actor?.hero:e.hero;
             if(string.IsNullOrEmpty(hero))return;
+            #if UNITY_STANDALONE_WIN
+            if(RouteBattleEvent(e,hero,actor,snapshot))return;
+            #endif
             if(hero=="jian" || hero=="texas2")
             {
                 if(actor?.hero==hero && actor.alive && actor.kind=="hero" &&
@@ -448,7 +672,7 @@ namespace AshLan
                     voice=StartLoop();
                     loops[u.id]=voice;
                 }
-                voice.volume=gain;
+                voice.volume=gain*BattleLevel;
                 if(voice.clip!=clip){voice.clip=clip;voice.Play();}
             }
             stoppedLoops.Clear();

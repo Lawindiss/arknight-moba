@@ -5,6 +5,15 @@ public static class OperatorMotionSmoke
 {
     public static void Verify()
     {
+        foreach(string id in new[]{"chongyue","crownslayer"})
+        {
+            var fourth=new OperatorMotion();
+            var caster=new Unit{id="four",hero=id,alive=true,anim="idle"};
+            float[] timing={1,1,1,1,1,1,1,1};
+            fourth.Sample(caster,null,1,timing,.4f);
+            var special=new CombatEvent{id=1,time=1.1f,from="four",type="skill",slot=3};
+            Check(fourth.Sample(caster,new[]{special},1.35f,timing,.4f),7,.25f,id+" fourth skill");
+        }
         var motion=new OperatorMotion();
         var actor=new Unit {id="actor",hero="chen",alive=true,anim="attack"};
         var clips=new[]{1f,1f,1.8f,1f,1f,1f,.8f,1f};
@@ -74,7 +83,13 @@ public static class OperatorMotionSmoke
     // Verify the visible sprite as well as the logical pose row.
     static void VerifySpriteSampling()
     {
-        var rig=UnityEngine.Object.Instantiate(UnityEngine.Resources.Load<OperatorArt>("Operators/chen"));
+        foreach(var id in new[]{"chen","qiubai","hellagur","crownslayer","chongyue","talulah","kaltsit","lee","ray","magallan","skadi"})
+            VerifySpriteSampling(id);
+    }
+
+    static void VerifySpriteSampling(string id)
+    {
+        var rig=UnityEngine.Object.Instantiate(UnityEngine.Resources.Load<OperatorArt>("Operators/"+id));
         try
         {
             var renderer=rig.GetComponent<UnityEngine.SpriteRenderer>();
@@ -84,7 +99,7 @@ public static class OperatorMotionSmoke
             var first=renderer.sprite;
             move.SampleAnimation(rig.gameObject,move.length*.67f);
             if(first==null || first==idle || renderer.sprite==null || renderer.sprite==first)
-                throw new InvalidOperationException("Movement clip did not advance the operator sprite");
+                throw new InvalidOperationException(id+" movement clip did not advance the operator sprite");
         }
         finally{UnityEngine.Object.DestroyImmediate(rig.gameObject);}
     }

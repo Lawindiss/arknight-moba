@@ -41,19 +41,45 @@ namespace AshLan
         // Body 2 adds a per-team sequence after the raw length.
         internal static byte[] Pack(string view,int sequence=0)
         {
-            byte[] text=Encoding.UTF8.GetBytes(view);
-            if(sequence<0 || text.Length<2 || text.Length>MaxSnapshot)throw new InvalidDataException("Invalid room snapshot");
+            int size=Encoding.UTF8.GetByteCount(view);
+            if(sequence<0 || size<2 || size>MaxSnapshot)throw new InvalidDataException("Invalid room snapshot");
+            // The temporary UTF-8 input is consumed synchronously by Write.
+            // Never pool the packet held by recovery, peer queues or WriteAsync.
+            var pool=size<=128*1024 ? System.Buffers.ArrayPool<byte>.Shared : null;
+            byte[] text=pool!=null ? pool.Rent(size) : new byte[size];
             using var stream=new MemoryStream(8192);
-            stream.Position=Prefix+1+Prefix+(sequence>0?Prefix:0);
-            using(var deflater=new DeflateStream(stream,CompressionLevel.Fastest,true))
-                deflater.Write(text,0,text.Length);
+            try
+            {
+                Encoding.UTF8.GetBytes(view,0,view.Length,text,0);
+                stream.Position=Prefix+1+Prefix+(sequence>0?Prefix:0);
+                using(var deflater=new DeflateStream(stream,CompressionLevel.Fastest,true))
+                    deflater.Write(text,0,size);
+            }
+            finally
+            {
+                // Private hex offers must not remain in a shared rental.
+                pool?.Return(text,clearArray:true);
+            }
             if(stream.Length-Prefix>MaxSnapshot)throw new InvalidDataException("Room frame too large");
             var frame=stream.ToArray();
             PutSize(frame,0,frame.Length-Prefix);
             frame[Prefix]=sequence>0?NumberedDeflateJson:DeflateJson;
-            PutSize(frame,Prefix+1,text.Length);
+            PutSize(frame,Prefix+1,size);
             if(sequence>0)PutSize(frame,Prefix+1+Prefix,sequence);
             return frame;
+        }
+
+        // Private seat sequence numbers diverge when a guest reconnects. The
+        // queued payload is immutable: never edit bytes held by another writer.
+        internal static byte[] SequenceFor(byte[] numbered,int next)
+        {
+            const int offset=Prefix+1+Prefix;
+            if(next<1 || numbered.Length<=offset+Prefix || numbered[Prefix]!=NumberedDeflateJson)
+                throw new InvalidDataException("Expected numbered room frame");
+            if(Size(numbered,offset)==next)return numbered;
+            byte[] copy=(byte[])numbered.Clone();
+            PutSize(copy,offset,next);
+            return copy;
         }
 
         // A mixed room shares one compression per team. Strip the counter

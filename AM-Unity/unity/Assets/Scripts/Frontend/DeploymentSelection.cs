@@ -19,9 +19,6 @@ namespace AshLan
         Vector2 deployPress;
         int supportSlot, dragPane, profileSection, measuredSection;
         readonly Dictionary<string, Texture2D> mapThumbnails = new Dictionary<string, Texture2D>();
-        readonly string[] supportLabels = new string[2];
-        readonly string[] supportChoices = new string[2];
-        string supportKeys;
         static readonly string[] ProfileTabs={"技能","天赋","推荐装备"};
 
         static void DeployFill(Rect rect, Color color)
@@ -67,6 +64,7 @@ namespace AshLan
         bool DeployButton(Rect r,string text,bool primary=false,bool selected=false)
         {
             bool hit=GUI.Button(r,GUIContent.none,GUIStyle.none);
+            if(hit)UiSound(text=="创建房间" || text=="加入房间" || text=="创建网页房间"?UiCue.Confirm:UiCue.Toggle);
             if(Event.current.type!=EventType.Repaint)return hit;
             bool hover=GUI.enabled && r.Contains(Event.current.mousePosition);
             bool active=primary || selected;
@@ -79,10 +77,28 @@ namespace AshLan
         bool DeckTab(Rect r,string text,bool active=false)
         {
             bool hit=GUI.Button(r,GUIContent.none,GUIStyle.none);
+            if(hit)UiSound(text=="创建房间" || text=="加入房间" || text=="创建网页房间"?UiCue.Confirm:UiCue.Toggle);
             if(Event.current.type!=EventType.Repaint)return hit;
             bool hover=GUI.enabled && r.Contains(Event.current.mousePosition);
             if(active || hover)DeployFill(r,active?Signal:Cobalt);
             GUI.Label(r,text,active?depButton:depAction);
+            return hit;
+        }
+
+        bool TrialButton(Rect area,string id,string title)
+        {
+            float size=Mathf.Min(30,Mathf.Min(area.height-4,area.width*.27f));
+            string caption=area.width>=84?title+"试炼":title;
+            var portrait=media?.Icon(id);
+            if(portrait==null || area.width<73)return DeckTab(area,title);
+            if(area.width<100)size=Mathf.Min(size,area.width-65);
+            bool hit=GUI.Button(area,GUIContent.none,GUIStyle.none);
+            if(hit)UiSound(UiCue.Confirm);
+            if(Event.current.type!=EventType.Repaint)return hit;
+            bool hover=GUI.enabled && area.Contains(Event.current.mousePosition);
+            DeployFill(area,hover?Muted:PrtsGrey);
+            GUI.DrawTexture(new Rect(area.x+2,area.center.y-size*.5f,size,size),portrait,ScaleMode.ScaleAndCrop);
+            GUI.Label(new Rect(area.x+size+3,area.y,area.width-size-4,area.height),caption,prTab);
             return hit;
         }
 
@@ -132,21 +148,39 @@ namespace AshLan
             DeploymentStyles();
             var catalog=localMatch?.Catalog??frontCatalog;
             bool narrow=width<620;
-            float edge=Mathf.Clamp(width*.025f,9,42);
-            float w=width-edge*2,top=narrow?80:57;
-            DeployFill(new Rect(0,0,width,height),Paper);
-            DeployFill(new Rect(0,0,width,top-10),Ink);
-            DeployFill(new Rect(edge,10,4,25),Signal);
-            GUI.Label(new Rect(edge+11,0,129,44),"干员编成",depTitle);
-            if(width>=760)GUI.Label(new Rect(edge+114,2,126,44),"SQUAD   /   01",depTag);
-            float buttons=narrow?w:Mathf.Min(311,w*.45f);
-            float x=narrow?edge:width-edge-buttons,step=buttons/3,by=narrow?39:9;
-            var back=new Rect(narrow?width-edge-130:x-146,7,130,30);
-            if(GUI.Button(back,GUIContent.none,GUIStyle.none)){ReturnToTerminal();return;}
-            if(back.Contains(Event.current.mousePosition))DeployFill(back,Cobalt);
-            GUI.Label(new Rect(back.x+5,back.y,70,30),terminalAlias??"博士",depWhite);
-            GUI.Label(new Rect(back.x+76,back.y,56,30),"返回登录",depTag);
-            if(DeckTab(new Rect(x,by,step-2,28),webSetup?"返回本机":"网页联机",webSetup))
+            InitPrts();
+            float edge=Mathf.Clamp(width*.03f,9,52);
+            float w=width-edge*2,top=narrow?80:52;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(DrawPlanEntry86(width,height,edge))return;
+#endif
+            PrtsGround(width,height);
+            DeployFill(new Rect(0,0,width,top-11),PrtsBlack);
+            TerminalLine(new Vector2(width*.44f,41),new Vector2(width*.47f,0),68,new Color(1,1,1,.05f));
+            GUI.Label(new Rect(edge+1,0,59,40),"PRTS",prLogo);
+            DeployFill(new Rect(edge,top-9,50,2),PrtsCyan);
+            GUI.Label(new Rect(edge+62,0,113,40),"干员编成",depTitle);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(width>=760 && height>=420 && Ready86() && !TouchInterface)
+            {
+                if(PrtsButton(new Rect(edge+164,7,106,28),"装备 / 配装"))
+                {
+                    GUI.FocusControl(null);
+                    if(!Open86())notice="暂未读取到完整的本机配装目录";
+                    return;
+                }
+            }
+            else
+#endif
+            if(width>=780)GUI.Label(new Rect(edge+164,3,137,40),"//   OPERATOR SELECTION",prSub);
+            float buttons=narrow?w:Mathf.Min(285,w*.39f);
+            float x=narrow?edge:width-edge-buttons,step=buttons/3,by=narrow?39:7;
+            var back=new Rect(narrow?width-edge-129:x-137,6,129,29);
+            if(GUI.Button(back,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Back);ReturnToTerminal();return;}
+            if(back.Contains(Event.current.mousePosition))DeployFill(back,PrtsGrey);
+            GUI.Label(new Rect(back.x+5,back.y,72,29),terminalAlias??"博士",prName);
+            GUI.Label(new Rect(back.x+78,back.y,50,29),"返回登录",prThin);
+            if(PrtsButton(new Rect(x,by,step-2,28),webSetup?"返回本机":"网页联机",webSetup))
             {
                 options.scrim=null;
                 webSetup=!webSetup;
@@ -155,22 +189,22 @@ namespace AshLan
                 notice="";
                 GUI.FocusControl(null);
             }
-            if(DeckTab(new Rect(x+step,by,step-2,28),deploymentSetup?"返回编成":"部署选项",deploymentSetup && !webSetup))
+            if(PrtsButton(new Rect(x+step,by,step-2,28),deploymentSetup?"返回编成":"部署选项",deploymentSetup && !webSetup))
             {
                 deploymentSetup=!deploymentSetup;
                 if(!deploymentSetup)options.scrim=null;
                 GUI.FocusControl(null);
                 if(deploymentSetup && localMatch==null && System.IO.Directory.Exists(MapFolder))EnsureLocalEngine();
             }
-            if(DeckTab(new Rect(x+2*step,by,step,28),"操作设置")){GUI.FocusControl(null);ShowControls();}
+            if(PrtsButton(new Rect(x+2*step,by,step,28),PcSettingsSupported && !TouchInterface?"终端设置":"操作设置")){GUI.FocusControl(null);OpenPcSettings();}
             if(catalog==null){GUI.Label(new Rect(edge,top,w,64),notice,depText);return;}
             var roster=frontCatalog??catalog;
             ContentEntry chosen=null;
             foreach(var hero in roster.heroes)
                 if(hero.id==options.hero){chosen=hero;break;}
 
-            float footer=height-(narrow?76:53);
-            float mapsY=footer-(narrow?48:55),supportH=width<480?71:49;
+            float footer=height-(narrow?76:49);
+            float mapsY=footer-(narrow?44:53),supportH=42;
             float supportY=mapsY-supportH-7;
             var body=new Rect(edge,top,w,Mathf.Max(38,supportY-top-9));
             if(deploymentSetup)DrawDeployOptions(body,catalog);
@@ -186,14 +220,14 @@ namespace AshLan
                 }
                 else
                 {
-                    float profile=Mathf.Clamp(w*.305f,219,392);
+                    float profile=Mathf.Clamp(w*.33f,210,415);
                     DrawRosterBrowser(new Rect(edge,top,w-profile-12,body.height),roster);
-                    DrawDeployProfile(new Rect(body.xMax-profile,top,profile,body.height),chosen);
+                    DrawDeployProfile(new Rect(body.xMax-profile,top,profile,supportY+supportH-top),chosen);
                 }
             }
-            DrawDeploySupport(new Rect(edge,supportY,w,supportH));
+            DrawDeploySupport(new Rect(edge,supportY,narrow||deploymentSetup?w:w-Mathf.Clamp(w*.33f,210,415)-12,supportH));
             DrawMapChoices(new Rect(edge,mapsY,w,footer-mapsY-8),catalog);
-            DeployFill(new Rect(0,footer,width,height-footer),Ink);
+            DeployFill(new Rect(0,footer,width,height-footer),PrtsBlack);
             DrawDeployActions(new Rect(edge,footer+7,w,height-footer-14),narrow);
             if(!string.IsNullOrEmpty(notice))
             {
@@ -208,8 +242,8 @@ namespace AshLan
         {
             int n=Mathf.Min(3,catalog.maps.Length);
             if(n==0)return;
-            float label=area.width>=610?99:0;
-            if(label>0)GUI.Label(new Rect(area.x+10,area.y,label-12,area.height),"作战区域",depHeading);
+            float label=area.width>=610?71:0;
+            if(label>0)GUI.Label(new Rect(area.x,area.y,label-3,area.height),"作战区域",prName);
             float step=(area.width-label+6)/n;
             bool overflow=true;
             for(int i=0;i<n;i++)if(catalog.maps[i].id==options.map)overflow=false;
@@ -221,29 +255,32 @@ namespace AshLan
                 var r=new Rect(area.x+label+i*step,area.y,step-6,area.height);
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none)){
                     options.map=map.id;notice="";
+                    UiSound(UiCue.Select);
                     if(map.teamSize!=5)options.scrim=null;
                 }
                 if(Event.current.type!=EventType.Repaint)continue;
                 bool active=map.id==options.map;
                 bool hover=r.Contains(Event.current.mousePosition);
-                DeployFill(r,active?Cobalt:hover?Ink:Card);
-                if(!mapThumbnails.TryGetValue(map.id,out var texture))
-                    mapThumbnails[map.id]=texture=Resources.Load<Texture2D>("Relief/"+map.id+"/Surface")??Resources.Load<Texture2D>("Arenas/"+map.id);
-                float offset=9;
-                if(texture!=null && r.width>135)
+                DeployFill(r,PrtsBlack);
+                string skin=map.id==DuelArt220.Id?DuelArt220.Choice:null;
+                string key=skin==null?map.id:DuelArt220.Preview(skin);
+                if(!mapThumbnails.TryGetValue(key,out var texture))
+                    mapThumbnails[key]=texture=skin!=null?Resources.Load<Texture2D>(key):
+                        Resources.Load<Texture2D>("Relief/"+map.id+"/Surface")??Resources.Load<Texture2D>("Arenas/"+map.id);
+                if(texture!=null)
                 {
-                    GUI.DrawTexture(new Rect(r.x+3,r.y+3,r.height-6,r.height-6),texture,ScaleMode.ScaleAndCrop);
-                    offset=r.height+6;
+                    GUI.DrawTexture(r,texture,ScaleMode.ScaleAndCrop);
+                    PrtsShade(r,PrtsBlack,true);
+                    DeployFill(r,new Color(0,0,0,.23f));
                 }
-                string name=map.id=="sanctuary-forest-185"?"圣堂遗迹 · 堕落大教堂":map.id=="prts-duel149h"?"机关直道":map.name;
-                GUI.Label(new Rect(r.x+offset,r.y+2,r.width-offset-4,r.height*.54f),name,hover||active?depWhite:depHeading);
-                GUI.Label(new Rect(r.x+offset,r.y+r.height*.50f,r.width-offset-2,r.height*.46f),
-                    map.teamSize==1?"1 v 1":map.teamSize==5?"5 v 5":"自定义",hover||active?terminalWhiteSmall:depFine);
-                if(active && r.width>141)
+                if(active||hover)PrtsFrame(r,active?PrtsCyan:Card,1.6f);
+                string name=map.id=="sanctuary-forest-185"?"圣堂遗迹 · 堕落大教堂":skin!=null?DuelArt220.Title(skin):map.name;
+                GUI.Label(new Rect(r.x+9,r.y+3,r.width-12,r.height*.4f),"AREA  /  0"+(i+1)+"    "+map.teamSize+"V"+map.teamSize,prSub);
+                GUI.Label(new Rect(r.x+9,r.y+r.height*.4f,r.width-14,r.height*.55f),name,prName);
+                if(active && r.width>161)
                 {
-                    var p=new Vector2(r.xMax-17,r.center.y);
-                    TerminalLine(p+new Vector2(-6,0),p+new Vector2(-2,4),2,Signal);
-                    TerminalLine(p+new Vector2(-2,4),p+new Vector2(6,-5),2,Signal);
+                    var stamp=new Rect(r.xMax-34,r.center.y-7,26,14);
+                    DeployFill(stamp,PrtsCyan);GUI.Label(stamp,"已选",prTag);
                 }
             }
         }
@@ -258,7 +295,9 @@ namespace AshLan
             public GUIContent text;
             public Rect bounds;
             public bool heading;
+            public Texture2D skillIcon;
         }
+        readonly Texture2D[] guardProfileIcons=new Texture2D[4];
         readonly List<ProfileLine> profileLines = new List<ProfileLine>(16);
         ContentEntry profileEntry;
         string profileKeys;
@@ -267,33 +306,58 @@ namespace AshLan
 
         void DrawDeployProfile(Rect area,ContentEntry hero)
         {
-            DeployFill(area,Card);
+            DeployFill(area,PrtsBlack);
             if(hero==null)return;
-            float portrait=Mathf.Clamp(area.height*.31f,57,106);
+            float portrait=Mathf.Clamp(area.height*.43f,40,216);
             var header=new Rect(area.x,area.y,area.width,portrait);
-            DeployFill(header,Ink);
+            FullArt(header,hero.id,true);
+            PrtsShade(new Rect(area.x,area.y+portrait*.33f,area.width,portrait*.67f),PrtsBlack);
+            var badge=new Rect(area.x+8,area.y+7,74,15);
+            DeployFill(badge,PrtsBlack);
+            DeployFill(new Rect(badge.x,badge.y,2,15),PrtsCyan);
+            GUI.Label(badge,"PRTS  /  OP   "+RosterOrdinal(hero.id).ToString("00"),prTiny);
+            var star=new Rect(area.xMax-28,area.y+7,20,20);
+            if(GUI.Button(star,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Toggle);ToggleStar(hero.id);}
+            if(Event.current.type==EventType.Repaint)Star(star,Starred(hero.id));
+            float x=area.x+9;
             var icon=Event.current.type==EventType.Repaint?media?.Icon(hero.id):null;
-            if(icon!=null)GUI.DrawTexture(new Rect(area.xMax-portrait,area.y,portrait,portrait),icon,ScaleMode.ScaleAndCrop);
-            DeployFill(new Rect(area.x,area.y,3,portrait),Signal);
-            float x=area.x+11,usable=area.width-portrait-13;
-            GUI.Label(new Rect(x,area.y+3,usable,portrait*.26f),"干员档案   /   FILE",depTag);
-            depTitle.fontSize=Mathf.Clamp(Mathf.FloorToInt(usable/Mathf.Max(1,hero.name.Length)),13,21);
-            GUI.Label(new Rect(x,area.y+portrait*.23f,usable,portrait*.43f),hero.name,depTitle);
+            var pic=new Rect(x,header.yMax-46,34,34);
+            if(icon!=null)GUI.DrawTexture(pic,icon,ScaleMode.ScaleAndCrop);
+            PrtsFrame(pic,Line,.6f);
+            depTitle.fontSize=17;
+            GUI.Label(new Rect(x+41,pic.y,area.width-54,20),hero.name,depTitle);
             depTitle.fontSize=21;
-            GUI.Label(new Rect(x,area.y+portrait*.66f,usable,portrait*.29f),hero.role,depTag);
+            GUI.Label(new Rect(x+41,pic.y+20,area.width-54,15),hero.role,prAccent);
+            float top=header.yMax;
+            int items=Math.Min(6,hero.build?.Length??0);
+            if(area.height>212 && items>0)
+            {
+                GUI.Label(new Rect(x,top,area.width-12,17),"系统推荐   /   装备顺序",prThin);
+                float equipStep=(area.width-40)/Mathf.Max(1,items-1);
+                if(Event.current.type==EventType.Repaint)
+                for(int k=0;k<items;k++)
+                {
+                    var slot=new Rect(x+k*equipStep,top+18,21,21);
+                    var tex=media?.Icon(hero.build[k]);
+                    if(tex!=null)GUI.DrawTexture(slot,tex,ScaleMode.ScaleToFit);
+                    PrtsFrame(slot,Muted,.6f);
+                    if(k>0)GUI.Label(new Rect(slot.x-(equipStep-21),slot.y,equipStep-21,21),">",prTiny);
+                }
+                top+=44;
+            }
             float tabWidth=area.width/3;
             for(int i=0;i<3;i++)
             {
-                var r=new Rect(area.x+tabWidth*i,header.yMax,tabWidth,27);
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none)){profileSection=i;dossierScroll=Vector2.zero;}
+                var r=new Rect(area.x+tabWidth*i,top,tabWidth,21);
+                if(GUI.Button(r,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Toggle);profileSection=i;dossierScroll=Vector2.zero;}
                 bool active=profileSection==i;
-                if(active || r.Contains(Event.current.mousePosition))
-                    DeployFill(new Rect(r.x,r.yMax-2,tabWidth,2),active?Cobalt:Line);
-                GUI.Label(r,ProfileTabs[i],active?depActive:depTab);
+                DeployFill(r,active?Card:r.Contains(Event.current.mousePosition)?Muted:PrtsGrey);
+                if(active)DeployFill(new Rect(r.x,r.y,3,r.height),PrtsCyan);
+                GUI.Label(r,ProfileTabs[i],active?prLight:prTab);
             }
-            var view=new Rect(x-3,header.yMax+35,area.width-16,Mathf.Max(1,area.height-portrait-40));
+            var view=new Rect(x-3,top+25,area.width-16,Mathf.Max(1,area.yMax-top-28));
             float textW=view.width-9;
-            float total=MeasureProfile(hero,textW,SkillKeys,GUI.skin.font);
+            float total=MeasureProfile(hero,textW,LayoutKeys(hero.id,MouseScheme),GUI.skin.font);
             view=DeckScrollTrack(view,total,ref dossierScroll,2);
             dossierScroll=GUI.BeginScrollView(view,dossierScroll,new Rect(0,0,textW,total),false,false,GUIStyle.none,GUIStyle.none);
             if(Event.current.type==EventType.Repaint)
@@ -306,9 +370,15 @@ namespace AshLan
                     if(line.heading)
                     {
                         DeployFill(r,Paper);
-                        DeployFill(new Rect(r.x,r.y,2,r.height),Cobalt);
+                        DeployFill(new Rect(r.x,r.y,2,r.height),PrtsCyan);
                     }
-                    GUI.Label(new Rect(5,r.y,textW-9,r.height),line.text,line.heading?depWhiteSmall:depText);
+                    float indent=5;
+                    if(line.skillIcon!=null)
+                    {
+                        GUI.DrawTexture(new Rect(indent,r.y+2,17,17),line.skillIcon,ScaleMode.ScaleToFit);
+                        indent+=21;
+                    }
+                    GUI.Label(new Rect(indent,r.y,textW-indent-4,r.height),line.text,line.heading?depWhiteSmall:prText);
                 }
             }
             GUI.EndScrollView();
@@ -330,23 +400,35 @@ namespace AshLan
             measuredSection=profileSection;
             profileLines.Clear();
             float y = 0;
-            void Label(string text, bool heading = false)
+            void Label(string text, bool heading = false, Texture2D icon=null)
             {
                 if (string.IsNullOrWhiteSpace(text)) return;
-                GUIStyle style = heading ? depWhiteSmall : depText;
+                GUIStyle style = heading ? depWhiteSmall : prText;
                 var content = new GUIContent(text);
-                float h = Mathf.Max(20, style.CalcHeight(content, width - 9)) + 6;
-                profileLines.Add(new ProfileLine { text = content, bounds = new Rect(0, y, width, h), heading = heading });
+                float h = Mathf.Max(15, style.CalcHeight(content, width - 9)) + 3;
+                if(icon!=null)h=Mathf.Max(h,21);
+                profileLines.Add(new ProfileLine { text = content, bounds = new Rect(0, y, width, h), heading = heading, skillIcon=icon });
                 y += h + 3;
             }
             if (profileSection==2 && hero.recommended?.Length > 0)
             { Label("推荐装备", true); Label(string.Join(" · ", hero.recommended)); }
             if (profileSection==1 && hero.talents?.Length > 0)
             { Label("天赋", true); foreach (string talent in hero.talents) Label(talent); }
-            for (int i = 0; profileSection==0 && i < (hero.skills?.Length ?? 0); i++)
+            for(int pos=0;profileSection==0 && pos<FourthSkill.Count(hero.id);pos++)
             {
-                Label((i < keys.Length ? keys[i] + "   " : "") + ProfileSkillName(hero.skills[i],i), true);
-                if (i < (hero.skillDescriptions?.Length ?? 0)) Label(hero.skillDescriptions[i]);
+                int i=FourthSkill.DisplaySlot(hero.id,pos);
+                bool extra=i==FourthSkill.Slot;
+                if(!extra && i>=(hero.skills?.Length??0))continue;
+                var key=FourthSkill.FormatKey(keys.Length==7?keys[i]:FourthSkill.KeyChar(hero.id,keys=="QWE",i));
+                Texture2D icon=null;
+                if(hero.id=="talulah")
+                {
+                    if(guardProfileIcons[i]==null)guardProfileIcons[i]=Resources.Load<Texture2D>("SkillIcons/talulah_"+i);
+                    icon=guardProfileIcons[i];
+                }
+                Label(key+"   "+DisplaySkillName(hero,i)+(extra && hero.id=="talulah"?"  · 自动成长":""),true,icon);
+                if(extra)Label(hero.fourthDescription);
+                else if(i<(hero.skillDescriptions?.Length??0))Label(hero.skillDescriptions[i]);
             }
             profileEntry = hero;
             profileWidth = width;
@@ -357,43 +439,31 @@ namespace AshLan
 
         void DrawDeploySupport(Rect area)
         {
-            DeployFill(area,Card);
-            bool wrap=area.width<460;
-            float label=area.width>=610?99:wrap?95:0;
-            if(label>0)GUI.Label(new Rect(area.x+10,area.y,label-11,wrap?31:area.height),"召唤师技能",depHeading);
-            float slotW=Mathf.Min(95,wrap?(area.width-label-12)*.5f:area.width*.13f);
-            var keys=SummonKeys;
+            DeployFill(area,PrtsGrey);
+            DeployFill(new Rect(area.x,area.y,2,area.height),PrtsCyan);
+            float tile=Mathf.Min(area.height-8,(area.width-22)/9.7f);
+            float slots=Mathf.Max(4,area.width-(tile+4)*2-(tile*.88f+4)*7-14);
+            if(slots>72)
+            {
+                GUI.Label(new Rect(area.x+8,area.center.y-15,slots-10,17),"携带技能",prName);
+                GUI.Label(new Rect(area.x+8,area.center.y,slots-10,16),"选择栏位后更换",prThin);
+            }
+            float start=area.x+slots;
             for(int i=0;i<2;i++)
             {
-                if(keys!=supportKeys || supportChoices[i]!=options.summons[i])
-                {
-                    supportChoices[i]=options.summons[i];
-                    int index=Array.IndexOf(summonerIds,supportChoices[i]);
-                    supportLabels[i]=keys[i]+"   "+(index<0?"":SupportNames[index]);
-                }
-                var r=new Rect(area.x+label+i*slotW,area.y+(wrap?3:8),slotW-3,wrap?26:33);
-                if(DeployButton(r,supportLabels[i],selected:supportSlot==i))supportSlot=i;
+                var r=new Rect(start+i*(tile+4),area.center.y-tile*.5f,tile,tile);
+                if(GUI.Button(r,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Toggle);supportSlot=i;}
+                if(Event.current.type==EventType.Repaint)SpellTile(r,options.summons[i],KeyWord(LayoutKeys(options.hero,MouseScheme)[4+i]),supportSlot==i);
             }
-            supportKeys=keys;
-            float start=wrap?area.x+4:area.x+label+2*slotW+7;
-            float step=(area.xMax-start-3)/summonerIds.Length;
+            start+=(tile+4)*2+10;
+            DeployFill(new Rect(start-8,area.y+6,.7f,area.height-12),Muted);
+            float size=tile*.88f;
             for(int i=0;i<summonerIds.Length;i++)
             {
+                var r=new Rect(start+i*(size+4),area.center.y-size*.5f,size,size);
                 string id=summonerIds[i];
-                var r=new Rect(start+i*step,area.y+(wrap?32:4),step-2,wrap?36:area.height-8);
-                bool taken=options.summons[1-supportSlot]==id;
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none) && !taken)options.summons[supportSlot]=id;
-                if(Event.current.type!=EventType.Repaint)continue;
-                bool active=options.summons[supportSlot]==id;
-                if(active || !taken && r.Contains(Event.current.mousePosition))DeployFill(r,active?Ink:Paper);
-                if(active)DeployFill(new Rect(r.x,r.yMax-2,r.width,2),Signal);
-                var icon=supportIcons[i]??(supportIcons[i]=Resources.Load<Texture2D>("FrontEnd/"+id));
-                bool inline=r.width>=71;
-                float size=inline?28:r.height-16;
-                if(icon!=null)GUI.DrawTexture(new Rect(inline?r.center.x-31:r.center.x-size/2,inline?r.center.y-size/2:r.y,size,size),icon,ScaleMode.ScaleToFit);
-                var name=inline?new Rect(r.center.x+1,r.y,31,r.height):new Rect(r.x,r.yMax-17,r.width,16);
-                GUI.Label(name,SupportNames[i],active?depAction:depTab);
-                if(taken)DeployFill(r,new Color(1,1,1,.48f));
+                if(GUI.Button(r,GUIContent.none,GUIStyle.none) && options.summons[1-supportSlot]!=id){UiSound(UiCue.Select);options.summons[supportSlot]=id;}
+                if(Event.current.type==EventType.Repaint)SpellTile(r,id,null,r.Contains(Event.current.mousePosition));
             }
         }
 
@@ -428,6 +498,7 @@ namespace AshLan
         bool RuleSwitch(Rect r,string title,bool state)
         {
             bool click=GUI.Button(r,GUIContent.none,GUIStyle.none);
+            if(click)UiSound(UiCue.Toggle);
             if(Event.current.type!=EventType.Repaint)return click;
             if(r.Contains(Event.current.mousePosition))DeployFill(r,Paper);
             DeployFill(new Rect(r.x,r.yMax-1,r.width,1),Paper);
@@ -472,7 +543,8 @@ namespace AshLan
             if(webSetup)
             {
                 if(RuleSwitch(Rule(1),"使用 AI 补齐空位",webAI))webAI=!webAI;
-                GUI.Label(Rule(2),"创建房间时使用以上规则。",depFine);
+                if(Application.isMobilePlatform)GUI.Label(Rule(2),"创建房间时使用以上规则。",depFine);
+                else if(RuleSwitch(Rule(2),"海克斯模式   ·   创建时启用",webHexMode))webHexMode=!webHexMode;
             }
             else
             {
@@ -532,7 +604,7 @@ namespace AshLan
             {
                 GUI.Label(new Rect(0,mapY+6,view.width,25),"全部地图",depHeading);
                 for(int i=0;i<catalog.maps.Length;i++)
-                    if(DeployButton(DeployCell(new Rect(0,mapY+35,view.width,0),i,cols,33),catalog.maps[i].name,selected:catalog.maps[i].id==options.map))
+                    if(DeployButton(DeployCell(new Rect(0,mapY+35,view.width,0),i,cols,33),catalog.maps[i].id==DuelArt220.Id?DuelArt220.Title(DuelArt220.Choice):catalog.maps[i].name,selected:catalog.maps[i].id==options.map))
                     {
                         options.map=catalog.maps[i].id;
                         if(catalog.maps[i].teamSize!=5)options.scrim=null;
@@ -544,26 +616,32 @@ namespace AshLan
         void DrawDeployActions(Rect area,bool narrow)
         {
             float h=narrow?29:area.height;
-            float step=narrow?area.width/3:Mathf.Min(126,area.width*.165f);
+            bool showHex=!narrow && !webSetup && !Application.isMobilePlatform;
+            float step=narrow?area.width/3:Mathf.Min(126,area.width*(showHex?.113f:.146f));
             Rect Tool(int index)=>new Rect(area.x+index*step,area.y,step-2,h);
-            if(DeckTab(Tool(0),"对局回放") && EnsureLocalEngine())OpenLibrary();
-            if(DeckTab(Tool(1),"地图工作室") && EnsureLocalEngine())OpenWorkshop();
-            if(DeckTab(Tool(2),"C# 训练"))LaunchRulesPreview();
-            float primary=narrow?area.width*.56f:Mathf.Clamp(area.width*.245f,145,270);
+            if(PrtsButton(Tool(0),"对局回放") && EnsureLocalEngine())OpenLibrary();
+            if(PrtsButton(Tool(1),"地图工作室") && EnsureLocalEngine())OpenWorkshop();
+            if(PrtsButton(Tool(2),"C# 训练"))LaunchRulesPreview();
+            if(showHex && PrtsButton(Tool(3),"海克斯",true))LaunchHex254();
+            float primary=narrow?area.width*(webSetup?.56f:.44f):Mathf.Clamp(area.width*.245f,145,270);
             float y=narrow?area.y+32:area.y;
             var start=new Rect(area.xMax-primary,y,primary,h);
-            float altWidth=narrow?area.width-primary-5:Mathf.Min(155,start.x-area.x-3*step-6);
+            float altWidth=narrow?area.width-primary-5:Mathf.Min(webSetup?155:260,start.x-area.x-(showHex?4:3)*step-6);
             var alt=new Rect(start.x-altWidth-5,y,altWidth,h);
             if(webSetup)
             {
                 if(DeckTab(alt,"创建网页房间") && !busy)StartCoroutine(Enter(true));
-                if(TerminalPrimary(start,busy?"正在连接":"加入网页房间",true) && !busy)StartCoroutine(Enter(false));
+                if(PrtsButton(start,busy?"正在连接":"加入网页房间",true) && !busy)StartCoroutine(Enter(false));
             }
             else
             {
-                if(DeckTab(alt,"特雷西斯试炼")){options.scrim=null;LaunchDeployment(true);}
+                float half=(alt.width-3)*.5f;
+                var left=new Rect(alt.x,y,half,h);
+                var right=new Rect(alt.x+half+3,y,half,h);
+                if(TrialButton(left,"theresis","特雷西斯")){options.scrim=null;LaunchDeployment(true);}
+                if(TrialButton(right,"duke234","血魔大君")){options.scrim=null;LaunchDeployment(true,dukeTrial:true);}
                 string action=options.scrim?.Length==10?"单机 5v5 演习":options.training?"开始训练":options.draft?"开始禁选":"开始演习";
-                if(TerminalPrimary(start,action,true))LaunchDeployment(false);
+                if(PrtsButton(start,action,true)){options.hexMode=false;LaunchDeployment(false);}
             }
         }
     }

@@ -89,8 +89,22 @@ public static partial class UnityRoomSmoke
         return frame;
     }
 
-    static byte[] DropSnapshot(NativeRoom guest)
+    static byte[] DropSnapshot(NativeRoom guest,NativeRoom host,EmbeddedMatch core)
     {
+#if UNITY_STANDALONE_WIN
+        // Arm before publication. The same connection that handles gameplay
+        // consumes the frame, so no second reader can steal the length prefix.
+        var pending=guest.OmitOneSnapshotForTest();
+        host.Publish(core);
+        Wait(()=>pending.IsCompleted,()=>{host.Pump();guest.Pump();Thread.Sleep(1);});
+        var body=pending.GetAwaiter().GetResult();
+        Require(body.Length>9 && body.Length<=4*1024*1024 && body[0]==2,"missing numbered snapshot");
+        var frame=new byte[body.Length+4];
+        Buffer.BlockCopy(BitConverter.GetBytes(System.Net.IPAddress.HostToNetworkOrder(body.Length)),0,frame,0,4);
+        Buffer.BlockCopy(body,0,frame,4,body.Length);
+        return frame;
+#else
+        host.Publish(core);
         var client=SocketOf(guest);
         for(int i=0;i<12;i++)
         {
@@ -100,6 +114,7 @@ public static partial class UnityRoomSmoke
             Require(control.type=="ping","unexpected control while delaying a frame");
         }
         throw new TimeoutException("No numbered snapshot to delay");
+#endif
     }
 
     static void VerifyRecovery(EmbeddedMatch core)
@@ -146,8 +161,7 @@ public static partial class UnityRoomSmoke
         Require(commands.Count==2 && commands[1].order.type=="moveTo" && rejected==0,"duplicate or unnumbered order replayed");
         Require(core.Order("{\"type\":\"moveTo\",\"x\":0,\"z\":0}"),"host movement");
         core.Step(90);
-        host.Publish(core);
-        var delayed=DropSnapshot(guest);
+        var delayed=DropSnapshot(guest,host,core);
         core.Step(150);
         host.Publish(core);
         Wait(()=>view.time>=11.99f,Pump);
@@ -156,8 +170,7 @@ public static partial class UnityRoomSmoke
         Wait(()=>commands.Count>=3,Pump);
         Require(commands.Count==3 && rejected==0,"guest attack");
         core.Step(8);
-        host.Publish(core);
-        var omitted=DropSnapshot(guest);
+        var omitted=DropSnapshot(guest,host,core);
         var expected=JsonUtility.FromJson<Snapshot>(core.TeamView("E"));
         Require(expected.units.First(u=>u.id=="local").hp<target.hp,"attack did not damage the target");
         // No more steps or publishes. An idle heartbeat must repair a missed

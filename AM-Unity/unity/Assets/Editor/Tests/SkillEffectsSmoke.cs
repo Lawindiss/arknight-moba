@@ -79,7 +79,7 @@ public static class SkillEffectsSmoke
         var styles=JsonUtility.FromJson<Index>(Resources.Load<TextAsset>("SkillFX/styles").text).entries;
         var clips=JsonUtility.FromJson<Index>(Resources.Load<TextAsset>("SkillFX/index").text).entries;
         var keys=new HashSet<string>();
-        foreach(var s in styles) Check((uint)s.slot<3 && keys.Add(s.hero+"."+s.slot),"Style "+s.hero);
+        foreach(var s in styles) Check(((uint)s.slot<3 || s.slot==3 && (s.hero=="chongyue" || s.hero=="crownslayer" || s.hero=="talulah")) && keys.Add(s.hero+"."+s.slot),"Style "+s.hero);
         var names=new HashSet<string>();
         foreach(var c in clips)
         {

@@ -73,12 +73,23 @@ namespace AshLan
             readonly List<double> workers=new List<double>();
             readonly List<double> batches=new List<double>();
             int catchupSteps,workerOverBudget;
+            // Keep one timing sample per rendered frame during short captures.
+            // The in-process guest workload below is not a real host's render cost.
+            readonly List<(double t,double frame,double pump,double map,double parse,int snapshots)> phases =
+                new List<(double,double,double,double,double,int)>(16384);
+            double firstLogic,firstSend;
+            public double Deploy,StartMap,Decode;
+            public void Phase(double t,double frame,double pump,double map,double parse,int snapshots)
+            {
+                if(phases.Count<32768)phases.Add((t,frame,pump,map,parse,snapshots));
+            }
 
             public void Measure(int count,double logicMs,double publishMs,double archiveMs)
             {
                 lock(ticks)
                 {
                     double totalMs=logicMs+publishMs+archiveMs;
+                    if(allWorker.Count==0){firstLogic=logicMs;firstSend=publishMs;}
                     if(count==1)
                     {
                         ticks.Add(logicMs);
@@ -107,6 +118,11 @@ namespace AshLan
                     allWorker.Row("worker")};
                 if(allBatches.Count>0)rows.Add(allBatches.Row("catchupWorker"));
                 File.WriteAllLines(Path.Combine(folder,"soak-distribution.csv"),rows);
+                using var trace=new StreamWriter(Path.Combine(folder,"soak-phases.csv"));
+                trace.WriteLine("elapsedSec,frameMs,previousGuestPumpMs,previousGuestMapMs,previousGuestParseMs,previousSnapshots");
+                foreach(var row in phases)
+                    trace.WriteLine(FormattableString.Invariant($"{row.t:F4},{row.frame:F3},{row.pump:F3},{row.map:F3},{row.parse:F3},{row.snapshots}"));
+                Debug.Log(FormattableString.Invariant($"SOAK_OPEN deployMs={Deploy:F2} firstLogicMs={firstLogic:F2} firstPublishMs={firstSend:F2}"));
             }
             static double Quantile(List<double> sorted,double q)=>
                 sorted.Count==0?0:sorted[(int)Math.Ceiling(q*sorted.Count)-1];
@@ -179,6 +195,8 @@ namespace AshLan
         IEnumerator ExerciseSoak(string folder,int seconds)
         {
             const string map="sanctuary-forest-185";
+            bool hexSoak=Array.IndexOf(Environment.GetCommandLineArgs(),"-hexSoak")>=0;
+            int privateFrames=0,publicFrames=0;
             bool scrim=Array.IndexOf(Environment.GetCommandLineArgs(),"-scrim")>=0;
             var heroes=scrim?Scrim.Heroes:new[]{"ulpian","chen","eyja","exusiai","saria","nearl2","texas2","logos","typhon","haruka"};
             double Now()=>Time.realtimeSinceStartupAsDouble;
@@ -212,9 +230,13 @@ namespace AshLan
                 options.training=options.trial=options.draft=false;
                 if(scrim)Scrim.Pick(options,0);
                 options.record=record;
+                options.hexMode=hexSoak;
                 soakRecordingRoot=record?Path.Combine(folder,"recordings"):null;
                 var replay=record?new SoakRecording():null;
                 var clients=new NativeRoom[9];
+                bool checkEmotes=Array.IndexOf(Environment.GetCommandLineArgs(),"-emoteNetSmoke")>=0;
+                bool signalSent=false,signalHost=false,signalPeer=false,signalCleared=false;
+                bool teammateReceived=false,hiddenFromEnemy=false;
                 var clocks=new float[9];
                 var winners=new string[9];
                 var sequences=new int[9];
@@ -224,7 +246,7 @@ namespace AshLan
                 try
                 {
                     OpenRoom(true,loopbackOnly:true,loopbackPort:0);
-                    SimulationCheck(nativeRoom?.Host==true,"Host setup");
+                    SimulationCheck(nativeRoom?.Host==true && nativeRoom.HexMode==hexSoak,"Host setup");
                     deadline=Now()+25;
                     for(int i=0;i<clients.Length;i++)
                     {
@@ -238,11 +260,20 @@ namespace AshLan
                             if(m.type=="error")throw new IOException(m.error);
                             if(m.type=="start" && map=="sanctuary-forest-185")
                             {
-                                var board=JsonUtility.FromJson<Config>(m.view).map;
-                                SimulationCheck(board.Tideworks && board.halfX==165.6f && board.walls23.Length==45
+                                var mapStart=Now();
+                                var board=m.decodedBoard??JsonUtility.FromJson<Config>(m.view).map;
+                                metrics.StartMap+=(Now()-mapStart)*1000;
+                                SimulationCheck(board.Tideworks && board.halfX==165.6f && board.walls23.Length==45+22
                                     && board.walls23[44].kind=="headrace"
                                     && board.brushes.Length==26 && board.brushes[25].id=="bank-reeds-1",
                                     "Guest map geometry "+slot);
+                                for(int index=0;index<22;index++)
+                                {
+                                    var hull=board.walls23[45+index];
+                                    string expected="hull254-tower"+(index<11?"A":"E")+(index%11);
+                                    SimulationCheck(hull.kind=="towerFootprint" && hull.id==expected &&
+                                        hull.points!=null && hull.points.Length>=3,"Guest tower collision "+slot+" "+expected);
+                                }
                                 receivedMap[slot]=true;
                             }
                             if(m.type!="snapshot")return;
@@ -250,11 +281,39 @@ namespace AshLan
                                 throw new InvalidDataException("Unnumbered or stale guest frame");
                             sequences[slot]=m.snapshotSequence;
                             received++;
-                            if(slot==0 || slot==4)
+                            if(hexSoak || slot==0 || slot==4 || checkEmotes && slot==1)
                             {
-                                var view=JsonUtility.FromJson<Snapshot>(m.view);
-                                teamViews[slot==0?0:1]=view;
-                                replay?.Observe(slot==0?"A":"E",view);
+                                var decodeStart=Now();
+                                var view=m.decoded??JsonUtility.FromJson<Snapshot>(m.view);
+                                metrics.Decode+=(Now()-decodeStart)*1000;
+                                if(hexSoak)
+                                {
+                                    SimulationCheck(view.hexMode,"Missing guest mode");
+                                    bool offer=false;
+                                    foreach(var row in view.units)
+                                    {
+                                        var hex=row.hex254;
+                                        if(hex==null || string.IsNullOrEmpty(hex.token) && !(hex.cards?.Length>0))continue;
+                                        SimulationCheck(row.id==client.PlayerId && !offer && hex.cards?.Length==3,"Unexpected private offer");
+                                        offer=true;
+                                    }
+                                    if(offer)privateFrames++;else publicFrames++;
+                                }
+                                if(checkEmotes && (slot==1 || slot==4) && view.time>1.1f && view.time<2.6f)
+                                {
+                                    var signal=Array.Find(view.units,h=>h.id==clients[0].PlayerId);
+                                    if(slot==1)teammateReceived|=signal!=null && signal.emote001.seq>0 && signal.emote001.id==5;
+                                    else
+                                    {
+                                        SimulationCheck(signal==null || (signal.emote001.seq==0 && signal.emote001ReadyAt==0),"Enemy signal through fog");
+                                        hiddenFromEnemy=true;
+                                    }
+                                }
+                                if(slot==0 || slot==4)
+                                {
+                                    teamViews[slot==0?0:1]=view;
+                                    replay?.Observe(slot==0?"A":"E",view);
+                                }
                                 if(view.roster.Length!=10 || Array.TrueForAll(view.units,u=>u.id!=client.PlayerId))
                                     throw new InvalidDataException("Incomplete projection for guest "+slot);
                                 clocks[slot]=view.time;winners[slot]=view.winner;
@@ -288,7 +347,11 @@ namespace AshLan
                         }
                         yield return null;
                     }
+                    double deployStarted=Now();
                     Deploy();
+                    while(deployment!=null && Now()<deadline)yield return null;
+                    SimulationCheck(deployment==null,"Room deployment timeout");
+                    metrics.Deploy=(Now()-deployStarted)*1000;
                     SimulationCheck(scheduledBattle && localView?.time==0 && activeMap.id==map &&
                         localView.roster.Length==10 && nativeRoom.Playing,"Deploy host");
                     if(scrim)
@@ -300,17 +363,35 @@ namespace AshLan
                     }
                     if(record)SimulationCheck(recording!=null && Path.GetDirectoryName(recording)==soakRecordingRoot,
                         "Missing isolated recording");
-                    foreach(var seat in options.seats)localMatch.Disconnect(seat.id);
+                    // Standard soak uses bots. Keep the sending guest under human
+                    // control for the optional signalling test; bots cannot emote.
+                    foreach(var seat in options.seats)
+                        if(!checkEmotes || seat.id!=clients[0].PlayerId)localMatch.Disconnect(seat.id);
                     localMatch.MeasureStep=metrics.Measure;
+                    localMatch.MeasureOpening=(vm,decode)=>
+                        Debug.Log(FormattableString.Invariant($"SOAK_FIRST vmMs={vm:F2} decodeMs={decode:F2}"));
+                    if(Array.IndexOf(Environment.GetCommandLineArgs(),"-traceSoak")>=0)
+                        stallTrace=new StallTrace(localMatch);
                     double start=Now(),reportAt=start+10,lastChange=start,previousFrame=start;
                     float tick=-1,compared=-1,worstLag=0;
                     int startChecks=checks;
+                    double lastPump=0;int lastCount=0;
+                    metrics.StartMap=metrics.Decode=0;
                     while(true)
                     {
                         yield return null;
                         double now=Now(),elapsed=now-start;
                         SimulationCheck(localView!=null && nativeRoom?.Playing==true,"Lost host");
+                        // now is sampled before Pump, so the previous pump belongs
+                        // to this interval. Do not subtract it from actual frame times.
+                        metrics.Phase(elapsed,(now-previousFrame)*1000,lastPump,metrics.StartMap,metrics.Decode,lastCount);
+                        stallTrace?.Sample(elapsed,(now-previousFrame)*1000,localView);
+                        metrics.StartMap=metrics.Decode=0;
+                        int before=received;
+                        double pumpStarted=Now();
                         foreach(var c in clients)c.Pump();
+                        lastPump=(Now()-pumpStarted)*1000;
+                        lastCount=received-before;
                         // Exclude the preceding menu and load from the first frame.
                         metrics.Frame((now-previousFrame)*1000.0);
                         previousFrame=now;
@@ -324,6 +405,27 @@ namespace AshLan
                         {
                             SimulationCheck(SoakSameView(localView,teamViews[0]),"Team A visibility, HP, winner or events");
                             compared=tick;checks++;
+                        }
+                        if(checkEmotes && tick>.6f)
+                        {
+                            if(!signalSent)
+                            {
+                                clients[0].Order(new BattleOrder{type="emote001",id="5"});
+                                clients[0].Order(new BattleOrder{type="emote001",id="3"});
+                                signalSent=true;
+                            }
+                            var sender=clients[0].PlayerId;
+                            var hostRow=Array.Find(localView.units,h=>h.id==sender);
+                            var peerRow=teamViews[0]==null?null:Array.Find(teamViews[0].units,h=>h.id==sender);
+                            bool Displayed(Unit h)=>h!=null && h.emote001.seq>0 && h.emote001.id==5 && h.emote001ReadyAt>0;
+                            signalHost|=Displayed(hostRow);
+                            signalPeer|=Displayed(peerRow);
+                            if(peerRow!=null && hostRow!=null)
+                            {
+                                SimulationCheck(hostRow.emote001.id!=3 && peerRow.emote001.id!=3,"Duplicate guest signal");
+                                if(tick>=4 && signalHost && signalPeer && peerRow.emote001.seq==0 && hostRow.emote001.seq==0)
+                                    signalCleared=true;
+                            }
                         }
                         if(tick>2 && (teamViews[0]==null || teamViews[1]==null))
                             throw new InvalidDataException("Missing team view");
@@ -358,6 +460,12 @@ namespace AshLan
                         if(!finish)continue;
                         if(map=="sanctuary-forest-185")
                             SimulationCheck(Array.TrueForAll(receivedMap,x=>x),"Missing guest map");
+                        if(checkEmotes)
+                        {
+                            SimulationCheck(signalHost && signalPeer && signalCleared,$"Guest emote host={signalHost} peer={signalPeer} expired={signalCleared}");
+                            SimulationCheck(teammateReceived && hiddenFromEnemy,$"Guest delivery team={teammateReceived} fog={hiddenFromEnemy}");
+                            Debug.Log("EMOTE_NET_PASS guest=5 duplicate=rejected host=ok packed=ok expired=ok teammate=ok fog=ok");
+                        }
                         SimulationCheck(checks>startChecks && Array.TrueForAll(sequences,s=>s>0),"No verified guest frames");
                         if(replay!=null)
                         {
@@ -392,6 +500,8 @@ namespace AshLan
                 }
                 finally
                 {
+                    var trace=stallTrace;stallTrace=null;
+                    trace?.Save(folder,game,localMatch);
                     foreach(var c in clients)c?.Dispose();
                     CloseLocal();
                     soakRecordingRoot=null;
@@ -402,6 +512,11 @@ namespace AshLan
                     foreach(int _ in replay.Verify(game))yield return null;
                 }
                 yield return null;
+            }
+            if(hexSoak)
+            {
+                SimulationCheck(privateFrames>0 && (seconds<=32 || publicFrames>0),"Expected both seat-specific and post-pick snapshots");
+                Debug.Log($"HEX_SOAK_PASS private={privateFrames} public={publicFrames}");
             }
             metrics.Save(folder);
             Debug.Log(string.Format(CultureInfo.InvariantCulture,

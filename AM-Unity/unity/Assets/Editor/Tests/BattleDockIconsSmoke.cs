@@ -26,10 +26,12 @@ public static class BattleDockIconsSmoke
             for (int slot = 0; slot < 3; slot++)
                 CheckIcon("SkillIcons/" + hero.id + "_" + slot);
         }
+        foreach (string id in new[]{"talulah","chongyue","crownslayer"})
+            CheckIcon("SkillIcons/"+id+"_3");
         foreach (string action in new[]{"recall","restore","drone"})
             CheckIcon("SkillIcons/" + action);
         foreach (string summon in new[]{"flash","ignite","heal","ghost","barrier","exhaust","smite"})
             CheckIcon("FrontEnd/" + summon);
-        Debug.Log($"BATTLE_DOCK_ICONS_PASS {heroes.Length} portraits, {heroes.Length*3} skills, 3 auxiliary, 7 summons");
+        Debug.Log($"BATTLE_DOCK_ICONS_PASS {heroes.Length} portraits, {heroes.Length*3+3} skills, 3 auxiliary, 7 summons");
     }
 }

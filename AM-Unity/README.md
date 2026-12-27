@@ -2,9 +2,41 @@
 
 **Unity Hub 打开 `AM-Unity/unity`。** 本目录自带 Unity 客户端所需的对局输入、地图素材和构建脚本。编辑器只读取 `AM-Unity` 下的数据。修改仓库顶层的网页版不会自动更新客户端。
 
+## Unity 移植预览 02
+
+独立分支 `codex/unity-port254` 从 PR #12 的 `2ee32bea` 接入 2.5.4 维护源。当前工作树以 Unity **2022.3.62f3c1** 验收，原始导入版本为 2022.3.57f1c2。Windows 预览使用独立的产品名和存档目录。常规对局仍通过 PuerTS 与内嵌 JS 规则运行，C# 训练是另一条路径。
+
+重岳、塔露拉、弑君者的第四技能按 **C**，随等级自动提升。T 回城，空格跟随镜头。触控布局使用独立的第四按钮。试炼选择在编成界面底部。血魔大君的血液储量与双充能由对局快照驱动，Q 已适配训练假人。
+
+从 `AM-Unity` 目录运行快速检查。Node 24.18.0 在试炼测试中出现过一次 V8 进程异常，复测时仅为测试命令关闭 Maglev。Unity 客户端保持默认设置。
+
+```powershell
+node --no-maglev tools/tests/unity-trial-gates.cjs
+node tools/tests/unity-port254.cjs
+node tools/tests/unity-fourth-skill.cjs
+```
+
+Windows 预览使用 `-executeMethod BuildLanClient.VerifiedWindows -isolatedPlaytest`，导出到 `unity/Builds/Windows-Playtest`。实机渲染检查需启用图形设备。编辑器测试 `-executeMethod LanSmokeEntry.Play -port254Smoke` 自行退出，无需 `-quit`。独立客户端的 `-frontEndSmoke <输出目录> -migrationSmoke` 需要可绘制的窗口，覆盖选人、部署、第四技能与试炼。
+
+本轮导入了七种召唤师技能图标、45 张部署立绘与正式技能名。编成支持职业、搜索、收藏与装备查阅。血魔大君试炼单独加载王庭、血池塔与专属兵线，其他单挑地图保留。选人页可进入重岳训练核对第四栏位。
+
+以下检查使用本机已有的 2.5.4 维护源与素材。图标同步器默认只读，使用 `--write` 时才写资源。图集和角色注册表由本地 Chromium 读取，其他平台需另行提供运行环境。
+
+```powershell
+node tools/sync-ui-mig02.cjs D:/CodexBuild/ark-moba-sync197
+node tools/sync-court-sfx254.cjs --check
+node tools/sync-summons254.cjs --check
+node tools/bake-trial254.cjs --check
+node --no-maglev tools/tests/duke-trial-art254.cjs
+node --no-maglev tools/tests/unity-summons254.cjs
+node --no-maglev tools/tests/unity-map-motion254.cjs
+```
+
+`-migrationSmoke` 还检查十人部署卡和大君试炼镜头。另加 `-effects254Smoke` 会读取截图目录同级的 `MIG-02/fx-input` 样本并输出 179 张释放截图。样本由 `tools/probe-vfx254.cjs` 生成。32 名干员的普攻仍按武器类型共享形状。释放截图没有覆盖每段命中和结束清理。Android、跨设备房间、长局性能与音效试听待实测。
+
 ## 第一次打开
 
-1. 准备 Unity **2022.3.57f1c2**、Python 3.9 或更高版本和 64 位 MinGW-w64 GCC。确保 `gcc -dumpmachine` 显示 `x86_64-w64-mingw32`。
+1. 准备 Unity **2022.3.62f3c1**、Python 3.9 或更高版本和 64 位 MinGW-w64 GCC。确保 `gcc -dumpmachine` 显示 `x86_64-w64-mingw32`。
 2. 关闭编辑器，从仓库根目录运行下列命令。首次还原会下载指定版本的 PuerTS 3.0.5，校验文件并编译 Windows 桥接库。若 GCC 不在 PATH 中，可在还原命令后追加 `--windows-compiler "路径\gcc.exe"`。
 
    ```powershell
@@ -45,7 +77,7 @@
 
 ### 角色名字与编号
 
-下表收录当前配置中的 34 个角色，点击 ID 可直接定位预制体。实际可选名单还受试炼解锁和禁用状态影响。
+45 名干员按 2.5.4 的八职业表筛选。普通选人默认开放 42 名，特雷西斯与血魔大君分别需要通过对应试炼，阿米娅沿用预览限制。血魔大君使用 RedCourt 的网格渲染，其余角色使用下表中的预制体。
 
 | 角色 | ID / 预制体 | 角色 | ID / 预制体 |
 | --- | --- | --- | --- |
@@ -66,6 +98,12 @@
 | 伊内丝 | [`ines`](unity/Assets/Resources/Operators/ines.prefab) | 望 | [`wang`](unity/Assets/Resources/Operators/wang.prefab) |
 | 锏 | [`jian`](unity/Assets/Resources/Operators/jian.prefab) | 维什戴尔 | [`wisdel`](unity/Assets/Resources/Operators/wisdel.prefab) |
 | 逻各斯 | [`logos`](unity/Assets/Resources/Operators/logos.prefab) | 左乐 | [`zuole`](unity/Assets/Resources/Operators/zuole.prefab) |
+| 重岳 | [`chongyue`](unity/Assets/Resources/Operators/chongyue.prefab) | 弑君者 | [`crownslayer`](unity/Assets/Resources/Operators/crownslayer.prefab) |
+| 仇白 | [`qiubai`](unity/Assets/Resources/Operators/qiubai.prefab) | 赫拉格 | [`hellagur`](unity/Assets/Resources/Operators/hellagur.prefab) |
+| 塔露拉 | [`talulah`](unity/Assets/Resources/Operators/talulah.prefab) | 斯卡蒂 | [`skadi`](unity/Assets/Resources/Operators/skadi.prefab) |
+| 麦哲伦 | [`magallan`](unity/Assets/Resources/Operators/magallan.prefab) | 老鲤 | [`lee`](unity/Assets/Resources/Operators/lee.prefab) |
+| 凯尔希 | [`kaltsit`](unity/Assets/Resources/Operators/kaltsit.prefab) | 莱伊 | [`ray`](unity/Assets/Resources/Operators/ray.prefab) |
+| 血魔大君 | [`duke234`](unity/Assets/Scripts/Battle/RedCourtBattle.cs) |  |  |
 
 ### 地图与场景
 
@@ -110,7 +148,7 @@
 保存工作并关闭此工程的编辑器。从 `AM-Unity/` 执行下面的命令，把 `$editor` 替换为本机的 Unity 编辑器路径。测试覆盖对局、回放、输入和本机联机。
 
 ```powershell
-$editor = 'C:\Program Files\Unity\Hub\Editor\2022.3.57f1c2\Editor\Unity.exe'
+$editor = 'C:\Program Files\Unity\Hub\Editor\2022.3.62f3c1\Editor\Unity.exe'
 & $editor -batchmode -nographics -quit -projectPath "$PWD\unity" -executeMethod BuildLanClient.VerifyClient -logFile "$PWD\verify.log" | Out-Null
 Get-Content .\verify.log | Select-String '_PASS|Exiting batchmode|error CS|Exception:'
 ```

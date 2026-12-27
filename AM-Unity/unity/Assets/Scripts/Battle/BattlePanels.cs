@@ -23,7 +23,7 @@ namespace AshLan
             public string name, text, shortcut, countdown;
             public int seconds;
         }
-        readonly SkillCaption[] skillCaptions = new SkillCaption[5];
+        readonly SkillCaption[] skillCaptions = new SkillCaption[6];
 
         string SkillText(int slotIndex,char key,string name,float remaining)
         {
@@ -32,7 +32,7 @@ namespace AshLan
             if(label.text==null || label.key!=key || label.name!=name || label.seconds!=seconds)
             {
                 label.key=key;label.name=name;label.seconds=seconds;
-                label.shortcut=key.ToString();
+                label.shortcut=FourthSkill.FormatKey(key);
                 label.countdown=seconds>0 ? seconds+"s" : "";
                 label.text=label.shortcut+"  "+name+" "+label.countdown;
             }
@@ -138,8 +138,8 @@ namespace AshLan
                 {
                     float meter=Mathf.Max(0,left-356);
                     DrawVitals(146,4,meter,me.hp,me.maxHp,new Color32(68,187,158,255),ref hpCaption);
-                    DrawVitals(146,18,meter,me.mp,me.maxMp,new Color32(91,155,217,255),ref mpCaption);
-                    BattleLabel(new Rect(left-156,0,95,34),goldCaption.Get((int)me.gold,""," 金币"),battleCenter,BattleGold);
+                    DrawVitals(146,18,meter,me.ResourceValue,me.ResourceLimit,me.ResourceTint(new Color32(91,155,217,255)),ref mpCaption);
+                    BattleLabel(new Rect(left-156,0,95,34),goldCaption.Get((int)me.gold,"",WindowsDock?" 龙门币":" 金币"),WindowsDock && me.gold>=100000?battleKey:battleCenter,BattleGold);
                 }
                 BattleLabel(new Rect(left-65,0,62,34),clockText,battleCenter,Color.white);
             }
@@ -160,9 +160,13 @@ namespace AshLan
             else
             {
                 bool won=localView.winner==options.team;
-                BattleLabel(new Rect(left,0,237,34),won?"作战胜利":"作战失败",battleCenter,won?BattleBlue:BattleRed);
+                string title=won?"作战胜利":"作战失败";
+#if UNITY_STANDALONE_WIN
+                if(won && trialResult29!=null)title=trialResult29;
+#endif
+                BattleLabel(new Rect(left,0,237,34),title,battleCenter,won?BattleBlue:BattleRed);
             }
-            if(BattleButton(new Rect(width-53,3,50,28),"退出"))ExitBattle();
+            BattleExit60(new Rect(width-53,3,50,28),false);
         }
 
         int ScoreTotalGold(Unit row)
@@ -174,13 +178,149 @@ namespace AshLan
             return total;
         }
 
+        bool RosterAim52(Unit me) => PcBattle53 &&
+            ((aiming=="skill" && slot==2 && me?.hero=="nearl2") || (aiming==Beacon53 && me?.hero=="exusiai"));
+
+        Unit BeaconRow53(Unit me,string id)
+        {
+            if(me?.hero!="exusiai" || string.IsNullOrEmpty(id) || localView?.units==null)return null;
+            foreach(var u in localView.units)
+                if(u?.id==id && BeaconAlly53(me,u))return u;
+            return null;
+        }
+        bool SelectableRow53(Unit picker,Unit row)=>picker?.hero=="exusiai"
+            ? row?.alive==true && row.team==picker.team && BeaconRow53(picker,row.id)!=null
+            : RosterTarget52(picker,row);
+
+        Unit RosterPicker52()
+        {
+            if(!score || aiming==null || pcBlurred || nativeRoom?.Reconnecting==true ||
+                playingReplay!=null || localView?.roster==null || !string.IsNullOrEmpty(localView.winner))return null;
+            var me=InputCaster();
+            if(!RosterAim52(me))return null;
+            if(aiming==Beacon53)
+            {
+                if(BeaconLock53(me)==null)return me;
+                aiming=null;
+                return null;
+            }
+            if(!me.alive || me.stun>0 || me.skillLv==null || me.skillLv.Length<=2 ||
+                me.skillLv[2]<=0 || CastCooldown(me,"skill",2)>0)
+            {
+                aiming=null;
+                return null;
+            }
+#if UNITY_STANDALONE_WIN
+            if(me.skill28?.cost?.Length>2 && me.mp<me.skill28.cost[2])return null;
+#endif
+            return me;
+        }
+
+        static bool RosterTarget52(Unit me,Unit row) => me!=null && row?.alive==true &&
+            !string.IsNullOrEmpty(row.id) && row.id!=me.id && !string.IsNullOrEmpty(row.hero) &&
+            ((me.team=="A" && row.team=="E") || (me.team=="E" && row.team=="A"));
+
+        // The sole target source is the current public roster, never a unit transform.
+        static BattleOrder RosterOrder52(Unit me,Unit[] roster,string id)
+        {
+            if(me==null || roster==null || string.IsNullOrEmpty(id))return null;
+            foreach(var row in roster)
+                if(row?.id==id && RosterTarget52(me,row))
+                    // Typed LAN packets also cross older hosts. Their fallback point must
+                    // be invalid (validPoint requires abs(x),abs(z)<1000). New hosts omit it.
+                    return new BattleOrder{type="skill",i=2,slot=2,action="roster52",
+                        p=new Point{target=id,x=1000,z=1000}};
+            return null;
+        }
+
+        void ConfirmRoster52(string id)
+        {
+            var picker=RosterPicker52();
+            if(picker==null)return;
+            if(aiming==Beacon53)
+            {
+                var target=BeaconRow53(picker,id);
+                if(target==null)return;
+                SwitchPanel(BattlePanel.None);
+                DismissDesktopAim(Time.frameCount);
+                CommitBeacon53(target);
+                return;
+            }
+            var command=RosterOrder52(picker,localView?.roster,id);
+            if(command==null)return;
+            SwitchPanel(BattlePanel.None);
+            DismissDesktopAim(Time.frameCount);
+            Order(command);
+        }
+
+        static Unit RosterHit52(Unit[] roster,float offset,float heading,float row)
+        {
+            for(int side=0;side<2;side++)
+            {
+                string team=side==0?"A":"E";
+                offset-=heading;
+                foreach(var u in roster)
+                {
+                    if(u?.team!=team)continue;
+                    if(offset>=0 && offset<row)return u;
+                    offset-=row;
+                }
+                offset-=7;
+            }
+            return null;
+        }
+
+        void RosterPress52(Unit picker,Rect viewport,float labelWidth,float heading,float row)
+        {
+            var e=Event.current;
+            if(picker==null || e.type!=EventType.MouseDown)return;
+            if(e.button==1)
+            {
+                e.Use();
+                SwitchPanel(BattlePanel.None);
+                DismissDesktopAim(Time.frameCount);
+                return;
+            }
+            if(e.button!=0 || !viewport.Contains(e.mousePosition) ||
+                e.mousePosition.x-viewport.x+scoreScroll.x>=labelWidth)return;
+            var target=RosterHit52(localView.roster,e.mousePosition.y-viewport.y+scoreScroll.y,heading,row);
+            if(!SelectableRow53(picker,target))return;
+            e.Use();
+            ConfirmRoster52(target.id);
+        }
+
         void DrawScoreboard(float width,float height)
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+            if(!TouchInterface && width>=750 && height>=260)
+            {
+                DrawPrtsScoreboard(width,height);
+                return;
+            }
+#endif
+            DrawBasicScoreboard(width,height);
+        }
+
+        GUIStyle bountyCaption35;
+        void ScoreWorth35(Rect rect,Unit u,string worth,GUIStyle style,Color color)
+        {
+            if(u.bounty1953.Shown>0 && PcSettingsSupported && !TouchInterface)
+            {
+                if(bountyCaption35==null)bountyCaption35=new GUIStyle(style){fontSize=10};
+                BattleLabel(rect,u.bounty1953.Score(worth),bountyCaption35,color);
+            }
+            else BattleLabel(rect,worth,style,color);
+        }
+
+        void DrawBasicScoreboard(float width,float height)
         {
             var roster=localView.roster??Array.Empty<Unit>();
             const float heading=30,row=28;
             var view=new Rect(0,41,width,height-46);
             float total=2*(heading+7)+roster.Length*row;
             float w=width-(total>view.height?22:0);
+            var picker=RosterPicker52();
+            RosterPress52(picker,view,143,heading,row);
             scoreScroll=GUI.BeginScrollView(view,scoreScroll,new Rect(0,0,w,total));
             if(Event.current.type==EventType.Repaint)
             {
@@ -196,7 +336,7 @@ namespace AshLan
                     BattleLabel(new Rect(12,y,169,heading),(side==0?"蓝方":"红方")+"    "+kills+" 击杀",battleText,tint);
                     BattleLabel(new Rect(194,y,143,heading),"击杀 / 阵亡 / 助攻",battleKey,Color.white);
                     BattleLabel(new Rect(337,y,58,heading),"补刀",battleKey,Color.white);
-                    BattleLabel(new Rect(395,y,74,heading),"金币",battleKey,Color.white);
+                    BattleLabel(new Rect(395,y,74,heading),WindowsDock?"龙门币":"金币",battleKey,Color.white);
                     BattleLabel(new Rect(469,y,84,heading),"总经济",battleKey,Color.white);
                     BattleLabel(new Rect(570,y,110,heading),"携带装备",battleSmall,Color.white);
                     y+=heading;
@@ -205,13 +345,13 @@ namespace AshLan
                         if(u.team!=team)continue;
                         bool self=u.id==LocalId;
                         if(self)DeployFill(new Rect(0,y,w,row),new Color32(59,54,41,255));
-                        Color color=self?BattleGold:Color.white;
+                        Color color=self?BattleGold:SelectableRow53(picker,u)?BattleBlue:Color.white;
                         BattleLabel(new Rect(12,y,130,row),BattleHero(u.hero)?.name??u.hero,battleText,color);
                         BattleLabel(new Rect(143,y,47,row),"Lv."+u.level,battleSmall,color);
                         BattleLabel(new Rect(194,y,143,row),$"{u.kills}  /  {u.deaths}  /  {u.assists}",battleCenter,color);
                         BattleLabel(new Rect(337,y,58,row),u.cs.ToString(),battleCenter,color);
                         BattleLabel(new Rect(395,y,74,row),((int)u.gold).ToString(),battleCenter,color);
-                        BattleLabel(new Rect(469,y,84,row),ScoreTotalGold(u).ToString(),battleCenter,color);
+                        ScoreWorth35(new Rect(469,y,84,row),u,ScoreTotalGold(u).ToString(),battleCenter,color);
                         float x=570;
                         foreach(string id in u.items??Array.Empty<string>())
                         {

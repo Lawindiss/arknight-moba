@@ -39,6 +39,8 @@ namespace AshLan
         {
             // These skills rank candidates by cursor distance. When the
             // pointer is on a model or plate use that unit's feet instead.
+            if(slot==FourthSkill.Slot && (me.hero=="talulah" || me.hero=="crownslayer"))
+                return PickTarget(area,pointer,me.team,me.hero=="talulah",desktop);
             if(me.hero=="haruka" && slot==0)return PickTarget(area,pointer,me.team,true,desktop);
             bool link=me.hero=="exusiai" && slot==1;
             bool whirl=me.hero=="gladiia" && slot==2;
@@ -202,8 +204,15 @@ namespace AshLan
             }
             if(returning)end=returnPoint.Value-origin;
             var wanted=end;
+#if UNITY_STANDALONE_WIN
+            // Preserve the corrected absolute point. Subtracting and adding the
+            // origin can round a point exactly on a duel circle back into it.
+            Vector2 flashPoint=default;
+            if(spell=="flash"){flashPoint=FlashDestination(origin+end);end=flashPoint-origin;}
+#else
             if(spell=="flash")end=FlashDestination(origin+end)-origin;
-            else if(spell==null && ((me.hero=="gladiia" && slot!=2) || spec.area==SkillArea.Dash))
+#endif
+            else if(spell==null && ((me.hero=="gladiia" && slot>=0 && slot!=2) || spec.area==SkillArea.Dash))
             {
                 if(me.hero=="schwarz")end=dir*(Mathf.Floor(end.magnitude*5+.005f)*.2f);
                 end=SkillLanding(origin,end,false,me.hero=="exusiai" ? .15f : .2f);
@@ -226,7 +235,12 @@ namespace AshLan
             Vector2 At(Vector2 p)=>GroundScreen(area,p.x,p.y);
             // Absolute placement skills stay on the cursor during interpolation.
             Vector2 from=display,to=display+end;
+#if UNITY_STANDALONE_WIN
+            if(spell=="flash")to=flashPoint;
+            else if(spec.area==SkillArea.Disk || spec.NeedsTarget)to=origin+end;
+#else
             if(spec.area==SkillArea.Disk || spec.NeedsTarget || spell=="flash")to=origin+end;
+#endif
             if(spec.area==SkillArea.Aura || spec.area==SkillArea.Empower)to=from;
             Vector2 start=At(from),finish=At(to);
             void Arc(Vector2 center,float radius,Color tint,float fill=0,float arc=360,bool dashed=false)

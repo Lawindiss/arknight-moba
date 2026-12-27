@@ -220,19 +220,22 @@ namespace AshLan
 
         void DuelInput()
         {
+            if(TakePcBrake(out _))rulesDuel.Submit(new BattleOrder { type="move" });
+            if(pcBlurred)return;
+            var keys=LayoutKeys(duelHero?.id,MouseScheme);
             if (Input.GetKeyDown(KeyCode.Tab) && rulesDuel.Role == DuelRole.Local) { DuelSwitch(); return; }
             if (Input.GetKeyDown(KeyCode.B) || MouseScheme && Input.GetKeyDown(KeyCode.P) ||
                 duelStore && Input.GetKeyDown(KeyCode.Escape))
             { ToggleDuelStore(); return; }
             ReadBattleCamera(duelStore || cancelMovement || Input.GetKeyDown(KeyCode.Escape),true);
             if (duelStore) { ResetCursorAttack(); return; }
-            if (Input.GetKeyDown(KeyCode.Escape)) { previewMode = PreviewAim.None; duelAimedSlot = -1; }
-            if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(MouseScheme ? KeyCode.D : KeyCode.F)) DuelSummon(0);
-            if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(MouseScheme ? KeyCode.F : KeyCode.G)) DuelSummon(1);
+            if (Input.GetKeyDown(KeyCode.Escape)) { previewMode = PreviewAim.None; duelAimedSlot = -1; return; }
+            if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(PcCode(keys[4]))) DuelSummon(0);
+            if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(PcCode(keys[5]))) DuelSummon(1);
             if (Input.GetKeyDown(KeyCode.M)) DuelMeet();
             if (Input.GetKeyDown(KeyCode.V)) DuelAttack();
-            else if (ReadCursorAttack() && !DuelAiming && !Input.GetKeyDown(KeyCode.Q) &&
-                !Input.GetKeyDown(KeyCode.W) && !Input.GetKeyDown(KeyCode.E))
+            else if (ReadCursorAttack() && !DuelAiming && !Input.GetKeyDown(PcCode(keys[0])) &&
+                !Input.GetKeyDown(PcCode(keys[1])) && !Input.GetKeyDown(PcCode(keys[2])))
             {
                 var area = TrainingPointerArea(out var cursor);
                 if (!DuelMini(area).Contains(cursor) && !DuelHotbar(area).Contains(cursor))
@@ -242,9 +245,8 @@ namespace AshLan
                 }
             }
             bool learn = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-            if (Input.GetKeyDown(KeyCode.Q)) DuelSkill(true, 0, learn);
-            if (Input.GetKeyDown(MouseScheme ? KeyCode.W : KeyCode.E)) DuelSkill(true, 1, learn);
-            if (Input.GetKeyDown(MouseScheme ? KeyCode.E : KeyCode.R)) DuelSkill(true, 2, learn);
+            for(int i=0;i<3;i++)
+                if(Input.GetKeyDown(PcCode(keys[i])))DuelSkill(true,i,learn);
             if (learn && Input.GetKeyDown(KeyCode.T)) DuelSkill(true, 3);
             if (TouchInterface) ReadTrainingTouches(true);
             ReadDuelMotion(KeyboardDirection());

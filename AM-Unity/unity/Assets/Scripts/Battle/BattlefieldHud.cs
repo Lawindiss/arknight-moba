@@ -29,6 +29,10 @@ namespace AshLan
             public float damage, absorbed, last;
             public int bucket, id;
             public string weaponHero;
+#if UNITY_STANDALONE_WIN
+            public string impactSource;
+            public int impactSlot46;
+#endif
             public bool personal, outgoing, critical, arts, basic;
         }
 
@@ -149,7 +153,15 @@ namespace AshLan
             float scale=PrepareHud(area.width);
             var pointer=Event.current.mousePosition;
             hudPlates.Clear();occupiedHud.Clear();
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            bool hasEmote=false;
+#endif
             if(minimap.width>0)occupiedHud.Add(new Rect(minimap.x,minimap.y,minimap.width,minimap.height+(ShowClocks?17:0)));
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(FrameReadout.width>0)occupiedHud.Add(FrameReadout);
+            if(BannerArea29.width>0)occupiedHud.Add(BannerArea29);
+            if(FeedArea29.width>0)occupiedHud.Add(FeedArea29);
+#endif
             if(dock.width>0 && dock.height>0)occupiedHud.Add(dock);
             RefreshDamageBursts(self);
             foreach(var a in actors.Values)
@@ -170,6 +182,17 @@ namespace AshLan
                 }
                 var p=ActorPoint(area,a,1);
                 bool local=u.id==self, target=u.id==selected, hero=u.kind=="hero";
+#if UNITY_STANDALONE_WIN
+                // Keep plate clearance independent of the pose. Do not change
+                // BodyHeight, which also drives pointer targeting and impacts.
+                if(hero && (a.sheet!=null || a.red!=null))
+                    p=ActorPoint(area,a,6.74f/BodyHeight(a));
+                else if(u.kind=="tower" && spireSites.ContainsKey(a.root))
+                    p=ActorPoint(area,a,(PoolVisible(u)?7.14f:9.02f)/BodyHeight(a));
+#endif
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                hasEmote|=hero && u.emote001.seq>0;
+#endif
                 if(hero && p.y<area.yMin && area.Contains(ActorPoint(area,a,0)))p.y=area.yMin;
                 if(!area.Contains(p))continue;
                 bool epic=a.neutral!=null && NeutralMotion.IsEpic(u);
@@ -225,6 +248,9 @@ namespace AshLan
                     Outline(stem,plate.anchor,new Color(plate.accent.r,plate.accent.g,plate.accent.b,.62f));
             }
             foreach(var plate in hudPlates)if(plate.bounds.width>0)DrawPlate(plate,scale);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(hasEmote)DrawEmoteBubbles(area,scale);
+#endif
             int shown=0;
             for(int pass=0;hudHits.Count>0 && pass<2 && shown<8;pass++)
             foreach(var plate in hudPlates)
@@ -233,8 +259,77 @@ namespace AshLan
                 if(!hudHits.TryGetValue(plate.actor.unit.id,out var hit) || hit.personal!=(pass==0))continue;
                 if(DrawBurst(area,plate,hit,scale))shown++;
             }
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            DrawPayouts(area,self,scale);
+#endif
             GUI.color=saved;
         }
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        internal Rect BannerArea29,FeedArea29;
+        readonly GoldPayouts27 goldPayouts=new GoldPayouts27();
+        GUIStyle payoutStyle;
+
+        void DrawPayouts(Rect area,string self,float scale)
+        {
+            if(goldPayouts.Count==0 || Event.current.type!=EventType.Repaint)return;
+            if(payoutStyle==null)
+            {
+                payoutStyle=HudStyle(TextAnchor.MiddleCenter);
+                payoutStyle.fontStyle=FontStyle.Bold;
+            }
+            // A narrow margin keeps gold on-screen. The moving banner and
+            // kill log already have precise reservations in occupiedHud.
+            area.yMin+=Mathf.Min(area.height*.23f,8);
+            float now=current.time+Mathf.Min(.15f,lastAnimatedElapsed);
+            for(int pass=0;pass<2;pass++)
+            for(int i=goldPayouts.Count-1;i>=0;i--)
+            {
+                var flight=goldPayouts[i].At(now);
+                if(flight.hero!=(pass==0))continue;
+                float age=now-flight.time;
+                if(age<0 || age>=GoldPayouts27.Duration)continue;
+                // Prefer an existing, visible nameplate. No projection of a
+                // reward's coordinates when its target has left allied sight.
+                Vector2 origin=new Vector2(area.center.x,area.yMin+area.height*.68f);
+                float spread=0;
+                foreach(var plate in hudPlates)
+                {
+                    if(plate.bounds.width<=0)continue;
+                    string id=plate.actor.unit.id;
+                    if(id!=self && id!=flight.target)continue;
+                    origin=new Vector2(plate.bounds.center.x,plate.bounds.yMin);
+                    spread=plate.bounds.width*.5f+7*scale;
+                    if(id==flight.target)break;
+                }
+                float t=age/GoldPayouts27.Duration;
+                float rise=1+23*(1-(1-t)*(1-t));
+                float size=(flight.hero?16.5f:12.5f)*scale;
+                payoutStyle.fontSize=Mathf.RoundToInt(size*(1+.12f*Mathf.Clamp01(1-age/.14f)));
+                hudContent.text=flight.label;
+                var bounds=payoutStyle.CalcSize(hudContent)+new Vector2(6,4)*scale;
+                float x=origin.x-spread-bounds.x;
+                if(x<area.xMin || x<area.xMin+134*scale && origin.y<area.yMin+86*scale)
+                    x=origin.x+spread;
+                var wanted=new Rect(x,origin.y-bounds.y*.5f-rise*scale,bounds.x,bounds.y);
+                if(!FindHudSpace(area,wanted,scale,occupiedHud,out var place))continue;
+                occupiedHud.Add(place);
+                float alpha=Mathf.Clamp01((1-t)*4);
+                var shade=new Color(.115f,.062f,.018f,alpha);
+                float edge=Mathf.Max(1,Mathf.Round(scale*(flight.hero?1.26f:1.04f)));
+                for(int dy=-1;dy<=1;dy++)
+                for(int dx=-1;dx<=1;dx++)
+                {
+                    if(dx==0 && dy==0)continue;
+                    var border=place;
+                    border.position+=new Vector2(dx*edge,(dy+.28f)*edge);
+                    HudLabel(border,flight.label,payoutStyle,shade);
+                }
+                HudLabel(place,flight.label,payoutStyle,
+                    flight.hero?new Color(1f,.87f,.33f,alpha):new Color(1f,.82f,.26f,alpha));
+            }
+        }
+#endif
 
         void RefreshDamageBursts(string self)
         {
@@ -268,6 +363,10 @@ namespace AshLan
                     burst.id=hit.id;burst.last=hit.time;
                     burst.weaponHero=hit.audioSlot<0 || hit.attackLaunched188?hit.hero:null;
                     burst.arts=hit.damageType160=="arts";
+#if UNITY_STANDALONE_WIN
+                    burst.impactSource=hit.from;
+                    burst.impactSlot46=hit.audioSlot;
+#endif
                 }
                 hudHits[hit.to]=burst;
             }
@@ -331,6 +430,28 @@ namespace AshLan
                 var weapon=Weapon.For(hit.weaponHero);
                 if(hit.outgoing && !hit.critical && hit.damage>0 && weapon.shape!=0)tint=weapon.tint;
                 if(!hit.outgoing){size*=.72f;tint.a=.72f;}
+#if UNITY_STANDALONE_WIN
+                // Let the authored contact take precedence over the HUD spark.
+                // Preserve shield, incoming and critical feedback.
+                else if(!hit.critical && hit.damage>0 && hit.impactSource!=null &&
+                    actors.TryGetValue(hit.impactSource,out var caster))
+                {
+                    switch(caster.unit.hero)
+                    {
+                        case "ray": case "lee":
+                            if(!hit.basic && hit.absorbed<=0 && pair.Key!=hit.impactSource &&
+                               skills.HasContact46(caster.unit.hero,hit.impactSource,pair.Key,hit.impactSlot46,hit.last))
+                                continue;
+                            break;
+                        case "duke234": tint=new Color(1f,.055f,.14f,.44f); size*=.54f; break;
+                        case "theresis": tint=new Color(1f,.27f,.39f,.48f); size*=.53f; break;
+                        case "ulpian": tint.a=.48f; size*=.6f; break;
+                        case "qiubai": case "hellagur": case "chongyue": case "crownslayer":
+                            if(skills.FourContactReady(hit.id)){tint.a=.35f; size*=.46f;}
+                            break;
+                    }
+                }
+#endif
                 float angle=(hit.id%2==0?.72f:-.72f)+(hit.id%5-2)*.09f;
                 impacts.Draw(point,camera.transform.rotation,Vector2.one*size,
                     new Vector4(15,t,angle,hit.critical?1:0),tint,fixedOrder:BattleEffectPool.ImpactOrder+1);
@@ -521,7 +642,7 @@ namespace AshLan
             badge=new Rect(r.x,bottom-HeroBarHeight*scale,level*scale,HeroBarHeight*scale);
             float x=badge.xMax+1.5f*scale;
             float width=r.xMax-x-1.5f*scale;
-            bool resource=plate.actor.unit.maxMp>0;
+            bool resource=plate.actor.unit.ResourceLimit>0;
             health=new Rect(x,badge.y+1.5f*scale,width,(resource?8.5f:13)*scale);
             mana=new Rect(x,bottom-5*scale,width,resource?3.5f*scale:0);
         }
@@ -570,7 +691,7 @@ namespace AshLan
             if(mana.height>0)
             {
                 HudRect(mana,new Color32(24,42,67,255));
-                MeterFill(mana,u.mp/u.maxMp,HudMana,scale);
+                MeterFill(mana,u.ResourceValue/u.ResourceLimit,u.ResourceTint(HudMana),scale);
             }
         }
 

@@ -5,6 +5,7 @@ using UnityEngine;
 
 public static class BuildLanClient
 {
+    const string PreviewNumber = "32";
     const string ScenePath = "Assets/LanArena.unity";
 
     public static void VerifiedWindows()
@@ -26,6 +27,9 @@ public static class BuildLanClient
         OperatorMotionSmoke.Verify();
         Debug.Log(AshLan.BattleAudioSmoke.Verify());
         Debug.Log("MOBILE_INPUT_PASS " + AshLan.MobileBattleInputSmoke.Verify());
+#if UNITY_EDITOR_WIN
+        AshLan.GoldHudSmoke27.Run();
+#endif
         EmbeddedMatchSmoke.Verify();
         MovementInputSmoke.Run();
         SanctuaryReplaySmoke.Verify();
@@ -38,7 +42,57 @@ public static class BuildLanClient
     public static void Windows()
     {
         bool playtest=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-isolatedPlaytest")>=0;
-        Build(BuildTarget.StandaloneWindows64, playtest?"Builds/Windows-Playtest/AshLAN.exe":"Builds/Windows/AshLAN.exe");
+        if(!playtest){Build(BuildTarget.StandaloneWindows64,"Builds/Windows/AshLAN.exe");return;}
+        var originalName=PlayerSettings.productName;
+        var originalVersion=PlayerSettings.bundleVersion;
+        var timing=PlayerSettings.enableFrameTimingStats;
+        try
+        {
+            MatchResources.Sync();
+            PlayerSettings.enableFrameTimingStats=true;
+            PlayerSettings.bundleVersion="2.5.4-unity.mig"+PreviewNumber;
+            var folder=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-versionedPlaytest")>=0
+                ? "Builds/Windows-Playtest-"+PreviewNumber : "Builds/Windows-Playtest";
+            Build(BuildTarget.StandaloneWindows64,folder+"/AshLAN.exe",true);
+        }
+        finally
+        {
+            PlayerSettings.productName=originalName;
+            PlayerSettings.enableFrameTimingStats=timing;
+            PlayerSettings.bundleVersion=originalVersion;
+        }
+    }
+
+    // A standalone, versioned PC distribution must not inherit a migration or test stamp.
+    public static void OfflineWindows()
+    {
+        var args=System.Environment.GetCommandLineArgs();
+        foreach(string conflicting in new[]{"-ashRevision", "-isolatedPlaytest", "-versionedPlaytest"})
+            if(System.Array.IndexOf(args,conflicting)>=0)
+                throw new System.ArgumentException("Unexpected preview option "+conflicting);
+        const string version="2.5.5";
+        const string folder="Builds/Windows-Offline-"+version;
+        if(System.IO.Directory.Exists(folder))
+            throw new System.IO.IOException("Output already exists: "+folder);
+        var originalName=PlayerSettings.productName;
+        var originalVersion=PlayerSettings.bundleVersion;
+        var originalTiming=PlayerSettings.enableFrameTimingStats;
+        try
+        {
+            MatchResources.Sync();
+            PlayerSettings.productName="灰烬交汇";
+            PlayerSettings.bundleVersion=version;
+            PlayerSettings.enableFrameTimingStats=true;
+            Build(BuildTarget.StandaloneWindows64,folder+"/AshLAN.exe");
+            Debug.Log($"ASH_PC_LOCAL_RELEASE version={version} product={PlayerSettings.productName}");
+        }
+        finally
+        {
+            PlayerSettings.productName=originalName;
+            PlayerSettings.bundleVersion=originalVersion;
+            PlayerSettings.enableFrameTimingStats=originalTiming;
+            AssetDatabase.SaveAssets();
+        }
     }
 
     [MenuItem("LAN/Build Android client")]
@@ -52,11 +106,11 @@ public static class BuildLanClient
         Build(BuildTarget.Android, "Builds/Android/AshLAN.apk");
     }
 
-    static void Build(BuildTarget target, string output)
+    static void Build(BuildTarget target, string output, bool migrationPreview=false)
     {
         var args=System.Environment.GetCommandLineArgs();
         int marker=System.Array.IndexOf(args,"-ashRevision");
-        if(marker>=0)
+        if(marker>=0 && !migrationPreview)
         {
             if(marker+1>=args.Length || !System.Text.RegularExpressions.Regex.IsMatch(args[marker+1],"^[a-f0-9]{40}$"))
                 throw new System.ArgumentException("Expected the full source commit after -ashRevision");
@@ -76,7 +130,7 @@ public static class BuildLanClient
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
-        PlayerSettings.productName = "灰烬交汇";
+        PlayerSettings.productName = migrationPreview ? "灰烬交汇 Unity 移植预览 "+PreviewNumber : "灰烬交汇";
         PlayerSettings.defaultScreenWidth = 960;
         PlayerSettings.defaultScreenHeight = 640;
         PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;

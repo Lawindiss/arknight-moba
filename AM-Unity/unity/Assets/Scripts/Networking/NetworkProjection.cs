@@ -12,7 +12,33 @@ namespace AshLan
     {
         public static MapData Map(RuleCatalog catalog,string id)
         {
-            var map=catalog.GetMap(id)["map"];
+            var layer=catalog.GetMap(id);
+            var map=layer["map"];
+            if(layer["unityHulls254"] is JObject outlines)
+            {
+                // Mirrors ashTowerHulls254 for unscaled guest maps. Never
+                // append to the catalog itself across reconnects or rematches.
+                map=map.DeepClone();
+                var walls=(JArray)map["walls23"];
+                foreach(var entry in outlines.Properties())
+                {
+                    string name=entry.Name;
+                    var xy=(JArray)entry.Value;
+                    bool exists=false;
+                    if(id=="summoners-rift-14-1")
+                        foreach(var wall in walls)
+                            if((string)wall["id"]==(string)xy[0]){exists=true;break;}
+                    if(exists)continue;
+                    var site=map["towers"+name[5]][int.Parse(name.Substring(6))];
+                    var points=new JArray();
+                    for(int j=1;j<xy.Count;j+=2)
+                        points.Add(new JObject{
+                            ["x"]=(double)site["x"]+(double)xy[j]/100000d,
+                            ["z"]=(double)site["z"]+(double)xy[j+1]/100000d});
+                    walls.Add(new JObject{["id"]="hull254-"+name,["kind"]="towerFootprint",
+                        ["points"]=points,["collision"]=true,["blocking28"]=true});
+                }
+            }
             return JsonUtility.FromJson<MapData>(map.ToString(Formatting.None));
         }
 
@@ -42,12 +68,18 @@ namespace AshLan
             }
         }
 
-        public static Packet Web(string json)
+        public static Packet Web(string json)=>Web(json,null);
+
+        internal static Packet Web(string json,JArray events)
         {
             var packet=JsonUtility.FromJson<Packet>(json);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            // The existing web protocol has no private settlement extension.
+            if(packet?.snapshot!=null)packet.snapshot.lateIncome29=null;
+#endif
             VisibleOwners(packet?.snapshot);
             if(packet?.snapshot?.events?.Length>0)
-                SetLegacySlots(packet.snapshot,JObject.Parse(json)["snapshot"]?["events"] as JArray);
+                SetLegacySlots(packet.snapshot,events ?? JObject.Parse(json)["snapshot"]?["events"] as JArray);
             return packet;
         }
 

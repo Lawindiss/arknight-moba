@@ -9,10 +9,10 @@ namespace AshLan
         bool changingControls;
         bool NeedsControlSetup => string.IsNullOrEmpty(SavedControls);
         bool ControlsOpen => changingControls;
-        string SavedControls => controlScheme ?? (controlScheme = PlayerPrefs.GetString(controlPrefsKey, ""));
+        string SavedControls => controlScheme ?? (controlScheme = PcPreferences64.GetString(controlPrefsKey, ""));
         bool MouseScheme => SavedControls == "lol";
         string SkillKeys => MouseScheme ? "QWE" : "QER";
-        string SummonKeys => MouseScheme ? "DF" : "FG";
+
 
         void ShowControls()
         {
@@ -24,9 +24,10 @@ namespace AshLan
         {
             ResetCursorAttack();
             CancelPointerDrag();
+            EndKeyEdit();
             controlScheme = scheme;
-            PlayerPrefs.SetString(controlPrefsKey, scheme);
-            PlayerPrefs.Save();
+            PcPreferences64.SetString(controlPrefsKey, scheme);
+            PcPreferences64.Save();
             changingControls = false;
             aiming = null;
             ResetTouchLesson();
@@ -39,17 +40,16 @@ namespace AshLan
         static readonly Color ControlLine = new Color32(217,223,228,255);
         static readonly Color ControlShadow = new Color32(18,32,47,42);
 
-        GUIStyle controlTitle, controlSub, controlKeys, controlHelp, controlMark, controlIndex;
-        GUIStyle controlDescription, controlButton, controlActive, controlLetter;
+        GUIStyle controlTitle, controlKeys, controlHelp, controlMark, controlIndex;
+        GUIStyle controlButton, controlActive, controlLetter;
+        GUIStyle presetTitle,presetCaption,presetDevice,presetIndex,presetNote;
 
         void PrepareControls()
         {
             if (controlTitle != null) return;
             controlTitle = DeployStyle(29, ControlInk, true);
-            controlSub = DeployStyle(22, Color.white, true);
             controlMark = DeployStyle(10, ControlInk, true);
             controlIndex = DeployStyle(11, ControlAccent, true);
-            controlDescription = DeployStyle(12, new Color32(224,231,239,255));
             controlHelp = DeployStyle(12, new Color32(64,78,90,255));
             controlKeys = DeployStyle(13, ControlInk, true);
             controlKeys.alignment = TextAnchor.MiddleRight;
@@ -57,11 +57,18 @@ namespace AshLan
             controlActive = DeployStyle(13, ControlInk, true);
             controlLetter = DeployStyle(14, ControlInk, true);
             controlLetter.alignment = TextAnchor.MiddleCenter;
+            // Touch lessons use the original yellow marks and controlTitle.
+            presetTitle=TerminalText(23,Color.white,true);
+            presetCaption=TerminalText(9,PrtsCyan,true);
+            presetDevice=TerminalText(20,Color.white,true);
+            presetIndex=TerminalText(10,PrtsCyan,true);
+            presetNote=TerminalText(11,PrtsPale);
         }
 
         void DrawControlSetup(float width, float height)
         {
             if (width <= 0 || height <= 0) return;
+            if(settingsPage19A){DrawPcSettings(width,height);return;}
             PrepareControls();
             if (TouchInterface && !showKeyboardSettings) { DrawTouchLesson(width, height); return; }
             // Keep the two alternatives comparable. In a portrait window they
@@ -75,15 +82,30 @@ namespace AshLan
             var screen = new Rect(0,0,width,height);
             DeployFill(screen, ControlPaper);
             if (deploymentCity != null) GUI.DrawTexture(screen, deploymentCity, ScaleMode.ScaleAndCrop);
-            DeployFill(screen, new Color(.95f,.96f,.98f,.41f));
+            DeployFill(screen, new Color32(9,14,18,177));
 
             float gap = stacked ? 12 : 16;
             float w = Mathf.Clamp(width * .86f, stacked ? 298 : 564, stacked ? 424 : 830);
             float h = stacked ? Mathf.Clamp(height * .91f, 625, 750) : Mathf.Clamp(height * .86f, 374, 460);
             float x = Mathf.Round((width-w)*.5f), y = Mathf.Round((height-h)*.5f);
-            DeployFill(new Rect(x,y+2,20,10),ControlAccent);
-            GUI.Label(new Rect(x+26,y-3,180,19),"CONTROL PRESETS",controlMark);
-            GUI.Label(new Rect(x,y+15,w,39),"选择操作方式",controlTitle);
+            var shell=new Rect(x-10,y-5,w+20,h+12);
+            DeployFill(shell,new Color32(230,234,236,255));
+            DeployFill(new Rect(shell.x,shell.y,shell.width,62),PrtsBlack);
+            float stripes=x+w-135;
+            for(int i=0;i<15;i++)
+                TerminalLine(new Vector2(stripes-i*5,y-4),new Vector2(stripes-i*5-28,y+56),
+                    2,new Color(1,1,1,.11f));
+            DeployFill(new Rect(shell.x,y+55,shell.width,2),PrtsCyan);
+            GUI.Label(new Rect(x+5,y,185,16),"PRTS   /   CONTROL PRESETS",presetCaption);
+            ControlKeyEvent(Event.current);
+            GUI.Label(new Rect(x+4,y+13,w-104,36),"选择操作方式",presetTitle);
+            if(PcSettingsSupported && !TouchInterface && !NeedsControlSetup && !stacked)
+            {
+                var help=new Rect(x+174,y+6,w-270,23);
+                GUI.Label(help,bindingMessage??((FourthSkill.Has(options?.hero)?"1–4":"1–3")+" 技能    5 / 6 召唤师技能    7 回城"),presetNote);
+                help.y+=21;
+                GUI.Label(help,"按数字改键 · 退格重置当前组 · 装备 1–6（海克斯加 Ctrl）",presetNote);
+            }
 
             var cancel = new Rect(x+w-90,y+14,90,32);
             bool back = GUI.Button(cancel, GUIContent.none, GUIStyle.none);
@@ -93,7 +115,8 @@ namespace AshLan
                 back = true;
                 e.Use();
             }
-            DeployFill(cancel, cancel.Contains(e.mousePosition) ? ControlBlue : ControlInk);
+            DeployFill(cancel, cancel.Contains(e.mousePosition) ? ControlBlue : PrtsGrey);
+            PrtsFrame(cancel,new Color(1,1,1,.38f));
             GUI.Label(new Rect(cancel.x+13,cancel.y,70,32),TouchInterface ? "返回" : "Esc   返回",controlButton);
 
             float cardWidth = stacked ? w : (w-gap)*.5f;
@@ -112,14 +135,16 @@ namespace AshLan
                 void Mode(float left, bool free, string label)
                 {
                     var r = new Rect(left,foot+3,76,26);
-                    if (GUI.Button(r,GUIContent.none,GUIStyle.none)) SelectCameraMode(free);
+                    if (GUI.Button(r,GUIContent.none,GUIStyle.none)){SelectCameraMode(free);UiSound(UiCue.Toggle);}
                     bool chosen = FreeCamera == free;
-                    DeployFill(r,chosen ? ControlBlue : r.Contains(e.mousePosition) ? ControlLine : ControlPaper);
+                    DeployFill(r,chosen ? PrtsGrey : r.Contains(e.mousePosition) ? ControlLine : ControlPaper);
+                    if(chosen)DeployFill(new Rect(r.x,r.yMax-2,r.width,2),PrtsCyan);
                     GUI.Label(new Rect(left+12,r.y,60,26),label,chosen ? controlButton : controlActive);
                 }
                 Mode(x+72,false,"跟随角色");
                 Mode(x+151,true,"自由镜头");
-                string help = stacked ? "F11 全屏" : FreeCamera
+                string help = stacked ? "F11 全屏" :
+                    FreeCamera && FollowF128(options?.hero,MouseScheme) ? KeyWord(LayoutKeys(options.hero,false)[1])+(options.hero=="talulah"?" 开盾或反击，按住 F1 跟随角色":" 施放第二技能，按住 F1 跟随角色") : FreeCamera
                     ? "边缘平移或中键拖动，按住空格跟随，松开停留"
                     : "按住小地图左键拖动查看，松开回到角色";
                 GUI.Label(new Rect(x+238,foot,w-242,32),help,controlHelp);
@@ -128,11 +153,13 @@ namespace AshLan
             GUI.matrix = prior;
             if (back)
             {
+                EndKeyEdit();
+                UiSound(UiCue.Back);
                 if (TouchInterface) { ResetTouchLesson(); return; }
                 changingControls = false;
                 if (NeedsControlSetup) ReturnToTerminal();
             }
-            else if (ark || lol) SaveControls(lol ? "lol" : "ark");
+            else if (ark || lol){SaveControls(lol ? "lol" : "ark");UiSound(UiCue.Confirm);}
         }
 
         bool DrawSchemeCard(Rect r, bool lol)
@@ -146,16 +173,17 @@ namespace AshLan
             float header = Mathf.Clamp(r.height*.34f, 90, 114);
             float footer = Mathf.Clamp(r.height*.15f, 36, 46);
             float x = r.x+inset, w = r.width-inset*2;
-            DeployFill(new Rect(r.x+2,r.y+4,r.width,r.height),ControlShadow);
-            if (emphasize)
-                DeployFill(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),chosen ? ControlAccent : ControlBlue);
+            DeployFill(new Rect(r.x+1,r.y+3,r.width,r.height),ControlShadow);
+            if (emphasize) PrtsFrame(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),chosen?PrtsCyan:Muted,2);
             DeployFill(r,Color.white);
-            DeployFill(new Rect(r.x,r.y,r.width,header),ControlInk);
-            float center = r.y+header*.5f;
-            GUI.Label(new Rect(x,center-36,150,18),lol ? "02    /    LOL" : "01    /    PRTS",controlIndex);
-            GUI.Label(new Rect(x,center-18,150,32),lol ? "鼠标点地移动" : "键盘移动",controlSub);
-            GUI.Label(new Rect(x,center+16,174,20),"指向技能按键后左键确认",controlDescription);
-            DrawControlDevice(r.xMax-inset-48,center,lol);
+            var band=new Rect(r.x,r.y,r.width,header);
+            DeployFill(band,PrtsGrey);
+            PrtsShade(band,chosen?new Color32(13,47,62,255):PrtsBlack,true);
+            float center=r.y+header*.5f;
+            GUI.Label(new Rect(x,center-36,145,18),lol?"02    /    LOL":"01    /    PRTS",presetIndex);
+            GUI.Label(new Rect(x,center-18,145,32),lol?"鼠标点地移动":"键盘移动",presetDevice);
+            GUI.Label(new Rect(x,center+16,144,20),"指向技能按键后左键确认",presetNote);
+            DrawControlDevice(r.xMax-inset-(lol?29:46),center,lol);
 
             float row = (r.height-header-footer-16)*.25f;
             float first = r.y+header+8;
@@ -167,11 +195,19 @@ namespace AshLan
                 GUI.Label(new Rect(x+w*.48f,y,w*.52f,row),keys,controlKeys);
             }
             Binding(0,"移动",lol ? "右键点地或按住" : "WASD / 右键");
-            Binding(1,"技能",lol ? "Q   /   W   /   E" : "Q   /   E   /   R");
-            Binding(2,"召唤师技能",lol ? "D   /   F" : "F   /   G");
+            var id=options?.hero;
+            var keys=LayoutKeys(id,lol);
+            Binding(1,"技能",SkillLine(id,lol));
+            Binding(2,"召唤师 / 回城",KeyWord(keys[4])+"  "+KeyWord(keys[5])+"   /   "+KeyWord(keys[6])+(lol?"":" · Y"));
             Binding(3,"普攻",lol ? "左键 / A / V" : "左键点敌 / V");
             var bar = new Rect(r.x,r.yMax-footer,r.width,footer);
-            DeployFill(bar,chosen ? ControlAccent : hover ? ControlBlue : ControlInk);
+            DeployFill(bar,chosen?PrtsCyan:hover?ControlBlue:PrtsGrey);
+            if(chosen)
+            {
+                DeployFill(new Rect(bar.xMax-39,bar.y,39,bar.height),new Color(1,1,1,.21f));
+                TerminalLine(new Vector2(bar.xMax-50,bar.yMax-1),new Vector2(bar.xMax-30,bar.y+1),2,
+                    new Color(1,1,1,.44f));
+            }
             var style = chosen ? controlActive : controlButton;
             GUI.Label(new Rect(x,bar.y,w-24,footer),chosen ? "当前方案" : lol ? "使用 LOL 方案" : "使用 PRTS 方案",style);
             GUI.Label(new Rect(r.xMax-inset-14,bar.y,18,footer),chosen ? "✓" : "→",style);
@@ -215,8 +251,36 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         int windowWidth=960, windowHeight=640;
 
+        // A smoke run with explicit window dimensions must not become the user's first-start default.
+        const string DisplayPreference="ash.desktop.manualWindow.v1";
+        static bool HasDisplayOverride()
+        {
+            foreach(var arg in System.Environment.GetCommandLineArgs())
+                if(arg.StartsWith("-screen-",System.StringComparison.OrdinalIgnoreCase)
+                    || arg.Equals("-parentHWND",System.StringComparison.OrdinalIgnoreCase)
+                    || arg.Equals("-popupwindow",System.StringComparison.OrdinalIgnoreCase)
+                    || arg.Equals("-window-mode",System.StringComparison.OrdinalIgnoreCase))return true;
+            return false;
+        }
+        static void ApplyDesktopResolution()
+        {
+            if(Application.isBatchMode || HasDisplayOverride())return;
+            if(PcPreferences64.GetInt(DisplayPreference,0)==1)
+            {
+                // This product has no Unity window history on its first run. Keep local sizes untouched.
+                if(PcPreferences64.Imported(DisplayPreference) && Screen.fullScreen)
+                    Screen.SetResolution(960,640,FullScreenMode.Windowed);
+                return;
+            }
+            var desktop=Screen.currentResolution;
+            if(desktop.width<=0 || desktop.height<=0)return;
+            if(!Screen.fullScreen || Screen.width!=desktop.width || Screen.height!=desktop.height)
+                Screen.SetResolution(desktop.width,desktop.height,FullScreenMode.FullScreenWindow);
+        }
+
         void ToggleFullscreen()
         {
+            if(!HasDisplayOverride())PcPreferences64.SetInt(DisplayPreference,Screen.fullScreen?1:0);
             if(Screen.fullScreen)
             {
                 Screen.SetResolution(windowWidth,windowHeight,FullScreenMode.Windowed);
@@ -233,14 +297,24 @@ namespace AshLan
         {
             if (MouseScheme) return Vector2.zero;
             return new Vector2(
-                DirectionAxis(KeyCode.D, KeyCode.RightArrow, KeyCode.A, KeyCode.LeftArrow),
-                DirectionAxis(KeyCode.W, KeyCode.UpArrow, KeyCode.S, KeyCode.DownArrow));
+                DirectionAxis(1, KeyCode.D, KeyCode.RightArrow, KeyCode.A, KeyCode.LeftArrow),
+                DirectionAxis(16, KeyCode.W, KeyCode.UpArrow, KeyCode.S, KeyCode.DownArrow));
         }
 
-        static int DirectionAxis(KeyCode positive, KeyCode positiveAlt, KeyCode negative, KeyCode negativeAlt)
+        // After refocus block only stale held keys. A fresh down edge is always usable.
+        bool DirectionHeld(KeyCode key, int bit)
         {
-            bool plus = Input.GetKey(positive) || Input.GetKey(positiveAlt);
-            bool minus = Input.GetKey(negative) || Input.GetKey(negativeAlt);
+            bool held=Input.GetKey(key);
+            if((pcHeldArrows & bit)==0)return held;
+            if(held && !Input.GetKeyDown(key))return false;
+            pcHeldArrows &= ~bit;
+            return held;
+        }
+
+        int DirectionAxis(int mask, KeyCode positive, KeyCode positiveAlt, KeyCode negative, KeyCode negativeAlt)
+        {
+            bool plus = DirectionHeld(positive,mask) | DirectionHeld(positiveAlt,mask<<1);
+            bool minus = DirectionHeld(negative,mask<<2) | DirectionHeld(negativeAlt,mask<<3);
             // Some short taps arrive as a down edge with neither key held at the time of polling.
             if (!plus && !minus)
             {
@@ -263,7 +337,9 @@ namespace AshLan
         // The initial mouse position only anchors the suggested preview.
         void BattleHotkey(string action, int index)
         {
+            if(action=="skill" && (uint)index<2 && CompanionSkillKey26(index))return;
             if(!Aim(action,index))return;
+            if(!TouchInterface)UiSound(UiCue.Battle);
             if(!TouchInterface)
             {
                 DesktopBattleArea(out var cursor);
@@ -296,6 +372,7 @@ namespace AshLan
 
         bool GroundOnly(string action, int index)
         {
+            if(action==HexCast)return true;
             if(action=="skill")return SkillUsesGround(index);
             if(action=="item160")return ShopGroundTarget(index);
             return action=="summon" && options.summons!=null &&
@@ -316,6 +393,7 @@ namespace AshLan
         bool CancelDesktopInput(bool escape)
         {
             if (!escape) return false;
+            if(aiming!=null)UiSound(UiCue.Back);
             DismissDesktopAim(Time.frameCount);
             return true;
         }
@@ -329,7 +407,7 @@ namespace AshLan
         // Pair across sources only. Two IMGUI clicks in one rendered frame are still two clicks.
         bool ClaimDesktopPress(int button, bool polled, int frame)
         {
-            if (SuppressDesktopPress(button, frame)) return false;
+            if (pcBlurred || ControlsOpen || settingsPage19A || SuppressDesktopPress(button, frame)) return false;
             var other = polled ? guiPressFrame : polledPressFrame;
             if (other[button] == frame)
             {
@@ -340,10 +418,14 @@ namespace AshLan
             return true;
         }
 
+        // Unit items perform their own team-aware target search on PC. Preserve
+        // the raw cursor for that search without changing the item's aim class.
+        bool DesktopSamplesGround() => (aiming=="item160" && PcItems30) || GroundOnly(aiming, slot);
+
         bool DesktopPointerGroundOnly()
         {
             var e = Event.current;
-            return (e != null && e.type == EventType.MouseDown && e.button == 1) || GroundOnly(aiming, slot);
+            return (e != null && e.type == EventType.MouseDown && e.button == 1) || DesktopSamplesGround();
         }
 
         void ConsumePolledBattlePress(Rect area)
@@ -401,7 +483,8 @@ namespace AshLan
         void ReadDesktopBattlePointer()
         {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-            if (!Application.isFocused) { CancelPointerDrag(); return; }
+            if (!Application.isFocused) { companion26=default;CancelPointerDrag(); return; }
+            if(companion26.active)UpdateCompanionInput26();
             bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
             if (!left && !right && pointerDrag == PointerDrag.None) return;
             var area = DesktopBattleArea(out var cursor);
@@ -418,7 +501,7 @@ namespace AshLan
             if (right)
             {
                 if (left) suppressLeftFrame=frame;
-                if (aiming!=null && !WorldInput(area,cursor)) DismissDesktopAim(frame);
+                if (aiming!=null && !WorldInput(area,cursor)){UiSound(UiCue.Back);DismissDesktopAim(frame);}
                 else DispatchBattlePress(1,area,cursor,frame);
             }
             else if (left) DispatchBattlePress(0,area,cursor,frame);
@@ -427,7 +510,8 @@ namespace AshLan
         void DispatchBattlePress(int button, Rect area, Vector2 cursor, int frame)
         {
             if (!BattlePointerReady || !WorldInput(area,cursor) || !ClaimDesktopPress(button, true, frame)) return;
-            if (button==1) aiming=null;
+            bool cancelledAim26=button==1 && aiming!=null;
+            if(cancelledAim26){UiSound(UiCue.Back);aiming=null;}
             var mini = BattleMini(area);
             if (mini.Contains(cursor))
             {
@@ -435,8 +519,9 @@ namespace AshLan
                 return;
             }
             if(button==0 && ConfirmSuggestion(cursor))return;
+            if(!cancelledAim26 && CompanionPress26(button,area,cursor))return;
             battlefield.IssuePoint(area, cursor, options.team, aiming != null,
-                (point, unit) => ApplyBattlePress(button, point, unit), true, button == 1 || GroundOnly(aiming, slot),
+                (point, unit) => ApplyBattlePress(button, point, unit), true, button == 1 || DesktopSamplesGround(),
                 LocalId,aiming=="skill"?slot:-1);
         }
 
@@ -445,6 +530,7 @@ namespace AshLan
             int button = Event.current.button;
             if ((uint)button > 1 || !ClaimDesktopPress(button, false, Time.frameCount)) return;
             if(button==0 && ConfirmSuggestion(Event.current.mousePosition))return;
+            if(CompanionPress26(button,DesktopBattleArea(out _),Event.current.mousePosition))return;
             ApplyBattlePress(button, point, enemy);
         }
 
@@ -459,7 +545,7 @@ namespace AshLan
         {
             if (button == 0 && aiming == null)
             {
-                if (!Input.GetKey(KeyCode.Space)) LookAtMinimap(point);
+                if (!Input.GetKey(BattleFollowKey)) LookAtMinimap(point);
                 return;
             }
             ApplyBattlePress(button, point, null);

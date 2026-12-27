@@ -41,6 +41,9 @@ namespace AshLan
 
         void OnApplicationPause(bool paused)
         {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(paused)exitPrompt60=default;
+#endif
             if(Application.isMobilePlatform)MobileActivation(true,paused);
         }
 
@@ -78,7 +81,7 @@ namespace AshLan
         MobileBattleLayout TouchLayout(Rect area)
         {
             var safe=MobileSafe(area);
-            return new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),BattleMini(area));
+            return new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),BattleMini(area),InputCaster()?.hero=="talulah");
         }
 
         bool ReadBattleTouches()
@@ -123,7 +126,8 @@ namespace AshLan
             bool winding=me?.attack188?.phase=="windup";
             if(touchWindup && !winding && me?.alive==true)movement.RefreshHeldDirection();
             touchWindup=winding;
-            var action=mobileTouches.Read(layout,samples,count,aiming!=null,3,true,me?.points>0,allowPan:me?.alive==true);
+            int skillCount=FourthSkill.Count(me?.hero);
+            var action=mobileTouches.Read(layout,samples,count,aiming!=null,skillCount,true,me?.points>0,allowPan:me?.alive==true);
             ApplyTouchPan(area);
             if(action==MobileAction.Minimap || action==MobileAction.Zoom || action==MobileAction.Follow)
             {
@@ -143,7 +147,7 @@ namespace AshLan
             // Unity can report Ended and the next Began in either order in
             // one frame. Finish the old slot before reading the new origin.
             if(!released)return;
-            var next=mobileTouches.ReadSkillPress(layout,samples,count,3,true,me?.points>0,Time.unscaledTime);
+            var next=mobileTouches.ReadSkillPress(layout,samples,count,skillCount,true,me?.points>0,Time.unscaledTime);
             if(next!=MobileAction.None)DispatchMobileAction(area,me,next,false);
         }
 
@@ -286,15 +290,16 @@ namespace AshLan
             if(me?.alive==false)return;
             DrawTouchPad(layout,mobileTouches,true);
             DrawTouchSpells(layout,me);
-            for(int i=0;i<3;i++)
+            int skillCount=FourthSkill.Count(me?.hero);
+            for(int i=0;i<skillCount;i++)
             {
                 var button=layout.Skill(i);
                 DrawTouchSkill(button,hero,i);
                 if(aiming=="skill" && slot==i)DrawAimHandle(button);
-                int level=me?.skillLv!=null && i<me.skillLv.Length?me.skillLv[i]:0;
+                int level=i==FourthSkill.Slot?FourthSkill.Rank(me):me?.skillLv!=null && i<me.skillLv.Length?me.skillLv[i]:0;
                 for(int j=0;j<level;j++)
                     Glass(MobileBattleLayout.Centered(new Vector2(button.center.x+(j-(level-1)*.5f)*6,button.yMax-5),4),BattleGold,3);
-                if(me?.points>0)
+                if(i!=FourthSkill.Slot && me?.points>0)
                 {
                     var learn=layout.Learn(i);
                     Glass(learn,DockInk,18);

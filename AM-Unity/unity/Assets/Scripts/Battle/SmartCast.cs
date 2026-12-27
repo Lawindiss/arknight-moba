@@ -26,6 +26,7 @@ namespace AshLan
             {
                 var u=actor.unit;
                 if(onlyId!=null && u.id!=onlyId || !SkillVisible(actor) || !EnemyTarget(u,me.team,heroOnly))continue;
+                if(spec.pick==SkillLock.Fourth && !FourthSkill.CanTarget(me,u))continue;
                 float d=(SkillPosition(u)-origin).sqrMagnitude;
                 if(d>reach*reach)continue;
                 int rank;

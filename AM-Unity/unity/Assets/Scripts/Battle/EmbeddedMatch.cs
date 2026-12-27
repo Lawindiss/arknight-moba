@@ -15,6 +15,7 @@ namespace AshLan
         public int cost, teamSize;
         public bool unavailable;
         public string[] skills, skillDescriptions, talents, recommended;
+        public string fourthDescription;
         public AimShape[] aim;
     }
     [Serializable] public class MatchCatalog { public ContentEntry[] heroes, maps, items; }
@@ -22,7 +23,7 @@ namespace AshLan
     {
         public string map = "prts-duel149h", hero = "chen", team = "A";
         public string[] summons = {"flash","heal"};
-        public bool training,trial,unlocked,record,draft,grandSanctuary;
+        public bool training,trial,dukeTrial,dukeTrialUnlocked,unlocked,record,draft,grandSanctuary,hexMode;
         public Seat[] seats;
         public string[] scrim;
     }
@@ -65,6 +66,16 @@ namespace AshLan
 
         readonly MatchThread owner;
         bool disposed;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool soloReady87;
+#endif
+        string BeginEntry87(bool solo)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(solo && soloReady87)return "ashBeginSolo87";
+#endif
+            return "ashBegin";
+        }
         public bool CanSchedule => owner!=null && !disposed;
 
         readonly LocalSnapshotDecoder frames = new LocalSnapshotDecoder();
@@ -107,6 +118,19 @@ namespace AshLan
                 {
                     OpenVM();
                     Call(null, "var module={exports:{}};");
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    var reviewed=core;
+                    core=OpeningCompile.Prepare87(reviewed,owner!=null,out soloReady87);
+                    if(!soloReady87)Debug.LogWarning("SOLO87_DISABLED Core verification failed. Using the unmodified rules.");
+                    if(owner!=null && !ReferenceEquals(core,reviewed))Debug.Log("OPENING_COMPILE_PASS functions=117");
+#elif UNITY_STANDALONE_WIN
+                    if(owner!=null)
+                    {
+                        var original=core;
+                        core=OpeningCompile.Prepare(original);
+                        if(core!=original)Debug.Log("OPENING_COMPILE_PASS functions=117");
+                    }
+#endif
                     CallUtf8(null,core,core.Length);
                     CallUtf8(null,draft,draft.Length);
                     CallUtf8(null,studio,studio.Length);
@@ -124,14 +148,18 @@ namespace AshLan
             catch { Dispose(); throw; }
         }
 
-        internal Task<(MapData map, Snapshot view)> ScheduleBegin(MatchOptions options)
+        internal Task<(MapData map, Snapshot view)> ScheduleBegin(MatchOptions options,bool solo87=false)
         {
             // Capture menu choices on the main thread before crossing the VM queue.
             var json=JsonUtility.ToJson(options);
             return owner.Submit(()=>
             {
-                var map=JsonUtility.FromJson<Config>(Call("ashBegin",json)).map;
-                return (map, Step(0));
+                var map=JsonUtility.FromJson<Config>(Call(BeginEntry87(solo87),json)).map;
+                // Seed the same decoder used for the first live tick while the
+                // deployment screen is up. Zero steps cannot advance the match.
+                var view=frames.Decode(CallUtf8("ashDeltaStep",ShortSteps[0],1))
+                    ?? throw new InvalidOperationException("Missing initial battle snapshot");
+                return (map, view);
             });
         }
 
@@ -148,18 +176,32 @@ namespace AshLan
         // Optional Windows soak probe. Keep networking separate from the
         // recording work, while retaining both in the total worker duration.
         internal Action<int,double,double,double> MeasureStep { get; set; }
+#if UNITY_STANDALONE_WIN
+        // One-shot probe in the same clock domain as MeasureStep. The VM leg
+        // includes JS serialization and the UTF-8 transfer back to managed code.
+        internal Action<double,double> MeasureOpening { get; set; }
+#endif
         internal Action<int> ArchiveStep { get; set; }
         internal Task<Snapshot> ScheduleStep(int count,Action drain) => owner.Submit(()=>
         {
             if((uint)count>=ShortSteps.Length)throw new ArgumentOutOfRangeException(nameof(count));
             var measure=MeasureStep;
-            long start=measure==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+            bool timing=measure!=null;
+#if UNITY_STANDALONE_WIN
+            var probe=MeasureOpening;
+            timing|=probe!=null;
+#endif
+            long start=!timing?0:System.Diagnostics.Stopwatch.GetTimestamp();
             // Both the delta baseline and its decoder live on the VM owner thread.
-            var view=frames.Decode(CallUtf8("ashDeltaStep",ShortSteps[count],1));
+            var wire=CallUtf8("ashDeltaStep",ShortSteps[count],1);
+#if UNITY_STANDALONE_WIN
+            long returned=probe==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+            var view=frames.Decode(wire);
             if(view==null)
                 view=frames.Decode(CallUtf8("ashDeltaStep",ShortSteps[0],1))
                     ?? throw new InvalidOperationException("Incomplete local battle snapshot");
-            long decoded=measure==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
+            long decoded=!timing?0:System.Diagnostics.Stopwatch.GetTimestamp();
             drain?.Invoke();
             long published=measure==null?0:System.Diagnostics.Stopwatch.GetTimestamp();
             ArchiveStep?.Invoke(Math.Max(1,count));
@@ -170,6 +212,14 @@ namespace AshLan
                 measure(count,(decoded-start)*scale,(published-decoded)*scale,
                     (System.Diagnostics.Stopwatch.GetTimestamp()-published)*scale);
             }
+#if UNITY_STANDALONE_WIN
+            if(probe!=null)
+            {
+                MeasureOpening=null;
+                double scale=1000.0/System.Diagnostics.Stopwatch.Frequency;
+                probe((returned-start)*scale,(decoded-returned)*scale);
+            }
+#endif
             return view;
         });
         internal Task<bool> ScheduleOrder(string json) => owner.Submit(()=>Order(json));
@@ -180,8 +230,9 @@ namespace AshLan
         static TextAsset Resource(string path) => Resources.Load<TextAsset>(path)
             ?? throw new InvalidOperationException("Missing match resource " + path);
 
-        public MapData Begin(MatchOptions options) =>
-            JsonUtility.FromJson<Config>(Call("ashBegin", JsonUtility.ToJson(options))).map;
+        public MapData Begin(MatchOptions options) => BeginWithProfile87(options,false);
+        internal MapData BeginWithProfile87(MatchOptions options,bool solo87) =>
+            JsonUtility.FromJson<Config>(Call(BeginEntry87(solo87), JsonUtility.ToJson(options))).map;
         // A rendered frame usually advances zero to five fixed ticks.
         static readonly byte[][] ShortSteps = Array.ConvertAll(new[]{"0","1","2","3","4","5"}, Encoding.UTF8.GetBytes);
         public Snapshot Step(int count)
@@ -201,6 +252,11 @@ namespace AshLan
                 : JsonUtility.FromJson<Snapshot>(Call("ashNetworkSnapshot",json));
         public string TeamView(string team) => Call("ashTeamView",Quote(team));
         internal string UnityTeamView(string team) => Call("ashUnityTeamView",Quote(team));
+        internal string UnityPublic(string team) => Call("ashUnityPublic",Quote(team));
+        internal string UnityDelivery(string team,string player) =>
+            Call("ashUnityDelivery","{\"team\":"+Quote(team)+",\"player\":"+Quote(player)+"}");
+        internal string UnitySeatView(string team,string player) =>
+            Call("ashUnitySeatView","{\"team\":"+Quote(team)+",\"player\":"+Quote(player)+"}");
         public bool RemoteOrder(string player,BattleOrder order) =>
             Call("ashRemoteOrder","{\"player\":"+Quote(player)+",\"order\":"+order.CommandJson()+"}")=="ok";
         public void Reconnect(string player) => Call("ashReconnect",Quote(player));
@@ -208,7 +264,7 @@ namespace AshLan
         public string DrainReplay() => Call("ashDrainReplay","null");
         internal string DrainReplayPart(int budget) => CallUtf8("ashDrainReplayPart",ShortSteps[budget],1);
         public string FinishReplay() => Call("ashFinishReplay","null");
-        public ContentEntry UnlockedHero()=>JsonUtility.FromJson<ContentEntry>(Call("ashUnlockedHero","null"));
+        public ContentEntry UnlockedHero(string hero="theresis")=>JsonUtility.FromJson<ContentEntry>(Call("ashUnlockedHero",Quote(hero)));
         public string BeginDraft(MatchOptions options)=>Call("ashStartDraft",JsonUtility.ToJson(options));
         public string DraftUpdate(string input)=>Call("ashDraftUpdate",input);
         public string EditMap(string key)=>Call("ashEditMap",Quote(key));
@@ -227,10 +283,22 @@ namespace AshLan
         public string MoveHandle(string json)=>Call("ashMoveHandle",json);
         public MapData OpenReplay(string json) => JsonUtility.FromJson<Config>(Call("ashOpenReplay",json)).map;
         public void ReadChunk(string json) => Call("ashReadChunk",json);
-        [Serializable] class ReplayRequest {public float time,previous;public string team;}
+        // Restore the exact 20 Hz time only for float representations of fixed ticks.
+        // Keep the playhead free and use the same boundary for continuous de-duplication.
+        static double ReplayInstant(float seconds)
+        {
+            double tick = Math.Round((double)seconds * 20d) / 20d;
+            if ((float)tick == seconds) return tick;
+            // Release 2.5.4 offline starts with tick(.001), then ticks at 20 Hz.
+            // Only repair an exact float slot missed by ashReplayFrame (1e-5 s).
+            // Preserve free seeks and the six-second event window elsewhere.
+            double offlineTick = tick + .001d;
+            return (float)offlineTick == seconds && seconds + 1e-5d < offlineTick ? offlineTick : seconds;
+        }
+        [Serializable] class ReplayRequest {public double time,previous;public string team;}
         public Snapshot ReplayFrame(float time,string team="all",float previous=-1)
         {
-            var query=new ReplayRequest{time=time,previous=previous,team=team};
+            var query=new ReplayRequest{time=ReplayInstant(time),previous=ReplayInstant(previous),team=team};
             string frame=Call("ashReplayFrame",JsonUtility.ToJson(query));
             return frame.Length==0?null:JsonUtility.FromJson<Snapshot>(frame);
         }

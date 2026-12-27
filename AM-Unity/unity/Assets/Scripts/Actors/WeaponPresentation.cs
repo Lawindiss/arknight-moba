@@ -34,6 +34,41 @@ namespace AshLan
                 case "logos":   return new Weapon(8,160,114,255,.18f,2.7f,4.7f);
                 case "schwarz": return new Weapon(9,255,99,61,.14f,1.95f,6.1f);
                 case "haruka":  return new Weapon(10,70,243,219,.19f,2.8f,3.7f);
+                // Durations are strike windows, not attack intervals. Dedicated
+                // atlases replace the analytic stroke once asynchronously loaded.
+                case "theresis":return new Weapon(1,255,104,127,16f/60,6.9f);
+                case "jian":return new Weapon(5,141,211,255,.18f,5.2f);
+                case "wisdel":return new Weapon(6,255,109,61,.24f,3.45f,6.2f);
+                case "ascln":return new Weapon(5,228,83,116,.193f,4.25f);
+                case "hsguma":return new Weapon(3,115,232,161,.235f,5.65f);
+                case "typhon":return new Weapon(9,163,133,255,.17f,2.45f,7.4f);
+                case "surtr":return new Weapon(4,255,79,22,.255f,7.15f);
+                case "zuole":return new Weapon(1,112,231,236,.174f,5.9f);
+                case "mlynar":return new Weapon(4,255,203,57,.254f,6.75f);
+                case "mon3tr":return new Weapon(8,108,241,205,.171f,2.4f,5.1f);
+                case "dionysus":return new Weapon(8,195,109,225,.205f,3.05f,4.4f);
+                case "wang":return new Weapon(10,211,240,228,.19f,2.55f,3.2f);
+                case "ines":return new Weapon(2,211,119,228,.173f,3.55f);
+                case "ceobe":return new Weapon(9,247,157,72,.188f,2.45f,4.95f);
+                case "bagpipe":return new Weapon(2,251,142,36,.198f,4.1f);
+                case "swire2":return new Weapon(5,255,194,108,.179f,4.65f);
+                case "silence2":return new Weapon(8,129,247,153,.168f,2.6f,4.18f);
+                case "mudrock":return new Weapon(3,190,152,134,.252f,7.05f);
+                case "cqbw":return new Weapon(6,250,82,45,.185f,2.7f,4.25f);
+                case "gdglow":return new Weapon(8,243,146,253,.164f,2.27f,4.66f);
+                case "dusk":return new Weapon(10,53,232,209,.227f,3.45f,5.31f);
+                case "nearl2":return new Weapon(2,255,224,133,.215f,5.12f);
+                case "viviana":return new Weapon(2,255,216,157,.184f,3.22f);
+                case "talulah":return new Weapon(1,255,78,31,.29f,5.88f);
+                case "kaltsit":return new Weapon(8,95,247,177,.29f,2.4f,4.21f);
+                case "ray":return new Weapon(9,255,172,79,.29f,1.86f,6.35f);
+                case "magallan":return new Weapon(8,106,223,255,.29f,2.35f,4.9f);
+                case "lee":return new Weapon(1,247,174,56,.29f,4.4f);
+                case "skadi":return new Weapon(4,96,216,252,.29f,6.2f);
+                case "qiubai":return new Weapon(1,171,227,255,.29f,5.28f);
+                case "hellagur":return new Weapon(1,252,187,91,.29f,5.73f);
+                case "crownslayer":return new Weapon(5,251,88,64,.29f,4.45f);
+                case "chongyue":return new Weapon(3,255,198,96,.29f,4.53f);
                 default:return default;
             }
         }
@@ -46,6 +81,9 @@ namespace AshLan
             public CombatEvent launch;
             public Vector2 start,axis;
             public Weapon weapon;
+            public float duration;
+            public bool contact;
+            public SkillLibrary.Clip clip;
         }
         readonly List<Strike> strikes=new List<Strike>(16);
         int lastLaunch;
@@ -57,24 +95,35 @@ namespace AshLan
             {
                 var s=strikes[i];
                 var e=s.launch;
-                if(snapshot.time-e.time>=s.weapon.duration || Visible(e.from)?.hero!=e.hero || Visible(e.to)==null)
+                if(snapshot.time-e.time>=s.duration || Visible(e.from)?.hero!=e.hero || Visible(e.to)==null)
                     strikes.RemoveAt(i);
             }
             foreach(var e in snapshot.events??Array.Empty<CombatEvent>())
             {
-                if(e==null || e.type!="attack" || !e.attackLaunched188 || e.attack188Id<=0 ||
-                    e.id<=lastLaunch || e.time>snapshot.time)continue;
+                if(e==null || e.id<=lastLaunch || e.time>snapshot.time)continue;
+#if UNITY_STANDALONE_WIN
+                if(FourOperator(e.hero))continue;
+#endif
+                // The selected projectile owns its launch and impact, not a second weapon atlas.
+                if(snapshot.hexMode && !string.IsNullOrEmpty(e.hexProjectile206))continue;
+                bool heal=e.type=="kaltsit201" && e.action=="healStart";
+                bool hit=e.type=="hit" && e.audioSlot<0 && (e.n>0 || e.absorbed171>0) && library.Contact(e.hero)!=null;
+                if(!hit && !heal && (e.type!="attack" || !e.attackLaunched188 || e.attack188Id<=0))continue;
                 lastLaunch=e.id;
                 var w=Weapon.For(e.hero);
-                if(snapshot.time-e.time>=w.duration)continue;
+                var clip=hit?library.Contact(e.hero):library.WeaponClip(e.hero);
+                float duration=clip?.duration??w.duration;
+                if(snapshot.time-e.time>=duration)continue;
                 var owner=Visible(e.from);
                 if(owner==null || owner.hero!=e.hero || owner.kind!="hero" || Visible(e.to)==null ||
-                    owner.attack188?.id==e.attack188Id && owner.attack188.phase=="cancelled")continue;
+                    !hit && owner.attack188?.id==e.attack188Id && owner.attack188.phase=="cancelled")continue;
                 var start=new Vector2(owner.x,owner.z);
-                var axis=new Vector2(e.x,e.z)-start;
+                var target=Visible(e.to);
+                var axis=(heal?new Vector2(target.x,target.z):new Vector2(e.x,e.z))-start;
                 if(axis.sqrMagnitude<.01f)axis=owner.face<0?Vector2.left:Vector2.right;
-                if(strikes.Count==16)strikes.RemoveAt(0);
-                strikes.Add(new Strike{launch=e,start=start,axis=axis,weapon=w});
+                if(strikes.Count==32)strikes.RemoveAt(0);
+                if(hit)start=new Vector2(target.x,target.z);
+                strikes.Add(new Strike{launch=e,start=start,axis=axis,weapon=w,duration=duration,contact=hit,clip=clip});
             }
         }
 
@@ -84,7 +133,7 @@ namespace AshLan
             {
                 var e=s.launch;
                 var w=s.weapon;
-                float t=(now-e.time)/w.duration;
+                float t=(now-e.time)/s.duration;
                 if(t<0 || t>=1)continue;
                 var end=s.start+s.axis;
                 // The sprite stands along camera up. World up alone projects
@@ -93,6 +142,25 @@ namespace AshLan
                 var at=Ground(s.start)+lift;
                 var tint=w.tint;
                 tint.a=viewer==e.from?1:viewer==e.to?.82f:.60f;
+                var clip=s.clip;
+                var tex=SkillLibrary.Resolve(clip);
+                if(tex)
+                {
+                    if(!OnScreen(at,clip.span*.5f))continue;
+                    float scale=s.contact?1:w.Ranged?.72f:Mathf.Clamp(s.axis.magnitude/5.25f,.64f,1.48f);
+#if UNITY_STANDALONE_WIN
+                    if(e.hero=="theresis" && !s.contact)scale=Mathf.Max(.9f,scale);
+#else
+                    if(e.hero=="theresis")tint.a*=.7f;
+#endif
+                    var rot=s.contact?camera.transform.rotation:Billboard(s.axis);
+                    int cell=Mathf.Min(15,(int)(16*t));
+                    pool.Draw(at,rot,clip.span*scale,new Vector4(0,cell,.064f,0),
+                        new Color(1,1,1,tint.a),tex);
+                    continue;
+                }
+                // Never turn an unloaded impact into a second swing.
+                if(s.contact)continue;
                 if(w.Ranged)
                 {
                     if(!OnScreen(at,4))continue;

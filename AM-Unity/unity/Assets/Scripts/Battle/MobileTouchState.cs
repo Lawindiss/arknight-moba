@@ -8,14 +8,15 @@ namespace AshLan
     {
         public readonly Rect Safe,Dock,Mini,Pad,Attack,Cancel,LastHit,Tower,Zoom,Follow;
         readonly float scale;
+        readonly bool talulah;
         public static Rect Centered(Vector2 p,float size)=>new Rect(p.x-size*.5f,p.y-size*.5f,size,size);
         public static Rect ZoomButton(Rect mini)=>mini.width<=0?default:new Rect(mini.xMax+5,mini.y,33,33);
         public static bool Inside(Rect button,Vector2 p)=>button.width>0 &&
             (button.center-p).sqrMagnitude<=button.width*button.width*.25f;
 
-        public MobileBattleLayout(Rect safe,Rect dock,Rect mini)
+        public MobileBattleLayout(Rect safe,Rect dock,Rect mini,bool talulah=false)
         {
-            Safe=safe;Dock=dock;Mini=mini;
+            Safe=safe;Dock=dock;Mini=mini;this.talulah=talulah;
             scale=Mathf.Min(1,Mathf.Min(safe.width/760f,(dock.y-safe.y)/309f));
             float s=scale;
             var at=new Vector2(safe.xMax-76*s,dock.y-52*s);
@@ -30,7 +31,11 @@ namespace AshLan
 
         public Rect Skill(int slot)
         {
-            var d=slot==0?new Vector2(-152,-29):slot==1?new Vector2(-106,-111):new Vector2(-13,-160);
+            // On Talulah the upper arc reads shield / guard / rain. The
+            // controller still returns the authoritative slot (1 / 3 / 2).
+            if(talulah && (slot==1 || slot==FourthSkill.Slot))slot=4-slot;
+            var d=slot==0?new Vector2(-152,-29):slot==1?new Vector2(-106,-111):
+                slot==FourthSkill.Slot?new Vector2(-207,-105):new Vector2(-13,-160);
             return Centered(Attack.center+d*scale,(slot==2?66:61)*scale);
         }
 
@@ -56,7 +61,7 @@ namespace AshLan
                 Follow.Contains(p) || Inside(Attack,p) || StickZone(p))return -1;
             if(extended && (PanelButton(p) || Inside(LastHit,p) || Inside(Tower,p) ||
                 Inside(Utility(0),p) || Inside(Utility(1),p)))return -1;
-            if(learn)for(int i=0;i<skills;i++)if(Inside(Learn(i),p))return -1;
+            if(learn)for(int i=0;i<Mathf.Min(skills,3);i++)if(Inside(Learn(i),p))return -1;
             int slot=-1;
             float nearest=float.PositiveInfinity;
             for(int i=0;i<skills+(extended?2:0);i++)
@@ -392,7 +397,7 @@ namespace AshLan
                             return n==0?MobileAction.Recall:MobileAction.Restore;
                     }
                 }
-                if(learn)for(int n=0;n<skillCount;n++)
+                if(learn)for(int n=0;n<Mathf.Min(skillCount,3);n++)
                     if(MobileBattleLayout.Inside(layout.Learn(n),p)){Slot=n;return MobileAction.Learn;}
                 int button=MobileBattleLayout.Inside(layout.Attack,p)?0:
                     extended && MobileBattleLayout.Inside(layout.LastHit,p)?1:

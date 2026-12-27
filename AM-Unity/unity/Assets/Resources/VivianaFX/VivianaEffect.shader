@@ -3,6 +3,7 @@ Shader "AshLan/Viviana Effect"
     Properties
     {
         _MainTex ("Particle frames", 2D) = "black" {}
+        [HideInInspector] _BladeFocus("Crossing blade focus",Vector) = (0,0,0,0)
         [HideInInspector] _DepthTest("Depth test",Float) = 4
     }
     SubShader
@@ -17,10 +18,22 @@ Shader "AshLan/Viviana Effect"
             #pragma target 3.0
             #include "UnityCG.cginc"
             struct Input { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
-            struct Output { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0; };
+            struct Output { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0;
+                #if defined(SHADER_API_D3D11)
+                float2 delta : TEXCOORD1;
+                #endif
+            };
             sampler2D _MainTex;
             float4 _Shape, _Tint, _MainTex_TexelSize;
-            Output vert(Input v) { Output o; o.vertex=UnityObjectToClipPos(v.vertex); o.uv=v.uv; return o; }
+            float4 _BladeFocus;
+            Output vert(Input v) {
+                Output o; o.vertex=UnityObjectToClipPos(v.vertex); o.uv=v.uv;
+                #if defined(SHADER_API_D3D11)
+                float3 relative=mul(unity_ObjectToWorld,v.vertex).xyz-_BladeFocus.xyz;
+                o.delta=mul((float3x3)UNITY_MATRIX_V,relative).xy/float2(3.75,4.5);
+                #endif
+                return o;
+            }
             // Cue timing comes from the match clock, including pause and seek.
             // x selects a silhouette. y is normalized age, z is its parameter.
             float band(float d,float width) {
@@ -199,8 +212,134 @@ Shader "AshLan/Viviana Effect"
                 float light=saturate(ring*(.24+.76*fill)+teeth);
                 return half4(lerp(_Tint.rgb,1,.42*fill)*light,saturate(light+.46*band(r-.76,.12)));
             }
+            // Shape 22 packs the half extent in world units, field age and the
+            // warning flag. Premultiply for this pass's existing blend state.
+            float boardInk88(float d, float lineWidth, float aa)
+            {
+                return 1-smoothstep(lineWidth,lineWidth+aa,d);
+            }
+            half4 board88(float2 uv)
+            {
+                float size=max(.01,_Shape.y);
+                float age=_Shape.z;
+                float casting=_Shape.w;
+                float2 p=(uv*2-1)*size;
+                float aa=clamp(length(fwidth(p)),.018,.12);
+                float edge=size-max(abs(p.x),abs(p.y));
+                float spacing=size/6;
+                float2 gap=abs(frac(p/spacing+.5)-.5)*spacing;
+                float d=min(gap.x,gap.y);
+                float dash=step(.36,frac((p.x+p.y)*.42+age*.24));
+                float frame=boardInk88(edge,.075,aa)*lerp(1,.35+.65*dash,casting);
+                float lines=boardInk88(d,.023,aa);
+                float stride=spacing*4;
+                float2 q=p-clamp(floor(p/stride+.5),-1,1)*stride;
+                float radius=length(q);
+                float inner=min(abs(q.x),abs(q.y)),outer=max(abs(q.x),abs(q.y));
+                float star=boardInk88(inner,.018,aa)*boardInk88(outer,.56,aa);
+                float dots=max(boardInk88(abs(radius-.28),.025,aa),boardInk88(radius,.085,aa));
+                float nodes=max(star,dots)*(.88+.12*sin(age*2.4));
+                float shadow=max(.72*boardInk88(edge,.16,aa),boardInk88(d,.065,aa)*lerp(.27,.14,casting));
+                float gold=max(.95*frame,max(lines*lerp(.55,.15,casting),nodes*lerp(.9,.45,casting)));
+                float opacity=max(lerp(.055,.015,casting),max(shadow,max(gold,.13*exp(-radius*radius/.28))));
+                half3 col=lerp(half3(.12,.085,.025),_Tint.rgb,saturate(gold/max(.001,max(shadow,gold))));
+                return half4(col,1)*(opacity*_Tint.a);
+            }
             half4 frag(Output i) : SV_Target
             {
+                // PC single-sample atlases. Preserve sub-pixel antialiasing
+                // on the moving edge without blurring the underlying sprite.
+                if (_Shape.x < -1.5)
+                {
+                    float2 grid=_Shape.zw;
+                    float f=floor(_Shape.y);
+                    float2 cell=float2(fmod(f,grid.x),grid.y-1-floor(f/grid.x));
+                    float2 inset=.5*_MainTex_TexelSize.xy*grid;
+                    float2 uv=(cell+clamp(i.uv,inset,1-inset))/grid;
+                    half4 c=tex2D(_MainTex,uv);
+                    if(_Shape.x < -4.5)
+                    {
+                        // Expose the victim inside the bubble. Keep the outer
+                        // wave, spray and the edges of the hook at full weight.
+                        float d=length((i.uv-float2(.5,.585))*float2(1,.96));
+                        c*=.50+.50*smoothstep(.085,.206,d);
+                        c.rgb*=half3(.68,.94,1);
+                    }
+                    else if(_Shape.x < -3.5)
+                    {
+                        // Native 384x384 shield. A narrow moving glint follows
+                        // the glass, leaving the hair and armour legible.
+                        float2 p=(float2(i.uv.x,1-i.uv.y)*384-float2(191.5,221.5))/60.5;
+                        float radius=length(p);
+                        float fw=max(fwidth(radius),.008);
+                        float rim=1-smoothstep(.006,.009+fw,abs(radius-.996));
+                        float light=saturate(dot(p,float2(-.71,-.70)));
+                        float phase=6.2831853*f/40;
+                        float spin=saturate(dot(p,float2(cos(phase),sin(phase))));
+                        float glint=spin*spin;glint*=glint;glint*=glint;
+                        float flash=rim*(.22+.52*light*light+.32*glint)*saturate(10*c.r+6*c.a);
+                        c.rgb+=half3(1,.66,.34)*flash;
+                        c.a=saturate(c.a+.5*flash);
+                    }
+                    else if(_Shape.x < -2.5)
+                    {
+                        if(frac(_Shape.y)>.001)
+                        {
+                            float2 n=float2(fmod(f+1,grid.x),grid.y-1-floor((f+1)/grid.x));
+                            c=lerp(c,tex2D(_MainTex,uv+(n-cell)/grid),frac(_Shape.y));
+                        }
+                        // The source blade is a circular cut over independently
+                        // animated streaks. Follow only the existing lit edge.
+                        float2 p=float2(i.uv.x,1-i.uv.y)*float2(512,320)-float2(310,215);
+                        float d=length(p)-120.75;
+                        float fw=max(.23,fwidth(d));
+                        float arc=smoothstep(-22,7,p.x)*(1-smoothstep(37,52,p.y));
+                        // Replace only the outer two source pixels. Using the
+                        // texture alpha as an edge mask would preserve the
+                        // staircase after magnifying the native raster.
+                        float rim=1-smoothstep(-.35-fw,.16+fw,d);
+                        float blend=arc*smoothstep(-3.1,-1.1,d)*(1-smoothstep(3,6,d));
+                        float flare=smoothstep(-106,-8,p.y);
+                        half3 steel=lerp(half3(.99,.16,.32),half3(1,.94,.97),flare);
+                        c=lerp(c,half4(steel,.99)*rim,blend);
+                        float blade=arc*(1-smoothstep(.15,.5+fw,abs(d+.92)));
+                        float inner=arc*(1-smoothstep(.13,.42+fw,abs(d+4.0)));
+                        c.rgb+=half3(.76,.54,.43)*blade+half3(.23,.065,.092)*inner;
+                        c.a=saturate(c.a+blade*.55);
+                    }
+                    #if defined(SHADER_API_D3D11)
+                    // Attenuate premultiplied colour and coverage together.
+                    if(_BladeFocus.w>0)
+                        c*=1-.88*_BladeFocus.w*(1-smoothstep(.09,1,dot(i.delta,i.delta)));
+                    #endif
+                    return c*_Tint.a;
+                }
+                // Native PC clips use variable tile counts and non-square wave
+                // frames. RGB and coverage share a texture, hence one sample
+                // per channel, in the same colour space as the existing clips.
+                if (_Shape.x < -0.5)
+                {
+                    float2 grid=_Shape.zw;
+                    float f=floor(_Shape.y);
+                    float2 cell=float2(fmod(f,grid.x),grid.y-1-floor(f/grid.x));
+                    float2 scale=float2(2*grid.x,grid.y);
+                    float2 inset=.5*_MainTex_TexelSize.xy*scale;
+                    float2 uv=(cell+clamp(i.uv,inset,1-inset))/scale;
+                    half4 c=half4(tex2D(_MainTex,uv).rgb,tex2D(_MainTex,uv+float2(.5,0)).r);
+                    if(frac(_Shape.y)>.001)
+                    {
+                        float2 n=float2(fmod(f+1,grid.x),grid.y-1-floor((f+1)/grid.x));
+                        float2 v=uv+(n-cell)/scale;
+                        c=lerp(c,half4(tex2D(_MainTex,v).rgb,tex2D(_MainTex,v+float2(.5,0)).r),frac(_Shape.y));
+                    }
+                    return c*_Tint.a;
+                }
+                if (_Shape.x > 21.5) return board88(i.uv);
+                if (_Shape.x > 20.5 && _Shape.x < 21.5)
+                {
+                    half4 tex=tex2D(_MainTex,i.uv);
+                    return half4(tex.rgb*_Tint.rgb,1)*(tex.a*_Tint.a);
+                }
                 if (_Shape.x < 0.5)
                 {
                     float2 cell = float2(fmod(_Shape.y,4),3-floor(_Shape.y/4));

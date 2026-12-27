@@ -140,8 +140,14 @@ namespace AshLan
             if (NeedsControlSetup || SavedControls != "ark") { FailSmoke("control scheme persistence"); yield break; }
             yield return null;
             yield return new WaitForEndOfFrame();
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-migrationSmoke")>=0)
+            {
+                var art=RequestPrts(options.hero);
+                if(art?.request!=null)yield return art.request;
+                yield return new WaitForEndOfFrame();
+            }
             SaveFrontFrame(folder, "03-roster");
-            if (initialSelection || localMatch != null || frontCatalog.heroes.Length != 34)
+            if (initialSelection || localMatch != null || frontCatalog.heroes.Length != 45)
             { FailSmoke("expected native roster before engine startup"); yield break; }
             ShowControls();
             yield return null;
@@ -193,6 +199,109 @@ namespace AshLan
             CloseLocal();
             yield return new WaitForEndOfFrame();
             if (!frontReady || NeedsControlSetup) { FailSmoke("failed return to roster"); yield break; }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-migrationSmoke") >= 0)
+            {
+                options.record=false;
+                options.draft=false;
+                options.team="A";
+                options.training=true;
+                options.map="sanctuary-forest-185";
+                options.hero="chongyue";
+                foreach(string id in new[]{"talulah","crownslayer","chongyue"})
+                    if(!Array.Exists(frontCatalog.heroes,h=>h.id==id && !string.IsNullOrEmpty(h.fourthDescription)))
+                    {FailSmoke("missing fourth skill profile "+id);yield break;}
+                yield return null;
+                selectScroll.y=10000;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                foreach(var spell in summonerIds)
+                    if(PrtsSpell(spell)==null || PrtsSpell(spell).width!=256)
+                    {FailSmoke("missing PRTS spell: "+spell);yield break;}
+                if(PrtsSkillName(Array.Find(frontCatalog.heroes,h=>h.id=="ulpian"),0)!="船锚投掷")
+                {FailSmoke("PRTS skill labels");yield break;}
+                Debug.Log("PORT_PRTS_PASS icons=7 portraits="+prtsCards.Length+" hero="+options.hero+" viewport="+Screen.width+"x"+Screen.height);
+                var activeArt=RequestPrts(options.hero);
+                if(activeArt?.request!=null)yield return activeArt.request;
+                yield return new WaitForEndOfFrame();
+                SaveFrontFrame(folder,"08-migration-roster");
+                LaunchDeployment(false);
+                deadline=Time.realtimeSinceStartup+55;
+                bool captured=false;
+                while((frontTransition || localView==null) && Time.realtimeSinceStartup<deadline)
+                {
+                    if(!captured && loadingSeats?.Length>0 && loadFraction>=.86f)
+                    {
+                        yield return new WaitForEndOfFrame();
+                        SaveFrontFrame(folder,"08-versus");
+                        Debug.Log("PORT_VS seats="+loadingSeats.Length+" spellPairs="+Array.FindAll(loadingSeats,u=>u?.summons?.Length==2).Length);
+                        captured=true;
+                    }
+                    yield return null;
+                }
+                if(!captured){FailSmoke("missing deployment screen");yield break;}
+                var who=InputCaster();
+                if(who?.hero!="chongyue" || FourthSkill.Rank(who)<1)
+                {FailSmoke("fourth slot rank after deployment "+notice);yield break;}
+                yield return new WaitForEndOfFrame();
+                SaveFrontFrame(folder,"09-four-slots");
+                touchLayoutSmoke=true;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                SaveFrontFrame(folder,"10-four-touch");
+                touchLayoutSmoke=false;
+                yield return null;
+                SkillKeyDown(FourthSkill.Slot,false);
+                if(aiming!="skill" || slot!=FourthSkill.Slot)
+                {FailSmoke("fourth slot aim "+aiming+" "+slot);yield break;}
+                LocalPoint(new Point{x=who.x+4,z=who.z+3},null);
+                deadline=Time.realtimeSinceStartup+5;
+                while(!FourthSkill.Recast(InputCaster()) && Time.realtimeSinceStartup<deadline)yield return null;
+                if(!FourthSkill.Recast(InputCaster())){FailSmoke("fourth slot recast "+notice);yield break;}
+                yield return new WaitForEndOfFrame();
+                SaveFrontFrame(folder,"11-recast");
+                Debug.Log("PORT_FOUR_PASS deployed, aimed, cast and received recast");
+                #if UNITY_EDITOR || UNITY_STANDALONE_WIN
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-prtsScoreSmoke")>=0)yield return PrtsScoreSmoke(folder);
+                if(smokeFailed)yield break;
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-prtsTacticsSmoke")>=0)yield return PrtsTacticsSmoke(folder);
+                if(smokeFailed)yield break;
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-prtsShopSmoke")>=0)yield return PrtsShopSmoke(folder);
+                if(smokeFailed)yield break;
+                #endif
+                CloseLocal();
+                yield return null;
+                yield return TalulahKeysSmoke(folder);
+                if(smokeFailed)yield break;
+                options.hero="ulpian";
+                LaunchDeployment(true,dukeTrial:true);
+                deadline=Time.realtimeSinceStartup+50;
+                while((frontTransition || localView==null) && Time.realtimeSinceStartup<deadline)yield return null;
+                if(localView?.roster==null || localView.roster.Length!=2 || !Array.Exists(localView.roster,u=>u.hero=="duke234"))
+                {FailSmoke("duke trial roster "+notice);yield break;}
+                yield return new WaitForEndOfFrame();
+                SaveFrontFrame(folder,"12-trial");
+                yield return CourtViewSmoke(folder);
+                if(smokeFailed)yield break;
+                Debug.Log("PORT_DUEL_PASS trial rival=duke234 map="+activeMap.id);
+                #if UNITY_EDITOR || UNITY_STANDALONE_WIN
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-prtsScoreSmoke")>=0)yield return PrtsScoreSmoke(folder);
+                if(smokeFailed)yield break;
+                #endif
+                CloseLocal();
+                yield return null;
+                #if UNITY_EDITOR || UNITY_STANDALONE_WIN
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-draft254Smoke")>=0)yield return PrtsDraftSmoke(folder);
+                if(smokeFailed)yield break;
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-hex254Smoke")>=0)yield return HexPcSmoke(folder);
+                if(smokeFailed)yield break;
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-hexSummonSmoke")>=0)yield return HexSummonSmoke(folder);
+                if(smokeFailed)yield break;
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-hexProjectileSmoke")>=0)yield return HexProjectileSmoke(folder);
+                if(smokeFailed)yield break;
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-effects254Smoke")>=0)yield return EffectsSmoke254(folder);
+                if(smokeFailed)yield break;
+                #endif
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-riverSmoke") >= 0)
             {
                 // Freeze the normal player loop while comparing the same hero on the lane and in cover.
@@ -1102,6 +1211,7 @@ namespace AshLan
             PlayerPrefs.DeleteKey(cameraPrefsKey);
             PlayerPrefs.DeleteKey(autoEquipPrefsKey);
             PlayerPrefs.Save();
+            if(smokeFailed)yield break;
             Debug.Log("FRONT_END_PASS loading, alias, login, quick entry, first setup, native roster, settings, training hit and return");
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.Exit(0);

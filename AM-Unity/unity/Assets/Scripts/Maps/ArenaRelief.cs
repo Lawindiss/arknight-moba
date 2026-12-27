@@ -51,6 +51,11 @@ namespace AshLan
         void CacheGroundBounds()
         {
             if(!gameObject.activeInHierarchy || tiles.Length==0)return;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            // A hover query can precede the first physics step after expanding
+            // the field. Cache scaled collider bounds once, never the prefab size.
+            Physics.SyncTransforms();
+#endif
             var bounds=new TileBounds[tiles.Length];
             bottom=float.PositiveInfinity;
             top=float.NegativeInfinity;

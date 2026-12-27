@@ -85,6 +85,12 @@ namespace AshLan
         void UpdateRulesTraining()
         {
             if (duelSetup || rulesDuel != null) { UpdateRulesDuel(); return; }
+            if(TakePcBrake(out bool point))
+            {
+                if(point && trainingState!=null)rulesTraining.MoveTo(PreviewSeat,trainingState.HeroX,trainingState.HeroZ);
+                else rulesTraining.Move(PreviewSeat,0,0);
+            }
+            if(pcBlurred)cancelMovement=true;
             ReadBattleCamera(cancelMovement || Input.GetKeyDown(KeyCode.Escape),true);
             if (pointerDrag != PointerDrag.None)
             {
@@ -110,14 +116,19 @@ namespace AshLan
                 if (movement.AfterTick()) rulesTraining.Move(PreviewSeat, 0, 0);
             }
             if (steps > 0) SyncRulesTraining();
-            if (Input.GetKeyDown(KeyCode.Escape)) previewMode = PreviewAim.None;
+            if (Input.GetKeyDown(KeyCode.Escape)) {previewMode = PreviewAim.None;return;}
+            bool firstPressed=Input.GetKeyDown(PcCode(LayoutKeys("chen",MouseScheme)[0]));
             if (Input.GetKeyDown(KeyCode.V)) PreviewOrder("attack");
-            else if (ReadCursorAttack() && !previewAim && !Input.GetKeyDown(KeyCode.Q))
+            else if (ReadCursorAttack() && !previewAim && !firstPressed)
             {
                 var area = TrainingPointerArea(out var cursor);
                 if (!DuelMini(area).Contains(cursor) && CursorTarget(area, cursor, PreviewSeat) != null) PreviewOrder("cursorAttack");
             }
-            if (Input.GetKeyDown(KeyCode.Q)) ArmTrainingSkill();
+            if (firstPressed)
+            {
+                if(!trainingState.QLearned && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)))PreviewOrder("learnQ");
+                else ArmTrainingSkill();
+            }
         }
 
         void ArmTrainingSkill()
@@ -208,8 +219,9 @@ namespace AshLan
             GUILayout.Label("陈 · 假人训练");
             bool openDuel = GUILayout.Button("C# 1v1");
             GUI.enabled = !trainingState.QLearned || trainingState.DummyId != null && trainingState.QCooldown <= 0;
-            string skillLabel = trainingState.QCooldown > 0 ? $"Q ({trainingState.QCooldown:0.0}s)" : "施放 Q";
-            if (GUILayout.Button(trainingState.QLearned ? skillLabel : "学习 Q"))
+            string shortcut=KeyWord(LayoutKeys("chen",MouseScheme)[0]);
+            string skillLabel = trainingState.QCooldown > 0 ? $"{shortcut} ({trainingState.QCooldown:0.0}s)" : "施放 "+shortcut;
+            if (GUILayout.Button(trainingState.QLearned ? skillLabel : "学习 "+shortcut))
             {
                 if (trainingState.QLearned) ArmTrainingSkill();
                 else PreviewOrder("learnQ");
@@ -231,8 +243,8 @@ namespace AshLan
             if (exit) { CloseLocal(); return; }
             if (openDuel) { OpenDuelSetup(); return; }
             GUILayout.Label(previewMode == PreviewAim.Dummy ? "左键点地放置假人 · 右键或 Esc 取消" :
-                previewMode == PreviewAim.Skill ? "左键点假人施放 Q · 右键或 Esc 取消" : trainingState.DummyId == null ?
-                (MouseScheme ? "右键移动，左键点敌普攻。按 Q 后左键确认。" : "WASD 或右键移动，左键点敌普攻。按 Q 后左键确认。") :
+                previewMode == PreviewAim.Skill ? "左键点假人施放 "+shortcut+" · 右键或 Esc 取消" : trainingState.DummyId == null ?
+                (MouseScheme ? "右键移动，" : "WASD 或右键移动，")+"左键点敌普攻。按 "+shortcut+" 后左键确认。" :
                 $"假人 HP {trainingState.DummyHp:0.##}　累计伤害 {trainingState.DamageDealt:0.##}　{lastHit}　{notice}");
             var area = new Rect(0, 62, width, Mathf.Max(1, height - 62));
             TrainingViewport(area);

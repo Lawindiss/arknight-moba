@@ -60,6 +60,26 @@ Shader "Ash/Diffused terrain" {
             half lineAA(float d, float size, float aa) {
                 return 1-smoothstep(size-aa*.5,size+aa*.5,abs(d));
             }
+            #if defined(SHADER_API_D3D11)
+            // Match the limestone and soil already baked by Tideworks.LandMask.
+            // G/B hold wear, R/A hold non-repeatable shadows and fissures.
+            // Mirror the clamped map after rotation to avoid seams. The two
+            // samples span a small bevel, fixed in the world as the view moves.
+            half3 tideSurfaceDetail(float2 p, half2 wear, half planting)
+            {
+                float2 rotated=float2(.8*p.x+.6*p.y,.8*p.y-.6*p.x);
+                // 1024 texels in each mirrored 51.2 m section (20 texels/m).
+                float2 uv=(rotated+.34*(wear-.46))/102.4+float2(.137,.319);
+                float2 offset=float2(-.26,.966)*(.94/2048);
+                half2 a=tex2D(_District,abs(frac(uv+offset)*2-1)).gb;
+                half2 b=tex2D(_District,abs(frac(uv-offset)*2-1)).gb;
+                half relief=clamp(dot(a-b,half2(.052,.173)),-.051,.051);
+                half mineral=smoothstep(.58,.78,a.y)*.024-smoothstep(.53,.75,1-a.y)*.021;
+                half3 vein=half3(1.04,1.0,.91)*(relief+mineral);
+                half3 leaf=half3(.71,1.09,.52)*(relief+mineral*1.48);
+                return lerp(vein,leaf,planting);
+            }
+            #endif
             half3 pavement(float2 st,float pixel,half3 tint,half joints,half variation) {
                 float2 edge=frac(st)-.5;
                 float2 seam=.5-abs(edge);
@@ -99,6 +119,10 @@ Shader "Ash/Diffused terrain" {
                 half3 stone=lerp(half3(.403,.449,.448),half3(.628,.609,.513),.37+.27*slab+.18*sun);
                 stone+=.17*grain+.148*vein+.093*(fleck-.5)+.021*(slab-.5)+.095*grit.x+.087*grit.y;
                 stone*=1-.169*crack+.071*lit*bevel;
+                #if defined(SHADER_API_D3D11)
+                // Preserve both the tile outline and the lit lip at player scale.
+                stone*=1+(1-smoothstep(.065,.17,pixel))*(.064*lit*bevel-.11*crack);
+                #endif
                 half moss=saturate(damp*(.76+grain*1.81+vein+.33*crack+grit.x));
                 stone=lerp(stone,half3(.221,.313,.244)+.14*grain,moss*.74);
                 stone*=1-.13*damp;
@@ -402,6 +426,9 @@ Shader "Ash/Diffused terrain" {
                     half cut=weather.a*(1-wet);
                     c=lerp(c,half3(.16,.155,.14),smoothstep(.09,.74,cut)*.46);
                     #if defined(_SUNLIT_CANAL)
+                    #if defined(SHADER_API_D3D11)
+                    half exposed=1-wet;
+                    #endif
                     float2 axis=abs(diagonal);
                     UNITY_BRANCH if(axis.y<13 && axis.x<155)
                     {
@@ -411,7 +438,17 @@ Shader "Ash/Diffused terrain" {
                         float d=axis.y+(1-crossing)*(.74*(land.g-.5)+.49*(fleck-.5));
                         half paving=(1-smoothstep(width-margin,width+margin,d))*(1-smoothstep(123,155,axis.x));
                         c=lerp(c,naveFloor(diagonal,pixel,land,fleck,sun),paving);
+                        #if defined(SHADER_API_D3D11)
+                        exposed=lerp(exposed,1,paving);
+                        #endif
                     }
+                    #if defined(SHADER_API_D3D11)
+                    // Fade out before the overview. Keep open water, inlays, fog,
+                    // and deep cast shadows clear of the fine surface layer.
+                    half strength=exposed*(1-smoothstep(.065,.17,pixel));
+                    strength*=1-.82*smoothstep(.01,.08,detail.b);
+                    c+=tideSurfaceDetail(p,land.gb,lawn*(1-road))*strength*saturate(c.g*3);
+                    #endif
                     #endif
                 }
                 if(_Extent.w>.5)c=ReedLighting(c,i.fogUV);

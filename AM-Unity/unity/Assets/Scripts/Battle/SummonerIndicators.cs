@@ -29,7 +29,11 @@ namespace AshLan
         {
             switch(spell)
             {
+#if UNITY_STANDALONE_WIN
+                case "flash":return "闪现    选点上限 9    选择落点";
+#else
                 case "flash":return "闪现    最远 9    选择落点";
+#endif
                 case "ignite":return "点燃    射程 12.6    对单个敌人造成伤害";
                 case "exhaust":return "虚弱    射程 12.6    减速 4 秒";
                 case "smite":return "惩戒    射程 10.8    仅限可见野怪";
@@ -69,6 +73,11 @@ namespace AshLan
             if(spell=="flash")
             {
                 string state=blocked?"地形修正":capped?"已限距":"选择落点";
+#if UNITY_STANDALONE_WIN
+                // Both arena and duel walls can push the final position past the aim cap.
+                if(end.magnitude>9.0001f)
+                    return $"闪现    选点上限 9    位移 {end.magnitude:0.#}    {state}";
+#endif
                 return $"闪现    最远 9    位移 {end.magnitude:0.#}    {state}";
             }
             if(spell=="heal")return $"治疗    半径 12.6    范围内 {hits} 人";
@@ -83,12 +92,39 @@ namespace AshLan
         // other side is clear. Mirror Navigator.resolve on the two 5v5 maps.
         Vector2 FlashDestination(Vector2 p)
         {
+#if UNITY_STANDALONE_WIN
+            if(duelAim!=null)
+            {
+                var q=duelAim.Resolve(p.x,p.y);
+                var point=new Vector2((float)q.X,(float)q.Z);
+                // A point exactly on a circle can round into it when narrowed to floats.
+                // Keep the marker on the legal side without changing the sent order.
+                if(!LandingClear(point) && duelAim.Walkable(q.X,q.Z))
+                {
+                    const float gap=1f/65536f;
+                    for(int dx=-1;dx<=1;dx++)
+                        for(int dz=-1;dz<=1;dz++)
+                        {
+                            var next=point+new Vector2(dx*gap,dz*gap);
+                            if(LandingClear(next))return next;
+                        }
+                }
+                return point;
+            }
+#endif
             float limit=Mathf.Max(0,extent-3);
             p.x=Mathf.Clamp(p.x,-limit,limit);p.y=Mathf.Clamp(p.y,-limit,limit);
             if(SkillClear(p))return p;
-            float best=float.PositiveInfinity;
             Vector2 result=p;
-            foreach(var wall in skillWalls)wall.NearestEdge(this,p,ref result,ref best);
+#if UNITY_STANDALONE_WIN
+            double best=double.PositiveInfinity;
+            foreach(var wall in skillWalls)wall.Project48(this,p,ref result,ref best);
+            if(double.IsPositiveInfinity(best))
+#endif
+            {
+                float fallback=float.PositiveInfinity;
+                foreach(var wall in skillWalls)wall.NearestEdge(this,p,ref result,ref fallback);
+            }
             return result;
         }
     }

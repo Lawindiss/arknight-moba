@@ -93,6 +93,9 @@ public static class UnitAppearanceSmoke
         var snapshot=new Snapshot{time=100,units=units.ToArray(),events=Array.Empty<CombatEvent>()};
         battle.ResetPresentation();battle.Sync(snapshot,"A","");
         foreach(var u in units)Visible(u);
+        var sentry=Visible(units.First(u=>u.id=="test-sentry"));
+        Check(sentry.sprite.texture==Resources.Load<Texture2D>("Units/inesBlade149"),"Original Ines sentry blade");
+        Check(Vector3.Dot(sentry.transform.right,Quaternion.Euler(56,0,0)*Vector3.down)>.999f,"Sentry tip must face down on the billboard");
         foreach(var u in units.Where(x=>x.id.StartsWith("test-hero-",StringComparison.Ordinal)))
             Check(Visible(u).sprite.texture==Resources.Load<Texture2D>("Actors/"+u.hero),"Expected original operator "+u.hero);
         foreach(var u in units.Where(x=>x.kind=="minion" && x.role.StartsWith("cost",StringComparison.Ordinal)))

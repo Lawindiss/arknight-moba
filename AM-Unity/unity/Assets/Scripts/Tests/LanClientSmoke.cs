@@ -15,6 +15,13 @@ namespace AshLan
         IEnumerator Start()
         {
             var args = Environment.GetCommandLineArgs();
+#if UNITY_EDITOR
+            if(Array.IndexOf(args,"-port254Smoke")>=0)
+            {
+                yield return VerifyPort254();
+                yield break;
+            }
+#endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if (Array.IndexOf(args, "-csharpDuelPairSmoke") >= 0)
             {
@@ -355,8 +362,12 @@ namespace AshLan
                 observedSnapshots;
         }
 
+        // A failing child coroutine can return to its parent in the same
+        // frame, before Application.Quit(1) takes effect. Latch the error.
+        static bool smokeFailed;
         static void FailSmoke(string why)
         {
+            smokeFailed=true;
             Debug.LogError("LAN_SMOKE_FAIL "+why);
 #if UNITY_EDITOR
             EditorApplication.Exit(1);

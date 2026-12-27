@@ -140,7 +140,8 @@ namespace AshLan
                     BattleLabel(art, Math.Ceiling(cooldown).ToString("0"), dockTime, BattleWhite);
                 var key = new Rect(tile.x + 1, tile.y + 1, 16, 17);
                 Glass(key, active ? BattleGold : DockInk, 2);
-                string label = support ? (index + 1).ToString() : SkillKeys[index].ToString();
+                string label = TouchInterface ? (support?(index+1).ToString():SkillKeys[index].ToString()) :
+                    KeyWord(LayoutKeys(duelHero?.id,MouseScheme)[support?4+index:index]);
                 BattleLabel(key, label, dockBadge, active ? BattlePaper : BattleWhite);
                 if (learn)
                 {

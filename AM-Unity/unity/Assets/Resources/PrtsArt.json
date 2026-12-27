@@ -1,0 +1,623 @@
+{
+  "summons": [
+    {
+      "id": "flash",
+      "source": "assets/c6ebace831aa9c5c98fe0f9e05f53d8f53cf4565591eee2341c8f06191566de0.svg",
+      "sha256": "e958e0f5d25777a26f1e99d7296037640f55e2e5dab8c808a0462d65fe189b01"
+    },
+    {
+      "id": "ignite",
+      "source": "assets/95479cd95212e193c788085bc38c4d691b0bb30e26e155f65a80d21216596aeb.svg",
+      "sha256": "5ff2cd76e9c4d29fcf3877b19ca6790aee0b41bb1d41fa2caa8260ce58de0fa2"
+    },
+    {
+      "id": "heal",
+      "source": "assets/66e65e7dd0dc4c78eddebe02a502139b41c0a8ee112fa440834311aa95ccd5ff.svg",
+      "sha256": "f62849b99679cf3770d3797d16d72ce9feffc4410076077d0eb27a7277411295"
+    },
+    {
+      "id": "ghost",
+      "source": "assets/be40b4e000faf11d71a03ff72053cbc42742b568ac4f14761da3b9780dd9bd1d.svg",
+      "sha256": "1388bfb6cb59b7c76a7f88be0613d91acee980676866ac659f3064578f08b044"
+    },
+    {
+      "id": "barrier",
+      "source": "assets/f8cd33e559ef85e9af995baeec9224b013c6013c8ce4c86077a08f51f5773697.svg",
+      "sha256": "a97c1e42bb8a05e69bf49200b9e90571cc0f415ae7880cd545226642ab589d86"
+    },
+    {
+      "id": "exhaust",
+      "source": "assets/5da367858776b94cdc72ea18472c120f2e90f9332ee38bc12864d39d3d526f7f.svg",
+      "sha256": "bde44c205e66970a8bf5a12ff3e667d5dbd137dd79c5a5aa0689ca84cf0a3912"
+    },
+    {
+      "id": "smite",
+      "source": "assets/7fd1076e2d14430384cf1a0aec15822199728b64a9cab31b46c497b23058f497.svg",
+      "sha256": "04ec0f44ad6abde7db4b88d69764879a81aa55b689f2e7d67a7bb8fc7a6dfcb7"
+    }
+  ],
+  "heroes": [
+    {
+      "id": "ulpian",
+      "x": 74,
+      "y": 68,
+      "z": 1.85,
+      "skills": [
+        "船锚投掷",
+        "强化自身",
+        "船锚突进与回收"
+      ],
+      "source": "assets/03e48725bd8fb44465f1b126548fcbc9c827743e44b875ec2b0c6da92acf8e5e.webp",
+      "sha256": "00db3e239958f637ad1f7b7d76a92d12d06f22cbcf039eb6bf14e878f5706784"
+    },
+    {
+      "id": "wisdel",
+      "x": 42,
+      "y": 58,
+      "z": 2,
+      "skills": [
+        "定点清算",
+        "饱和复仇",
+        "爆裂黎明"
+      ],
+      "source": "assets/90a208f44215fea0e789f0b7acb94a3c47ec3f93ae7191f6bed1e66c1cbd1152.webp",
+      "sha256": "4631272ee84332a46c0441dbadff19d8ed4bf6f6b86003be5b3a718855237c47"
+    },
+    {
+      "id": "eyja",
+      "x": 45,
+      "y": 43,
+      "z": 1.15,
+      "skills": [
+        "点燃",
+        "熔岩",
+        "火山"
+      ],
+      "source": "assets/27939050546d4fb0a87e6cca517b5d5df9db285fbe17e04886ab2bdef5ec963f.webp",
+      "sha256": "8d3a3abf66547c33f41ce8ac1a84782259f73ec78a580a3a43f0af2c16362502"
+    },
+    {
+      "id": "saria",
+      "x": 55,
+      "y": 68,
+      "z": 1.8,
+      "skills": [
+        "急救",
+        "药物配置",
+        "钙质化"
+      ],
+      "source": "assets/4a4d7898db6362fb6a796075f14f044ed13dc55a6f100f3d07226deac2cfa732.webp",
+      "sha256": "18648f3a5336eaee6909b88c76db01d737344c72e166f42fc9528d5ff3bccf36"
+    },
+    {
+      "id": "ascln",
+      "x": 60,
+      "y": 53,
+      "z": 1.65,
+      "skills": [
+        "双重斩击",
+        "突进拘审",
+        "死亡拘审"
+      ],
+      "source": "assets/955e0e264a6a0c252342879223a47265478bf0041ae31a09fd24fba34354b8ed.webp",
+      "sha256": "11f6e5a1b228e3271f6ed219b6d381dbe644bfce3f79d8818f4272962233d001"
+    },
+    {
+      "id": "hsguma",
+      "x": 55,
+      "y": 48,
+      "z": 1.6,
+      "skills": [
+        "盾击回复",
+        "荆棘防御",
+        "力之锯"
+      ],
+      "source": "assets/ff6141c5dd56382eb7de98ae1b7debdd276cf6bbb94501cb9335d04fc310331e.webp",
+      "sha256": "1cc7a661bbecfa20e5e26b86a9ec09ed49502e72c74aab256bcc4b71594ef576"
+    },
+    {
+      "id": "typhon",
+      "x": 58,
+      "y": 43,
+      "z": 1.5,
+      "skills": [
+        "迅捷装填",
+        "八箭齐射",
+        "永恒狩猎"
+      ],
+      "source": "assets/bbcfafa501f3e22e53bf569753555ef84414e01d13335c51f7da65782a196e5b.webp",
+      "sha256": "d93a8eea65c38e7867d0bc25195b1290d07ef643d8b6af42e09b15289c8bdbd2"
+    },
+    {
+      "id": "logos",
+      "x": 70,
+      "y": 44,
+      "z": 1.85,
+      "skills": [
+        "殁亡",
+        "提喻",
+        "延异视阈"
+      ],
+      "source": "assets/46de2b0d0cfd21c05795d59d464f04c8aef920d45bead0cf353080a0985cf2f6.webp",
+      "sha256": "75b898f2d40d991e4a18880b2fa6a108d504b77d4247e16c5d8ed40a337e2225"
+    },
+    {
+      "id": "surtr",
+      "x": 52,
+      "y": 5,
+      "z": 1.65,
+      "skills": [
+        "烈焰魔剑",
+        "熔核巨影",
+        "黄昏"
+      ],
+      "source": "assets/e0dbd4f7665e76fb71b0b7bc9b97b6bd5e6395e4f1f39061fa6d7bdd83066166.png",
+      "sha256": "0ae9e6e9c1f0d5e8b068e40f3c18e4f76063ab0754d8aa803dafbdae4325ca7b"
+    },
+    {
+      "id": "zuole",
+      "x": 50,
+      "y": 42,
+      "z": 1.55,
+      "skills": [
+        "疾斩",
+        "以血铸盾",
+        "七连斩"
+      ],
+      "source": "assets/f3e769fc1e08d68e382c2b9b5ec95f34508cf4b5b9455bd24cd261a6ac6bd506.webp",
+      "sha256": "47f16f46af61bbbe55e8db28feb526cac0d2423bf5d03a2703c3769461639f5a"
+    },
+    {
+      "id": "mlynar",
+      "x": 54,
+      "y": 61,
+      "z": 1.8,
+      "skills": [
+        "未声张的怒火",
+        "未宽解的悲哀",
+        "未照耀的荣光"
+      ],
+      "source": "assets/3a358c6dd967f81e2b78fef64282a9ad4a26f7a20e03870e112f8f1977b0b486.webp",
+      "sha256": "ea2caaec6ae7488d997aa9a126d6eaf69a406cd43cdce8dbf1f33b5ecafb11e8"
+    },
+    {
+      "id": "mon3tr",
+      "x": 50,
+      "y": 56,
+      "z": 1.9,
+      "skills": [
+        "超压链接 / 撕裂协议",
+        "重构体部署 / 协同跃迁",
+        "协议切换"
+      ],
+      "source": "assets/bb9ae573f5239f7aba05fc3216b525a73f9602c05c9008db38ffc0a3679e9e34.webp",
+      "sha256": "603dc414ff237d60edcd384f3877393cc05b8eaf274d75e0f77a41d6b9e51aa8"
+    },
+    {
+      "id": "exusiai",
+      "x": 56,
+      "y": 52,
+      "z": 1.65,
+      "skills": [
+        "天空大扫除",
+        "开火成瘾症",
+        "使命必达！"
+      ],
+      "source": "assets/2c2b30e3af5868d9d8bd7abcca27db838dd0735c9710dc59e845b67b0d4d7ca5.webp",
+      "sha256": "bbe07e271276cb762be14378f21e1e69c7eed30120a0dcc7e4c7aa886197f1d9"
+    },
+    {
+      "id": "dionysus",
+      "x": 67,
+      "y": 56,
+      "z": 1.7,
+      "skills": [
+        "暗夜回声",
+        "群体性谵妄",
+        "空剧场"
+      ],
+      "source": "assets/baa04d1602cb33529f4b37c3558b4ca947bc777a69803d44672b0a5e65d58694.webp",
+      "sha256": "c5642b8393b274c8da80b2ac17f9359160cb6111c63bcfe15a13a7aa16e60db0"
+    },
+    {
+      "id": "wang",
+      "x": 47,
+      "y": 58,
+      "z": 1.6,
+      "skills": [
+        "取势",
+        "连星",
+        "天下劫"
+      ],
+      "source": "assets/e93464410f6b8cd74139d962b61bacfa58c0c4635ff2cdb219f9ea4ba8f1b685.webp",
+      "sha256": "db5bffc54d25757141756bef29943067c103d1c2e05df8f67ab16064b6319fa5"
+    },
+    {
+      "id": "ines",
+      "x": 42,
+      "y": 57,
+      "z": 1.7,
+      "skills": [
+        "淬影投哨",
+        "暗夜突袭",
+        "独影归途"
+      ],
+      "source": "assets/83795b5d04f78cf20aefa177084d0a8395a80540b8bbfe927a13d2e1c2479983.webp",
+      "sha256": "15f5d2363275c78b22541979d795eec7089b94cfae1c1c7b776b7ca49200a6ac"
+    },
+    {
+      "id": "schwarz",
+      "x": 41,
+      "y": 43,
+      "z": 1.5,
+      "skills": [
+        "贯甲弩矢",
+        "战术换位",
+        "战术的终结"
+      ],
+      "source": "assets/44e854ba924b6d5d3a98dcb0ac19217526f1e925ef883432ef393725d2a13a41.webp",
+      "sha256": "2a8af54b40d5cf12b0fc939841dc43483940b5ccb3f547f9d266d2f056360600"
+    },
+    {
+      "id": "ceobe",
+      "x": 43,
+      "y": 43,
+      "z": 1.5,
+      "skills": [
+        "很冰的斧",
+        "很热的刀",
+        "很重的枪"
+      ],
+      "source": "assets/f16497182f069813303c7e0b7855c7098dc1f7078e8bbaa565cc18577423d3bf.webp",
+      "sha256": "ff0d72c69aa15ef88ae3074276f11da8cc5ea122bd1b46b31e92ad2471abc778"
+    },
+    {
+      "id": "bagpipe",
+      "x": 50,
+      "y": 43,
+      "z": 1.5,
+      "skills": [
+        "精密填弹",
+        "高效冲击",
+        "闭膛连发"
+      ],
+      "source": "assets/ac62f40a174acf08318ceed41dea808f6f60d5e82ee453736dd60c39d27288e8.webp",
+      "sha256": "d3da105c5da1908398557b8049935cc85a189c03f7238eb1667bf0e2dfa8a0b5"
+    },
+    {
+      "id": "haruka",
+      "x": 50,
+      "y": 43,
+      "z": 1.5,
+      "skills": [
+        "夜啼彩羽",
+        "幽隙栖萤",
+        "夏末游鳞"
+      ],
+      "source": "assets/4849b02e5751aa7d52f055fb770cf3cf5e7e5145ccfdae5f9b26748324b7e41b.webp",
+      "sha256": "66e3ffadfc3776c67d2803638728b84824a0bb88f2920b2be90edff96804306d"
+    },
+    {
+      "id": "chen",
+      "x": 45,
+      "y": 55,
+      "z": 1.6,
+      "skills": [
+        "鞘击",
+        "赤霄·拔刀",
+        "赤霄·绝影"
+      ],
+      "source": "assets/b90632f33e7d5edd872278b1d2c60e72cb1c030e534936147b7251c1fff15fd3.webp",
+      "sha256": "72b8566c765e5e808b44bc23dfcaf13addd6d911a68452c945d4bd302de3792d"
+    },
+    {
+      "id": "swire2",
+      "x": 64,
+      "y": 66,
+      "z": 1.75,
+      "skills": [
+        "仗义疏财",
+        "见面礼",
+        "千金一掷"
+      ],
+      "source": "assets/a637338e0c8361dd9b15fa427a8541d34991ddd066a791dd054ec04f8b2add73.webp",
+      "sha256": "d0ac5d1f4652e701275673943f6e9b408c58b22b0669c695f1f5f2f9aa4727ea"
+    },
+    {
+      "id": "silence2",
+      "x": 47,
+      "y": 66,
+      "z": 1.7,
+      "skills": [
+        "进取之心",
+        "俯瞰视界",
+        "无畏者协议"
+      ],
+      "source": "assets/38feb1822fd390ca6fae3cd8d1795104cfc17fe5e0a5ce6bdcc36130225f75f9.webp",
+      "sha256": "58f6f6cdf524f387afda347137bded0bdc76bd76cd16f1ccd2be357613d4377a"
+    },
+    {
+      "id": "amiya",
+      "x": 51,
+      "y": 65,
+      "z": 1.8,
+      "skills": [
+        "战术咏唱·γ型",
+        "精神爆发",
+        "奇美拉"
+      ],
+      "source": "assets/cc7b9d348ee832c32e41824e87625dd0a57d06e4dc00e1f4cecb090c59a8495b.webp",
+      "sha256": "e0849c7295b87d7c983b9a4e74cbf9f1a7857055b792700b29c39787db75581d"
+    },
+    {
+      "id": "mudrock",
+      "x": 51,
+      "y": 56,
+      "z": 1.7,
+      "skills": [
+        "防御力强化·γ型",
+        "岩崩锤",
+        "秽壤的血脉"
+      ],
+      "source": "assets/a691286f303d12636b00cd12ceb7a805f122bf951bfa5f7f4cd268d887e9ceff.webp",
+      "sha256": "3ef8c8a9ebe7cfe73e2a73e9634b93ffed7359aca867bed444941764350f3544"
+    },
+    {
+      "id": "cqbw",
+      "x": 40,
+      "y": 48,
+      "z": 1.6,
+      "skills": [
+        "红桃K",
+        "惊吓盒子",
+        "D12"
+      ],
+      "source": "assets/abb136ad99560517d94b5fe0ef9ce70a916fa9ac6df91dc364af78d079c2f642.webp",
+      "sha256": "3d5f303d84102c4ee5edefd9aebfc8cbf0d41efa8f9c527b05edb7a4fda3a467"
+    },
+    {
+      "id": "gdglow",
+      "x": 50,
+      "y": 64,
+      "z": 1.8,
+      "skills": [
+        "火花四溅",
+        "电流翻涌",
+        "澄净闪耀"
+      ],
+      "source": "assets/6aab9b64353c399f3c87c4ba851959b3d350b3d62b2285bde6ddbc084594b019.webp",
+      "sha256": "8d5708d93b257075053035198be2ef671d8d8fecd1c3a81ebe77bc733e6357be"
+    },
+    {
+      "id": "dusk",
+      "x": 48,
+      "y": 46,
+      "z": 1.65,
+      "skills": [
+        "工笔入化",
+        "泼墨淋漓",
+        "写意胜形"
+      ],
+      "source": "assets/fb8ce046de1d69ffe73f6f0e9165e577e4e467b691f2ce67cff5e826e08edc5f.webp",
+      "sha256": "3a9bb4a2baf6dd8d533bec7eefbb516d452df8523a012c65e42016e99a6cb8b5"
+    },
+    {
+      "id": "nearl2",
+      "x": 46,
+      "y": 58,
+      "z": 2,
+      "skills": [
+        "灿焰长刃",
+        "耀阳颔首",
+        "逐夜烁光"
+      ],
+      "source": "assets/21cd496c97c51116687a273bea5ce2259ad2d7aed4a03521c2dccbbefae9d044.png",
+      "sha256": "fdd8e415952d27f7191f8c0a1f394d6dbf594d8d46425a6623990a6d6033385f"
+    },
+    {
+      "id": "gladiia",
+      "x": 61,
+      "y": 48,
+      "z": 1.5,
+      "skills": [
+        "缺水的大洋裂断",
+        "缺水的掌握怒海",
+        "缺水的碎漩狂舞"
+      ],
+      "source": "assets/22d2d2df364bc6ef7e42c5d656fff1a64c1ae2a8ee4fa2dcd17910899bb97e06.webp",
+      "sha256": "c05034076661c42fb646535f7bb81e79310c0879853e84ae2bc5e57c4c126b1d"
+    },
+    {
+      "id": "jian",
+      "x": 50,
+      "y": 60,
+      "z": 2.2,
+      "source": "assets/presentation203-jian-deploy-e2-pc-b0768660d6386a35.png",
+      "sha256": "f93ae5fb23bc90a57832df6cdbc1cd9ce1b5e8b5f5e25c58e1f1330503d38f2a"
+    },
+    {
+      "id": "texas2",
+      "x": 50,
+      "y": 43,
+      "z": 1.5,
+      "skills": [
+        "细雨无声",
+        "阵雨连绵",
+        "剑雨滂沱"
+      ],
+      "source": "assets/e9cfcd6d90e90756b773922d70b4d2194ebdf2047c3b3dd40ed1abb64955372e.webp",
+      "sha256": "e0b2c04150470b0d32703e8adf50abda05052ea994696327b824c8cb6402d4fb"
+    },
+    {
+      "id": "theresis",
+      "x": 72,
+      "y": 0,
+      "z": 1.4,
+      "skills": [
+        "瞬杀",
+        "卫护",
+        "尊主残影"
+      ],
+      "source": "assets/037371b62d0b3f471afcd93adf0b22bba5cf7a94d21d7ab48b7d572c6726647d.png",
+      "sha256": "8a32dbff9f39e27b59a539d80f9efe6cb5bad7a85f1985a41608102b5ab59851"
+    },
+    {
+      "id": "viviana",
+      "x": 53,
+      "y": 45,
+      "z": 2,
+      "skills": [
+        "光影迅捷剑",
+        "烛燃影息",
+        "微光之触"
+      ],
+      "source": "assets/presentation203-viviana-deploy-e2-pc-4a73a8b745716aeb.png",
+      "sha256": "d4342a6b7187e7ae8df5772824eb332cd0286e354884e6037acf2c9cb02bc733"
+    },
+    {
+      "id": "kaltsit",
+      "x": 55,
+      "y": 86,
+      "z": 2.4,
+      "skills": [
+        "结构加固",
+        "战术协同",
+        "熔毁"
+      ],
+      "source": "assets/release201-kaltsit-e2-pc-655b3e6f3694e590.png",
+      "sha256": "0aba04bc07bd33da842ab865f7395e4f4391e1fb5e0f65300521327c41e91d5c"
+    },
+    {
+      "id": "ray",
+      "x": 50,
+      "y": 50,
+      "z": 1.6,
+      "skills": [
+        "巡哨伙伴",
+        "广域警觉",
+        "得见光芒"
+      ],
+      "source": "assets/f5cd8fd817e0c3b03c2c876a6ec7889cb9d0ddfa2804c7ce65c99c0e6ff1662e.webp",
+      "sha256": "93dc7f0b1ff9e95d87e2cfaaa001865f8ee101a46773d338086fffaf20a4cba8"
+    },
+    {
+      "id": "magallan",
+      "x": 50,
+      "y": 50,
+      "z": 1.55,
+      "skills": [
+        "多模式切换",
+        "专业无人机操作",
+        "花啊，绽放吧！"
+      ],
+      "source": "assets/b27231fde6a6cfa06ce6b1ad7c2f18cd2148cb779e6881d972f737e82541afd5.webp",
+      "sha256": "c5f49bcfb4f77858fa6d8bd787dd673270e70aa346e92334b3e0d66bd0f33a87"
+    },
+    {
+      "id": "lee",
+      "x": 50,
+      "y": 50,
+      "z": 1.6,
+      "skills": [
+        "驱凶辟邪",
+        "瞒天过海",
+        "贵客盈门"
+      ],
+      "source": "assets/08fb8e3df2eb47e93248e3e4e246d16ce174dc54d7f0e386e3c636a62579ac42.webp",
+      "sha256": "cc9f1dd27641f83783dae575e456d3a5349f1125ba84618a0501ff5a779a66f4"
+    },
+    {
+      "id": "skadi",
+      "x": 50,
+      "y": 50,
+      "z": 1.36,
+      "skills": [
+        "猎人的无畏",
+        "跃浪击",
+        "潮涌悲歌"
+      ],
+      "source": "assets/2aeca550fb42c63019d0e9849b3792fcec9d2ad3b1ce46405a28d8c09af7311c.webp",
+      "sha256": "cbb7ac1e01cf0fd306122e60ecc7c3e89faccc086cad0770e632f4b40ddd6c88"
+    },
+    {
+      "id": "duke234",
+      "x": 48,
+      "y": 0,
+      "z": 1.58,
+      "skills": [
+        "血霭遮月",
+        "血涌濯身",
+        "沉沦之殁"
+      ],
+      "source": "assets/8648d7a8a993f8e7e92b2698d1f45dbc3b761dcd5ed7fc3ca838942045f56787.png",
+      "sha256": "98e4d5f2fa51bcba30f35960a12b7581f4bff77bf3567faf10b59a26880f2d22"
+    },
+    {
+      "id": "qiubai",
+      "x": 58,
+      "y": 34,
+      "z": 1.92,
+      "skills": [
+        "留羽",
+        "承影",
+        "问雪"
+      ],
+      "source": "assets/761771b6969ae3c9c8ee01bcf1275907aa9f99020bb3100356d38ea658c851b4.webp",
+      "sha256": "ee5d808384b6213eb6652c56fa2ab5c75cc51423cb8dab464fb6767fcb57cecf"
+    },
+    {
+      "id": "hellagur",
+      "x": 27,
+      "y": 53,
+      "z": 2.12,
+      "skills": [
+        "新月",
+        "弦月",
+        "满月"
+      ],
+      "source": "assets/e5b16c6bc2d3ad6bee5071a6abcfdc193814f15bd7881ba47e9faca2440a0e8c.webp",
+      "sha256": "98698b4bb464844097e2fadb2db882eff7df38067c952feb80a4f6a6f31a99b3"
+    },
+    {
+      "id": "chongyue",
+      "x": 49,
+      "y": 36,
+      "z": 1.98,
+      "skills": [
+        "冲盈",
+        "拂尘",
+        "归宗",
+        "我无"
+      ],
+      "source": "assets/b3ba4738459472be4deb3922705ba71fa06b83c57e403570399fd001f0db1eb8.webp",
+      "sha256": "0460e5775583f76c54714789009009edff15ed09956ba94e1643595e7e2845e2"
+    },
+    {
+      "id": "crownslayer",
+      "x": 50,
+      "y": 48,
+      "z": 2.22,
+      "skills": [
+        "烟尘蔽目",
+        "硝烟震爆",
+        "烽烟行刑场",
+        "吞咽苦厄"
+      ],
+      "source": "assets/195b3454213c5b294756aa0fcbab5bc0e3db9ddde98256964287c6583817a0c4.webp",
+      "sha256": "1b25788e8ad437b83acd381af0210714a1cc9ba603b783ca522f44e0f6c0a1e6"
+    },
+    {
+      "id": "talulah",
+      "x": 47,
+      "y": 72,
+      "z": 2.2,
+      "skills": [
+        "双刃强化",
+        "受击蓄势",
+        "天火长歌"
+      ],
+      "source": "assets/release201-talulah-e2-pc-0b80f41867603a59.png",
+      "sha256": "9f08efc278fdc5e04864c18d342501bb3aa96e007bd655cb92fcd47905f57d18"
+    }
+  ]
+}

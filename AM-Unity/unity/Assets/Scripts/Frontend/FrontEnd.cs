@@ -40,7 +40,8 @@ namespace AshLan
             string json = ((TextAsset)config.asset).text;
             var bindings = Resources.Load<TextAsset>("FrontEnd/Roster");
             string rosterJson = bindings != null ? bindings.text : "{}";
-            bool unlocked = PlayerPrefs.GetInt("theresisTrial") == 1;
+            bool unlocked = CanPickTheresis;
+            bool dukeUnlocked = CanPickDuke;
 #if UNITY_EDITOR_WIN
             // Queue the default arena while the roster is loading. A menu visit
             // must not instantiate the arena, start the VM or wait for this task.
@@ -57,8 +58,14 @@ namespace AshLan
                 var rules = RuleCatalog.Parse(json);
                 byte[] settings = null;
 #endif
-                return (rules, ProjectCatalog(rules, unlocked, JObject.Parse(rosterJson)), settings);
+                return (rules, ProjectCatalog(rules, unlocked, JObject.Parse(rosterJson), dukeUnlocked), settings);
             });
+#if UNITY_STANDALONE_WIN
+            // Overlap the small, common PC icons with catalog parsing and
+            // the existing terminal transition. Never wait here for a match.
+            QueuePrtsSpells(null);
+            EmoteArt.Warm(null);
+#endif
             while (!read.IsCompleted) yield return null;
             if (read.IsFaulted) { loadFailure = read.Exception.GetBaseException().Message; yield break; }
             (frontRules, frontCatalog, matchSettings) = read.Result;
@@ -69,9 +76,11 @@ namespace AshLan
             frontReady = true;
         }
 
-        static MatchCatalog ProjectCatalog(RuleCatalog rules, bool unlocked, JObject display)
+        static MatchCatalog ProjectCatalog(RuleCatalog rules, bool unlocked, JObject display, bool dukeUnlocked=false)
         {
-            var selectable = new HashSet<string>(unlocked ? rules.TrialUnlockedHeroIds : rules.DefaultHeroIds);
+            var selectable = new HashSet<string>(rules.DefaultHeroIds);
+            if (unlocked && rules.TrialUnlockedHeroIds.Contains("theresis")) selectable.Add("theresis");
+            if (dukeUnlocked && rules.TrialUnlockedHeroIds.Contains("duke234")) selectable.Add("duke234");
             var cards = (display["heroes"] as JArray ?? new JArray()).ToDictionary(h => (string)h["id"]);
             var heroIds = (display["heroes"] as JArray ?? new JArray()).Select(h => (string)h["id"])
                 .Intersect(rules.HeroIds).Union(rules.HeroIds);
@@ -98,6 +107,7 @@ namespace AshLan
                         skills = h["skills"].Select(s => (string)s["name"]).ToArray(),
                         aim = h["skills"].Select(NetworkProjection.Aim).ToArray(),
                         skillDescriptions = h["skills"].Select(s => (string)s["desc"] ?? "").ToArray(),
+                        fourthDescription = (string)h["extraSkill202"]?["desc"],
                         talents = (h["talents"] as JArray ?? new JArray()).Select(t => (string)t["name"] + "　" + (string)t["desc"]).ToArray(),
                         build = ((h["recommendedBuild149m"] ?? (id=="theresis"?rules.GetHero("chen")["recommendedBuild149m"]:null)) as JArray
                             ?? new JArray()).Values<string>().ToArray(),
@@ -133,6 +143,23 @@ namespace AshLan
 
         void DrawFrontEnd(float width, float height)
         {
+            if(frontTransition && loadingSeats?.Length>0)
+            {
+#if UNITY_STANDALONE_WIN
+                // Keep the existing progress view until the whole lineup can be drawn.
+                // This only chooses the surface. No extra waits in the deployment loop.
+                foreach(var seat in loadingSeats)
+                {
+                    if(string.IsNullOrEmpty(seat?.hero))continue;
+                    if(ArtFor(seat.hero)?.request?.isDone==false)
+                    {
+                        DrawTerminal(width,height);
+                        return;
+                    }
+                }
+#endif
+                DrawPrtsVersus(width,height);return;
+            }
             if (!frontReady || frontTransition) { DrawTerminal(width, height); return; }
             if (!terminalEntered) { DrawTerminal(width, height); return; }
             if (NeedsControlSetup || ControlsOpen) { DrawControlSetup(width, height); return; }

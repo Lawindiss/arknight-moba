@@ -60,6 +60,7 @@ public static class UiEffectCacheSmoke
         var type=typeof(LanClient);
         var style=new GUIStyle {font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"),fontSize=13,wordWrap=true};
         type.GetField("depText",Hidden).SetValue(client,style);
+        type.GetField("prText",Hidden).SetValue(client,style);
         type.GetField("depWhiteSmall",Hidden).SetValue(client,style);
         var entry=new ContentEntry{skills=new[]{"one","two","three"},skillDescriptions=new[]{"a long line to wrap"}};
         var method=type.GetMethod("MeasureProfile",Hidden);

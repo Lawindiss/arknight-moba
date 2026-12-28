@@ -176,7 +176,12 @@ namespace AshLan
             float buttons=narrow?w:Mathf.Min(285,w*.39f);
             float x=narrow?edge:width-edge-buttons,step=buttons/3,by=narrow?39:7;
             var back=new Rect(narrow?width-edge-129:x-137,6,129,29);
-            if(GUI.Button(back,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Back);ReturnToTerminal();return;}
+            if(GUI.Button(back,GUIContent.none,GUIStyle.none)){
+#if UNITY_STANDALONE_WIN
+                standardRequested92=false;
+#endif
+                UiSound(UiCue.Back);ReturnToTerminal();return;
+            }
             if(back.Contains(Event.current.mousePosition))DeployFill(back,PrtsGrey);
             GUI.Label(new Rect(back.x+5,back.y,72,29),terminalAlias??"博士",prName);
             GUI.Label(new Rect(back.x+78,back.y,50,29),"返回登录",prThin);
@@ -240,6 +245,10 @@ namespace AshLan
 
         void DrawMapChoices(Rect area,MatchCatalog catalog)
         {
+#if UNITY_STANDALONE_WIN
+            bool show92=CanSelectStandard92;
+            if(!show92 || options.map!=Sanctuary92.Id)standardRequested92=false;
+#endif
             int n=Mathf.Min(3,catalog.maps.Length);
             if(n==0)return;
             float label=area.width>=610?71:0;
@@ -253,8 +262,14 @@ namespace AshLan
                 if(overflow && i==n-1)
                     foreach(var entry in catalog.maps)if(entry.id==options.map){map=entry;break;}
                 var r=new Rect(area.x+label+i*step,area.y,step-6,area.height);
+#if UNITY_STANDALONE_WIN
+                if(show92 && map.id==Sanctuary92.Id){DrawSanctuary92(r);continue;}
+#endif
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none)){
                     options.map=map.id;notice="";
+#if UNITY_STANDALONE_WIN
+                standardRequested92=false;
+#endif
                     UiSound(UiCue.Select);
                     if(map.teamSize!=5)options.scrim=null;
                 }
@@ -428,7 +443,7 @@ namespace AshLan
                 }
                 Label(key+"   "+DisplaySkillName(hero,i)+(extra && hero.id=="talulah"?"  · 自动成长":""),true,icon);
                 if(extra)Label(hero.fourthDescription);
-                else if(i<(hero.skillDescriptions?.Length??0))Label(hero.skillDescriptions[i]);
+                else if(i<(hero.skillDescriptions?.Length??0))Label(SkillDescription123(hero,i));
             }
             profileEntry = hero;
             profileWidth = width;
@@ -607,6 +622,9 @@ namespace AshLan
                     if(DeployButton(DeployCell(new Rect(0,mapY+35,view.width,0),i,cols,33),catalog.maps[i].id==DuelArt220.Id?DuelArt220.Title(DuelArt220.Choice):catalog.maps[i].name,selected:catalog.maps[i].id==options.map))
                     {
                         options.map=catalog.maps[i].id;
+#if UNITY_STANDALONE_WIN
+                        standardRequested92=false;
+#endif
                         if(catalog.maps[i].teamSize!=5)options.scrim=null;
                     }
             }

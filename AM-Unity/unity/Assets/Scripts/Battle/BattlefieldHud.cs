@@ -186,7 +186,11 @@ namespace AshLan
                 // Keep plate clearance independent of the pose. Do not change
                 // BodyHeight, which also drives pointer targeting and impacts.
                 if(hero && (a.sheet!=null || a.red!=null))
+                    #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    p=ActorPoint(area,a,u.Rider125?1.055f:6.74f/BodyHeight(a));
+#else
                     p=ActorPoint(area,a,6.74f/BodyHeight(a));
+#endif
                 else if(u.kind=="tower" && spireSites.ContainsKey(a.root))
                     p=ActorPoint(area,a,(PoolVisible(u)?7.14f:9.02f)/BodyHeight(a));
 #endif
@@ -203,6 +207,13 @@ namespace AshLan
                 if(u.leash170?.returning==true)name="脱战回营";
                 bool health=name!=null && a.neutral!=null;
                 int level=hero?u.level:u.level163;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(u.Ram125)
+                {
+                    level=0;health=true;name="淘气包";
+                    p=ActorPoint(area,a,1.1f);
+                }
+#endif
                 float width=hero?HeroWidth:epic?118:a.neutral!=null?39:u.kind=="tower" || u.kind=="base"?43:21;
                 if(name!=null)
                 {
@@ -438,6 +449,12 @@ namespace AshLan
                 {
                     switch(caster.unit.hero)
                     {
+                        #if !UNITY_EDITOR
+                        case "eyja":
+                            if(!hit.basic && hit.absorbed<=0 && hit.impactSlot46==2 && caster.unit.spring125!=null)
+                                continue;
+                            break;
+#endif
                         case "ray": case "lee":
                             if(!hit.basic && hit.absorbed<=0 && pair.Key!=hit.impactSource &&
                                skills.HasContact46(caster.unit.hero,hit.impactSource,pair.Key,hit.impactSlot46,hit.last))

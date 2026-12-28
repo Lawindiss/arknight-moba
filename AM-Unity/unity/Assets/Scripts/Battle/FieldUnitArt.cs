@@ -200,6 +200,9 @@ namespace AshLan
                     if(u.role=="kaltsit-mon3tr" || WithId(u,"kaltsit201-pet-"))return PetArt;
                     if(u.wisShadow154 || WithId(u,"ew195-shadow") || WithId(u,"wisShadow154") || u.name=="魂灵之影")return "Units/wward";
                     if(u.duskSummon1517 || WithId(u,"dusk1517-") || u.name=="小自在")return "Units/duskSummon1517";
+                    #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(u.Ram125)return "Units/costLamb";
+#endif
                     if(u.role=="costStar" || WithId(u,"eyjaCompanion"))return "Units/costStar";
                     return null;
                 case "construct":case "chess167":

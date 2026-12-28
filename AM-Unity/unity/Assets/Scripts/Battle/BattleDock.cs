@@ -234,13 +234,35 @@ namespace AshLan
             if(me.ResourceLimit>0)DrawDockMeter(new Rect(tx,y+37,102,13),me.ResourceValue,me.ResourceLimit,me.ResourceTint(new Color32(66,131,167,255)),ref dockMana);
         }
 
+        // An absent mask means a legacy snapshot. Keep its original input path.
+        int LearnMask123(Unit me)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(WindowsDock && playingReplay==null && localMatch!=null && room==null && nativeRoom==null)
+                return me?.skill28?.learn123??0;
+#endif
+            return 0;
+        }
+        bool CanRank123(Unit me,int slot)
+        {
+            int mask=LearnMask123(me);
+            return (mask&16)==0 || (uint)slot<4 && (mask&(1<<slot))!=0;
+        }
+        string RankHint123(Unit me)
+        {
+            if(me==null || me.points<=0 || (LearnMask123(me)&15)!=8)return null;
+            bool hotkey=FreeKey53(me,'K');
+            if(me.level>=11 && me.level<16 && me.skillLv?.Length>=3 && me.skillLv[2]==2)
+                return hotkey?"按 K 打开战术，升级被动    ·    R 第三级需 16 级":"菜单 → 战术 → 升级被动    ·    R 第三级需 16 级";
+            return hotkey?"按 K 打开战术，升级被动":"菜单 → 战术 → 升级被动";
+        }
         string DrawDockSkill(Rect tile,int index,Unit me,ContentEntry hero,bool learn)
         {
             // Keep the two summoner captions at indices 3 and 4. The fourth operator skill owns 5.
             bool extra=index==5;
             bool support=index==3 || index==4;
             int i=extra?FourthSkill.Slot:support?index-3:index;
-            if(extra)learn=false;
+            learn=learn && !extra && !support && CanRank123(me,i);
             string action=support?"summon":"skill";
             float size=support?28:Mathf.Min(33,tile.width-7);
             var iconRect=new Rect(Mathf.Round(tile.center.x-size/2),Mathf.Round(tile.y+3+(support?3:0)),size,size);
@@ -268,6 +290,14 @@ namespace AshLan
             else
             {
                 name=DisplaySkillName(hero,i);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(i==2 && me?.spring125!=null && me.hero=="eyja")
+                {
+                    var state=me.spring125;
+                    int t=Mathf.CeilToInt(Mathf.Max(0,state.end-(localView?.time??0)));
+                    name=state.phase==1?"冲刺中":state.phase==2?"骑乘 "+t+"s":state.phase==3?"火山 "+t+"s":"火山";
+                }
+#endif
                 icon=OperatorSkillIcon(hero,i);
             }
             int rank=extra?FourthSkill.Rank(me):me?.skillLv!=null && !support && i<me.skillLv.Length?me.skillLv[i]:0;
@@ -297,6 +327,10 @@ namespace AshLan
             if(!support && i==2 && UlpianRecast.Ready(me,options.team))ReturnLabel(iconRect);
 #if UNITY_STANDALONE_WIN
             if(!support && !TouchInterface && cd<=0 && me?.skill28?.Again(i)==true)recast=true;
+#endif
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(!support && i==2 && me?.spring125?.phase==2)ReturnLabel(iconRect,"骑乘");
+            else
 #endif
             if(recast)ReturnLabel(iconRect,"再施");
             if(!support && i==1 && FourthSkill.ShieldSlash(me))ReturnLabel(iconRect,"反击");
@@ -475,6 +509,16 @@ namespace AshLan
                 var id=i<held?.Length?held[i]:null;
                 var item=shopCatalog.Find(id);
                 bool active=item!=null && item.use!=ShopCatalog.Use.Passive;
+                #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(!string.IsNullOrEmpty(id) && ActiveBook127 && aiming==null &&
+                    Event.current.type==EventType.MouseDown && Event.current.button==1 && r.Contains(dockPointer127))
+                {
+                    SwitchPanel(BattlePanel.Store);
+                    OpenBook127(id);
+                    Event.current.Use();
+                    return;
+                }
+#endif
                 if(active && GUI.Button(r,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Battle);UseShopItem(item,i,me);}
                 if(Event.current.type!=EventType.Repaint)continue;
                 bool hover=r.Contains(Event.current.mousePosition);
@@ -489,6 +533,9 @@ namespace AshLan
                     DeployFill(badge,BattleGold);
                     BattleLabel(badge,localView?.hexMode==true?HexBagKeys22[i]:ShopNumbers[i],prTag,Ink);
                 }
+                #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(ActiveBook127 && r.Contains(dockPointer127))dockHover127=id;
+#endif
                 if(hover && active && PcItems30)
                 {
                     string reason=EquipmentState30.Block(me,i,item.entry);
@@ -556,9 +603,15 @@ namespace AshLan
                 bool keyed=RestoreKey53(me);
                 if(me?.healCd>0)
                 {
-                    var icon=new Rect(restoreButton.center.x-13,restoreButton.y+4,26,26);
+                    // Count from the authoritative timer, including resets and the drone.
+                    var icon=new Rect(restoreButton.x+1,restoreButton.y+1,restoreButton.width-2,32);
                     Glass(icon,DockInk,1);
-                    BattleLabel(icon,restoreClock53.Get(Mathf.CeilToInt(me.healCd),"",""),dockBadge,Color.white);
+                    var seconds=new Rect(icon.x+1,icon.y+8,icon.width-2,21);
+                    BattleLabel(seconds,restoreClock53.Get(Mathf.CeilToInt(me.healCd)),dockTime,Color.white);
+                    var bar=new Rect(icon.x+1,icon.yMax-3,icon.width-2,2);
+                    DeployFill(bar,DockLine);
+                    bar.width*=Mathf.Clamp01(me.healCd/42f);
+                    DeployFill(bar,PrtsCyan);
                 }
                 if(keyed)
                 {
@@ -603,8 +656,13 @@ namespace AshLan
                 hint=FreeCamera && FollowF128(hero?.id,MouseScheme)?"F2 切换镜头    按住 F1 跟随    "+KeyWord(LayoutKeys(hero.id,false)[1])+(hero.id=="talulah"?" 开盾或反击":" 施放第二技能"):
                     FreeCamera?"F2 切换镜头    移到屏幕边缘或中键拖动    按住空格跟随，松开停留":
                     "F2 切换镜头    按住小地图左键拖动查看，松开回到角色";
-            if(hint==null && aiming=="skill" && RosterAim52(me))hint="逐夜烁光    左键指向施放    Tab 战绩点选敌方头像    Esc 取消";
+            if(hint==null && aiming=="skill" && RosterAim52(me))
+                hint=LearnMask123(me)!=0?"逐夜烁光    选择敌方头像传送    Esc 取消":
+                    "逐夜烁光    左键指向施放    Tab 战绩点选敌方头像    Esc 取消";
 #if UNITY_STANDALONE_WIN
+            #if !UNITY_EDITOR
+            if(hint==null && aiming==null && me?.healing128==true)hint="进取之心    站定自动治疗    ·    点选受伤友方指定目标";
+#endif
             if(hint==null && !TouchInterface && aiming==null && me?.NearlWait52>0)
                 hint=nearlClock52.Get(Mathf.CeilToInt(me.NearlWait52),"逐夜烁光预警    "," 秒后落地    受到敌方攻击将中断");
 #endif
@@ -644,6 +702,8 @@ namespace AshLan
             if(me!=null && !me.alive)hint=respawnCaption.Get(Mathf.CeilToInt(me.respawn),"等待复活    "," 秒");
             if(!TouchInterface && hint==null && me?.alive==true && playingReplay==null)
                 hint=battlefield?.BrushCaption34;
+            if(hint==null && aiming==null && me?.alive==true && !tactics && !store && !score)
+                hint=RankHint123(me);
             if(nativeRoom?.Reconnecting==true)hint="正在重连房主…";
             if(string.IsNullOrEmpty(hint) || ShowBattleNotice)return;
             dockTip.text=hint;

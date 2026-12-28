@@ -333,13 +333,57 @@ namespace AshLan
             return new Rect(0,0,Screen.width/scale,Screen.height/scale);
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // Match the offline global picker. The scoreboard confirms the current
+        // roster ID through RosterOrder52; never aim at a hidden unit's position.
+        bool OpenNearlTargets123D()
+        {
+            if(!PcBattle53 || localMatch==null || room!=null || nativeRoom!=null ||
+               connected || !string.IsNullOrEmpty(token) || playingReplay!=null)return false;
+            var me=InputCaster();
+            if(me?.hero!="nearl2")return false;
+
+            ResetCursorAttack();
+            desktopSuggestion=null;
+            string reason=null;
+            if(!me.alive || me.stun>0)reason="当前无法施放逐夜烁光";
+            else if(me.skillLv==null || me.skillLv.Length<=2 || me.skillLv[2]<=0)reason="逐夜烁光尚未学习";
+            // A training level jump can unlock R before the 5s spawn fence expires.
+            else if(localView.training176!=null && localView.time+3f<5f)
+                reason="开局泉水保护，请稍后施放";
+            else if(me.skill28?.cost?.Length>2 && me.mp<me.skill28.cost[2])reason="法力不足";
+            else if(localView.roster==null || !System.Array.Exists(localView.roster,row=>RosterTarget52(me,row)))
+                reason="当前没有存活的敌方干员";
+            if(reason!=null)
+            {
+                DismissDesktopAim(Time.frameCount);
+                UtilityTip53(reason);
+                return true;
+            }
+            if(!score)SwitchPanel(BattlePanel.Score);
+            suppressLeftFrame=Time.frameCount;
+            return true;
+        }
+#endif
+
         // Desktop keys and skill tiles share the same two-stage targeting.
         // The initial mouse position only anchors the suggested preview.
         void BattleHotkey(string action, int index)
         {
             if(action=="skill" && (uint)index<2 && CompanionSkillKey26(index))return;
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(InputCaster()?.Rider125==true)
+            {
+                aiming=null;cooldownTip="骑乘中 · 仅可移动，火山自动索敌";
+                cooldownTipUntil=Time.unscaledTime+.72f;
+                return;
+            }
+#endif
             if(!Aim(action,index))return;
             if(!TouchInterface)UiSound(UiCue.Battle);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(action=="skill" && index==2 && OpenNearlTargets123D())return;
+#endif
             if(!TouchInterface)
             {
                 DesktopBattleArea(out var cursor);
@@ -362,7 +406,10 @@ namespace AshLan
                 if(shape!="self" && shape!="selfCircle" && shape!="buff")return;
                 // Self casts do not depend on the current cursor or a picked unit.
                 var me=System.Array.Find(localView.units,u=>u.id==LocalId);
-                battlefield?.ShowSkillPulse(index,guide);
+                #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(me.hero!="eyja" || index!=2 || me.spring125?.phase!=2)
+#endif
+                    battlefield?.ShowSkillPulse(index,guide);
                 aiming=null;
                 Order(new BattleOrder{type=action,i=index,slot=index,x=me.x,z=me.z,
                     p=new Point{x=me.x,z=me.z}});
@@ -531,6 +578,9 @@ namespace AshLan
             if ((uint)button > 1 || !ClaimDesktopPress(button, false, Time.frameCount)) return;
             if(button==0 && ConfirmSuggestion(Event.current.mousePosition))return;
             if(CompanionPress26(button,DesktopBattleArea(out _),Event.current.mousePosition))return;
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(button==0 && PointPatient128(DesktopBattleArea(out _),Event.current.mousePosition,true))return;
+#endif
             ApplyBattlePress(button, point, enemy);
         }
 

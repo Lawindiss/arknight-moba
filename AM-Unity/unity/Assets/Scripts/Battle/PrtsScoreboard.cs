@@ -79,6 +79,9 @@ namespace AshLan
                 }
             }
             // Keep all ten rows on a standard PC viewport, with a scroll fallback on short windows.
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            string gear127=PointScore127(roster,viewport,w,heading,row);
+#endif
             RosterPress52(picker,viewport,w*.198f,heading,row);
             scoreScroll=GUI.BeginScrollView(viewport,scoreScroll,new Rect(0,0,w,content));
             if(Event.current.type==EventType.Repaint)
@@ -110,6 +113,9 @@ namespace AshLan
                 }
             }
             GUI.EndScrollView();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            Hover127(gear127,width,height,false);
+#endif
         }
 
         string ScoreOperatorName(string hero)
@@ -161,6 +167,10 @@ namespace AshLan
                 if(u.items==null || i>=u.items.Length || string.IsNullOrEmpty(u.items[i]))continue;
                 var icon=media.VisibleIcon(u.items[i]);
                 if(icon!=null)GUI.DrawTexture(tile,icon,ScaleMode.ScaleToFit);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                else if(Item127(u.items[i]) is EquipmentBook127.Page info)
+                    BattleLabel(tile,info.name.Substring(0,1),prTab,Color.white);
+#endif
             }
         }
     }

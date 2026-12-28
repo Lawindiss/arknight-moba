@@ -34,6 +34,13 @@ namespace AshLan
                 tacticText=TerminalText(12,Color.white,true);
                 tacticLabel=TerminalText(11,Color.white,true,TextAnchor.MiddleCenter);
             }
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(PracticePanelVisible27 && me!=null && practiceUi27.advanced && height>=438 && width>=730)
+            {
+                DrawConsole109(width,height,me);
+                return;
+            }
+#endif
             float w=Mathf.Min(width-32,750);
             float x=Mathf.Round((width-w)*.5f);
             bool blue=options.team=="A";
@@ -55,6 +62,14 @@ namespace AshLan
             GUI.Label(new Rect(x+54,y+21,125,15),"COMBAT  /  TACTICS",prSub);
             DeployFill(new Rect(x+w-143,y+10,32,19),PrtsPale);
             GUI.Label(new Rect(x+w-143,y+10,32,19),"Esc",prLight);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(PracticePanelVisible27 && me!=null && height>=438 && width>=730 &&
+                TacticButton(new Rect(x+w-310,y+3,148,32),"打开训练面板"))
+            {
+                practiceUi27.advanced=true;
+                GUI.FocusControl(null);
+            }
+#endif
             if(TacticButton(new Rect(x+w-104,y+3,104,32),"返回战场",true))
                 SwitchPanel(BattlePanel.None);
             if(me==null)return;
@@ -133,6 +148,9 @@ namespace AshLan
         void SetTeamTacticalAi(bool enabled)=>Order(new BattleOrder{type="costAi159G",enabled=enabled});
         static Rect TacticCell(float w,float y,int i)=>new Rect((i%3)*(w+6)/3,y+(i/3)*37,(w-12)/3,31);
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        static readonly string[] PassiveLabels123={"升级被动 0/5","升级被动 1/5","升级被动 2/5","升级被动 3/5","升级被动 4/5"};
+#endif
         bool TacticButton(Rect r,string label,bool prime=false)
         {
             bool hit=GUI.Button(r,GUIContent.none,GUIStyle.none);
@@ -166,9 +184,13 @@ namespace AshLan
                 GUI.Label(new Rect(71,32,112,18),tacticPoints.Get(me.points,"技能点   "),prName);
             }
             float right=w-10;
-            if(me.points>0)
+            if(me.points>0 && CanRank123(me,3))
             {
-                if(TacticButton(new Rect(right-96,14,96,34),"升级被动",true))
+                string label="升级被动";
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if((LearnMask123(me)&16)!=0)label=PassiveLabels123[Mathf.Clamp(me.skill28.passive123,0,4)];
+#endif
+                if(TacticButton(new Rect(right-96,14,96,34),label,true))
                     Order(new BattleOrder{type="learn",i=3});
                 right-=102;
             }

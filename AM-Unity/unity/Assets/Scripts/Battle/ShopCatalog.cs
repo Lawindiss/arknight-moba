@@ -233,6 +233,9 @@ namespace AshLan
 
         void ResetShopEditor()
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            ResetReview111();
+#endif
             StopPlans59();
             shopDraft.Clear();
             draftEdited=false;
@@ -453,6 +456,9 @@ namespace AshLan
             BattleLabel(new Rect(x,y+161,266,21),emptyPlan && autoEquipWanted?"应用出装后可自动购买":ShopStatus(me),shopSmall,BattleGold);
         }
 
+        #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool gridRect127;
+#endif
         void DrawShopBag(float x,float y,float height,Unit me)
         {
             var held=me.items??Array.Empty<string>();
@@ -460,8 +466,21 @@ namespace AshLan
             DrawShopSection(new Rect(x-10,y-5,286,height-y-3));
             BattleLabel(new Rect(x,y,110,23),"已购装备",battleText,BattleWhite);
             var selected=bagSlot<0?null:shopCatalog.Find(held[bagSlot]);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(ActiveBook127)
+            {
+                var chosen=selected?.entry.id??previewItem??(held.Length>0?held[0]:null);
+                if(ShopButton(new Rect(x+70,y,68,23),"详情",chosen!=null))OpenBook127(chosen);
+                if(selected==null)BattleLabel(new Rect(x+145,y,121,23),"右键装备可查合成",shopSmall,BattleDim);
+            }
+#endif
             if(selected==null)
+            {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(!ActiveBook127)
+#endif
                 BattleLabel(new Rect(x+90,y,176,23),"选择装备可使用或出售",shopSmall,BattleDim);
+            }
             else
             {
                 if(selected.use!=ShopCatalog.Use.Passive && ShopButton(new Rect(x+142,y,60,23),
@@ -476,6 +495,11 @@ namespace AshLan
             {
                 var r=new Rect(x+i*45,y+29,41,41);
                 string id=i<held.Length?held[i]:null;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(id!=null && r.Contains(Event.current.mousePosition) && ActiveBook127 &&
+                    Event.current.type==EventType.MouseDown && Event.current.button==1)
+                {OpenBook127(id);Event.current.Use();}
+#endif
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none))
                 {
                     bagSlot=id==null || i==bagSlot?-1:i;
@@ -505,6 +529,10 @@ namespace AshLan
             BattleLabel(new Rect(x+194,y+81,72,26),amount,shopName,BattleGold);
             var details=new Rect(x,y+109,266,Mathf.Max(22,height-y-124));
             string description=entry.desc??entry.category;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            var info127=Item127(entry.id);
+            if(info127!=null)description=(info127.active==null?"":info127.active+"\n")+info127.brief;
+#endif
             if(PcItems30 && selected!=null && selected.use!=ShopCatalog.Use.Passive)
             {
                 var reason=EquipmentState30.Block(me,bagSlot,entry);
@@ -568,6 +596,15 @@ namespace AshLan
             var e=item.entry;
             var face=new Rect(card.x,card.y,card.width,card.height-23);
             var buy=new Rect(card.x+4,face.yMax,card.width-8,20);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(ActiveBook127 && Event.current.type==EventType.MouseDown && Event.current.button==1 &&
+                card.Contains(Event.current.mousePosition) && gridRect127)
+            {OpenBook127(e.id);Event.current.Use();return;}
+            bool lookup111=prtsStore && showLinks111 && links111.Has(e.id);
+            var help111=lookup111?LookupRect111(ref buy):default;
+            if(lookup111 && GUI.Button(help111,GUIContent.none,GUIStyle.none) && links111.Select(e.id,true))
+                UiSound(UiCue.Toggle);
+#endif
             bool hover=face.Contains(Event.current.mousePosition);
             if(GUI.Button(face,GUIContent.none,GUIStyle.none))
             {
@@ -584,6 +621,9 @@ namespace AshLan
             if(prtsStore)
             {
                 PaintPrtsShopCard(card,buy,item,quote,cost,position,recommended,hover,available,blocked);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(lookup111)PaintLookup111(help111,e.id);
+#endif
                 return;
             }
 #endif
@@ -621,6 +661,9 @@ namespace AshLan
             int rows=(found.Count+columns-1)/columns;
             float cell=width/columns;
             storeScroll.y=ShopCatalog.Window(rows,view.height,storeScroll.y,out _,out _);
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            gridRect127=view.Contains(Event.current.mousePosition);
+#endif
             storeScroll=GUI.BeginScrollView(view,storeScroll,new Rect(0,0,width,rows*ShopCatalog.RowHeight),false,true);
             storeScroll.y=ShopCatalog.Window(rows,view.height,storeScroll.y,out int first,out int end);
             for(int i=first*columns;i<Mathf.Min(end*columns,found.Count);i++)

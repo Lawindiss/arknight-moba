@@ -135,6 +135,9 @@ namespace AshLan
                     CallUtf8(null,draft,draft.Length);
                     CallUtf8(null,studio,studio.Length);
                     CallUtf8(null,bridge,bridge.Length);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(soloReady87)Call(null,SpringRules125.Source);
+#endif
                     Catalog=JsonUtility.FromJson<MatchCatalog>(CallUtf8("ashCatalog",config,config.Length));
                     return true;
                 }
@@ -148,13 +151,25 @@ namespace AshLan
             catch { Dispose(); throw; }
         }
 
-        internal Task<(MapData map, Snapshot view)> ScheduleBegin(MatchOptions options,bool solo87=false)
+        internal Task<(MapData map, Snapshot view)> ScheduleBegin(MatchOptions options,bool solo87=false,byte[] standard92=null)
         {
             // Capture menu choices on the main thread before crossing the VM queue.
             var json=JsonUtility.ToJson(options);
             return owner.Submit(()=>
             {
-                var map=JsonUtility.FromJson<Config>(Call(BeginEntry87(solo87),json)).map;
+                string reply;
+                string entry=BeginEntry87(solo87);
+#if UNITY_STANDALONE_WIN
+                if(standard92!=null)
+                {
+                    if(!solo87 || !Sanctuary92.Review)throw Sanctuary92.Damaged();
+                    var bytes=Sanctuary92.Envelope(json,standard92);
+                    reply=CallUtf8(entry=="ashBeginSolo87"?"ashBeginStandardSolo92":"ashBeginStandard92",bytes,bytes.Length-1);
+                }
+                else
+#endif
+                reply=Call(entry,json);
+                var map=JsonUtility.FromJson<Config>(reply).map;
                 // Seed the same decoder used for the first live tick while the
                 // deployment screen is up. Zero steps cannot advance the match.
                 var view=frames.Decode(CallUtf8("ashDeltaStep",ShortSteps[0],1))
@@ -265,6 +280,11 @@ namespace AshLan
         internal string DrainReplayPart(int budget) => CallUtf8("ashDrainReplayPart",ShortSteps[budget],1);
         public string FinishReplay() => Call("ashFinishReplay","null");
         public ContentEntry UnlockedHero(string hero="theresis")=>JsonUtility.FromJson<ContentEntry>(Call("ashUnlockedHero",Quote(hero)));
+#if UNITY_STANDALONE_WIN
+        internal string BeginSoloDraft110(MatchOptions options)=>Call("ashStartSoloDraft110",JsonUtility.ToJson(options));
+        internal string ChooseLane110(string draftId,string lane)=>
+            Call("ashSetSoloLane110","{\"id\":"+Quote(draftId)+",\"lane\":"+Quote(lane)+"}");
+#endif
         public string BeginDraft(MatchOptions options)=>Call("ashStartDraft",JsonUtility.ToJson(options));
         public string DraftUpdate(string input)=>Call("ashDraftUpdate",input);
         public string EditMap(string key)=>Call("ashEditMap",Quote(key));

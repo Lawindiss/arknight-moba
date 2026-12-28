@@ -17,6 +17,10 @@ namespace AshLan
         internal static SkillFootprint For(Unit me,int slot,AimShape guide)
         {
             var s=new SkillFootprint {reach=guide?.range??0,radius=guide?.radius??0,angle=guide?.angle??0};
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(me?.dioReach126>0 && slot==0 && guide?.shape=="line")
+            {s.area=SkillArea.Strip;s.fixedLength=true;s.reach=me.dioReach126;s.radius=1.9f;return s;}
+#endif
             if(guide?.shape=="hexWater"){s.area=SkillArea.Sector;s.fixedLength=true;return s;}
             if(guide?.shape=="hexArea"){s.area=SkillArea.Disk;return s;}
             if(slot==FourthSkill.Slot && FourthSkill.Has(me?.hero))
@@ -44,6 +48,10 @@ namespace AshLan
                     else {s.area=SkillArea.Strip;s.radius=slot==0?2.2f:1.5f;s.fixedLength=true;}
                     break;
                 case "eyja":
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(slot==2 && me?.spring125!=null && me.spring125.phase!=2)
+                    {s.area=SkillArea.Strip;s.fixedLength=true;s.reach=18;s.radius=2.1f;break;}
+#endif
                     s.area=slot==1?SkillArea.Disk:SkillArea.Empower;
                     // Empowered basic attacks use the buffed range plus
                     // Match.attack's one-unit target allowance.

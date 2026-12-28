@@ -83,6 +83,9 @@ namespace AshLan
             public Weapon weapon;
             public float duration;
             public bool contact;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            public bool dawn,miss;
+#endif
             public SkillLibrary.Clip clip;
         }
         readonly List<Strike> strikes=new List<Strike>(16);
@@ -95,6 +98,15 @@ namespace AshLan
             {
                 var s=strikes[i];
                 var e=s.launch;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(s.dawn)
+                {
+                    var caster=Visible(e.from);
+                    if(snapshot.solo102?.enabled!=true || snapshot.time-e.time>=s.duration ||
+                       caster?.hero!=e.hero || !caster.alive || (!s.miss && Visible(e.to)==null))strikes.RemoveAt(i);
+                    continue;
+                }
+#endif
                 if(snapshot.time-e.time>=s.duration || Visible(e.from)?.hero!=e.hero || Visible(e.to)==null)
                     strikes.RemoveAt(i);
             }
@@ -106,6 +118,15 @@ namespace AshLan
 #endif
                 // The selected projectile owns its launch and impact, not a second weapon atlas.
                 if(snapshot.hexMode && !string.IsNullOrEmpty(e.hexProjectile206))continue;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(snapshot.solo102?.enabled==true && e.type=="attack" && e.hero=="mlynar" && e.slot==2)
+                {
+                    // Silent rows are damage destinations, not additional swings.
+                    lastLaunch=e.id;
+                    if(!e.silent)LaunchDawn123(e);
+                    continue;
+                }
+#endif
                 bool heal=e.type=="kaltsit201" && e.action=="healStart";
                 bool hit=e.type=="hit" && e.audioSlot<0 && (e.n>0 || e.absorbed171>0) && library.Contact(e.hero)!=null;
                 if(!hit && !heal && (e.type!="attack" || !e.attackLaunched188 || e.attack188Id<=0))continue;
@@ -127,6 +148,46 @@ namespace AshLan
             }
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        void LaunchDawn123(CombatEvent e)
+        {
+            var owner=Visible(e.from);
+            if(owner?.hero!="mlynar" || owner.kind!="hero" || !owner.alive)return;
+            bool miss=e.whiff && string.IsNullOrEmpty(e.to);
+            if(!miss && (!e.attackLaunched188 || e.attack188Id<=0 || Visible(e.to)==null ||
+                owner.attack188?.id==e.attack188Id && owner.attack188.phase=="cancelled"))return;
+            var start=miss?new Vector2(owner.x,owner.z):new Vector2(e.ox,e.oz);
+            var axis=new Vector2(e.x,e.z)-start;
+            if(axis.sqrMagnitude<.01f)axis=owner.face<0?Vector2.left:Vector2.right;
+            float flight=Mathf.Clamp(e.flight40>0?e.flight40:axis.magnitude/55f,.08f,.32f);
+            float duration=inkSolo124 && ready124?.58f:flight+.145f;
+            if(snapshot.time-e.time>=duration)return;
+            if(strikes.Count==32)strikes.RemoveAt(0);
+            strikes.Add(new Strike{launch=e,start=start,axis=axis,dawn=true,miss=miss,duration=duration});
+        }
+
+        // Existing projected arc primitive. Its centreline is at x=.64+.21*t
+        // in local blade space. Keep that bright edge on the confirmed path.
+        void DrawDawn123(Strike s,float age)
+        {
+            if(inkSolo124 && ready124){DawnSweep124(s,age);return;}
+            float flight=s.duration-.145f;
+            float travel=Mathf.Clamp01(age/flight);
+            float alpha=(viewer==s.launch.from?1f:.78f)*(1-Mathf.SmoothStep(0,1,(age-flight)/.145f));
+            var tip=Vector3.Lerp(Ground(s.start),Ground(s.start+s.axis),travel)+camera.transform.up*2.36f;
+            if(!OnScreen(tip,7))return;
+            var rot=Billboard(s.axis);
+            var forward=rot*Vector3.right;
+            float span=Mathf.Lerp(6.2f,10.8f,Mathf.SmoothStep(0,1,travel));
+            float phase=.31f+.30f*travel;
+            var center=tip-forward*((.64f+.21f*phase)*span*.5f);
+            pool.Draw(center,rot,new Vector2(span,span*1.28f),
+                new Vector4(4,phase,1.29f,0),new Color(1,.48f,.045f,alpha),fixedOrder:BattleEffectPool.ImpactOrder-1);
+            pool.Draw(center-forward*.44f,rot,new Vector2(span,span*.98f),
+                new Vector4(4,phase,.99f,0),new Color(1,.85f,.34f,alpha*.69f),fixedOrder:BattleEffectPool.ImpactOrder-1);
+        }
+#endif
+
         void DrawStrikes(float now)
         {
             foreach(var s in strikes)
@@ -135,6 +196,9 @@ namespace AshLan
                 var w=s.weapon;
                 float t=(now-e.time)/s.duration;
                 if(t<0 || t>=1)continue;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(s.dawn){DrawDawn123(s,now-e.time);continue;}
+#endif
                 var end=s.start+s.axis;
                 // The sprite stands along camera up. World up alone projects
                 // close to the feet in the tactical camera.

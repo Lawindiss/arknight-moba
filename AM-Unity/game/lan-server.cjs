@@ -54,6 +54,11 @@ const createDraft149s=function createDraft149s(options={}) {
  const teamSize=options.teamSize===1?1:5,fillAI=options.fillAI!==false;
  const laneRules163=teamSize===5,laneHeroes163=AI_POOL167.lanes;
  function chooseLane163(seat,hero){return AI_POOL167.draftRole(seat,seats,hero);}
+ function setLane163(id,lane){
+  const seat=seats.find(s=>s.id===id);if(!laneRules163||!seat||seat.bot||seat.hero)return false;
+  if(lane!=='auto'&&!Object.hasOwn(laneHeroes163,lane))return false;
+  seat.lane163=lane==='auto'?null:lane;revision++;return true;
+ }
  const summonsPool=['flash','heal','ghost','barrier','ignite','exhaust','smite'];
  const validSummons=v=>Array.isArray(v)&&v.length===2&&v.every(s=>summonsPool.includes(s))&&v[0]!==v[1];
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -154,6 +159,7 @@ const createDraft149s=function createDraft149s(options={}) {
  }
  function roster(){if(phase!=='complete')throw Error('阵容尚未确认');return seats.map(s=>({id:s.id,team:s.team,index:s.index,name:s.name,hero:s.hero,bot:s.bot,connected:!s.bot,dukeTrialUnlocked:s.dukeTrialUnlocked===true,theresisTrialUnlocked:s.theresisTrialUnlocked===true,lane163:s.lane163||null,summons:s.summons.slice()}));}
  startTurn(clock);
+ if(options.soloLane110===true && laneRules163)return {snapshot,choose,confirm,tick,roster,setLane163};
  return {snapshot,choose,confirm,tick,roster};
 };
 /* DRAFT_PREVIEW149X server */

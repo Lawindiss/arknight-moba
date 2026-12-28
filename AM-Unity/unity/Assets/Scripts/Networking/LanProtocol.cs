@@ -45,6 +45,9 @@ namespace AshLan
     [Serializable] public class Logos
     {
         public bool[] canEvolve;
+#if UNITY_STANDALONE_WIN
+        public bool[] evolved;
+#endif
         public bool Qactive,Eactive,Ractive;
         public string ETarget;
         public float Eremaining,Rremaining;

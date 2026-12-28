@@ -48,7 +48,7 @@ namespace AshLan
             #if UNITY_STANDALONE_WIN
             // ConfigurePlayerCamera runs after the first public snapshot.
             // An extra horizon would cover the city below this suspended deck.
-            if(!playerCamera && !skyVisible)CreateHorizon();
+            if(!playerCamera && !skyVisible && sanctuaryChart92==null)CreateHorizon();
 #else
             if(!playerCamera)CreateHorizon();
 #endif

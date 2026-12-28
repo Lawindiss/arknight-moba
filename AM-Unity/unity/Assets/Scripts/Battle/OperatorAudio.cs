@@ -19,7 +19,7 @@ namespace AshLan
         sealed class OperatorVoice
         {
             public AudioSource source;
-            public string actor,cast;
+            public string actor,cast,birthKind91;
             public int attack;
             public bool own;
             public double ends;
@@ -226,7 +226,7 @@ namespace AshLan
             {
                 var v=courtVoices[i];
                 if(!all && v.ends>now && units.TryGetValue(v.actor,out var actor) &&
-                    actor.alive && actor.hero=="duke234")continue;
+                    actor.alive && (v.birthKind91==null?actor.hero=="duke234":actor.kind==v.birthKind91))continue;
                 courtVoices.RemoveAt(i);
                 v.source.Stop();
                 v.source.clip=null;
@@ -235,9 +235,9 @@ namespace AshLan
             }
         }
 
-        void CourtSound(CombatEvent e,Unit actor,Snapshot snapshot)
+        void CourtSound(CombatEvent e,Unit actor,Snapshot snapshot,Unit birth91=null)
         {
-            if(actor?.hero!="duke234" || actor.kind!="hero" || !actor.alive || e.silent ||
+            if(actor==null || (actor.hero!="duke234" && birth91==null) || actor.kind!="hero" || !actor.alive || e.silent ||
                 !string.IsNullOrEmpty(snapshot.winner) || e.time>clock+.1f)return;
             string first,release=null;
             float volume,delay=0,releaseVolume=0;
@@ -275,7 +275,9 @@ namespace AshLan
             void PlayCue(AudioClip cue,float level,float wait)
             {
                 var v=spareVoices.Count>0?spareVoices.Pop():new OperatorVoice{source=source.gameObject.AddComponent<AudioSource>()};
-                v.actor=actor.id;
+                // During possession the visible newborn owns this brief sound, not the borrowed body.
+                v.actor=birth91?.id??actor.id;
+                v.birthKind91=birth91?.kind;
                 v.ends=AudioSettings.dspTime+wait+cue.length;
                 v.source.playOnAwake=false;
                 v.source.enabled=true;

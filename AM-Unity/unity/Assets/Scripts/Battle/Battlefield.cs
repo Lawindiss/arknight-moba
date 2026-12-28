@@ -126,6 +126,27 @@ namespace AshLan
         float nextFog;
         Vector2 fogOrigin;
         bool selfInBrush;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // The PC simulation projects enemy ground activations as a visible minion point.
+        // Keep that condition for the rest of the effect, including polygon brush.
+        bool GearGroundVisible119(float x,float z,WorldEffect[] sources)
+        {
+            if(sources==null||sources.Length==0)return false;
+            Brush hide=null;
+            foreach(var brush in brushes)
+                if(brush!=null&&InsideBrush(brush,x,z)){hide=brush;break;}
+            if(hide==null)return true;
+            foreach(var src in sources)
+            {
+                if(src==null || !(src.r>=0&&src.r<1024))continue;
+                double dx=(double)src.x-x,dz=(double)src.z-z;
+                double d=dx*dx+dz*dz;
+                if(d<=(double)src.r*src.r && (InsideBrush(hide,src.x,src.z)||
+                    src.detectR>0 && d<=(double)src.detectR*src.detectR))return true;
+            }
+            return false;
+        }
+#endif
         internal string BrushCaption34=>Snapshot.BrushHint34(current?.brush34??0,selfInBrush);
         float attackRangeUntil;
         float lastCursorShot=float.NegativeInfinity;
@@ -270,6 +291,9 @@ namespace AshLan
 #endif
             effects=new VivianaPresentation(scene.transform,camera,Height);
             skills=new SkillPresentation(scene.transform,camera,Height);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            skills.ItemGroundVisible119=GearGroundVisible119;
+#endif
 #if UNITY_STANDALONE_WIN
             skills.laserHeight51=LaserHeight51;
 #endif
@@ -786,6 +810,9 @@ namespace AshLan
             Load(hero);
             skills.Prepare(hero,prime:current==null);
 #if UNITY_STANDALONE_WIN
+            #if !UNITY_EDITOR
+            if(current==null && hero=="eyja"){PrepareUnitArt("Units/costLamb");PrepareRide125();}
+#endif
             if(current==null && hero=="duke234")PrepareMist();
             // QueueCompanions requests the atlas, but the first clone still needs its Sprite.
             if(current==null && hero=="theresis" && AutumnEffects.PrimeEnabled)PrepareUnitArt(ShadeArt);
@@ -831,7 +858,7 @@ namespace AshLan
         {
             // Only structures in the first, team-filtered snapshot. The pool requires
             // the live SyncCourt flag and remains on its normal activation path.
-            if(current!=null || (!courtRoom && !skyRoom) || !u.alive || u.dukePool234 ||
+            if(current!=null || (!courtRoom && !skyRoom && sanctuaryChart92==null) || !u.alive || u.dukePool234 ||
                (u.kind!="base" && u.kind!="tower") || actors.ContainsKey(u.id))return;
             var actor=Spawn(u,team);
             if(u.kind=="tower")
@@ -949,7 +976,7 @@ namespace AshLan
 
         public void Sync(Snapshot view,string team,string self) => SyncProjected57(view,team,self,null);
 
-        internal void SyncProjected57(Snapshot view,string team,string self,string replayPerspective)
+        internal void SyncProjected57(Snapshot view,string team,string self,string replayPerspective,bool pcItems117=false)
         {
             bool teamChanged=lastTeam!=team;
             if(current!=null && (teamChanged || view.time<current.time))ResetPresentation();
@@ -985,6 +1012,9 @@ namespace AshLan
             float previousTime=current==null?float.NegativeInfinity:current.time;
             var previousUnits=current?.units;
             current=view;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            chestPrefix123=TrialChestPrefix123(view,team,self,replayPerspective,pcItems117);
+#endif
             selfDead=me?.kind=="hero" && !me.alive;
             UpdateDeathView();
             minimapDirty=true;
@@ -1057,6 +1087,9 @@ namespace AshLan
                 if(followAlive && u.id==self){followedActor=a;followPoint=a.root.transform.position;}
                 bool hero=a.walkDistance>0;
                 bool travelling=hero && a.stride.Observe(a.unit,u,span);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(u.Rider125 && a.unit?.Rider125!=true)a.stride.ActionFacing(u.face<0);
+#endif
                 if(u.hexKnight206 && u.alive && a.unit!=null && u.anim=="idle" && Mathf.Abs(u.x-a.unit.x)>.02f)
                     a.image.flipX=u.x<a.unit.x;
                 a.unit=u;
@@ -1096,12 +1129,21 @@ namespace AshLan
                 else if(u.hexKnight206)SampleTideKnight(a,view);
                 else if(a.art==PetArt)SamplePet(a,view,previousTime);
                 else if(a.art==ShadeArt)SampleShade(a,view,previousTime);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                else if(u.Ram125)PoseRam125(a,view);
+#endif
                 else a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling,skip,priorSequence);
                 DrawPose(a,0);
                 if(hero && a.pose.row==2)a.motion.RecoverAim(u,view.units);
                 if(hero && a.pose.row>1)a.stride.ActionFacing(a.pose.row==2?a.motion.AttackLeft(u):u.face<0);
                 bool left=u.hexKnight206?a.image.flipX:hero?a.stride.Left:u.face<0;
-                if(a.image.flipX!=left)a.image.flipX=left;
+                if(a.image.flipX!=left)
+                {
+                    a.image.flipX=left;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(u.Rider125)DrawPose(a,0);
+#endif
+                }
             }
             removed.Clear();
             foreach(var pair in actors)
@@ -1128,10 +1170,10 @@ namespace AshLan
                 trial70.span=span;
                 return;
             }
-            SyncLayers70(view,team,self,me,skip,previousTime,span);
+            SyncLayers70(view,team,self,me,skip,previousTime,span,pcItems117);
         }
 
-        void SyncLayers70(Snapshot view,string team,string self,Unit me,int skip,float previousTime,float span)
+        void SyncLayers70(Snapshot view,string team,string self,Unit me,int skip,float previousTime,float span,bool pcItems117=false)
         {
 #endif
 #if UNITY_STANDALONE_WIN
@@ -1141,7 +1183,7 @@ namespace AshLan
             // The first skill draw needs the current visible sprite and its animation phase.
             SyncCompanions(view,previousTime,span);
 #endif
-            skills.Sync(view,team,self);
+            skills.Sync(view,team,self,pcItems117);
             SyncRed(view,previousTime);
 #if !UNITY_STANDALONE_WIN
             SyncCompanions(view,previousTime,span);
@@ -1254,6 +1296,15 @@ namespace AshLan
             }
             int frame=Mathf.Min(sheet.columns-1,Mathf.FloorToInt(phase*sheet.columns));
             bool differentFrame=actor.lastDrawnRow!=row || actor.lastDrawnFrame!=frame;
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            int rideFrame=RideFrame125(actor,current.time+elapsed);
+            if(rideFrame>=0)
+            {
+                row=-2;frame=rideFrame;
+                if(actor.lastDrawnRow!=row||actor.lastDrawnFrame!=frame)actor.image.sprite=poses125[frame];
+            }
+            else
+#endif
             if(sheet.prefab!=null)
             {
                 var clip=sheet.prefab.motions[row];
@@ -1269,9 +1320,12 @@ namespace AshLan
             {
                 actor.image.sprite=sheet.Frame(row,frame);
             }
-            int metadataRow=actor.neutral!=null?actor.pose.row:row;
+            int metadataRow=actor.neutral!=null?actor.pose.row:Mathf.Max(0,row);
             float scale=sheet.clips!=null?sheet.clips[metadataRow].scale:1;
             scale=scale>0?scale:1;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(rideFrame>=0)scale=RideSpan125/actor.baseScale.x;
+#endif
             if(actor.drawnScale!=scale)
             {
                 actor.drawnScale=scale;
@@ -1287,6 +1341,20 @@ namespace AshLan
             if(actor.shadow!=null && actor.shadowAlive!=actor.unit.alive)
                 actor.shadow.enabled=actor.shadowAlive=actor.unit.alive;
             actor.lastDrawnRow=row;actor.lastDrawnFrame=frame;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            var rider=actor.unit;
+            if(rideFrame>=0||rider.Ram125)
+            {
+                rider.ramDraw125=actor.root.transform.position;
+                rider.drawReady125=true;
+                if(rideFrame>=0)
+                {
+                    Vector2 tip=SkillPresentation.Tips125[rideFrame];
+                    if(actor.image.flipX)tip.x=-tip.x;
+                    rider.wandDraw125=rider.ramDraw125+viewAngle*new Vector3(tip.x,tip.y,0);
+                }
+            }
+#endif
             float hit=actor.neutral!=null?actor.neutral.Hit(current.time+elapsed):actor.motion.HitIntensity(current.time+elapsed);
             var tint=actor.baseColor;
             if(hit>0 && hudHits.TryGetValue(actor.unit.id,out var flash) && flash.personal)
@@ -1458,6 +1526,7 @@ namespace AshLan
             var chart=courtVisible && courtChart!=null?courtChart:minimapChart;
 #if UNITY_STANDALONE_WIN
             if(skyVisible)chart=skyChart;
+            if(sanctuaryChart92!=null)chart=sanctuaryChart92;
 #endif
             GUI.color=chart!=null?Color.white:new Color(.79f,.79f,.79f,1);
             var surface=relief==null?floorSprite.texture:relief.surface;
@@ -1639,6 +1708,29 @@ namespace AshLan
             return GroundPoint(ray,out point);
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        string chestPrefix123;
+        // Only live solo frames carry the trial attempt for this seat.
+        static string TrialChestPrefix123(Snapshot view,string team,string self,string replay,bool offline)
+        {
+            if(!offline || replay!=null || team!="A" || self!="local" ||
+               string.IsNullOrEmpty(view.trialMatch29) || !string.IsNullOrEmpty(view.winner))return null;
+            return view.dukeChests234?.version==1 ? "duke-trial-chest-" :
+                   view.theresisTrial!=null ? "theresis-trial-chest-" : null;
+        }
+#endif
+        bool BasicEnemy123(Unit u,string team,bool heroesOnly,bool desktop)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Both callers still require a live, visible actor. Leave spells and neutral AI alone.
+            if(u.kind=="trialChest")
+                return desktop && !heroesOnly && team=="A" && u.team=="N" && !u.chess23 &&
+                       !u.protectedObjective && current!=null && chestPrefix123!=null &&
+                       u.id?.StartsWith(chestPrefix123,StringComparison.Ordinal)==true;
+#endif
+            return EnemyTarget(u,team,heroesOnly);
+        }
+
         // Use confirmed positions for attack reach, but the drawn body for cursor distance.
         // Unlike a click, A has no pixel cutoff and never falls back to a chase order.
         internal Unit CursorAttack(Rect area,Vector2 cursor,string self,bool repeat,out bool waiting,bool bufferedHeroesOnly=false)
@@ -1666,7 +1758,7 @@ namespace AshLan
             foreach(var actor in actors.Values)
             {
                 var u=actor.unit;
-                if(!u.alive || !CanCatchCamp(me,u) || !EnemyTarget(u,me.team,HeroesOnly || bufferedHeroesOnly) ||
+                if(!u.alive || !CanCatchCamp(me,u) || !BasicEnemy123(u,me.team,HeroesOnly || bufferedHeroesOnly,true) ||
                     !actor.root.activeSelf || !seen.Contains(u.id))continue;
                 float dx=u.x-me.x,dz=u.z-me.z;
                 if(dx*dx+dz*dz>reach*reach)continue;
@@ -1746,7 +1838,7 @@ namespace AshLan
             {
                 var u=a.unit;
                 if(!u.alive || !seen.Contains(u.id) || !a.root.activeSelf)continue;
-                if((HeroesOnly || !targetAll) && !EnemyTarget(u,team,HeroesOnly))continue;
+                if((HeroesOnly || !targetAll) && !BasicEnemy123(u,team,HeroesOnly,desktop))continue;
                 if(a==pointed)return u;
                 var top=ActorPoint(area,a,1);
                 if(desktop && (top.y>=area.yMax || top.y<area.yMin && ActorPoint(area,a,0).y<area.yMin))continue;
@@ -1769,6 +1861,9 @@ namespace AshLan
 
         static float BodyHeight(Actor a)
         {
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(a.unit?.Rider125==true)return 9.78f;
+#endif
             if(a.red!=null)return a.red.height;
             if(a.sheet!=null && a.sheet.bodyHeight>0)
             {
@@ -2031,11 +2126,17 @@ namespace AshLan
             if(deathView){deathView.enabled=false;DestroyOwned(deathView);}
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             ReleaseWebRelief30();
+#if UNITY_STANDALONE_WIN
+            ReleaseSanctuary92();
+#endif
 #endif
             DestroyOwned(horizonMaterial);
             DestroyOwned(horizonMesh);
             DestroyOwned(hoverMaterial);
             DestroyOwned(indicatorMaterial);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            DestroyOwned(rangeDial131);
+#endif
             DisposeCommandFeedback();
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();
@@ -2058,6 +2159,9 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(plateChart){plateChart.Release();DestroyOwned(plateChart);}
             DestroyOwned(alignedDuelFloor);
+#endif
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            DisposeRide125();
 #endif
             DestroyOwned(fogSprite);
             DestroyOwned(minimapSymbols);

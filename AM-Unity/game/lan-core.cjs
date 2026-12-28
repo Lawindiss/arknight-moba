@@ -161,6 +161,23 @@ class Match{
   /* HIT_ABSORBED171_EVENT */this.emit({type:'hit',from:p.id,to:u.id,n:Math.round(dmg),...(absorbed171>0?{absorbed171}:{}),hero:p.hero,slot:slot>=3?slot:p.visualSlot13??slot,x:u.x,z:u.z});
   if(u.hp<=0){const killer170=this.heroDeathSource170(p,u);u.alive=false;u.anim='die';if(u.kind==='tower')this.openTower255(u);if(this.bloodCourt234)this.dukeDeath234(u,killer170);if(u.noBounty149f){u.respawn=0;return;}u.respawn=u.kind==='hero'?Math.ceil(12+u.level*1.2)*(this.skadiIs210(u)?this.c.heroes.skadi.mechanics210.passive.respawn:1):u.kind==='camp'?100:u.kind==='crab'?40:0;if(u.kind==='hero'){u.deaths++;this.skadiDeath210(u);this.emit({type:'heroKill36',from:killer170.id,to:u.id,killerHero:killer170.hero||null,killerKind:killer170.kind,killerName:killer170.name||'',victimHero:u.hero,victimName:u.name||'',team:killer170.team,damageFrom170:p.id,damageKind170:p.kind,execution170:!u.deathCredit170?.killer});u.buffs={};if(u.anchor){u.anchor=null;u.anchorT=0;u.skillCd[2]=ZUOLE_Q11.recharge(this.c.heroes[u.hero].skills[2].cd,u.skillLv[2],u.haste);}u.scales=SYSTEMS.scaleState();u.deathStreak=(u.deathStreak||0)+1;u.shield=0;if(killer170.kind==='hero'){killer170.kills++;killer170.deathStreak=0;/* v79 望被动·铸子：击杀敌方干员直接恢复一枚棋子 */if(killer170.hero==='wang'&&!this.c.heroes.wang.mechanics167){try{const _s=this.state23(killer170),_mx=6;if(_s&&(_s.q||0)<_mx){_s.q=(_s.q||0)+1;_s.qAt=0;this.emit({type:'wangChessBack23',from:killer170.id,n:_s.q});}}catch(e){}}}}
    const heroes=this.players.filter(q=>q.team===killer170.team&&((u.kind==='hero'&&q===killer170)||q.alive&&(q===killer170||dist(q,u)<22)));for(const h of heroes){/* v93: first-wave minion and jungle-camp XP multipliers, driven by this.balance.firstWaveXpMul / campXpMul */const fwMul93=(u.kind==='minion'&&u.firstWave93)?(this.balance.firstWaveXpMul||2):1,campMul93=u.neutral163?1:(u.kind==='camp'||u.kind==='crab')?(this.balance.campXpMul||1.3):1;const xb41=(Number.isFinite(u.xp163)?u.xp163:u.kind==='hero'?160:u.kind==='tower'?100:u.kind==='minion'?((u.xp||(u.role==='siege'?80:45))):u.kind==='crab'?90:['blue','red','golem'].includes(u.camp)?120:95)*fwMul93*campMul93*(killer170.kind==='hero'&&(u.kind==='camp'||u.kind==='crab')?(JUNGLE6.tier(killer170.items)===2?1.35:JUNGLE6.tier(killer170.items)===1?1.25:1):1);h.xp+=this.ewRewardOwner195===h||this.kaltsitRewardOwner201===h?xb41:xb41/Math.max(1,heroes.length);this.bountyBaseDeathCredit1953(h,killer170,u);if(u.kind==='camp'||u.kind==='crab')this.emit({type:'xp',to:h.id,team:h.team,n:Math.round(xb41/Math.max(1,heroes.length)),x:u.x,z:u.z});this.levelUp(h);}
+   if(this.c.pcOffline256 && u.kind==='minion' && u.lane && !u.chess23 && !u.training &&
+      !u.dummy && !u.noBounty149f && !u.trainingDummy176 && (u.team==='A'||u.team==='E') &&
+      killer170.team===(u.team==='A'?'E':'A') && ['minion','tower','base'].includes(killer170.kind) &&
+      !killer170.owner && !killer170.ownerId && !killer170.trainingDummy176){
+     const nearby=heroes.filter(h=>h.alive && h.hp>0 && h.kind==='hero' && !h.noBounty149f &&
+        !h.trainingDummy176 && !h.dummy && !h.training && dist(h,u)<=16);
+     nearby.sort((a,b)=>dist(a,u)-dist(b,u)||(a.id<b.id?-1:1));
+     const pool=Math.min(10,Math.round((u.gold??24)*.25));
+     for(let i=0;i<nearby.length;i++){
+       const h=nearby[i],share=Math.floor(pool/nearby.length)+(i<pool%nearby.length?1:0);
+       if(!(share>0))continue;
+       const prior=h.gold;
+       this.bountyCredit1953(h,share,u,'farm');
+       const paid=h.gold-prior;
+       if(paid>0)this.emit({type:'laneShare256',to:h.id,team:h.team,x:u.x,z:u.z,n:paid});
+     }
+   }
    if(u.kind==='minion'&&killer170.kind==='hero'){killer170.cs=(killer170.cs||0)+1;this.bountyCredit1953(killer170,u.gold||24,u,'farm');this.emit({type:'lastHit',to:killer170.id,team:killer170.team,x:u.x,z:u.z});}
    if(u.kind==='tower'){let lane='mid',bd=Infinity;for(const l of this.map.lanes)for(let j=1;j<l.points.length;j++){const a=l.points[j-1],b=l.points[j],d=lineDistance(u,a,b);if(d<bd){bd=d;lane=l.id;}}this.emit({type:'towerDestroyed',team:u.team,lane,tower:u.id,x:u.x,z:u.z});}
 
@@ -1721,6 +1738,16 @@ function installSilence1512(Match){
  const friends=(m,p,r,point=p)=>m.players.filter(u=>u.alive&&u.team===p.team&&D(u,point)<=r+1e-8);
  P.silenceEvent1512=function(p,action,extra={}){this.emit({type:'silence1512',hero:'silence2',from:p.id,team:p.team,x:p.x,z:p.z,action,...extra});};
  P.silenceRange1512=function(p){if(!is(p))return undefined;return this.baseRange149k(p)+(state(p).qEnd>this.t?cfg(this,p).q.rangeAdd:0);};
+ P.silencePatient256=function(p){
+  let best;
+  for(const ally of friends(this,p,this.silenceRange1512(p))){
+   if(ally.kind!=='hero'||ally.trainingDummy176||ally.hp>=ally.maxHp-1e-6||ally.hp<=0)continue;
+   if(ally.id===p.silenceHealTarget1512)return ally;
+   if(!best||ally.hp/ally.maxHp<best.hp/best.maxHp||
+      (ally.hp/ally.maxHp===best.hp/best.maxHp&&D(p,ally)<D(p,best)))best=ally;
+  }
+  return best;
+ };
  P.silenceCd1512=function(p,i){return cfg(this,p)[['q','e','r'][i]].cd[rank(p,i)]*100/(100+Math.max(0,p.haste||0));};
  P.stats=function(p){const out=O.stats.call(this,p);if(is(p)){const s=state(p);if(s.qEnd>this.t)p.ad+=cfg(this,p).q.ad;p.range=this.silenceRange1512(p);p.atkCd=1/Math.max(.25,p.as);}return out;};
  P.silenceAura1512=function(u){
@@ -1741,7 +1768,14 @@ function installSilence1512(Match){
  P.attack=function(p,u,...args){
   if(!is(p)||state(p).qEnd<=this.t)return O.attack.call(this,p,u,...args);
   if(!p.alive||p.stun>0||p.cd>0||this.attackMovementBlocked153?.(p)||p.recall)return false;
-  const range=this.silenceRange1512(p),s=state(p),list=friends(this,p,range).filter(a=>a.hp<a.maxHp-1e-6),target=list.find(a=>a.id===p.silenceHealTarget1512)||list.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||D(p,a)-D(p,b))[0];if(!target)return false;
+  const s=state(p);
+  let target;
+  if(this.c.pcOffline256)target=this.silencePatient256(p);
+  else {
+   const list=friends(this,p,this.silenceRange1512(p)).filter(a=>a.hp<a.maxHp-1e-6);
+   target=list.find(a=>a.id===p.silenceHealTarget1512)||list.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||D(p,a)-D(p,b))[0];
+  }
+  if(!target)return false;
   const life=s.life,flight=Math.max(.08,D(p,target)/42),n=(p.ad+(p.ap||0)*cfg(this,p).basic.ap)*cfg(this,p).q.heal;p.cd=p.atkCd;this.startAttackMovement153?.(p,p.cd);this.fountainSpeedCancel159g?.(p);this.state23(p).attackSeq++;if(Math.abs(target.z-p.z)>.01)p.face=target.z>=p.z?1:-1;
   this.emit({type:'attack',hero:'silence2',from:p.id,to:target.id,slot:0,x:target.x,z:target.z,ox:p.x,oz:p.z,team:p.team,healing1512:true,flight40:flight,attackDuration153:p.attackDuration153,attackMoveUntil153:p.attackMoveUntil153});
   this.pending13.push({at:this.t+flight,flying195:this.projectileMeta195(p,target,flight),run:()=>{if(!p.alive||s.life!==life||!target.alive||target.team!==p.team)return;const healed=this.heal(target,n,p,'ability',0);if(healed>0){this.support23?.(p,target,healed);this.silenceEvent1512(p,'healHit',{slot:0,to:target.id,x:target.x,z:target.z,n:Math.round(healed)});}}});return true;
@@ -1763,7 +1797,7 @@ function installSilence1512(Match){
   for(const p of this.players)if(is(p)){const s=state(p);if(!p.alive&&s.wasAlive){s.life++;s.qEnd=0;s.rEnd=0;s.drone=null;s.wasAlive=false;}if(p.alive&&!s.wasAlive){s.wasAlive=true;s.healPulse=0;}if(s.qEnd&&s.qEnd<=this.t+dt){s.qEnd=0;this.stats(p);}}
   const out=O.tick.call(this,dt);
   this.silencePulse1512=(this.silencePulse1512||0)+dt;while(this.silencePulse1512>=.25-1e-8){this.silencePulse1512=Math.max(0,this.silencePulse1512-.25);for(const u of this.players.filter(p=>p.alive)){const a=this.silenceAura1512(u);if(a.healRate>0)this.heal(u,u.maxHp*a.healRate*.25,a.healOwner,'regen');if(a.droneHeal>0)this.heal(u,a.droneHeal*.25,a.droneOwner,'regen');}}
-  for(const p of this.players)if(is(p)){const s=state(p);if(!p.alive){s.qEnd=0;s.rEnd=0;s.drone=null;continue;}if(s.drone?.end<=this.t+1e-8)s.drone=null;p.range=this.silenceRange1512(p);if(s.qEnd>this.t&&(p.bot||this.t<(p.attackUntil||0)))this.attack(p,null);}
+  for(const p of this.players)if(is(p)){const s=state(p);if(!p.alive){s.qEnd=0;s.rEnd=0;s.drone=null;continue;}if(s.drone?.end<=this.t+1e-8)s.drone=null;p.range=this.silenceRange1512(p);if(s.qEnd>this.t&&(this.c.pcOffline256||p.bot||this.t<(p.attackUntil||0)))this.attack(p,null);}
   for(const p of this.players)if(!p.alive||p.silenceFloorUntil1512<=this.t){delete p.silenceFloorUntil1512;delete p.silenceFloorOwner1512;}return out;
  };
  P.snapshot=function(team){const out=O.snapshot.call(this,team);for(const row of out.units){const p=SnapshotIndex173.find(this,'units',row.id);if(!p)continue;if(is(p)){const s=state(p);row.silence1512={qRemaining:Math.max(0,s.qEnd-this.t),rRemaining:Math.max(0,s.rEnd-this.t),rUsed:s.rUsed.slice(),drone:s.drone?{...s.drone,remaining:Math.max(0,s.drone.end-this.t)}:null};}if(p.kind==='hero'){const a=this.silenceAura1512(p);row.silenceAura1512={reduction:a.reduction,healRate:a.healRate,droneHeal:a.droneHeal};row.silenceFloor1512=Math.max(0,(p.silenceFloorUntil1512||0)-this.t);}}return out;};
@@ -5742,6 +5776,12 @@ const ReplayStatic173=(()=>{
  P.emit=function(e){const c=this.attackLaunch188;if(c&&c.p.id===e?.from){e.attack188Id=c.s.id;e.attackLaunched188=true;e.launchAt188=this.t;}return O.emit.call(this,e);};
  P.attack=function(p,u,...a){
   if(!actor(p)||this.attackLaunch188?.p===p)return O.attack.call(this,p,u,...a);
+  const restorative=this.c.pcOffline256 && p.hero==='silence2' && p.silence1512?.qEnd>this.t;
+  if(restorative){
+   if(p.recall || p.cd>1e-8 || p.attack188?.phase==='windup' || this.attackMovementBlocked153?.(p))return false;
+   u=this.silencePatient256(p);
+   if(!u)return false;
+  }
   if(blocked(this,p)||p.cd>1e-8||p.attack188?.phase==='windup'||this.attackMovementBlocked153?.(p)||!u?.alive||u.chess23||!this.visible(p.team,u)||Math.hypot(p.x-u.x,p.z-u.z)>(p.range||0)+1)return false;
   const interval=Math.max(.08,Number(p.atkCd)||1),timing194=this.attackTiming194?.(p),windup=timing194?.windupSeconds??Math.min(.30,Math.max(.06,interval*.24));
   const s={id:this.attackSequence188=(this.attackSequence188||0)+1,phase:'windup',startedAt:this.t,launchAt:this.t+windup,endAt:this.t+interval,target:u.id,windup,reservedCd:interval,cooldownBefore:Math.max(0,p.cd||0),sequence:this.state23(p).attackSeq||0};
@@ -5749,6 +5789,11 @@ const ReplayStatic173=(()=>{
   this.cancelRecall(p,'普攻');this.emit({type:'attackWindup188',from:p.id,to:u.id,hero:p.hero,x:u.x,z:u.z,attack188Id:s.id,windup188:windup,launchAt:s.launchAt,endAt:s.endAt});
   this.pending13.push({at:s.launchAt,run:()=>{
    if(p.attack188!==s||s.phase!=='windup')return;
+   // A delayed heal is never allowed to turn into a hostile attack on its own team.
+   if(restorative && (!(p.silence1512?.qEnd>this.t)||p.recall||this.movingForAttack153?.(p)||
+        u.team!==p.team||!u.alive||u.hp>=u.maxHp-1e-6||Math.hypot(u.x-p.x,u.z-p.z)>this.silenceRange1512(p)+1e-8)){
+     cancel(this,p,'invalid-target');return;
+   }
    if(blocked(this,p)||!u.alive||(this.state23(p).attackSeq||0)!==s.sequence){cancel(this,p,'interrupted');return;}
    const elapsed=this.t-s.startedAt,reserved=p.cd,seq=this.eventSeq||0,prior=this.attackLaunch188;
    p.cd=0;p.attackMoveUntil153=0;this.attackLaunch188={p,s};
@@ -6981,7 +7026,8 @@ module.exports.UpstreamPR6=Object.freeze({head:'eb25978e59416a2064f6ac17eedd1486
  }
  function hit(m,p,u,n,magic,slot,ctx){if(!u?.alive)return false;const previous=m.vivianaHit196;m.vivianaHit196=ctx;const hp=u.hp,sh=u.shield||0,seq=m.eventSeq||0;try{m.damage(p,u,n,magic,false,slot);}finally{m.vivianaHit196=previous;}return landed(m,p,u,hp,sh,seq);}
  function qStrike(m,p,q,index,final){if(!live(p,q.life)||S(p).q!==q||blocked(m,p))return;const targets=m.units.filter(u=>legal(m,p,u,Infinity,false,false)&&cone(q.origin,q.dir,u,spec.q.radius,spec.q.angle)&&m.clearLine23(q.origin,u)),hits=[];
-  for(const u of targets){if(!live(p,q.life))break;const n=final?spec.q.finalDamage[q.rank-1]+q.ap*spec.q.finalAP:spec.q.damage[q.rank-1]+q.ap*spec.q.ap;
+  for(const u of targets){if(!live(p,q.life))break;const kit=m.c.pcOffline256?m.c.heroes.viviana.mechanics196.q:spec.q;
+    const n=final?kit.finalDamage[q.rank-1]+q.ap*kit.finalAP:kit.damage[q.rank-1]+q.ap*kit.ap;
    if(hit(m,p,u,n,true,0,{owner:p.id,kind:'q',group:q,final})){hits.push(u.id);if(final&&q.stacks===spec.q.maximumStacks&&u.alive&&!u.boss23){m.control23(u,'stun',spec.q.fullStackStun);m.recordHeroDebuff170?.(p,u,spec.q.fullStackStun);}}
   }
   event(m,p,'qHit',{serial:q.serial,index,final,dirX:q.dir.x,dirZ:q.dir.z,ox:q.origin.x,oz:q.origin.z,radius:spec.q.radius,hitTargets:hits});
@@ -6994,7 +7040,8 @@ module.exports.UpstreamPR6=Object.freeze({head:'eb25978e59416a2064f6ac17eedd1486
  function release(m,p){const s=S(p),c=s.rCharge;if(!c||blocked(m,p))return false;const target=m.players.find(u=>u.id===c.target);if(!legal(m,p,target,Infinity,true)){endCharge(m,p,'target-lost');return false;}
   const charge=Math.max(spec.r.minimumCharge,Math.min(spec.r.maximumCharge,m.t-c.start));if(m.t-c.start<spec.r.minimumCharge-EPS){c.releaseQueued=true;return true;}
   const origin=pos(p),at=pos(target),length=D(origin,at),dir=direction(origin,at),aoeRadius=spec.r.minimumRadius+(spec.r.maximumRadius-spec.r.minimumRadius)*(charge-spec.r.minimumCharge)/(spec.r.maximumCharge-spec.r.minimumCharge),id=p.id+':'+s.life+':r'+c.serial;
-  const shot={id,owner:p.id,ownerID:p.id,hero:'viviana',team:p.team,life:s.life,serial:c.serial,kind:'viviana196',x:origin.x,z:origin.z,ox:origin.x,oz:origin.z,tx:at.x,tz:at.z,dx:dir.x,dz:dir.z,speed:spec.r.projectileSpeed,aoeRadius,radius:aoeRadius,charge,target:c.target,rank:c.rank,amount:spec.r.damage[c.rank-1]+(p.ap||0)*spec.r.ap,distance:0,max:length,at:m.t,lastAt:m.t,alive:true,endAt:m.t+Math.max(.1,length/spec.r.projectileSpeed)*5+1};
+  const kit=m.c.pcOffline256?m.c.heroes.viviana.mechanics196.r:spec.r;
+  const shot={id,owner:p.id,ownerID:p.id,hero:'viviana',team:p.team,life:s.life,serial:c.serial,kind:'viviana196',x:origin.x,z:origin.z,ox:origin.x,oz:origin.z,tx:at.x,tz:at.z,dx:dir.x,dz:dir.z,speed:spec.r.projectileSpeed,aoeRadius,radius:aoeRadius,charge,target:c.target,rank:c.rank,amount:kit.damage[c.rank-1]+(p.ap||0)*kit.ap,distance:0,max:length,at:m.t,lastAt:m.t,alive:true,endAt:m.t+Math.max(.1,length/spec.r.projectileSpeed)*5+1};
   (m.vivianaShots196||(m.vivianaShots196=[])).push(shot);endCharge(m,p,'released',false);event(m,p,'rRelease',{serial:c.serial,projectileId:id,charge,aoeRadius,ox:origin.x,oz:origin.z,tx:at.x,tz:at.z,target:c.target,dirX:dir.x,dirZ:dir.z,speed:spec.r.projectileSpeed});return true;
  }
  function impact(m,p,shot,point,reason){shot.alive=false;if(!live(p,shot.life))return;const hits=[],heroes=[];
@@ -7035,7 +7082,8 @@ module.exports.UpstreamPR6=Object.freeze({head:'eb25978e59416a2064f6ac17eedd1486
  };
  P.vivianaEActive196=function(p,u){return is(p)&&S(p).eUntil>this.t+EPS&&!building(u);};
  P.vivianaEAttack196=function(p,u){if(!is(p)||attackBlocked(this,p)||S(p).q||S(p).rCharge||p.cd>EPS||!legal(this,p,u,p.range+1)||this.attackMovementBlocked153?.(p))return false;const s=S(p),r=rank(p,1);if(!r)return false;
-  const group={id:p.id+':'+s.life+':a'+(++s.attackSequence),stackCommitted:false,shieldCommitted:false},a={owner:p.id,life:s.life,serial:++s.sequence,group,dir:direction(p,u),amount:this.artsAttack160?.(p)??p.ad,magic:spec.e.magicTotal[r-1]+(p.ap||0)*spec.e.magicAP,items:this.basicItem160,crit:this.critContext1517,basic:{primary:u,rewarded:false},next:this.t+spec.e.strikeInterval};
+  const kit=this.c.pcOffline256?this.c.heroes.viviana.mechanics196.e:spec.e;
+  const group={id:p.id+':'+s.life+':a'+(++s.attackSequence),stackCommitted:false,shieldCommitted:false},a={owner:p.id,life:s.life,serial:++s.sequence,group,dir:direction(p,u),amount:this.artsAttack160?.(p)??p.ad,magic:kit.magicTotal[r-1]+(p.ap||0)*kit.magicAP,items:this.basicItem160,crit:this.critContext1517,basic:{primary:u,rewarded:false},next:this.t+spec.e.strikeInterval};
   a.basic.viviana196Group=group;p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.4;this.emit({type:'attack',from:p.id,to:u.id,hero:'viviana',slot:1,x:u.x,z:u.z,hits:2,empowered:true,castId:group.id});eStrike(this,p,a,0);(this.vivianaAttacks196||(this.vivianaAttacks196=[])).push(a);return true;
  };
  P.vivianaSkill196=function(p,i,point){if(!is(p))return false;const s=S(p);if(i===2&&(point?.release||point?.cancel)){if(!s.rCharge)return false;if(point.cancel)return endCharge(this,p,'manual');if(blocked(this,p))return false;return release(this,p);}if(gate(this,p,i)!==null)return false;
@@ -9621,7 +9669,8 @@ function fogEntry235(m,z,u){
     }
     if(boosted&&p.alive){
       s.count++;group.enhanced=true;
-      hit(m,p,u,20+4*rank(p,0)+.35*bonus(m,p),3);attributes(m,p);
+      const t=m.c.heroes.crownslayer.solo256;
+      hit(m,p,u,t?t.bonus[rank(p,0)-1]+t.bonusRatio*bonus(m,p):20+4*rank(p,0)+.35*bonus(m,p),3);attributes(m,p);
     }
     return true;
   }
@@ -9629,7 +9678,9 @@ function fogEntry235(m,z,u){
     const lv=rank(p,0),count=s.count;
     s.q=null;s.count=0;p.skillCd[0]=cd(m,p,0);
     if(!q)return;
-    const v=direction(p,q),n=40+30*lv+.8*bonus(m,p)+count*(10+5*lv+.15*p.ad);
+    const v=direction(p,q),t=m.c.heroes.crownslayer.solo256;
+    const n=t?t.close[lv-1]+t.closeRatio*bonus(m,p)+count*(t.stack[lv-1]+t.stackRatio*p.ad):
+      40+30*lv+.8*bonus(m,p)+count*(10+5*lv+.15*p.ad);
     fx(m,p,0,advance(p,v,10),'cut',{count});
     let first=true,lock=false;
     const group={};
@@ -9652,7 +9703,9 @@ function fogEntry235(m,z,u){
     if(t>=1-EPS){
       s.jump=null;fx(m,p,1,p,'land');
       const list=around(m,p,p,4.5),u0=primary(list,p),group={};
-      for(const u of [u0,...list.filter(u=>u!==u0)])if(u)assassinHit(m,p,u,(.75+.05*a.lv)*p.ad+.65*bonus(m,p),1,group,u.kind==='minion'?1:1.25);
+    const t=m.c.heroes.crownslayer.solo256;
+    const leapDamage=t?t.jump[a.lv-1]*p.ad+t.jumpBonus*bonus(m,p):(.75+.05*a.lv)*p.ad+.65*bonus(m,p);
+      for(const u of [u0,...list.filter(u=>u!==u0)])if(u)assassinHit(m,p,u,leapDamage,1,group,u.kind==='minion'?1:1.25);
     }
   }
   function smoke(m,p,s){
@@ -9665,6 +9718,7 @@ function fogEntry235(m,z,u){
     if(m.t+EPS>=c.end)s.smoke=null;
   }
   function crownslayer(m,p,i,q,lv,cost){
+    const kit=m.c.heroes.crownslayer.solo256;
     const s=S(p);
     if(i===0){
       if(s.q){closeKnife(m,p,s,q);return true;}
@@ -9685,7 +9739,7 @@ function fogEntry235(m,z,u){
       const v=direction(p,u),to=canDash?trace(m,p,v,Math.max(0,d(p,u)-1.35),true):pos(p);
       if(canDash&&(p.root23>0||d(to,u)>2.5))return false;
       spend(m,p,i,cost);fx(m,p,i,u);place(p,to);p.cd=0;
-      const n=20*lv+(.65+.1*lv)*p.ad+.35*bonus(m,p);
+      const n=kit?kit.edge[lv-1]+kit.edgeRatio[lv-1]*p.ad+kit.edgeBonus*bonus(m,p):20*lv+(.65+.1*lv)*p.ad+.35*bonus(m,p);
       // The normal structure spell modifier is 55%. This single-target strike is 75%.
       assassinHit(m,p,u,n*(building(u)?.75/.55:Math.random()<(p.critChance||0)?1.55:1),3,{},.65);
       s.cut=0;s.buffer=null;s.recovery=m.t+.5*Math.min(1,m.base149k(p).as/p.as);
@@ -9696,7 +9750,7 @@ function fogEntry235(m,z,u){
       }
       s.smoke=null;fx(m,p,2,c,'explode');
       for(const u of around(m,p,c,12)){
-        if(hit(m,p,u,50+150*lv+1.25*p.ap,2,true)&&hero(u)&&u.alive){
+        if(hit(m,p,u,kit?kit.smoke[lv-1]+kit.smokeAP*p.ap:50+150*lv+1.25*p.ap,2,true)&&hero(u)&&u.alive){
           u.blindUntil250=m.t+2;u.target=null;u.attackUntil=0;
         }
       }

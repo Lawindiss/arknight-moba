@@ -290,8 +290,16 @@ function ashLateIncome29(side,player) {
 // No option from a seat, a packet, a recording or a rematch can select it.
 const ashContact87 = Symbol('solo254');
 function ashBeginSolo87(options) {
-    const reply = ashBegin(options);
+    return ashFinishSolo87(ashBegin(options,ashContact87),options);
+}
+function ashFinishSolo87(reply,options) {
     Object.defineProperty(battle, ashContact87, {value:ashMelee87});
+    // 2.5.4 startLocal23 advances once after attaching the t=0 recorder,
+    // before the first view and orders. Trials and practice have separate setup.
+    if (!options.trial && !options.dukeTrial && !options.training && !options.scrim?.length &&
+        battle.map.id===options.map && (options.map==='sanctuary-forest-185' ||
+            options.map==='summoners-rift-14-1' || options.map==='prts-duel149h'))
+        battle.tick(.001);
     return reply;
 }
 
@@ -316,10 +324,56 @@ function ashMelee87(damage,p,u,n,magic,trueDmg,slot,args) {
     return result;
 }
 
-function ashBegin(options) {
+// The standard duel and its cosmetic variants share a gameplay id. Only
+// the Windows solo entry can opt in; never promote a room or a custom map.
+function ashDuelHex108(options,config,seats) {
+    const empty=x=>x==null || Array.isArray(x) && x.length===0;
+    if(options.map!=='prts-duel149h' || config.map.id!==options.map || config.map.teamSize!==1 ||
+        options.dukeTrial || !empty(options.scrim) || !empty(options.seats) ||
+        (options.team!=='A' && options.team!=='E'))return false;
+    const me=seats.find(p=>p.id==='local');
+    if(!me || me.bot || me.team!==options.team || me.hero!==options.hero ||
+        !module.exports.Match.theresisTrialRules.humanPool(config.heroes,seats).includes(me.hero))return false;
+    if(!options.draft)return seats.length===1;
+    // The local BP flow supplies its confirmed two-seat roster via draft.roster().
+    return options.draft===true && seats.length===2 &&
+        seats.some(p=>p.id!=='local' && p.team===(me.team==='A'?'E':'A') && p.bot===true);
+}
+
+function ashBegin(options,entry103) {
+    return ashBeginLayer92(options,null,entry103);
+}
+// The Windows review entry supplies a hash-checked, private single-match layer.
+// Never register it in the catalog. In particular, no flag in a room or replay selects it.
+function ashBeginStandardSolo92(packet) {
+    return ashFinishSolo87(ashBeginStandard92(packet,ashContact87),packet.options);
+}
+function ashBeginStandard92({options,layer},entry103) {
+    const m=layer?.map;
+    if (!options || options.trial || options.dukeTrial || options.training || options.seats?.length ||
+        options.map!=='sanctuary-forest-185' || m?.id!==options.map || m.teamSize!==5 ||
+        m.halfX!==147.2 || m.halfZ!==147.2 || m.unityJungle!=null || !m.layout185 ||
+        m.walls23?.length!==94 || m.brushes?.length!==39 || m.lanes?.length!==3 ||
+        m.towersA?.length!==11 || m.towersE?.length!==11 || m.surfaces28?.length!==7 ||
+        layer.solids?.length!==7887 || Object.keys(layer).length!==2)
+        throw Error("Invalid standard sanctuary deployment");
+    return ashBeginLayer92(options,layer,entry103);
+}
+// Never mutate settings or the shared catalog. The same engine can load
+// older replays or a room after a solo match without inheriting this tuning.
+function ashSoloBalance123(config) {
+    const n=config.heroes.nearl2, kit=n?.mechanics167;
+    if(!kit)return;
+    const q={...kit.q,base:[80,110,140,170,200],cd:[8.5,8,7.5,7,6.5]};
+    const e={...kit.e,base:[110,150,190,230,270],cd:[20,19,18,17,16]};
+    const r={...kit.r,shield:.28,cd:[110,95,80]};
+    const skills=n.skills.map((sk,i)=>i<3?{...sk,cd:[q,e,r][i].cd[0]}:sk);
+    config.heroes={...config.heroes,nearl2:{...n,skills,mechanics167:{...kit,q,e,r}}};
+}
+function ashBeginLayer92(options,standard92,entry103) {
     incomeWindow29.length=incomeSeq29=0;
     // Trial launch must not depend on the last workshop, scrim or room selection.
-    const layer = settings.maps17[options.trial?'prts-duel149h':options.map];
+    const layer = standard92 || settings.maps17[options.trial?'prts-duel149h':options.map];
     if (!layer) throw Error("Unknown map");
     // Match installs mutable geometry and encounter state. Give each rematch
     // a fresh selected map; the catalog is reused for the next session.
@@ -362,17 +416,23 @@ function ashBegin(options) {
     }
     if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
     if(!options.trial)ashTowerHulls254(config);
-    // An old lobby flag must never enable augments in trials, practice or 1v1.
     // Match constructs the offers at t=0, before the first snapshot.
     config.hex206={enabled:options.hexMode===true && !options.trial &&
-        !options.training && config.map.teamSize===5};
+        !options.training && (config.map.teamSize===5 ||
+            entry103===ashContact87 && ashDuelHex108(options,config,seats))};
     hexTeams254.clear();
+    if(entry103===ashContact87)ashSoloBalance123(config);
     battle = new module.exports.Match(config,seats,{fillAI:!options.trial});
     ashObserveItems27(battle);
     previousDelta=null;
     walkGrid = ashCreateWalkGrid(battle,options.trial?battle.map.id:options.map);
     recordChunks=[];
     replayOffset=0;
+    // startLocal23 sets the practice controls before the first view. Keep
+    // the same initial state in the Windows recorder and on the battlefield.
+    if(entry103===ashContact87 && options.training===true && !options.trial &&
+        !options.dukeTrial && ashPracticeAllowed27() && !ashStartPractice103())
+        throw Error("Failed to initialize solo practice");
     if(options.record) {
         battle.startReplay165(module.exports.ReplayStaticPerformance173.registerLocalSink(
             (_meta,chunk)=>recordChunks.push(ashReplayChunk254(chunk))),{mode:'unity'});
@@ -506,6 +566,13 @@ function ashSkillState28(u,now) {
     if(!def || !u.skillLv)return;
     const cost=[],charges=[-1,-1,-1],delay=[-1,-1,-1];
     const state={cost,charges,delay,recast:0};
+    if(u.id==='local' && battle?.[ashContact87]) {
+        state.passive123=u.passiveLv||0;
+        state.learn123=16; // presence bit distinguishes "no legal ranks" from an old host
+        if(u.points>0)for(let slot=0;slot<4;slot++)
+            if(SYSTEMS.canLearn(u.level,u.skillLv,u.points,slot,state.passive123))
+                state.learn123|=1<<slot;
+    }
     for(let i=0;i<(def.extraSkill202?4:3);i++){
         const skill=i===3?def.extraSkill202:def.skills[i];
         const rank=i===3?(u.talulah202?.extraRank??u.op250?.extraLv):u.skillLv[i];
@@ -923,7 +990,9 @@ function ashDeltaSnapshot(view,full,shareTeam,side) {
     const plain=compose(delta);
     if (share) next.shared={team:shareTeam,text:complete ? compose(complete) : plain};
     // Shared bytes never include the local player's private settlement.
-    const local=frame.lateIncome29 ? plain.slice(0,-1)+',"lateIncome29":'+JSON.stringify(frame.lateIncome29)+'}' : plain;
+    let local=frame.lateIncome29 ? plain.slice(0,-1)+',"lateIncome29":'+JSON.stringify(frame.lateIncome29)+'}' : plain;
+    const effects=ashFields102(view);
+    if(effects)local=local.slice(0,-1)+',"solo102":'+JSON.stringify(effects)+'}';
     // Seed the normal room with the host's already filtered snapshot, never its private projection.
     if (!frame.hexMode && !practiceView27)hexTeams254.set(side,{view});
     const header=JSON.stringify(wire), start=header.indexOf('"frame":null');
@@ -1097,15 +1166,17 @@ function ashPracticeAllowed27(){
         battle.players.some(u=>u.id==='local' && !u.bot && u.team===perspective) &&
         !battle.players.some(u=>!u.bot && u.id!=='local');
 }
+function ashStartPractice103(){
+    // Later panel opens must preserve the player's switches and undo state.
+    if(practiceStarted27)return true;
+    if(ashRemoteOrder({player:'local',order:{type:'training176',action:'controls',
+        ai:false,minions:false,jungle:true,clearMinions:true}})!=='ok')return false;
+    practiceStarted27=true;
+    return true;
+}
 function ashPracticeRequest27(order){
     if(!ashPracticeAllowed27() || !['open','compact','detail','off'].includes(order.op))return 'rejected';
-    if(order.op==='open' && !practiceStarted27){
-        // 2.5.4 local training begins without AI or lane pressure. Only a PC
-        // presentation opening the panel requests this once per match.
-        if(ashRemoteOrder({player:'local',order:{type:'training176',action:'controls',
-            ai:false,minions:false,jungle:true,clearMinions:true}})!=='ok')return 'rejected';
-        practiceStarted27=true;
-    }
+    if(order.op==='open' && !ashStartPractice103())return 'rejected';
     practiceView27=order.op==='off'?null:{detail:order.op==='detail',hero:order.hero};
     return 'ok';
 }
@@ -1129,11 +1200,60 @@ function ashPracticeLocal27(view,frame){
     frame.practice27=report;
     return frame;
 }
+// Only for the new desktop solo renderer. Consume the perspective snapshot,
+// never mutable combat objects or the public roster. Omit from seat broadcasts.
+function ashFields102(view) {
+    if (!battle?.[ashContact87] || view.winner || !battle.players.some(ashHasField102)) return;
+    let fields;
+    for (const u of view.units) {
+        if (u?.hero==='mlynar') {
+            // This is the visible unit's actual timer, including kill extensions.
+            const left=u.alive && u.visible!==false && u.buffs?.mlynar2?.t;
+            if (left>0) (fields??=[]).push({dawn:true,owner:u.id,team:u.team,end:view.time+left});
+            continue;
+        }
+        if (u?.hero==='gdglow' && u.alive && u.visible!==false) {
+            const g=u.gdglow1516;
+            if (g?.qReady || g?.eRemaining>0) (fields??=[]).push({glow:true,owner:u.id,team:u.team,
+                x:u.x,z:u.z,qLeft:g.qReady?g.qRemaining:0,eLeft:g.eRemaining,width:g.eRadius});
+            continue;
+        }
+        if (u?.hero!=='talulah' || !u.alive || u.visible===false) continue;
+        const a=u.talulah202, r=a?.channel || a?.rain;
+        if (!r?.origin || !r.dir) continue;
+        const row={fire:true,owner:u.id,team:u.team,x:r.origin.x,z:r.origin.z,
+            dx:r.dir.x,dz:r.dir.z,width:r.width,length:r.length,
+            hx:battle.map.halfX||battle.map.half,hz:battle.map.halfZ||battle.map.half};
+        if (a.channel) { row.start=r.start; row.end=r.end; }
+        else {
+            if (!r.active?.length) continue;
+            row.speed=r.speed;
+            row.born=r.active.map(w=>w.born);
+        }
+        (fields??=[]).push(row);
+    }
+    // The core independently filters the floor. Audio still uses its stricter
+    // owner-and-centre rule. A visible pool need not reveal a hidden caster.
+    for (const z of view.gladiiaZones171||[]) {
+        if (!z || !(z.start<=view.time+1e-7 && view.time<z.end) ||
+            (z.phase!=='windup' && z.phase!=='channel')) continue;
+        const u=view.units.find(v=>v?.id===z.owner);
+        const owner=u?.alive && u.visible!==false && u.hero==='gladiia' ? u.id : undefined;
+        (fields??=[]).push({owner,team:z.team,x:z.x,z:z.z,start:z.start,end:z.end,
+            windup:z.phase==='windup'});
+    }
+    return {enabled:true,fields};
+}
+function ashHasField102(p) { return p.hero==='talulah' || p.hero==='gladiia' ||
+    p.hero==='skadi' || p.hero==='theresis' || p.hero==='gdglow' || p.hero==='mlynar'; }
 function ashStep(count) {
     previousDelta=null;
     for (let i=0;i<count && !battle.result;i++) ashLocalTick();
     const view=battle.snapshot(perspective);
-    return JSON.stringify(ashPracticeLocal27(view,ashSeatFrame254(view,perspective,'local')));
+    const projected=ashPracticeLocal27(view,ashSeatFrame254(view,perspective,'local'));
+    const effects=ashFields102(view);
+    if(effects)projected.solo102=effects;
+    return JSON.stringify(projected);
 }
 function ashDeltaStep(count) {
     for (let i=0;i<count && !battle.result;i++) ashLocalTick();
@@ -1340,8 +1460,20 @@ function ashReplayFrame({time,previous,team}) {
     }
     return ashNetworkSnapshot({...frame,...teamVisuals165?.[team],jungle163:jungle,vision:visionTeams165?.[team]||[],units,events},team);
 }
-function ashStartDraft(options){
-    draft=createDraft149s({id:'unity-'+Date.now(),heroes:settings.heroes,teamSize:settings.maps17[options.map].map.teamSize,
+// This extra entry is requested by Windows solo deployment only. Ordinary
+// drafts do not expose the setter, even for a room seat named "local".
+function ashStartSoloDraft110(options){
+    return ashStartDraft(options,options.draft===true && !options.training && !options.trial &&
+        !options.scrim?.length && !options.seats?.length && settings.maps17[options.map].map.teamSize===5);
+}
+function ashSetSoloLane110(input){
+    if(!draft?.setLane163 || typeof input?.lane!=='string')return '';
+    const now=Date.now(), current=draft.snapshot(now);
+    if(current.id!==input.id || !current.remainingMs || !draft.setLane163('local',input.lane))return '';
+    return JSON.stringify(draft.snapshot(now));
+}
+function ashStartDraft(options,soloLane110=false){
+    draft=createDraft149s({soloLane110,id:'unity-'+Date.now(),heroes:settings.heroes,teamSize:settings.maps17[options.map].map.teamSize,
         fillAI:true,seats:options.seats?.length?options.seats:[{id:'local',name:'Player',team:options.team,
         hero:options.hero,summons:options.summons,theresisTrialUnlocked:options.unlocked,dukeTrialUnlocked:options.dukeTrialUnlocked===true}]});
     return JSON.stringify(draft.snapshot());

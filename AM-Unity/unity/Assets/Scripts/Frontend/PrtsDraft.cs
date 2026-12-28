@@ -300,7 +300,14 @@ namespace AshLan
                 {
                     for(int i=0;i<2;i++)
                     {
-                        var art=PrtsSpell(me?options.summons[i]:seat.summons[i]);
+                        string spell=me?options.summons[i]:seat.summons[i];
+#if UNITY_STANDALONE_WIN
+                        // Match.assignRoles38 replaces an AI's initial seat-index placeholder at spawn.
+                        if(i==1 && !me && seat.bot && SoloDraft110 && draftView.teamSize==5 &&
+                            !string.IsNullOrEmpty(seat.lane163))
+                            spell=BotSecond115(seat.lane163);
+#endif
+                        var art=PrtsSpell(spell);
                         if(art!=null)GUI.DrawTexture(new Rect(tx+15*i,row.center.y+9,13,13),art);
                     }
                     GUI.Label(new Rect(tx+31,row.center.y+9,tw-31,13),seat.confirmed?"就绪":"待确认",prThin);
@@ -376,6 +383,52 @@ namespace AshLan
             GUI.EndScrollView();
         }
 
+#if UNITY_STANDALONE_WIN
+        static readonly string[] LaneIds110={"auto","top","jungle","mid","bot","support"};
+        static readonly string[] LaneNames110={"自动","上路","打野","中路","下路","辅助"};
+        GUIStyle laneActive110;
+
+        static Rect LaneStrip110(float width)
+        {
+            float right=width-79;
+            float span=Mathf.Min(275,right-(width*.5f+120));
+            return new Rect(right-span,7,span,26);
+        }
+
+        void DrawLane110(float width,DraftSeat mine)
+        {
+            if(!SoloDraft110 || draftView.teamSize!=5 || mine==null || mine.bot)return;
+            var strip=LaneStrip110(width);
+            if(strip.width<65)return;
+            if(laneActive110==null)laneActive110=TerminalText(10,Ink,true,TextAnchor.MiddleCenter);
+            int current=Math.Max(0,Array.IndexOf(LaneIds110,mine.lane163));
+            bool locked=!string.IsNullOrEmpty(mine.hero);
+            bool allow=!locked && !frontTransition && !busy && draftView.remainingMs>0 && GUI.enabled;
+            var tone=DraftTone(mine.team);
+            if(strip.width<194)
+            {
+                int next=(current+1)%LaneIds110.Length;
+                bool clicked=allow && GUI.Button(strip,GUIContent.none,GUIStyle.none);
+                DeployFill(strip,locked?DraftWhite:tone);
+                GUI.Label(strip,(locked?"已锁定  ":"分路  ")+LaneNames110[current]+(locked?"":"  ›"),laneActive110);
+                if(clicked && ChooseLane110(draftView.id,LaneIds110[next]))UiSound(UiCue.Select);
+                return;
+            }
+            GUI.Label(new Rect(strip.x,strip.y,28,strip.height),locked?"锁定":"分路",prThin);
+            float step=(strip.width-26)/LaneIds110.Length;
+            for(int i=0;i<LaneIds110.Length;i++)
+            {
+                var r=new Rect(strip.x+26+i*step,strip.y,step-2,strip.height);
+                bool selected=i==current;
+                bool clicked=allow && !selected && GUI.Button(r,GUIContent.none,GUIStyle.none);
+                DeployFill(r,selected?tone:allow && r.Contains(Event.current.mousePosition)?
+                    new Color(tone.r,tone.g,tone.b,.25f):DraftBase);
+                GUI.Label(r,LaneNames110[i],selected?laneActive110:prTab);
+                if(clicked && ChooseLane110(draftView.id,LaneIds110[i]))UiSound(UiCue.Select);
+            }
+        }
+#endif
+
         void DrawPrtsDraft(float width,float height)
         {
             DeploymentStyles();InitPrts();
@@ -405,6 +458,9 @@ namespace AshLan
             DeployFill(clock,new Color(tone.r,tone.g,tone.b,.23f));
             GUI.Label(clock,Mathf.Clamp((Mathf.Max(0,v.remainingMs)+999)/1000,0,99).ToString("00"),draftNumber);
             GUI.Label(new Rect(clock.xMax+9,3,150,34),side+"   /   "+phase,depWhite);
+#if UNITY_STANDALONE_WIN
+            DrawLane110(width,mine);
+#endif
             if(DraftExit25B(new Rect(width-68,7,61,26))){ExitBattle();return;}
             float time=Mathf.Clamp01((float)v.remainingMs/Mathf.Max(1,confirm?v.confirmMs:v.turnMs));
             DeployFill(new Rect(0,41,width*time,2),tone);

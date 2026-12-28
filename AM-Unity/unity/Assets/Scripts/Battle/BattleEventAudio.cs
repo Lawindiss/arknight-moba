@@ -30,7 +30,8 @@ namespace AshLan
         sealed class CueVoice
         {
             internal AudioSource channel;
-            internal string owner, hero, cue;
+            internal string owner, hero, cue, tag91, follow91;
+            internal int swing91;
             internal float baseGain, until;
             internal CombatEvent tideStart;
             internal bool projectedTide;
@@ -55,6 +56,7 @@ namespace AshLan
             v.channel.Stop();
             v.channel.clip=null;
             v.tideStart=null;
+            v.tag91=v.follow91=null;
             v.channel.enabled=false;
             freeCues.Push(v);
         }
@@ -94,6 +96,7 @@ namespace AshLan
                     continue;
                 }
                 if(!v.linked)continue;
+                if(v.follow91!=null && !units.ContainsKey(v.follow91)){StopCue(i);continue;}
                 if(!units.TryGetValue(v.owner,out var owner))
                 {
                     if(v.tideStart!=null && v.cue=="rloop")hiddenTides.Add((v.owner,v.tideStart,v.until));
@@ -136,10 +139,13 @@ namespace AshLan
         // different IDs for one cast. The actor is part of every key, so mirror matches stay independent.
         void Cue(CombatEvent e,string hero,string name,Unit owner,float x,float z,float gap=.08f,
             string identity=null,int number=0,int index=0,float delay=0,float limit=0,
-            bool linked=false,float level=1,float offset=0)
+            bool linked=false,float level=1,float offset=0,
+            BattleCue? stage91=null,string tag91=null,string follow91=null)
         {
-            if(name==null || e.silent || BattleLevel<=0 ||
-               !eventClips.TryGetValue(hero,out var bank) || !bank.TryGetValue(name,out var row))return;
+            if(name==null || e.silent || BattleLevel<=0)return;
+            BattleCue row;
+            if(stage91.HasValue)row=stage91.Value;
+            else if(!eventClips.TryGetValue(hero,out var bank) || !bank.TryGetValue(name,out row))return;
             float gain=Gain(x,z);
             if(!(gain>0) || !(level>0))return;
             // The core filters post-removal cues to the teams that saw the defeat.
@@ -163,6 +169,9 @@ namespace AshLan
             channel.clip=clip;
             channel.time=offset;
             voice.owner=actorId;
+            voice.swing91=number;
+            voice.tag91=tag91;
+            voice.follow91=follow91;
             voice.tideStart=hero=="gladiia" && (name=="rloop" || name=="rstart")?e:null;
             voice.projectedTide=false;
             voice.hero=hero;

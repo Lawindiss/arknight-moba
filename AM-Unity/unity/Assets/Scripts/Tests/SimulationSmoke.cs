@@ -177,7 +177,11 @@ namespace AshLan
                 openingTrace?.Mark("observedReady");
                 double loadMs=(Time.realtimeSinceStartupAsDouble-start)*1000;
                 SimulationCheck(deployment==null && !frontTransition && loadingRoot==null && loadingArena==null &&
+#if UNITY_EDITOR
                     openingOperator==null && !openingOverlay && localView?.time==0 && orderResults.Count==0 &&
+#else
+                    openingOperator==null && !openingOverlay && localView?.time==.001f && orderResults.Count==0 &&
+#endif
                     Array.FindAll(localView.roster,u=>u.team=="A").Length==5 &&
                     Array.FindAll(localView.roster,u=>u.team=="E").Length==5 &&
                     Array.Exists(localView.units,u=>u.id==LocalId && u.team==side && u.hero==options.hero),

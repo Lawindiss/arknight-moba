@@ -69,7 +69,13 @@ namespace AshLan
             // Empty bags still have details to show before the first hover.
             if(previewItem==null && !(me.items?.Length>0) && shopCatalog.matches.Count>0)
                 previewItem=shopCatalog.matches[0].entry.id;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            float rows111=GridHeight111(height,me);
+            DrawShopGrid(new Rect(left,112,grid,rows111),me,training,recommended);
+            if(showLinks111)DrawLinks111(new Rect(left,118+rows111,grid,ShopLinks111.Height(height)),me);
+#else
             DrawShopGrid(new Rect(left,112,grid,height-120),me,training,recommended);
+#endif
             if(training)
             {
                 DrawShopSection(new Rect(x-10,43,286,56));

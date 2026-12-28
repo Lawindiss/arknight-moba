@@ -75,6 +75,7 @@ namespace AshLan
             if(BattleLevel<=0)
             {
                 source.Stop();
+                swings91.Clear();
                 while(operatorVoices.Count>0)StopVoice(operatorVoices.Count-1);
                 StopBattleLoops();
             }
@@ -98,6 +99,9 @@ namespace AshLan
             source.playOnAwake=false;
             var table=JsonUtility.FromJson<MediaTable>(Resources.Load<TextAsset>("BattleMedia").text);
             foreach(var row in table.heroes.Concat(table.items).Concat(table.summons))assets[row.id]=row;
+#if UNITY_STANDALONE_WIN
+            foreach(var row in table.items)equipmentIds132.Add(row.id);
+#endif
             audio=JsonUtility.FromJson<BattleAudioTable>(Resources.Load<TextAsset>("BattleAudio").text);
             profiles=audio.heroes.ToDictionary(row=>row.id);
             if(profiles.TryGetValue("wisdel",out var shortHit))contactClip=ClipAt(shortHit.hit,0);
@@ -156,9 +160,48 @@ namespace AshLan
 #endif
         }
 
-        // Windowed lists can request many new icons after a large scroll. Queue
-        // visible rows only, with at most one new request per rendered frame.
-        public Texture2D VisibleIcon(string key) => VisibleTexture(IconPath(key));
+#if UNITY_STANDALONE_WIN
+        readonly HashSet<string> equipmentIds132=new HashSet<string>(StringComparer.Ordinal);
+
+        // Equipment can also be opened through a recipe or a scoreboard before
+        // the shop has ever been drawn. Warm the original paths in small batches,
+        // without delaying the roster or a deployment. Upgrades share textures.
+        internal System.Collections.IEnumerator WarmEquipment132()
+        {
+            yield return null;
+            var batch=new List<(string path,ResourceRequest request)>(4);
+            void Adopt()
+            {
+                foreach(var pair in batch)
+                    if(pair.request.asset is Texture2D image)icons[pair.path]=image;
+                batch.Clear();
+            }
+            var unique=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var id in equipmentIds132)
+            {
+                var path=IconPath(id);
+                if(string.IsNullOrEmpty(path) || !unique.Add(path) || icons.ContainsKey(path))continue;
+                var request=Resources.LoadAsync<Texture2D>(path);
+                request.priority=-10;
+                batch.Add((path,request));
+                if(batch.Count<4)continue;
+                foreach(var pair in batch)if(!pair.request.isDone)yield return pair.request;
+                Adopt();
+                yield return null;
+            }
+            foreach(var pair in batch)if(!pair.request.isDone)yield return pair.request;
+            Adopt();
+        }
+#endif
+
+        public Texture2D VisibleIcon(string key)
+        {
+#if UNITY_STANDALONE_WIN
+            if(!string.IsNullOrEmpty(key) && equipmentIds132.Contains(key))return Icon(key);
+#endif
+            // Only non-equipment images use the one-request-per-frame queue.
+            return VisibleTexture(IconPath(key));
+        }
 
         public Texture2D VisibleTexture(string path)
         {
@@ -198,6 +241,8 @@ namespace AshLan
             #if UNITY_STANDALONE_WIN
             ClearBattleCues();
             closedTides.Clear();
+            hammerUntil91.Clear();
+            swings91.Clear();
             RefreshItems(null);
             #endif
             StopBattleLoops();
@@ -380,6 +425,7 @@ namespace AshLan
             bool items=offlineItems && BattleLevel>0 && listener?.id=="local" &&
                        listener.kind=="hero" && string.IsNullOrEmpty(snapshot.winner);
             RefreshItems(items?snapshot:null);
+            PruneStages91(items);
             #endif
             while(pairTimes.Count>0 && clock-pairTimes.Peek().Item4>1.5f)pairs.Remove(pairTimes.Dequeue());
             foreach(var e in snapshot.events??Array.Empty<CombatEvent>())
@@ -394,11 +440,15 @@ namespace AshLan
                 #endif
                 if(clock-e.time>.7f)continue;
                 units.TryGetValue(e.from??"",out var actor);
+                #if UNITY_STANDALONE_WIN
+                if(items && StageEvent91(e,actor,snapshot))continue;
+                #endif
                 Route(e,actor,snapshot);
             }
             ExpireEliminations();
             #if UNITY_STANDALONE_WIN
             if(BattleLevel<=0)return;
+            if(items)TickSwings91();
             SyncTideWindows(snapshot);
             #endif
             UpdateLoops(snapshot);
@@ -420,6 +470,8 @@ namespace AshLan
             {
                 if(string.IsNullOrEmpty(u?.hero))continue;
                 #if UNITY_STANDALONE_WIN
+                if(stages91.TryGetValue(u.hero,out var localBank))
+                    foreach(var clip in localBank.Values)paths.Add(clip.path);
                 if(eventClips.TryGetValue(u.hero,out var phaseBank))
                     foreach(var clip in phaseBank.Values)paths.Add(clip.path);
                 #endif
@@ -578,6 +630,14 @@ namespace AshLan
                 if(e.type=="skill" && slot>=0)Shot(ClipAt(row.audio,slot+1),e,"cast",x,z);
                 return;
             }
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(hero=="eyja")
+            {
+                if(e.type=="springBoard125"){Shot(ClipAt(p.cast,2),e,"cast",e.x,e.z,.37f);return;}
+                if(e.type=="springBite125"){Shot(ClipAt(p.attack,0),e,"attack",e.ox,e.oz,.24f);return;}
+                if(e.type=="springFire125"){Shot(ClipAt(p.attack,3),e,"pulse",e.ox,e.oz,.21f);return;}
+            }
+#endif
             int custom=ReworkedSlot(e,hero);
             if(custom>=0)
             {

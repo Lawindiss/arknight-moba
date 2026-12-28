@@ -70,6 +70,9 @@ namespace AshLan
             if(hero=="theresis")PrepareRegent();
 #endif
             library.PrepareOpening(hero,early);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            PrepareInk124(hero);
+#endif
 #if UNITY_STANDALONE_WIN
             // Compile the cast dispatch and populate the deduplication table before combat.
             // This private presentation sample never enters the world, audio or replay streams.
@@ -89,6 +92,9 @@ namespace AshLan
         public void Prepare(string hero,bool prime=false)
         {
             library.Prepare(hero);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            PrepareInk124(hero);
+#endif
             if(hero=="logos" && !linkTrail)linkTrail=Resources.Load<Texture2D>("SkillLinks/trail_65");
             if(hero=="eyja")PrepareEyja();
             if(hero=="ulpian" && !returnIcon)returnIcon=Resources.Load<Texture2D>("SkillIcons/ulpian_2");
@@ -141,6 +147,9 @@ namespace AshLan
             };
 #if UNITY_STANDALONE_WIN
             pool.Reserve(20);
+#if !UNITY_EDITOR
+            Warm117();
+#endif
             // Play alone misses the first non-empty frame: the common pass,
             // including strikes, marks, fields and returns, would still be JIT
             // compiled during a real cast. Exercise it on an empty private view.
@@ -175,6 +184,14 @@ namespace AshLan
 
         void Accept(Cue cue)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Keep poses, audio and committed hits. Old views retain their event path.
+            // Q is armed at cast. Its contact clip belongs only on the victim.
+            if(snapshot.solo102?.enabled==true && !cue.hit && cue.hero=="gdglow" &&
+                cue.evt?.type=="skill" && cue.slot==0)return;
+            if(snapshot.solo102?.enabled==true && !cue.hit && cue.slot==2 &&
+                (cue.hero=="talulah" || cue.hero=="gladiia"))return;
+#endif
             if(!cue.hit && (cue.hero=="logos" || cue.hero=="saria" || cue.hero=="eyja" || cue.hero=="texas2") &&
                 !CastActive(cue,Visible(cue.from)))return;
 #if UNITY_STANDALONE_WIN
@@ -209,8 +226,21 @@ namespace AshLan
             }
 #endif
 #endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(snapshot.solo102?.enabled==true && cue.hero=="gdglow" && !cue.hit && cue.slot==1)
+                clip=null; // the visible owner loop draws this once below
+#endif
             float length=Mathf.Max(cue.hit?.28f:.54f,clip?.duration??0);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(inkSolo124)
+            {
+                if(cue.hero=="typhon" && cue.slot==1)length=cue.hit?.31f:.46f;
+                if(cue.hero=="logos" && (uint)cue.slot<3)length=cue.hit?.295f:.43f;
+                if(cue.hero=="mlynar" && cue.slot==2 && ready124)length=.54f;
+            }
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(IsPulse105(cue))length=.32f;
             if(SkillEventRouter.Warning81(cue.evt))
             {
                 if(Finished81(cue))return;
@@ -263,11 +293,16 @@ namespace AshLan
                 (cue.slot!=1 || state.ETarget==cue.to));
         }
 
-        public void Sync(Snapshot view,string observer,string self=null)
+        public void Sync(Snapshot view,string observer,string self=null,bool pcItems117=false)
         {
             if(!string.IsNullOrEmpty(view.winner)){Reset();return;}
             if(snapshot!=null && (view.time<snapshot.time || observer!=team))Reset();
             viewer=self;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(snapshot==null && view.solo102?.enabled==true && view.roster!=null)
+                foreach(var row in view.roster)
+                    if(row?.hero=="skadi"){Band105(0);break;}
+#endif
             if(snapshot==null && view.roster!=null)
                 foreach(var row in view.roster)
                     if(row!=null && Weapon.For(row.hero).shape!=0)library.Prepare(row.hero);
@@ -303,8 +338,14 @@ namespace AshLan
                     PrepareFour(seat?.hero);
                 }
 #endif
-            SyncStrikes();
             team=observer;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            SyncInk124(pcItems117);
+#endif
+            SyncStrikes();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            Receive117(pcItems117,previous);
+#endif
             sustained.Clear();
             eyjaMarks.Clear();
             returns.Clear();
@@ -337,6 +378,9 @@ namespace AshLan
                 if(u.hero=="saria" && u.buffs?.saria2?.t>0)sustained.Add((u,null));
                 if(u.hero=="texas2" && u.texas193?.rUntil>view.time)sustained.Add((u,null));
                 if(u.hero!="logos" || u.logos195==null)continue;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(inkSolo124)continue;
+#endif
                 // E and R are mutually exclusive. Never project a line to an
                 // old event coordinate when either endpoint leaves this view.
                 if(u.logos195.Eactive && u.logos195.Eremaining>0 && !string.IsNullOrEmpty(u.logos195.ETarget))
@@ -390,7 +434,7 @@ namespace AshLan
             if(strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
 #if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
-                !(snapshot.boards167?.Length>0) &&
+                !hasInk124 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
 #endif
                 !ulpianActive && regentCount==0 && shields.Count==0 && !hasFourFields && fourCount==0 &&
 #endif
@@ -407,6 +451,9 @@ namespace AshLan
             }
             drawing=true;
             pool.Begin();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            BeginInk124();
+#endif
             float now=snapshot.time+elapsed;
             for(int i=bursts.Count-1;i>=0;i--)
             {
@@ -421,6 +468,8 @@ namespace AshLan
             DrawFourFx(now);
 #if !UNITY_EDITOR
             Fields88(now);
+            Channels102(now);
+            Draw117(now);
 #endif
 #endif
             int count=0;
@@ -480,6 +529,9 @@ namespace AshLan
             DrawEyja(elapsed);
             DrawReturns();
             DrawRecalls(now,elapsed);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            FlushInk124(now,elapsed);
+#endif
             pool.End();
         }
 
@@ -697,7 +749,12 @@ namespace AshLan
 #endif
             bool basic=hex || weapon.Ranged && shot.kind=="homing" && shot.slot<0;
             var axis=new Vector2(shot.x-shot.ox,shot.z-shot.oz);
-            if(basic && lastShots!=null &&
+            bool smoothShot=basic;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            bool quill=inkSolo124 && !hex && IsQuill124(shot);
+            smoothShot|=quill;
+#endif
+            if(smoothShot && lastShots!=null &&
                 (elapsed<blend || hex) && !string.IsNullOrEmpty(shot.id))
                 foreach(var prev in lastShots)
                     if(prev.id==shot.id && prev.owner==shot.owner && prev.hero==shot.hero)
@@ -706,7 +763,7 @@ namespace AshLan
                         // A homing replacement can curve across the lane. Orient its
                         // tracer along that visible segment, keeping the launch
                         // distance for the head/trail size and no target look-ahead.
-                        if(hex && (point-from).sqrMagnitude>.0001f)
+                        if((hex || !basic) && (point-from).sqrMagnitude>.0001f)
                             axis=(point-from).normalized*axis.magnitude;
                         if(elapsed<blend)point=Vector2.Lerp(from,point,elapsed/blend);
                         break;
@@ -736,6 +793,9 @@ namespace AshLan
             }
 #endif
             if(!OnScreen(p,3))return false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(quill)return QuillFlight124(point,axis,shot);
+#endif
             if(hex)
             {
                 DrawHexFlight(launch.hexProjectile206,p,axis,shot.owner==viewer?1:.83f,snapshot.time+elapsed);
@@ -807,6 +867,8 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(TrioEvent32.Owns(cue)){DrawTrio32(cue,age,b.length);return;}
 #if !UNITY_EDITOR
+            if(IsPulse105(cue)){Pulse105(cue,age);return;}
+            if(inkSolo124 && InkCue124(b,age))return;
             if(SkillEventRouter.Warning81(cue.evt))
             {
                 if(cue.hero=="wang")
@@ -864,7 +926,10 @@ namespace AshLan
                 // The slash and crossing trails are centered on the actual
                 // path. The cone itself still originates at the caster's feet.
                 var attach=texas?Ground(cue.slot==2?cue.target:(cue.origin+cue.target)*.5f):at;
-                DrawClip(b.clip,tex,age,attach,cue.direction,cue.hit,opacity);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(!DrawBand105(b,tex,attach,age))
+#endif
+                    DrawClip(b.clip,tex,age,attach,cue.direction,cue.hit,opacity);
             }
 
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -879,6 +944,12 @@ namespace AshLan
             var tint=style.tint;
             float phase=cue.slot*.93f;
             bool faint=tex!=null && b.clip.visible<260;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Keep the baked contact. Its sparse 9/16 active frames need the
+            // existing short accent even when the atlas is already resident.
+            if(snapshot.solo102?.enabled==true && cue.hit && cue.hero=="mlynar" && cue.slot==2 && tex!=null)
+                faint=true;
+#endif
             tint.a=(tex==null?.91f:faint?.69f:.31f)*opacity;
             if(cue.hit)
             {
@@ -904,6 +975,11 @@ namespace AshLan
                         pool.Draw(at,Horizontal,UlpianRecast.Radius*2,new Vector4(5,t,0,phase),tint);
                         break;
                     }
+                    #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(cue.hero=="dionysus" && cue.evt?.type=="v23wave")
+                        length=distance;
+                    else
+#endif
                     if(texas || cue.hero=="ulpian" && distance>.1f)length=distance;
                     else if(style.family=="dash" && distance>1)length=Mathf.Min(length,distance);
                     float width=Mathf.Clamp(style.width*1.38f,2.7f,10);
@@ -942,6 +1018,10 @@ namespace AshLan
 #endif
             router.Reset();
 #if UNITY_STANDALONE_WIN
+#if !UNITY_EDITOR
+            Clear117();
+            ClearInk124();
+#endif
             ResetUlpian();
             ResetRegent();
             ResetFourFx();
@@ -970,6 +1050,13 @@ namespace AshLan
             foreach(var bank in native19.Values)bank.Dispose();
             native19.Clear();
             fog20=null;
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            foreach(var strip in strips102)Battlefield.DestroyOwned(strip);
+            strips102.Clear();
+            ClearBands105();
+            Dispose117();
+            DisposeInk124();
 #endif
             pool.Dispose();
             foreach(var edge in boundaries)edge.Dispose();

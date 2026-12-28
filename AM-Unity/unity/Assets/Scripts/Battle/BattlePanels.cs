@@ -274,6 +274,10 @@ namespace AshLan
         {
             var e=Event.current;
             if(picker==null || e.type!=EventType.MouseDown)return;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(picker.hero=="nearl2" && e.button==0 && suppressLeftFrame==Time.frameCount &&
+                room==null && nativeRoom==null){e.Use();return;}
+#endif
             if(e.button==1)
             {
                 e.Use();

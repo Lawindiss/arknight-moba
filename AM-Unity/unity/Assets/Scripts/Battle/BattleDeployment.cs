@@ -54,7 +54,7 @@ namespace AshLan
             }
         }
 
-        void LaunchDeployment(bool trial, bool fromDraft=false, bool dukeTrial=false)
+        void LaunchDeployment(bool trial, bool fromDraft=false, bool dukeTrial=false, DraftView completed115=null)
         {
             if (frontTransition || deployment!=null || battlefield!=null || room!=null || nativeRoom!=null) return;
 #if UNITY_STANDALONE_WIN
@@ -82,12 +82,22 @@ namespace AshLan
             loadStage="正在连接本地作战终端";
             loadFraction=.05f;
             notice="";
+#if UNITY_STANDALONE_WIN
+            deployment=StartCoroutine(RunDeployment(PrepareDeployment(fromDraft,solo87:true,standard92:TakeStandard92(fromDraft),completed115:completed115)));
+#else
             deployment=StartCoroutine(RunDeployment(PrepareDeployment(fromDraft,solo87:true)));
+#endif
         }
 
         void CancelDeployment()
         {
+#if UNITY_STANDALONE_WIN
+            standardRequested92=false;
+#endif
             ReleaseDeploymentArt();
+#if UNITY_STANDALONE_WIN
+            loadingSeats=null;
+#endif
             if (deployment==null) return;
             StopCoroutine(deployment);
             deployment=null;
@@ -132,12 +142,63 @@ namespace AshLan
             frontTransition=false;
         }
 
-        IEnumerator PrepareDeployment(bool fromDraft,bool solo87=false)
+#if UNITY_STANDALONE_WIN
+        static string BotSecond115(string lane)=>lane=="jungle"?"smite":"heal";
+
+        // Only the VS cards need this information. Do not change the simulation roster
+        // or publish draft choices again after the match clock starts.
+        static Unit[] VersusCards115(Unit[] roster,DraftView completed)
+        {
+            if(roster?.Length!=10 || completed?.phase!="complete" || completed.teamSize!=5 ||
+                completed.seats?.Length!=10)return roster;
+            Unit[] cards=null;
+            for(int i=0;i<roster.Length;i++)
+            {
+                var row=roster[i];
+                if(row==null || row.summons?.Length>=2 || string.IsNullOrEmpty(row.id) ||
+                    string.IsNullOrEmpty(row.hero))continue;
+                foreach(var seat in completed.seats)
+                {
+                    if(seat==null || !seat.bot || seat.id!=row.id || seat.team!=row.team ||
+                        seat.hero!=row.hero || string.IsNullOrEmpty(seat.lane163) ||
+                        seat.summons?.Length!=2 || string.IsNullOrEmpty(seat.summons[0]))continue;
+                    cards??=(Unit[])roster.Clone();
+                    cards[i]=new Unit{id=row.id,team=row.team,hero=row.hero,name=row.name,
+                        summons=new[]{seat.summons[0],BotSecond115(seat.lane163)}};
+                    break;
+                }
+            }
+            return cards??roster;
+        }
+
+        bool SoloDraft110 => localMatch!=null && nativeRoom==null && room==null && playingReplay==null &&
+            !connected && string.IsNullOrEmpty(token) && options.draft && !options.training && !options.trial &&
+            !(options.seats?.Length>0) && !(options.scrim?.Length>0);
+
+        bool ChooseLane110(string draftId,string lane)
+        {
+            if(!SoloDraft110 || busy || frontTransition || draftView?.teamSize!=5 || draftView.id!=draftId ||
+                string.IsNullOrEmpty(lane) || draftView.remainingMs<=0)return false;
+            var mine=Array.Find(draftView.seats,s=>s.id==LocalId);
+            if(mine==null || mine.bot || !string.IsNullOrEmpty(mine.hero))return false;
+            try
+            {
+                string update=localMatch.ChooseLane110(draftId,lane);
+                if(string.IsNullOrEmpty(update))return false;
+                SetDraft(update);
+                return true;
+            }
+            catch(Exception e){notice=e.Message;return false;}
+        }
+#endif
+
+        IEnumerator PrepareDeployment(bool fromDraft,bool solo87=false,bool standard92=false,DraftView completed115=null)
         {
             const string sanctuary="sanctuary-forest-185";
             var assets=new List<ResourceRequest>();
 #if UNITY_STANDALONE_WIN
-            bool prepareArena=options.map==sanctuary && !options.trial && (!options.draft || fromDraft);
+            var laterano=standard92?new SanctuaryLoad92(assets):null;
+            bool prepareArena=!standard92 && options.map==sanctuary && !options.trial && (!options.draft || fromDraft);
             ResourceRequest arenaRequest=null,guardianRequest=null;
             bool courtRequested=options.trial && options.dukeTrial;
             bool duelRequest=options.trial || options.map==DuelArt220.Id;
@@ -175,7 +236,11 @@ namespace AshLan
             if (options.draft && !options.trial && !fromDraft)
             {
                 // Draft completion re-enters this path with the confirmed seats.
-                SetDraft(localMatch.BeginDraft(options));
+#if UNITY_STANDALONE_WIN
+                if(solo87 && SoloDraft110)SetDraft(localMatch.BeginSoloDraft110(options));
+                else
+#endif
+                    SetDraft(localMatch.BeginDraft(options));
                 yield break;
             }
             loadFraction=.35f;
@@ -184,9 +249,21 @@ namespace AshLan
             // opts in. Recheck the session after yielding for assets and the VM.
             bool single=solo87 && nativeRoom==null && room==null && playingReplay==null &&
                 !connected && string.IsNullOrEmpty(token);
+            byte[] layer92=null;
+#if UNITY_STANDALONE_WIN
+            if(standard92)
+            {
+                if(!laterano.MapRequest.isDone)yield return laterano.MapRequest;
+                if(!laterano.SceneRequest.isDone)yield return laterano.SceneRequest;
+                if(!single || !CanSelectStandard92 || options.map!=sanctuary || options.trial || !localMatch.CanSchedule)
+                    throw new InvalidOperationException("标准圣堂仅限本机 5V5 演习");
+                layer92=laterano.MapBytes();
+                laterano.StartGeometry();
+            }
+#endif
             if (!localMatch.CanSchedule) { BeginLocal(single); yield break; }
 
-            var begin=localMatch.ScheduleBegin(options,single);
+            var begin=localMatch.ScheduleBegin(options,single,layer92);
             // The match thread is generating the roster. Use that time to
             // stage the known 5v5 arena before attaching it to a field.
             SkillLibrary.OpeningData cueData=null;
@@ -213,7 +290,7 @@ namespace AshLan
             cueData=new SkillLibrary.OpeningData();
             QueuePrtsSpells(assets);
             EmoteArt.Warm(assets);
-            if(prepareArena)
+            if(prepareArena || standard92)
             {
                 assets.Add(Resources.LoadAsync<Shader>("Spire"));
                 assets.Add(Resources.LoadAsync<Shader>("FaithGuardian"));
@@ -239,7 +316,7 @@ namespace AshLan
             }
             int hinted=queued.Count;
 #endif
-            if (options.map==sanctuary && !options.trial)
+            if (!standard92 && options.map==sanctuary && !options.trial)
             {
 #if UNITY_STANDALONE_WIN
                 var asset=arenaRequest;
@@ -270,9 +347,14 @@ namespace AshLan
             int parsedDuringRoster=cueData.Parsed;
 #endif
             loadingSeats=view.roster;
+#if UNITY_STANDALONE_WIN
+            if(solo87 && fromDraft && SoloDraft110)loadingSeats=VersusCards115(view.roster,completed115);
+            completed115=null;
+#endif
             prtsMapName=map.id;
             foreach(var entry in localMatch.Catalog.maps)if(entry.id==map.id)prtsMapName=entry.name;
 #if UNITY_STANDALONE_WIN
+            if(standard92)prtsMapName=Sanctuary92.Title;
             if(map.id==DuelArt220.Id)prtsMapName=DuelArt220.Title(stageCourt?DuelArt220.Court:duelChoice)+" · 1V1";
 #endif
             if(loadingSeats!=null)foreach(var seat in loadingSeats)
@@ -281,7 +363,7 @@ namespace AshLan
             loadStage="正在准备战场与干员";
             // Preload the public lineup once per distinct hero. A roster seat
             // supplies an asset key only. Spawn exclusively from visible units below.
-            if (loadingArena==null && !string.IsNullOrEmpty(map.id) && !map.id.StartsWith("custom-",StringComparison.Ordinal))
+            if (!standard92 && loadingArena==null && !string.IsNullOrEmpty(map.id) && !map.id.StartsWith("custom-",StringComparison.Ordinal))
                 assets.Add(Resources.LoadAsync<GameObject>("Battlefields/"+map.id));
             var heroes=new HashSet<string>();
             void QueueHero(string hero)
@@ -354,6 +436,20 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             double sceneReady=Time.realtimeSinceStartupAsDouble;
 #endif
+#if UNITY_STANDALONE_WIN
+            if(standard92)
+            {
+                while(!laterano.Job.IsCompleted)yield return null;
+                var geometry=laterano.Finish(map);
+                activeMap=map;
+                arena.Clear(); // Legacy/Sanctuary185 supplies the hidden base. Skip a redundant CPU floor raster.
+                OpenBattlefield(map);
+                var stage=battlefield.StageSanctuary92(laterano,geometry);
+                while(stage.MoveNext())yield return stage.Current;
+                StartRecording(); // Only after the selected scene has actually been installed.
+            }
+            else
+#endif
             PrepareLocalField(map,prepared);
             ReleaseDeploymentArt();
             battlefield.PrepareCamera(view,LocalId);
@@ -415,7 +511,7 @@ namespace AshLan
             // The first authoritative, visibility-filtered frame already
             // contains the real tower IDs. Only prepare the authored 5v5
             // structures. Keep court detection and the trial pool in Sync.
-            if(stageSky || stageRed || (prepared!=null && prepareArena))
+            if(standard92 || stageSky || stageRed || (prepared!=null && prepareArena))
             {
                 if(stageRed)battlefield.PrepareTrialHall();
                 if(stageSky)battlefield.PrepareSkyCourt();
@@ -440,7 +536,7 @@ namespace AshLan
                         sliceStart=Time.realtimeSinceStartupAsDouble;
                     }
                     openingTrace?.Mark("towerBegin");
-                    if(stageSky || stageRed)battlefield.PrepareTrialStructure(unit,options.team);
+                    if(standard92 || stageSky || stageRed)battlefield.PrepareTrialStructure(unit,options.team);
                     else battlefield.PrepareDefence(unit,options.team);
                     openingTrace?.Mark("towerEnd");
                 }

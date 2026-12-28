@@ -86,7 +86,7 @@ namespace AshLan
             {
                 var u=actor.unit;
                 if(!u.alive || !seen.Contains(u.id) || !actor.root.activeSelf)continue;
-                if(u.team==me.team ? !CompanionInput26.Ally(me,u) : !EnemyTarget(u,me.team,HeroesOnly))continue;
+                if(u.team==me.team ? !CompanionInput26.Ally(me,u) : !BasicEnemy123(u,me.team,HeroesOnly,true))continue;
                 if(actor==plate)return u;
                 var top=ActorPoint(area,actor,1);
                 if(top.y>=area.yMax || top.y<area.yMin && ActorPoint(area,actor,0).y<area.yMin)continue;

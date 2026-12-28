@@ -255,7 +255,12 @@ namespace AshLan
                 float left=actor.theresis.shield.until-now;
                 if(left<=0)continue;
                 var center=Ground(new Vector2(actor.x,actor.z))+up*4.95f;
-                if(OnScreen(center,8))RegentLayer(6,center,cam.rotation,15.25f,Mathf.Repeat(8-left,2),.93f);
+                float age105=8-left,sample105=Mathf.Repeat(age105,2);
+#if !UNITY_EDITOR
+                // Tile 0 is a faint entry, once per cast, not once per loop.
+                if(snapshot.solo102?.enabled==true && age105>=2)sample105=Mathf.Max(.05f,sample105);
+#endif
+                if(OnScreen(center,8))RegentLayer(6,center,cam.rotation,15.25f,sample105,.93f);
             }
             for(int i=0;i<regentCount;i++)
             {

@@ -264,10 +264,20 @@ namespace AshLan
                 if(e.id>high)high=e.id;
                 if(clock-e.time>Lifetime)continue;
                 int slot=SkillSlot(e,out bool hit);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                // In offline battles the generic cast and the first actual pulse are emitted together.
+                if(e.hero=="dionysus" && e.slot==0 && Visible(view.units,e.from)?.dioReach126>0)
+                {
+                    if(e.type=="skill")continue;
+                    if(e.type=="v23wave"){slot=0;hit=false;}
+                }
+#endif
 #if UNITY_STANDALONE_WIN
                 if(e.hero=="mudrock" && MudrockPair(e,view.events))continue;
 #if !UNITY_EDITOR
                 if(Paired81(e,view.events))continue;
+                if(view.solo102?.enabled==true && e.type=="gdglow1516" && e.hero=="gdglow" &&
+                    e.action=="ePulse" && e.slot==1)slot=1;
 #endif
                 bool trio=e.type=="trio209" && TrioEvent32.Supported(e.hero);
                 if(trio)slot=TrioEvent32.Slot(e);
@@ -308,6 +318,11 @@ namespace AshLan
 
                 var origin=new Vector2(owner.x,owner.z);
                 var target=new Vector2(e.x,e.z);
+                #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(owner.dioReach126>0 && e.type=="v23wave")
+                    origin=new Vector2(e.ox,e.oz);
+                else
+#endif
                 if(hit || (training && victim!=null))
                     target=new Vector2(victim.x,victim.z);
                 else if(training)target=origin;

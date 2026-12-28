@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class BuildLanClient
 {
-    const string PreviewNumber = "32";
+    const string PreviewNumber = "33";
     const string ScenePath = "Assets/LanArena.unity";
 
     public static void VerifiedWindows()
@@ -50,9 +50,18 @@ public static class BuildLanClient
         {
             MatchResources.Sync();
             PlayerSettings.enableFrameTimingStats=true;
-            PlayerSettings.bundleVersion="2.5.4-unity.mig"+PreviewNumber;
+            PlayerSettings.bundleVersion="2.5.5-unity.mig"+PreviewNumber;
             var folder=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-versionedPlaytest")>=0
                 ? "Builds/Windows-Playtest-"+PreviewNumber : "Builds/Windows-Playtest";
+            // Only the isolated Windows preview can use a caller-provided, empty build directory.
+            var custom=System.Environment.GetEnvironmentVariable("ASH_PC_PREVIEW_DIR");
+            if(!string.IsNullOrEmpty(custom))
+            {
+                if(!System.IO.Path.IsPathRooted(custom) || !System.IO.Directory.Exists(custom)
+                    || System.IO.Directory.GetFileSystemEntries(custom).Length!=0)
+                    throw new System.IO.IOException("Expected an empty absolute preview directory: "+custom);
+                folder=System.IO.Path.GetFullPath(custom);
+            }
             Build(BuildTarget.StandaloneWindows64,folder+"/AshLAN.exe",true);
         }
         finally
@@ -60,6 +69,7 @@ public static class BuildLanClient
             PlayerSettings.productName=originalName;
             PlayerSettings.enableFrameTimingStats=timing;
             PlayerSettings.bundleVersion=originalVersion;
+            AssetDatabase.SaveAssets();
         }
     }
 
@@ -70,7 +80,7 @@ public static class BuildLanClient
         foreach(string conflicting in new[]{"-ashRevision", "-isolatedPlaytest", "-versionedPlaytest"})
             if(System.Array.IndexOf(args,conflicting)>=0)
                 throw new System.ArgumentException("Unexpected preview option "+conflicting);
-        const string version="2.5.5";
+        const string version="2.5.6";
         const string folder="Builds/Windows-Offline-"+version;
         if(System.IO.Directory.Exists(folder))
             throw new System.IO.IOException("Output already exists: "+folder);

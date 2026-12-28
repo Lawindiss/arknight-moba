@@ -35,7 +35,7 @@ namespace AshLan
             public bool hero;
             // Only consecutive lane kills share a short wave. Camp, objective,
             // contract and hero rewards still keep their own settlement.
-            internal bool lane,wave;
+            internal bool lane,wave,shared;
             internal float opened;
 
             // Allocate only when different ticks share one of the eight labels.
@@ -74,7 +74,7 @@ namespace AshLan
             public void Add(int gain)
             {
                 amount+=gain;
-                label="+"+amount.ToString(CultureInfo.InvariantCulture)+" 龙门币";
+                label=(shared?"兵线补偿 +":"+")+amount.ToString(CultureInfo.InvariantCulture)+" 龙门币";
             }
         }
 
@@ -226,6 +226,13 @@ namespace AshLan
                 int n;
                 bool hero=false;
                 string target=null;
+                if(e.type=="laneShare256" && e.to==self && e.n>0 && e.n<=10)
+                {
+                    int paid=Math.Min(10,(int)e.n);
+                    lastId=e.id;
+                    Append(e.id,e.time,paid,false,null,true,true);
+                    continue;
+                }
                 if(e.type=="heroKill36" && e.from==self && !e.execution170)
                 {
                     // A single confirmed total includes base reward and shutdown.
@@ -268,7 +275,7 @@ namespace AshLan
                     // contract. Never award the contract to that hero kill.
                     int farm=-1,choices=0;
                     for(int j=count-1;j>=0 && flights[j].time==e.time;j--)
-                        if(!flights[j].hero)
+                        if(!flights[j].hero && !flights[j].shared)
                         {
                             if(farm<0)farm=j;
                             choices++;
@@ -294,18 +301,18 @@ namespace AshLan
             }
         }
 
-        void Append(int id,float time,int n,bool hero,string target,bool lane)
+        void Append(int id,float time,int n,bool hero,string target,bool lane,bool shared=false)
         {
             var next=new Flight{id=id,time=time,opened=time,hero=hero,
-                target=target,lane=lane};
+                target=target,lane=lane,shared=shared};
             next.Add(n);
             // Three quick last hits form a single rising total. Anchor the
             // window to the first credit so continuous farming cannot keep
             // resetting that total. Never defer either of the first two.
-            if(next.lane && count>0 && flights[count-1].lane)
+            if(next.lane && count>0 && flights[count-1].lane && flights[count-1].shared==shared)
             {
                 int first=flights[count-1].wave?count-1:count-2;
-                if(first>=0 && flights[first].lane && !flights[first].hero &&
+                if(first>=0 && flights[first].lane && flights[first].shared==shared && !flights[first].hero &&
                     next.time>=flights[count-1].time && next.time-flights[first].opened<=.18f)
                 {
                     next.opened=flights[first].opened;

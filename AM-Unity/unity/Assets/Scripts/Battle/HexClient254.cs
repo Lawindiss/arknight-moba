@@ -74,6 +74,20 @@ namespace AshLan
         }
         void LaunchHex254()
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(options.map==DuelArt220.Id)
+            {
+                if(TouchInterface || webSetup || connected || !string.IsNullOrEmpty(token) ||
+                    room!=null || nativeRoom!=null || playingReplay!=null || localView!=null ||
+                    draftView!=null || frontTransition || deployment!=null || battlefield!=null)return;
+                if(options.training)
+                { notice="请先关闭训练模式，再开始单挑海克斯";return; }
+                if(options.seats?.Length>0 || options.scrim?.Length>0 ||
+                    (options.team!="A" && options.team!="E"))
+                { notice="请先选择单人阵容和阵营";return; }
+            }
+            else
+#endif
             if(options.map!="sanctuary-forest-185" && options.map!="summoners-rift-14-1")
             { notice="海克斯演习需要选择一张 5V5 地图";return; }
             options.scrim=null;

@@ -5,7 +5,14 @@ namespace AshLan
 {
     [Serializable] public class DraftTurn { public string team,seatId; }
     [Serializable] public class DraftBans { public string[] A,E; }
-    [Serializable] public class DraftSeat : Seat { public bool confirmed,bot; }
+    [Serializable] public class DraftSeat : Seat
+    {
+        public bool confirmed,bot;
+#if UNITY_STANDALONE_WIN
+        // Existing snapshot member, read by the local BP strip only.
+        public string lane163;
+#endif
+    }
     [Serializable] public class DraftView
     {
         public int revision,remainingMs,confirmMs,turnMs,banCount,teamSize;
@@ -43,8 +50,9 @@ namespace AshLan
                 var seat=Array.Find(draftView.seats,p=>p.id==LocalId);
                 if(seat!=null){options.hero=seat.hero;options.summons=seat.summons;}
             }
+            var completed115=draftView;
             draftView=null;
-            if(fromDraft && nativeRoom==null && room==null){LaunchDeployment(false,true);return;}
+            if(fromDraft && nativeRoom==null && room==null){LaunchDeployment(false,true,completed115:completed115);return;}
 #if UNITY_STANDALONE_WIN
             if(nativeRoom?.Host==true && localMatch.CanSchedule && options.map=="sanctuary-forest-185")
             {

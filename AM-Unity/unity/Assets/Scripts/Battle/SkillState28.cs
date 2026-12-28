@@ -8,6 +8,7 @@ namespace AshLan
     {
         public int[] cost, charges;
         public int recast, force;
+        public int learn123, passive123;
         public float[] delay;
 
         public bool Again(int slot) => (uint)slot<4 && (recast & (1<<slot))!=0;

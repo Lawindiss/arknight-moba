@@ -73,6 +73,7 @@ namespace AshLan
             ReadSoundSettings();
             StartCoroutine(LoadFrontEnd());
 #if UNITY_STANDALONE_WIN
+            StartCoroutine(media.WarmEquipment132());
             CheckFrontEndSmokeArgs();
             CheckSimulationSmokeArgs();
             CheckOperatorScaleSmokeArgs();

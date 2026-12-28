@@ -76,18 +76,30 @@ namespace AshLan
             emoteOpen=false;
             if(TouchInterface){EndTouchPan();mobileTouches.Reset(Input.touchCount>0);ResetTouchAttack();}
             dockMenu=false;
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            CloseBook127();
+#endif
             store=panel==BattlePanel.Store && !store;
             bool closingScore=score;
             score=panel==BattlePanel.Score && !score;
             tactics=panel==BattlePanel.Tactics && !tactics;
             if(store || tactics || closingScore || (score && !RosterAim52(InputCaster())))aiming=null;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(practiceUi27?.editing==true){releasePanelFocus=true;practiceUi27.editing=false;}
+#endif
             if(storeTextFocused)releasePanelFocus=true;
             storeTextFocused=false;
         }
 
         void ReadPanelKeys(bool escape,bool scoreboardKey,bool shopKey)
         {
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(escape && page127!=null){Back127();return;}
+#endif
             if(escape){aiming=null;SwitchPanel(BattlePanel.None);return;}
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(tactics && practiceUi27?.editing==true)return;
+#endif
             if(store && storeTextFocused)return;
             if(scoreboardKey)SwitchPanel(BattlePanel.Score);
             else if(shopKey)SwitchPanel(BattlePanel.Store);
@@ -341,6 +353,10 @@ namespace AshLan
 
         void CloseLocal()
         {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(practiceUi27?.editing==true)releasePanelFocus=true;
+            practiceUi27=null;
+#endif
             companion26=default;
             StopDraftSound21B();
             ResetHexState();
@@ -406,7 +422,11 @@ namespace AshLan
             if(stallTrace!=null)stallTrace.syncStart=StallTrace.Clock;
 #endif
             localView=view;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            battlefield.SyncProjected57(view,options.team,LocalId,null,room==null && nativeRoom==null && playingReplay==null);
+#else
             battlefield.Sync(view,options.team,LocalId);
+#endif
 #if UNITY_STANDALONE_WIN
             if(stallTrace!=null)stallTrace.syncEnd=StallTrace.Clock;
 #endif
@@ -457,6 +477,11 @@ namespace AshLan
             // Deployment can take hundreds of milliseconds in the editor. Its
             // loading frame and the first VM warm-up are not elapsed play time.
             bool opening = scheduledBattle && localView.time==0;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // A solo pre-step precedes external input, so its first published frame
+            // gets the same one-tick limit, including frames blocked on VM warm-up.
+            if(scheduledBattle && nativeRoom==null && localView.time==.001f)opening=true;
+#endif
             if(opening && pendingStep!=null)return;
             tickDebt=Math.Min(tickDebt+Time.unscaledDeltaTime,opening ? .05 : .25);
             if(pendingStep!=null)return;
@@ -668,6 +693,12 @@ namespace AshLan
             if(learn)
             {
                 DismissDesktopAim(Time.frameCount);
+                var unit=InputCaster();
+                if(!CanRank123(unit,index))
+                {
+                    UtilityTip53(unit.points<=0?"没有可用的技能点":RankHint123(unit)??"该技能已满级或尚未达到升级等级");
+                    return;
+                }
                 UiSound(UiCue.Select);
                 Order(new BattleOrder{type="learn",i=index});
             }
@@ -687,13 +718,26 @@ namespace AshLan
         }
 
         // Exusiai Q is catalogued as an ammo buff, but starts with a directed dash.
+        #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        static readonly AimShape SpringLine125=new AimShape {shape="line",range=18,radius=2.1f};
+#endif
         static readonly AimShape TalulahGuard=new AimShape {shape="self"};
         static readonly AimShape TalulahSlash=new AimShape {shape="cone",range=9,angle=100};
         static readonly AimShape ExusiaiDashGuide=new AimShape {shape="line",range=5};
         static readonly AimShape UlpianThrowGuide=new AimShape {shape="capsule",range=21.6f,radius=3.15f};
 
+        #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        static readonly AimShape Echo126=new AimShape { shape="line", range=16, radius=1.9f };
+#endif
         static AimShape VisibleSkillGuide(ContentEntry hero,int index,Unit unit,string team)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(index==0 && unit?.dioReach126==16 && hero?.id=="dionysus")return Echo126;
+#endif
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(hero?.id=="eyja" && index==2 && unit?.spring125!=null)
+                return unit.spring125.phase==2?TalulahGuard:SpringLine125;
+#endif
             if(hero?.id=="talulah" && index==1)return FourthSkill.ShieldSlash(unit)?TalulahSlash:TalulahGuard;
             if(hero?.id=="exusiai" && index==0)return ExusiaiDashGuide;
             var guide=SkillGuide(hero,index);
@@ -791,6 +835,9 @@ namespace AshLan
         void AttackNearestInRange(Rect area,Vector2 cursor)
         {
             if(!BattlePointerReady || aiming!=null || dockMenu || !WorldInput(area,cursor) || BattleMini(area).Contains(cursor))return;
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(PointPatient128(area,cursor,false))return;
+#endif
             var enemy=CursorTarget(area,cursor,LocalId);
             if(enemy!=null)AttackTarget(enemy,true);
         }
@@ -801,6 +848,9 @@ namespace AshLan
             // as a left click. Keep the original auto attack for an empty pick.
             if(WorldInput(area,cursor) && !BattleMini(area).Contains(cursor))
             {
+                #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(PointPatient128(area,cursor,false))return;
+#endif
                 var enemy=battlefield.PickTarget(area,cursor,options.team,false,true);
                 if(enemy!=null){AttackTarget(enemy);return;}
             }
@@ -900,6 +950,19 @@ namespace AshLan
         }
         void Order(BattleOrder order)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if((order.type=="attack" || order.type=="skill" || order.type=="summon" || order.type=="heal" ||
+                order.type=="recall" || order.type=="item160" || order.type=="hexCast206" || order.type=="hexActive206")
+                && InputCaster()?.Rider125==true)
+            {
+                aiming=null;
+                pendingCursorAttack=false;
+                ResetCursorAttack();
+                cooldownTip="骑乘中 · 仅可移动，火山自动索敌";
+                cooldownTipUntil=Time.unscaledTime+.72f;
+                return;
+            }
+#endif
             if(order.type!="moveTo" && order.type!="move" && order.type!="emote001")
             {
                 pendingCursorAttack=false;
@@ -1004,6 +1067,14 @@ namespace AshLan
                 }
                 point.target=enemy?.id;
                 var cmd = new BattleOrder {type=aiming, i=slot, slot=slot, p=point, target=enemy?.id, x=point.x,z=point.z};
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                if(aiming=="training176" && PracticePanelVisible27 && localView.practice27?.enabled==true)
+                {
+                    aiming=null;
+                    PracticePlace27(point);
+                    return;
+                }
+#endif
                 if (aiming=="training176") cmd.action="dummyAdd";
                 if(aiming=="releaseR"){cmd.type="skill";cmd.p.release=true;}
                 aiming = null;
@@ -1037,8 +1108,19 @@ namespace AshLan
                 DrawTouchScore(TouchLayout(new Rect(0,0,width,height)),me,hero);
                 return;
             }
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(options.training)PracticeSync27(me);
+#endif
             if(finished || store || score || tactics)DrawBattleHeader(width,height,me,hero,finished);
             if(localView==null)return;
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(page127!=null)
+            {
+                if(ActiveBook127 && (openedScore127?(finished||score):(store&&!finished)))
+                { DrawBook127(width,height);return; }
+                CloseBook127();
+            }
+#endif
             if(finished || score){DrawScoreboard(width,height);return;}
             if(store || tactics)
             {
@@ -1057,6 +1139,9 @@ namespace AshLan
             }
             var area=new Rect(0,0,width,height);
             var dock=BattleDock(area);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            dockPointer127=Event.current.mousePosition;
+#endif
             bool hexUI=localView.hexMode && me?.hex254!=null && !Application.isMobilePlatform && !TouchInterface;
             if(hexUI && (hexPanel || (Event.current.isMouse && HexTop(area).Contains(Event.current.mousePosition))))
             { DrawHex254(area,me);return; }
@@ -1089,6 +1174,14 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             ReserveEliminations29(MobileSafe(area));
             battlefield.FrameReadout=!TouchInterface && ShowFrameHud ? FrameHudBounds(mini,dock,battlefield.HasPitClockRow):default;
+            Rect practiceBounds=options.training?PracticeBounds27(mini,dock):default;
+            if(practiceBounds.width>0)
+            {
+                var frame=battlefield.FrameReadout;
+                battlefield.FrameReadout=frame.width<=0?practiceBounds:Rect.MinMaxRect(
+                    Mathf.Min(practiceBounds.x,frame.x),Mathf.Min(practiceBounds.y,frame.y),
+                    Mathf.Max(practiceBounds.xMax,frame.xMax),Mathf.Max(practiceBounds.yMax,frame.yMax));
+            }
             if(Event.current.type==EventType.Repaint && PcBattle53 && !BlocksHotkeys22 &&
                playingReplay==null && me!=null && !battlefield.Overview)
                 battlefield.DrawBuildingRanges78(area,me,dock,mini);
@@ -1100,6 +1193,9 @@ namespace AshLan
             if(companion26.pressing)DrawCompanionAim26(area,me);
             battlefield.DrawCommandFeedback(area,mini,aiming!=null,locked);
             DrawMapTools(mini);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            dockHover127=null;
+#endif
             if(TouchInterface)
             {
                 DrawMobileControls(area,hero);
@@ -1109,12 +1205,16 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(localView!=null)
             {
+                if(practiceBounds.width>0)PracticeMini27(practiceBounds);
                 DrawFrameHud(mini,dock);
                 DrawEmotes(mini,me);
             }
 #endif
             if(localView!=null)DrawEliminations(MobileSafe(area));
             if(localView!=null && hexUI)DrawHex254(area,me);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(dockHover127!=null && !hexPanel && !emoteOpen && aiming==null)Hover127(dockHover127,width,height,true);
+#endif
         }
 
         void DrawSelection(float width, float height) => DrawDeployment(width, height);

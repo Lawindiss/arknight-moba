@@ -217,6 +217,9 @@ namespace AshLan
                 if(me.hero=="schwarz")end=dir*(Mathf.Floor(end.magnitude*5+.005f)*.2f);
                 end=SkillLanding(origin,end,false,me.hero=="exusiai" ? .15f : .2f);
             }
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(spell==null && me.hero=="eyja" && me.spring125!=null && slot==2 && spec.area==SkillArea.Strip)end=SkillLanding(origin,end,false,.2f);
+#endif
             if(spec.texas && slot!=0)end=SkillLanding(origin,end,true,.1f);
             bool blocked=(wanted-end).sqrMagnitude>.0001f;
             bool invalid=spec.NeedsTarget && target==null ||

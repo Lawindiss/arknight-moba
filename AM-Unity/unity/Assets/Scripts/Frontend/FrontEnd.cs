@@ -15,7 +15,10 @@ namespace AshLan
         [NonSerialized] byte[] matchSettings;
         MatchCatalog frontCatalog;
         MatchCatalog BattleCatalog => localMatch?.Catalog ?? frontCatalog;
-        Texture2D deploymentCity;
+        // Full sheets for the two opening views. List views retain their
+        // compact face crops and do not load extra full sheets on a scroll.
+        const string TitlePortraitPath="FrontEnd/Posters/chen";
+        Texture2D titlePortrait,firstPortrait;
         float loadFraction;
         string loadStage, loadFailure;
         bool frontReady, frontTransition, initialSelection = true;
@@ -26,9 +29,12 @@ namespace AshLan
             loadFailure = null;
             loadStage = "正在连接战术终端";
             loadFraction = 0;
-            var art = Resources.LoadAsync<Texture2D>("FrontEnd/DeploymentCity");
+            var art = Resources.LoadAsync<Texture2D>(TitlePortraitPath);
+            var first = Resources.LoadAsync<Texture2D>("FrontEnd/Posters/ulpian");
             yield return art;
-            deploymentCity = (Texture2D)art.asset;
+            titlePortrait = art.asset as Texture2D;
+            yield return first;
+            firstPortrait = first.asset as Texture2D;
             loadFraction = .2f;
             loadStage = "正在读取作战配置";
             var config = Resources.LoadAsync<TextAsset>("Match/Config");
@@ -41,13 +47,14 @@ namespace AshLan
             var bindings = Resources.Load<TextAsset>("FrontEnd/Roster");
             string rosterJson = bindings != null ? bindings.text : "{}";
             bool unlocked = PlayerPrefs.GetInt("theresisTrial") == 1;
+            bool dukeUnlocked = PlayerPrefs.GetInt("dukeTrial234") == 1;
 #if UNITY_EDITOR_WIN
             // Queue the default arena while the roster is loading. A menu visit
             // must not instantiate the arena, start the VM or wait for this task.
             if (!Application.isBatchMode)
             {
                 Resources.LoadAsync<GameObject>("Battlefields/sanctuary-forest-185");
-                Resources.LoadAsync<GameObject>("Relief/Tideworks");
+                Resources.LoadAsync<GameObject>("Relief/GardenSanctuary");
             }
 #endif
             var read = Task.Run(() => {
@@ -57,7 +64,7 @@ namespace AshLan
                 var rules = RuleCatalog.Parse(json);
                 byte[] settings = null;
 #endif
-                return (rules, ProjectCatalog(rules, unlocked, JObject.Parse(rosterJson)), settings);
+                return (rules, ProjectCatalog(rules, unlocked, dukeUnlocked, JObject.Parse(rosterJson)), settings);
             });
             while (!read.IsCompleted) yield return null;
             if (read.IsFaulted) { loadFailure = read.Exception.GetBaseException().Message; yield break; }
@@ -69,9 +76,11 @@ namespace AshLan
             frontReady = true;
         }
 
-        static MatchCatalog ProjectCatalog(RuleCatalog rules, bool unlocked, JObject display)
+        static MatchCatalog ProjectCatalog(RuleCatalog rules, bool unlocked, bool dukeUnlocked, JObject display)
         {
-            var selectable = new HashSet<string>(unlocked ? rules.TrialUnlockedHeroIds : rules.DefaultHeroIds);
+            var selectable = new HashSet<string>(rules.DefaultHeroIds);
+            if (unlocked && rules.TrialUnlockedHeroIds.Contains("theresis")) selectable.Add("theresis");
+            if (dukeUnlocked && rules.TrialUnlockedHeroIds.Contains("duke234")) selectable.Add("duke234");
             var cards = (display["heroes"] as JArray ?? new JArray()).ToDictionary(h => (string)h["id"]);
             var heroIds = (display["heroes"] as JArray ?? new JArray()).Select(h => (string)h["id"])
                 .Intersect(rules.HeroIds).Union(rules.HeroIds);
@@ -84,7 +93,7 @@ namespace AshLan
                     unique = (bool?)item["unique"] ?? false, active = (string)item["effects160"]?["active"] };
             }).ToArray();
             var names = items.ToDictionary(i => i.id, i => i.name);
-            return new MatchCatalog {
+            var catalog = new MatchCatalog {
                 items = items,
                 maps = mapIds.Select(id => {
                     var map = rules.GetMap(id)["map"];
@@ -93,18 +102,59 @@ namespace AshLan
                 heroes = heroIds.Select(id => {
                     var h = rules.GetHero(id);
                     string role = cards.TryGetValue(id, out var card) ? (string)card["role"] : null;
-                    return new ContentEntry { id = id, name = (string)h["name"], role = role ?? (string)h["role"],
-                        unavailable = !selectable.Contains(id),
-                        skills = h["skills"].Select(s => (string)s["name"]).ToArray(),
-                        aim = h["skills"].Select(NetworkProjection.Aim).ToArray(),
-                        skillDescriptions = h["skills"].Select(s => (string)s["desc"] ?? "").ToArray(),
-                        talents = (h["talents"] as JArray ?? new JArray()).Select(t => (string)t["name"] + "　" + (string)t["desc"]).ToArray(),
-                        build = ((h["recommendedBuild149m"] ?? (id=="theresis"?rules.GetHero("chen")["recommendedBuild149m"]:null)) as JArray
-                            ?? new JArray()).Values<string>().ToArray(),
-                        recommended = (h["recommendedBuild149m"] as JArray ?? new JArray()).Values<string>()
-                            .Select(item => names.TryGetValue(item, out var name) ? name : item).ToArray() };
+                    var build = ((h["recommendedBuild149m"] ?? (id=="theresis" ? rules.GetHero("chen")["recommendedBuild149m"] : null)) as JArray
+                        ?? new JArray()).Values<string>().ToArray();
+                    var talents = (h["talents"] as JArray ?? new JArray()).Select(t => (string)t["name"] + "　" + (string)t["desc"]).ToArray();
+                    var recommended = build.Select(item => names.TryGetValue(item, out var name) ? name : item).ToArray();
+                    ContentEntry Card(JToken data)
+                    {
+                        return new ContentEntry {
+                            id = id, art = (string)data["battleModel"] ?? id, name = (string)h["name"],
+                            role = role ?? (string)h["role"], search = (string)card?["search"],
+                            unavailable = !selectable.Contains(id), isNew = (bool?)card?["isNew"] ?? false,
+                            skills = data["skills"].Select((skill,i) => (string)card?["skills"]?[i] ?? (string)skill["name"]).ToArray(),
+                            aim = data["skills"].Select(NetworkProjection.Aim).ToArray(),
+                            skillDescriptions = data["skills"].Select(s => (string)s["desc"] ?? "").ToArray(),
+                            talents = talents, build = build, recommended = recommended
+                        };
+                    }
+                    var entry = Card(h);
+                    entry.art = id;
+                    if (h["extraSkill202"] is JObject extra)
+                    {
+                        entry.skills = entry.skills.Append((string)extra["name"]).ToArray();
+                        entry.skillDescriptions = entry.skillDescriptions.Append((string)extra["desc"]).ToArray();
+                        var aim = NetworkProjection.Aim(extra);
+                        if (id=="talulah") aim.shape="target";
+                        entry.aim = entry.aim.Append(aim).ToArray();
+                    }
+                    else if (id=="kaltsit")
+                    {
+                        entry.skills = entry.skills.Append("调遣 Mon3tr").ToArray();
+                        entry.skillDescriptions = entry.skillDescriptions.Append(
+                            "指定 10.5 范围内的可通行地点让 Mon3tr 驻守。再次使用可召回，恢复跟随。").ToArray();
+                        entry.aim = entry.aim.Append(PetPlacement).ToArray();
+                    }
+                    if (h["forms1512"] is JObject forms)
+                        entry.forms = new[]{"caster","guard","medic"}.Select(key => Card(forms[key])).ToArray();
+                    return entry;
                 }).ToArray()
             };
+            var previews = (display["previews"] as JArray ?? new JArray())
+                .Where(p => !rules.HeroIds.Contains((string)p["id"]))
+                .Select(p => new ContentEntry {
+                    id=(string)p["id"], art=(string)p["id"], name=(string)p["name"], role=(string)p["role"],
+                    search=(string)p["search"], desc=(string)p["desc"], unavailable=true
+                });
+            catalog.cards = catalog.heroes.Concat(previews).ToArray();
+            return catalog;
+        }
+
+        ContentEntry RosterHero(string key)
+        {
+            if (frontCatalog?.cards != null)
+                foreach (var h in frontCatalog.cards) if (h.id == key) return h;
+            return BattleCatalog == null ? null : BattleHero(key);
         }
 
         bool EnsureLocalEngine()
@@ -133,16 +183,17 @@ namespace AshLan
 
         void DrawFrontEnd(float width, float height)
         {
+            if(frontTransition && deployment!=null && frontCatalog!=null){DrawMatchLoading(width,height);return;}
             if (!frontReady || frontTransition) { DrawTerminal(width, height); return; }
             if (!terminalEntered) { DrawTerminal(width, height); return; }
-            if (NeedsControlSetup || ControlsOpen) { DrawControlSetup(width, height); return; }
+            if (ControlsOpen) { DrawControlSetup(width, height); return; }
             if (initialSelection)
             {
                 initialSelection = false;
-                options.hero = "ulpian";
                 options.map = "sanctuary-forest-185";
-                options.summons = new[] { "flash", "ignite" };
+                LoadSelection();
             }
+            if (NeedsControlSetup) SaveControls("ark");
             GUI.enabled = !busy;
             DrawSelection(width, height);
             GUI.enabled = true;
@@ -151,7 +202,7 @@ namespace AshLan
 #if UNITY_EDITOR
         public void DrawEditorLaunchPreview(float width, float height)
         {
-            if (deploymentCity == null) deploymentCity = Resources.Load<Texture2D>("FrontEnd/DeploymentCity");
+            if(titlePortrait==null)titlePortrait=Resources.Load<Texture2D>(TitlePortraitPath);
             DrawTerminal(width, height, true);
         }
 #endif

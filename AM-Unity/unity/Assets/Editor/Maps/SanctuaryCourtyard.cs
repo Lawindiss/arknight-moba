@@ -78,12 +78,13 @@ internal static class SanctuaryCourtyard
         readonly Vector2[] axis;
         internal readonly float length;
 
-        internal Court(Newtonsoft.Json.Linq.JToken wall)
+        internal Court(Newtonsoft.Json.Linq.JToken wall,PathLine replacement=null,float scale=1)
         {
             id=(string)wall["id"];
             gate=(string)wall["layout185"]["kind"]=="highground";
-            axis=Read(wall["layout185"]["axis"]);
-            rim=Read(wall["points"]);
+            Vector2 Local(Point p)=>new Vector2(p.x,p.z)/scale;
+            axis=replacement==null?Read(wall["layout185"]["axis"]):System.Array.ConvertAll(replacement.layout185.axis,Local);
+            rim=replacement==null?Read(wall["points"]):System.Array.ConvertAll(replacement.points,Local);
             for(int i=1;i<axis.Length;i++)length+=Vector2.Distance(axis[i-1],axis[i]);
         }
 
@@ -106,7 +107,7 @@ internal static class SanctuaryCourtyard
         readonly List<Vector3> occupied=new List<Vector3>();
         readonly List<Vector2[]> arcades=new List<Vector2[]>();
 
-        internal Seating(string source)
+        internal Seating(string source,MapData live=null,float scale=1)
         {
             var data=Resources.Load<TextAsset>("Match/TwinMoon");
             var map=Newtonsoft.Json.Linq.JObject.Parse(data.text);
@@ -114,7 +115,9 @@ internal static class SanctuaryCourtyard
             {
                 string kind=(string)wall["layout185"]?["kind"];
                 if(kind!="jungle" && kind!="highground")continue;
-                var court=new Court(wall);
+                var current=live==null?null:System.Array.Find(live.walls23,w=>w.id==(string)wall["id"]);
+                if(live!=null && current==null)continue;
+                var court=new Court(wall,current?.kind=="arcade"?current:null,scale);
                 courts.Add(court);
                 if(!court.gate)continue;
                 // Keep the gate standards clear on both sides of all six entrances.
@@ -172,7 +175,7 @@ internal static class SanctuaryCourtyard
 
     // Plant both flanks of the single wall spine. Tall crowns stay in the
     // blocked strip. Only groundcover extends down the limestone toe.
-    static void Grove(ArenaRelief relief,CityPropMesh m,Court court,Seating seats,System.Random r)
+    internal static void Grove(ArenaRelief relief,CityPropMesh m,Court court,Seating seats,System.Random r)
     {
         float Range(float a,float b)=>Mathf.Lerp(a,b,(float)r.NextDouble());
         Vector3 Ground(Vector2 p)=>new Vector3(p.x,relief.Height(p.x,p.y),p.y);

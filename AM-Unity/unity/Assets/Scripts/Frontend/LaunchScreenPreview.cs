@@ -54,7 +54,11 @@ public sealed class LaunchScreenPreview : MonoBehaviour
         GUI.skin.font = font;
     }
 
-    void OnDestroy() { if (previewFont != null) DestroyImmediate(previewFont); }
+    void OnDestroy()
+    {
+        if (client != null && !Application.isPlaying) client.ReleasePreviewFades();
+        if (previewFont != null) DestroyImmediate(previewFont);
+    }
 
     [MenuItem("LAN/Play training once")]
     static void PlayTraining()

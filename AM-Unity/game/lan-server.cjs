@@ -1,7 +1,7 @@
 const AI_POOL167=(function aiPool167(){
  const roles=['top','jungle','mid','bot','support'],disabled=['weedy','amiya'];
- const lanes={top:['gladiia','ulpian','hsguma','mudrock','surtr','zuole','chen','nearl2','viviana'],jungle:['texas2','gladiia','ines','mlynar','ascln','bagpipe','zuole','chen','viviana'],mid:['logos','eyja','dionysus','wang','ceobe','gdglow','dusk','amiya','cqbw'],bot:['schwarz','exusiai','typhon','wisdel','cqbw','ceobe'],support:['saria','haruka','silence2','mon3tr','swire2','wang','amiya']};
- function eligible(heroes){return (Array.isArray(heroes)?heroes:Object.keys(heroes||{})).filter(h=>!disabled.includes(h)&&h!=='theresis'&&(Array.isArray(heroes)||heroes[h]&&heroes[h].previewOnly!==true&&heroes[h].implemented!==false&&heroes[h].disabled!==true&&heroes[h].excludeFromAIPool!==true));}
+ const lanes={top:['gladiia','ulpian','hsguma','mudrock','surtr','zuole','chen','nearl2','viviana','lee','skadi'],jungle:['texas2','gladiia','ines','mlynar','ascln','bagpipe','zuole','chen','viviana','ray','skadi'],mid:['logos','eyja','dionysus','wang','ceobe','gdglow','dusk','amiya','cqbw'],bot:['schwarz','exusiai','typhon','wisdel','cqbw','ceobe','ray'],support:['saria','haruka','silence2','mon3tr','swire2','wang','amiya','magallan','lee']};
+ function eligible(heroes){return (Array.isArray(heroes)?heroes:Object.keys(heroes||{})).filter(h=>!disabled.includes(h)&&h!=='theresis'&&h!=='duke234'&&(Array.isArray(heroes)||heroes[h]&&heroes[h].previewOnly!==true&&heroes[h].implemented!==false&&heroes[h].disabled!==true&&heroes[h].excludeFromAIPool!==true));}
  function laneOf(hero){return roles.find(r=>lanes[r].includes(hero))||'mid';}
  function pool(heroes,role,free=null){const all=eligible(heroes).filter(h=>!free||free.includes(h));if(role==='duel')return all;const known=new Set(Object.values(lanes).flat()),choices=all.filter(h=>lanes[role]?.includes(h)||!known.has(h)&&laneOf(h)===role);return choices.length?choices:all;}
  function plannedRoles(heroes,seats,size=5){const plan=[],used=new Set();for(let i=0;i<seats.length;i++){const seat=seats[i],preferred=roles.includes(seat.lane163)?seat.lane163:laneOf(seat.hero),role=!used.has(preferred)?preferred:roles.find(r=>!used.has(r));plan[i]=role||preferred;used.add(plan[i]);}for(let i=seats.length;i<size;i++){const role=roles.find(r=>!used.has(r))||'support';plan[i]=role;used.add(role);}return plan;}
@@ -96,10 +96,17 @@ const createDraft149s=function createDraft149s(options={}) {
  const previewOnly149x=["weedy","amiya"];
  const rawPool149x=Array.isArray(options.heroes)?options.heroes.slice():Object.keys(options.heroes||{});
  if(rawPool149x.length!==new Set(rawPool149x).size||rawPool149x.some(h=>typeof h!=='string'||!h))throw Error('干员池无效');
- const pool=require('./lan-core.cjs').TheresisTrial.humanPool(options.heroes,options.seats).filter(h=>!previewOnly149x.includes(h));
+ /* FEEDBACK201_UI_BAN_POOL_BEGIN */const pickPoolFeedback201=require('./lan-core.cjs').TheresisTrial.humanPool(options.heroes,options.seats).filter(h=>!previewOnly149x.includes(h));
+ const banTheresisFeedback201=rawPool149x.includes('theresis')&&(Array.isArray(options.heroes)||!!options.heroes?.theresis)&&!options.heroes?.theresis?.disabled&&!options.heroes?.theresis?.previewOnly&&options.heroes?.theresis?.implemented!==false;
+ const pool=pickPoolFeedback201.slice();if(banTheresisFeedback201&&!pool.includes('theresis'))pool.push('theresis');if(rawPool149x.includes('duke234')&&!options.heroes?.duke234?.disabled&&!options.heroes?.duke234?.previewOnly&&options.heroes?.duke234?.implemented!==false&&!pool.includes('duke234'))pool.push('duke234');/* FEEDBACK201_UI_BAN_POOL_END */
  const teamSize=options.teamSize===1?1:5,fillAI=options.fillAI!==false;
  const laneRules163=teamSize===5,laneHeroes163=AI_POOL167.lanes;
  function chooseLane163(seat,hero){return AI_POOL167.draftRole(seat,seats,hero);}
+ function setLane163(id,lane){
+  const seat=seats.find(s=>s.id===id);if(!laneRules163||!seat||seat.bot||seat.hero)return false;
+  if(lane!=='auto'&&!Object.hasOwn(laneHeroes163,lane))return false;
+  seat.lane163=lane==='auto'?null:lane;revision++;return true;
+ }
  const summonsPool=['flash','heal','ghost','barrier','ignite','exhaust','smite'];
  const validSummons=v=>Array.isArray(v)&&v.length===2&&v.every(s=>summonsPool.includes(s))&&v[0]!==v[1];
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -122,19 +129,19 @@ const createDraft149s=function createDraft149s(options={}) {
    const raw=humans[i],bot=!raw||raw.bot===true,id=raw?.id||'bot'+team+i;
    if(typeof id!=='string'||!id||ids.has(id))throw Error('座位凭据无效');
    ids.add(id);
-   seats.push({id,team,index:i,bot,lane163:AI_POOL167.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
+   seats.push({id,team,index:i,bot,lane163:AI_POOL167.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,dukeTrialUnlocked:!bot&&(raw?.dukeTrialUnlocked===true||options.heroes?.duke234?.trialUnlocked===true),theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
   }
  }
  if((options.seats||[]).some(s=>s.team!=='A'&&s.team!=='E'))throw Error('请选择蓝方或红方阵营');
  const banCount=teamSize===1?1:3;
- if(pool.length<seats.length+banCount*2)throw Error('干员池不足，无法完成禁选');
+ /* FEEDBACK201_UI_MIN_POOL_BEGIN */if(pickPoolFeedback201.length<seats.length+banCount*2)/* FEEDBACK201_UI_MIN_POOL_END */throw Error('干员池不足，无法完成禁选');
  const bans={A:[],E:[]},picks={A:[],E:[]},history=[],sequence=[];
  const captain=team=>seats.find(s=>s.team===team&&!s.bot)||seats.find(s=>s.team===team);
  for(let i=0;i<banCount;i++)for(const team of ['A','E'])sequence.push({kind:'ban',team,seatId:captain(team).id,captainId:captain(team).id,index:i});
  const target={A:seats.filter(s=>s.team==='A'),E:seats.filter(s=>s.team==='E')},used={A:0,E:0};
  const order=teamSize===1?['A','E']:['A','E','E','A','A','E','E','A','A','E'];
  for(const team of order)if(used[team]<target[team].length){const seat=target[team][used[team]++];sequence.push({kind:'pick',team,seatId:seat.id,captainId:captain(team).id,index:seat.index});}
- const available=()=>pool.filter(h=>!bans.A.includes(h)&&!bans.E.includes(h)&&!picks.A.includes(h)&&!picks.E.includes(h));
+ /* FEEDBACK201_UI_PICK_AVAILABLE_BEGIN */const available=()=>pool.filter(h=>!bans.A.includes(h)&&!bans.E.includes(h)&&!picks.A.includes(h)&&!picks.E.includes(h)&&(h!=='duke234'||current()?.kind==='ban'||seats.find(s=>s.id===current()?.seatId)?.dukeTrialUnlocked===true)&&(h!=='theresis'||current()?.kind==='ban'||(!seats.find(s=>s.id===current()?.seatId)?.bot&&seats.find(s=>s.id===current()?.seatId)?.theresisTrialUnlocked===true)));/* FEEDBACK201_UI_PICK_AVAILABLE_END */
  const current=()=>sequence[turnIndex]||null;
  function scheduleAutomatic(reason,now){autoReason=reason;autoReadyAt=Math.min(deadline,now+thinkingDelay());}
  function startTurn(now){
@@ -142,7 +149,7 @@ const createDraft149s=function createDraft149s(options={}) {
   if(seats.find(s=>s.id===current()?.seatId)?.bot)scheduleAutomatic('ai',now);
  }
  function finishTurn(hero,automatic,reason,now){
- /* THERESIS_TRIAL_DRAFT_ACCESS */const trialSeat=seats.find(s=>s.id===current()?.seatId);if(current()?.kind==='pick'&&hero==='theresis'&&(trialSeat?.bot||!trialSeat?.theresisTrialUnlocked))throw Error('请先完成特雷西斯的试炼');
+ /* THERESIS_TRIAL_DRAFT_ACCESS */const trialSeat=seats.find(s=>s.id===current()?.seatId);if(current()?.kind==='pick'&&hero==='duke234'&&!trialSeat?.dukeTrialUnlocked)throw Error('请先完成血魔大君的试炼');if(current()?.kind==='pick'&&hero==='theresis'&&(trialSeat?.bot||!trialSeat?.theresisTrialUnlocked))throw Error('请先完成特雷西斯的试炼');
   const turn=current();
   if(!turn)throw Error('当前没有禁选轮次');
   if(previewOnly149x.includes(hero))throw Error("该干员暂未实装，已默认禁用，仅可预览");
@@ -155,7 +162,7 @@ const createDraft149s=function createDraft149s(options={}) {
   else {phase=current().kind;startTurn(now);}
  }
  function autoHero(turn){
-  const free=available();
+  /* FEEDBACK201_UI_AUTO_BAN_BEGIN */const free=available().filter(h=>turn.kind!=='ban'||pickPoolFeedback201.includes(h));/* FEEDBACK201_UI_AUTO_BAN_END */
   if(turn.kind==='ban'){const protectedHeroes=seats.filter(s=>s.team===turn.team&&!s.bot).map(s=>s.preferredHero),candidates=free.filter(h=>!protectedHeroes.includes(h));const choices=candidates.length?candidates:free;return choices[Math.floor(random()*choices.length)];}
   const seat=seats.find(s=>s.id===turn.seatId);if(!seat.bot&&free.includes(seat.preferredHero))return seat.preferredHero;
   const role=laneRules163?(seat.lane163=seat.lane163||chooseLane163(seat,seat.preferredHero)):teamSize===1?'duel':AI_POOL167.roles[seat.index];
@@ -198,8 +205,9 @@ const createDraft149s=function createDraft149s(options={}) {
   }
   return before!==revision;
  }
- function roster(){if(phase!=='complete')throw Error('阵容尚未确认');return seats.map(s=>({id:s.id,team:s.team,index:s.index,name:s.name,hero:s.hero,bot:s.bot,connected:!s.bot,theresisTrialUnlocked:s.theresisTrialUnlocked===true,lane163:s.lane163||null,summons:s.summons.slice()}));}
+ function roster(){if(phase!=='complete')throw Error('阵容尚未确认');return seats.map(s=>({id:s.id,team:s.team,index:s.index,name:s.name,hero:s.hero,bot:s.bot,connected:!s.bot,dukeTrialUnlocked:s.dukeTrialUnlocked===true,theresisTrialUnlocked:s.theresisTrialUnlocked===true,lane163:s.lane163||null,summons:s.summons.slice()}));}
  startTurn(clock);
+ if(options.soloLane110===true && laneRules163)return {snapshot,choose,confirm,tick,roster,setLane163};
  return {snapshot,choose,confirm,tick,roster};
 };
 /* DRAFT_PREVIEW149X server */
@@ -225,7 +233,7 @@ function installDraftServer149s(){
  }
  function beginDraft149s(r){
   const now=Date.now();
-  r.draft149s=createDraft149s({id:r.code+'-'+crypto.randomBytes(8).toString('hex'),heroes:config.heroes,seats:r.players.map(p=>({id:p.id,team:p.team,name:p.name,hero:p.hero,theresisTrialUnlocked:p.theresisTrialUnlocked===true,summons:p.summons})),teamSize:roomTeamSize149h(r),fillAI:r.fillAI!==false,now,turnMs:Number(process.env.ARK_DRAFT_TURN_MS149S)||20000,confirmMs:Number(process.env.ARK_DRAFT_CONFIRM_MS149S)||15000});
+  r.draft149s=createDraft149s({id:r.code+'-'+crypto.randomBytes(8).toString('hex'),heroes:config.heroes,seats:r.players.map(p=>({id:p.id,team:p.team,name:p.name,hero:p.hero,dukeTrialUnlocked:p.dukeTrialUnlocked===true,theresisTrialUnlocked:p.theresisTrialUnlocked===true,summons:p.summons})),teamSize:roomTeamSize149h(r),fillAI:r.fillAI!==false,now,turnMs:Number(process.env.ARK_DRAFT_TURN_MS149S)||20000,confirmMs:Number(process.env.ARK_DRAFT_CONFIRM_MS149S)||15000});
   r.phase='draft';r.loading={};r.loadingExpired=false;
   tickDraft149s(r,now);
  }
@@ -331,7 +339,11 @@ function unityUnit(u,visible,side) {
         basicAttackCd199:u.basicAttackCd199,
         recall:visible && u.recall?{t:u.recall.t}:undefined,autoShop:visible && u.autoShop,
         skillCd:u.skillCd, sumCd:u.sumCd, skillLv:u.skillLv, items:u.items, autoEquip171:u.autoEquip171, customBuild171:u.customBuild171,
-        chen152:u.chen152, swire158:u.swire158, duo149y:u.duo149y, logos195:u.logos195,
+        skillStock:unitySkillStock(u,side,visible),
+        chen152:u.chen152, swire158:u.swire158, cqbw1514:u.cqbw1514, duo149y:u.duo149y, logos195:u.logos195,
+        saria1511:u.saria1511, zlQCharges:u.zlQCharges, amiya1512:u.amiya1512,
+        talulah202:u.talulah202, kaltsit201:u.kaltsit201, trio209:u.trio209,
+        skadi210:u.skadi210, duke234:u.duke234, op250:u.op250, smokeAreas250:u.smokeAreas250,
         viviana196:u.viviana196, texas193:u.texas193, statusBuffs:u.statusBuffs, buffs:u.buffs && {eyja0:u.buffs.eyja0,eyja2:u.buffs.eyja2,saria2:u.buffs.saria2,red:u.buffs.red,blue:u.buffs.blue}
     };
     if (u.hero==='ulpian' && u.kind==='hero' && u.alive && (side==='A' || side==='E') && u.team===side) {
@@ -342,6 +354,8 @@ function unityUnit(u,visible,side) {
             row.anchor={x:a.x,z:a.z};
         }
     }
+    if (u.role==='kaltsit-mon3tr' && visible?.some(h=>h.id===u.owner && h.hero==='kaltsit' &&
+        h.team===u.team && h.alive)) row.owner=u.owner;
     if (u.eyjaSummon149f) {
         row.eyjaSummon149f=true;
         row.eyjaSlot159F=u.eyjaSlot159F;
@@ -354,11 +368,101 @@ function unityUnit(u,visible,side) {
     return row;
 }
 
+// Owner-side UI only. Do not copy sentry targets, shadow positions,
+// charge clocks or the operator's private counters into the other view.
+function unitySkillStock(u,side,visible) {
+    if(u.kind!=='hero'||!side||u.team!==side)return;
+    let s;
+    switch(u.hero){
+        case 'surtr': {
+            // Only project marks from this caster onto units present in this
+            // team's visible list. Never copy the target's source list.
+            let marks;
+            for(const target of visible||[]){
+                if(!target?.alive||target.team===side||!target.molten171?.sources)continue;
+                for(const mark of target.molten171.sources)
+                    if(mark.from===u.id&&mark.remaining>0&&mark.stacks>0)
+                        (marks??=[]).push({id:target.id,n:mark.stacks,remaining:mark.remaining});
+            }
+            s=u.surtrCombo171;
+            if(marks||s?.secondRemaining>0)
+                return {eWindow:s?.secondRemaining||0,eDelay:s?.secondReadyIn||0,marks};
+            break;
+        }
+        case 'mlynar': {
+            // Both dashes use the same key. Only the live buff can reopen it.
+            const left=u.buffs?.mlynar1?.t||0,edge=u.buffs?.mlynarEmp38?.t||0;
+            if(left>0||edge>0)return {eWindow:left,eDelay:Math.max(0,left-2.5),edgeTime:edge};
+            break;
+        }
+        case 'dionysus':
+            if(u.dioQ1511?.next>1)return {nextRound:u.dioQ1511.next};
+            break;
+        case 'wang':
+            if((s=u.wang167))return {q:s.black,e:s.white,qNext:s.blackNext,eNext:s.whiteNext};
+            break;
+        case 'jian':
+            if((s=u.jian193))return {e:s.eCharges,eMax:s.eMax,eGate:s.eGapUntil,
+                r:s.rRemaining,rEnd:s.rUntil,lockEnd:s.rLockUntil};
+            break;
+        case 'wisdel':
+            if((s=u.ew195))return {q:s.q?.charges,qMax:s.q?.maxCharges,qNext:s.q?.rechargeRemaining,
+                shadowLimit:s.q?.reason==='shadow-limit',reserve:s.reserveQuarters,reserveMax:s.reserveMaxQuarters,
+                eActive:s.e?.canCancel,rActive:s.r?.canCancel,ammo:s.Rammo};
+            break;
+        case 'ines':
+            if((s=u.ines149))return {q:s.charges,qMax:3,qNext:s.recharge,r:s.rCharges,rMax:2,
+                rNext:s.rRecharge,returnReady:!!s.returnTarget};
+            break;
+        case 'dusk':
+            if((s=u.dusk1517))return {q:s.qCharges,qMax:s.qMax,qNext:s.qRecovery,edgeTime:s.qRemaining};
+            break;
+        case 'gladiia':
+            if((s=u.gladiia171))return {q:s.qCharges,qMax:2,qNext:s.qRechargeRemaining};
+            break;
+        case 'mon3tr':
+            if((s=u.mon3tr170))return {meltdown:s.mode==='meltdown',energy:s.energy,
+                e:s.eCharges,eMax:s.mode==='meltdown'?2:0,eNext:s.eRecharge};
+            break;
+        case 'bagpipe':case 'haruka':
+            if((s=u.duo149y))return {e:s.charges,eMax:s.maxCharges,eNext:s.chargeRemaining,
+                eDelay:s.recast,ammo:s.ammo,ammoMax:u.hero==='bagpipe'?s.maxAmmo:0};
+            break;
+        case 'ceobe':
+            if((s=u.ceobe149w)&&s.active)return {ammo:s.ammo,ammoMax:s.maxAmmo,eActive:true};
+            break;
+        case 'schwarz':
+            if((s=u.schwarz149m)&&s.aiming)return {ammo:s.ammo,ammoMax:s.max,rActive:true};
+            break;
+        case 'exusiai':
+            if((s=u.beacon1512))return {beacons:s.charges,beaconMax:s.max,beaconDelay:s.cooldown};
+            break;
+    }
+}
+
+// Project observed ordnance without a hidden owner, a hidden attached
+// target, or a future destination. The core already checks trap detection.
+function unityOrdnance(view) {
+    const result={};
+    if(view.swireTraps158?.length)
+        result.swireTraps158=view.swireTraps158.map(({team,x,z,armed,remaining})=>({team,x,z,armed,remaining}));
+    if(view.swireShots158?.length)
+        result.swireShots158=view.swireShots158.map(({team,x,z,dx,dz,remaining})=>({team,x,z,dx,dz,remaining}));
+    if(view.cqbwObjects1514?.length){
+        result.cqbwObjects1514=view.cqbwObjects1514
+            .filter(o=>o.phase!=='attached'||view.units?.some(u=>u.id===o.to))
+            .map(({team,slot,x,z,dx,dz,radius,phase,remaining,duration})=>
+                ({team,slot,x,z,dx,dz,radius,phase,remaining,duration}));
+    }
+    return result;
+}
+
 function unityView(view,side) {
     const cost=view.cost, jungle=view.jungle163;
     return {
         time:view.time, winner:view.winner, units:view.units && view.units.map(u=>unityUnit(u,view.units,view.winner?null:side)),
-        roster:view.roster && view.roster.map(u=>unityUnit(u)),
+        roster:view.roster && view.roster.map(u=>unityUnit(u)), trioSummons209:view.trioSummons209,
+        ...unityOrdnance(view),
         events:(view.events||[]).map(e=>({...e,audioSlot:Number.isInteger(e.slot)?e.slot:-1})),
         vision:view.vision, fields23:view.fields23, wards160:view.wards160,
         flyingProjectiles195:view.flyingProjectiles195, vivianaProjectiles196:view.vivianaProjectiles196,
@@ -459,7 +563,7 @@ function buildDelta41(r,team,snap){
 function credential(req){const tok=req.headers.authorization?.replace(/^Bearer /,'')||new URL(req.url,'http://local').searchParams.get('token');return tokens.get(tok);}
 async function body(req){let n=0,chunks=[];for await(const c of req){n+=c.length;if(n>(req.url==='/api/balance149k'?65536:8192))throw Error('请求过大');chunks.push(c);}return JSON.parse(Buffer.concat(chunks).toString()||'{}');}
 function validOrigin(req){if(!req.headers.origin)return true;try{return new URL(req.headers.origin).host===req.headers.host;}catch{return false;}}
-function makePlayer(r,b){requirePlayable149x(b.hero);/* THERESIS_TRIAL_JOIN_ACCESS */Match.theresisTrialRules.assertTheresisAccess(config,[{hero:b.hero,bot:false,theresisTrialUnlocked:b.theresisTrialUnlocked===true}]);const teamSize=roomTeamSize149h(r);if(r.players.length>=teamSize*2)throw Error('房间已满（最多 '+teamSize*2+' 人）');let team=b.team==='E'?'E':'A';if(r.players.filter(p=>p.team===team).length>=teamSize)team=team==='A'?'E':'A';if(r.players.filter(p=>p.team===team).length>=teamSize)throw Error('该阵营已满');const id=crypto.randomBytes(8).toString('hex'),token=shard ? shard.token() : crypto.randomBytes(24).toString('hex');const hero=Object.hasOwn(config.heroes,b.hero)?b.hero:'ulpian';validateLobby149s(r,[...r.players,{hero,team,theresisTrialUnlocked:b.theresisTrialUnlocked===true}]);const p={d41:b.d41===true,theresisTrialUnlocked:b.theresisTrialUnlocked===true,id,token,name:String(b.name||'博士').replace(/[<>\x00-\x1f]/g,'').slice(0,16)||'博士',team,hero,ready:false,seen:Date.now(),stream:null,commands:0,limitAt:Date.now(),summons:Array.isArray(b.summons)&&b.summons.length===2&&b.summons.every(s=>['flash','heal','ghost','barrier','ignite','exhaust','smite'].includes(s))?[...new Set(b.summons)].length===2?b.summons:['flash','heal']:['flash','heal']};r.players.push(p);tokens.set(token,{r,p});return p;}
+function makePlayer(r,b){requirePlayable149x(b.hero);/* THERESIS_TRIAL_JOIN_ACCESS */Match.theresisTrialRules.assertTheresisAccess(config,[{hero:b.hero,bot:false,dukeTrialUnlocked:b.dukeTrialUnlocked===true,theresisTrialUnlocked:b.theresisTrialUnlocked===true}]);const teamSize=roomTeamSize149h(r);if(r.players.length>=teamSize*2)throw Error('房间已满（最多 '+teamSize*2+' 人）');let team=b.team==='E'?'E':'A';if(r.players.filter(p=>p.team===team).length>=teamSize)team=team==='A'?'E':'A';if(r.players.filter(p=>p.team===team).length>=teamSize)throw Error('该阵营已满');const id=crypto.randomBytes(8).toString('hex'),token=shard ? shard.token() : crypto.randomBytes(24).toString('hex');const hero=Object.hasOwn(config.heroes,b.hero)?b.hero:'ulpian';validateLobby149s(r,[...r.players,{hero,team,dukeTrialUnlocked:b.dukeTrialUnlocked===true,theresisTrialUnlocked:b.theresisTrialUnlocked===true}]);const p={d41:b.d41===true,dukeTrialUnlocked:b.dukeTrialUnlocked===true,theresisTrialUnlocked:b.theresisTrialUnlocked===true,id,token,name:String(b.name||'博士').replace(/[<>\x00-\x1f]/g,'').slice(0,16)||'博士',team,hero,ready:false,seen:Date.now(),stream:null,commands:0,limitAt:Date.now(),summons:Array.isArray(b.summons)&&b.summons.length===2&&b.summons.every(s=>['flash','heal','ghost','barrier','ignite','exhaust','smite'].includes(s))?[...new Set(b.summons)].length===2?b.summons:['flash','heal']:['flash','heal']};r.players.push(p);tokens.set(token,{r,p});return p;}
 /* Shared editor/game/server map contract. No imported scripts or asset paths are accepted. */
 const MapStudio25 = (() => {
  const clone=o=>JSON.parse(JSON.stringify(o));
@@ -755,7 +859,7 @@ const server=http.createServer(async(req,res)=>{
    else if(action==='loaded'){if(!r.match)throw Error('对局尚未开始');if(![25,70,100].includes(b.progress))throw Error('无效准备阶段');r.loading[p.id]=Math.max(r.loading[p.id]||0,b.progress);if(b.progress===100)r.excluded.delete(p.id);}
    else if(action==='config'){/* 第二个客户端（Unity 等）用它拿地图与数值，不必访问服务器文件系统 */
     const selectedConfig149h=roomConfig149h(r),clientConfig={balance149k:selectedConfig149h.balance149k,balance:selectedConfig149h.balance,heroes:selectedConfig149h.heroes,items:selectedConfig149h.items,shop160:selectedConfig149h.shop160,map:selectedConfig149h.map,solids:selectedConfig149h.solids};
-    const body=JSON.stringify(b.unityView===1 ? {map:unityMap(clientConfig.map)} : clientConfig);
+    const body=JSON.stringify(b.unityView===1 ? {map:unityMap(clientConfig.map),heroIds:Object.keys(clientConfig.heroes)} : clientConfig);
     res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(body),'Cache-Control':'no-store'});
     res.end(body);return;
    }

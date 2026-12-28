@@ -188,7 +188,7 @@ namespace AshLan
             public Vector2 size;
             public int order;
             public Color color;
-            public Vector4 shape;
+            public Vector4 shape,bladeFocus;
             public Texture2D texture;
             public bool initialized;
         }
@@ -198,15 +198,17 @@ namespace AshLan
         Material material;
         Mesh quad;
         int used;
+        static readonly int BladeFocus=Shader.PropertyToID("_BladeFocus");
         static readonly int MainTex = Shader.PropertyToID("_MainTex"), Shape = Shader.PropertyToID("_Shape"), Tint = Shader.PropertyToID("_Tint");
-        readonly string label;
+        readonly string label,shaderPath;
         readonly bool overlay;
         int previous;
 
-        public BattleEffectPool(Transform parent,string label,bool overlay=false)
+        public BattleEffectPool(Transform parent,string label,bool overlay=false,string shaderPath=ShaderPath)
         {
             this.parent=parent;
             this.label=label;
+            this.shaderPath=shaderPath;
             this.overlay=overlay;
         }
         public void Begin() { previous=used; used=0; }
@@ -228,7 +230,7 @@ namespace AshLan
         void Load()
         {
             if (material != null) return;
-            material=new Material(Resources.Load<Shader>(ShaderPath));
+            material=new Material(Resources.Load<Shader>(shaderPath));
             // A full camera-facing particle can extend below the terrain plane.
             // The skill router has already discarded cues outside the team's vision.
             if(overlay)material.SetInt("_DepthTest",(int)UnityEngine.Rendering.CompareFunction.Always);
@@ -239,6 +241,13 @@ namespace AshLan
             quad.RecalculateBounds();
         }
 
+#if UNITY_STANDALONE_WIN
+        // Reserve disabled slots only. Never count these as live cues.
+        public void Reserve(int count)
+        {
+            while(pool.Count<count)AddSlot();
+        }
+#endif
         void AddSlot()
         {
             Load();
@@ -258,7 +267,7 @@ namespace AshLan
             => Draw(position,rotation,new Vector2(size,size),shape,color,texture);
 
         public void Draw(Vector3 position,Quaternion rotation,Vector2 size,Vector4 shape,Color color,Texture2D texture=null,
-            Mesh mesh=null,int fixedOrder=0)
+            Mesh mesh=null,int fixedOrder=0,Vector4 bladeFocus=default)
         {
             if (used == pool.Count) AddSlot();
             var next=pool[used++];
@@ -279,9 +288,11 @@ namespace AshLan
             int order=fixedOrder!=0?fixedOrder:5001-Mathf.RoundToInt(position.z*10);
             if(first || order!=next.order) next.renderer.sortingOrder=next.order=order;
             if(!next.renderer.enabled) next.renderer.enabled=true;
-            if(!first && next.shape.Equals(shape) && next.color.Equals(color) && next.texture==texture) return;
+            if(!first && next.shape.Equals(shape) && next.color.Equals(color) && next.texture==texture && next.bladeFocus.Equals(bladeFocus))return;
             next.shape=shape;next.color=color;next.texture=texture;next.initialized=true;
             props.Clear();
+            next.bladeFocus=bladeFocus;
+            if(bladeFocus.w>0)props.SetVector(BladeFocus,bladeFocus);
             props.SetVector(Shape,shape); props.SetColor(Tint,color);
             if (texture!=null) props.SetTexture(MainTex,texture);
             next.renderer.SetPropertyBlock(props);

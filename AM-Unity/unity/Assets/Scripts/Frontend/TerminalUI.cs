@@ -11,13 +11,61 @@ namespace AshLan
         string terminalDraft="", terminalAlias;
         bool terminalEntered, terminalRemember, terminalInitialized;
         string TerminalAlias => terminalAlias;
-        GUIStyle terminalTitle,terminalBrand,terminalTag,terminalSub,terminalField,terminalStart,terminalInfo,terminalCaption,terminalHint;
-        GUIStyle terminalWhite,terminalWhiteSmall,terminalStrong,terminalCenter,terminalNumber;
+        GUIStyle terminalSub,terminalField,terminalInfo,terminalCaption,terminalHint;
+        GUIStyle terminalWhite,terminalWhiteSmall,terminalCenter;
         int terminalPercent=-1;
         string progressCaption;
-        static readonly Color Signal=new Color32(255,218,54,255);
-        static readonly Color Cobalt=new Color32(35,81,231,255);
-        static readonly Color Muted=new Color32(78,93,110,255);
+        static readonly Color Signal=new Color32(255,208,82,255);
+        static readonly Color Cobalt=new Color32(33,113,172,255);
+        static readonly Color Muted=new Color32(169,182,193,255);
+        Texture2D horizontalFade,verticalFade;
+
+        // White alpha ramps let the same compact textures shade both the menus
+        // and portraits. They are allocated once, including on mobile.
+        void Fade(Rect area,Color tint,bool vertical=false,bool reverse=false)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            var texture=vertical?verticalFade:horizontalFade;
+            if(texture==null)
+            {
+                const int samples=128;
+                texture=new Texture2D(vertical?1:samples,vertical?samples:1,TextureFormat.RGBA32,false)
+                    {wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
+                for(int i=0;i<samples;i++)
+                {
+                    float a=Mathf.SmoothStep(1,0,(float)i/(samples-1));
+                    texture.SetPixel(vertical?0:i,vertical?i:0,new Color(1,1,1,a));
+                }
+                texture.Apply(false,true);
+                if(vertical)verticalFade=texture;else horizontalFade=texture;
+            }
+            if(!reverse)GUI.DrawTexture(area,texture,ScaleMode.StretchToFill,true,0,tint,0,0);
+            else
+            {
+                var prior=GUI.color;
+                GUI.color=tint;
+                GUI.DrawTextureWithTexCoords(area,texture,vertical?new Rect(0,1,1,-1):new Rect(1,0,-1,1));
+                GUI.color=prior;
+            }
+        }
+
+#if UNITY_EDITOR
+        internal void ReleasePreviewFades()
+        {
+            if(horizontalFade!=null)DestroyImmediate(horizontalFade);
+            if(verticalFade!=null)DestroyImmediate(verticalFade);
+            ReleaseMarks();
+        }
+#endif
+
+        void CityBackdrop(Rect screen)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            DeployFill(screen,Ink);
+            Fade(screen,new Color32(68,77,86,158),true,true);
+            var wedge=new Rect(screen.width*.4f,0,screen.width*.6f,screen.height);
+            SlopedFill(wedge,screen.width*.21f,new Color32(10,14,16,84));
+        }
 
         internal static string CleanAlias(string raw)
         {
@@ -53,10 +101,9 @@ namespace AshLan
             var alias=CleanAlias(terminalDraft);
             terminalAlias=alias.Length==0?"博士":alias;
             terminalDraft=terminalAlias;
-            if(terminalRemember)PlayerPrefs.SetString(terminalKey,terminalAlias);
-            else PlayerPrefs.DeleteKey(terminalKey);
-            PlayerPrefs.Save();
+            PersistAlias();
             terminalEntered=true;
+            ResetHall();
             if(Event.current!=null)GUI.FocusControl(null);
         }
 
@@ -64,7 +111,8 @@ namespace AshLan
         {
             if(busy || frontTransition || room!=null || nativeRoom!=null || localView!=null)return;
             terminalEntered=false;
-            deploymentSetup=internetSetup=webSetup=smallDossier=false;
+            ResetHall();
+            ResetLobby();
             options.scrim=null;
             notice="";
             ResetRosterBrowser();
@@ -83,22 +131,16 @@ namespace AshLan
 
         void PrepareTerminalStyles()
         {
-            if(terminalTitle!=null)return;
-            terminalTitle=TerminalText(52,Ink,true);
-            terminalBrand=TerminalText(14,Ink,true);
-            terminalTag=TerminalText(10,Muted,true);
-            terminalSub=TerminalText(12,Ink,true);
-            terminalInfo=TerminalText(12,Ink);
+            if(terminalField!=null)return;
+            terminalSub=TerminalText(12,Body,true);
+            terminalInfo=TerminalText(12,Body);
             terminalCaption=TerminalText(10,Muted);
             terminalHint=TerminalText(11,Muted);
-            terminalNumber=TerminalText(13,Ink,true,TextAnchor.MiddleRight);
             terminalWhite=TerminalText(14,Color.white,true);
-            terminalWhiteSmall=TerminalText(10,Color.white,true);
-            terminalStrong=TerminalText(16,Ink,true);
-            terminalCenter=TerminalText(12,Ink,true,TextAnchor.MiddleCenter);
-            terminalField=TerminalText(14,Ink,true);
-            terminalField.padding=new RectOffset(4,4,1,1);
-            terminalStart=TerminalText(17,Color.white,true);
+            terminalWhiteSmall=TerminalText(10,Body,true);
+            terminalCenter=TerminalText(12,Signal,true,TextAnchor.MiddleCenter);
+            terminalField=TerminalText(14,Color.white,true);
+            terminalField.padding=new RectOffset(11,35,1,1);
         }
 
         static void TerminalLine(Vector2 from,Vector2 to,float size,Color color)
@@ -112,34 +154,9 @@ namespace AshLan
             GUI.matrix=before;
         }
 
-        static void TerminalMark(float x,float y,float side)
+        void TerminalArrow(Vector2 center,Color color,float size)
         {
-            var p=new Vector2(x,y);
-            DeployFill(new Rect(x,y,side,side),Ink);
-            Vector2 At(float u,float v)=>p+new Vector2(u*side,v*side);
-            TerminalLine(At(.16f,.77f),At(.51f,.19f),side*.115f,Color.white);
-            TerminalLine(At(.46f,.19f),At(.83f,.77f),side*.115f,Color.white);
-            TerminalLine(At(.4f,.72f),At(.59f,.72f),side*.12f,Signal);
-        }
-
-        static void TerminalArrow(Vector2 center,Color color,float size)
-        {
-            var tip=center+Vector2.right*size*.6f;
-            TerminalLine(center-new Vector2(size*.35f,size),tip,2,color);
-            TerminalLine(center+new Vector2(-size*.35f,size),tip,2,color);
-        }
-
-        bool TerminalPrimary(Rect area,string text,bool light=false,bool preview=false)
-        {
-            bool over=!preview && GUI.enabled && area.Contains(Event.current.mousePosition);
-            bool hit=!preview && GUI.Button(area,GUIContent.none,GUIStyle.none);
-            if(Event.current.type!=EventType.Repaint)return hit;
-            DeployFill(area,light?(over?new Color32(255,232,119,255):Signal):over?Cobalt:Ink);
-            float block=Mathf.Min(area.height,area.width*.25f);
-            if(!light)DeployFill(new Rect(area.xMax-block,area.y,block,area.height),Signal);
-            GUI.Label(new Rect(area.x+13,area.y,area.width-block-10,area.height),text,light?terminalStrong:terminalStart);
-            TerminalArrow(new Vector2(area.xMax-block*.5f+(over?2:0),area.center.y),Ink,5);
-            return hit;
+            DrawMark(SkySquare(center,size*2.1f),Mark.Chevron,color);
         }
 
         void DrawTerminal(float width,float height,bool preview=false)
@@ -147,88 +164,82 @@ namespace AshLan
             PrepareTerminalStyles();
             bool login=!preview && frontReady && !frontTransition;
             var screen=new Rect(0,0,width,height);
-            DeployFill(screen,Paper);
-            if(deploymentCity!=null)GUI.DrawTexture(screen,deploymentCity,ScaleMode.ScaleAndCrop);
-            float left=Mathf.Clamp(width*.076f,18,112);
-            float w=Mathf.Min(Mathf.Max(258,width*.31f),Mathf.Min(356,width-2*left));
-            if(width<700)DeployFill(screen,new Color(1,1,1,.67f));
-            float brandY=Mathf.Clamp(height*.069f,10,42);
-            TerminalMark(left,brandY,25);
-            GUI.Label(new Rect(left+32,brandY-4,200,20),"PRTS   /   切城",terminalBrand);
-            GUI.Label(new Rect(left+32,brandY+12,200,16),"TACTICAL  TERMINAL",terminalTag);
-
-            bool compact=height<402;
-            float top=compact?height*.17f:Mathf.Max(59,height*.225f);
-            int font=Mathf.RoundToInt(Mathf.Min(w*.215f,Mathf.Min(height*.12f,71)));
-            terminalTitle.fontSize=font;
-            GUI.Label(new Rect(left-3,top-4,w+15,font*1.36f),"灰烬交汇",terminalTitle);
-            float subY=top+font*1.34f;
-            DeployFill(new Rect(left,subY+6,28,4),Cobalt);
-            GUI.Label(new Rect(left+37,subY-3,w-35,21),"A S H    C O N V E R G E N C E",terminalSub);
-
-            float y=Mathf.Max(subY+26,height*.505f);
+            DrawPoster(screen,titlePortrait,true);
+            var safe=MobileSafe(screen);
+            float fit=Mathf.Min(safe.width/635,safe.height/423,1.6f);
+            if(fit<=0)return;
+            var prior=GUI.matrix;
+            GUI.matrix=prior*Matrix4x4.TRS(safe.position,Quaternion.identity,new Vector3(fit,fit,1));
+            width=safe.width/fit;
+            height=safe.height/fit;
+#if UNITY_STANDALONE_WIN
+            PumpLobbySmokeInput();
+#endif
+            float w=Mathf.Clamp(width*.345f,236,334);
+            float center=width*.763f;
+            float left=center-w*.5f;
+            float y=height*.5f-174;
+            bool deploying=frontTransition && frontCatalog!=null;
+            float emblem=w*.206f;
+            float wordStart=left+emblem+w*.06f;
+            int titleSize=Mathf.RoundToInt(w*.14f);
+            DrawMark(SkySquare(new Vector2(left+emblem*.5f,y+68),emblem),Mark.Brand,Gilt);
+            SkyText(new Rect(wordStart-1,y+31,w*.76f,48),"灰 烬 交 汇",titleSize,Ivory,LeftText);
+            SkyText(new Rect(wordStart,y+81,w*.74f,20),"ASH CONVERGENCE",Mathf.RoundToInt(w*.052f),Frost,LeftText,false);
+            DeployFill(new Rect(left,y+128,w,1),Bevel);
             if(login)
             {
-                float fieldH=compact?30:36,buttonH=compact?36:43;
-                y=Mathf.Min(y,height-fieldH-buttonH-91);
-                var box=new Rect(left,y+21,w,fieldH);
-                GUI.Label(new Rect(left,y-1,w,19),"本机登录",terminalSub);
-                GUI.Label(new Rect(left+65,y-1,w-65,19),"代号也将用于联机房间",terminalCaption);
                 const string field="ash-terminal-alias";
                 bool enter=Event.current.type==EventType.KeyDown &&
                     (Event.current.keyCode==KeyCode.Return || Event.current.keyCode==KeyCode.KeypadEnter) &&
                     string.IsNullOrEmpty(Input.compositionString);
                 if(enter)Event.current.Use();
-                DeployFill(box,new Color(1,1,1,.95f));
-                DeployFill(new Rect(box.x,box.yMax-1.5f,w,1.5f),GUI.GetNameOfFocusedControl()==field?Cobalt:Ink);
-                GUI.Label(new Rect(left+11,box.y,47,box.height),"代号",terminalSub);
-                DeployFill(new Rect(left+49,box.y+9,1,fieldH-18),Line);
-                var input=new Rect(left+56,box.y+1,w-64,fieldH-3);
+                var caption=new Rect(left,y+144,w,28);
+                SkyText(caption,"玩家代号",14,Ivory,LeftText);
+                SkyText(caption,"联机时队友可见",11,Muted,RightText,false);
+                var box=new Rect(left,y+180,w,44);
+                bool focused=GUI.GetNameOfFocusedControl()==field;
+                DeployFill(box,Ink);
+                DeployFill(new Rect(left,box.yMax-2,w,2),focused?Gilt:SkyOver(box)?Frost:Line);
                 GUI.SetNextControlName(field);
-                terminalDraft=GUI.TextField(input,terminalDraft,16,terminalField);
-                if(terminalDraft.Length==0 && GUI.GetNameOfFocusedControl()!=field)
-                    GUI.Label(new Rect(input.x+4,input.y,input.width-5,input.height),"博士",terminalHint);
-                var check=new Rect(left,box.yMax+3,w,27);
+                terminalDraft=GUI.TextField(box,terminalDraft,16,terminalField);
+                if(terminalDraft.Length==0 && !focused)
+                    SkyText(new Rect(left+11,box.y,w-46,box.height),"留空将使用「博士」",13,Muted,LeftText,false);
+                DrawMark(SkySquare(new Vector2(box.xMax-19,box.center.y),16),Mark.Edit,focused?Gilt:Muted);
+                var check=new Rect(left,y+229,w,39);
                 if(GUI.Button(check,GUIContent.none,GUIStyle.none))terminalRemember=!terminalRemember;
-                var square=new Rect(left,check.y+7,13,13);
-                DeployFill(square,terminalRemember?Cobalt:Muted);
-                if(!terminalRemember)DeployFill(new Rect(left+1,square.y+1,11,11),Color.white);
-                else
+                var square=new Rect(left,check.center.y-8,16,16);
+                if(terminalRemember)
                 {
-                    var p=square.center;
-                    TerminalLine(p+new Vector2(-4,0),p+new Vector2(-1,3),1.6f,Color.white);
-                    TerminalLine(p+new Vector2(-1,3),p+new Vector2(4,-3),1.6f,Color.white);
+                    DeployFill(square,Gilt);
+                    DrawMark(InsetBox(square,1),Mark.Check,Ink);
                 }
-                GUI.Label(new Rect(left+20,check.y,w-20,27),"记住代号，下次直接进入编成",terminalInfo);
-                if(TerminalPrimary(new Rect(left,check.yMax+4,w,buttonH),"进入编成") || enter)EnterTerminal();
+                else Glass(square,SkyOver(check)?Gilt:Muted,1,1.4f);
+                SkyText(new Rect(left+24,check.y,w-24,check.height),"在本机记住代号，下次直接进入",12,Body,LeftText,false);
+                if(SkyCommand(new Rect(left,y+282,w,48),"进入大厅",true,19) || enter)EnterTerminal();
             }
             else if(preview)
             {
-                TerminalPrimary(new Rect(left,y,w,43),"进入编成",false,true);
-                GUI.Label(new Rect(left,y+50,w,22),"在 Unity 中按 Play 运行",terminalInfo);
+                SkyCommand(new Rect(left,y+216,w,47),"进入大厅",true,19,true);
+                SkyText(new Rect(left,y+273,w,25),"在 Unity 中按 Play 运行",12,Body,bold:false);
             }
             else
             {
+                y+=176;
                 int percent=Mathf.Clamp(Mathf.RoundToInt(loadFraction*100),0,100);
                 if(terminalPercent!=percent){terminalPercent=percent;progressCaption=percent+"%";}
-                GUI.Label(new Rect(left,y,w-48,26),loadFailure==null?loadStage:"载入未完成",terminalBrand);
-                GUI.Label(new Rect(left+w-46,y,46,26),progressCaption,terminalNumber);
-                DeployFill(new Rect(left,y+33,w,5),Line);
-                DeployFill(new Rect(left,y+33,w*percent/100,5),Cobalt);
+                SkyText(new Rect(left,y,w-48,26),loadFailure==null?loadStage:"载入未完成",14,Ivory,LeftText);
+                SkyText(new Rect(left+w-46,y,46,26),progressCaption,14,Gilt,RightText);
+                DeployFill(new Rect(left,y+38,w,3),Line);
+                DeployFill(new Rect(left,y+38,w*percent/100,3),Gilt);
                 if(loadFailure!=null)
                 {
-                    GUI.Label(new Rect(left,y+43,w,22),loadFailure,terminalHint);
-                    if(TerminalPrimary(new Rect(left,y+68,w,36),"重新载入"))StartCoroutine(LoadFrontEnd());
+                    SkyText(new Rect(left,y+52,w,22),loadFailure,12,BattleRed);
+                    if(SkyCommand(new Rect(left,y+84,w,36),"重新载入"))StartCoroutine(LoadFrontEnd());
                 }
-                else GUI.Label(new Rect(left,y+45,w,23),frontTransition?"准备进入战场":"正在准备本机资源",terminalHint);
+                else SkyText(new Rect(left,y+54,w,25),deploying?"准备进入战场":"正在准备本机资源",12,Body,bold:false);
             }
-            if(height>=395)
-            {
-                float bottom=height-Mathf.Clamp(height*.07f,21,42);
-                for(int i=0;i<3;i++)
-                    TerminalLine(new Vector2(left+i*6,bottom+4),new Vector2(left+i*6+5,bottom-4),3,Ink);
-                GUI.Label(new Rect(left+27,bottom-10,w,20),"切城   /   战术演习系统",terminalTag);
-            }
+            GUI.matrix=prior;
         }
     }
 }

@@ -5,7 +5,7 @@ using Random = System.Random;
 
 // The painted masks are the source of truth for the brush and the two streams.
 // Meshes are batched by district, not by blade or flower. Only baked assets ship.
-public static class SanctuaryGardens
+public static partial class SanctuaryGardens
 {
     static readonly Color Shade = new Color32(46,77,63,255);
     static readonly Color Laurel = new Color32(108,140,73,255);
@@ -24,6 +24,13 @@ public static class SanctuaryGardens
     {
         readonly int width,height;
         readonly Color32[] data;
+        readonly bool alpha;
+        internal Mask(Color32[] pixels,int size,bool alpha=false)
+        {
+            width=height=size;
+            data=pixels;
+            this.alpha=alpha;
+        }
         public Mask(string path)
         {
             var texture=new Texture2D(2,2,TextureFormat.RGBA32,false,true);
@@ -40,7 +47,8 @@ public static class SanctuaryGardens
         {
             int i=Mathf.Clamp(Mathf.RoundToInt(u*(width-1)),0,width-1);
             int j=Mathf.Clamp(Mathf.RoundToInt(v*(height-1)),0,height-1);
-            return data[i+width*j].r/255f;
+            var pixel=data[i+width*j];
+            return (alpha?pixel.a:pixel.r)/255f;
         }
     }
 
@@ -158,9 +166,9 @@ public static class SanctuaryGardens
     // A staggered border on the seaward side of the two outer lanes.
     // Mirror the planted islands across the map, keeping a long open gap
     // beside each gate. Only the low flowering edge faces the road.
-    static void OuterGardens(ArenaRelief relief,CityPropMesh[] plots,Mask ridge)
+    internal static void OuterGardens(ArenaRelief relief,CityPropMesh[] plots,Mask ridge)
     {
-        var art=relief.GetComponentInParent<ArenaArt>();
+        var art=relief.GetComponentInParent<ArenaArt>(true);
         var towers=new System.Collections.Generic.List<Vector2>();
         foreach(Transform t in art.structures)
         {

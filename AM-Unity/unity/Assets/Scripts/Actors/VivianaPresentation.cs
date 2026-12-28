@@ -5,7 +5,7 @@ using UnityEngine;
 namespace AshLan
 {
     public partial class Viviana { public int life; public float shield,shieldRemaining,eRemaining,enlightenedRemaining; }
-    public partial class Charge { public string target; public float min,max,elapsed; }
+    public partial class Charge { public string target; public float min,max,elapsed; public bool hold,releaseQueued; }
     public partial class Snapshot { public WorldEffect[] vivianaProjectiles196; }
 
     // The web client combines original particle groups with thin ground rings and

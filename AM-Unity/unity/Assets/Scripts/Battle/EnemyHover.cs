@@ -20,6 +20,16 @@ namespace AshLan
                 renderer.GetPropertyBlock(structureTint);
                 structureTint.SetFloat(StructureHover,amount);
                 renderer.SetPropertyBlock(structureTint);
+#if UNITY_STANDALONE_WIN
+                var parent=renderer.transform.parent;
+                if(parent && spireSites.TryGetValue(parent.gameObject,out var site) && site.guard!=null)
+                {
+                    var armour=site.guard.armour;
+                    armour.GetPropertyBlock(structureTint);
+                    structureTint.SetFloat(StructureHover,amount);
+                    armour.SetPropertyBlock(structureTint);
+                }
+#endif
             }
             if(highlightedStructure!=null)Tint(highlightedStructure,0);
             highlightedStructure=mesh;
@@ -30,7 +40,7 @@ namespace AshLan
 
         static bool EnemyTarget(Unit unit,string team,bool heroesOnly)
         {
-            if(unit.team==team || unit.chess23 || unit.kind=="support1512" || unit.protectedObjective)return false;
+            if(unit.team==team || unit.VisualCompanion || unit.chess23 || unit.kind=="support1512" || unit.protectedObjective)return false;
             if(heroesOnly)return unit.kind=="hero" && unit.team!="N";
             return unit.team!="N" || NeutralMotion.IsNeutral(unit);
         }
@@ -50,7 +60,12 @@ namespace AshLan
             if(unit==null || !actors.TryGetValue(unit.id,out var actor)){ClearHover();return;}
             if(actor.standing!=null){
                 if(hoverRenderer!=null)hoverRenderer.enabled=false;
+#if UNITY_STANDALONE_WIN
+                HighlightStructure(spireSites.TryGetValue(actor.root,out var spire)
+                    ?spire.target:actor.standing.GetComponent<MeshRenderer>());
+#else
                 HighlightStructure(actor.standing.GetComponent<MeshRenderer>());
+#endif
                 HoveredEnemy=unit.id;
                 return;
             }

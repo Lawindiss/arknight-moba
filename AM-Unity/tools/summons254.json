@@ -1,0 +1,248 @@
+{
+  "actors": [
+    {
+      "id": "kaltsitpet201",
+      "names": [
+        "Idle",
+        "Start",
+        "Attack",
+        "Skill",
+        "Skill_2",
+        "Die"
+      ],
+      "battle": {
+        "skel": "assets/05741d06435144ac2537788b0ced779c654d22ef2a984fc7a7af911d5c359bbb.skel",
+        "atlas": "assets/bb278fb7d60aa8088cc6b1114dd2b69a1973a4d647a668e4571a239643f2d042.atlas",
+        "png": "assets/48f02113dff8086907002b0915a738dd8842dd38c956b571886c61e7b290ebf4.png",
+        "height": 423.3231060339675,
+        "bottom": 56.008013230447446,
+        "centerX": -1.9349297084220893
+      },
+      "walk": {
+        "skel": "assets/05741d06435144ac2537788b0ced779c654d22ef2a984fc7a7af911d5c359bbb.skel",
+        "atlas": "assets/bb278fb7d60aa8088cc6b1114dd2b69a1973a4d647a668e4571a239643f2d042.atlas",
+        "png": "assets/48f02113dff8086907002b0915a738dd8842dd38c956b571886c61e7b290ebf4.png",
+        "height": 423.3231060339675,
+        "bottom": 56.008013230447446,
+        "centerX": -1.9349297084220893
+      },
+      "companion": {
+        "height": 516.8563901798952,
+        "source": "petBattle"
+      },
+      "contact": 0.23333333432674408
+    },
+    {
+      "id": "raysand209",
+      "names": [
+        "Idle",
+        "Start"
+      ],
+      "battle": {
+        "skel": "assets/aec37e8117e645d4b346ff6db453edd57322ccd9207921d3390354d25b5966b5.skel",
+        "atlas": "assets/4f68534ef5fa48f7c977dd477e03609d0c14c74bab473c993263c0f64f7646c0.atlas",
+        "png": "assets/a6cdddc6742e49723d125b9ae9ee84da58e4bb3291e02656a1795973abb5e126.png",
+        "height": 437.85398387908936,
+        "bottom": 0,
+        "centerX": -12.814277648925781
+      },
+      "walk": {
+        "skel": "assets/aec37e8117e645d4b346ff6db453edd57322ccd9207921d3390354d25b5966b5.skel",
+        "atlas": "assets/4f68534ef5fa48f7c977dd477e03609d0c14c74bab473c993263c0f64f7646c0.atlas",
+        "png": "assets/a6cdddc6742e49723d125b9ae9ee84da58e4bb3291e02656a1795973abb5e126.png",
+        "height": 437.85398387908936,
+        "bottom": 0,
+        "centerX": -12.814277648925781
+      },
+      "companion": {
+        "height": 152.8657704591751,
+        "source": "raySandTrio209"
+      },
+      "contact": 0
+    },
+    {
+      "id": "magfrost209",
+      "names": [
+        "Idle",
+        "Start",
+        "Die"
+      ],
+      "battle": {
+        "skel": "assets/69cacd56bed04a81d54ebe763a1fbb42b9b2cc7e48e556922942866641d04bff.skel",
+        "atlas": "assets/19a63946fe856eb1981dff559a5e81df3031c17aa5b01ab940020d0d7d83e40f.atlas",
+        "png": "assets/26099f8273a2e3cf03e223d718babc3668002aa797135d62a23cc812a524fb07.png",
+        "height": 375.9188996553421,
+        "bottom": 0,
+        "centerX": -3.0425148010253906
+      },
+      "walk": {
+        "skel": "assets/69cacd56bed04a81d54ebe763a1fbb42b9b2cc7e48e556922942866641d04bff.skel",
+        "atlas": "assets/19a63946fe856eb1981dff559a5e81df3031c17aa5b01ab940020d0d7d83e40f.atlas",
+        "png": "assets/26099f8273a2e3cf03e223d718babc3668002aa797135d62a23cc812a524fb07.png",
+        "height": 375.9188996553421,
+        "bottom": 0,
+        "centerX": -3.0425148010253906
+      },
+      "companion": {
+        "height": 226.25009155273438,
+        "source": "magallanDrone1Trio209"
+      },
+      "contact": 0
+    },
+    {
+      "id": "maglaser209",
+      "names": [
+        "Idle",
+        "Start",
+        "Attack",
+        "Die"
+      ],
+      "battle": {
+        "skel": "assets/6082f7339d7d2118294df2a8aaebe0296eee549260cf64176e8928bc18115a8d.skel",
+        "atlas": "assets/f41a0918e24012f9693a5d88d4651f93875dd801131acbd7dce87396000cddd7.atlas",
+        "png": "assets/c774fa67bdd3b465d82fff22abd1344fc7de8e086971e9e825cea47ff04cab92.png",
+        "height": 375.9188996553421,
+        "bottom": 0,
+        "centerX": -0.2150115966796875
+      },
+      "walk": {
+        "skel": "assets/6082f7339d7d2118294df2a8aaebe0296eee549260cf64176e8928bc18115a8d.skel",
+        "atlas": "assets/f41a0918e24012f9693a5d88d4651f93875dd801131acbd7dce87396000cddd7.atlas",
+        "png": "assets/c774fa67bdd3b465d82fff22abd1344fc7de8e086971e9e825cea47ff04cab92.png",
+        "height": 375.9188996553421,
+        "bottom": 0,
+        "centerX": -0.2150115966796875
+      },
+      "companion": {
+        "height": 173.31088256835938,
+        "source": "magallanDrone2Trio209"
+      },
+      "contact": 0.23333333432674408
+    },
+    {
+      "id": "magarmed209",
+      "names": [
+        "Idle",
+        "Start",
+        "Attack",
+        "Die"
+      ],
+      "battle": {
+        "skel": "assets/33ea1d405bad7c7abdeded91594cf0f488906e32d8a39a894677bc5c5bb774f7.skel",
+        "atlas": "assets/2e7860f6870c60ef7d57062a94effd62cc655a3c5651a1d87ddad6c76b6d004c.atlas",
+        "png": "assets/e409d77a63f2c9a984d1e8e610c7444159a442ae320a5bc721244c40fe317aff.png",
+        "height": 375.9188996553421,
+        "bottom": 0,
+        "centerX": -1.2821731567382812
+      },
+      "walk": {
+        "skel": "assets/33ea1d405bad7c7abdeded91594cf0f488906e32d8a39a894677bc5c5bb774f7.skel",
+        "atlas": "assets/2e7860f6870c60ef7d57062a94effd62cc655a3c5651a1d87ddad6c76b6d004c.atlas",
+        "png": "assets/e409d77a63f2c9a984d1e8e610c7444159a442ae320a5bc721244c40fe317aff.png",
+        "height": 375.9188996553421,
+        "bottom": 0,
+        "centerX": -1.2821731567382812
+      },
+      "companion": {
+        "height": 182.1150360107422,
+        "source": "magallanDrone3Trio209"
+      },
+      "contact": 0.699999988079071
+    },
+    {
+      "id": "theresisshade",
+      "names": [
+        "Idle",
+        "Start",
+        "Skill_1_Begin",
+        "Skill_1_End",
+        "Die",
+        "Skill_1_Loop"
+      ],
+      "battle": {
+        "atlas": "assets/39cafff5506c39ec338c4a7920c137277b2c5eeaf74a1ab12bbc2870f1b37834.atlas",
+        "skel": "assets/9429d949244e99e930fde471a6bb5d5447678a66981114d393bddc06c193294f.skel",
+        "png": "assets/c862d9336ffe0453064a7c95541c57b1f8cf65839c8c14b2e6d5a6b8fdf42b70.png",
+        "height": 525.0084830522537,
+        "bottom": -1.3312979936599731,
+        "centerX": 12.964454368102142
+      },
+      "walk": {
+        "atlas": "assets/39cafff5506c39ec338c4a7920c137277b2c5eeaf74a1ab12bbc2870f1b37834.atlas",
+        "skel": "assets/9429d949244e99e930fde471a6bb5d5447678a66981114d393bddc06c193294f.skel",
+        "png": "assets/c862d9336ffe0453064a7c95541c57b1f8cf65839c8c14b2e6d5a6b8fdf42b70.png",
+        "height": 525.0084830522537,
+        "bottom": -1.3312979936599731,
+        "centerX": 12.964454368102142
+      },
+      "companion": {
+        "height": 525.0084830522537,
+        "source": "theresisshade",
+        "span": 6.35,
+        "premultiplied": true
+      },
+      "contact": 0
+    },
+    {
+      "id": "wbox1514",
+      "names": [
+        "Idle",
+        "Start"
+      ],
+      "battle": {
+        "atlas": "assets/39e16de1e6578e84d71a5b28d9beb292acddb393bb512abec8f6d773b664b567.atlas",
+        "skel": "assets/81da3d6f08b08d4b0ae5d45bdbaef98c4cf57f4af5ff14cf4cbc29bd9bea46b3.skel",
+        "png": "assets/fc2be7fed9321cce85279cfbe3b5ddf7fe228ef799d1b459e66075d4b0105932.png",
+        "height": 92.40000037405021,
+        "bottom": -3.0480085946250495,
+        "centerX": -0.2878375251289733
+      },
+      "walk": {
+        "atlas": "assets/39e16de1e6578e84d71a5b28d9beb292acddb393bb512abec8f6d773b664b567.atlas",
+        "skel": "assets/81da3d6f08b08d4b0ae5d45bdbaef98c4cf57f4af5ff14cf4cbc29bd9bea46b3.skel",
+        "png": "assets/fc2be7fed9321cce85279cfbe3b5ddf7fe228ef799d1b459e66075d4b0105932.png",
+        "height": 92.40000037405021,
+        "bottom": -3.0480085946250495,
+        "centerX": -0.2878375251289733
+      },
+      "companion": {
+        "height": 92.40000037405021,
+        "source": "wbox1514",
+        "span": 3.3600000000000003,
+        "premultiplied": false
+      },
+      "contact": 0
+    },
+    {
+      "id": "instinct24",
+      "names": [
+        "Loop",
+        "Start",
+        "End"
+      ],
+      "battle": {
+        "skel": "assets/122c3fe61c8e268f899bf2e698af97ef5e6d30a5e7bc3b86ba1ec763d8deac22.bin",
+        "atlas": "assets/fc05f14e557fa7528caceacaef06e47301a959db9d6dcd3b5bfe6ee25a2866c9.txt",
+        "png": "assets/f437315fc0c314d3e4eddfc6ac15c03e57e1e4ec28cbe392af6bbf945eab5c45.png",
+        "height": 150.33919835878513,
+        "bottom": -4.605161602460987,
+        "centerX": -32.49817675588449
+      },
+      "walk": {
+        "skel": "assets/122c3fe61c8e268f899bf2e698af97ef5e6d30a5e7bc3b86ba1ec763d8deac22.bin",
+        "atlas": "assets/fc05f14e557fa7528caceacaef06e47301a959db9d6dcd3b5bfe6ee25a2866c9.txt",
+        "png": "assets/f437315fc0c314d3e4eddfc6ac15c03e57e1e4ec28cbe392af6bbf945eab5c45.png",
+        "height": 150.33919835878513,
+        "bottom": -4.605161602460987,
+        "centerX": -32.49817675588449
+      },
+      "companion": {
+        "height": 150.33919835878513,
+        "source": "instinct24",
+        "span": 5.6000000000000005,
+        "premultiplied": false
+      },
+      "contact": 0
+    }
+  ]
+}

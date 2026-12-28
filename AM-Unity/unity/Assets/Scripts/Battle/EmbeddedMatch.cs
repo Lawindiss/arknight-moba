@@ -6,10 +6,13 @@ using UnityEngine;
 
 namespace AshLan
 {
-    [Serializable] public class AimShape {public string shape,color;public float range,radius,angle;}
+    [Serializable] public class AimShape {public string shape,color;public float range,radius,angle,width,mana;}
     [Serializable] public class ContentEntry
     {
         public string id, name, role, active, category, group, desc;
+        [NonSerialized] public string search, art;
+        [NonSerialized] public bool isNew;
+        [NonSerialized] public ContentEntry[] forms;
         public bool unique;
         public string[] build;
         public int cost, teamSize;
@@ -17,12 +20,17 @@ namespace AshLan
         public string[] skills, skillDescriptions, talents, recommended;
         public AimShape[] aim;
     }
-    [Serializable] public class MatchCatalog { public ContentEntry[] heroes, maps, items; }
+    [Serializable] public class MatchCatalog
+    {
+        public ContentEntry[] heroes, maps, items;
+        // Web-only previews are not members of the authoritative match catalogue.
+        [NonSerialized] public ContentEntry[] cards;
+    }
     [Serializable] public class MatchOptions
     {
         public string map = "prts-duel149h", hero = "chen", team = "A";
         public string[] summons = {"flash","heal"};
-        public bool training,trial,unlocked,record,draft,grandSanctuary;
+        public bool training,trial,unlocked,dukeTrial,dukeUnlocked,record,draft,grandSanctuary,hexMode;
         public Seat[] seats;
         public string[] scrim;
     }
@@ -43,7 +51,7 @@ namespace AshLan
             options.scrim=Heroes;
             options.team=index<5?"A":"E";
             options.hero=Heroes[index];
-            options.training=options.draft=options.trial=false;
+            options.training=options.draft=options.trial=options.dukeTrial=false;
             options.summons=new[]{"flash",index%5==1?"smite":"heal"};
             if(options.map!="summoners-rift-14-1")options.map="sanctuary-forest-185";
         }
@@ -111,6 +119,7 @@ namespace AshLan
                     CallUtf8(null,draft,draft.Length);
                     CallUtf8(null,studio,studio.Length);
                     CallUtf8(null,bridge,bridge.Length);
+                    Call(null,SpringRules125.Source);
                     Catalog=JsonUtility.FromJson<MatchCatalog>(CallUtf8("ashCatalog",config,config.Length));
                     return true;
                 }
@@ -124,13 +133,13 @@ namespace AshLan
             catch { Dispose(); throw; }
         }
 
-        internal Task<(MapData map, Snapshot view)> ScheduleBegin(MatchOptions options)
+        internal Task<(MapData map, Snapshot view)> ScheduleBegin(MatchOptions options,bool solo=false)
         {
             // Capture menu choices on the main thread before crossing the VM queue.
             var json=JsonUtility.ToJson(options);
             return owner.Submit(()=>
             {
-                var map=JsonUtility.FromJson<Config>(Call("ashBegin",json)).map;
+                var map=JsonUtility.FromJson<Config>(Call(solo?"ashBeginSolo87":"ashBegin",json)).map;
                 return (map, Step(0));
             });
         }
@@ -182,6 +191,8 @@ namespace AshLan
         static TextAsset Resource(string path) => Resources.Load<TextAsset>(path)
             ?? throw new InvalidOperationException("Missing match resource " + path);
 
+        internal MapData BeginSolo(MatchOptions options) =>
+            JsonUtility.FromJson<Config>(Call("ashBeginSolo87",JsonUtility.ToJson(options))).map;
         public MapData Begin(MatchOptions options) =>
             JsonUtility.FromJson<Config>(Call("ashBegin", JsonUtility.ToJson(options))).map;
         internal const int RoomHz=40;
@@ -231,6 +242,7 @@ namespace AshLan
                 ? NetworkProjection.Native(json)
                 : JsonUtility.FromJson<Snapshot>(Call("ashNetworkSnapshot",json));
         public string TeamView(string team) => Call("ashTeamView",Quote(team));
+        internal string UnityTeamView(string team)=>Call("ashUnityTeamView",Quote(team));
         internal string RoomView(string team,bool compact) => Call("ashRoomView",
             "{\"team\":"+Quote(team)+",\"compact\":"+(compact?"true":"false")+"}");
         public bool RemoteOrder(string player,BattleOrder order,int sequence=0) =>
@@ -240,7 +252,12 @@ namespace AshLan
         public string DrainReplay() => Call("ashDrainReplay","null");
         internal string DrainReplayPart(int budget) => CallUtf8("ashDrainReplayPart",ShortSteps[budget],1);
         public string FinishReplay() => Call("ashFinishReplay","null");
-        public ContentEntry UnlockedHero()=>JsonUtility.FromJson<ContentEntry>(Call("ashUnlockedHero","null"));
+        public ContentEntry UnlockedHero(string id="theresis")=>JsonUtility.FromJson<ContentEntry>(Call("ashUnlockedHero",Quote(id)));
+#if UNITY_STANDALONE_WIN
+        internal string BeginSoloDraft110(MatchOptions options)=>Call("ashStartSoloDraft110",JsonUtility.ToJson(options));
+        internal string ChooseLane110(string draftId,string lane)=>
+            Call("ashSetSoloLane110","{\"id\":"+Quote(draftId)+",\"lane\":"+Quote(lane)+"}");
+#endif
         public string BeginDraft(MatchOptions options)=>Call("ashStartDraft",JsonUtility.ToJson(options));
         public string DraftUpdate(string input)=>Call("ashDraftUpdate",input);
         public string EditMap(string key)=>Call("ashEditMap",Quote(key));

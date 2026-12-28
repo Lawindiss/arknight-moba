@@ -14,8 +14,29 @@ namespace AshLan
         // without running a forwarding client or using the account.
         public static void Verify()
         {
+            CheckMonitor();
             Loopback(false);
             Loopback(true);
+        }
+
+        static void CheckMonitor()
+        {
+            byte[] Body(byte[] packet)=>packet[4..];
+            var host=new PeerMonitor(0,0);
+            var guest=new PeerMonitor(0,0);
+            var first=guest.Reply(Body(host.Request(0)),.02f,1);
+            host.Accept(Body(first),.08f);
+            Check(host.Rtt==80 && host.Jitter==-1 && host.Gap==-1,"initial telemetry");
+            guest.StartMatch(.1f,6);
+            guest.Presented(.6f);
+            guest.Presented(.65f);
+            var second=guest.Reply(Body(host.Request(1)),1.1f,66);
+            host.Accept(Body(first),1.15f);
+            Check(host.Rtt==80,"old probe");
+            host.Accept(Body(second),1.2f);
+            Check(host.Rtt==200 && host.Jitter==120 && host.Gap==450 && host.Fps==60,"stall and jitter");
+            Check(host.Request(1.5f)==null && host.Stale(5.3f),"cadence and timeout");
+            Debug.Log("ROOM_MONITOR_PASS RTT, jitter, FPS, stall, duplicate and timeout");
         }
 
         static void Loopback(bool fixedTeams)
@@ -135,6 +156,14 @@ namespace AshLan
                 Check(sent>=20 && sent<=40 && clients.All(c=>c.DeltaReceived>0),"pacing and deltas");
                 for(int i=0;i<9;i++)Check(views[i].units.Single(u=>u.id==clients[i].PlayerId).skillLv[0]==1,"skill "+i);
                 long bytes=host.SentBytes-before;
+                var readings=new RoomReading[9];
+                if(!live)
+                {
+                    Wait("network readings",()=>host.ReadMonitor(readings,Time.realtimeSinceStartup)==9 &&
+                        readings.All(r=>r.Rtt>0 && r.Jitter>=0 && r.Gap>=0 && !r.Legacy && !r.Offline));
+                    Check(readings.Select(r=>r.Id).Distinct().Count()==9 &&
+                        clients.All(c=>c.ReadMonitor(readings,Time.realtimeSinceStartup)==0),"host only");
+                }
                 var guest=clients[8];
                 string seat=guest.PlayerId;
                 var field=typeof(NativeRoom).GetField("peers",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
@@ -144,6 +173,9 @@ namespace AshLan
                 core.Step(2);host.Publish(core);
                 Wait("resume frame",()=>views.All(v=>v.time>=2.04f));
                 Check(guest.PlayerId==seat && host.Seats.Length==10,"restored seat");
+                if(!live)
+                    Wait("fresh monitor after reconnect",()=>host.ReadMonitor(readings,Time.realtimeSinceStartup)==9 &&
+                        readings.Single(r=>r.Id==seat).Rtt>0);
                 Debug.Log($"RELAY_5V5_PASS live={live} fixed={fixedTeams} guests=9 overflow=blocked orders={orders.Count} recovered=true frames={sent} sentBytes2s={bytes}");
             }
             finally {foreach(var c in clients)c?.Dispose();}

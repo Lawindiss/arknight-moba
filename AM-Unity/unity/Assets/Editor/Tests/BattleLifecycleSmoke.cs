@@ -86,8 +86,20 @@ public static class BattleLifecycleSmoke
         Expect(Read<string>(0,"hero")=="saria" && center==new Vector2(60,60),"minimap player priority");
         Expect(Read<string>(1,"hero")=="eyja" && Read<string>(2,"hero")=="chen" &&
             Read<Color>(1,"edge")!=Read<Color>(2,"edge"),"minimap team portraits");
-        Expect(!Read<Rect>(1,"bounds").Contains(center) && !Read<Rect>(2,"bounds").Contains(center),
-            "stacked portraits obscured player");
+        Expect(Read<Rect>(1,"bounds").center==center && Read<Rect>(2,"bounds").center==center &&
+            Read<Rect>(0,"bounds").width>Read<Rect>(1,"bounds").width,"overlapping portraits moved off target");
+        var group=new Unit[10];
+        for(int i=0;i<9;i++){group[i]=Hero(x:0);group[i].id="stack"+i;}
+        group[9]=me;
+        field.Sync(new Snapshot{time=1.05f,units=group},"A","me");
+        Layout(10,240);
+        Expect(Read<bool>(0,"self"),"player must draw on top of the stack");
+        for(int i=0;i<10;i++)Expect(Read<Rect>(i,"bounds").center==new Vector2(120,120),"ten-player pile displaced");
+        friend.x=1;
+        field.Sync(new Snapshot{time=1.08f,units=new[]{friend,Hero(x:0),me}},"A","me");
+        Layout(3,240);
+        Expect(Read<Rect>(1,"bounds").center==new Vector2(121.5f,120) &&
+            Read<Rect>(2,"bounds").center==new Vector2(120,120),"nearby movement displaced portraits");
         Frame(field,1.1f,roster:Hero());Layout(0);
         var hidden=Kill(1.2f);hidden.x=50;
         Frame(field,1.2f,roster:Hero(false),evt:hidden);Layout(0);

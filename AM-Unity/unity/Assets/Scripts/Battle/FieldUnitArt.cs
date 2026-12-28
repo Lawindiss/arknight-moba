@@ -33,6 +33,26 @@ namespace AshLan
     public sealed partial class Battlefield
     {
         readonly Dictionary<string,Sprite> fieldPieces=new Dictionary<string,Sprite>();
+        Sprite inesBlade;
+        Sprite SentryBlade()
+        {
+            if(inesBlade!=null)return inesBlade;
+            var texture=Resources.Load<Texture2D>("Units/inesBlade149");
+            if(texture==null)return null;
+            // The source's 0.35 UV offset cancels against its tip compensation.
+            inesBlade=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),
+                new Vector2(232f/256,1-134f/256),texture.width,0,SpriteMeshType.FullRect);
+            return inesBlade;
+        }
+
+        static SpriteRenderer AttachSentryBlade(GameObject root,Sprite blade)
+        {
+            // Orthogonal projection of the original sentryChain onto the billboard.
+            root.transform.localScale=new Vector3(8.28f*.60550332f*.8660254f,8.28f*.65f,1);
+            var image=root.AddComponent<SpriteRenderer>();
+            image.sprite=blade;
+            return image;
+        }
 
         static bool HeroDeathVisible(Actor actor,float now) =>
             actor.sheet!=null && now-actor.heroDeathAt<actor.sheet.sourceDurations[6];
@@ -146,7 +166,7 @@ namespace AshLan
             if(TrainingTarget(u))return null;
             switch(u.kind)
             {
-                case "hero": return string.IsNullOrEmpty(u.hero)?null:u.hero;
+                case "hero": return string.IsNullOrEmpty(u.hero)?null:u.OperatorArtKey;
                 case "minion":
                     switch(u.role)
                     {
@@ -167,10 +187,24 @@ namespace AshLan
                         case "costHarvester":return "Units/costHarvester";
                         default: return u.team=="E"?"Units/meleeE":"Units/meleeA";
                     }
-                case "theresisClone": return "Units/theresisShade";
+                case "amber234": case "spawn234": return u.kind;
+                case "theresisClone": return ShadeArt;
+                case "silenceDrone1512":return "Units/silenceDrone1512";
+                case "wbox1514":return "Units/wbox1514";
+                case "instinct24":return "Units/instinct24";
+                case "trioSandbeast":return "Units/raysand209";
+                case "sandbeast": case "mimic":return "raySand";
+                case "trioMimic":
+                    var key=NeutralMotion.Key(u);
+                    return key==null?null:"Neutrals/"+key;
+                case "drone":
+                    if(u.mode!=null)return u.mode=="laser"?"magallanDrone2":u.mode=="armed"?"magallanDrone3":"magallanDrone1";
+                    return u.role=="laser"?"Units/maglaser209":u.role=="armed"?"Units/magarmed209":"Units/magfrost209";
                 case "summon":
+                    if(u.role=="kaltsit-mon3tr" || WithId(u,"kaltsit201-pet-"))return PetArt;
                     if(u.wisShadow154 || WithId(u,"ew195-shadow") || WithId(u,"wisShadow154") || u.name=="魂灵之影")return "Units/wward";
                     if(u.duskSummon1517 || WithId(u,"dusk1517-") || u.name=="小自在")return "Units/duskSummon1517";
+                    if(u.Ram125)return "Units/costLamb";
                     if(u.role=="costStar" || WithId(u,"eyjaCompanion"))return "Units/costStar";
                     return null;
                 case "construct":case "chess167":
@@ -233,7 +267,7 @@ namespace AshLan
         {
             var sheet=Load(key);
             if(sheet?.frames!=null)sheet.Frame(sheet.rows[1],0);
-            else if(sheet==null && key=="Units/inesSentry")PaintedPiece(key,false);
+            else if(sheet==null && key=="Units/inesSentry" && SentryBlade()==null)PaintedPiece(key,false);
         }
 
         Sprite PaintedPiece(string key,bool red)
@@ -258,6 +292,7 @@ namespace AshLan
 
         void DisposeFieldPieces()
         {
+            if(inesBlade!=null){DestroyOwned(inesBlade);inesBlade=null;}
             foreach(var sprite in fieldPieces.Values){DestroyOwned(sprite.texture);DestroyOwned(sprite);}
             fieldPieces.Clear();
         }

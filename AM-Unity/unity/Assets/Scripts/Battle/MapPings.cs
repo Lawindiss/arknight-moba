@@ -170,6 +170,42 @@ namespace AshLan
             GUI.color=prior;
         }
 
+        static readonly Vector2[] pingOffsets=PingOffsets();
+        static Vector2[] PingOffsets()
+        {
+            var offsets=new Vector2[1+8*12];
+            int index=1;
+            for(int ring=1;ring<=8;ring++)
+            for(int j=0;j<12;j++)
+            {
+                float a=j*(Mathf.PI/6);
+                offsets[index++]=new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(ring*.25f);
+            }
+            return offsets;
+        }
+
+        // Search near the real position first. Allow the dark outer rims to touch.
+        Rect PlacePingBadge(Rect area,Vector2 anchor,float size)
+        {
+            var origin=ClampMapCenter(area,anchor,size);
+            var best=origin;
+            float clearance=-1;
+            foreach(var offset in pingOffsets)
+            {
+                var center=ClampMapCenter(area,origin+offset*size,size);
+                float nearest=1;
+                foreach(var prior in mapBadgeSpace)
+                {
+                    float gap=(size+prior.width)*.44f;
+                    nearest=Mathf.Min(nearest,(center-prior.center).sqrMagnitude/(gap*gap));
+                    if(nearest<=clearance)break;
+                }
+                if(nearest>=1)return MobileBattleLayout.Centered(center,size);
+                if(nearest>clearance){best=center;clearance=nearest;}
+            }
+            return MobileBattleLayout.Centered(best,size);
+        }
+
         void DrawMinimapPings(Rect rect)
         {
             if(mapPings.Count==0)return;
@@ -181,7 +217,7 @@ namespace AshLan
             foreach(var ping in mapPings)
             {
                 var point=MapAnchor(rect,ping.ground.x,ping.ground.y);
-                var box=PlaceMapBadge(rect,point,size);
+                var box=PlacePingBadge(rect,point,size);
                 mapBadgeSpace.Add(box);
                 float age=now-ping.at;
                 if(!box.Contains(point))
@@ -210,7 +246,7 @@ namespace AshLan
         {
             if(pingGlyphs==null)pingGlyphs=BuildPingGlyphs();
             float alpha=PingAlpha(age);
-            if(age>=0)
+            if(age>=0 && !ReduceFlashes)
             {
                 float pulse=Mathf.Repeat(age,1);
                 var ring=pingColors[kind];

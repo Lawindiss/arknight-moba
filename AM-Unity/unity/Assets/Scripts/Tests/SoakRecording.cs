@@ -100,7 +100,7 @@ namespace AshLan
                     meta.roster?.Length==10 && Mathf.RoundToInt(meta.duration*EmbeddedMatch.RoomHz)==Ticks,"metadata");
                 using var reader=new EmbeddedMatch();
                 var map=reader.OpenReplay(json);
-                Require(map.Tideworks && map.brushes.Length==26,"map");
+                Require(map.GardenSanctuary && map.brushes.Length==30,"map");
                 samples.Sort((a,b)=>a.tick.CompareTo(b.tick));
                 int frames=0,last=-1,next=0,blue=0,red=0,units=0;
                 long bytes=0;

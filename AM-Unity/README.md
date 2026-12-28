@@ -2,6 +2,21 @@
 
 **Unity Hub 打开 `AM-Unity/unity`。** 本目录自带 Unity 客户端所需的对局输入、地图素材和构建脚本。编辑器只读取 `AM-Unity` 下的数据。修改仓库顶层的网页版不会自动更新客户端。
 
+## 2.5.6 合并版
+
+本次更新在原有的 Windows 和 Android 联机客户端上合入了 `codex/unity-port254` 的单机玩法和战斗表现。工程仍使用 **Unity 2022.3.57f1c2**。两边的功能对比、验证方法与兼容范围见[合并记录](CHANGELOG.md)。
+
+- Windows 单人对战可选「海克斯 5v5」。按 `H` 收起或打开面板，选卡时按 `1`、`2`、`3` 确认。
+- 从「备战配置 → 装备 / 配装」管理本机方案。每名干员可保存三套，启用后在下一场本机对局中使用。
+- 从「地图与规则 → 单挑外观」切换天律长廊、猩红长廊和机关直道。大君试炼固定使用猩红长廊。
+- Windows 战斗中按 `J` 切换建筑射程，按 `F3` 切换帧率。原有两套操作方案、触屏和房间入口保留。
+
+## 十人公网房间
+
+Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。用自己的樱花账号时开启「个人中继 · 樱花」，点击「创建 10 人国内房间」。房主将 8 开头的 14 位房号发给队员，PC 和安卓均可粘贴加入。旧版个人房须更新后重建。固定中继保留 9 开头的 8 位房号。十人含房主，普通中继的真人上限由服务分配。
+
+打包十人版时，按[房主配置](tools/room-relay/README.md)准备辅助程序。每个构建目录都需要本机忽略的 `unity/Assets/Resources/AMRelay.txt`，只填写同一个公开域名和端口。Windows 十人版会打包房主助手和通过校验的 frpc。请勿将个人配置、密钥或隧道 ID 放进客户端。批处理用 `-executeMethod BuildLanClient.TenWindows` 和 `-executeMethod BuildLanClient.TenAndroid`，缺少有效节点时构建会停止。
+
 ## 第一次打开
 
 1. 准备 Unity **2022.3.57f1c2**、Python 3.9 或更高版本和 64 位 MinGW-w64 GCC。确保 `gcc -dumpmachine` 显示 `x86_64-w64-mingw32`。
@@ -43,9 +58,11 @@
 
 **修改动作图集后**，可在停止播放时运行 **LAN → Refresh operator sprite tracks from atlases**。该命令会按图集刷新全部角色的精灵轨道，手动改过的精灵帧会被覆盖。先保存改动，再检查 Git 差异。导入逻辑见 [OperatorAuthoring.cs](unity/Assets/Editor/Actors/OperatorAuthoring.cs)。
 
+**战场干员大小**按脚底锚点到头顶的主体高度统一到 5.75 个世界单位。编辑器从待机和移动帧估算主体占单格的比例，保存到 [OperatorHeights.json](unity/Assets/Resources/OperatorHeights.json)。导入干员或刷新精灵轨道时会自动更新，也可单独运行 **LAN → Refresh operator body heights**。战场生成干员时按形态应用一次校正，保留各动作的取景缩放。更换图集后如果脚底偏离阴影，检查每段动作的 `pivotX`、`pivotY` 与精灵切片是否一致。
+
 ### 角色名字与编号
 
-下表收录当前配置中的 34 个角色，点击 ID 可直接定位预制体。实际可选名单还受试炼解锁和禁用状态影响。
+下表列出 45 名配置干员，点击 ID 可定位预制体。42 名可直接出战，特雷西斯和血魔大君通过试炼解锁，阿米娅可在本地试用。参见[新增干员、编成与联机操作](OperatorMigration.md)。
 
 | 角色 | ID / 预制体 | 角色 | ID / 预制体 |
 | --- | --- | --- | --- |
@@ -66,6 +83,12 @@
 | 伊内丝 | [`ines`](unity/Assets/Resources/Operators/ines.prefab) | 望 | [`wang`](unity/Assets/Resources/Operators/wang.prefab) |
 | 锏 | [`jian`](unity/Assets/Resources/Operators/jian.prefab) | 维什戴尔 | [`wisdel`](unity/Assets/Resources/Operators/wisdel.prefab) |
 | 逻各斯 | [`logos`](unity/Assets/Resources/Operators/logos.prefab) | 左乐 | [`zuole`](unity/Assets/Resources/Operators/zuole.prefab) |
+| 塔露拉 | [`talulah`](unity/Assets/Resources/Operators/talulah.prefab) | 凯尔希 | [`kaltsit`](unity/Assets/Resources/Operators/kaltsit.prefab) |
+| 莱伊 | [`ray`](unity/Assets/Resources/Operators/ray.prefab) | 麦哲伦 | [`magallan`](unity/Assets/Resources/Operators/magallan.prefab) |
+| 老鲤 | [`lee`](unity/Assets/Resources/Operators/lee.prefab) | 斯卡蒂 | [`skadi`](unity/Assets/Resources/Operators/skadi.prefab) |
+| 血魔大君 | [`duke234`](unity/Assets/Resources/Operators/duke234.prefab) | 仇白 | [`qiubai`](unity/Assets/Resources/Operators/qiubai.prefab) |
+| 赫拉格 | [`hellagur`](unity/Assets/Resources/Operators/hellagur.prefab) | 重岳 | [`chongyue`](unity/Assets/Resources/Operators/chongyue.prefab) |
+| 弑君者 | [`crownslayer`](unity/Assets/Resources/Operators/crownslayer.prefab) | — | — |
 
 ### 地图与场景
 
@@ -78,7 +101,9 @@
 | 圣堂遗迹 | [sanctuary-forest-185.prefab](unity/Assets/Resources/Battlefields/sanctuary-forest-185.prefab) | [地表与小地图](unity/Assets/Resources/Relief/sanctuary-forest-185) · [布局与蒙版](art-source/terrain5v5/sanctuary-forest-185) |
 
 - **改装饰和地标**可从 [CityLandmarks](unity/Assets/CityLandmarks)、[Blender 源模型](art-source/terrain5v5/blender/models) 和 [地图编辑器脚本](unity/Assets/Editor/Maps) 入手。圣堂手工摆放的装饰放在预制体的 `Relief/Handplaced` 下，避免重建时丢失。
+- **调整地图光效**时，在 [ArenaAtmosphere.cs](unity/Assets/Scripts/Maps/ArenaAtmosphere.cs) 改粒子的分布、数量和颜色，在 [ArenaAtmosphere.shader](unity/Assets/Resources/ArenaAtmosphere.shader) 改形状和运动。直道灯带见 [RunwayLights.shader](unity/Assets/Resources/RunwayLights.shader)，水光和云影见 [Relief.shader](unity/Assets/Resources/Relief/Relief.shader)。这些效果在进入对局时生成，随回放时间变化。用 Unity 的 `-batchmode -executeMethod ArenaAtmosphereSmoke.Run` 可检查暂停、跳转和迷雾遮挡，需启用图形设备。
 - **改塔位、兵线和碰撞**要同步检查对局数据。圣堂布局见 [TwinMoon.json](unity/Assets/Resources/Match/TwinMoon.json)，其他地图的兵线塔位见 [LaneTowers.json](unity/Assets/Resources/Match/LaneTowers.json)。只移动预制体中的模型不会更新对局判定。
+- **调整当前 5v5 圣堂野区**时，在 [LocalMatch.js.txt](unity/Assets/Resources/LocalMatch.js.txt) 的 `ashOpenJungle` 中改墙体，`ashGrandSanctuary` 中改草丛。碰撞轮廓变化后，同步更新 `ashCreateWalkGrid` 的布局签名。用 **LAN → Maps → Bake Reed Ford** 重建 [第 10 版地形与小地图](unity/Assets/Resources/Relief/GardenSanctuary)，再运行 `node --test tools/tests/sanctuary-navigation.test.cjs` 检查通路、草丛视野和贴墙移动。保留 `Tideworks` 和 `OpenSanctuary` 供第 8、9 版录像及共用模型使用。
 
 ### 界面与玩法代码
 
@@ -120,3 +145,13 @@ Get-Content .\verify.log | Select-String '_PASS|Exiting batchmode|error CS|Excep
 - 在 Unity 内移动或重命名资源，随资源一起提交对应的 `.meta`。保留 `Packages/packages-lock.json`。
 - Windows DLL 及其本机构建记录由还原脚本生成，无需提交。随工程提供 Android ARM64 插件及校验记录。
 - 在干净检出且尚未还原 Windows DLL 的工作区运行仓库顶层的 `npm run check`。该检查也会扫描 Git 忽略的 DLL。日常 Unity 开发可单独使用一个 Git 工作树。
+
+## 何时换方案
+
+| 方案 | 适合的情况 |
+| --- | --- |
+| Git + 私有远程 | 合并后受版本管理的文件约 1.14 GiB，最大单文件约 33 MiB。个人或小团队可先沿用，提交和恢复流程简单 |
+| [Git LFS](https://docs.github.com/zh/repositories/working-with-files/managing-large-files/about-git-large-file-storage) | 大贴图、模型、音频频繁变化时，用 LFS 存储这些二进制文件。团队成员需安装 LFS，并留意远程容量和流量。普通文本场景、预制体和 .meta 继续交给 Git |
+| [Unity Version Control](https://docs.unity.com/en-us/unity-version-control/smart-locks) | 多人经常改同一批二进制素材，需要锁定文件。美术成员可配合 [Gluon](https://docs.unity.com/en-us/unity-version-control/gluon/gluon) 使用 |
+
+参考 [Unity 资源元数据说明](https://docs.unity3d.com/cn/2022.3/Manual/AssetMetadata.html)。

@@ -25,6 +25,7 @@ public static partial class UnityRoomSmoke
         using var core=new EmbeddedMatch();
         VerifyLobbyCycles(core.Catalog);
         VerifyRecovery(core);
+        VerifyLoadingBacklog(core);
         VerifyLegacy(core);
         Debug.Log("NATIVE_RESILIENCE_PASS 10 lobby cycles, duplicate commands, delayed and omitted full frames, team views, reconnect, legacy JSON and DEFLATE");
     }
@@ -190,6 +191,49 @@ public static partial class UnityRoomSmoke
             rejected==0,"replayed or lost input after reconnect");
         Require(sent>0 && received>0 && host.SentBytes>sent && host.ReceivedBytes>received,"socket counters reset");
         Debug.Log($"NATIVE_RECOVERY_PASS seat={seat} delivered={frames} hit={hit.id}/{hit.n} commands={commands.Count} tx={host.SentBytes} rx={host.ReceivedBytes}");
+    }
+
+    // On a cold mobile start, loading an arena can take longer than five
+    // seconds. Replay the queued TCP updates together without sleeping for
+    // the duration of a slow load or depending on OS send buffer sizes.
+    static void VerifyLoadingBacklog(EmbeddedMatch core)
+    {
+        const int count=124;
+        var options=new MatchOptions{team="A",hero="chen"};
+        using var host=new NativeRoom(options,core.Catalog,true,"",loopbackOnly:true,loopbackPort:0);
+        using var guest=new NativeRoom(new MatchOptions{team="E",hero="ulpian"},core.Catalog,false,
+            "127.0.0.1",loopbackOnly:true,loopbackPort:host.RoomPort);
+        int latest=0;
+        bool lost=false;
+        host.LostSeat=_=>lost=true;
+        guest.Received=m=>{if(m.type=="snapshot")latest=m.snapshotSequence;};
+        void Pump()
+        {
+            host.Pump();guest.Pump();
+            Require(!lost && !guest.Reconnecting,"guest disconnected while catching up");
+            Thread.Sleep(1);
+        }
+        Wait(()=>guest.PlayerId!=null,Pump);
+        guest.Ready();
+        Wait(()=>host.Seats.Length==2 && host.CanStart,Pump);
+        options.seats=host.Seats;
+        core.Begin(options);host.StartMatch();host.Publish(core);
+        Wait(()=>latest>0,Pump);
+        int first=latest;
+        var receiver=SocketOf(guest);
+        using var backlog=new MemoryStream();
+        for(int i=0;i<count;i++)
+        {
+            host.Publish(core);
+            var frame=ReadFrame(receiver);
+            backlog.Write(frame,0,frame.Length);
+        }
+        var replay=SocketOf(host).GetStream().WriteAsync(backlog.GetBuffer(),0,(int)backlog.Length);
+        Wait(()=>replay.IsCompleted && latest>=first+count,Pump);
+        replay.GetAwaiter().GetResult();
+        host.Publish(core);
+        Wait(()=>latest>first+count,Pump);
+        Debug.Log($"ROOM_LOADING_BACKLOG_PASS queued={count} latest={latest}");
     }
 
     static void SendLegacy(TcpClient client,string json)

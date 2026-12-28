@@ -160,7 +160,7 @@ public static partial class UnityRoomSmoke
     {
         const string map="sanctuary-forest-185";
         var heroes=new[]{"ulpian","chen","eyja","exusiai","saria","nearl2","texas2","logos","typhon","haruka"};
-        var a=new MatchOptions {map=map,hero=heroes[0],team="A"};
+        var a=new MatchOptions {map=map,hero=heroes[0],team="A",grandSanctuary=true};
         using var core=new EmbeddedMatch(true);
         // Windows can reserve different port ranges for TCP and UDP. Check
         // both before starting the fixture so a TCP-only fallback cannot
@@ -181,6 +181,7 @@ public static partial class UnityRoomSmoke
         using var host=new NativeRoom(a,core.Catalog,true,"",loopbackOnly:true,loopbackPort:SharedPort(),enableUdp:true);
         var clients=new NativeRoom[9];
         var views=new Snapshot[9];
+        var started=new bool[clients.Length];
         var accepted=new System.Collections.Generic.HashSet<string>();
         var pings=new int[10];
         void CheckPing(RoomMessage m,int index)
@@ -215,6 +216,14 @@ public static partial class UnityRoomSmoke
                 c.Received=m=>{
                     CheckPing(m,index);
                     if(m.type=="error")throw new Exception(m.error);
+                    if(m.type=="start")
+                    {
+                        var board=JsonUtility.FromJson<Config>(m.view).map;
+                        Require(board.GardenSanctuary && board.walls23.Length==36+22 &&
+                            System.Array.FindAll(board.walls23,w=>w.kind=="towerFootprint").Length==22 && board.brushes.Length==30,
+                            "Guest received the wrong jungle layout");
+                        started[index]=true;
+                    }
                     if(m.type=="snapshot")views[index]=JsonUtility.FromJson<Snapshot>(m.view);
                 };
             }
@@ -222,10 +231,10 @@ public static partial class UnityRoomSmoke
             foreach(var c in clients)c.Ready();
             Wait(()=>host.Seats.Length==10 && host.CanStart,Pump);
             a.seats=host.Seats;
-            core.Begin(a);
-            host.StartMatch();
+            var arena=core.Begin(a);
+            host.StartMatch(JsonUtility.ToJson(new Config {map=arena}));
             host.Publish(core);
-            Wait(()=>views.All(v=>v!=null),Pump);
+            Wait(()=>started.All(value=>value) && views.All(v=>v!=null),Pump);
             clients[0].SendMapPing(1,17,-25);
             host.SendMapPing(2,17,-25);
             clients[4].SendMapPing(3,17,-25);
@@ -250,6 +259,12 @@ public static partial class UnityRoomSmoke
             {
                 var team=i<4?"A":"E";
                 var states=views[i].guestMotion;
+                if(i<4)
+                {
+                    var eyja=views[i].units.First(u=>u.id==clients[1].PlayerId);
+                    Require(eyja.hero=="eyja" && eyja.spring125?.phase==0,
+                        "Eyja skill state missing from a teammate's network snapshot");
+                }
                 Require(states.Length==(i<4?4:5) && states.All(state=>state.ack>0 &&
                     views[i].units.Any(u=>u.id==state.id && u.team==team)),"team motion scope");
             }

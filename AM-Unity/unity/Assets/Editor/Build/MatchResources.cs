@@ -67,9 +67,10 @@ public sealed class MatchResources : IPreprocessBuildWithReport
     {
         string overlay=Path.Combine(destination,"TwinMoon.json");
         string towerFile=Path.Combine(destination,"LaneTowers.json");
+        string hullFile=Path.Combine(destination,"TowerFootprints254.json");
         string target=Path.Combine(destination,"Config.bytes");
         string stamp=Path.Combine(Application.dataPath,"../Library/AshLan.MatchConfig.hash");
-        string inputs="twin-moon-v"+AshLan.MapData.SanctuaryLayout+"-fixed4:"+Digest(source)+":"+Digest(overlay)+":"+Digest(towerFile)+":";
+        string inputs="twin-moon-v"+AshLan.MapData.SanctuaryLayout+"-fixed4:"+Digest(source)+":"+Digest(overlay)+":"+Digest(towerFile)+":"+Digest(hullFile)+":";
         string previous=File.Exists(target)?Digest(target):null;
         if(previous!=null && File.Exists(stamp) && File.ReadAllText(stamp)==inputs+previous)return;
 
@@ -78,6 +79,7 @@ public sealed class MatchResources : IPreprocessBuildWithReport
             throw new BuildFailedException("Invalid TwinMoon layout");
         var config=ReadObject(source);
         var towerMaps=ReadObject(towerFile);
+        var hulls=ReadObject(hullFile);
         foreach(string id in ReliefAuthoring.Maps)
         {
             var entry=config["maps17"]?[id] as JObject;
@@ -85,6 +87,8 @@ public sealed class MatchResources : IPreprocessBuildWithReport
             if((string)entry?["map"]?["id"]!=id || (id!=Sanctuary && sites==null))
                 throw new BuildFailedException("Missing lane layout for "+id);
             ApplyLayout(entry,sites,sanctuary);
+            // Share local offsets between the simulator and VM-free guests.
+            if(hulls[id]!=null)entry["unityHulls254"]=hulls[id].DeepClone();
             if((string)config["map"]?["id"]==id)ApplyLayout(config,sites,sanctuary);
         }
 

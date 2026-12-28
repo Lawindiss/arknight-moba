@@ -5,7 +5,7 @@ using UnityEngine;
 
 // A continuous coordinate field lets the fragment shader cut crisp joints even
 // on curved roads. Bake the expensive nearest-lane search once in the editor.
-public static class SanctuaryCourses
+public static partial class SanctuaryCourses
 {
     const int Size = 1024;
     const float Width = 9; // radial range decoded by street() in Relief.shader
@@ -90,12 +90,13 @@ public static class SanctuaryCourses
         finally { Object.DestroyImmediate(texture); }
     }
 
-    static void BakeDetails(Color32[] data,string source,string folder,Material material,float halfX,float halfZ)
+    static void BakeDetails(Color32[] data,string source,string folder,Material material,float halfX,float halfZ,
+        MapData live=null,SanctuaryGardens.Mask walls=null)
     {
         string masks=Path.Combine(source,"art-source/terrain5v5/sanctuary-forest-185");
         var map=JsonUtility.FromJson<MapData>(File.ReadAllText("Assets/Resources/Match/TwinMoon.json"));
-        var walls=new SanctuaryGardens.Mask(Path.Combine(masks,"ridge.png"));
-        var brush=new SanctuaryGardens.Mask(Path.Combine(masks,"brush.png"));
+        walls??=new SanctuaryGardens.Mask(Path.Combine(masks,"ridge.png"));
+        var brush=live==null?new SanctuaryGardens.Mask(Path.Combine(masks,"brush.png")):Footprints(live,true);
         var field=new Color32[Size*Size];
         // Pre-filter the static contact shadows so the terrain needs just one extra sample.
         for(int y=0;y<Size;y++)
@@ -132,25 +133,27 @@ public static class SanctuaryCourses
         foreach(var site in map.objectives)Court(site,9.5f,(byte)(site.epic163=="dragon"?200:250));
         string path=folder+"/CourtField.png";
         Save(path,field,Size,true);
-        material.SetTexture("_CourtField",AssetDatabase.LoadAssetAtPath<Texture2D>(path));
-        EditorUtility.SetDirty(material);
-        BakeMinimap(data,masks,folder);
+        if(material!=null)
+        {
+            material.SetTexture("_CourtField",AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            EditorUtility.SetDirty(material);
+        }
+        BakeMinimap(data,masks,folder,walls,brush,live);
         Debug.Log($"SANCTUARY_DETAIL_PASS camps={map.camps.Length} objectives={map.objectives.Length}");
     }
 
     // The ground texture alone omits walls, brush and the two pit entrances.
     // Use the same masks as the meshes and leave live information to the HUD.
-    static void BakeMinimap(Color32[] courses,string masks,string folder)
+    static void BakeMinimap(Color32[] courses,string masks,string folder,SanctuaryGardens.Mask walls,
+        SanctuaryGardens.Mask brush,MapData live)
     {
         const int side=512;
         var pixels=new Color32[side*side];
         SanctuaryGardens.Mask Mask(string file)=>new SanctuaryGardens.Mask(Path.Combine(masks,file+".png"));
         var river=Mask("channel");
-        var walls=Mask("ridge");
-        var brush=Mask("brush");
         var camps=Mask("camp");
         var grove=new Color32(32,72,63,255);
-        var path=new Color32(94,111,82,255);
+        var path=live==null?new Color32(94,111,82,255):new Color32(73,102,78,255);
         var paving=new Color32(179,157,119,255);
         var bank=new Color32(21,108,145,255);
         var rampart=new Color32(12,30,40,255);
@@ -170,6 +173,12 @@ public static class SanctuaryCourses
             if(plan.a>192 && Mathf.Abs(u+v-1)>.64f)
                 color=u+v<1?new Color32(76,124,137,255):new Color32(151,95,87,255);
             else if(plan.r<218)color=Color.Lerp(paving,bank,water*.47f);
+            if(live!=null)
+            {
+                float s=Mathf.Abs(u+v-1)*1.41421356f*live.halfX;
+                float t=Mathf.Abs(v-u)*1.41421356f*live.halfX;
+                if(s<144 && t<11.4f)color=Color.Lerp(paving,bank,.47f*Mathf.Clamp01((20-s)*.2f));
+            }
             color=Color.Lerp(color,reed,brush.At(u,v));
             float wall=walls.At(u,v);
             float bevel=1-walls.At(u-d,v+d);
@@ -210,7 +219,7 @@ public static class SanctuaryCourses
                         .47f*Mathf.Clamp01((20-s)*.2f));
                 pixels[y*n+x]=color;
             }
-            if(map.Tideworks)
+            if(map.unityJungle==MapData.TideLayout)
             {
                 var bank=System.Array.Find(map.walls23,w=>w.kind=="headrace").points;
                 for(int y=0;y<n;y++)

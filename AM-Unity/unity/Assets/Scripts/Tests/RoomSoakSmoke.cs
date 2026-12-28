@@ -246,9 +246,12 @@ namespace AshLan
                             if(m.type=="start" && map=="sanctuary-forest-185")
                             {
                                 var board=JsonUtility.FromJson<Config>(m.view).map;
-                                SimulationCheck(board.Tideworks && board.halfX==165.6f && board.walls23.Length==45
-                                    && board.walls23[44].kind=="headrace"
-                                    && board.brushes.Length==26 && board.brushes[25].id=="bank-reeds-1",
+                                SimulationCheck(board.GardenSanctuary && board.halfX==165.6f && board.walls23.Length==36+22 &&
+                                    System.Array.FindAll(board.walls23,w=>w.kind=="towerFootprint").Length==22
+                                    && System.Array.FindAll(board.walls23,w=>w.kind=="arcade").Length==10
+                                    && !System.Array.Exists(board.walls23,w=>w.kind=="headrace")
+                                    && board.brushes.Length==30 && board.brushes[25].id=="bank-reeds-1"
+                                    && board.brushes[29].id=="garden-bank-1",
                                     "Guest map geometry "+slot);
                                 receivedMap[slot]=true;
                             }

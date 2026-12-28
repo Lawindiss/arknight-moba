@@ -156,6 +156,21 @@ namespace AshLan
                         center.z=Mathf.Clamp(center.z,-limitZ,limitZ);
                     }
                 }
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                if(boundWebCamera30)
+                {
+                    // Fit both ends of the pitched frustum. The usual camera
+                    // centre is measured before the desktop dock's shift.
+                    size=Mathf.Min(size,(halfX-.25f)/Mathf.Max(.01f,camera.aspect));
+                    size=Mathf.Min(size,(halfZ-.25f)*vertical);
+                    float spanX=Mathf.Max(0,halfX-.25f-size*camera.aspect);
+                    float rim=webRelief30==null?0:Rim30;
+                    float spanZ=Mathf.Max(0,halfZ+rim-.25f-size/vertical);
+                    float offset=size*coveredBottom/vertical;
+                    center.x=Mathf.Clamp(center.x,-spanX,spanX);
+                    center.z=offset+Mathf.Clamp(center.z-offset,-spanZ,spanZ);
+                }
+#endif
                 if(!CameraLocked)center.y=Height(center.x,center.z);
                 cameraCenter=center;
             }

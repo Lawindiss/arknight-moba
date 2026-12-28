@@ -35,17 +35,26 @@ namespace AshLan
             AlignDirection(point,self,guide);
         }
 
+        internal const string LostAim="原目标已失效";
+
         Unit SkillBody(Rect area,Vector2 pointer,Unit me,int slot,bool desktop)
         {
             // These skills rank candidates by cursor distance. When the
             // pointer is on a model or plate use that unit's feet instead.
-            if(me.hero=="haruka" && slot==0)return PickTarget(area,pointer,me.team,true,desktop);
+            if((me.hero=="haruka" || me.hero=="swire2") && slot==0)return PickTarget(area,pointer,me.team,true,desktop);
+            if(OperatorTargeting.Locked(me,slot))
+            {
+                bool friendly=me.hero=="lee" || me.hero=="skadi" || me.hero=="talulah";
+                var hit=PickTarget(area,pointer,me.team,friendly,desktop);
+                return hit!=null && hit.id!=me.id && !hit.VisualCompanion?hit:null;
+            }
             bool link=me.hero=="exusiai" && slot==1;
+            bool flame=me.hero=="viviana" && slot==2;
             bool whirl=me.hero=="gladiia" && slot==2;
-            if(!whirl && !link && !(slot==1 && (me.hero=="texas2" || me.hero=="logos")))return null;
+            if(!whirl && !link && !flame && !(slot==1 && (me.hero=="texas2" || me.hero=="logos")))return null;
             var u=PickTarget(area,pointer,me.team,link,desktop);
             if(u==null || u==me || (!link && !SkillEnemy(u,me)))return null;
-            if((link || me.hero=="logos") && u.kind!="hero")return null;
+            if((link || flame || me.hero=="logos") && u.kind!="hero")return null;
             return !whirl || Vector2.Distance(SkillPosition(u),SkillPosition(me))<=22?u:null;
         }
 
@@ -180,13 +189,18 @@ namespace AshLan
                 else if(TryGroundPoint(area,pointer,out var ground))
                 {
                     cursor=new Vector2(ground.x,ground.z);
-                    if(spell==null && spec.pick==SkillLock.None && (guide.shape=="line" || guide.shape=="cone" || guide.shape=="capsule"))
+                    if(spell==null && spec.pick==SkillLock.None && (guide.shape=="line" || guide.shape=="cone" || guide.shape=="capsule" || guide.shape=="dash"))
                         cursor+=origin-display;
                 }
                 else return false;
                 skillPulseUntil=0;
             }
             var delta=cursor-origin;
+            if(spell==null && me.hero=="duke234" && slot==2 && delta.sqrMagnitude<=.12f*.12f &&
+                me.duke234?.unlocked==true && current?.units!=null)
+                foreach(var prey in current.units)
+                    if(prey!=null && prey.id==me.duke234.targetId && prey.alive)
+                    {delta=SkillPosition(prey)-origin;break;}
             if(spell==null && me.hero=="exusiai" && slot==0 && delta.magnitude<.6f)
                 delta=Vector2.right*(me.face>=0?5:-5);
             Vector2 fallback=(me.hero=="logos"?Vector2.up:Vector2.right)*(me.face>=0?1:-1);
@@ -201,20 +215,41 @@ namespace AshLan
                 if(spec.pick==SkillLock.Strike)end+=dir*1.8f;
             }
             if(returning)end=returnPoint.Value-origin;
+            bool placement=spell==null && OperatorTargeting.Placement(me,slot);
+            if(placement)end=OperatorTargeting.PlacementOffset(delta,spec.reach);
             var wanted=end;
             if(spell=="flash")end=FlashDestination(origin+end)-origin;
+            else if(spell==null && me.hero=="chongyue" && (slot==0 || slot==2))
+                end=SkillLanding(origin,end,false,.14f);
+            else if(spell==null && me.hero=="mlynar" && slot<2)
+                end=CrossingLanding(origin,end);
+            else if(spell==null && me.hero=="jian" && slot==2)
+                end=SkillLanding(origin,end,true,.2f);
+            else if(spell==null && me.hero=="ines" && slot==1)
+                end=SkillLanding(origin,end,true,.1f);
+            else if(spell==null && me.hero=="ascln" && slot==1)
+                end=SkillLanding(origin,end,false);
             else if(spell==null && ((me.hero=="gladiia" && slot!=2) || spec.area==SkillArea.Dash))
             {
                 if(me.hero=="schwarz")end=dir*(Mathf.Floor(end.magnitude*5+.005f)*.2f);
                 end=SkillLanding(origin,end,false,me.hero=="exusiai" ? .15f : .2f);
             }
+            if(spell==null && me.hero=="eyja" && me.spring125!=null && slot==2 && spec.area==SkillArea.Strip)end=SkillLanding(origin,end,false,.2f);
             if(spec.texas && slot!=0)end=SkillLanding(origin,end,true,.1f);
+            var paths=spell==null && !pulse?SkillPaths.For(current,me,slot,dir,end,spec.radius):default;
+            bool bottles=spell==null && me.hero=="swire2" && slot==1;
+            var grid=bottles?Bottles(origin+end,me.swire158?.coins??0):default;
+            bool mine=spell==null && me.hero=="cqbw" && slot==1;
             bool blocked=(wanted-end).sqrMagnitude>.0001f;
-            bool invalid=spec.NeedsTarget && target==null ||
+            bool invalid=paths.tooFar || bottles && grid.count==0 || (placement || mine) && !SkillClear(origin+end) ||
+                spell==null && me.hero=="chongyue" && (slot==0 || slot==2) && end.sqrMagnitude<.000001f ||
+                spell==null && me.hero=="jian" && slot==2 && end.sqrMagnitude<.0025f ||
+                spec.NeedsTarget && target==null ||
                 spec.pick==SkillLock.Trap && !SkillClear(origin+end) ||
                 spec.texas && slot!=0 && end.magnitude<.05f;
             bool capped=!pulse && !spec.fixedLength && !spec.NeedsTarget && delta.magnitude>spec.reach+.01f;
-            bool healing=spell=="heal" || spec.area==SkillArea.Aura && me.hero=="saria";
+            bool healing=spell=="heal" || spell==null && (spec.area==SkillArea.Aura && me.hero=="saria" ||
+                spec.pick==SkillLock.Shield || spec.NeedsTarget && target!=null && target.team==me.team);
             var color=invalid?AimRed:healing?AimMint:HitBlue;
             // Range and bearing are guidance only. Reserve a continuous,
             // higher-contrast rim for the bounds used by the hit tests.
@@ -226,12 +261,12 @@ namespace AshLan
             Vector2 At(Vector2 p)=>GroundScreen(area,p.x,p.y);
             // Absolute placement skills stay on the cursor during interpolation.
             Vector2 from=display,to=display+end;
-            if(spec.area==SkillArea.Disk || spec.NeedsTarget || spell=="flash")to=origin+end;
-            if(spec.area==SkillArea.Aura || spec.area==SkillArea.Empower)to=from;
+            if(spec.area==SkillArea.Disk || spec.area==SkillArea.Square || spec.NeedsTarget || spell=="flash")to=origin+end;
+            if(spec.area==SkillArea.Aura || spec.area==SkillArea.Empower || spec.area==SkillArea.Self)to=from;
             Vector2 start=At(from),finish=At(to);
             void Arc(Vector2 center,float radius,Color tint,float fill=0,float arc=360,bool dashed=false)
             {
-                int steps=Mathf.Max(20,Mathf.CeilToInt(112*arc/360));
+                int steps=bottles && radius<=3?24:Mathf.Max(20,Mathf.CeilToInt(112*arc/360));
                 float angle=Mathf.Atan2(dir.y,dir.x)-arc*Mathf.Deg2Rad*.5f;
                 var hub=At(center);
                 var last=hub;
@@ -249,6 +284,24 @@ namespace AshLan
                     last=p;
                 }
             }
+            // Straight edges follow terrain so an origin on a slope does
+            // not draw under the intended landing point in the screen plane.
+            void Strip(Vector2 a,Vector2 b,Vector2 side,float opacity)
+            {
+                var fill=Opacity(color,opacity);
+                var lo=At(a-side);var hi=At(a+side);
+                Boundary(lo,hi,color);
+                int steps=Mathf.Clamp(Mathf.CeilToInt((b-a).magnitude/2),2,32);
+                for(int j=1;j<=steps;j++)
+                {
+                    var c=Vector2.Lerp(a,b,j/(float)steps);
+                    var l=At(c-side);var h=At(c+side);
+                    Tri(lo,hi,h,fill);Tri(lo,h,l,fill);
+                    Boundary(lo,l,color);Boundary(hi,h,color);
+                    lo=l;hi=h;
+                }
+                Boundary(lo,hi,color);
+            }
             int hits=0;
             BeginIndicator();
             try
@@ -262,9 +315,51 @@ namespace AshLan
                 }
                 if(!invalid || !spec.NeedsTarget)
                 {
-                    switch(spec.area)
+                    if(bottles)
                     {
+                        if(grid.count==0)Arc(to,1.8f,color,.25f);
+                        for(int i=0;i<grid.count;i++)
+                        {
+                            Arc(grid[i],1.8f,color,.12f);
+                            var pt=At(grid[i]);
+                            Boundary(pt-Vector2.right*3,pt+Vector2.right*3,color,3);
+                        }
+                        if(grid.count>0)Arc(to,2.76f,AimAmber,dashed:true);
+                    }
+                    else if(paths.Count>0)
+                    {
+                        for(int i=0;i<paths.Count;i++)
+                        {
+                            var lane=paths[i];
+                            var axis=(lane.end-lane.start).normalized;
+                            var side=new Vector2(-axis.y,axis.x)*lane.halfWidth;
+                            if(axis.sqrMagnitude>.01f)
+                                Strip(lane.start,lane.end,side,paths.Count>1?.15f:.25f);
+                            if(lane.blast>0)
+                            {
+                                bool duplicate=false;
+                                for(int j=0;j<i;j++)
+                                    if((paths[j].impact-lane.impact).sqrMagnitude<.01f)duplicate=true;
+                                if(!duplicate)Arc(lane.impact,lane.blast,AimAmber,.115f);
+                            }
+                            if(paths.fromPet)
+                            {
+                                Arc(lane.start,lane.halfWidth,color,.16f);
+                                Arc(lane.end,lane.halfWidth,color,.19f);
+                            }
+                            if(paths.fromPet || me.hero=="magallan" && i>0 || me.hero=="chongyue")
+                                AimArrow(At(lane.start),At(lane.end));
+                        }
+                        if(me.hero=="chongyue")Arc(paths.castPoint,.56f,AimAmber,.35f);
+                    }
+                    else switch(spec.area)
+                    {
+                        case SkillArea.Square:
+                            Strip(to-Vector2.right*spec.radius,to+Vector2.right*spec.radius,Vector2.up*spec.radius,.21f);
+                            break;
                         case SkillArea.Disk:
+                            if(mine)Arc(to,1.8f,AimAmber,.22f);
+                            if(spec.pick==SkillLock.Flame)Arc(to,7,AimAmber,.06f,360,true);
                             if(spec.secondary>0)Arc(to,spec.secondary+spec.Padding,AimAmber,.075f);
                             Arc(to,spec.radius+spec.Padding,color,.23f);
                             Boundary(finish-Vector2.right*5,finish+Vector2.right*5,color);
@@ -306,12 +401,14 @@ namespace AshLan
                                 }
                             }
                             Tri(center,last,first,fill);Boundary(last,first,color);
+                            if(spell==null && me.hero=="mlynar")Arc(to,.7f,color,.36f);
                             break;
                     }
                 }
                 if(!pulse)
                 {
                     if(invalid)WarningArrow(start,finish);
+                    else if(paths.Count>0 && (paths[0].blast>0 || me.hero=="lee" || paths.bloodColumn))AimArrow(start,At(paths[paths.Count/2].end));
                     else AimArrow(start,finish);
                 }
                 if(capped || blocked)
@@ -332,11 +429,16 @@ namespace AshLan
                         if(spell=="heal" && !ally)continue;
                         if(ally?(!spec.dual || u.kind!="hero"):!SkillEnemy(u,me))continue;
                         var offset=SkillPosition(u)-origin;
-                        if(!spec.Contains(offset,end,dir))continue;
+                        if(bottles?!grid.Contains(SkillPosition(u)):
+                            paths.Count>0?!paths.Contains(u):!spec.Contains(offset,end,dir))continue;
+                        if(spell==null && (me.hero=="silence2" && !ally ||
+                            me.hero=="kaltsit" && slot==3 || me.hero=="wisdel" && slot==0 ||
+                            me.hero=="magallan" && slot==1 && me.trio209?.mode!="frost" ||
+                            me.hero=="duke234" && slot==1 && u.kind!="amber234"))continue;
                         if(spec.texas && slot==2 &&
                             (SkillLanding(origin+end,offset-end,false)-(offset-end)).sqrMagnitude>.001f)continue;
                     }
-                    MarkSkillTarget(area,a,ally,primary || u==suggestion);
+                    MarkSkillTarget(area,a,ally,primary || u==suggestion || u==paths.stoppedBy);
                     hits++;
                 }
             }
@@ -347,7 +449,31 @@ namespace AshLan
                 return true;
             }
             if(returning){IndicatorHint="回锚    半径 6.3    范围内 "+hits;return true;}
-            string size=spec.area==SkillArea.Sector?$"扇形 {spec.angle:0}°":
+            if(invalid && spec.pick==SkillLock.Operator)
+            {
+                IndicatorHint=OperatorTargeting.Hint(me.hero);
+                return true;
+            }
+            if(spec.pick==SkillLock.Flame)
+            {
+                IndicatorHint=invalid?"范围内无可见敌方干员":"锁定敌方    爆炸半径 4 → 7";
+                return true;
+            }
+            if(paths.tooFar){IndicatorHint="超出 Mon3tr 的冲锋距离";return true;}
+            if(bottles)
+            {
+                IndicatorHint=grid.count==0?"中心落点受阻":$"香槟 × {grid.count}    消耗 {(grid.count-1)/4} 枚    可触发 {hits}";
+                return true;
+            }
+            if(invalid && me.hero=="swire2" && slot==0){IndicatorHint="请选择范围内受伤的友方干员";return true;}
+            string size=paths.bloodColumn?(paths.stoppedBy!=null?"首名干员截断":"贯穿小兵"):mine?"触发 1.8   爆炸 4.5":
+                paths.Count>0 && paths[0].blast>0?(slot==2?"D12 × 3   爆炸 4.5":"爆炸半径 4"):
+                paths.fromPet?"Mon3tr 冲锋":paths.Count>1?(me.hero=="lee"?"符咒 × 3":"激光 × "+paths.Count):
+                me.hero=="chongyue" && paths.Count==1?"落点出拳 3":
+                spell==null && me.hero=="mlynar" && slot<2?(slot==1?"穿过蓄刃":"突进斩击"):
+                spell==null && me.hero=="dionysus" && slot==0?"双波 · 首波续段":
+                spec.area==SkillArea.Square?$"边长 {2*spec.radius:0.#}":
+                spec.area==SkillArea.Sector?$"扇形 {spec.angle:0}°":
                 spec.area==SkillArea.Strip || spec.area==SkillArea.Capsule?$"宽 {(spec.radius+spec.Padding)*2:0.#}":
                 spec.area==SkillArea.Disk?$"半径 {spec.radius+spec.Padding:0.##}":
                 spec.area==SkillArea.Dash?$"位移 {end.magnitude:0.#}":
@@ -356,6 +482,9 @@ namespace AshLan
             string state=invalid?(target==null && spec.NeedsTarget?"未锁定":"落点受阻"):
                 blocked?"地形截断":capped?"已限距":spec.pick==SkillLock.Trap && target!=null?"预判触发":target!=null?(target==me?"自身":target.team==me.team?"锁定友方":"锁定敌方"):
                 spec.area==SkillArea.Dash || spec.area==SkillArea.Empower?"":$"范围内 {hits}";
+            if(spec.area==SkillArea.Self){IndicatorHint="自身施放";return true;}
+            if(placement && !invalid && !capped && (me.hero=="kaltsit" && slot==3 || me.hero=="wisdel" && slot==0 ||
+                me.hero=="magallan" && slot==1 && me.trio209?.mode!="frost"))state="部署";
             IndicatorHint=$"射程 {spec.reach:0.#}    {size}    {state}";
             return true;
         }

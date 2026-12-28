@@ -125,7 +125,7 @@ namespace AshLan
         }
 
         public Pose Sample(Unit unit,CombatEvent[] events,float now,float[] durations,float attackPoint,
-            bool hasHitClip=false,bool hasStunClip=false,bool travelling=false)
+            bool hasHitClip=false,bool hasStunClip=false,bool travelling=false,int prefixCount=0,int prefixSequence=0)
         {
             if(now<lastTime)Reset();
             bool first=float.IsNegativeInfinity(lastTime),revived=!first && !alive && unit.alive;
@@ -133,8 +133,11 @@ namespace AshLan
                 deathTime=first?now-durations[6]:now;
             if(revived){aimedAttack=0;actionRow=lastLocomotion=-1;hitTime=float.NegativeInfinity;eventWindup=false;interruptedAttack=0;}
             alive=unit.alive;
-            foreach(var e in events??Array.Empty<CombatEvent>())
+            // A new actor or a replay seek still reads all visible events.
+            int firstEvent=lastEvent>=prefixSequence?prefixCount:0;
+            for(int i=firstEvent;events!=null && i<events.Length;i++)
             {
+                var e=events[i];
                 if(e.id<=lastEvent || e.time>now+.0001f)continue;
                 lastEvent=e.id;
                 if(!alive && e.to==unit.id && e.type=="heroKill36"){deathTime=e.time;continue;}
@@ -143,10 +146,14 @@ namespace AshLan
                 if(unit.hero=="texas2" && e.type=="texas193" && e.phase=="cancel" && e.slot==0)
                     texasCancel=e.time;
                 int slot=e.type=="skill"?e.slot:SkillEventRouter.SpecialCastSlot(e);
-                if((uint)slot<3 && (e.type=="skill" || string.IsNullOrEmpty(e.hero) || e.hero==unit.hero))
+                if((uint)slot<SkillLibrary.MaxSkills && (e.type=="skill" || string.IsNullOrEmpty(e.hero) ||
+                    e.hero==unit.hero || SkillEventRouter.VisibleMon3tr(e,unit)))
                 {
                     if(unit.hero=="logos" && e.life>0 && unit.logos195?.life>0 && e.life!=unit.logos195.life)continue;
-                    actionRow=3+slot;actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
+                    // Row six is death. The last row is free on the two OP250
+                    // rigs, and Talulah uses the same swing as her charged Q.
+                    actionRow=slot!=3?3+slot:unit.hero=="talulah"?3:7;
+                    actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
                 }
                 else if(e.type=="attack" && e.attack188Id==0)
                 {
@@ -216,7 +223,10 @@ namespace AshLan
                 return new Pose(2,Mathf.Lerp(point,1,Mathf.InverseLerp(attack.launchAt,attack.endAt,now)),
                     (1-point)/Mathf.Max(.001f,attack.endAt-attack.launchAt));
             }
-            if(walking){actionRow=-1;eventWindup=false;}
+            // A commanded Mon3tr can chase while attacking. Let the short
+            // cast pose start before resuming the follow gait.
+            if(walking && !(unit.role=="kaltsit-mon3tr" && actionRow>=3 && now-actionStart<.32f))
+            {actionRow=-1;eventWindup=false;}
             if(actionRow>=0 && now-actionStart<actionDuration)
             {
                 lastLocomotion=-1;

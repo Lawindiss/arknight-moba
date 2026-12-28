@@ -92,62 +92,23 @@ namespace AshLan
             {
                 var p=mapPortraits[i];
                 float diameter=Mathf.Min(side,size+(p.self?3:p.dead?-2:0));
-                p.bounds=PlaceMapBadge(rect,p.anchor,diameter);
+                // Portraits may overlap. Only pings need to avoid occupied space.
+                p.bounds=MobileBattleLayout.Centered(ClampMapCenter(rect,p.anchor,diameter),diameter);
                 mapBadgeSpace.Add(p.bounds);
                 mapPortraits[i]=p;
             }
         }
 
-        static readonly Vector2[] portraitOffsets=PortraitOffsets();
-        static Vector2[] PortraitOffsets()
-        {
-            var offsets=new Vector2[1+8*12];
-            int index=1;
-            for(int ring=1;ring<=8;ring++)
-            for(int j=0;j<12;j++)
-            {
-                float a=j*(Mathf.PI/6);
-                offsets[index++]=new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(ring*.25f);
-            }
-            return offsets;
-        }
-
-        // Search near the real position first. Allow the dark outer rims to touch.
-        Rect PlaceMapBadge(Rect area,Vector2 anchor,float size)
+        static Vector2 ClampMapCenter(Rect area,Vector2 center,float size)
         {
             float radius=size*.5f;
-            Vector2 Clamp(Vector2 v)=>new Vector2(Mathf.Clamp(v.x,area.xMin+radius,area.xMax-radius),
-                Mathf.Clamp(v.y,area.yMin+radius,area.yMax-radius));
-            var origin=Clamp(anchor);
-            var best=origin;
-            float clearance=-1;
-            foreach(var offset in portraitOffsets)
-            {
-                var center=Clamp(origin+offset*size);
-                float nearest=1;
-                foreach(var prior in mapBadgeSpace)
-                {
-                    float gap=(size+prior.width)*.44f;
-                    nearest=Mathf.Min(nearest,(center-prior.center).sqrMagnitude/(gap*gap));
-                    if(nearest<=clearance)break;
-                }
-                if(nearest>=1)return MobileBattleLayout.Centered(center,size);
-                if(nearest>clearance){best=center;clearance=nearest;}
-            }
-            return MobileBattleLayout.Centered(best,size);
+            return new Vector2(Mathf.Clamp(center.x,area.xMin+radius,area.xMax-radius),
+                Mathf.Clamp(center.y,area.yMin+radius,area.yMax-radius));
         }
 
         void DrawMapPortraits()
         {
             GUI.color=Color.white;
-            foreach(var p in mapPortraits)
-            {
-                var center=p.bounds.center;
-                if((center-p.anchor).sqrMagnitude<=p.bounds.width*p.bounds.width*.25f)continue;
-                var edge=p.edge;
-                edge.a=p.opacity;
-                Outline(p.anchor,center,edge,1.2f);
-            }
             for(int i=mapPortraits.Count-1;i>=0;i--)
             {
                 var p=mapPortraits[i];

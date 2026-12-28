@@ -470,7 +470,9 @@ public sealed partial class SundialAuthoring
             m=new CityPropMesh(false);
             SanctuaryFloor(new Vector2(home.x,home.z),west);
             CathedralWall(west);
-            Save(west?"NaveWest":"NaveEast",Vector2.zero,m);
+            // A new jungle reuses both cathedral meshes but still needs their
+            // lamp positions for the combined light field.
+            if(output==Folder)Save(west?"NaveWest":"NaveEast",Vector2.zero,m);
         }
     }
 }

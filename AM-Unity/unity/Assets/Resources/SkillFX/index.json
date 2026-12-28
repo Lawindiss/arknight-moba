@@ -7,12 +7,12 @@
       "phase": "cast",
       "duration": 0.76,
       "directional": false,
-      "span": 21.8182,
-      "layers": 7,
-      "visible": 6935,
+      "span": 13.6364,
+      "layers": 2,
+      "visible": 5004,
       "active": 16,
       "effects": [
-        "amiya3_skill_01_start"
+        "amiya_attack_01_start_yuan"
       ],
       "source": "cast"
     },
@@ -23,14 +23,30 @@
       "phase": "hit",
       "duration": 0.68,
       "directional": false,
-      "span": 11.4545,
-      "layers": 12,
-      "visible": 27892,
-      "active": 16,
+      "span": 7.6364,
+      "layers": 5,
+      "visible": 2621,
+      "active": 8,
       "effects": [
-        "amiya3_skill_01_hit"
+        "amiya_attack_01_hit"
       ],
       "source": "hit"
+    },
+    {
+      "name": "amiya_0_shift",
+      "hero": "amiya",
+      "slot": 0,
+      "phase": "shift",
+      "duration": 0.76,
+      "directional": false,
+      "span": 7.6364,
+      "layers": 6,
+      "visible": 127,
+      "active": 15,
+      "effects": [
+        "amiya_skill_03_start"
+      ],
+      "source": "cast"
     },
     {
       "name": "amiya_1_cast",
@@ -39,12 +55,12 @@
       "phase": "cast",
       "duration": 0.76,
       "directional": false,
-      "span": 23.1818,
+      "span": 13.3636,
       "layers": 3,
-      "visible": 115247,
-      "active": 16,
+      "visible": 615,
+      "active": 13,
       "effects": [
-        "amiya3_skill_01_range"
+        "amiya_skill_02_buff"
       ],
       "source": "cast"
     },
@@ -55,12 +71,12 @@
       "phase": "hit",
       "duration": 0.68,
       "directional": false,
-      "span": 14.1818,
-      "layers": 4,
-      "visible": 33747,
-      "active": 16,
+      "span": 7.6364,
+      "layers": 5,
+      "visible": 1541,
+      "active": 8,
       "effects": [
-        "amiya3_characteristic_01_hit"
+        "amiya_skill_02_hit"
       ],
       "source": "hit"
     },
@@ -71,12 +87,12 @@
       "phase": "cast",
       "duration": 0.92,
       "directional": false,
-      "span": 25.4545,
-      "layers": 7,
-      "visible": 24593,
+      "span": 17.0909,
+      "layers": 6,
+      "visible": 1893,
       "active": 16,
       "effects": [
-        "amiya3_skill_02_start"
+        "amiya_skill_03_start"
       ],
       "source": "cast"
     },
@@ -87,9 +103,234 @@
       "phase": "hit",
       "duration": 0.68,
       "directional": false,
-      "span": 11.2727,
+      "span": 10.1818,
+      "layers": 7,
+      "visible": 3198,
+      "active": 11,
+      "effects": [
+        "amiya_skill_03_hit"
+      ],
+      "source": "hit"
+    },
+    {
+      "name": "amiyaGuard_0_cast",
+      "hero": "amiyaGuard",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.76,
+      "directional": false,
+      "span": 13.6364,
+      "layers": 9,
+      "visible": 6400,
+      "active": 12,
+      "effects": [
+        "amiya2_skill_01_start"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaGuard_0_hit",
+      "hero": "amiyaGuard",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.68,
+      "directional": false,
+      "span": 14.1818,
+      "layers": 14,
+      "visible": 11876,
+      "active": 14,
+      "effects": [
+        "amiya2_skill_01_hit_02",
+        "amiya2_skill_01_hit"
+      ],
+      "source": "hit"
+    },
+    {
+      "name": "amiyaGuard_0_shift",
+      "hero": "amiyaGuard",
+      "slot": 0,
+      "phase": "shift",
+      "duration": 0.76,
+      "directional": false,
+      "span": 11.4545,
+      "layers": 5,
+      "visible": 20160,
+      "active": 16,
+      "effects": [
+        "amiya2_birth_01_start"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaGuard_1_cast",
+      "hero": "amiyaGuard",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.76,
+      "directional": true,
+      "span": 10.9091,
+      "layers": 2,
+      "visible": 8624,
+      "active": 12,
+      "effects": [
+        "amiya2_skill_02_start_02"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaGuard_1_hit",
+      "hero": "amiyaGuard",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.68,
+      "directional": false,
+      "span": 13.9091,
+      "layers": 6,
+      "visible": 13664,
+      "active": 12,
+      "effects": [
+        "amiya2_skill_02_hit_01"
+      ],
+      "source": "hit"
+    },
+    {
+      "name": "amiyaGuard_2_cast",
+      "hero": "amiyaGuard",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.92,
+      "directional": false,
+      "span": 23.6364,
+      "layers": 8,
+      "visible": 6405,
+      "active": 16,
+      "effects": [
+        "amiya2_skill_02_start_01"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaGuard_2_hit",
+      "hero": "amiyaGuard",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.68,
+      "directional": false,
+      "span": 14.5455,
+      "layers": 14,
+      "visible": 14557,
+      "active": 16,
+      "effects": [
+        "amiya2_skill_02_hit_10_03"
+      ],
+      "source": "hit"
+    },
+    {
+      "name": "amiyaMedic_0_cast",
+      "hero": "amiyaMedic",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.76,
+      "directional": false,
+      "span": 18.8182,
+      "layers": 7,
+      "visible": 4914,
+      "active": 16,
+      "effects": [
+        "amiya3_skill_01_start"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaMedic_0_hit",
+      "hero": "amiyaMedic",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.68,
+      "directional": false,
+      "span": 9.8182,
       "layers": 12,
-      "visible": 15745,
+      "visible": 15817,
+      "active": 16,
+      "effects": [
+        "amiya3_skill_01_hit"
+      ],
+      "source": "hit"
+    },
+    {
+      "name": "amiyaMedic_0_shift",
+      "hero": "amiyaMedic",
+      "slot": 0,
+      "phase": "shift",
+      "duration": 0.76,
+      "directional": false,
+      "span": 16.6364,
+      "layers": 7,
+      "visible": 20557,
+      "active": 16,
+      "effects": [
+        "amiya3_skill_02_start"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaMedic_1_cast",
+      "hero": "amiyaMedic",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.76,
+      "directional": false,
+      "span": 20.1818,
+      "layers": 3,
+      "visible": 83320,
+      "active": 16,
+      "effects": [
+        "amiya3_skill_01_range"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaMedic_1_hit",
+      "hero": "amiyaMedic",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.68,
+      "directional": false,
+      "span": 13.9091,
+      "layers": 4,
+      "visible": 19896,
+      "active": 16,
+      "effects": [
+        "amiya3_characteristic_01_hit"
+      ],
+      "source": "hit"
+    },
+    {
+      "name": "amiyaMedic_2_cast",
+      "hero": "amiyaMedic",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.92,
+      "directional": false,
+      "span": 21.8182,
+      "layers": 7,
+      "visible": 18333,
+      "active": 16,
+      "effects": [
+        "amiya3_skill_02_start"
+      ],
+      "source": "cast"
+    },
+    {
+      "name": "amiyaMedic_2_hit",
+      "hero": "amiyaMedic",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.68,
+      "directional": false,
+      "span": 10.1818,
+      "layers": 12,
+      "visible": 8898,
       "active": 16,
       "effects": [
         "amiya3_skill_02_hit"
@@ -2025,8 +2266,8 @@
       "directional": true,
       "span": 9.5455,
       "layers": 5,
-      "visible": 6640,
-      "active": 8,
+      "visible": 9554,
+      "active": 10,
       "effects": [
         "shwaz_skill_01_start"
       ],
@@ -3045,6 +3286,726 @@
         "zuole_skill_03_hit_01"
       ],
       "source": "hit"
+    },
+    {
+      "name": "talulah_0_cast",
+      "hero": "talulah",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "talulah_0_hit",
+      "hero": "talulah",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "talulah_1_cast",
+      "hero": "talulah",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 14,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "talulah_1_hit",
+      "hero": "talulah",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "talulah_2_cast",
+      "hero": "talulah",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 19,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "talulah_2_hit",
+      "hero": "talulah",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "talulah_3_cast",
+      "hero": "talulah",
+      "slot": 3,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 12,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "talulah_3_hit",
+      "hero": "talulah",
+      "slot": 3,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "kaltsit_0_cast",
+      "hero": "kaltsit",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 9,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "kaltsit_0_hit",
+      "hero": "kaltsit",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "kaltsit_1_cast",
+      "hero": "kaltsit",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 11,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "kaltsit_1_hit",
+      "hero": "kaltsit",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "kaltsit_2_cast",
+      "hero": "kaltsit",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 12,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "kaltsit_2_hit",
+      "hero": "kaltsit",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "ray_0_cast",
+      "hero": "ray",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 12,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "ray_0_hit",
+      "hero": "ray",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "ray_1_cast",
+      "hero": "ray",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "ray_1_hit",
+      "hero": "ray",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "ray_2_cast",
+      "hero": "ray",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 14,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "ray_2_hit",
+      "hero": "ray",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "magallan_0_cast",
+      "hero": "magallan",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "magallan_0_hit",
+      "hero": "magallan",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "magallan_1_cast",
+      "hero": "magallan",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 9,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "magallan_1_hit",
+      "hero": "magallan",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "magallan_2_cast",
+      "hero": "magallan",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 13,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "magallan_2_hit",
+      "hero": "magallan",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "lee_0_cast",
+      "hero": "lee",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 12,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "lee_0_hit",
+      "hero": "lee",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "lee_1_cast",
+      "hero": "lee",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "lee_1_hit",
+      "hero": "lee",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "lee_2_cast",
+      "hero": "lee",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 17,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "lee_2_hit",
+      "hero": "lee",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "skadi_0_cast",
+      "hero": "skadi",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 9,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "skadi_0_hit",
+      "hero": "skadi",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "skadi_1_cast",
+      "hero": "skadi",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 13,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "skadi_1_hit",
+      "hero": "skadi",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "skadi_2_cast",
+      "hero": "skadi",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 13,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "skadi_2_hit",
+      "hero": "skadi",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "duke234_0_cast",
+      "hero": "duke234",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 12,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "duke234_0_hit",
+      "hero": "duke234",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "duke234_1_cast",
+      "hero": "duke234",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 17,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "duke234_1_hit",
+      "hero": "duke234",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "duke234_2_cast",
+      "hero": "duke234",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 17,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "duke234_2_hit",
+      "hero": "duke234",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "qiubai_0_cast",
+      "hero": "qiubai",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 13,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "qiubai_0_hit",
+      "hero": "qiubai",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "qiubai_1_cast",
+      "hero": "qiubai",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "qiubai_1_hit",
+      "hero": "qiubai",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "qiubai_2_cast",
+      "hero": "qiubai",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 12,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "qiubai_2_hit",
+      "hero": "qiubai",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "hellagur_0_cast",
+      "hero": "hellagur",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 11,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "hellagur_0_hit",
+      "hero": "hellagur",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "hellagur_1_cast",
+      "hero": "hellagur",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "hellagur_1_hit",
+      "hero": "hellagur",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "hellagur_2_cast",
+      "hero": "hellagur",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 14,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "hellagur_2_hit",
+      "hero": "hellagur",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_0_cast",
+      "hero": "chongyue",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_0_hit",
+      "hero": "chongyue",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_1_cast",
+      "hero": "chongyue",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 12,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_1_hit",
+      "hero": "chongyue",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_2_cast",
+      "hero": "chongyue",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 15,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_2_hit",
+      "hero": "chongyue",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_3_cast",
+      "hero": "chongyue",
+      "slot": 3,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 12,
+      "directional": true,
+      "visible": 16
+    },
+    {
+      "name": "chongyue_3_hit",
+      "hero": "chongyue",
+      "slot": 3,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_0_cast",
+      "hero": "crownslayer",
+      "slot": 0,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_0_hit",
+      "hero": "crownslayer",
+      "slot": 0,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_1_cast",
+      "hero": "crownslayer",
+      "slot": 1,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 10,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_1_hit",
+      "hero": "crownslayer",
+      "slot": 1,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_2_cast",
+      "hero": "crownslayer",
+      "slot": 2,
+      "phase": "cast",
+      "duration": 0.74,
+      "span": 14,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_2_hit",
+      "hero": "crownslayer",
+      "slot": 2,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_3_cast",
+      "hero": "crownslayer",
+      "slot": 3,
+      "phase": "cast",
+      "duration": 0.54,
+      "span": 9,
+      "directional": false,
+      "visible": 16
+    },
+    {
+      "name": "crownslayer_3_hit",
+      "hero": "crownslayer",
+      "slot": 3,
+      "phase": "hit",
+      "duration": 0.34,
+      "span": 6.8,
+      "directional": false,
+      "visible": 16
     }
   ]
 }

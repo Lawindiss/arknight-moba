@@ -4,10 +4,17 @@ const createDraft149s=function createDraft149s(options={}) {
  const previewOnly149x=["weedy","amiya"];
  const rawPool149x=Array.isArray(options.heroes)?options.heroes.slice():Object.keys(options.heroes||{});
  if(rawPool149x.length!==new Set(rawPool149x).size||rawPool149x.some(h=>typeof h!=='string'||!h))throw Error('干员池无效');
- const pool=module.exports.TheresisTrial.humanPool(options.heroes,options.seats).filter(h=>!previewOnly149x.includes(h));
+ /* FEEDBACK201_UI_BAN_POOL_BEGIN */const pickPoolFeedback201=module.exports.TheresisTrial.humanPool(options.heroes,options.seats).filter(h=>!previewOnly149x.includes(h));
+ const banTheresisFeedback201=rawPool149x.includes('theresis')&&(Array.isArray(options.heroes)||!!options.heroes?.theresis)&&!options.heroes?.theresis?.disabled&&!options.heroes?.theresis?.previewOnly&&options.heroes?.theresis?.implemented!==false;
+ const pool=pickPoolFeedback201.slice();if(banTheresisFeedback201&&!pool.includes('theresis'))pool.push('theresis');if(rawPool149x.includes('duke234')&&!options.heroes?.duke234?.disabled&&!options.heroes?.duke234?.previewOnly&&options.heroes?.duke234?.implemented!==false&&!pool.includes('duke234'))pool.push('duke234');/* FEEDBACK201_UI_BAN_POOL_END */
  const teamSize=options.teamSize===1?1:5,fillAI=options.fillAI!==false;
  const laneRules163=teamSize===5,laneHeroes163=AI_POOL167.lanes;
  function chooseLane163(seat,hero){return AI_POOL167.draftRole(seat,seats,hero);}
+ function setLane163(id,lane){
+  const seat=seats.find(s=>s.id===id);if(!laneRules163||!seat||seat.bot||seat.hero)return false;
+  if(lane!=='auto'&&!Object.hasOwn(laneHeroes163,lane))return false;
+  seat.lane163=lane==='auto'?null:lane;revision++;return true;
+ }
  const summonsPool=['flash','heal','ghost','barrier','ignite','exhaust','smite'];
  const validSummons=v=>Array.isArray(v)&&v.length===2&&v.every(s=>summonsPool.includes(s))&&v[0]!==v[1];
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -30,19 +37,19 @@ const createDraft149s=function createDraft149s(options={}) {
    const raw=humans[i],bot=!raw||raw.bot===true,id=raw?.id||'bot'+team+i;
    if(typeof id!=='string'||!id||ids.has(id))throw Error('座位凭据无效');
    ids.add(id);
-   seats.push({id,team,index:i,bot,lane163:AI_POOL167.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
+   seats.push({id,team,index:i,bot,lane163:AI_POOL167.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,dukeTrialUnlocked:!bot&&(raw?.dukeTrialUnlocked===true||options.heroes?.duke234?.trialUnlocked===true),theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
   }
  }
  if((options.seats||[]).some(s=>s.team!=='A'&&s.team!=='E'))throw Error('请选择蓝方或红方阵营');
  const banCount=teamSize===1?1:3;
- if(pool.length<seats.length+banCount*2)throw Error('干员池不足，无法完成禁选');
+ /* FEEDBACK201_UI_MIN_POOL_BEGIN */if(pickPoolFeedback201.length<seats.length+banCount*2)/* FEEDBACK201_UI_MIN_POOL_END */throw Error('干员池不足，无法完成禁选');
  const bans={A:[],E:[]},picks={A:[],E:[]},history=[],sequence=[];
  const captain=team=>seats.find(s=>s.team===team&&!s.bot)||seats.find(s=>s.team===team);
  for(let i=0;i<banCount;i++)for(const team of ['A','E'])sequence.push({kind:'ban',team,seatId:captain(team).id,captainId:captain(team).id,index:i});
  const target={A:seats.filter(s=>s.team==='A'),E:seats.filter(s=>s.team==='E')},used={A:0,E:0};
  const order=teamSize===1?['A','E']:['A','E','E','A','A','E','E','A','A','E'];
  for(const team of order)if(used[team]<target[team].length){const seat=target[team][used[team]++];sequence.push({kind:'pick',team,seatId:seat.id,captainId:captain(team).id,index:seat.index});}
- const available=()=>pool.filter(h=>!bans.A.includes(h)&&!bans.E.includes(h)&&!picks.A.includes(h)&&!picks.E.includes(h));
+ /* FEEDBACK201_UI_PICK_AVAILABLE_BEGIN */const available=()=>pool.filter(h=>!bans.A.includes(h)&&!bans.E.includes(h)&&!picks.A.includes(h)&&!picks.E.includes(h)&&(h!=='duke234'||current()?.kind==='ban'||seats.find(s=>s.id===current()?.seatId)?.dukeTrialUnlocked===true)&&(h!=='theresis'||current()?.kind==='ban'||(!seats.find(s=>s.id===current()?.seatId)?.bot&&seats.find(s=>s.id===current()?.seatId)?.theresisTrialUnlocked===true)));/* FEEDBACK201_UI_PICK_AVAILABLE_END */
  const current=()=>sequence[turnIndex]||null;
  function scheduleAutomatic(reason,now){autoReason=reason;autoReadyAt=Math.min(deadline,now+thinkingDelay());}
  function startTurn(now){
@@ -50,7 +57,7 @@ const createDraft149s=function createDraft149s(options={}) {
   if(seats.find(s=>s.id===current()?.seatId)?.bot)scheduleAutomatic('ai',now);
  }
  function finishTurn(hero,automatic,reason,now){
- /* THERESIS_TRIAL_DRAFT_ACCESS */const trialSeat=seats.find(s=>s.id===current()?.seatId);if(current()?.kind==='pick'&&hero==='theresis'&&(trialSeat?.bot||!trialSeat?.theresisTrialUnlocked))throw Error('请先完成特雷西斯的试炼');
+ /* THERESIS_TRIAL_DRAFT_ACCESS */const trialSeat=seats.find(s=>s.id===current()?.seatId);if(current()?.kind==='pick'&&hero==='duke234'&&!trialSeat?.dukeTrialUnlocked)throw Error('请先完成血魔大君的试炼');if(current()?.kind==='pick'&&hero==='theresis'&&(trialSeat?.bot||!trialSeat?.theresisTrialUnlocked))throw Error('请先完成特雷西斯的试炼');
   const turn=current();
   if(!turn)throw Error('当前没有禁选轮次');
   if(previewOnly149x.includes(hero))throw Error("该干员暂未实装，已默认禁用，仅可预览");
@@ -63,7 +70,7 @@ const createDraft149s=function createDraft149s(options={}) {
   else {phase=current().kind;startTurn(now);}
  }
  function autoHero(turn){
-  const free=available();
+  /* FEEDBACK201_UI_AUTO_BAN_BEGIN */const free=available().filter(h=>turn.kind!=='ban'||pickPoolFeedback201.includes(h));/* FEEDBACK201_UI_AUTO_BAN_END */
   if(turn.kind==='ban'){const protectedHeroes=seats.filter(s=>s.team===turn.team&&!s.bot).map(s=>s.preferredHero),candidates=free.filter(h=>!protectedHeroes.includes(h));const choices=candidates.length?candidates:free;return choices[Math.floor(random()*choices.length)];}
   const seat=seats.find(s=>s.id===turn.seatId);if(!seat.bot&&free.includes(seat.preferredHero))return seat.preferredHero;
   const role=laneRules163?(seat.lane163=seat.lane163||chooseLane163(seat,seat.preferredHero)):teamSize===1?'duel':AI_POOL167.roles[seat.index];
@@ -106,7 +113,8 @@ const createDraft149s=function createDraft149s(options={}) {
   }
   return before!==revision;
  }
- function roster(){if(phase!=='complete')throw Error('阵容尚未确认');return seats.map(s=>({id:s.id,team:s.team,index:s.index,name:s.name,hero:s.hero,bot:s.bot,connected:!s.bot,theresisTrialUnlocked:s.theresisTrialUnlocked===true,lane163:s.lane163||null,summons:s.summons.slice()}));}
+ function roster(){if(phase!=='complete')throw Error('阵容尚未确认');return seats.map(s=>({id:s.id,team:s.team,index:s.index,name:s.name,hero:s.hero,bot:s.bot,connected:!s.bot,dukeTrialUnlocked:s.dukeTrialUnlocked===true,theresisTrialUnlocked:s.theresisTrialUnlocked===true,lane163:s.lane163||null,summons:s.summons.slice()}));}
  startTurn(clock);
+ if(options.soloLane110===true && laneRules163)return {snapshot,choose,confirm,tick,roster,setLane163};
  return {snapshot,choose,confirm,tick,roster};
 };

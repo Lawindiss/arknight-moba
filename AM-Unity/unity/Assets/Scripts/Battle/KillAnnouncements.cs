@@ -10,8 +10,21 @@ namespace AshLan
         public int multi,streak;
     }
 
+    // The public amount is rounded by the host. The actual kill payout can differ.
+    [Serializable] public struct Bounty35
+    {
+        public int @base,bonus,total,display;
+        bool Valid => @base>0 && bonus>0 && bonus<=700 && total==(long)@base+bonus;
+        internal int Shown => Valid && display>=150 && display<=bonus ? display : 0;
+        internal static int Reward(CombatEvent hit) =>
+            hit?.type=="heroKill36" && !hit.execution170 && hit.bounty1953.Valid ? hit.bounty1953.bonus : 0;
+        internal string Score(string worth) => Shown==0 ? worth : worth+"\n+"+Shown+" 赏金";
+    }
+
+    public partial class Unit { public Bounty35 bounty1953; }
     public partial class CombatEvent
     {
+        public Bounty35 bounty1953;
         public string killerHero,killerKind,victimHero,team;
         public bool execution170;
         public KillStats kill163;
@@ -54,6 +67,9 @@ namespace AshLan
             eliminations.Add(new Announcement{hit=hit,title=title,personal=mine||down,ally=ally});
 
             // Keep the short musical cue, once per burst of simultaneous kills.
+            #if UNITY_STANDALONE_WIN
+            if(BattleLevel<=0)return;
+            #endif
             if(clock-lastEliminationTone<.45f)return;
             var tone=Clip(ally?"Audio/VictoryTone":"Audio/DefeatTone");
             if(tone==null)return;
@@ -69,7 +85,7 @@ namespace AshLan
 
     public sealed partial class LanClient
     {
-        GUIStyle killTitle,killDetail;
+        GUIStyle killTitle,killDetail,killBounty;
         string KillActorName(string hero,string id,string kind=null)
         {
             if(id==LocalId)return "你";
@@ -90,6 +106,27 @@ namespace AshLan
             GUI.DrawTexture(tile,icon,ScaleMode.ScaleAndCrop,true,0,Color.white,0,3);
         }
 
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        // The battlefield draws before the announcements. Reserve the animated
+        // headline and the actual number of feed rows for plates, hits and gold.
+        void ReserveEliminations29(Rect area)
+        {
+            battlefield.BannerArea29=battlefield.FeedArea29=default;
+            if(TouchInterface || media==null || media.eliminations.Count==0)return;
+            int rows=0;
+            bool banner=false;
+            foreach(var entry in media.eliminations)
+            {
+                float elapsed=localView.time-entry.hit.time;
+                if(elapsed<0 || elapsed>=4.2f)continue;
+                if(!banner && elapsed<2.8f)banner=true;
+                else rows++;
+            }
+            if(banner)battlefield.BannerArea29=new Rect(area.center.x-144,area.y+8,288,70);
+            if(rows>0)battlefield.FeedArea29=new Rect(area.xMax-180,area.y+(localView.hexMode?69:10),174,26*rows+2);
+        }
+#endif
+
         void DrawEliminations(Rect area)
         {
             if(Event.current.type!=EventType.Repaint || media==null || media.eliminations.Count==0)return;
@@ -99,7 +136,7 @@ namespace AshLan
                 killDetail=TerminalText(11,Color.white,true,TextAnchor.MiddleCenter);
             }
             var banner=media.eliminations[media.eliminations.Count-1];
-            float y=area.y+(TouchInterface?48:12);
+            float y=area.y+(TouchInterface?48:45);
             for(int i=media.eliminations.Count-1;i>=0;i--)
             {
                 var entry=media.eliminations[i];
@@ -115,6 +152,7 @@ namespace AshLan
                 var edge=entry.ally?(hit.from==LocalId?BattleGold:DockMint):BattleRed;
                 string from=KillActorName(hit.killerHero,hit.from,hit.killerKind);
                 string to=KillActorName(hit.victimHero,hit.to);
+                int reward=PcSettingsSupported && !TouchInterface ? Bounty35.Reward(hit) : 0;
                 if(entry==banner && age<2.8f)
                 {
                     float intro=Mathf.Clamp01(age/.18f);
@@ -126,7 +164,8 @@ namespace AshLan
                     Glass(new Rect(panel.center.x-42,panel.y,84,2),edge,1);
                     DrawKillPortrait(new Rect(panel.x+6,panel.y+6,42,42),hit.killerHero,edge);
                     DrawKillPortrait(new Rect(panel.xMax-48,panel.y+6,42,42),hit.victimHero,entry.ally?BattleRed:DockMint);
-                    BattleLabel(new Rect(panel.x+49,panel.y+4,182,24),entry.title,killTitle,edge);
+                    BattleLabel(new Rect(panel.x+49,panel.y+4,182,24),reward==0 ? entry.title : entry.title+"  ·  赏金 +"+reward,
+                        reward==0 ? killTitle : killDetail,edge);
                     BattleLabel(new Rect(panel.x+49,panel.y+28,182,20),from+"  击败  "+to,killDetail,BattleWhite);
                     continue;
                 }
@@ -134,7 +173,12 @@ namespace AshLan
                 var row=new Rect(area.xMax-178,y,170,23);
                 Glass(row,DockInk,3);
                 Glass(new Rect(row.x,row.y,3,23),edge,1);
-                BattleLabel(row,from+"  击败  "+to,killDetail,edge);
+                if(reward>0)
+                {
+                    if(killBounty==null)killBounty=new GUIStyle(killDetail){fontSize=9};
+                    BattleLabel(row,from+"击败"+to+"  +"+reward,killBounty,edge);
+                }
+                else BattleLabel(row,from+"  击败  "+to,killDetail,edge);
                 y+=26;
             }
             GUI.color=prior;

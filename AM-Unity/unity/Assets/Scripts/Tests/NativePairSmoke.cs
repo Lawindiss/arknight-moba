@@ -324,6 +324,9 @@ namespace AshLan
             bool relay=Array.IndexOf(args,"-pairRelay")>=0;
             PairCheck(!relay || !host,"relay is guest only");
             int guestPort=relay?48789:NativeRoom.Port;
+            int portArg=Array.IndexOf(args,"-pairPort")+1;
+            if(portArg>0)PairCheck(!host && portArg<args.Length && int.TryParse(args[portArg],out guestPort) &&
+                guestPort>0 && guestPort<=65535,"invalid loopback guest port");
             bool untilWin=Array.IndexOf(args,"-pairUntilWin")>=0;
             PairCheck(!untilWin || !relay,"finish test requires a direct pair");
             var result=new PairResult{role=args[arg],version=Application.version,relay=relay,untilWin=untilWin};
@@ -336,7 +339,7 @@ namespace AshLan
 #else
             PairCheck(!host && !relay && androidPairLog!=null,"Android pair must be a local guest");
 #endif
-            hostAddress="127.0.0.1";
+            hostAddress=relay?"127.0.0.1":NativeRoom.LanEndpoint("127.0.0.1",guestPort);
             // A remembered terminal alias or a visited loadout screen must
             // not affect this test. Leave the persisted preferences alone.
             terminalAlias=null;

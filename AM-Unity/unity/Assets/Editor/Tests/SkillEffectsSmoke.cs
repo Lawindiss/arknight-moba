@@ -79,12 +79,14 @@ public static class SkillEffectsSmoke
         var styles=JsonUtility.FromJson<Index>(Resources.Load<TextAsset>("SkillFX/styles").text).entries;
         var clips=JsonUtility.FromJson<Index>(Resources.Load<TextAsset>("SkillFX/index").text).entries;
         var keys=new HashSet<string>();
-        foreach(var s in styles) Check((uint)s.slot<3 && keys.Add(s.hero+"."+s.slot),"Style "+s.hero);
+        var four=new HashSet<string>{"talulah","chongyue","crownslayer"};
+        foreach(var s in styles)Check((uint)s.slot<(four.Contains(s.hero)?4:3) && keys.Add(s.hero+"."+s.slot),"Style "+s.hero);
+        foreach(var id in four)Check(keys.Contains(id+".3"),"Fourth skill "+id);
         var names=new HashSet<string>();
         foreach(var c in clips)
         {
             Check(names.Add(c.name) && keys.Contains(c.hero+"."+c.slot) &&
-                (c.phase=="cast" || c.phase=="hit") && c.span>0 && c.duration>0,"Clip "+c.name);
+                (c.phase=="cast" || c.phase=="hit" || c.phase=="shift" && c.slot==0 && c.hero.StartsWith("amiya")) && c.span>0 && c.duration>0,"Clip "+c.name);
             var atlas=Resources.Load<Texture2D>("SkillFX/"+c.name);
             Check(atlas && atlas.width==atlas.height*2 && atlas.width%8==0 && atlas.mipmapCount==1,"Atlas "+c.name);
         }
@@ -109,7 +111,13 @@ public static class SkillEffectsSmoke
         typeof(Battlefield).GetMethod("PrepareCamera",Private).Invoke(battle,new object[]{first,"local"});
         typeof(Battlefield).GetMethod("PrepareEffects",Private).Invoke(battle,null);
         var primed=Array.FindAll(root.GetComponentsInChildren<MeshRenderer>(true),r=>r.name=="Skill effect");
-        Check(primed.Length==1 && !primed[0].enabled && bursts.Count==0,"Loading exposed an effect or event");
+#if UNITY_STANDALONE_WIN
+        const int preparedSlots=20;
+#else
+        const int preparedSlots=1;
+#endif
+        Check(primed.Length==preparedSlots && Array.TrueForAll(primed,r=>!r.enabled) && bursts.Count==0,
+            "Loading exposed an effect or event, prepared slots "+primed.Length);
         var p=new Point{x=local.x+3,z=local.z+1};
         bool Order(BattleOrder command)=>match.Order(JsonUtility.ToJson(command));
         Check(Order(new BattleOrder{type="learn",i=0}),"Learn Q");
@@ -180,14 +188,14 @@ public static class SkillEffectsSmoke
     static void VerifyWeapons(EmbeddedMatch match,Battlefield battle,GameObject root,Camera camera,string output)
     {
         var block=new MaterialPropertyBlock();
-        int CountShape(int shape)
+        int CountShape(int shape,Texture atlas=null)
         {
             int count=0;
             foreach(var r in root.GetComponentsInChildren<MeshRenderer>())
             {
                 if(!r.enabled || (r.name!="Skill effect" && r.name!="Hit sparks"))continue;
                 r.GetPropertyBlock(block);
-                if(block.GetVector("_Shape").x==shape)count++;
+                if(block.GetVector("_Shape").x==shape && (!atlas || block.GetTexture("_MainTex")==atlas))count++;
             }
             return count;
         }
@@ -200,6 +208,8 @@ public static class SkillEffectsSmoke
             Check(match.Order(new BattleOrder{type="training176",action="dummyAdd",x=pos.x,z=pos.z}.CommandJson()),"Dummy "+hero);
             var dummy=Array.Find(match.Step(1).units,u=>u.hero=="trainingDummy176");
             Check(match.Order(new BattleOrder{type="attack",target=dummy.id,p=pos}.CommandJson()),"Attack "+hero);
+            var launch=Resources.Load<Texture2D>("SkillFX/"+hero+"_basic");
+            Check(launch,"Missing basic attack atlas "+hero);
             bool windup=false,fired=false,contact=false;
             for(int i=0;i<22;i++)
             {
@@ -209,10 +219,10 @@ public static class SkillEffectsSmoke
                 frame.flyingProjectiles195=Array.FindAll(frame.flyingProjectiles195??Array.Empty<WorldEffect>(),s=>s.owner=="local");
                 battle.Sync(frame,"A","local");
                 if(CountShape(20)==1)windup=true;
-                if(!fired && CountShape(19)>0)
+                if(!fired && CountShape(0,launch)>0)
                 {
                     battle.Sync(frame,"A","local");
-                    Check(CountShape(19)==1 && CountShape(20)==0,"Repeated launch "+hero);
+                    Check(CountShape(0,launch)==1 && CountShape(20)==0,"Repeated launch "+hero);
                     if(output!=null)
                     {
                         battle.AnimateOperators(frame.time+.036f);
@@ -228,7 +238,7 @@ public static class SkillEffectsSmoke
             }
             Check(windup && fired && contact,"Missing attack stages "+hero+" "+windup+"/"+fired+"/"+contact);
             battle.ResetPresentation();
-            Check(CountShape(19)==0 && CountShape(20)==0,"Attack reset "+hero);
+            Check(CountShape(0,launch)==0 && CountShape(19)==0 && CountShape(20)==0,"Attack reset "+hero);
         }
         Debug.Log("SCRIM_WEAPONS_PASS operators=10");
     }

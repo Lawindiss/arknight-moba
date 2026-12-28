@@ -54,11 +54,24 @@ namespace AshLan
             }
         }
 
-        void LaunchDeployment(bool trial, bool fromDraft=false)
+        void LaunchDeployment(bool trial, bool fromDraft=false, bool duke=false)
         {
             if (frontTransition || deployment!=null || battlefield!=null || room!=null || nativeRoom!=null) return;
+            media?.StopSelection();
+            // Keep the local augment choice out of trials, training and room launches.
+            options.hexMode=options.hexMode && !trial && !options.training && !options.draft &&
+                options.scrim==null && DesktopHexMap;
+            if(options.hexMode)HexCatalog254.Load();
             options.trial=trial;
-            if (trial) { options.training=false; options.team="A"; }
+            options.dukeTrial=trial && duke;
+            if(trial)
+            {
+                RememberPracticeSelection();
+                options.training=options.draft=false;
+                options.map="prts-duel149h";
+                options.team="A";
+                options.scrim=null;
+            }
             frontTransition=true;
             loadStage="正在连接本地作战终端";
             loadFraction=.05f;
@@ -87,7 +100,7 @@ namespace AshLan
                     deployment=null;
                     frontTransition=false;
                     CloseLocal();
-                    notice="部署失败，已返回编成页。"+e.Message;
+                    notice="部署失败，已返回大厅。"+e.Message;
                     Debug.LogException(e);
                     yield break;
                 }
@@ -110,17 +123,22 @@ namespace AshLan
             if (options.draft && !options.trial && !fromDraft)
             {
                 // Draft completion re-enters this path with the confirmed seats.
-                SetDraft(localMatch.BeginDraft(options));
+                SetDraft(BeginSelectedDraft());
                 yield break;
             }
             loadFraction=.35f;
             loadStage="正在部署双方阵容";
-            if (!localMatch.CanSchedule) { BeginLocal(); yield break; }
+            bool solo=(PcSettingsSupported || Application.isMobilePlatform) && room==null && nativeRoom==null &&
+                playingReplay==null && !connected;
+            if (!localMatch.CanSchedule) { BeginLocal(solo); yield break; }
 
-            var begin=localMatch.ScheduleBegin(options);
+            var begin=localMatch.ScheduleBegin(options,solo);
             // The match thread is generating the roster. Use that time to
             // prepare only the known 5v5 arena before attaching it to a field.
             var assets=new List<ResourceRequest>();
+#if UNITY_STANDALONE_WIN
+            if(!TouchInterface)EmoteArt.Warm(assets);
+#endif
             assets.Add(Resources.LoadAsync<Shader>(BattleEffectPool.ShaderPath));
             const string sanctuary="sanctuary-forest-185";
             if (options.map==sanctuary && !options.trial)

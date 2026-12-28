@@ -9,6 +9,14 @@ namespace AshLan
     public sealed partial class Battlefield
     {
         internal string SmokeHighlightedId=>skillPrimary?.id;
+        internal bool SmokeVisibleToken(string id,string key)
+        {
+            if(string.IsNullOrEmpty(id) || !companions.TryGetValue(id,out var token))return false;
+            return !actors.ContainsKey(id) && token.art==key && token.root.activeInHierarchy &&
+                token.image && token.image.enabled && token.image.sprite &&
+                token.image.sprite.texture==Resources.Load<Texture2D>(key);
+        }
+
         internal bool SmokeReady(string key)=>sheets.TryGetValue(key,out var sheet) && sheet!=null &&
             (sheet.prefab!=null || sheet.frames!=null && sheet.frames[sheet.rows[1]*sheet.columns]!=null);
         internal Rect SmokePlate(string id)=>hudPlates.Find(p=>p.actor.unit.id==id).bounds;
@@ -86,7 +94,8 @@ namespace AshLan
             RestoreTerminal();
             PlayerPrefs.DeleteKey(controlPrefsKey);
             float deadline = Time.realtimeSinceStartup + 60;
-            while (deploymentCity == null && Time.realtimeSinceStartup < deadline) yield return null;
+            while (titlePortrait == null && !frontReady && Time.realtimeSinceStartup < deadline) yield return null;
+            if(titlePortrait==null){FailSmoke("title operator unavailable");yield break;}
             yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder, "01-loading");
             while (!frontReady && loadFailure == null && Time.realtimeSinceStartup < deadline) yield return null;
@@ -100,6 +109,11 @@ namespace AshLan
             terminalInitialized=false;
             RestoreTerminal();
             if(!terminalEntered || TerminalAlias!="Dr. Ash"){FailSmoke("local alias not remembered");yield break;}
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            SaveFrontFrame(folder, "02-hall");
+            if(hallPage!=HallPage.Home || ControlsOpen || NeedsControlSetup){FailSmoke("first entry did not reach hall");yield break;}
+            ShowControls();
             yield return null;
             yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder, "02-controls");
@@ -140,8 +154,11 @@ namespace AshLan
             if (NeedsControlSetup || SavedControls != "ark") { FailSmoke("control scheme persistence"); yield break; }
             yield return null;
             yield return new WaitForEndOfFrame();
+            Navigate(HallPage.Operators);
+            yield return null;
+            yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder, "03-roster");
-            if (initialSelection || localMatch != null || frontCatalog.heroes.Length != 34)
+            if (initialSelection || localMatch != null || frontCatalog.heroes.Length != 45)
             { FailSmoke("expected native roster before engine startup"); yield break; }
             ShowControls();
             yield return null;
@@ -156,7 +173,7 @@ namespace AshLan
             if (SavedControls != "lol" || ControlsOpen) { FailSmoke("touch lesson lost key choice"); yield break; }
             SaveControls("ark");
             Debug.Log("TOUCH_LESSON_PASS move, aim, release, cancel and saved preferences");
-            deploymentSetup=true;
+            Navigate(HallPage.Rules);
             yield return null;
             yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder,"05-options");
@@ -170,12 +187,13 @@ namespace AshLan
                 Application.Quit(0);
                 yield break;
             }
-            webSetup=true;
+            Navigate(HallPage.Squad);
+            SetConnectionTab(2);
             yield return null;
             yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder,"06-online");
             ReturnToTerminal();
-            if(terminalEntered || webSetup || deploymentSetup){FailSmoke("title return");yield break;}
+            if(terminalEntered || webSetup || hallPage!=HallPage.Home){FailSmoke("title return");yield break;}
             terminalRemember=false;
             EnterTerminal();
             if(PlayerPrefs.HasKey(terminalKey)){FailSmoke("quick entry not cleared");yield break;}
@@ -1149,3 +1167,4 @@ namespace AshLan
     }
 }
 #endif
+

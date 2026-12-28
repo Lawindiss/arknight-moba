@@ -4,6 +4,37 @@ using UnityEngine;
 
 namespace AshLan
 {
+    // A single loading spike or a background pause must not reduce quality.
+    // At most two downward steps per session. Never change the coordinate
+    // system underneath a held stick, a drag or an open panel.
+    internal struct MobileRenderBudget
+    {
+        int slowWindows,changes;
+        bool pending;
+        internal void ResetWindow(){slowWindows=0;pending=false;}
+
+        internal void Observe(MobileFrameStats.Sample sample)
+        {
+            bool slow=sample.elapsedMs>=30000 && sample.updates>0 && sample.p95Ms>=33 &&
+                sample.updates*1000L<44L*sample.elapsedMs;
+            if(!slow){ResetWindow();return;}
+            if(slowWindows<2)slowWindows++;
+            pending=slowWindows>=2;
+        }
+
+        internal bool TryReduce(int width,int height,bool busy,out int nextWidth,out int nextHeight)
+        {
+            nextWidth=width;nextHeight=height;
+            if(!pending || changes>=2 || busy || width<=height || height<=720)return false;
+            int target=height>1000?900:720;
+            nextHeight=target;
+            nextWidth=2*(int)Math.Round(width*(double)target/(height*2));
+            changes++;
+            ResetWindow();
+            return true;
+        }
+    }
+
     // Main-thread intervals and the Unity render counter are different
     // measurements. Neither is a timestamp from the physical display.
     internal sealed class MobileFrameStats
@@ -71,6 +102,7 @@ namespace AshLan
     public sealed partial class LanClient
     {
         readonly MobileFrameStats mobileFrames=new MobileFrameStats();
+        MobileRenderBudget mobileBudget;
 
         void SampleMobileBattle()
         {
@@ -78,10 +110,23 @@ namespace AshLan
                 !string.IsNullOrEmpty(localView.winner))
             {
                 mobileFrames.EndBattle();
+                mobileBudget.ResetWindow();
                 return;
             }
-            if(mobileGate.Blocked || !mobileFrames.Read(Time.realtimeSinceStartupAsDouble,
-                Time.renderedFrameCount,Input.touchCount,out var s))return;
+            if(mobileGate.Blocked)return;
+            int touches=Input.touchCount;
+            bool panel=store || score || tactics || dockMenu || MonitorOpen || ExitPromptOpen;
+            if(mobileBudget.TryReduce(Screen.width,Screen.height,panel || touches>0 || aiming!=null ||
+                mobileTouches.Attacking || mobileTouches.CapturingSkill || mobileTouches.Move!=Vector2.zero ||
+                battlefield.ChoosingMapPing || touchPanning,out int width,out int height))
+            {
+                Screen.SetResolution(width,height,Screen.fullScreenMode);
+                Debug.Log($"ASH_MOBILE resolution={width}x{height}");
+                return;
+            }
+            if(!mobileFrames.Read(Time.realtimeSinceStartupAsDouble,
+                Time.renderedFrameCount,touches,out var s))return;
+            mobileBudget.Observe(s);
             // Android's local app log only. No seat, command, map, device ID,
             // coordinates or connection information are recorded.
             Debug.Log($"ASH_MOBILE sample={s.sequence} elapsedMs={s.elapsedMs} rendered={s.rendered} " +

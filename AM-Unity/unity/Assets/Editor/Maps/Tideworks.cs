@@ -339,8 +339,12 @@ public sealed partial class SundialAuthoring
     void Works(Spine court)
     {
         int id=int.Parse(court.id.Substring(14,3));
+        Works(id,Array.ConvertAll(court.axis,q=>Land(q.x*scale,q.z*scale)));
+    }
+
+    void Works(int id,Vector3[] path)
+    {
         dice=new Random(317*id);
-        var path=Array.ConvertAll(court.axis,q=>Land(q.x*scale,q.z*scale));
         float length=0;
         for(int i=1;i<path.Length;i++)length+=Vector3.Distance(path[i-1],path[i]);
         Vector3 At(float f)
@@ -454,6 +458,7 @@ public sealed partial class SundialAuthoring
             case 214: CrossFinial(At(.27f)+Up*2.1f,X,4.76f,true);break;
             case 215: Spire(At(.28f)+Up*1.97f,Along(.28f),6.76f,false);break;
         }
+        if(id==207 && output!=Folder)Belfry();
         Save("Reach"+id,Vector2.zero,m);
     }
 
@@ -543,6 +548,7 @@ public sealed partial class SundialAuthoring
             var part=mesh.transform;
             if(!mesh.sharedMesh || part.IsChildOf(ground) || (paving && part.IsChildOf(paving)) ||
                (harbor && part.IsChildOf(harbor)) || ArenaRelief.RebuiltCourt(mesh.name) || ArenaRelief.ReplacedMasonry(mesh.name) ||
+               ArenaRelief.RetiredScenery(map,mesh.name,shore.InverseTransformPoint(part.position)*scale) ||
                mesh.name=="Contact shadow" || mesh.name=="Shallow-Ford")continue;
             Cast(mesh,shore.worldToLocalMatrix*part.localToWorldMatrix,scale);
         }
@@ -586,6 +592,6 @@ public sealed partial class SundialAuthoring
             field[z*half+x]=new Color32(a,(byte)(Mathf.Clamp01(soil*.75f+split*.25f)*255),
                 (byte)(Mathf.Clamp01(split*.61f+wash*.39f)*255),fissures[z*half+x]);
         }
-        SanctuaryCourses.Save(Folder+"/Land.png",field,half,true);
+        SanctuaryCourses.Save(output+"/Land.png",field,half,true);
     }
 }

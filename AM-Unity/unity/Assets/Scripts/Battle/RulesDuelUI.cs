@@ -18,6 +18,7 @@ namespace AshLan
 
         string CloseRulesDuel()
         {
+            ClearBattleExit();
             string message = FinishDuelRecording();
             lanes = null;
             CloseDuelPlayback();
@@ -280,7 +281,7 @@ namespace AshLan
                 if (!rulesDuel.Ready) { previousClockTime = ClockTime(); return; }
                 if (!ready) { ResetDuelView(); SyncRulesDuel(); }
                 if (rulesDuel.State.Ended) { SyncRulesDuel(); return; }
-                DuelInput();
+                if (!BlockBattleInput) DuelInput();
                 if (rulesDuel.HasAuthority)
                 {
                     long now = ClockTime();
@@ -302,7 +303,7 @@ namespace AshLan
         {
             DeployFill(new Rect(0, 0, width, height), BattlePaper);
             float w = Mathf.Min(600, width - 24), left = (width - w) / 2, top = Mathf.Max(4, (height - (duelSetup ? 396 : 318)) / 2);
-            BattleLabel(new Rect(left, top, w, 28), "机关直道   /   C# 双人训练   1v1", battleCenter, BattleWhite);
+            BattleLabel(new Rect(left, top, w, 28), "机关直道   /   双人训练   1v1", battleCenter, BattleWhite);
             BattleLabel(new Rect(left, top + 27, w, 24), $"蓝方 陈 · 剑意    /    红方 艾雅法拉 · 星术师    /    {SkillKeys}", battleCenter, BattleGold);
             if (duelSetup) DrawDuelMode(left, top + 54, w);
             else BattleLabel(new Rect(left, top + 56, w, 24), duelHasLanes ? "兵线推塔 · 先拆塔，再击破核心" :
@@ -314,7 +315,7 @@ namespace AshLan
                 top += 40;
                 if (BattleButton(new Rect(left, top + 92, w, 36), TouchInterface ? "本机轮换    点「换边」切换双方" : "本机轮换    Tab 切换双方", true))
                 { StartRulesDuel(DuelRole.Local); return; }
-                BattleLabel(new Rect(left, top + 140, 130, 28), "局域网房主地址", battleText, BattleWhite);
+                BattleLabel(new Rect(left, top + 140, 130, 28), "房主 IP 或 IP:端口", battleText, BattleWhite);
                 duelAddress = GUI.TextField(new Rect(left + 132, top + 140, w - 132, 28), duelAddress, 128);
                 if (BattleButton(new Rect(left, top + 178, half, 36), "创建训练房 · 蓝方"))
                 { StartRulesDuel(DuelRole.Host); return; }
@@ -326,7 +327,7 @@ namespace AshLan
                 { OpenDuelLibrary(); return; }
                 top += 38;
                 BattleLabel(new Rect(left, top + 224, w, 30), string.IsNullOrEmpty(notice) ?
-                    $"仅限同版本 C# 训练房 · TCP {NativeRoom.DuelPort} · 两人就绪后自动开始" : notice,
+                    $"同版本训练房 · 默认 TCP {NativeRoom.DuelPort} · 两人就绪后开始" : notice,
                     battleKey, string.IsNullOrEmpty(notice) ? BattleDim : notice == DuelSaved ? BattleBlue : BattleRed);
             }
             else
@@ -335,16 +336,41 @@ namespace AshLan
                 string status = rulesDuel.Paused ? "正在恢复连接，训练暂停" :
                     host ? "已创建蓝方训练房，等待红方加入" : "正在连接房主 " + duelAddress;
                 BattleLabel(new Rect(left, top + 100, w, 30), status, battleCenter, BattleBlue);
-                BattleLabel(new Rect(left, top + 134, w, 26), $"TCP {NativeRoom.DuelPort}   /   { (host ? "对方需填写本机的局域网地址" : "房主负责推进对局") }", battleKey, BattleDim);
-                if (BattleButton(new Rect(left, top + 178, w, 36), "离开训练房"))
-                { OpenDuelSetup(); return; }
+                if (host)
+                {
+                    localAddresses ??= LanAddresses();
+                    if (localAddresses.Length == 0)
+                        BattleLabel(new Rect(left, top + 134, w, 26), $"请分享本机 IP 和端口 {rulesDuel.RoomPort}", battleKey, BattleDim);
+                    else
+                    {
+                        addressIndex %= localAddresses.Length;
+                        var hostIp = NativeRoom.LanEndpoint(localAddresses[addressIndex], rulesDuel.RoomPort, NativeRoom.DuelPort);
+                        BattleLabel(new Rect(left, top + 134, w - 165, 30), hostIp, battleKey, BattleWhite);
+                        if (BattleButton(new Rect(left + w - 81, top + 134, 81, 30),
+                            Time.realtimeSinceStartup < copiedUntil ? "已复制" : "复制地址"))
+                        { GUIUtility.systemCopyBuffer = hostIp; copiedUntil = Time.realtimeSinceStartup + 1.6f; }
+                        if (localAddresses.Length > 1 && BattleButton(new Rect(left + w - 162, top + 134, 77, 30), "切换地址"))
+                        { addressIndex = (addressIndex + 1) % localAddresses.Length; copiedUntil = 0; }
+                    }
+                }
+                else BattleLabel(new Rect(left, top + 134, w, 26), $"TCP {rulesDuel.RoomPort}   /   房主负责推进对局", battleKey, BattleDim);
+                if (LeaveButton(new Rect(left, top + 178, w, 36), "离开训练房"))
+                {
+                    if (rulesDuel.State != null) RequestBattleExit(ExitDestination.DuelSetup);
+                    else OpenDuelSetup();
+                    return;
+                }
             }
             float back = duelSetup ? (w - 16) / 3 : half;
             if (BattleButton(new Rect(left, top + 268, back, 36), "返回假人训练"))
-            { ResumeRulesTraining(); return; }
+            {
+                if (rulesDuel?.State != null) RequestBattleExit(ExitDestination.DummyTraining);
+                else ResumeRulesTraining();
+                return;
+            }
             if (duelSetup && BattleButton(new Rect(left + back + 8, top + 268, back, 36), "三路兵线推演"))
             { EnterLanes(LaneObservation.Sanctuary); return; }
-            if (BattleButton(new Rect(left + w - back, top + 268, back, 36), "返回编成")) CloseLocal();
+            if (LeaveButton(new Rect(left + w - back, top + 268, back, 36), "返回大厅")) RequestBattleExit();
         }
 
         void DrawRulesDuel(float width, float height)
@@ -362,13 +388,13 @@ namespace AshLan
             string role = local ? "本机" : blue ? "房主" : "客人";
             DeployFill(new Rect(0, 0, width, 62), BattlePaper);
             string mode = rulesDuel.HasLanes ? "推塔" : "1v1";
-            BattleLabel(new Rect(8, 2, width - 416, 30), $"C# {mode} · {role} / {(blue ? "陈" : "艾雅法拉")}    {DuelTime(rulesDuel.State.Tick)}", battleText, blue ? BattleBlue : BattleRed);
+            BattleLabel(new Rect(8, 2, width - 416, 30), $"{mode} · {role} / {(blue ? "陈" : "艾雅法拉")}    {DuelTime(rulesDuel.State.Tick)}", battleText, blue ? BattleBlue : BattleRed);
             float x = width - 408;
             if (BattleButton(new Rect(x, 3, 82, 28), TouchInterface ? "会合" : "会合 M")) DuelMeet();
             if (BattleButton(new Rect(x + 86, 3, 88, 28), TouchInterface ? "普攻" : "普攻 V")) DuelAttack();
             if (local && BattleButton(new Rect(x + 178, 3, 76, 28), TouchInterface ? "换边" : "换边 Tab")) { DuelSwitch(); return; }
-            if (BattleButton(new Rect(x + 258, 3, 72, 28), "训练房")) { OpenDuelSetup(); return; }
-            if (BattleButton(new Rect(x + 334, 3, 74, 28), "返回编成")) { CloseLocal(); return; }
+            if (BattleButton(new Rect(x + 258, 3, 72, 28), "训练房")) { RequestBattleExit(ExitDestination.DuelSetup); return; }
+            if (LeaveButton(new Rect(x + 334, 3, 74, 28), "返回大厅")) { RequestBattleExit(); return; }
             string life = !me.Alive ? $"复活还需 {me.Respawn:0.0} 秒" :
                 $"HP {me.Hp:0}/{me.MaxHp:0}   MP {me.Mp:0}   {(me.Stun > 0 ? "眩晕" : "")}";
             string target = rulesDuel.Enemy == null ? "对手不可见" : !rulesDuel.Enemy.Alive ? "对手已阵亡" : $"对手 HP {rulesDuel.Enemy.Hp:0}";

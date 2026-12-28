@@ -2,144 +2,348 @@
   "heroes": [
     {
       "id": "ulpian",
-      "role": "战士 · 特种"
+      "role": "战士 · 特种",
+      "search": "wuerbian web ulpianus 乌尔比安 乌尔 上路",
+      "skills": [
+        "船锚投掷",
+        "强化自身",
+        "船锚突进与回收"
+      ]
     },
     {
       "id": "wisdel",
-      "role": "狙击 · 投掷手"
+      "role": "狙击 · 投掷手",
+      "search": "weishidaier wsde wisadel 维什 下路 射手",
+      "skills": [
+        "定点清算",
+        "饱和复仇",
+        "爆裂黎明"
+      ]
     },
     {
       "id": "eyja",
-      "role": "术士"
+      "role": "术士",
+      "search": "aiyafala ayfl eyjafjalla 小羊 中路 法师",
+      "skills": [
+        "点燃",
+        "熔岩",
+        "火山"
+      ]
     },
     {
       "id": "saria",
-      "role": "辅助"
+      "role": "辅助",
+      "search": "saileiya sly sai 塞雷娅 塞妈 重装 坦克",
+      "skills": [
+        "急救",
+        "药物配置",
+        "钙质化"
+      ]
     },
     {
       "id": "ascln",
-      "role": "特种 · 打野"
+      "role": "特种 · 打野",
+      "search": "asikalun askl ascalon 刺客",
+      "skills": [
+        "双重斩击",
+        "突进拘审",
+        "死亡拘审"
+      ]
     },
     {
       "id": "hsguma",
-      "role": "重装 · 辅助"
+      "role": "重装 · 辅助",
+      "search": "xingxiong xx hoshiguma 坦克",
+      "skills": [
+        "盾击回复",
+        "荆棘防御",
+        "力之锯"
+      ]
     },
     {
       "id": "typhon",
-      "role": "狙击 · ADC"
+      "role": "狙击 · ADC",
+      "search": "tifeng tf typhon 射手 下路",
+      "skills": [
+        "迅捷装填",
+        "八箭齐射",
+        "永恒狩猎"
+      ]
     },
     {
       "id": "logos",
-      "role": "术士 · 中路"
+      "role": "术士 · 中路",
+      "search": "luogesi lgs 法师"
     },
     {
       "id": "surtr",
-      "role": "源石技艺战士 · 特种"
+      "role": "源石技艺战士 · 特种",
+      "search": "shierteer sete 42 法术 上路"
     },
     {
       "id": "zuole",
-      "role": "战士 · 上单"
+      "role": "战士 · 上单",
+      "search": "zuole zl 上路",
+      "skills": [
+        "疾斩",
+        "以血铸盾",
+        "七连斩"
+      ]
     },
     {
       "id": "mlynar",
-      "role": "灵活特种 · 切入／追击／侧翼剑气"
+      "role": "灵活特种 · 切入／追击／侧翼剑气",
+      "search": "maenna men 叔叔 刺客"
     },
     {
       "id": "mon3tr",
-      "role": "辅助 / 战士"
+      "role": "辅助 / 战士",
+      "search": "monster m3 mon3tr"
     },
     {
       "id": "exusiai",
-      "role": "弹药持续狙击 · 下路"
+      "role": "弹药持续狙击 · 下路",
+      "search": "xinyuenengtianshi xynts nts 能天使 射手"
     },
     {
       "id": "dionysus",
-      "role": "神经损伤控制术士 · 中路"
+      "role": "神经损伤控制术士 · 中路",
+      "search": "jiushen js 法师"
     },
     {
       "id": "wang",
-      "role": "棋阵控制术师 · 中路／辅助"
+      "role": "棋阵控制术师 · 中路／辅助",
+      "search": "wang 术士 法师"
     },
     {
       "id": "ines",
-      "role": "先锋 · 影哨侦察／游走回费"
+      "role": "先锋 · 影哨侦察／游走回费",
+      "search": "yineisi yns 打野 特种 刺客"
     },
     {
       "id": "schwarz",
-      "role": "狙击 · 破甲爆发／六发重弩"
+      "role": "狙击 · 破甲爆发／六发重弩",
+      "search": "hei h 狙击 射手 adc"
     },
     {
       "id": "ceobe",
-      "role": "术师 · 剥壳连击／三种投掷武器"
+      "role": "术师 · 剥壳连击／三种投掷武器",
+      "search": "keebai keb 小刻 法师"
     },
     {
       "id": "bagpipe",
-      "role": "先锋 · 弹药突击／近战打野"
+      "role": "先锋 · 弹药突击／近战打野",
+      "search": "fengdi fd 战士 刺客"
     },
     {
       "id": "haruka",
-      "role": "辅助 · 浮泡守护／击飞控制"
+      "role": "辅助 · 浮泡守护／击飞控制",
+      "search": "yao y"
     },
     {
       "id": "chen",
-      "role": "近卫 · 剑意斗士／连续斩击"
+      "role": "近卫 · 剑意斗士／连续斩击",
+      "search": "chen c 老陈 战士 上路"
     },
     {
       "id": "swire2",
-      "role": "特种 · 行商／布阵控制与近战支援"
+      "role": "特种 · 行商／布阵控制与近战支援",
+      "search": "linlangshihuaiya llshy shy swire 诗怀雅 辅助 战士"
     },
     {
       "id": "silence2",
-      "role": "辅助 · 庇护支援／濒死保护"
+      "role": "辅助 · 庇护支援／濒死保护",
+      "search": "cuiyuhemo cyhm hm silence 赫默 医疗 术师"
     },
     {
       "id": "amiya",
-      "role": "三形态 · 中路／近卫／支援"
+      "role": "三形态 · 中路／近卫／支援",
+      "search": "amiya amy 兔兔 近卫 医疗 术师 辅助"
     },
     {
       "id": "mudrock",
-      "role": "重装 · 石盾反击／蓄势控场"
+      "role": "重装 · 石盾反击／蓄势控场",
+      "search": "niyan ny 坦克 战士"
     },
     {
       "id": "cqbw",
-      "role": "狙击 · 机动爆破／控制衔接"
+      "role": "狙击 · 机动爆破／控制衔接",
+      "search": "w W 射手 炸弹 术师"
     },
     {
       "id": "gdglow",
-      "role": "源石技艺 · 中路／全图支援"
+      "role": "源石技艺 · 中路／全图支援",
+      "search": "chengshan cs goldenglow 法师 术师"
     },
     {
       "id": "dusk",
-      "role": "源石技艺 · 中路／范围收割"
+      "role": "源石技艺 · 中路／范围收割",
+      "search": "xi x 法师 术师"
     },
     {
       "id": "nearl2",
-      "role": "近卫 · 上路／全图支援"
+      "role": "近卫 · 上路／全图支援",
+      "search": "yaoqishilingguang yqslg lg nearl 临光 战士"
     },
     {
       "id": "gladiia",
-      "role": "上路／打野 · 持续续航、牵引开团"
+      "role": "上路／打野 · 持续续航、牵引开团",
+      "search": "geleidiya gldy 歌蒂 战士"
     },
     {
       "id": "jian",
-      "role": "战士|刺客"
+      "role": "战士 · 刺客",
+      "search": "jian j degenbrecher 战士 特种"
     },
     {
       "id": "texas2",
-      "role": "特种 · 法术刺客"
+      "role": "特种 · 法术刺客",
+      "search": "jianmodekesasi jmdkss dkss yide texas 异德 德克萨斯 打野 法师"
     },
     {
       "id": "theresis",
-      "role": "战士|刺客"
+      "role": "战士 · 刺客",
+      "search": "teleixisi tlxs 特种"
     },
     {
       "id": "viviana",
-      "role": "战士|法师"
+      "role": "战士 · 法师",
+      "search": "weiweianna wwan 薇薇 术师"
+    },
+    {
+      "id": "talulah",
+      "role": "战士 · 重装",
+      "search": "talulah talula 塔塔 tll talula 塔露啦 黑蛇 上路",
+      "skills": [
+        "烈焰双斩",
+        "蓄焰反击",
+        "火雨"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "kaltsit",
+      "role": "医疗 · 辅助",
+      "search": "kaltsit kaierxi kex kal tsit kal’sit 凯太后 猫猫头 mon3tr m3 召唤 战士",
+      "skills": [
+        "结构加固",
+        "战术协同",
+        "熔毁"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "ray",
+      "role": "狙击 · 打野",
+      "search": "ray laiyi ly 射手 沙地兽 下路",
+      "skills": [
+        "巡哨伙伴",
+        "广域警觉",
+        "得见光芒"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "magallan",
+      "role": "辅助 · 术师",
+      "search": "magallan maizhelun mzl 无人机 麦麦 企鹅 法师",
+      "skills": [
+        "多模式切换",
+        "专业无人机操作",
+        "花啊，绽放吧！"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "lee",
+      "role": "战士 · 特种",
+      "search": "lee laoli ll 老鲤 刺客 中路",
+      "skills": [
+        "驱凶辟邪",
+        "瞒天过海",
+        "贵客盈门"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "skadi",
+      "role": "战士 · 打野",
+      "search": "skadi sikadi skd 近卫 蒂蒂 深海猎人",
+      "skills": [
+        "猎人的无畏",
+        "跃浪击",
+        "潮涌悲歌"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "duke234",
+      "role": "术师 · 召唤",
+      "search": "duke234 dukare xiemodajun xuemodajun xmdj 血魔大君 杜卡雷 术士 血裔 试炼",
+      "skills": [
+        "血霭遮月",
+        "血涌濯身",
+        "沉沦之殁"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "qiubai",
+      "role": "战士 · 刺客",
+      "search": "qiubai choubai qb cb 近卫 上路",
+      "skills": [
+        "留羽",
+        "承影",
+        "问雪"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "hellagur",
+      "role": "战士 · 重装",
+      "search": "hellagur helage hlg 老爷子 近卫 上路 坦克",
+      "skills": [
+        "新月",
+        "弦月",
+        "满月"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "chongyue",
+      "role": "战士 · 近卫",
+      "search": "chongyue cy 大哥 上路",
+      "skills": [
+        "冲盈",
+        "拂尘",
+        "归宗"
+      ],
+      "isNew": true
+    },
+    {
+      "id": "crownslayer",
+      "role": "特种 · 辅助",
+      "search": "crownslayer shijunzhe sjz 弑君者 刺客 打野",
+      "skills": [
+        "烟尘蔽目",
+        "硝烟震爆",
+        "烽烟行刑场"
+      ],
+      "isNew": true
     }
   ],
   "maps": [
     "sanctuary-forest-185",
     "summoners-rift-14-1",
     "prts-duel149h"
+  ],
+  "previews": [
+    {
+      "id": "weedy",
+      "name": "温蒂",
+      "role": "特种 · 推击手",
+      "search": "wendi wd 温蒂 辅助",
+      "desc": "温蒂暂未开放对战，可在这里查看立绘与待机动作。"
+    }
   ]
 }

@@ -102,39 +102,10 @@ namespace AshLan
                 battlefield.MobileAimPointer(area,rulesDuel.PlayerId,duelShapes[duelSkillSlot],mobileTouches.Delta,out point);
         }
 
-        void DrawTouchDummyTraining(float width,float height)
+        void DrawTouchDummyTraining(Rect area)
         {
-            PrepareBattleStyles();
-            DeployFill(new Rect(0,0,width,62),BattlePaper);
-            float step = (width-8)/6;
-            Rect Item(int i) => new Rect(4+i*step,1,step-4,35);
-            if (BattleButton(Item(0),"双人训练",true)) { OpenDuelSetup(); return; }
-            var s = trainingState;
-            bool hasDummy = s.DummyId != null;
-            string skill = !s.QLearned ? "学习 Q" : s.QCooldown > 0 ? $"Q  {s.QCooldown:0.0}s" : "施放 Q";
-            if (BattleButton(Item(1),skill))
-            {
-                if (!s.QLearned) PreviewOrder("learnQ");
-                else if (hasDummy) PreviewOrder("skillQ");
-                else notice = "先放置一个假人";
-            }
-            if (BattleButton(Item(2),hasDummy ? "普攻" : "近身假人")) PreviewOrder(hasDummy ? "attack" : "dummyAdd");
-            if (BattleButton(Item(3),hasDummy ? "移动假人" : "点地放假人",previewAim))
-            {
-                previewMode = previewAim ? PreviewAim.None : PreviewAim.Dummy;
-                notice = "";
-            }
-            if (BattleButton(Item(4),"移除假人") && hasDummy) PreviewOrder("dummyRemove");
-            if (BattleButton(Item(5),"返回编成")) { CloseLocal(); return; }
-            string hint = previewMode == PreviewAim.Dummy ? "点地放置假人，点取消中止" :
-                !string.IsNullOrEmpty(notice) ? notice :
-                hasDummy ? $"假人 HP {s.DummyHp:0.##}    累计伤害 {s.DamageDealt:0.##}    {lastHit}" :
-                "拖动左侧摇杆移动。点近身假人开始练习，也可进入双人训练。";
-            BattleLabel(new Rect(6,36,width-12,25),"陈  /  假人训练     " + hint,battleSmall,BattleWhite);
-            var area = new Rect(0,62,width,Mathf.Max(1,height-62));
-            TrainingViewport(area);
-            battlefield.Overlay(area,"A",PreviewSeat,s.DummyId,false,PreviewClick,
-                groundOnly:previewMode == PreviewAim.Dummy);
+            battlefield.Overlay(area,"A",PreviewSeat,trainingState.DummyId,false,PreviewClick,
+                groundOnly:previewMode == PreviewAim.Dummy,touchControls:true);
             if (Event.current.type != EventType.Repaint) return;
             var layout = TrainingLayout(area,false);
             if(!previewAim)DrawTouchPing(layout);

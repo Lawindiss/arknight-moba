@@ -175,6 +175,51 @@ namespace AshLan
     public sealed partial class Battlefield
     {
         GuestMotion guestMotion;
+        // Mirror the host's slideHero substeps for walking prediction only.
+        // Flash and skill indicators continue to use their own landing rules.
+        Vector2 GuestWalk(Vector2 origin,Vector2 delta)
+        {
+            if(skillWalls.Count==0)return SkillLanding(origin,delta,false);
+            var at=origin;
+            int count=Mathf.Max(1,Mathf.CeilToInt(delta.magnitude/.25f));
+            var step=delta/count;
+            for(int i=0;i<count;i++)
+            {
+                var next=at+step;
+                if(!SkillClear(next) && !SlideGuest(at,step,ref next))break;
+                at=next;
+            }
+            return at-origin;
+        }
+
+        bool SlideGuest(Vector2 at,Vector2 step,ref Vector2 next)
+        {
+            var limit=extent-3;
+            next.x=Mathf.Clamp(next.x,-limit,limit);
+            next.y=Mathf.Clamp(next.y,-limit,limit);
+            // Both contacts at an inside bend share a single movement budget.
+            for(int pass=0;pass<2;pass++)
+            {
+                float best=.65f*.65f;
+                var normal=Vector2.zero;
+                foreach(var wall in skillWalls)wall.ClosestContact(this,at,next,ref normal,ref best);
+                if(best<.65f*.65f)
+                {
+                    float radius=normal.magnitude;
+                    if(radius<1e-5f)return false;
+                    normal/=radius;
+                    // Leave a small margin even when the previous foot is
+                    // almost touching. At high frame rates a float tangent
+                    // can round back inside .65 and reject every new step.
+                    next+=normal*(.6501f-radius-Vector2.Dot(next-at,normal));
+                }
+                if(Vector2.Dot(step,next-at)<=0)return false;
+                next=at+Vector2.ClampMagnitude(next-at,step.magnitude);
+                if(SkillClear(next))return true;
+            }
+            return false;
+        }
+
         internal void ResetGuestMotion()
         {
             guestMotion?.Reset();
@@ -194,7 +239,7 @@ namespace AshLan
                     foreach(var u in view.units)
                         if(u.id==id && u.alive && u.kind=="hero")
                         {
-                            guestMotion??=new GuestMotion((start,delta)=>SkillLanding(start,delta,false));
+                            guestMotion??=new GuestMotion(GuestWalk);
                             guestMotion.SetLatency(pingMs);
                             guestAck=state.ack;
                             if(u.stun>0)previewCast=default;

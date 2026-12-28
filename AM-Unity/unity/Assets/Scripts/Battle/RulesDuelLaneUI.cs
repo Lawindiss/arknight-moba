@@ -84,7 +84,7 @@ namespace AshLan
             float button = (w - 44) / 2;
             if (BattleButton(new Rect(left + 18, y + 109, button, 38), "返回训练房", true))
             { OpenDuelSetup(); return; }
-            if (BattleButton(new Rect(left + 26 + button, y + 109, button, 38), "返回编成")) CloseLocal();
+            if (BattleButton(new Rect(left + 26 + button, y + 109, button, 38), "返回大厅")) CloseLocal();
         }
     }
 }

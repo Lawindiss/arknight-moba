@@ -46,6 +46,12 @@ namespace AshLan
     {
         // Inspect the meshes placed by the production renderer. Both persistent
         // fields have the same center, so identify each by its outer radius.
+        internal void VerifyResetPlates()
+        {
+            foreach(var actor in actors.Values)
+                TeamfightSmoke.Require(!actor.hudStacked,"stale stacked plate after replay seek");
+        }
+
         public int VerifyTeamfightEffects(string stage,string team,bool clear=false)
         {
             var properties=new MaterialPropertyBlock();
@@ -300,6 +306,7 @@ namespace AshLan
                         localMatch.ReadChunk(f.replayChunks[0]);
                     }
                     battlefield.ResetPresentation();
+                    battlefield.VerifyResetPlates();
                     for(int i=0;i<views.Length;i++)
                     {
                         var live=views[i];

@@ -12,13 +12,45 @@ namespace AshLan
     {
         public static MapData Map(RuleCatalog catalog,string id)
         {
-            var map=catalog.GetMap(id)["map"];
+            var layer=catalog.GetMap(id);
+            var map=layer["map"];
+            int layout=(int?)map["unityJungle"]??0;
+            int expected=id=="summoners-rift-14-1"?76:layout==4?44:layout==8?45:layout==10?36:0;
+            if(expected>0 && (int?)map["teamSize"]==5 && (bool?)map["arena160"]==true &&
+                map["walls23"] is JArray original && original.Count==expected &&
+                (map["towersA"] as JArray)?.Count==11 && (map["towersE"] as JArray)?.Count==11 &&
+                layer["unityHulls254"] is JObject outlines)
+            {
+                // Mirrors ashTowerHulls254 for unscaled guest maps. Never
+                // append to the catalog itself across reconnects or rematches.
+                map=map.DeepClone();
+                var walls=(JArray)map["walls23"];
+                foreach(var entry in outlines.Properties())
+                {
+                    string name=entry.Name;
+                    var xy=(JArray)entry.Value;
+                    bool exists=false;
+                    if(id=="summoners-rift-14-1")
+                        foreach(var wall in walls)
+                            if((string)wall["id"]==(string)xy[0]){exists=true;break;}
+                    if(exists)continue;
+                    var site=map["towers"+name[5]][int.Parse(name.Substring(6))];
+                    var points=new JArray();
+                    for(int j=1;j<xy.Count;j+=2)
+                        points.Add(new JObject{
+                            ["x"]=(double)site["x"]+(double)xy[j]/100000d,
+                            ["z"]=(double)site["z"]+(double)xy[j+1]/100000d});
+                    walls.Add(new JObject{["id"]="hull254-"+name,["kind"]="towerFootprint",
+                        ["points"]=points,["collision"]=true,["blocking28"]=true});
+                }
+            }
             return JsonUtility.FromJson<MapData>(map.ToString(Formatting.None));
         }
 
         public static AimShape Aim(JToken skill) => new AimShape {
             shape=(string)skill["shape"] ?? (string)skill["kind"],
             color=(string)skill["color"], range=(float?)skill["range"]??0,
+            width=(float?)skill["width"]??0, mana=(float?)skill["mana"]??0,
             // Eyja E uses reach(6) in the shared core, not the older aoe hint.
             radius=(string)skill["kind"]=="eyje"?5.4f:(float?)skill["radius"]??0, angle=(float?)skill["angle"]??0
         };

@@ -83,6 +83,28 @@ namespace AshLan
         float attackReadyAt;
         bool firedThisPress;
         float lastTouchShot=float.NegativeInfinity;
+        // A short tap may end during the last replicated cooldown frame. Keep
+        // exactly that visible target for one input window, never a chase.
+        string queuedTouchTarget;
+        float queuedTouchUntil,queuedTouchClock;
+        const float TouchBuffer=.16f, TouchAimDelay=.085f;
+
+        void RetryTouchAttack(Unit me)
+        {
+            if(queuedTouchTarget==null)return;
+            string id=queuedTouchTarget;
+            queuedTouchTarget=null;
+            if(me==null || !me.alive || me.stun>0 || aiming!=null || Time.unscaledTime>queuedTouchUntil ||
+                localView.time>queuedTouchClock || mobileTouches.CapturingSkill)return;
+            var enemy=battlefield.LockedEnemy(me,id);
+            if(enemy==null)return;
+            if(me.basicAttackCd199>1e-8f || me.attack188?.phase=="windup")
+            {
+                queuedTouchTarget=id;
+                return;
+            }
+            FireAt(me,enemy);
+        }
         void ClearAttackLock()
         {
             if(attackLock!=null && selected==attackLock)selected=null;
@@ -91,6 +113,7 @@ namespace AshLan
 
         void ResetTouchAttack(bool unlock=true)
         {
+            queuedTouchTarget=null;
             mobileTouches.ReleaseAttack();
             touchFocus=null;
             if(unlock)ClearAttackLock();
@@ -110,7 +133,7 @@ namespace AshLan
             {
                 // A quick tap fires on release. Allow time for a drag before
                 // firing the first automatic shot at a default target.
-                attackReadyAt=Time.unscaledTime+.13f;
+                attackReadyAt=Time.unscaledTime+TouchAimDelay;
                 firedThisPress=false;
                 focusDrag=Vector2.zero;
                 touchFocus=attackLock;
@@ -134,7 +157,7 @@ namespace AshLan
                 {
                     enemy=battlefield.TouchAttackTarget(me,0,drag,touchFocus);
                     focusDrag=drag;
-                    if(moved || enemy?.id!=touchFocus)attackReadyAt=Time.unscaledTime+.13f;
+                    if(enemy?.id!=touchFocus)attackReadyAt=Time.unscaledTime+TouchAimDelay;
                 }
                 touchFocus=enemy?.id;
                 if(input.AttackReleased || Time.unscaledTime>=attackReadyAt)
@@ -151,7 +174,7 @@ namespace AshLan
                 touchFocus=enemy?.id;
             }
             if(input.AttackReleased?firedThisPress:Time.unscaledTime<attackReadyAt)return;
-            if(enemy!=null)FireAt(me,enemy);
+            if(enemy!=null)FireAt(me,enemy,input.AttackReleased);
         }
 
         void TouchFire(Unit me,string explicitId=null)
@@ -161,13 +184,24 @@ namespace AshLan
                 :battlefield.LockedEnemy(me,explicitId);
             if(explicitId!=null && enemy!=null)ClearAttackLock();
             touchFocus=enemy?.id;
-            if(enemy!=null)FireAt(me,enemy);
+            if(enemy!=null)FireAt(me,enemy,explicitId!=null || mobileTouches.AttackStarted);
         }
 
-        void FireAt(Unit me,Unit enemy)
+        void FireAt(Unit me,Unit enemy,bool buffer=false)
         {
-            if(me.basicAttackCd199>1e-8f || me.attack188?.phase=="windup")return;
-            if(localView.time-lastTouchShot<.15f)return;
+            if(me.basicAttackCd199>1e-8f || me.attack188?.phase=="windup")
+            {
+                lastTouchShot=float.NegativeInfinity;
+                if(buffer && me.basicAttackCd199<=TouchBuffer)
+                {
+                    queuedTouchTarget=enemy.id;
+                    queuedTouchUntil=Time.unscaledTime+TouchBuffer+.06f;
+                    queuedTouchClock=localView.time+TouchBuffer+.06f;
+                }
+                return;
+            }
+            if(localView.time-lastTouchShot<.075f)return;
+            queuedTouchTarget=null;
             firedThisPress=true;
             lastTouchShot=localView.time;
             selected=enemy.id;

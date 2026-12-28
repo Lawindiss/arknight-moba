@@ -368,7 +368,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(!host && Array.IndexOf(args,"-pairTouchHud")>=0)touchLayoutSmoke=true;
 #endif
-            OpenRoom(host,loopbackOnly:true,loopbackPort:relay?guestPort:-1,internetCode:publicCode);
+            OpenRoom(host,loopbackOnly:true,loopbackPort:mapPings && host && publicCode==null?0:relay?guestPort:-1,internetCode:publicCode);
             PairCheck(nativeRoom!=null && nativeRoom.Host==host,"open room "+notice);
             var peer=nativeRoom;
             if(!host && Array.IndexOf(Environment.GetCommandLineArgs(),"-mobileGuestDecoder")>=0)

@@ -469,6 +469,9 @@ namespace AshLan
                 string keys=FourSkills(me?.hero)?(MouseScheme?"Q/W/E/R":"Q/空格/E/R"):(MouseScheme?"Q/W/E":"Q/E/R");
                 hint=(MouseScheme?"右键移动    左键普攻    A 索敌    ":"WASD 或右键移动    左键普攻    ")+keys+(CastOnRelease?" 松键施放":" 瞄准    左键确认")+"    Ctrl + 技能键升级";
             }
+            if(dockMenu && !TouchInterface && hint==null)
+                hint=FreeCamera?"F2 切换镜头    边缘或中键拖动平移    长按中键或 C 标记":
+                    "F2 切换镜头    左键拖动小地图查看    长按中键或 C 标记";
             if(hint==null && aiming==null && Time.unscaledTime<cooldownTipUntil)hint=cooldownTip;
             if(hint==null && battlefield?.IndicatorHint==Battlefield.LostAim && aiming!=null)
                 hint=Battlefield.LostAim+(TouchInterface?"    ·    拖动重新瞄准":"    ·    移动鼠标重新瞄准");

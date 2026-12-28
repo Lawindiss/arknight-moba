@@ -10,6 +10,7 @@ namespace AshLan
     public sealed partial class Battlefield
     {
         internal Vector3 PairFoot => followedActor.root.transform.position;
+        internal bool PairHasPing(int kind,Vector2 ground)=>mapPings.Exists(p=>p.kind==kind && (p.ground-ground).sqrMagnitude<.01f);
         internal bool PairCastingQ => followedActor.lastDrawnRow==followedActor.sheet.rows[3];
     }
 
@@ -267,6 +268,53 @@ namespace AshLan
         }
 
 #endif
+        // Exercise both input paths, the real team relay and the receiving battlefield.
+        IEnumerator PairMapPings(bool host)
+        {
+            var area=new Rect(0,0,Screen.width/InterfaceScale,Screen.height/InterfaceScale);
+            var layout=TouchLayout(area);
+            PairCheck(Array.Exists(localView.roster,u=>u.id!=LocalId && u.team==options.team),"team roster");
+            Vector2 Target(float fraction)=>new Vector2(fraction*activeMap.halfX,0);
+            void Touch(TouchPhase phase,Vector2 pixel)
+            {
+                ApplyMobileTouches(area,layout,new[]{new BattleTouch(37,phase,pixel)},1);
+            }
+            float deadline=Time.realtimeSinceStartup+(host?70:25);
+            for(int kind=1;kind<=3;kind++)
+            {
+                float offset=(kind-2)*.4f;
+                var at=layout.Mini.center+Vector2.right*(layout.Mini.width*.5f*offset);
+                if(host && kind==2)
+                {
+                    PairCheck(battlefield.BeginMapPing(area,layout.Mini,at,true,Time.unscaledTime),"desktop wheel");
+                    UpdatePingSelection(at+Vector2.down*60,false,Time.unscaledTime,false);
+                }
+                if(!host && kind!=2)
+                {
+                    if(kind==3)Touch(TouchPhase.Began,layout.Signal.center);
+                    Touch(kind==1?TouchPhase.Began:TouchPhase.Moved,at);
+                    yield return new WaitForSecondsRealtime(.36f);
+                    Touch(TouchPhase.Stationary,at);
+                    PairCheck(battlefield.ChoosingMapPing,"long press");
+                    var to=new Vector2(kind==1?layout.Safe.x+16:at.x+62,Mathf.Max(at.y,layout.Safe.y+80));
+                    Touch(TouchPhase.Moved,to);
+                    yield return new WaitForSecondsRealtime(.45f);
+                    Touch(TouchPhase.Ended,to);
+                }
+                while(!battlefield.PairHasPing(kind,Target(offset)))
+                {
+                    PairCheck(Time.realtimeSinceStartup<deadline,"missing ping "+kind);
+                    yield return null;
+                }
+                PairTrace("PAIR_MAP_PING kind="+kind+" x="+Target(offset).x);
+                yield return new WaitForSecondsRealtime(.35f);
+            }
+            yield return new WaitForSecondsRealtime(5);
+            for(int i=1;i<=3;i++)PairCheck(!battlefield.PairHasPing(i,Target((i-2)*.4f)),"expired ping");
+            PairTrace("PAIR_MAP_PASS role="+(host?"desktop":"touch"));
+            if(host)yield return new WaitForSecondsRealtime(2);
+        }
+
         IEnumerator RunNativePair(string[] args)
         {
             int arg=Array.IndexOf(args,"-nativePairSmoke")+1;
@@ -294,6 +342,12 @@ namespace AshLan
             terminalAlias=null;
             options.summons=new[]{"flash","heal"};
             options.map="prts-duel149h";options.team=host?"A":"E";options.hero="chen";
+            bool mapPings=Array.IndexOf(args,"-pairMapPings")>=0;
+            if(mapPings)
+            {
+                options.map="sanctuary-forest-185";options.team="A";
+                options.hero=host?"chen":"saria";
+            }
             options.training=options.trial=options.draft=options.record=false;
             string publicCode=null;
 #if UNITY_STANDALONE_WIN
@@ -311,7 +365,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(!host && Array.IndexOf(args,"-pairTouchHud")>=0)touchLayoutSmoke=true;
 #endif
-            OpenRoom(host,loopbackOnly:true,loopbackPort:relay?guestPort:-1,internetCode:publicCode);
+            OpenRoom(host,loopbackOnly:true,loopbackPort:mapPings && host && publicCode==null?0:relay?guestPort:-1,internetCode:publicCode);
             PairCheck(nativeRoom!=null && nativeRoom.Host==host,"open room "+notice);
             var peer=nativeRoom;
             if(!host && Array.IndexOf(Environment.GetCommandLineArgs(),"-mobileGuestDecoder")>=0)
@@ -349,7 +403,7 @@ namespace AshLan
                 }
                 PairTrace("ASH_PUBLIC_TUNNEL_READY");
             }
-            if(host)PairTrace("ASH_PAIR_LISTEN");
+            if(host)PairTrace("ASH_PAIR_LISTEN port="+peer.RoomPort);
             deadline=Time.realtimeSinceStartupAsDouble+90;
             bool ready=false;
             while(localView==null)
@@ -368,6 +422,29 @@ namespace AshLan
                     break;
                 }
                 yield return null;
+            }
+            if(mapPings)
+            {
+                // A slow first render can coincide with a reconnect. Start the
+                // gesture after the guest is receiving live snapshots again.
+                if(!host)
+                {
+                    float since=Time.realtimeSinceStartup;
+                    int first=sequence;
+                    while(Time.realtimeSinceStartup-since<2 || sequence<=first || localView==null)
+                    {
+                        PairCheck(nativeRoom==peer && Time.realtimeSinceStartupAsDouble<deadline,"map stream");
+                        if(peer.Reconnecting || localView==null)
+                        {
+                            since=Time.realtimeSinceStartup;
+                            first=sequence;
+                        }
+                        yield return null;
+                    }
+                }
+                var run=PairMapPings(host);
+                while(run.MoveNext())yield return run.Current;
+                yield break;
             }
             PairCheck(peer.Playing && localView.roster?.Length==2 && activeMap?.id==options.map,"duel roster or map");
             if(publicCode!=null && !host)

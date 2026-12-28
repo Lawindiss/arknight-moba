@@ -73,7 +73,7 @@ namespace AshLan
                 var map=localMatch.OpenReplay(meta);
                 if(info?.chunks==null||info.chunks.Length==0)throw new InvalidDataException("Empty replay");
                 arena.Configure(map);
-                battlefield=new Battlefield(arenaCamera,map,arena.Texture){Overview=true};
+                battlefield=new Battlefield(arenaCamera,map,arena.Texture){Overview=true,MinimapMedia=media};
                 replaySpeed=2;replayTeam="all";followId="";
                 library=false;playingReplay=folder;replayInfo=info;activeChunk=-1;pausedReplay=false;Seek(0);
             }catch(Exception e){CloseLocal();notice=e.Message;}

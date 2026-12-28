@@ -208,7 +208,7 @@ namespace AshLan
 
         void OpenBattlefield(MapData map,ArenaArt prepared=null)
         {
-            battlefield=new Battlefield(arenaCamera,map,arena.Texture,prepared){SmoothMovement=true};
+            battlefield=new Battlefield(arenaCamera,map,arena.Texture,prepared){SmoothMovement=true,MinimapMedia=media};
             // Input runs before the first HUD repaint. Both must use the same camera.
             FitBattleViewport(Screen.height/InterfaceScale);
         }
@@ -424,6 +424,7 @@ namespace AshLan
         {
             if(!focused)
             {
+                battlefield?.CancelMapPing();
                 cancelMovement=true;ResetCursorAttack();CancelPointerDrag();
                 if(playingReplay==null && !duelSetup && (localView!=null || rulesTraining!=null))EndCameraGesture();
             }
@@ -540,6 +541,7 @@ namespace AshLan
             Vector2 dir=blocked ? Vector2.zero : Vector2.ClampMagnitude(mobileTouches.Move + KeyboardDirection(), 1);
             if(movement.Read(dir,Time.unscaledTime,localTicks,blocked))
                 Order(new BattleOrder{type="move",x=dir.x,z=dir.y});
+            if(battlefield.ChoosingMapPing || pingInputFrame==Time.frameCount)return;
             if(!blocked && !TouchInterface && Input.GetKeyDown(KeyCode.M))largeMini=!largeMini;
             if (blocked || CancelDesktopInput(escape)) { ResetCursorAttack(); return; }
             bool learn=Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
@@ -565,7 +567,7 @@ namespace AshLan
         static Rect MiniRect(Rect area)
         {
             area=MobileSafe(area);
-            float size=Mathf.Min(112,Mathf.Round(area.height*.235f));
+            float size=Mathf.Min(136,Mathf.Floor(area.height*.25f));
             return new Rect(area.x+5,area.y+5,size,size);
         }
         void SkillKeyDown(int index,bool learn)
@@ -983,6 +985,12 @@ namespace AshLan
 
         void ReceiveNative(RoomMessage m)
         {
+            if(m.type=="mapPing")
+            {
+                if(m.team==options.team && m.order!=null && string.IsNullOrEmpty(localView?.winner))
+                    battlefield?.AddMapPing(m.order.i,new Vector2(m.order.x,m.order.z),Time.unscaledTime);
+                return;
+            }
             if(m.type=="welcome" || m.type=="lobby"){WarmRoom(nativeRoom.Map,m.seats);return;}
             if(m.type=="draft"){SetDraft(m.view);return;}
             if(m.type=="pick"||m.type=="confirm")

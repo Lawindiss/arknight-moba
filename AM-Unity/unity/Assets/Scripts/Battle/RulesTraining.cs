@@ -28,7 +28,7 @@ namespace AshLan
                 rulesTraining = new TrainingMatch(catalog, PreviewMap, PreviewSeat, 123);
                 trainingBaseRange = (float)catalog.GetHero("chen")["range"];
                 arena.Configure(map);
-                battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true };
+                battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true, MinimapMedia = media };
                 rulesClock = new FixedStepClock();
                 previousClockTime = ClockTime();
                 trainingState = null;
@@ -110,6 +110,7 @@ namespace AshLan
                 if (movement.AfterTick()) rulesTraining.Move(PreviewSeat, 0, 0);
             }
             if (steps > 0) SyncRulesTraining();
+            if(battlefield.ChoosingMapPing || pingInputFrame==Time.frameCount)return;
             if (Input.GetKeyDown(KeyCode.Escape)) previewMode = PreviewAim.None;
             if (Input.GetKeyDown(KeyCode.V)) PreviewOrder("attack");
             else if (ReadCursorAttack() && !previewAim && !Input.GetKeyDown(KeyCode.Q))

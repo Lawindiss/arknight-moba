@@ -15,10 +15,10 @@ namespace AshLan
         static StreamWriter androidPairLog;
         const string PairPrefix="ash-pair-";
 
-        static bool ClaimAndroidPair(string token,string root,out string path,out bool untilWin)
+        static bool ClaimAndroidPair(string token,string root,out string path,out bool untilWin,out bool mapPings)
         {
             path=null;
-            untilWin=false;
+            untilWin=mapPings=false;
             if(string.IsNullOrEmpty(root) || token==null || token.Length!=32)return false;
             foreach(char c in token)
                 if(!(c>='0' && c<='9' || c>='a' && c<='f'))return false;
@@ -26,21 +26,23 @@ namespace AshLan
             var request=new FileInfo(prefix+".request");
             var expected="ASH_ANDROID_PAIR/1 "+token;
             var extended=expected+" until-win";
-            if(!request.Exists || (request.Length!=expected.Length && request.Length!=extended.Length))return false;
+            var signals=expected+" map-pings";
+            if(!request.Exists || (request.Length!=expected.Length && request.Length!=extended.Length && request.Length!=signals.Length))return false;
             double age=(DateTime.UtcNow-request.LastWriteTimeUtc).TotalSeconds;
             if(age< -5 || age>120 ||
                 File.Exists(prefix+".partial") || File.Exists(prefix+".trace"))return false;
             string marker=File.ReadAllText(request.FullName);
-            if(marker!=expected && (marker!=extended || File.Exists(prefix+".png")))return false;
+            if(marker!=expected && marker!=signals && (marker!=extended || File.Exists(prefix+".png")))return false;
             request.Delete();
             path=prefix;
             untilWin=marker==extended;
+            mapPings=marker==signals;
             return true;
         }
 
-        static string OpenAndroidPair(out bool untilWin)
+        static string OpenAndroidPair(out bool untilWin,out bool mapPings)
         {
-            untilWin=false;
+            untilWin=mapPings=false;
             bool claimed=false;
             try
             {
@@ -49,7 +51,7 @@ namespace AshLan
                 using var intent=activity.Call<AndroidJavaObject>("getIntent");
                 if(!intent.Call<bool>("hasExtra","ashPairRun"))return null;
                 var token=intent.Call<string>("getStringExtra","ashPairRun");
-                if(!ClaimAndroidPair(token,Application.persistentDataPath,out string prefix,out untilWin))return null;
+                if(!ClaimAndroidPair(token,Application.persistentDataPath,out string prefix,out untilWin,out mapPings))return null;
                 claimed=true;
                 androidPairLog=new StreamWriter(new FileStream(prefix+".partial",
                     FileMode.CreateNew,FileAccess.Write,FileShare.None),new UTF8Encoding(false),16384);
@@ -87,7 +89,7 @@ namespace AshLan
 
         IEnumerator Start()
         {
-            var prefix=OpenAndroidPair(out bool untilWin);
+            var prefix=OpenAndroidPair(out bool untilWin,out bool mapPings);
             if(prefix==null)yield break;
             bool passed=false;
             int previousTimeout=Screen.sleepTimeout;
@@ -101,7 +103,7 @@ namespace AshLan
 #endif
                 var tag=Path.GetFileName(prefix).Substring(PairPrefix.Length,12);
                 PairTrace($"ASH_ANDROID_PAIR id={tag} version={Application.version} platform={Application.platform} il2cpp={il2cpp} graphics={SystemInfo.graphicsDeviceType} width={Screen.width} height={Screen.height}");
-                var run=RunNativePair(untilWin
+                var run=RunNativePair(mapPings?new[]{"-nativePairSmoke","guest","-pairMapPings"}:untilWin
                     ? new[]{"-nativePairSmoke","guest","-pairUntilWin"}
                     : new[]{"-nativePairSmoke","guest"});
                 while(true)

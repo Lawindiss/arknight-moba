@@ -338,6 +338,8 @@ namespace AshLan
                 !store && !score && !tactics && string.IsNullOrEmpty(localView.winner);
             bool touchScore=TouchInterface && score && localView!=null && string.IsNullOrEmpty(localView.winner);
             var pane=onField || touchScore ? new Rect(0,0,width,height) : BattlePanelBounds(width,height);
+            if((battlefield?.ChoosingMapPing==true || pingInputFrame==Time.frameCount) &&
+                Event.current.type==EventType.MouseDown)Event.current.Use();
             GUILayout.BeginArea(pane);
             if (rulesTraining != null)
                 DrawRulesTraining(pane.width, pane.height);
@@ -381,6 +383,7 @@ namespace AshLan
                 }
             }
             else if(room!=null || localMatch!=null)GUILayout.Label(notice);
+            if(onField || rulesTraining!=null)battlefield?.DrawMapPingWheel();
             GUILayout.EndArea();
         }
 

@@ -21,36 +21,51 @@ namespace AshLan
             var mini=new Rect(safe.x+5,safe.y+5,112,112);
             var layout=new MobileBattleLayout(safe,dock,mini);
             foreach(var r in new[]{panel,mini,dock,layout.Pad,layout.Attack,layout.Cancel,
-                layout.Skill(0),layout.Skill(1),layout.Skill(2)})
+                layout.Skill(0),layout.Skill(1),layout.Skill(2),layout.Skill(3)})
                 Check(r.x>=safe.x && r.y>=safe.y && r.xMax<=safe.xMax && r.yMax<=safe.yMax,"unsafe control "+r);
             Check(!layout.Pad.Overlaps(dock) && !layout.Attack.Overlaps(dock) &&
                 !layout.Skill(2).Overlaps(layout.Attack),"dock overlap");
             var targets=new[]{layout.Pad,layout.Attack,layout.LastHit,layout.Tower,layout.Cancel,
-                layout.Skill(0),layout.Skill(1),layout.Skill(2),layout.Zoom,layout.Follow};
+                layout.Skill(0),layout.Skill(1),layout.Skill(2),layout.Skill(3),layout.Zoom,layout.Follow};
             for(int i=0;i<targets.Length;i++)
             {
                 Check(safe.Contains(targets[i].min) && safe.Contains(targets[i].max) && !targets[i].Overlaps(dock),
                     "control outside safe area "+i);
                 for(int j=0;j<i;j++)Check(!targets[j].Overlaps(targets[i]),"touch overlap "+i+"/"+j);
             }
-            var live=new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),mini);
+            var live=new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),mini,true);
             var buttons=new[]{live.Summon(0),live.Summon(1),live.Utility(0),live.Utility(1),live.Shop,
-                live.Score,live.Menu,live.Expand,live.Pad,live.Attack,live.LastHit,live.Tower,live.Skill(0),live.Skill(1),live.Skill(2)};
+                live.Score,live.Menu,live.Expand,live.Pad,live.Attack,live.LastHit,live.Tower,live.Skill(0),live.Skill(1),live.Skill(2),live.Skill(3),live.Signal,live.Reinforce};
             for(int i=0;i<buttons.Length;i++)
             {
                 Check(safe.Contains(buttons[i].min) && safe.Contains(buttons[i].max),"button inset "+i);
                 for(int j=0;j<i;j++)Check(!buttons[j].Overlaps(buttons[i]),"control overlap "+i+"/"+j);
             }
-            for(int i=0;i<5;i++)
+            foreach(int slots in new[]{3,4})
             {
-                var key=i<3?live.Skill(i):live.Summon(i-3);
-                var edge=key.center+Vector2.right*(key.width*.57f);
-                Check(live.SpellAt(edge,3,true,true,out var summon)==(i<3?i:i-3) && summon==(i>=3),
-                    "skill rim capture "+i);
+                for(int i=0;i<slots+2;i++)
+                {
+                    var key=i<slots?live.Skill(i):live.Summon(i-slots);
+                    var edge=key.center+Vector2.right*(key.width*.57f);
+                    Check(live.SpellAt(edge,slots,true,true,out var summon)==(i<slots?i:i-slots) && summon==(i>=slots),
+                        "skill rim capture "+i+" with "+slots+" skills");
+                }
+                foreach(var other in new[]{live.Attack,live.Tower,live.LastHit,live.Learn(0),live.Learn(1),
+                    live.Learn(2),live.Utility(0),live.Utility(1),live.Mini,live.Shop,live.Menu,live.Cancel})
+                    Check(live.SpellAt(other.center,slots,true,true,out _)<0,"skill stole neighbouring control");
             }
-            foreach(var other in new[]{live.Attack,live.Tower,live.LastHit,live.Learn(0),live.Learn(1),
-                live.Learn(2),live.Utility(0),live.Utility(1),live.Mini,live.Shop,live.Menu,live.Cancel})
-                Check(live.SpellAt(other.center,3,true,true,out _)<0,"skill stole neighbouring control");
+            var extra=live.Skill(3).center;
+            Check(live.SpellAt(extra,3,true,true,out _)<0,"invisible fourth slot took a world tap");
+            foreach(var direction in new[]{Vector2.left,Vector2.up,Vector2.right,Vector2.down})
+            {
+                var state=new MobileTouchState();
+                var down=new[]{new BattleTouch(1,TouchPhase.Began,extra)};
+                var up=new[]{new BattleTouch(1,TouchPhase.Ended,extra+direction*52)};
+                Check(state.Read(live,down,1,false,4,true,true)==MobileAction.Aim && state.Slot==3,
+                    "fourth skill not selected");
+                Check(state.Read(live,up,1,true,4,true,true)==MobileAction.Cast && state.Slot==3,
+                    "fourth skill swipe lost");
+            }
             var upper=MobileBattleLayout.ToGui(new Vector2(cutout.xMin,cutout.yMax),height,scale);
             Check(upper==safe.min,"bottom-left pixel to top-left GUI conversion");
             return layout;
@@ -63,8 +78,47 @@ namespace AshLan
             return result+", camera projection, shop, scoreboard, tactics and queued orders";
         }
 
+        static void VerifyExitGestures()
+        {
+            var press=new BattleExitPress();
+            var stay=new Rect(240,170,170,44);
+            var leave=new Rect(52,170,170,44);
+            var none=BattleExitPress.Action.None;
+            var end=BattleExitPress.Action.Leave;
+            BattleExitPress.Action Read(TouchPhase phase,float t,Vector2 p,int finger=3)=>
+                press.Read(finger,phase,p,t,stay,leave);
+            var at=leave.center;
+            Check(Read(TouchPhase.Ended,1,at)==none,"stray release");
+            Read(TouchPhase.Began,0,at);
+            Check(Read(TouchPhase.Ended,BattleExitPress.Duration-.01f,at)==none,"early release");
+            Read(TouchPhase.Began,0,at);
+            Check(Read(TouchPhase.Ended,BattleExitPress.Duration,at)==end,"minimum hold");
+            for(int i=0;i<4;i++)
+            {
+                Check(Read(TouchPhase.Began,i,at)==none,"exit on press");
+                Check(Read(TouchPhase.Ended,i+.3f,at)==none,"accumulated short presses");
+            }
+            Read(TouchPhase.Began,0,at);
+            Read(TouchPhase.Moved,.6f,stay.center);
+            Check(Read(TouchPhase.Ended,2,at)==none,"slide off and back");
+            Read(TouchPhase.Began,0,at);
+            Check(Read(TouchPhase.Ended,1,at,4)==none,"different finger");
+            Read(TouchPhase.Began,0,at);
+            Check(Read(TouchPhase.Canceled,1,at)==none && Read(TouchPhase.Ended,2,at)==none,"system cancel");
+            Read(TouchPhase.Began,0,at);
+            leave.x+=3;
+            Check(Read(TouchPhase.Ended,1,at)==none,"window resized");
+            Read(TouchPhase.Began,0,stay.center);
+            Check(Read(TouchPhase.Ended,.03f,stay.center)==BattleExitPress.Action.Stay,"resume tap");
+            Read(TouchPhase.Began,0,at);
+            Check(Read(TouchPhase.Stationary,2,at)==none && press.Progress(2)==1,"release required");
+            Check(Read(TouchPhase.Ended,2,at)==end && Read(TouchPhase.Ended,3,at)==none,"exactly one leave");
+            Debug.Log("EXIT_GESTURES_PASS tap drag finger cancel resize stay hold release");
+        }
+
         public static string VerifyGestures()
         {
+            VerifyExitGestures();
             Landscape(800,480,new Rect(0,0,800,480));
             Landscape(1920,1080,new Rect(0,0,1830,1080));
             Landscape(2048,1536,new Rect(0,36,2048,1500));
@@ -78,6 +132,19 @@ namespace AshLan
             var world=layout.Safe.center;
             var button=layout.Skill(1).center;
             var drag=button+Vector2.up*52;
+            state.FixedStick=true;
+            Read(false,Down(5,layout.Pad.center));
+            Read(false,Move(5,right+Vector2.right*70));
+            Check(state.StickCenter==layout.Pad.center && state.Move==Vector2.right,"fixed joystick");
+            Read(false,Up(5,right));
+            state.FixedStick=false;
+            state.CompactAim=true;
+            Check(Read(false,Down(5,button))==MobileAction.Aim,"compact aim initial hit");
+            Read(true,Move(5,button+Vector2.up*38));
+            Check(state.DragRadius==38 && Mathf.Abs(state.AimDelta.magnitude-52)<.01f,"compact aim full range");
+            Check(Read(true,Up(5,layout.Cancel.center))==MobileAction.Cancel,"compact cancel");
+            state.CompactAim=false;
+            state.Reset();
             Check(Read(false,Down(4,right),Down(8,layout.Pad.center))==MobileAction.None &&
                 state.Move==Vector2.right,"occupied pad leaked a field order");
             Check(Read(false,Move(8,layout.Pad.center))==MobileAction.None &&
@@ -171,6 +238,29 @@ namespace AshLan
                 Sample(7.02f,Move(1,layout.Mini.center),Down(3,button))==MobileAction.Aim,
                 "minimap held while pressing skill");
             state.Reset();
+            MobileAction Ping(float now,params BattleTouch[] samples)=>state.Read(layout,samples,samples.Length,false,4,
+                extended:true,sampleTime:now,allowPan:true,allowPings:true);
+            var pin=layout.Mini.center;
+            Check(Ping(8,Down(1,pin))==MobileAction.MapHold && Ping(8.1f,Up(1,pin))==MobileAction.Minimap,
+                "short map tap");
+            Check(Ping(9,Down(1,pin))==MobileAction.MapHold &&
+                Ping(9.1f,Move(1,pin+Vector2.right*20))==MobileAction.Minimap &&
+                Ping(9.7f,Move(1,pin))==MobileAction.Minimap,"map drag armed a ping");
+            Check(Ping(10,Down(2,pin),Down(4,right))==MobileAction.MapHold &&
+                Ping(10.29f,Move(4,right),Move(2,pin))==MobileAction.MapHold &&
+                Ping(10.31f,Move(4,right),Move(2,pin+Vector2.one))==MobileAction.PingWheel &&
+                Ping(10.5f,Up(2,pin+Vector2.right*40),Move(4,right))==MobileAction.PingRelease &&
+                state.MapTarget==pin && state.Move==Vector2.right,"steer and ping");
+            Check(Ping(11,Down(3,layout.Signal.center))==MobileAction.MapHold &&
+                Ping(11.4f,Move(3,layout.Signal.center))==MobileAction.MapHold &&
+                Ping(11.6f,Move(3,world))==MobileAction.MapHold &&
+                Ping(11.91f,Move(3,world))==MobileAction.PingWheel &&
+                Ping(12,new BattleTouch(3,TouchPhase.Canceled,world))==MobileAction.None,"drag signal and OS cancel");
+            Ping(13,Down(3,pin));Ping(13.4f,Move(3,pin));
+            Check(Ping(13.5f,Down(5,button),Move(3,pin))==MobileAction.Aim && !state.HoldingMap,
+                "skill must take priority over pending map gesture");
+            Debug.Log("TOUCH_PING_PASS tap, drag, 300ms hold, signal drag, two fingers, cancel, skill priority");
+            state.Reset();
             var diagonal=MobileTouchState.GroundOffset(new Vector2(18,-18),20,.8f);
             Check(Mathf.Abs(diagonal.x-diagonal.y*.8f)<.001f && diagonal.magnitude<20,"camera pitch and partial range");
 
@@ -194,13 +284,28 @@ namespace AshLan
             for(int i=0;i<1800;i++)Check(!stats.Read(i/60.0,i,i==2?2:0,out _),"premature frame report");
             Check(stats.Read(30,1800,0,out var sample) && sample.elapsedMs==30000 && sample.rendered==1800 &&
                 sample.updates==1800 && sample.touches==2 && sample.p95Ms==17 && sample.long50==0,"frame timing window");
+            var quality=new MobileRenderBudget();
+            var fast=sample;
+            var slow=new MobileFrameStats.Sample{elapsedMs=30000,updates=900,p95Ms=37};
+            quality.Observe(slow);
+            Check(!quality.TryReduce(2400,1080,false,out _,out _),"single spike reduced resolution");
+            quality.Observe(fast);
+            quality.Observe(slow);
+            Check(!quality.TryReduce(2400,1080,false,out _,out _),"healthy window must reset budget");
+            quality.Observe(slow);
+            Check(!quality.TryReduce(2400,1080,true,out _,out _),"resize during drag");
+            Check(quality.TryReduce(2400,1080,false,out int w,out int h) && w==2000 && h==900,"900p step");
+            quality.Observe(slow);quality.Observe(slow);
+            Check(quality.TryReduce(w,h,false,out int lowW,out int lowH) && lowW==1600 && lowH==720,"720p step");
+            quality.Observe(slow);quality.Observe(slow);
+            Check(!quality.TryReduce(lowW,lowH,false,out _,out _),"render budget floor");
             stats.Activation(true);
             stats.Activation(false);
             Check(!stats.Read(95,1900,0,out _),"resume must discard background elapsed time");
             for(int i=1;i<300;i++)stats.Read(95+i/10.0,1900+i,1,out _);
             Check(stats.Read(125,2150,0,out sample) && sample.rendered==250 && sample.updates==300 &&
                 sample.interruptions==1 && sample.resumes==1 && sample.long50==300,"render versus update count");
-            return "Mobile input passed: 4 landscape layouts, two fingers, 3 skills x 4 directions, cancel, occlusion and resume";
+            return "Mobile input passed: 4 landscape layouts, two fingers, 3 skills and fourth command in all 4 directions, cancel, occlusion and resume";
         }
     }
 
@@ -219,6 +324,10 @@ namespace AshLan
             void Frame(params BattleTouch[] touches)=>client.ApplyMobileTouches(area,client.TouchLayout(area),touches,touches.Length);
             try
             {
+                var ranks=new Unit{skillLv=new[]{0,5,2},passiveLv=1};
+                Check(NextRankLevel(ranks,0)==1 && NextRankLevel(ranks,1)==0 &&
+                    NextRankLevel(ranks,2)==16 && NextRankLevel(ranks,3)==3,"skill rank requirements");
+                Check(NextRankLevel(ranks,-1)==0 && NextRankLevel(ranks,4)==0,"invalid skill slot");
                 using var field=new Battlefield(camera,new MapData{half=80},Texture2D.whiteTexture);
                 // A stationary fixture keeps both the authoritative position
                 // and the rendered feet fixed while testing the real camera.
@@ -305,6 +414,92 @@ namespace AshLan
                 Frame(pressed);
                 Release(12,layout.Cancel.center);
                 Check(client.pendingOrders.Count==0 && client.aiming==null,"cancel beats auto aim");
+                Frame(pressed);
+                other.alive=false;
+                Release(12,start);
+                Check(client.pendingOrders.Count==0 && client.aiming==null &&
+                    client.cooldownTip.Contains("失效"),"invalidated touch lock switched to a minion");
+                other.alive=true;
+#if UNITY_STANDALONE_WIN
+                client.touchLayoutSmoke=true;
+                var savedCatalog=client.frontCatalog;
+                var ult=layout.Skill(2).center;
+                var oldCd=hero.skillCd;
+                hero.hero="eyja";
+                client.frontCatalog=new MatchCatalog{heroes=new[]{new ContentEntry{id="eyja",aim=new[]{
+                    guide,guide,new AimShape{shape="self"}}}}};
+                hero.spring125=new SpringState125();
+                hero.skillCd=new float[3];
+                tower.range=7;
+                Check(field.BuildingRing78(tower,hero,false,default,out _),"touch tower range without hover");
+                tower.x=35;
+                Check(!field.BuildingRing78(tower,hero,false,default,out _),"far tower ring without hover");
+                tower.x=8;tower.range=0;
+                Frame();Tap(12,ult);
+                Check(client.CurrentAim(2)?.shape=="line" && client.CurrentAim(2).range==18,"spring aim strip");
+                Release(12,ult+direction);
+                var rush=Next();
+                Check(rush.type=="skill" && rush.i==2 && rush.p.x>0,"touch rush direction");
+                hero.skillCd[2]=60;
+                hero.spring125.phase=2;hero.spring125.end=fight.time+5;
+                Frame();Tap(12,ult);Release(12,ult);
+                var mount=Next();
+                Check(mount.type=="skill" && mount.i==2 && mount.p.x==hero.x && mount.p.z==hero.z,
+                    "touch ride ignores first cast cooldown");
+                hero.spring125.phase=3;
+                Frame();Tap(12,ult);Release(12,ult);
+                Check(client.pendingOrders.Count==0 && client.aiming==null,"repeat mount while riding");
+                hero.spring125=null;hero.skillCd=oldCd;
+                Debug.Log("SPRING_TOUCH_PASS tower range, aimed rush, ride and cooldown");
+                hero.hero="viviana";
+                client.frontCatalog=new MatchCatalog{heroes=new[]{new ContentEntry{id="viviana",aim=new[]{
+                    guide,guide,new AimShape{shape="circle",range=22,radius=7}}}}};
+                Frame();
+                Tap(12,ult);
+                client.aimedAt-=.5f;
+                Release(12,ult+direction);
+                Check(Next().p.hold,"held mobile charge not passed");
+                Frame();
+                Tap(12,ult);
+                Release(12,ult+direction);
+                Check(!Next().p.hold,"quick cast reused previous hold");
+                Frame();
+                Tap(12,ult);
+                client.aimedAt-=.5f;
+                Release(12,layout.Cancel.center);
+                Check(client.pendingOrders.Count==0,"cancelled charge sent");
+                Frame();
+                hero.hero="skadi";
+                hero.skadi210=new SkadiState{eStage=1,eWindowRemaining=1,eNextIn=.12f};
+                client.frontCatalog=new MatchCatalog{heroes=new[]{new ContentEntry{id="skadi",aim=new[]{guide,guide,guide}}}};
+                Frame(pressed);
+                Release(12,start+direction);
+                Check(client.pendingOrders.Count==0 && client.waitingCast!=null,"touch follow-up did not wait");
+                hero.skadi210.eNextIn=0;fight.time+=.15f;
+                client.SendReadyFollowUp();
+                Check(Next().i==1 && client.waitingCast==null,"touch follow-up not dispatched");
+                hero.skadi210=null;
+                hero.hero="dusk";
+                hero.skillStock=new SkillStock{edgeTime=5.2f,q=1,qMax=2,qNext=1};
+                var hint=client.OperatorStatus(hero);
+                Check(hint.Contains("工笔入化") && ReferenceEquals(hint,client.OperatorStatus(hero)),"stable snapshot label");
+                hero.skillStock.edgeTime=0;fight.time+=6;
+                Check(client.OperatorStatus(hero).Contains("下次补充"),"expired attack hint lingered across snapshots");
+                hero.skillStock.edgeTime=5.2f;fight.time-=6;
+                Check(client.OperatorStatus(hero)==hint,"rewinding did not restore attack hint");
+                var replaced=new Unit{id=hero.id,alive=true,hero=hero.hero,skillStock=new SkillStock()};
+                Check(client.OperatorStatus(replaced)==null,"same-time correction reused old attack hint");
+                hero.skillStock=null;
+                Debug.Log("SKILL_STATUS_PASS same snapshot, expiry, rewind, replacement");
+                hero.hero="wisdel";hero.range=15.5f;
+                Check(field.MobileAimPointer(area,hero.id,new AimShape{shape="area"},direction,out var shadow) &&
+                    field.TryGroundPoint(area,shadow,out var tile) && Mathf.Abs(tile.x-hero.x-15.5f)<.01f,"mobile shadow range");
+                hero.hero="chen";hero.range=8;
+                client.frontCatalog=savedCatalog;
+                client.touchLayoutSmoke=false;
+                Frame();
+                Debug.Log("TOUCH_FOLLOW_UP_PASS held, quick, cancel, follow-up, shadow range");
+#endif
                 client.BattleHotkey("skill",1);
                 client.BeginDesktopSuggestion(area.center);
                 Check(client.pendingOrders.Count==0 && client.desktopSuggestion==other,"PC waits for confirmation");
@@ -458,7 +653,11 @@ namespace AshLan
                 Debug.Log("TOUCH_SUMMON_PASS aim, drag, steering, cancel, target, self and cooldown");
                 Tap(6,layout.Summon(0).center);
                 Check(client.aiming==null && client.pendingOrders.Count==0,"summoner cooldown");
-                foreach(var hud in new[]{layout.Expand,layout.Menu,layout.Shop,layout.Score})
+                Check(layout.Reinforce.width==0,"hidden reinforcement shortcut consumed field");
+                fight.cost=new TeamCost{A=49,E=500};
+                layout=client.TouchLayout(area);
+                Check(layout.Reinforce.width>0 && layout.PanelButton(layout.Reinforce.center),"reinforcement hit area");
+                foreach(var hud in new[]{layout.Expand,layout.Menu,layout.Shop,layout.Score,layout.Reinforce})
                     Tap(8,hud.center);
                 Check(client.pendingOrders.Count==0,"HUD taps leaked into movement");
                 void PanelTap(Vector2 point)
@@ -478,9 +677,38 @@ namespace AshLan
                 Check(client.store,"shop while steering");
                 client.SwitchPanel(BattlePanel.None);
                 Frame();
+                PanelTap(layout.Reinforce.center);
+                Check(client.tactics && !client.store && client.pendingOrders.Count==0,"opening reinforcements spent team fees");
+                client.SwitchPanel(BattlePanel.None);
+                Frame();
+                Check(!new ReinforcementState(fight,true).CanBuy(0) &&
+                    new ReinforcementState(fight,false).CanBuy(1),"wrong team pool");
+                fight.cost.A=500;
+                foreach(int i in new[]{0,1,2,3})
+                {
+                    fight.time=Reinforcements[i].unlock;
+                    Check(new ReinforcementState(fight,true).CanBuy(i),"tier did not unlock "+i);
+                    if(fight.time<=0)continue;
+                    fight.time-=.05f;
+                    Check(!new ReinforcementState(fight,true).CanBuy(i),"premature tier unlock "+i);
+                }
+                fight.time=5;
+                fight.cost.readyA=5.05f;
+                Check(!new ReinforcementState(fight,true).CanBuy(0),"shared cooldown");
+                fight.cost.readyA=5;
+                fight.cost.pending=new QueuedReinforcements{A=new ReinforcementOrder{tier=50}};
+                Check(!new ReinforcementState(fight,true).CanBuy(1) && new ReinforcementState(fight,false).CanBuy(1),
+                    "shared queue crossed teams");
+                fight.cost.pending=null;
+                fight.training176=new TrainingView{controls=new TrainingControls{minions=false}};
+                Check(!new ReinforcementState(fight,true).CanBuy(0),"paused training wave");
+                fight.training176=null;
                 Tap(1,layout.Zoom.center);
                 Check(client.largeMini && client.BattleMini(area).width>layout.Mini.width,"enlarge map");
                 var enlarged=client.TouchLayout(area);
+                Check(enlarged.Safe.Contains(enlarged.Reinforce.max) && !enlarged.Reinforce.Overlaps(enlarged.Mini) &&
+                    !enlarged.Reinforce.Overlaps(enlarged.Shop) && !enlarged.Reinforce.Overlaps(enlarged.Pad),
+                    "reinforcement shortcut overlapped enlarged map controls");
                 Tap(1,enlarged.Mini.center+Vector2.right*20);
                 var first=camera.transform.position;
                 Frame(new BattleTouch(1,TouchPhase.Moved,enlarged.Mini.center-Vector2.right*20));
@@ -524,6 +752,38 @@ namespace AshLan
                 Frame(new BattleTouch(4,TouchPhase.Ended,firing.point));
                 Check(client.pendingOrders.Count==0,"releasing during cooldown must stop repeat fire");
                 Frame();fight.time+=1;
+                hero.basicAttackCd199=.1f;
+                Frame(firing);Release(4,firing.point);
+                Check(client.pendingOrders.Count==0 && client.queuedTouchTarget==other.id,"tap near cooldown must buffer");
+                fight.time+=.1f;hero.basicAttackCd199=0;
+                Frame();Frame();
+                Check(Next().target==other.id && client.pendingOrders.Count==0,"one buffered tap must send once");
+                fight.time+=1;hero.basicAttackCd199=.12f;
+                Frame(firing);Release(4,firing.point);
+                other.alive=false;hero.basicAttackCd199=0;fight.time+=.12f;Frame();
+                Check(client.pendingOrders.Count==0 && client.queuedTouchTarget==null,"lost target switched to creep");
+                other.alive=true;fight.time+=1;hero.basicAttackCd199=.1f;
+                Frame(firing);Release(4,firing.point);hero.basicAttackCd199=0;fight.time+=.4f;Frame();
+                Check(client.pendingOrders.Count==0 && client.queuedTouchTarget==null,"late attack after stale tap");
+                Debug.Log("TOUCH_BUFFER_PASS ready, stale, lost target and no duplicate");
+#if UNITY_STANDALONE_WIN
+                var mouseAtHero=field.SmokeTorso(area,other.id);
+                var mouseAtCreep=field.SmokeTorso(area,creep.id);
+                hero.basicAttackCd199=.1f;
+                Check(client.CursorTarget(area,mouseAtHero,hero.id)==null && client.bufferedCursorTarget==other.id,
+                    "cursor tap did not remember the enemy");
+                client.ApplyBattlePress(1,new Point{x=3,z=0},null);
+                Check(Next().type=="moveTo" && client.resumeBufferedMove,"cursor steering order");
+                client.CancelPointerDrag();
+                hero.basicAttackCd199=0;fight.time+=.1f;
+                Check(client.CursorTarget(area,mouseAtCreep,hero.id)==other,"steering changed queued cursor attack");
+                hero.basicAttackCd199=.1f;
+                client.CursorTarget(area,mouseAtHero,hero.id);
+                other.alive=false;hero.basicAttackCd199=0;fight.time+=.1f;
+                Check(client.CursorTarget(area,mouseAtCreep,hero.id)==null,"lost cursor target switched to creep");
+                other.alive=true;client.ResetCursorAttack();
+                Debug.Log("CURSOR_BUFFER_PASS steer without retargeting and drop dead targets");
+#endif
                 var near=firing.point+Vector2.right*18;
                 var far=firing.point+Vector2.right*48;
                 Frame(firing,moving);

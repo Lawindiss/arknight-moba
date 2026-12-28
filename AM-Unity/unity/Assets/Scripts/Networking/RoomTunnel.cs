@@ -30,33 +30,38 @@ namespace AshLan
         readonly TcpListener guest;
         int slots;
         volatile string failure;
-        internal string Code {get;}
+        internal string Code {get;private set;}
         internal string Failure=>failure;
+        internal const string MissingRelay="请安装含国内中继的版本";
+        internal string JoinFailure=>Domestic?"国内房间连接失败，请核对房号和客户端版本":
+            "普通中继可能已满或网络不可用，请核对房号和房间人数";
         internal volatile string Stage="正在连接中继";
         internal bool Ready=>Volatile.Read(ref slots)>0;
         internal int GuestPort=>((IPEndPoint)guest.LocalEndpoint).Port;
 
-        internal static string NewCode(bool domestic=false)
+        internal static string NewCode(bool domestic=false,bool personal=false)
         {
             using var rng=RandomNumberGenerator.Create();
             var bytes=new byte[4];
             uint n;
-            // Reserve the 9 prefix for the private domestic endpoint.
-            do {rng.GetBytes(bytes);n=BitConverter.ToUInt32(bytes,0);} while(n>=4240000000u);
-            return (domestic?90000000u+n%10000000u:10000000u+n%80000000u)
+            // The host expands its private 8-prefixed seed only after Sakura assigns a route.
+            do {rng.GetBytes(bytes);n=BitConverter.ToUInt32(bytes,0);} while(n>=4200000000u);
+            return (domestic?90000000u+n%10000000u:personal?80000000u+n%10000000u:10000000u+n%70000000u)
                 .ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        internal static bool Valid(string code)
+        internal static bool Valid(string code,bool hosting=false)
         {
-            if(code==null || code.Length!=Digits || code[0]=='0')return false;
+            if(string.IsNullOrEmpty(code) || code[0]=='0')return false;
+            bool directInvite=code[0]=='8' && !hosting;
+            if(code.Length!=(directInvite?PersonalDigits:Digits))return false;
             foreach(char c in code)if(c<'0' || c>'9')return false;
-            return true;
+            return !directInvite || TryPersonalRoute(code,out _,out _);
         }
 
         internal RoomTunnel(string code,int hostPort)
         {
-            if(!Valid(code))throw new ArgumentException("请输入 8 位公网房间号");
+            if(!Valid(code,hostPort!=0))throw new ArgumentException(InvalidCode);
             Code=code;
 #if UNITY_EDITOR
             if(code[0]=='9' && NativeRoom.TestRelayPort>0)
@@ -66,15 +71,29 @@ namespace AshLan
             }
             else
 #endif
-            if(code[0]=='9' && HasRelay)
+            if(code[0]=='9')
             {
+                // Never send a domestic invite through the ordinary broker.
+                if(!HasRelay)throw new InvalidOperationException(MissingRelay);
                 if(hostPort!=0 && !CanHostDomestic)throw new InvalidOperationException("本机未配置国内节点");
                 relayHost=endpointHost;
                 relayPort=endpointPort;
             }
-            using var hash=SHA256.Create();
-            var digest=hash.ComputeHash(Encoding.ASCII.GetBytes("ash-lt-v1/"+code));
-            name="ash-"+BitConverter.ToString(digest,0,10).Replace("-","").ToLowerInvariant();
+            else if(code[0]=='8')
+            {
+                if(hostPort==0)
+                {
+                    if(!TryPersonalRoute(code,out var host,out relayPort))
+                        throw new ArgumentException(InvalidCode);
+                    relayHost=host;
+                }
+            }
+            else
+            {
+                using var hash=SHA256.Create();
+                var digest=hash.ComputeHash(Encoding.ASCII.GetBytes("ash-lt-v1/"+code));
+                name="ash-"+BitConverter.ToString(digest,0,10).Replace("-","").ToLowerInvariant();
+            }
             stop=lifetime.Token;
             gamePort=hostPort;
             if(hostPort==0)
@@ -89,7 +108,8 @@ namespace AshLan
         {
             try
             {
-                if(Domestic)
+                if(PersonalHost)await RunPersonalHost();
+                else if(Domestic)
                 {
                     if(guest==null)await RunDomesticHost();
                     else await JoinDomestic();
@@ -97,10 +117,16 @@ namespace AshLan
                 else if(guest==null)await Host();
                 else await Join();
             }
+            catch(RelayBindingException e) when(!stop.IsCancellationRequested)
+            {
+                failure=e.Message;
+            }
             catch(Exception e) when(!stop.IsCancellationRequested)
             {
-                failure=Domestic?(guest==null?"国内节点连接失败，请检查樱花隧道或改用普通中继":"国内房间连接失败，请核对号码和客户端版本"):
-                    (guest==null?"公网建房失败，请重建房间":"无法加入，请检查房间号和网络")+" ("+e.GetType().Name+")";
+                failure=guest!=null?JoinFailure:
+                    PersonalHost?"个人中继建房失败，请检查樱花隧道和国内节点连接":
+                    Domestic?"国内节点连接失败，请检查樱花隧道或改用普通中继":
+                    "公网建房失败，请重建房间 ("+e.GetType().Name+")";
             }
             catch(Exception) when(stop.IsCancellationRequested) {}
             finally { guest?.Stop(); }

@@ -4,6 +4,20 @@ using UnityEngine;
 
 namespace AshLan
 {
+    // Zero is unknown or out of brush. Negative is covered. Positive is seconds of attack exposure.
+    public partial class Snapshot
+    {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        public LateGold29[] lateIncome29;
+#endif
+        public int brush34;
+        internal static string BrushHint34(int state,bool inside)
+        {
+            if(!inside || state==0)return null;
+            return state<0?"隐蔽":state==1?"暴露 1 秒":state==2?"暴露 2 秒":"暴露 "+state+" 秒";
+        }
+    }
+
     // A Unity scene in server X/Z space. Character sheets use the poses exported
     // from the project's own active skeleton/atlas bindings.
     public sealed partial class Battlefield : IDisposable
@@ -37,9 +51,11 @@ namespace AshLan
         {
             public GameObject root;
             public SpriteRenderer image;
+            public RedPose red;
             public SpriteRenderer shadow;
             public string art;
             public readonly OperatorMotion motion=new OperatorMotion();
+            public SummonPose companion;
             public NeutralMotion neutral;
             public int spawnVersion;
             public Unit unit;
@@ -78,6 +94,7 @@ namespace AshLan
         readonly ArenaArt layout;
         readonly Transform defences;
         readonly ArenaRelief relief;
+        readonly ArenaAtmosphere atmosphere;
         readonly Dictionary<string,Sheet> sheets=new Dictionary<string,Sheet>();
         // A live match and a replay may own distinct sprites over the same imported atlas.
         static readonly Dictionary<Texture2D,int> neutralAtlasUsers=new Dictionary<Texture2D,int>();
@@ -100,30 +117,78 @@ namespace AshLan
         readonly float previousSize;
         readonly float extent;
         readonly float halfX,halfZ;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // Visual feathering only. The host still determines visibility.
+        const int FogSize=144;
+#else
         const int FogSize=192;
+#endif
         readonly Texture2D fog;
         readonly Sprite fogSprite;
         Sprite contactShadow;
         readonly Color32[] fogPixels=new Color32[FogSize*FogSize];
         readonly float[] fogDistanceX=new float[FogSize];
         readonly float[] fogLight=new float[FogSize*FogSize];
+        bool fogUploaded,fogClear;
         float nextFog;
         Vector2 fogOrigin;
         bool selfInBrush;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // The PC simulation projects enemy ground activations as a visible minion point.
+        // Keep that condition for the rest of the effect, including polygon brush.
+        bool GearGroundVisible119(float x,float z,WorldEffect[] sources)
+        {
+            if(sources==null||sources.Length==0)return false;
+            Brush hide=null;
+            foreach(var brush in brushes)
+                if(brush!=null&&InsideBrush(brush,x,z)){hide=brush;break;}
+            if(hide==null)return true;
+            foreach(var src in sources)
+            {
+                if(src==null || !(src.r>=0&&src.r<1024))continue;
+                double dx=(double)src.x-x,dz=(double)src.z-z;
+                double d=dx*dx+dz*dz;
+                if(d<=(double)src.r*src.r && (InsideBrush(hide,src.x,src.z)||
+                    src.detectR>0 && d<=(double)src.detectR*src.detectR))return true;
+            }
+            return false;
+        }
+#endif
+        internal string BrushCaption34=>Snapshot.BrushHint34(current?.brush34??0,selfInBrush);
         float attackRangeUntil;
         float lastCursorShot=float.NegativeInfinity;
+        string lastCursorTarget;
         Snapshot current;
         string lastTeam;
         readonly VivianaPresentation effects;
         readonly SkillPresentation skills;
+        internal bool ReduceFlashes
+        {
+            get=>skills.ReduceFlashes;
+            set
+            {
+                skills.ReduceFlashes=value;
+                lastAnimatedElapsed=-1;
+            }
+        }
         readonly BattleEffectPool impacts;
         readonly List<CombatEvent> hits=new List<CombatEvent>();
         readonly HashSet<int> hitIds=new HashSet<int>();
         readonly HashSet<string> recentVictims=new HashSet<string>();
 
+        static bool IsLegacySanctuary(MapData map)=>map.id=="sanctuary-forest-185" &&
+            map.unityJungle!=MapData.SanctuaryLayout && !map.GrandSanctuary;
+
+        internal static ArenaArt AuthoredArena(MapData map)
+        {
+            if(string.IsNullOrEmpty(map.id) || IsLegacySanctuary(map))return null;
+            var asset=Resources.Load<GameObject>("Battlefields/"+map.id);
+            return asset==null?null:asset.GetComponent<ArenaArt>();
+        }
+
         public Battlefield(Camera camera,MapData map,Texture2D floor) : this(camera,map,floor,null) {}
 
-        internal Battlefield(Camera camera,MapData map,Texture2D floor,ArenaArt prepared)
+        internal Battlefield(Camera camera,MapData map,Texture2D floor,ArenaArt prepared,bool webRoom=false)
         {
             this.camera=camera;artMap=map.id;
             brushes=map.brushes??Array.Empty<Brush>();
@@ -152,9 +217,8 @@ namespace AshLan
             SpriteRenderer ground;
             // Web matches and earlier replays share this id with different geometry.
             bool sanctuary=map.id=="sanctuary-forest-185";
-            bool legacySanctuary=sanctuary && map.unityJungle!=MapData.SanctuaryLayout && !map.GrandSanctuary;
-            var asset=legacySanctuary || string.IsNullOrEmpty(map.id)?null:Resources.Load<GameObject>("Battlefields/"+map.id);
-            var prefab=asset==null?null:asset.GetComponent<ArenaArt>();
+            bool legacySanctuary=IsLegacySanctuary(map);
+            var prefab=AuthoredArena(map);
             if(prefab!=null)
             {
                 if(prepared!=null && prepared.mapId==map.id)
@@ -175,7 +239,7 @@ namespace AshLan
                     // their combat silhouette and the original screen-space size.
                     foreach(Transform marker in layout.structures)marker.localScale/=factor;
                     // Preserve the pavilion footprints only in layout 5 recordings.
-                    var kit=Resources.Load<GameObject>(map.Tideworks?"Relief/Tideworks":map.WideMid?"Relief/WideFord":map.ReedFord?"Relief/ReedFord":"Relief/Sundial");
+                    var kit=Resources.Load<GameObject>(map.DistrictPath);
                     if(kit!=null)
                     {
                         var details=UnityEngine.Object.Instantiate(kit,relief.transform,false);
@@ -234,20 +298,43 @@ namespace AshLan
                 ground.transform.localScale=new Vector3(2*hx/floor.width,2*hz/floor.height,1);
                 ground.sortingOrder=-30000;
             }
+            ordinaryGround=ground;
+#if UNITY_STANDALONE_WIN
+            if(ExpandedDuel(map,hx,hz))
+            {
+                duelStyle=DuelArt220.Choice;
+                pendingDuelPlates=duelStyle==DuelArt220.Steel;
+            }
+#endif
             effects=new VivianaPresentation(scene.transform,camera,Height);
             skills=new SkillPresentation(scene.transform,camera,Height);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            skills.ItemGroundVisible119=GearGroundVisible119;
+#endif
+#if UNITY_STANDALONE_WIN
+            skills.laserHeight51=LaserHeight51;
+#endif
             impacts=new BattleEffectPool(scene.transform,"Hit sparks",overlay:true);
             leashPool=new BattleEffectPool(scene.transform,"Camp boundary",overlay:true);
             leashHeight=Height;
             fog=new Texture2D(FogSize,FogSize,TextureFormat.RGBA32,false);
             fog.wrapMode=TextureWrapMode.Clamp;
+            if(layout!=null)
+                atmosphere=ArenaAtmosphere.Create(scene.transform,map,layout,relief,fog);
             if(relief!=null)
             {
                 if(sanctuary && !legacySanctuary)
-                    minimapChart=Resources.Load<Texture2D>(map.Tideworks?"Relief/Tideworks/Minimap":map.WideMid?"Relief/WideFord/Minimap":"Relief/"+map.id+"/Minimap");
-                relief.BindFog(fog,map.WideMid,map.Tideworks);
+                    minimapChart=Resources.Load<Texture2D>((map.WideMid?map.DistrictPath:"Relief/"+map.id)+"/Minimap");
+                relief.BindFog(fog,map);
                 return;
             }
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(webRoom && legacySanctuary && map.unityJungle==0)
+            {
+                boundWebCamera30=true;
+                if(BuildWebRelief30(map))return;
+            }
+#endif
             fogSprite=Sprite.Create(fog,new Rect(0,0,FogSize,FogSize),Vector2.one*.5f,1,0,SpriteMeshType.FullRect);
             var mist=new GameObject("Team vision").AddComponent<SpriteRenderer>();
             mist.transform.SetParent(scene.transform,false);
@@ -260,6 +347,7 @@ namespace AshLan
         void Fog(WorldEffect[] sources)
         {
             bool revealAll=sources==null || sources.Length==0;
+            if(revealAll && fogUploaded && fogClear)return;
             Array.Clear(fogLight,0,fogLight.Length);
             float stepX=2*halfX/FogSize, stepZ=2*halfZ/FogSize;
             foreach(var s in sources??Array.Empty<WorldEffect>())
@@ -267,6 +355,7 @@ namespace AshLan
                 if(s.r<=0)continue;
                 float feather=Mathf.Min(10,s.r*.65f);
                 float outer=s.r+.65f*feather, inner=s.r-.35f*feather;
+                float outer2=outer*outer,inner2=inner*inner;
                 float cx=(s.x+halfX)/stepX-.5f,cy=(s.z+halfZ)/stepZ-.5f;
                 int x0=Mathf.Max(0,Mathf.CeilToInt(cx-outer/stepX)),x1=Mathf.Min(FogSize-1,Mathf.FloorToInt(cx+outer/stepX));
                 int y0=Mathf.Max(0,Mathf.CeilToInt(cy-outer/stepZ)),y1=Mathf.Min(FogSize-1,Mathf.FloorToInt(cy+outer/stepZ));
@@ -283,19 +372,32 @@ namespace AshLan
                     {
                         if(fogLight[i]>=1)continue;
                         float d2=fogDistanceX[x]+dy2;
-                        if(d2>=outer*outer)continue;
-                        if(d2<=inner*inner){fogLight[i]=1;continue;}
+                        if(d2>=outer2)continue;
+                        if(d2<=inner2){fogLight[i]=1;continue;}
                         float light=(outer-Mathf.Sqrt(d2))/feather;
                         fogLight[i]+=light*light;
                     }
                 }
             }
+            // Most cells are fully lit or dark. Only the feather requires smoothing.
+            // Compare the final alpha bytes so subpixel changes that round away
+            // don't cause another full texture upload. RGB is constant.
+            bool changed=!fogUploaded;
             for(int i=0;i<fogPixels.Length;i++)
             {
-                float t=revealAll?1:Mathf.Min(1,fogLight[i]);
-                fogPixels[i]=new Color32(10,17,30,(byte)Mathf.RoundToInt(164*(1-t*t*(3-2*t))));
+                float t=fogLight[i];
+                byte alpha=revealAll || t>=1 ? (byte)0 : t<=0 ? (byte)164 :
+                    (byte)Mathf.RoundToInt(164*(1-t*t*(3-2*t)));
+#if UNITY_STANDALONE_WIN
+                if(skyVisible && alpha!=0)alpha=(byte)((alpha*deckMask[i]+127)/255);
+#endif
+                if(!fogUploaded)fogPixels[i]=new Color32(10,17,30,alpha);
+                else if(fogPixels[i].a!=alpha){fogPixels[i].a=alpha;changed=true;}
             }
+            fogClear=revealAll;
+            if(!changed)return;
             fog.SetPixels32(fogPixels);fog.Apply(false,false);
+            fogUploaded=true;
         }
 
         Sheet Load(string key,bool neutral=false)
@@ -321,7 +423,7 @@ namespace AshLan
                 // Older atlases baked missing skills as a duplicate idle. Use that
                 // operator's own attack silhouette for those three event-driven rows.
                 for(int i=3;i<=5;i++)
-                    if(!compactSheet && info.clips[i].name==info.clips[0].name && info.clips[2].name!=info.clips[0].name)
+                    if(!compactSheet && key!="kaltsit" && key!="magallan" && key!="skadi" && info.clips[i].name==info.clips[0].name && info.clips[2].name!=info.clips[0].name)
                     {sheet.rows[i]=2;sheet.sourceDurations[i]=sheet.sourceDurations[2];}
                 string reaction=(info.clips[7].name??"").ToLowerInvariant();
                 sheet.hasHit=reaction.Contains("hurt") || reaction.Contains("hit") || reaction.Contains("damage");
@@ -376,6 +478,8 @@ namespace AshLan
 
         static string Art(Unit u)
         {
+            if(u.hexKnight206)return TideKnightArt;
+            var special=TrialArt(u);if(special!=null)return special;
             if(NeutralMotion.IsNeutral(u))return NeutralMotion.Key(u);
             return UnitArt(u);
         }
@@ -423,9 +527,25 @@ namespace AshLan
             return shadow;
         }
 
+        Dictionary<string,float> operatorHeights;
+        float OperatorScale(string art)
+        {
+            if(operatorHeights==null)
+            {
+                var data=Resources.Load<TextAsset>("OperatorHeights");
+                operatorHeights=data==null?new Dictionary<string,float>():
+                    Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string,float>>(data.text);
+            }
+            if(!operatorHeights.TryGetValue(art,out float fraction) || !(fraction>=.4f && fraction<=1))return 1;
+            return OperatorArt.BodyHeight/(OperatorArt.DefaultSpan*fraction);
+        }
+
         Actor Spawn(Unit u,string team)
         {
             string art=Art(u);
+            if(PoolVisible(u))return SpawnPool(u,"Court254/Pool");
+            string rig=RedRig(u);
+            if(rig!=null)return SpawnRed(u,art,rig);
             bool neutral=NeutralMotion.IsNeutral(u);
             Sheet sheet=art==null?null:Load(art,neutral);
             string fallback=null;
@@ -454,12 +574,31 @@ namespace AshLan
                     return a;
                 }
                 var authored=layout.Structure(u.id);
+#if UNITY_STANDALONE_WIN
+                // The authored nexus returns before the optical offset in the fallback path.
+                // The two raised courts write depth across its pivot. Keep the same root,
+                // sprite, hit point and actor sorting. Reuse the battle-owned sprite pass.
+                if(authored!=null && u.kind=="base" && artMap==DuelArt220.Id && (skyRoom || courtRoom))
+                    AttachVisibleSprite(authored);
+#endif
                 if(authored!=null){a.root=authored.gameObject;a.image=authored;return a;}
             }
             var building=Building(u);
             if(building!=null)
             {
-                a.root=new GameObject(u.id);a.image=a.root.AddComponent<SpriteRenderer>();a.image.sprite=building;
+                a.root=new GameObject(u.id);
+                var painted=a.root;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                // The flat legacy nexus artwork extends below its centre pivot.
+                // Lift only the billboard along the optical axis, never its anchor.
+                if(u.kind=="base" && (webRelief30!=null || artMap==DuelArt220.Id))
+                {
+                    painted=new GameObject("Nexus sprite");
+                    painted.transform.SetParent(a.root.transform,false);
+                    painted.transform.localPosition=Vector3.back*10;
+                }
+#endif
+                a.image=painted.AddComponent<SpriteRenderer>();a.image.sprite=building;
             }
             else if(sheet!=null)
             {
@@ -471,11 +610,13 @@ namespace AshLan
                 else
                 {
                     a.root=new GameObject(u.id);a.image=a.root.AddComponent<SpriteRenderer>();
-                    a.root.transform.localScale=Vector3.one*(sheet.span>0?sheet.span:u.kind=="hero"?7.5f:4);
+                    a.root.transform.localScale=Vector3.one*(sheet.span>0?sheet.span:u.kind=="hero"?OperatorArt.DefaultSpan:4);
                 }
-                // Keep the operator silhouette readable in dense waves. This
-                // affects only the sprite, never the authoritative body radius.
-                if(u.kind=="minion" && sheet.bodyHeight>0)
+                // Normalize the body once, before DrawPose compensates for the
+                // different framing of each clip. Keep the original foot pivots.
+                if(u.kind=="hero" && fallback==null)
+                    a.root.transform.localScale*=OperatorScale(art);
+                else if(u.kind=="minion" && sheet.bodyHeight>0)
                     a.root.transform.localScale*=Mathf.Min(1,(u.role=="siege"?4.25f:3.45f)/sheet.bodyHeight);
                 else if(fallback!=null && fallback.StartsWith("Neutrals/",StringComparison.Ordinal))
                     a.root.transform.localScale*=Mathf.Min(1,5.2f/Mathf.Max(1,sheet.bodyHeight));
@@ -484,16 +625,54 @@ namespace AshLan
             else
             {
                 a.root=new GameObject(u.id);
-                a.image=a.root.AddComponent<SpriteRenderer>();
-                a.image.sprite=FieldPiece(u);
+                if(art=="Units/inesSentry" && SentryBlade()!=null)a.image=AttachSentryBlade(a.root,inesBlade);
+                else
+                {
+                    a.image=a.root.AddComponent<SpriteRenderer>();
+                    if(!u.hexMirror206)a.image.sprite=FieldPiece(u);
+                }
                 if(u.kind=="tower")a.root.transform.localScale=Vector3.one*1.6875f;
             }
             a.root.transform.SetParent(scene.transform,false);
-            if(sheet!=null && (neutral || u.kind=="hero"))a.shadow=HeroShadow(a.root.transform);
+            if(u.hexKnight206 || u.hexMirror206 || (layout!=null && u.kind=="hero" && sheet!=null))
+                AttachVisibleSprite(a.image);
+            if(sheet!=null && (neutral || u.kind=="hero" || u.hexKnight206))a.shadow=HeroShadow(a.root.transform);
             a.baseScale=a.root.transform.localScale;
             if(a.image!=null)a.drawnColor=a.baseColor=a.image.color;
             return a;
         }
+        // An S04 decoy borrows only a currently visible owner's sprite. It
+        // owns no atlas or animation rig, and never repeats a skill effect.
+        // Use the existing crystal marker for a hidden owner or a mesh rig.
+        void SyncHexMirror(Actor copy)
+        {
+            var u=copy.unit;
+            var image=copy.image;
+            if(!u.alive || image==null)return;
+            var tint=u.team==lastTeam?new Color(.44f,.82f,1f,.61f):new Color(1,.51f,.79f,.61f);
+            if(!string.IsNullOrEmpty(u.owner) && seen.Contains(u.owner) && actors.TryGetValue(u.owner,out var owner) &&
+                owner.unit.kind=="hero" && owner.unit.alive && owner.unit.team==u.team &&
+                owner.image!=null && owner.image.sprite!=null)
+            {
+                var source=owner.image;
+                if(image.sprite!=source.sprite)image.sprite=source.sprite;
+                image.flipX=source.flipX;
+                copy.root.transform.localScale=owner.root.transform.localScale*.86f;
+                // Keep the true body on top even if the mirror is closer to the camera.
+                image.sortingOrder=Mathf.Min(copy.sortOrder,owner.sortOrder-1);
+                float distance=(copy.root.transform.position-owner.root.transform.position).magnitude;
+                tint.a=Mathf.SmoothStep(.27f,.71f,Mathf.Clamp01(distance/3.1f));
+            }
+            else
+            {
+                image.sprite=PaintedPiece("Units/reconstruction24",false);
+                image.flipX=false;
+                image.sortingOrder=copy.sortOrder;
+                copy.root.transform.localScale=Vector3.one*.72f;
+            }
+            image.color=tint;
+        }
+
         internal static void DestroyOwned(UnityEngine.Object item)
         {
             if(item==null)return;
@@ -503,6 +682,11 @@ namespace AshLan
 
         void RemoveActor(Actor a)
         {
+#if UNITY_STANDALONE_WIN
+            if(a.red!=null)ParkRedModel(a.red);
+#else
+            a.red?.Dispose();
+#endif
             a.root.SetActive(false);
             if(a.standing==null && (layout==null || a.root.transform.parent!=layout.structures))DestroyOwned(a.root);
         }
@@ -510,6 +694,8 @@ namespace AshLan
         bool FinishObservedDeath(Actor actor,Snapshot view,float previousTime)
         {
             if(actor.sheet==null || float.IsNegativeInfinity(previousTime))return false;
+            if(actor.art==TideKnightArt)return FinishTideKnight(actor,view,previousTime);
+            if(actor.art==PetArt && actor.companion!=null)return FinishPetDeath(actor,view,previousTime);
             if(actor.unit.kind=="minion")return FinishTroopDeath(actor,view,previousTime);
             if(actor.unit.kind=="hero")return FinishHeroDeath(actor,view,previousTime);
             if(actor.neutral==null)return false;
@@ -533,26 +719,48 @@ namespace AshLan
         {
             ResetGuestMotion();
             remoteClock=null;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            trial70=null;
+#endif
+            ClearCompanions();
+#if UNITY_STANDALONE_WIN
+            foreach(var w in watchmen)Rest(w,true);
+#endif
+            motionSequence=0;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            goldPayouts.Clear();
+#endif
+#if UNITY_STANDALONE_WIN
+            heroDepths.Clear();
+#endif
+            ResetRed();
             ClearHover();HeroesOnly=false;
-            hudPlates.Clear();current=null;nextFog=0;lastTeam=null;followedActor=null;attackRangeUntil=0;lastCursorShot=float.NegativeInfinity;
+            hudPlates.Clear();current=null;nextFog=0;lastTeam=null;followedActor=null;attackRangeUntil=0;lastCursorShot=float.NegativeInfinity;lastCursorTarget=null;
             hits.Clear();shieldBreaks.Clear();hitIds.Clear();hudHitsDirty=true;minimapDirty=true;effects.Reset();skills.Reset();impacts.Reset();leashPool.Reset();
+            mapDeaths.Clear();
+            mapPortraits.Clear();
+            mapPings.Clear();
+            CancelMapPing();
             ClearCommandFeedback();
             foreach(var actor in actors.Values)
             {
-                actor.motion.Reset();actor.neutral?.Reset();
+                actor.motion.Reset();actor.neutral?.Reset();actor.companion=null;actor.red?.Reset();
                 actor.remote=null;actor.path=default;actor.stride=default;actor.blendDuration=0;
                 actor.troopDeathAt=actor.heroDeathAt=float.NegativeInfinity;
                 actor.healthLostAt=float.NegativeInfinity;
                 actor.observedLivingHero=false;
+                actor.hudStacked=false;
             }
         }
 
         const float ShatterDuration=.46f;
         readonly List<CombatEvent> shieldBreaks=new List<CombatEvent>();
 
+        int motionSequence;
         void SyncHits(Snapshot view)
         {
             recentVictims.Clear();
+            ExpireMapDeaths(view);
             var jungle=view.jungle163;
             hasNeutralEffects=jungle!=null && (jungle.shots?.Length>0 || jungle.zones?.Length>0);
             for(int i=shieldBreaks.Count-1;i>=0;i--)
@@ -569,6 +777,8 @@ namespace AshLan
             foreach(var hit in view.events??Array.Empty<CombatEvent>())
             {
                 float age=view.time-hit.time;
+                if(hit.type=="heroKill36" && age>=0 && age<MapDeathDuration)RecordMapDeath(view,hit);
+                if(age>=0 && hit.id>motionSequence)motionSequence=hit.id;
                 if(!hasNeutralEffects && jungle!=null && age>=0 && age<=.32f &&
                    (hit.type=="neutralImpact163" || hit.type=="neutralChain163" && hit.ids!=null && age<.18f))
                     hasNeutralEffects=true;
@@ -604,10 +814,19 @@ namespace AshLan
         // still come exclusively from units in the authoritative snapshot.
         internal bool HasArt(string key)=>sheets.ContainsKey(key);
 
+        internal void PrepareOpeningCues(string hero,SkillLibrary.OpeningData early=null) => skills.PrepareOpening(hero,early);
+
         internal void PrepareHeroArt(string hero)
         {
             Load(hero);
-            skills.Prepare(hero);
+            skills.Prepare(hero,prime:current==null);
+            if(current==null && hero=="eyja"){PrepareUnitArt("Units/costLamb");PrepareRide125();}
+#if UNITY_STANDALONE_WIN
+            if(current==null && hero=="duke234")PrepareMist();
+            // QueueCompanions requests the atlas, but the first clone still needs its Sprite.
+            if(current==null && hero=="theresis" && AutumnEffects.PrimeEnabled)PrepareUnitArt(ShadeArt);
+            if(current==null && hero=="ulpian")skills.PrimeTide(followPoint);
+#endif
         }
 
         internal System.Collections.IEnumerator PrepareCommonFrames(string path)
@@ -626,6 +845,53 @@ namespace AshLan
             }
         }
 
+        static void MeasureTowerSprite(Actor a)
+        {
+            if(a.image==null || a.image.sprite==null)return;
+            // Transparent sprite margins do not count towards tower health bar height.
+            foreach(var v in a.image.sprite.vertices)a.towerHeight=Mathf.Max(a.towerHeight,v.y);
+            a.towerHeight*=a.image.transform.lossyScale.y;
+        }
+
+#if UNITY_STANDALONE_WIN
+        internal void PrepareTrialHall()
+        {
+            if(current!=null || courtRoom || artMap!="prts-duel149h")return;
+            LoadCourt();
+            // Keep the authored floor and both teams' visibility unchanged until SyncCourt.
+            courtRoom.SetActive(false);
+            poolTower.SetActive(false);
+        }
+
+        internal void PrepareTrialStructure(Unit u,string team)
+        {
+            // Only structures in the first, team-filtered snapshot. The pool requires
+            // the live SyncCourt flag and remains on its normal activation path.
+            if(current!=null || (!courtRoom && !skyRoom) || !u.alive || u.dukePool234 ||
+               (u.kind!="base" && u.kind!="tower") || actors.ContainsKey(u.id))return;
+            var actor=Spawn(u,team);
+            if(u.kind=="tower")
+            {
+                MeasureTowerSprite(actor);
+                DressSpire(actor,u);
+            }
+            actor.root.SetActive(false);
+            actor.unit=u;
+            actor.healthLostAt=float.NegativeInfinity;
+            actors.Add(u.id,actor);
+        }
+
+        internal void PrepareDefence(Unit u,string team)
+        {
+            if(current!=null || defences==null || actors.ContainsKey(u.id) || !defences.Find(u.id))return;
+            var actor=Spawn(u,team);
+            DressSpire(actor,u);
+            actor.root.SetActive(false);
+            actor.unit=u;
+            actor.healthLostAt=float.NegativeInfinity;
+            actors.Add(u.id,actor);
+        }
+#endif
         internal void PrepareHero(Unit u,string team)
         {
             if(current!=null || actors.ContainsKey(u.id))return;
@@ -636,12 +902,114 @@ namespace AshLan
             actors.Add(u.id,actor);
         }
 
-        public void Sync(Snapshot view,string team,string self)
+#if UNITY_STANDALONE_WIN
+        // Equal depth is otherwise decided by material or renderer creation order.
+        // Resolve once per snapshot for both sprite operators and the Duke mesh.
+        readonly List<(Unit hero,int order)> heroDepths=new List<(Unit,int)>(10);
+
+        static bool InFront(Unit a,Unit b,string self)
+        {
+            if(a.z!=b.z)return a.z<b.z;
+            if(a.alive!=b.alive)return a.alive;
+            if(a.id==self || b.id==self)return a.id==self;
+            return string.CompareOrdinal(a.id,b.id)<0;
+        }
+
+        void PrepareHeroDepths(Unit[] units,string self)
+        {
+            heroDepths.Clear();
+            foreach(var u in units)
+            {
+                if(u.kind!="hero")continue;
+                int at=heroDepths.Count;
+                while(at>0 && InFront(u,heroDepths[at-1].hero,self))--at;
+                heroDepths.Insert(at,(u,5000-Mathf.RoundToInt(u.z*10)));
+            }
+            // Frontmost keeps the original layer. Push only collisions back by
+            // one slot, carrying through adjacent rows until the next gap.
+            for(int i=1;i<heroDepths.Count;++i)
+            {
+                var row=heroDepths[i];
+                int ceiling=heroDepths[i-1].order-1;
+                if(row.order>ceiling)heroDepths[i]=(row.hero,ceiling);
+            }
+        }
+#endif
+
+        int BodyOrder(Unit u)
+        {
+#if UNITY_STANDALONE_WIN
+            if(u.kind=="hero")
+                foreach(var row in heroDepths)
+                    if(row.hero==u)return row.order;
+#endif
+            return 5000-Mathf.RoundToInt(u.z*10);
+        }
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // Only a new, offline court can leave a continuation. Never cache
+        // positions outside the public snapshot, nor dispatch gameplay here.
+        sealed class TrialTail70
+        {
+            internal Snapshot view;
+            internal string team,self;
+            internal Unit me;
+            internal float previous,span;
+            internal int skip;
+        }
+        TrialTail70 trial70;
+
+        internal bool StageTrial70(Snapshot view,string team,string self)
+        {
+            if(current!=null || trial70!=null || view==null || view.time!=0 ||
+               view.dukeChests234?.version!=1 || artMap!="prts-duel149h" ||
+               view.units==null || !string.IsNullOrEmpty(view.winner))return false;
+            trial70=new TrialTail70{view=view,team=team,self=self};
+            SyncProjected57(view,team,self,null);
+            return true;
+        }
+
+        internal bool FinishTrial70(Snapshot view,string team,string self)
+        {
+            var slice=trial70;
+            if(slice==null)return false;
+            if(!ReferenceEquals(current,view) || !ReferenceEquals(view,slice.view) ||
+                team!=slice.team || self!=slice.self)
+                throw new InvalidOperationException("Mismatched trial opening");
+            trial70=null;
+            poseReceivedAt=Time.unscaledTime;
+            SyncLayers70(view,team,self,slice.me,slice.skip,slice.previous,slice.span);
+            return true;
+        }
+#endif
+
+        public void Sync(Snapshot view,string team,string self) => SyncProjected57(view,team,self,null);
+
+        internal void SyncProjected57(Snapshot view,string team,string self,string replayPerspective,bool pcItems117=false)
         {
             bool teamChanged=lastTeam!=team;
             if(current!=null && (teamChanged || view.time<current.time))ResetPresentation();
             lastTeam=team;
+            SyncCourt(view);
+#if UNITY_STANDALONE_WIN
+            if(pendingDuelPlates && !courtVisible)
+            {
+                pendingDuelPlates=false;
+                alignedDuelFloor=AlignDuelPlates(floorSprite);
+                ordinaryGround.sprite=alignedDuelFloor;
+                AlignedPlateChart();
+            }
+#endif
+            // Consecutive frames repeat a tail of older combat events. Compute
+            // its prefix once, including for reordered snapshots, then let only
+            // actors that have seen the whole prefix skip it.
+            int priorSequence=motionSequence,skip=0;
+            if(view.events!=null)while(skip<view.events.Length && view.events[skip].id<=priorSequence)skip++;
             SyncHits(view);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            goldPayouts.SyncView57(view,team,self,skip,replayPerspective,
+                string.IsNullOrEmpty(view.winner)?view.lateIncome29:null);
+#endif
             RefreshDamageBursts(self);
             Unit me=null;
             foreach(var unit in view.units)if(unit.id==self){me=unit;break;}
@@ -649,10 +1017,14 @@ namespace AshLan
             // Don't leave a dark frame at the destination of a recall or blink.
             if(current==null || view.time>=nextFog || view.time<current.time || (origin-fogOrigin).sqrMagnitude>16)
             { Fog(view.vision);fogOrigin=origin;nextFog=view.time+.15f; }
+            atmosphere?.SetTime(view.time);
             if(current==null || current.time!=view.time)poseReceivedAt=Time.unscaledTime;
             float previousTime=current==null?float.NegativeInfinity:current.time;
             var previousUnits=current?.units;
             current=view;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            chestPrefix123=TrialChestPrefix123(view,team,self,replayPerspective,pcItems117);
+#endif
             selfDead=me?.kind=="hero" && !me.alive;
             UpdateDeathView();
             minimapDirty=true;
@@ -669,14 +1041,17 @@ namespace AshLan
                 firstFrame=SmoothMovement && movementFrame!=Time.frameCount?Mathf.Min(.15f,Time.unscaledDeltaTime):0;
                 movementFrame=Time.frameCount;
             }
+#if UNITY_STANDALONE_WIN
+            PrepareHeroDepths(view.units,self);
+#endif
             seen.Clear();
-            foreach(var u in view.units)
+            foreach(var u in view.DisplayUnits())
             {
                 if(!hasNeutralEffects && view.jungle163!=null && u.alive && u.nativeCast170!=null)
                     hasNeutralEffects=true;
                 seen.Add(u.id);
                 actors.TryGetValue(u.id,out var a);
-                bool changed=a!=null && (a.unit.kind!=u.kind || a.art!=Art(u));
+                bool changed=a!=null && (a.unit.kind!=u.kind || a.art!=(PoolVisible(u)?"Court254/Pool":Art(u)));
                 if(changed)
                 {
                     RemoveActor(a);
@@ -689,13 +1064,10 @@ namespace AshLan
                     if(!u.alive && NeutralMotion.IsNeutral(u) && !recentVictims.Contains(u.id))continue;
                     if(u.kind=="hero")skills.Prepare(u.hero);
                     actors.Add(u.id,a=Spawn(u,team));
-                    if(u.kind=="tower" && a.image!=null && a.image.sprite!=null)
-                    {
-                        // Sprite.bounds includes transparent margins. Read the tight
-                        // mesh once at spawn so bars sit just above the visible crown.
-                        foreach(var v in a.image.sprite.vertices)a.towerHeight=Mathf.Max(a.towerHeight,v.y);
-                        a.towerHeight*=a.image.transform.lossyScale.y;
-                    }
+                    if(u.kind=="tower")MeasureTowerSprite(a);
+#if UNITY_STANDALONE_WIN
+                    if(u.kind=="tower")DressSpire(a,u);
+#endif
                     if(changed)a.neutral?.Reset(previousTime);
                     else if(a.neutral!=null && u.alive && previousUnits!=null)
                     {
@@ -725,6 +1097,9 @@ namespace AshLan
                 if(followAlive && u.id==self){followedActor=a;followPoint=a.root.transform.position;}
                 bool hero=a.walkDistance>0;
                 bool travelling=hero && a.stride.Observe(a.unit,u,span);
+                if(u.Rider125 && a.unit?.Rider125!=true)a.stride.ActionFacing(u.face<0);
+                if(u.hexKnight206 && u.alive && a.unit!=null && u.anim=="idle" && Mathf.Abs(u.x-a.unit.x)>.02f)
+                    a.image.flipX=u.x<a.unit.x;
                 a.unit=u;
                 if(a.standing!=null)
                 {
@@ -740,8 +1115,9 @@ namespace AshLan
                     if(a.root.activeSelf!=visible)a.root.SetActive(visible);
                 }
                 if(a.image==null)continue;
-                if(a.root.transform.rotation!=viewAngle)a.root.transform.rotation=viewAngle;
-                int sortOrder=5000-Mathf.RoundToInt(u.z*10);
+                var billboard=a.art=="Units/inesSentry" && inesBlade!=null?viewAngle*Quaternion.Euler(0,0,-90):viewAngle;
+                if(a.root.transform.rotation!=billboard)a.root.transform.rotation=billboard;
+                int sortOrder=BodyOrder(u);
                 if(a.sortOrder!=sortOrder)
                 {
                     a.sortOrder=a.image.sortingOrder=sortOrder;
@@ -750,6 +1126,7 @@ namespace AshLan
                 if(a.sheet==null)continue;
                 var sheet=a.sheet;
                 if(u.kind=="minion" && !u.alive){FinishTroopDeath(a,view,previousTime);continue;}
+                if(u.hexKnight206 && !u.alive){FinishTideKnight(a,view,previousTime);continue;}
                 a.troopDeathAt=float.NegativeInfinity;
                 if(a.neutral!=null)
                 {
@@ -757,16 +1134,30 @@ namespace AshLan
                     bool visible=a.neutral.Visible(view.time,sheet.sourceDurations[6]);
                     if(a.root.activeSelf!=visible)a.root.SetActive(visible);
                 }
-                else a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling);
+                else if(u.hexKnight206)SampleTideKnight(a,view);
+                else if(a.art==PetArt)SamplePet(a,view,previousTime);
+                else if(a.art==ShadeArt)SampleShade(a,view,previousTime);
+                else if(u.Ram125)PoseRam125(a,view);
+                else a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling,skip,priorSequence);
                 DrawPose(a,0);
                 if(hero && a.pose.row==2)a.motion.RecoverAim(u,view.units);
                 if(hero && a.pose.row>1)a.stride.ActionFacing(a.pose.row==2?a.motion.AttackLeft(u):u.face<0);
-                bool left=hero?a.stride.Left:u.face<0;
-                if(a.image.flipX!=left)a.image.flipX=left;
+                bool left=u.hexKnight206?a.image.flipX:hero?a.stride.Left:u.face<0;
+                if(a.image.flipX!=left)
+                {
+                    a.image.flipX=left;
+                    if(u.Rider125)DrawPose(a,0);
+                }
             }
             removed.Clear();
             foreach(var pair in actors)
-                if(!seen.Contains(pair.Key) && !FinishObservedDeath(pair.Value,view,previousTime))removed.Add(pair.Key);
+            {
+                if(!seen.Contains(pair.Key))
+                {
+                    if(!FinishObservedDeath(pair.Value,view,previousTime))removed.Add(pair.Key);
+                }
+                else if(view.hexMode && pair.Value.unit.hexMirror206)SyncHexMirror(pair.Value);
+            }
             foreach(var id in removed)
             {
                 RemoveActor(actors[id]);
@@ -774,8 +1165,37 @@ namespace AshLan
             }
             FrameCamera();
             effects.Sync(view,team);
-            skills.Sync(view,team,self);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(trial70!=null)
+            {
+                trial70.me=me;
+                trial70.skip=skip;
+                trial70.previous=previousTime;
+                trial70.span=span;
+                return;
+            }
+            SyncLayers70(view,team,self,me,skip,previousTime,span,pcItems117);
+        }
+
+        void SyncLayers70(Snapshot view,string team,string self,Unit me,int skip,float previousTime,float span,bool pcItems117=false)
+        {
+#endif
+#if UNITY_STANDALONE_WIN
+            SyncWatchmen(view,skip);
+#endif
+#if UNITY_STANDALONE_WIN
+            // The first skill draw needs the current visible sprite and its animation phase.
+            SyncCompanions(view,previousTime,span);
+#endif
+            skills.Sync(view,team,self,pcItems117);
+            SyncRed(view,previousTime);
+#if !UNITY_STANDALONE_WIN
+            SyncCompanions(view,previousTime,span);
+#endif
             SyncLeashes(view,me);
+#if UNITY_STANDALONE_WIN
+            if(spireMaterial)spireMaterial.SetFloat(SpireClock,view.time);
+#endif
             DrawImpacts(view.time);
             lastAnimatedElapsed=0;
         }
@@ -787,7 +1207,7 @@ namespace AshLan
         {
             if(player && guestMotion?.Active==true)return;
             var t=a.root.transform;
-            var target=new Vector3(u.x,Height(u.x,u.z)+(a.image==null && a.standing==null?t.localScale.y:0),u.z);
+            var target=new Vector3(u.x,Height(u.x,u.z)+(a.image==null && a.standing==null && a.red==null?t.localScale.y:0),u.z);
             if(!player && PlaceRemote(a,u,span,target))return;
             a.remote=null;
             if(SmoothMovement && span>=0 && span<=.151f && u.alive && a.unit!=null && a.unit.alive
@@ -821,6 +1241,9 @@ namespace AshLan
         float lastAnimatedElapsed;
         public void AnimateOperators(float? replayTime)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(trial70!=null)return;
+#endif
             if(current==null)return;
             if(!replayTime.HasValue)RenderGuestMotion();
             remoteClock?.Advance(Time.unscaledTime);
@@ -837,6 +1260,10 @@ namespace AshLan
             }
             float poseElapsed=Mathf.Min(elapsed,.15f);
             lastAnimatedElapsed=elapsed;
+            atmosphere?.SetTime(current.time+poseElapsed);
+#if UNITY_STANDALONE_WIN
+            AnimateWatchmen(current.time+poseElapsed);
+#endif
             skills.Animate(poseElapsed);
             if(followedActor!=null && followedActor.blendDuration>0)
             {
@@ -850,7 +1277,16 @@ namespace AshLan
                 else if(a!=followedActor && a.blendDuration>0)BlendActor(a,elapsed+firstFrame);
                 if(a.sheet!=null)DrawPose(a,poseElapsed);
             }
+            DrawRed(current.time+poseElapsed);
+            AnimateCompanions(elapsed,poseElapsed);
             DrawImpacts(current.time+poseElapsed);
+        }
+
+        // OperatorAuthoring writes a final hold key at duration. Unity adds
+        // one sample after that key to length, which shifts short motions.
+        static float SpriteSampleTime(AnimationClip clip,float phase)
+        {
+            return phase*Mathf.Max(0f,clip.length-1f/clip.frameRate);
         }
 
         void DrawPose(Actor actor,float elapsed)
@@ -879,6 +1315,13 @@ namespace AshLan
             }
             int frame=Mathf.Min(sheet.columns-1,Mathf.FloorToInt(phase*sheet.columns));
             bool differentFrame=actor.lastDrawnRow!=row || actor.lastDrawnFrame!=frame;
+            int rideFrame=RideFrame125(actor,current.time+elapsed);
+            if(rideFrame>=0)
+            {
+                row=-2;frame=rideFrame;
+                if(actor.lastDrawnRow!=row||actor.lastDrawnFrame!=frame)actor.image.sprite=poses125[frame];
+            }
+            else
             if(sheet.prefab!=null)
             {
                 var clip=sheet.prefab.motions[row];
@@ -887,16 +1330,17 @@ namespace AshLan
                     // Sample inside the discrete key's interval. Rounding at its
                     // leading edge can otherwise leave the preceding sprite cached.
                     float sample=sheet.columns>0?(frame+.5f)/sheet.columns:Mathf.Min(phase,.999999f);
-                    clip.SampleAnimation(actor.root,sample*clip.length);
+                    clip.SampleAnimation(actor.root,sheet.columns>0?SpriteSampleTime(clip,sample):sample*clip.length);
                 }
             }
             else if(differentFrame)
             {
                 actor.image.sprite=sheet.Frame(row,frame);
             }
-            int metadataRow=actor.neutral!=null?actor.pose.row:row;
+            int metadataRow=actor.neutral!=null?actor.pose.row:Mathf.Max(0,row);
             float scale=sheet.clips!=null?sheet.clips[metadataRow].scale:1;
             scale=scale>0?scale:1;
+            if(rideFrame>=0)scale=RideSpan125/actor.baseScale.x;
             if(actor.drawnScale!=scale)
             {
                 actor.drawnScale=scale;
@@ -912,6 +1356,20 @@ namespace AshLan
             if(actor.shadow!=null && actor.shadowAlive!=actor.unit.alive)
                 actor.shadow.enabled=actor.shadowAlive=actor.unit.alive;
             actor.lastDrawnRow=row;actor.lastDrawnFrame=frame;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            var rider=actor.unit;
+            if(rideFrame>=0||rider.Ram125)
+            {
+                rider.ramDraw125=actor.root.transform.position;
+                rider.drawReady125=true;
+                if(rideFrame>=0)
+                {
+                    Vector2 tip=SkillPresentation.Tips125[rideFrame];
+                    if(actor.image.flipX)tip.x=-tip.x;
+                    rider.wandDraw125=rider.ramDraw125+viewAngle*new Vector3(tip.x,tip.y,0);
+                }
+            }
+#endif
             float hit=actor.neutral!=null?actor.neutral.Hit(current.time+elapsed):actor.motion.HitIntensity(current.time+elapsed);
             var tint=actor.baseColor;
             if(hit>0 && hudHits.TryGetValue(actor.unit.id,out var flash) && flash.personal)
@@ -920,7 +1378,7 @@ namespace AshLan
                 tint.g*=1-.71f*pulse;tint.b*=1-.83f*pulse;
             }
             else {tint.g*=1-.38f*hit;tint.b*=1-.48f*hit;}
-            if(actor==followedActor && selfInBrush)tint.a*=.55f;
+            if(actor==followedActor && selfInBrush && current.brush34<=0)tint.a*=.55f;
             // Only soften a foreground boss overlapping the local operator.
             // Use the idle body, since a wide attack effect is mostly transparent.
             if(actor.neutral!=null && followAlive && NeutralMotion.IsEpic(actor.unit))
@@ -935,6 +1393,15 @@ namespace AshLan
                     tint.a*=Mathf.SmoothStep(1,.45f,overlap);
                 }
             }
+            if(actor.unit.hexKnight206 && followAlive && (actor.root.transform.position-followPoint).sqrMagnitude<12)
+            {
+                // The local hero sorts in front. Keep the dark armor legible at
+                // the standard two-unit following distance.
+                float distance=(actor.root.transform.position-followPoint).magnitude;
+                tint.a*=Mathf.SmoothStep(.63f,1,Mathf.Clamp01(distance/2.4f));
+                actor.image.sortingOrder=Mathf.Min(actor.sortOrder,followedActor!=null?followedActor.sortOrder-1:actor.sortOrder);
+            }
+            else if(actor.unit.hexKnight206)actor.image.sortingOrder=actor.sortOrder;
             if(actor.pose.row==6)
             {
                 float tone=tint.grayscale*.68f;
@@ -958,10 +1425,9 @@ namespace AshLan
         }
         readonly Texture2D minimapChart;
         Texture2D minimapSymbols;
-        // Waves, buildings and camps, operators, then the followed player.
+        // Draw waves, buildings and camps under the operator portraits.
         readonly List<MinimapMarker>[] minimapLayers={
-            new List<MinimapMarker>(64),new List<MinimapMarker>(48),
-            new List<MinimapMarker>(10),new List<MinimapMarker>(1)
+            new List<MinimapMarker>(64),new List<MinimapMarker>(48)
         };
         bool minimapDirty=true,hasNeutralEffects;
         Rect minimapBounds;
@@ -1071,9 +1537,21 @@ namespace AshLan
             var previous=GUI.color;
             GUI.color=new Color(.06f,.13f,.16f,.95f);
             GUI.DrawTexture(new Rect(rect.x-2,rect.y-2,rect.width+4,rect.height+4),Texture2D.whiteTexture);
-            GUI.color=minimapChart!=null?Color.white:new Color(.79f,.79f,.79f,1);
+            var chart=courtVisible && courtChart!=null?courtChart:minimapChart;
+#if UNITY_STANDALONE_WIN
+            if(skyVisible)chart=skyChart;
+#endif
+            GUI.color=chart!=null?Color.white:new Color(.79f,.79f,.79f,1);
             var surface=relief==null?floorSprite.texture:relief.surface;
-            GUI.DrawTexture(rect,minimapChart!=null?minimapChart:surface);
+            Texture image=chart!=null?chart:surface;
+#if UNITY_STANDALONE_WIN
+            if(chart==null && playerCamera && alignedDuelFloor)
+            {
+                var plate=AlignedPlateChart();
+                if(plate)image=plate;
+            }
+#endif
+            GUI.DrawTexture(rect,image);
             GUI.color=new Color(1,1,1,.38f);
             GUI.DrawTexture(rect,fog);
             DrawCameraBounds(rect);
@@ -1087,6 +1565,8 @@ namespace AshLan
                 GUI.DrawTextureWithTexCoords(marker.bounds,minimapSymbols,marker.uv);
             }
             DrawCampTimers();
+            DrawMapPortraits();
+            DrawMinimapPings(rect);
             DrawPitTimers(rect);
             GUI.color=previous;
         }
@@ -1121,19 +1601,21 @@ namespace AshLan
                 AddSiteMarkers(rect,pitSites,pit:true);
                 AddSiteMarkers(rect,riverSites,river:true);
             }
+            mapPortraits.Clear();
             foreach(var u in current.units)
             {
                 if(!u.alive)continue;
+                if(IsMapHero(u))
+                {
+                    AddMapHero(rect,u,team,!string.IsNullOrEmpty(self) && u.id==self);
+                    continue;
+                }
                 bool neutral=NeutralMotion.IsNeutral(u);
                 int layer=1;
                 var shape=Symbol.Circle;
                 var color=u.team==team ? new Color(.22f,.91f,1) : new Color(1,.37f,.31f);
                 float size;
-                if(!string.IsNullOrEmpty(self) && u.id==self)
-                {
-                    layer=3;shape=Symbol.Player;size=9;color=new Color(1,.9f,.23f);
-                }
-                else if(u.kind=="hero"){layer=2;size=7;}
+                if(u.kind=="hero"){shape=Symbol.Player;size=7;}
                 else if(u.kind=="tower"){shape=Symbol.Square;size=4.6f;}
                 else if(u.kind=="base"){shape=Symbol.Diamond;size=8;}
                 else if(neutral && NeutralMotion.IsEpic(u))
@@ -1154,6 +1636,7 @@ namespace AshLan
                 minimapLayers[layer].Add(new MinimapMarker{bounds=new Rect(x-r,y-r,size,size),
                     uv=SymbolUV(shape),color=color});
             }
+            LayoutMapPortraits(rect,team);
             LayoutCampTimers(rect);
         }
 
@@ -1176,8 +1659,7 @@ namespace AshLan
             if(current.training176?.controls?.jungle==false || current.campTimers163==null)return;
             timerSpace.Clear();
             // Keep all heroes legible, especially the player standing on a kill.
-            for(int i=2;i<minimapLayers.Length;i++)
-                foreach(var marker in minimapLayers[i])timerSpace.Add(marker.bounds);
+            foreach(var marker in mapPortraits)timerSpace.Add(marker.bounds);
             foreach(var clock in current.campTimers163)
             {
                 int left=clock.seconds;
@@ -1230,6 +1712,8 @@ namespace AshLan
             Unit best=null;
             if(skillSlot>=0 && caster!=null && actors.TryGetValue(caster,out var source))
                 best=SkillBody(area,pixel,source.unit,skillSlot,desktop);
+            if(best==null && !groundOnly && !targetAll && caster!=null && actors.TryGetValue(caster,out var active))
+                best=PickHealTarget(area,pixel,active.unit,desktop);
             if(best==null && !groundOnly)best=PickTarget(area,pixel,team,targetAll,desktop);
             if(best!=null){command(new Point{x=best.x,z=best.z},best);return true;}
             if(!TryGroundPoint(area,pixel,out var p))return false;
@@ -1243,9 +1727,33 @@ namespace AshLan
             return GroundPoint(ray,out point);
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        string chestPrefix123;
+        // Only live solo frames carry the trial attempt for this seat.
+        static string TrialChestPrefix123(Snapshot view,string team,string self,string replay,bool offline)
+        {
+            if(!offline || replay!=null || team!="A" || self!="local" ||
+               string.IsNullOrEmpty(view.trialMatch29) || !string.IsNullOrEmpty(view.winner))return null;
+            return view.dukeChests234?.version==1 ? "duke-trial-chest-" :
+                   view.theresisTrial!=null ? "theresis-trial-chest-" : null;
+        }
+#endif
+        bool BasicEnemy123(Unit u,string team,bool heroesOnly,bool desktop)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Both callers still require a live, visible actor. Leave spells and neutral AI alone.
+            if(u.kind=="trialChest")
+                return desktop && !heroesOnly && team=="A" && u.team=="N" && !u.chess23 &&
+                       !u.protectedObjective && current!=null && chestPrefix123!=null &&
+                       u.id?.StartsWith(chestPrefix123,StringComparison.Ordinal)==true;
+#endif
+            return EnemyTarget(u,team,heroesOnly);
+        }
+
         // Use confirmed positions for attack reach, but the drawn body for cursor distance.
         // Unlike a click, A has no pixel cutoff and never falls back to a chase order.
-        internal Unit CursorAttack(Rect area,Vector2 cursor,string self,bool repeat,out bool waiting,bool bufferedHeroesOnly=false)
+        internal Unit CursorAttack(Rect area,Vector2 cursor,string self,bool repeat,out bool waiting,bool bufferedHeroesOnly=false,
+            string requiredTarget=null,bool capture=false)
         {
             waiting=false;
             if(!area.Contains(cursor) || !actors.TryGetValue(self,out var player))return null;
@@ -1256,21 +1764,22 @@ namespace AshLan
             if(waiting)
             {
                 lastCursorShot=float.NegativeInfinity;
-                return null;
+                if(!capture)return null;
             }
             // Several render frames may share one snapshot. Re-arm on an
             // observed cooldown or a later server frame after a rejected order.
-            if(me.stun>0 || repeat && current.time-lastCursorShot<.15f)return null;
+            if(me.stun>0 || repeat && current.time-lastCursorShot<.075f)return null;
             float reach=AttackReach(me);
             // Match the red outline first. If it is beyond attack range, keep
             // the usual nearest-to-cursor search among valid in-range targets.
-            var pointed=PickTarget(area,cursor,me.team,false,true);
+            var pointed=requiredTarget==null?PickTarget(area,cursor,me.team,false,true):null;
             float bestDistance=float.PositiveInfinity;
             Unit best=null;
             foreach(var actor in actors.Values)
             {
                 var u=actor.unit;
-                if(!u.alive || !CanCatchCamp(me,u) || !EnemyTarget(u,me.team,HeroesOnly || bufferedHeroesOnly) ||
+                if(requiredTarget!=null && u.id!=requiredTarget)continue;
+                if(!u.alive || !CanCatchCamp(me,u) || !BasicEnemy123(u,me.team,HeroesOnly || bufferedHeroesOnly,true) ||
                     !actor.root.activeSelf || !seen.Contains(u.id))continue;
                 float dx=u.x-me.x,dz=u.z-me.z;
                 if(dx*dx+dz*dz>reach*reach)continue;
@@ -1284,12 +1793,19 @@ namespace AshLan
                 float offset=cursor.y-Mathf.Clamp(cursor.y,top.y+.08f*height,feet.y-.08f*height);
                 float side=cursor.x-feet.x;
                 float distance=side*side+offset*offset;
+                // Only break near ties while holding A. An explicit hover above
+                // always wins, and the stickiness never extends attack reach.
+                if(repeat && u.id==lastCursorTarget)
+                {
+                    float adjusted=Mathf.Max(0,Mathf.Sqrt(distance)-10);
+                    distance=adjusted*adjusted;
+                }
                 if(distance>bestDistance || (distance==bestDistance && best!=null &&
                     string.CompareOrdinal(u.id,best.id)>=0))continue;
                 bestDistance=distance;
                 best=u;
             }
-            if(best!=null)lastCursorShot=current.time;
+            if(best!=null && !waiting){lastCursorShot=current.time;lastCursorTarget=best.id;}
             return best;
         }
 
@@ -1342,6 +1858,14 @@ namespace AshLan
             return null;
         }
 
+        internal Unit PickHealTarget(Rect area,Vector2 pixel,Unit me,bool desktop)
+        {
+            if(me?.hero!="kaltsit" || HeroesOnly)return null;
+            var u=PickTarget(area,pixel,me.team,true,desktop);
+            if(u==null || !u.alive || u.team!=me.team || u.hp>=u.maxHp)return null;
+            return u.kind=="hero" || u.role=="kaltsit-mon3tr" && u.owner==me.id?u:null;
+        }
+
         internal Unit PickTarget(Rect area,Vector2 pixel,string team,bool targetAll,bool desktop)
         {
             var pointed=PointedPlate(pixel);
@@ -1350,7 +1874,7 @@ namespace AshLan
             {
                 var u=a.unit;
                 if(!u.alive || !seen.Contains(u.id) || !a.root.activeSelf)continue;
-                if((HeroesOnly || !targetAll) && !EnemyTarget(u,team,HeroesOnly))continue;
+                if((HeroesOnly || !targetAll) && !BasicEnemy123(u,team,HeroesOnly,desktop))continue;
                 if(a==pointed)return u;
                 var top=ActorPoint(area,a,1);
                 if(desktop && (top.y>=area.yMax || top.y<area.yMin && ActorPoint(area,a,0).y<area.yMin))continue;
@@ -1364,7 +1888,7 @@ namespace AshLan
         // midway between two confirmed positions. World targets stay absolute.
         internal void AlignDirection(Point ground,string self,AimShape shape)
         {
-            if((shape?.shape!="cone" && shape?.shape!="line" && shape?.shape!="capsule") || self==null ||
+            if((shape?.shape!="cone" && shape?.shape!="line" && shape?.shape!="capsule" && shape?.shape!="dash") || self==null ||
                 !actors.TryGetValue(self,out var actor))return;
             var shown=actor.root.transform.position;
             ground.x+=actor.unit.x-shown.x;
@@ -1373,12 +1897,15 @@ namespace AshLan
 
         static float BodyHeight(Actor a)
         {
+            if(a.unit?.Rider125==true)return 9.78f;
+            if(a.red!=null)return a.red.height;
             if(a.sheet!=null && a.sheet.bodyHeight>0)
             {
                 if(a.neutral!=null)return a.sheet.bodyHeight;
                 if(a.sheet.span>0)return a.sheet.bodyHeight*a.baseScale.x/a.sheet.span;
             }
-            return a.towerHeight>0?a.towerHeight:a.unit.kind=="hero"?5.75f:2;
+            if(a.unit.hexMirror206)return 4.95f;
+            return a.towerHeight>0?a.towerHeight:a.unit.kind=="hero"?OperatorArt.BodyHeight:2;
         }
 
         Vector2 ActorPoint(Rect area,Actor a,float heightFraction)
@@ -1532,12 +2059,13 @@ namespace AshLan
         }
         public void Overlay(Rect area,string team,string self,string selected,bool targetAll,Action<Point,Unit> command,
             AimShape guide=null,bool groundOnly=false,Rect blocked=default,Rect minimap=default,Vector2? touchAim=null,int skillSlot=-1,string summon=null,
-            bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null)
+            bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null,bool lostTarget=false)
         {
+            touchControls|=Application.isMobilePlatform;
             var e=Event.current;
             if(e.type!=EventType.Repaint)
             {
-                if(!Application.isMobilePlatform && e.type==EventType.MouseDown && e.button<=1 && area.Contains(e.mousePosition) &&
+                if(!touchControls && e.type==EventType.MouseDown && e.button<=1 && area.Contains(e.mousePosition) &&
                     !blocked.Contains(e.mousePosition) && !minimap.Contains(e.mousePosition) &&
                     IssuePoint(area,e.mousePosition,team,targetAll,command,true,groundOnly,self,e.button==0?skillSlot:-1))e.Use();
                 return;
@@ -1547,13 +2075,14 @@ namespace AshLan
                 if(hasNeutralEffects)DrawNeutralEffects(area,current);
                 GUI.color=Color.white;
             }
-            touchControls|=Application.isMobilePlatform;
             bool preview=suggestion!=null || touchAim.HasValue || touchControls && summon!=null || (!touchControls && area.Contains(e.mousePosition) &&
                 !blocked.Contains(e.mousePosition) && !minimap.Contains(e.mousePosition));
             IndicatorHint=null;
             skillPrimary=null;
             bool pulse=guide==null && !targetAll && Time.unscaledTime<skillPulseUntil;
-            if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
+            if(lostTarget)
+                IndicatorHint=LostAim;
+            else if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
             {
                 var pointer=suggestion==null?touchAim??e.mousePosition:GroundScreen(area,suggestion.x,suggestion.z);
                 if(!DrawSkillIndicator(area,aimingActor,pulse?skillPulseSlot:skillSlot,pulse?skillPulseGuide:guide,pointer,pulse,
@@ -1572,6 +2101,7 @@ namespace AshLan
             }
             else attackRangeUntil=0;
             DrawCombatHud(area,team,self,IndicatorHint==null?selected:null,minimap,blocked);
+            DrawWorldPings(area,blocked);
             if(minimap.width>0)DrawMinimap(minimap,team,self);
         }
 
@@ -1626,21 +2156,45 @@ namespace AshLan
 
         public void Dispose()
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            trial70=null;
+#endif
+            ClearCompanions();
             if(deathView){deathView.enabled=false;DestroyOwned(deathView);}
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            ReleaseWebRelief30();
+#endif
             DestroyOwned(horizonMaterial);
             DestroyOwned(horizonMesh);
             DestroyOwned(hoverMaterial);
             DestroyOwned(indicatorMaterial);
+            DestroyOwned(rangeDial131);
             DisposeCommandFeedback();
+            DestroyOwned(pingGlyphs);
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();
+            foreach(var actor in actors.Values)actor.red?.Dispose();
+            ResetRed();
             impacts.Dispose();
             skills.Dispose();
             effects.Dispose();
+#if UNITY_STANDALONE_WIN
+            DisposeRedReserve();
+            DisposeSkyCourt();
+            ReleaseSpires();
+#endif
+            DisposeCourt();
+            if(hexSummonMaterial!=null)DestroyOwned(hexSummonMaterial);
             DisposeFieldPieces();
+            atmosphere?.Dispose();
             if(relief!=null)relief.ReleaseFog();
             if(background!=null)background.enabled=false;
             DestroyOwned(scene); if(ownsFloor)DestroyOwned(floorSprite);
+#if UNITY_STANDALONE_WIN
+            if(plateChart){plateChart.Release();DestroyOwned(plateChart);}
+            DestroyOwned(alignedDuelFloor);
+#endif
+            DisposeRide125();
             DestroyOwned(fogSprite);
             DestroyOwned(minimapSymbols);
             if(contactShadow!=null)

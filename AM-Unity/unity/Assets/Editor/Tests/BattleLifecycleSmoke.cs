@@ -54,6 +54,7 @@ public static class BattleLifecycleSmoke
             {
                 HeroLifetime(field);
                 RosterAndFog(field);
+                MinimapPortraits(field);
                 FogPixels(field,map.half);
                 TroopLifetime(field);
                 ControlRecovery(field);
@@ -62,7 +63,59 @@ public static class BattleLifecycleSmoke
             FloorLifetime(camera);
         }
         finally{UnityEngine.Object.DestroyImmediate(camera.gameObject);}
-        Debug.Log("BATTLE_LIFECYCLE_PASS hero death, respawn, replay, roster, fog, troop death, brush detection, post-stun motion");
+        Debug.Log("BATTLE_LIFECYCLE_PASS hero death, respawn, replay, roster, fog, minimap portraits and kills, troop death, brush detection, post-stun motion");
+    }
+
+    static void MinimapPortraits(Battlefield field)
+    {
+        const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        var refresh=typeof(Battlefield).GetMethod("RefreshMinimapMarkers",flags);
+        var markers=(System.Collections.IList)typeof(Battlefield).GetField("mapPortraits",flags).GetValue(field);
+        void Layout(int count,int size=120)
+        {
+            refresh.Invoke(field,new object[]{new Rect(0,0,size,size),"A","me"});
+            Expect(markers.Count==count,"minimap portrait count "+markers.Count+" expected "+count);
+        }
+        T Read<T>(int i,string key)=>(T)markers[i].GetType().GetField(key).GetValue(markers[i]);
+        field.ResetPresentation();
+        var me=Hero(x:0,hero:"saria");me.id="me";me.team="A";
+        var friend=Hero(x:0,hero:"eyja");friend.id="friend";friend.team="A";
+        field.Sync(new Snapshot{time=1,units=new[]{friend,Hero(x:0),me}},"A","me");
+        Layout(3);
+        var center=Read<Rect>(0,"bounds").center;
+        Expect(Read<string>(0,"hero")=="saria" && center==new Vector2(60,60),"minimap player priority");
+        Expect(Read<string>(1,"hero")=="eyja" && Read<string>(2,"hero")=="chen" &&
+            Read<Color>(1,"edge")!=Read<Color>(2,"edge"),"minimap team portraits");
+        Expect(Read<Rect>(1,"bounds").center==center && Read<Rect>(2,"bounds").center==center &&
+            Read<Rect>(0,"bounds").width>Read<Rect>(1,"bounds").width,"overlapping portraits moved off target");
+        var group=new Unit[10];
+        for(int i=0;i<9;i++){group[i]=Hero(x:0);group[i].id="stack"+i;}
+        group[9]=me;
+        field.Sync(new Snapshot{time=1.05f,units=group},"A","me");
+        Layout(10,240);
+        Expect(Read<bool>(0,"self"),"player must draw on top of the stack");
+        for(int i=0;i<10;i++)Expect(Read<Rect>(i,"bounds").center==new Vector2(120,120),"ten-player pile displaced");
+        friend.x=1;
+        field.Sync(new Snapshot{time=1.08f,units=new[]{friend,Hero(x:0),me}},"A","me");
+        Layout(3,240);
+        Expect(Read<Rect>(1,"bounds").center==new Vector2(121.5f,120) &&
+            Read<Rect>(2,"bounds").center==new Vector2(120,120),"nearby movement displaced portraits");
+        Frame(field,1.1f,roster:Hero());Layout(0);
+        var hidden=Kill(1.2f);hidden.x=50;
+        Frame(field,1.2f,roster:Hero(false),evt:hidden);Layout(0);
+        Frame(field,3,Hero(x:40));Layout(1);
+        Frame(field,3.1f,roster:Hero(false),evt:Kill(3.1f));
+        Frame(field,3.2f,roster:Hero(false),evt:Kill(3.1f));
+        Layout(1,240);
+        Expect(Read<bool>(0,"dead") && Read<Vector2>(0,"anchor")==new Vector2(180,120),
+            "last seen kill not anchored on enlarged map");
+        Frame(field,5);Layout(1);
+        Frame(field,8);Layout(0);
+        Frame(field,9,Hero(false),evt:Kill(9));Layout(1);
+        Frame(field,9.1f,Hero());Layout(1);
+        Expect(!Read<bool>(0,"dead"),"respawn kept kill mark");
+        Frame(field,10,Hero(false),evt:Kill(10));Layout(1);
+        Frame(field,1);Layout(0);
     }
 
     static void FloorLifetime(Camera camera)

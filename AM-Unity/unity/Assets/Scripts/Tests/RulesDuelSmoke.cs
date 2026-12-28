@@ -18,6 +18,9 @@ namespace AshLan
 
         IEnumerator VerifyRulesDuel()
         {
+            // Pixel checks follow the caster across large simulated time jumps.
+            // Isolate this run from the player's saved free-camera preference.
+            cameraPreference = 0;
             var run = RunDuelSmoke();
             while (true)
             {

@@ -21,7 +21,7 @@ namespace AshLan
             var prefab = Resources.Load<GameObject>("Battlefields/" + map.id);
             if (prefab != null && prefab.GetComponent<ArenaArt>() != null) arena.Clear();
             else arena.Configure(map);
-            battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true };
+            battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true, ReduceFlashes = LessFlash, MinimapMedia = media };
         }
 
         // Keep the paused dummy authority intact. Only its presentation and
@@ -88,7 +88,8 @@ namespace AshLan
 
         void UpdateLanes()
         {
-            if (Input.GetKeyDown(KeyCode.Escape)) { LeaveLanes(); return; }
+            if (BlockBattleInput) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) { RequestBattleExit(ExitDestination.LanesMenu); return; }
             if (!TouchInterface && Input.GetKeyDown(KeyCode.Space)) lanesPaused = !lanesPaused;
             long now = ClockTime();
             long elapsed = Math.Max(0L, now - previousClockTime);
@@ -151,7 +152,7 @@ namespace AshLan
             if (BattleButton(new Rect(right + 139, 5, 73, 34), "重开"))
             { EnterLanes(lanes.MapId); return; }
             if (BattleButton(new Rect(right + 216, 5, 86, 34), "训练菜单"))
-            { LeaveLanes(); return; }
+            { RequestBattleExit(ExitDestination.LanesMenu); return; }
 
             battlefield.DrawMinimap(map, "A", "");
             var ev = Event.current;

@@ -99,6 +99,18 @@ public static class DesktopBattlePointerSmoke
                 float later = Time.unscaledTime;
                 void Drag(Vector2 p, float delay=.12f, bool left=false, bool right=true) =>
                     Call("ContinuePointerDrag",area,p,left,right,later+=delay,false);
+                // Update can miss the ground even though MouseDown still has a valid click.
+                var rotation=camera.transform.rotation;
+                camera.transform.rotation=Quaternion.LookRotation(Vector3.up,Vector3.forward);
+                Press(1,open);
+                camera.transform.rotation=rotation;
+                Check(queue.Count==0 && (bool)Call("ClaimDesktopPress",1,false,frame),
+                    "Missed ground pick swallowed the matching MouseDown");
+                Call("ApplyBattlePress",1,ground,null);
+                Next("moveTo");
+                Call("PollDesktopButtons",false,true,area,open,frame);
+                Check(queue.Count==0 && Get("pointerDrag").ToString()=="Move",
+                    "Duplicate poll cancelled the drag captured by MouseDown");
                 Press(1,open);
                 Next("moveTo");
                 Drag(cursor,.04f);
@@ -253,8 +265,8 @@ public static class DesktopBattlePointerSmoke
                     Press(0,point);
                     Press(1,point);
                     Call("BattleHotkey","skill",0);
-                    // Arming a skill closes the menu. Expand it again before
-                    // testing the two extra rows as HUD, not open ground.
+                    // Even a pending skill must not pass through the modal
+                    // settings panel or its dimmed background.
                     Set("dockMenu",true);
                     Press(0,point);
                     Check((string)Get("aiming")=="skill","Panel confirmed aim");
@@ -268,9 +280,13 @@ public static class DesktopBattlePointerSmoke
                 WalkAt(new Vector2(area.xMax-45,dock.y));
                 Set("dockMenu",true);
                 BlockAt(menuRow);
-                WalkAt(trainingRow);
+                BlockAt(trainingRow);
+                BlockAt(area.center);
+                BlockAt(new Vector2(55,55));
                 Call("ReadPanelKeys",true,false,false);
                 Check(!(bool)Get("dockMenu"),"Escape did not collapse the battle menu");
+                WalkAt(trainingRow);
+                WalkAt(area.center);
 
                 options.training=true;
                 WalkAt(menuRow);
@@ -278,11 +294,13 @@ public static class DesktopBattlePointerSmoke
                 Set("dockMenu",true);
                 BlockAt(menuRow);
                 BlockAt(trainingRow);
-                WalkAt(new Vector2(area.xMin+45,trainingRow.y));
-                WalkAt(new Vector2(area.xMax-45,trainingRow.y));
+                BlockAt(new Vector2(area.xMin+45,trainingRow.y));
+                BlockAt(new Vector2(area.xMax-45,trainingRow.y));
                 Call("ReadPanelKeys",true,false,false);
                 Check(!(bool)Get("dockMenu"),"Escape did not collapse the training controls");
                 WalkAt(trainingRow);
+                WalkAt(new Vector2(area.xMin+45,trainingRow.y));
+                WalkAt(new Vector2(area.xMax-45,trainingRow.y));
                 options.training=false;
                 foreach (var panel in new[]{"store","tactics","score"})
                 {Set(panel,true); Press(1,cursor); Set(panel,false);}

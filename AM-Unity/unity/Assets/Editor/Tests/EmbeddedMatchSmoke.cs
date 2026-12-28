@@ -30,6 +30,14 @@ public static class EmbeddedMatchSmoke
                 var moved=Array.Find(view.units,u=>u.id=="local");
                 Require(Math.Abs(view.time-9)<.01f && Math.Abs(moved.x-me.x)>1 && moved.skillLv[0]==1,"Nine seconds of movement "+map.id);
                 Require(Array.Exists(view.units,u=>u.kind=="minion"),"First visible wave "+map.id);
+                Require(match.Order("{\"type\":\"dev\",\"costSet\":100}"),"Training team fees");
+                string buy=new BattleOrder{type="cost",tier=50}.CommandJson();
+                Require(match.Order(buy) && !match.Order(buy),"One purchase per wave "+map.id);
+                var pending=match.Step(0).cost;
+                Require(pending.A==50 && pending.pending?.A?.tier==50 && pending.nextWaveIn>0,"Team fee and queue "+map.id);
+                var sent=match.Step(Mathf.CeilToInt(pending.nextWaveIn*20)+1);
+                Require((sent.cost.pending?.A?.tier??0)==0 && sent.cost.readyA>sent.time &&
+                    Array.Exists(sent.units,u=>u.team=="A" && u.role=="costUrchin"),"Reinforcements deployed "+map.id);
             }
             var trial=new MatchOptions{trial=true};
             match.Begin(trial);

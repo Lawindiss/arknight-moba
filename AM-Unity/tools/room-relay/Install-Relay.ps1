@@ -3,11 +3,19 @@
 param(
     [Parameter(Mandatory=$true)][ValidateRange(1,2147483647)][int]$TunnelId,
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-z0-9.-]+$')][string]$NodeHost,
-    [Parameter(Mandatory=$true)][ValidateRange(1024,65535)][int]$RemotePort
+    [Parameter(Mandatory=$true)][ValidateRange(1024,65535)][int]$RemotePort,
+    [ValidateRange(1024,65535)][int]$LocalPort=8838
 )
 $ErrorActionPreference='Stop'
 if([Uri]::CheckHostName($NodeHost) -ne 'Dns'){throw 'Use the hostname assigned to the game node.'}
 if(Get-Process -Name SakuraRoomHost -ErrorAction SilentlyContinue){throw 'Close your domestic room first.'}
+$probe=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,$LocalPort)
+try {
+    $probe.Server.ExclusiveAddressUse=$true
+    $probe.Start(1)
+} catch {
+    throw "Cannot listen on 127.0.0.1:$LocalPort. Check Windows excluded TCP ports or another running room."
+} finally { $probe.Stop() }
 $base=Join-Path $env:LOCALAPPDATA 'AMUnity\RoomRelay'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $exe=Join-Path $base 'frpc.exe'
@@ -20,8 +28,9 @@ if(!(Test-Path -LiteralPath $exe) -or (Get-FileHash -LiteralPath $exe -Algorithm
     Move-Item -LiteralPath $download -Destination $exe -Force
 }
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $compiler /nologo /target:exe /r:System.Web.Extensions.dll "/out:$base\SakuraRoomHost.exe" (Join-Path $PSScriptRoot 'SakuraRoomHost.cs')
+& $compiler /nologo /codepage:65001 /target:exe /r:System.Web.Extensions.dll "/out:$base\SakuraRoomHost.exe" (Join-Path $PSScriptRoot 'SakuraRoomHost.cs')
 if($LASTEXITCODE -ne 0){throw 'Could not compile relay helper.'}
 [IO.File]::WriteAllText((Join-Path $base 'am-tunnel.id'),$TunnelId.ToString())
+[IO.File]::WriteAllText((Join-Path $base 'am-relay.port'),$LocalPort.ToString(),[Text.Encoding]::ASCII)
 [IO.File]::WriteAllText((Join-Path $root 'unity\Assets\Resources\AMRelay.txt'),$NodeHost+':'+$RemotePort.ToString()+[Environment]::NewLine,[Text.Encoding]::ASCII)
 Write-Output 'Host configured. Rebuild both players if the relay endpoint changed.'

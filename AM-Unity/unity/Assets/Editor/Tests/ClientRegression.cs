@@ -18,7 +18,7 @@ public static class ClientRegression
             CommandFeedbackSmoke.Run, MotionCadenceSmoke.Run, BattleSetupSmoke.Run,
             BattleLifecycleSmoke.Run, LocalSnapshotSmoke.Run, ScheduledMatchSmoke.Run,
             UnitAppearanceSmoke.Run, BattlefieldHudSmoke.Run, UiEffectCacheSmoke.Run,
-            NeutralSmoke.Run, NeutralCombatSmoke.Run
+            NeutralSmoke.Run, NeutralCombatSmoke.Run, AshLan.SkillSignalSmoke.Run
         };
         MatchResources.Sync();
         var failures=new List<Exception>();

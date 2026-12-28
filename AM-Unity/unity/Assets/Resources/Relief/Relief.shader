@@ -11,6 +11,8 @@ Shader "Ash/Diffused terrain" {
         _Vision ("Visibility overlay", 2D) = "black" {}
         _Extent ("Half extents", Vector) = (128,128,0,0)
         _FogEnabled ("Runtime team fog", Float) = 0
+        [HideInInspector] _SkyLight ("Ground lighting", Float) = 0
+        [HideInInspector] _MapTime ("Match clock", Float) = 0
     }
     SubShader {
         Tags { "RenderType"="Opaque" }
@@ -29,8 +31,10 @@ Shader "Ash/Diffused terrain" {
             sampler2D _District;
             half _Tideworks;
             half _FogEnabled;
+            half _SkyLight;
+            float _MapTime;
             struct Input { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; fixed4 color:COLOR; };
-            struct Varying { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 fogUV:TEXCOORD1; fixed3 color:COLOR; };
+            struct Varying { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 fogUV:TEXCOORD1; half4 color:COLOR; };
             Varying vert(Input v) {
                 Varying o;
                 o.uv = v.uv;
@@ -41,10 +45,17 @@ Shader "Ash/Diffused terrain" {
                 o.pos = UnityWorldToClipPos(world);
                 o.fogUV = .5 + .5*world.xz/_Extent.xy;
                 half light = saturate(dot(UnityObjectToWorldNormal(v.normal),normalize(float3(-.42,.84,.33))));
-                o.color = v.color.rgb * (.82 + .19*light);
+                o.color = half4(v.color.rgb * (.82 + .19*light),0);
+                // Evaluate the shifting cloud cover on the terrain grid, before
+                // the existing fog composite. Props use the unmodified material.
+                if(_SkyLight>.5) {
+                    float2 q=world.xz*float2(.099,.113)+_MapTime*float2(-.119,.06);
+                    float gust=sin(q.y*.64+q.x*.57)+.48*sin(q.y*1.84-q.x*.76);
+                    float cloud=cos(q.x+gust)+.58*sin(q.y+gust*.45)+.23*cos(2.2*q.x-1.64*q.y);
+                    o.color.a=smoothstep(-1.51,1.62,cloud);
+                }
                 return o;
             }
-            #if defined(_SUNLIT_CANAL)
             // Fixed world coordinates keep the masonry still when the camera pans.
             float hash21(float2 p) {
                 float3 a=frac(p.xyx*float3(.1031,.1030,.0973));
@@ -60,6 +71,27 @@ Shader "Ash/Diffused terrain" {
             half lineAA(float d, float size, float aa) {
                 return 1-smoothstep(size-aa*.5,size+aa*.5,abs(d));
             }
+            #if defined(_SUNLIT_CANAL)
+            #if defined(SHADER_API_D3D11)
+            // Match the limestone and soil already baked by Tideworks.LandMask.
+            // G/B hold wear, R/A hold non-repeatable shadows and fissures.
+            // Mirror the clamped map after rotation to avoid seams. The two
+            // samples span a small bevel, fixed in the world as the view moves.
+            half3 tideSurfaceDetail(float2 p, half2 wear, half planting)
+            {
+                float2 rotated=float2(.8*p.x+.6*p.y,.8*p.y-.6*p.x);
+                // 1024 texels in each mirrored 51.2 m section (20 texels/m).
+                float2 uv=(rotated+.34*(wear-.46))/102.4+float2(.137,.319);
+                float2 offset=float2(-.26,.966)*(.94/2048);
+                half2 a=tex2D(_District,abs(frac(uv+offset)*2-1)).gb;
+                half2 b=tex2D(_District,abs(frac(uv-offset)*2-1)).gb;
+                half relief=clamp(dot(a-b,half2(.052,.173)),-.051,.051);
+                half mineral=smoothstep(.58,.78,a.y)*.024-smoothstep(.53,.75,1-a.y)*.021;
+                half3 vein=half3(1.04,1.0,.91)*(relief+mineral);
+                half3 leaf=half3(.71,1.09,.52)*(relief+mineral*1.48);
+                return lerp(vein,leaf,planting);
+            }
+            #endif
             half3 pavement(float2 st,float pixel,half3 tint,half joints,half variation) {
                 float2 edge=frac(st)-.5;
                 float2 seam=.5-abs(edge);
@@ -99,6 +131,10 @@ Shader "Ash/Diffused terrain" {
                 half3 stone=lerp(half3(.403,.449,.448),half3(.628,.609,.513),.37+.27*slab+.18*sun);
                 stone+=.17*grain+.148*vein+.093*(fleck-.5)+.021*(slab-.5)+.095*grit.x+.087*grit.y;
                 stone*=1-.169*crack+.071*lit*bevel;
+                #if defined(SHADER_API_D3D11)
+                // Preserve both the tile outline and the lit lip at player scale.
+                stone*=1+(1-smoothstep(.065,.17,pixel))*(.064*lit*bevel-.11*crack);
+                #endif
                 half moss=saturate(damp*(.76+grain*1.81+vein+.33*crack+grit.x));
                 stone=lerp(stone,half3(.221,.313,.244)+.14*grain,moss*.74);
                 stone*=1-.13*damp;
@@ -126,6 +162,11 @@ Shader "Ash/Diffused terrain" {
                     half metal=max(lineAA(r-4.1,.055,aa),lineAA(lobe,.052,aa));
                     stone*=1-.25*groove;
                     stone=lerp(stone,half3(.705,.566,.34)+grain*.19,metal*intact*.9);
+                    // Let daylight catch the raised bronze of the bridge seal.
+                    float glint=.5+.5*cos(lane.x*.75-lane.y*.52+_MapTime*.91);
+                    half gold=lineAA(lobe,.081,aa)+.48*lineAA(r-4.1,.067,aa);
+                    half shine=1-smoothstep(.06,.45,abs(lobe));
+                    stone+=half3(.58,.36,.125)*(gold+.29*shine)*(.35+.65*glint)*step(.5,_SkyLight);
                 }
                 stone*=1-wear.r*half3(.41,.35,.26);
                 return lerp(stone,half3(.203,.219,.201),smoothstep(.08,.69,wear.a)*.54);
@@ -184,8 +225,9 @@ Shader "Ash/Diffused terrain" {
                 stone=lerp(stone,accent,1-smoothstep(.064,.087,diamond));
                 return lerp(ground,stone,1-smoothstep(1.01,1.16,r));
             }
+            #endif
             half3 water(float2 p,half3 color,half shoal,float pixel) {
-                float t=_Time.y;
+                float t=_SkyLight>.5?_MapTime:_Time.y;
                 float2 flow=float2(p.x-p.y,p.x+p.y)*.707107;
                 float broad=valueNoise(flow*.083+float2(t*.037,0));
                 float swell=sin(flow.y*.72+t*.47)+sin(flow.x*.45-t*.34);
@@ -193,8 +235,9 @@ Shader "Ash/Diffused terrain" {
                 float crest=valueNoise((flow+distortion)*float2(1.48,3.17)+float2(-t*.26,t*.19));
                 float reflected=valueNoise(flow*float2(.22,.81)+distortion);
                 float sun=smoothstep(.73,.935,crest)*smoothstep(.47,.86,reflected);
-                half3 deep=half3(.035,.251,.364);
-                half3 light=half3(.105,.738,.706);
+                // Reserve the strongest blue for target and movement cues.
+                half3 deep=half3(.146,.243,.316);
+                half3 light=half3(.333,.672,.668);
                 half3 c=lerp(deep,light,saturate(broad*.74+reflected*.19+shoal*.65));
                 c=lerp(c,color,.24)+swell*.008+half3(.072,.086,.084)*(crest-.48);
                 c+=half3(.235,.21,.145)*sun*(1-smoothstep(.18,.65,pixel));
@@ -205,18 +248,17 @@ Shader "Ash/Diffused terrain" {
                 c+=shoal*half3(.175,.157,.11)*(crest+.24);
                 return c;
             }
-            #endif
             fixed4 frag(Varying i):SV_Target {
-                fixed3 c = tex2D(_MainTex,i.uv).rgb * i.color;
+                fixed3 c = tex2D(_MainTex,i.uv).rgb * i.color.rgb;
                 #if defined(_SUNLIT_CANAL)
                 float2 p=(i.fogUV-.5)*_Extent.xy*2;
                 float pixel=max(length(ddx(p)),length(ddy(p)));
                 float outer=max(abs(p.x)-_Extent.x,abs(p.y)-_Extent.y);
                 if(outer>.001) {
                     if(outer>36)return fixed4(AshHorizon(p),1);
-                    half3 sea=water(p,half3(.074,.265,.33),exp(-outer*.18),pixel);
+                    half3 sea=water(p,half3(.139,.247,.301),exp(-outer*.18),pixel);
                     sea*=.56+.39*smoothstep(1.85,5.8,outer);
-                    sea=lerp(sea,half3(.054,.166,.195),smoothstep(2,34,outer));
+                    sea=lerp(sea,half3(.092,.157,.184),smoothstep(2,34,outer));
                     if(_Extent.w>.5)sea=ReedDusk(sea);
                     return fixed4(lerp(sea,AshHorizon(p),smoothstep(3,36,outer)),1);
                 }
@@ -331,7 +373,7 @@ Shader "Ash/Diffused terrain" {
                         float dist=length(p-float2(105,-83.38));
                         UNITY_BRANCH if(dist<5.2)
                         {
-                            float wave=frac((dist+.37*land.b)*.53-_Time.y*.46);
+                            float wave=frac((dist+.37*land.b)*.53-(_SkyLight>.5?_MapTime:_Time.y)*.46);
                             half crest=lineAA(wave-.43,.027,.089)*(1-smoothstep(1,5.2,dist));
                             half churn=1-smoothstep(.31,1.64,dist+fleck*.61);
                             stream=lerp(stream,half3(.74,.94,1),.64*churn+.26*crest);
@@ -376,6 +418,17 @@ Shader "Ash/Diffused terrain" {
                 }
                 #endif
                 #if !defined(_SUNLIT_CANAL)
+                // Only the tournament floor has flat turquoise canal inlays.
+                // Their colour mask follows the artwork, including the two islands.
+                if(_SkyLight>1.5)
+                {
+                    float2 p=(i.fogUV-.5)*_Extent.xy*2;
+                    float pixel=max(length(ddx(p)),length(ddy(p)));
+                    half wet=smoothstep(.069,.155,min(c.g,c.b)-c.r);
+                    c=(c-.7)*1.18+half3(.54,.565,.584);
+                    UNITY_BRANCH if(wet>.001)
+                        c=lerp(c,water(p,c,.13,pixel),wet*.92);
+                }
                 if(_Tideworks>.5)
                 {
                     float2 world=(i.fogUV-.5)*_Extent.xy*2;
@@ -402,6 +455,9 @@ Shader "Ash/Diffused terrain" {
                     half cut=weather.a*(1-wet);
                     c=lerp(c,half3(.16,.155,.14),smoothstep(.09,.74,cut)*.46);
                     #if defined(_SUNLIT_CANAL)
+                    #if defined(SHADER_API_D3D11)
+                    half exposed=1-wet;
+                    #endif
                     float2 axis=abs(diagonal);
                     UNITY_BRANCH if(axis.y<13 && axis.x<155)
                     {
@@ -411,10 +467,25 @@ Shader "Ash/Diffused terrain" {
                         float d=axis.y+(1-crossing)*(.74*(land.g-.5)+.49*(fleck-.5));
                         half paving=(1-smoothstep(width-margin,width+margin,d))*(1-smoothstep(123,155,axis.x));
                         c=lerp(c,naveFloor(diagonal,pixel,land,fleck,sun),paving);
+                        #if defined(SHADER_API_D3D11)
+                        exposed=lerp(exposed,1,paving);
+                        #endif
                     }
+                    #if defined(SHADER_API_D3D11)
+                    // Fade out before the overview. Keep open water, inlays, fog,
+                    // and deep cast shadows clear of the fine surface layer.
+                    half strength=exposed*(1-smoothstep(.065,.17,pixel));
+                    strength*=1-.82*smoothstep(.01,.08,detail.b);
+                    c+=tideSurfaceDetail(p,land.gb,lawn*(1-road))*strength*saturate(c.g*3);
+                    #endif
                     #endif
                 }
                 if(_Extent.w>.5)c=ReedLighting(c,i.fogUV);
+                if(_SkyLight>.5)
+                {
+                    half3 light=lerp(half3(.755,.84,.951),half3(1.094,1.056,1.016),i.color.a);
+                    c=c*light+half3(.042,.026,.005)*i.color.a;
+                }
                 fixed4 fog = tex2D(_Vision,i.fogUV);
                 return fixed4(lerp(c,fog.rgb,fog.a*_FogEnabled),1);
             }

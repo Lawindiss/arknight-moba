@@ -15,6 +15,9 @@ namespace AshLan
             Check(table.jian.Length==11 && table.texas2.Length==6,"operator cue counts");
             foreach(var cue in table.jian)paths.Add(cue.path);
             foreach(var cue in table.texas2)paths.Add(cue.path);
+            Check(table.amiya.Length==29 && table.theresis.Length==7 && table.viviana.Length==11,"form and trial cue counts");
+            foreach(var bank in new[]{table.amiya,table.theresis,table.viviana})
+                foreach(var cue in bank)paths.Add(cue.path);
             foreach(var row in table.heroes)
             {
                 paths.UnionWith(row.attack);
@@ -76,6 +79,8 @@ namespace AshLan
                 media.Reset();
                 Check(media.LoopCount==0 && !voice.enabled && voice.clip==null,"exit disables cached voice");
                 VerifyOperators(owner,media,table);
+                VerifySkillSounds(media,table);
+                OperatorPlaybackSmoke.Verify(media,table);
                 return $"{table.heroes.Length} profiles, {paths.Count} resource clips, cast pairing, hit throttle, Mon3tr stance, summon distance, silent seek, loops, Jian and Texas attacks, contacts, cancellations and voice limits passed";
             }
             finally
@@ -224,6 +229,44 @@ namespace AshLan
             frame.winner="E";
             Expect("results screen",0,null,Skill(t,"qStart","finished"));
             Check(media.OperatorVoiceCount==0 && owner.GetComponents<AudioSource>().Length<=10,"cleanup and reuse");
+        }
+
+        static void VerifySkillSounds(BattleMedia media,BattleAudioTable table)
+        {
+            media.Reset();
+            var a=new Unit{id="a",hero="amiya",kind="hero",team="A",alive=true};
+            var t=new Unit{id="t",hero="theresis",kind="hero",team="E",alive=true};
+            var v=new Unit{id="v",hero="viviana",kind="hero",team="E",alive=true};
+            var frame=new Snapshot{time=10,units=new[]{a,t,v}};
+            int next=0;
+            void Play(CombatEvent e,int count,NamedClip[] bank=null,string cue=null)
+            {
+                e.id=++next;e.time=frame.time;
+                int played=media.Played;
+                frame.events=new[]{e};
+                media.Play(frame,"a");
+                media.Play(frame,"a");
+                Check(media.Played==played+count,"skill sound count "+cue);
+                if(cue!=null)Check(media.LastClip==Array.Find(bank,p=>p.id==cue).path,"clip "+cue);
+            }
+            Play(new CombatEvent{from="a",type="skill",audioSlot=1},0);
+            foreach(string form in new[]{"caster","guard","medic"})
+                Play(new CombatEvent{from="a",type="amiya1512",form=form,action="cast",audioSlot=1},1,table.amiya,form+"_e");
+            Play(new CombatEvent{from="a",type="amiya1512",form="guard",action="shiftBegin"},1,table.amiya,"guard_shift");
+            var shade=new CombatEvent{from="t",type="theresisQ",phase="hit",owner="t",castId="q1",clone=true};
+            Play(shade,1,table.theresis,"shadeHit");
+            Play(shade,0);
+            shade.clone=false;
+            Play(shade,1,table.theresis,"qHit");
+            Play(new CombatEvent{from="t",type="theresisE",phase="orbEnd",reason="range",orbId="orb1"},1,table.theresis,"orbReach");
+            var twin=new CombatEvent{from="v",type="viviana196",phase="eAttack",castId="e1",hitTargets=new[]{"hidden"}};
+            Play(twin,1,table.viviana,"p_atk_dblswrd_h");
+            twin.hitTargets=new[]{"a"};
+            Play(twin,1,table.viviana,"p_imp_dblswrd_h");
+            Play(twin,0);
+            frame.units=new[]{a};
+            Play(new CombatEvent{from="v",hero="viviana",type="viviana196",phase="qCast"},0);
+            Debug.Log("SKILL_SOUND_PASS 47 phase cues, form variants, paired strikes, hidden actor and repeated snapshots");
         }
 
         static void Check(bool condition,string test)

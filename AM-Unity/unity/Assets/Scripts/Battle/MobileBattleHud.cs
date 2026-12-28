@@ -22,6 +22,7 @@ namespace AshLan
                     else if(layout.Score.Contains(t.point))panelPress=layout.Score;
                     else if(!score && layout.Menu.Contains(t.point))panelPress=layout.Menu;
                     else if(!score && layout.Shop.Contains(t.point))panelPress=layout.Shop;
+                    else if(!score && layout.Reinforce.Contains(t.point))panelPress=layout.Reinforce;
                     else continue;
                     panelFinger=t.id;
                 }
@@ -31,12 +32,13 @@ namespace AshLan
                 if(t.phase!=TouchPhase.Ended || !panelPress.Contains(t.point))return false;
                 if(panelPress==layout.Expand || panelPress==layout.Score)SwitchPanel(BattlePanel.Score);
                 else if(!score && panelPress==layout.Shop)SwitchPanel(BattlePanel.Store);
+                else if(!score && panelPress==layout.Reinforce)SwitchPanel(BattlePanel.Tactics);
                 else if(!score && panelPress==layout.Menu)
                 {
-                    dockMenu=!dockMenu;
-                    aiming=null;
+                    SwitchPanel(BattlePanel.Menu);
                 }
                 else return false;
+                battlefield?.CancelMapPing();
                 mobileTouches.Reset(count>1);
                 ResetTouchAttack();
                 return true;
@@ -83,25 +85,16 @@ namespace AshLan
 
         void TouchHeader(MobileBattleLayout layout,Unit me,ContentEntry hero,bool expanded)
         {
-            var strip=layout.Score;
-            if(Event.current.type==EventType.Repaint)
-            {
-                UpdateBattleCaptions(me,hero);
-                int blue=0,red=0;
-                foreach(var u in localView.roster??Array.Empty<Unit>())
-                    if(u.team=="A")blue+=u.kills;else if(u.team=="E")red+=u.kills;
-                Glass(strip,DockInk,10);
-                Glass(strip,DockEdge,10,1);
-                Glass(new Rect(strip.x+3,strip.y+3,43,27),new Color32(30,134,161,86),8);
-                Glass(new Rect(strip.xMax-46,strip.y+3,43,27),new Color32(196,77,63,90),8);
-                BattleLabel(new Rect(strip.x,strip.y,49,33),blueKills.Get(blue),battleCenter,BattleBlue);
-                BattleLabel(strip,clockText,dockTime,Color.white);
-                BattleLabel(new Rect(strip.xMax-49,strip.y,49,33),redKills.Get(red),battleCenter,BattleRed);
-            }
+            DrawScoreStrip(layout.Score,me,hero);
             var toggle=layout.Expand;
             Glass(toggle,expanded?DockMint:DockInk,8);
             Glass(toggle,DockMint,8,1);
-            BattleLabel(toggle,expanded?"收起  >":"<  展开",dockBadge,expanded?DockInk:DockMint);
+            BattleLabel(new Rect(toggle.x+13,toggle.y,toggle.width-14,toggle.height),expanded?"收起":"战绩",dockBadge,expanded?DockInk:DockMint);
+            for(int i=0;i<3;i++)
+            {
+                float h=i==0?7:i==1?14:10;
+                DeployFill(new Rect(toggle.x+10+4*i,toggle.center.y+7-h,2.5f,h),expanded?DockInk:DockMint);
+            }
         }
 
         string networkCaption;
@@ -131,30 +124,24 @@ namespace AshLan
             PrepareDock();
             var layout=TouchLayout(area);
             TouchHeader(layout,me,hero,false);
-            if(!dockMenu)DrawStreamStats(layout);
+            DrawStreamStats(layout);
             var shop=layout.Shop;
             Glass(shop,DockInk,8);
             Glass(shop,BattleGold,8,1);
             BattleLabel(new Rect(shop.x,shop.y+3,shop.width,20),dockGold.Get((int)(me?.gold??0),""," G"),dockBadge,BattleGold);
             BattleLabel(new Rect(shop.x,shop.y+23,shop.width,19),"商店",dockBadge,Color.white);
-            Glass(layout.Menu,DockInk,8);
-            Glass(layout.Menu,DockEdge,8,1);
-            BattleLabel(layout.Menu,dockMenu?"关闭":"菜单",dockBadge,Color.white);
+            DrawReinforcementButton(layout.Reinforce);
+            var gear=layout.Menu;
+            Glass(gear,DockInk,6);
+            Glass(gear,Bevel,6,1);
+            DrawUtilityIcon(new Vector2(gear.x+14,gear.center.y),Mark.Gear,Ivory);
+            SkyText(new Rect(gear.x+24,gear.y,gear.width-25,gear.height),"设置",11,Ivory);
+            // The first deployment repaint only has an operator. Signals,
+            // menus and world hints need the committed field and snapshot.
+            if(localView==null || battlefield==null)return;
             var safe=layout.Safe;
-            if(dockMenu)
-            {
-                var menu=new Rect(safe.xMax-384,safe.y+48,378,options.training?130:97);
-                Glass(menu,DockInk,9);
-                Glass(menu,DockEdge,9,1);
-                DrawDockMenu(menu);
-                if(localView==null)return;
-                string hint=null;
-                DrawDockEquipment(menu.x+12,menu.yMax-56,me,ref hint);
-                DrawDockStatus(menu.x+98,menu.yMax-56,me,hero);
-                if(!string.IsNullOrEmpty(hint))BattleLabel(new Rect(menu.x+258,menu.yMax-55,114,54),hint,dockValue,Color.white);
-                return;
-            }
             if(Event.current.type!=EventType.Repaint)return;
+            if(aiming==null)DrawTouchPing(layout);
             var hints=new Rect(safe.center.x-170,safe.yMax-77,340,0);
             var buffs=BuffBounds(new Rect(safe.x+2,safe.yMax-5,0,0),me);
             string status=mobileTouches.Dragging && !mobileTouches.CanCast(layout)?"松开取消":null;
@@ -201,7 +188,7 @@ namespace AshLan
                 {
                     if(u.team!=team)continue;
                     bool mine=u.id==LocalId;
-                    if(mine)Glass(new Rect(x,y,width-12,row-1),new Color32(244,185,69,38),4);
+                    if(mine)Glass(new Rect(x,y,width-12,row-1),Opacity(Gilt,.15f),4);
                     var color=mine?BattleGold:u.alive?Color.white:BattleDim;
                     float size=Mathf.Min(28,row-4);
                     var avatar=media.VisibleIcon(u.hero);

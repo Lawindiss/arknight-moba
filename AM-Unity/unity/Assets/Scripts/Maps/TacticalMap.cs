@@ -50,9 +50,14 @@ namespace AshLan
                 }
                 Fill(pixels,points,new Color32(43,88,57,255));
             }
-            foreach (var wall in map.walls23 ?? Array.Empty<PathLine>())
+            // Towers use live structure markers. Never paint their collision
+            // polygons into the static terrain after the structure falls.
+            var terrainWalls=Array.FindAll(map.walls23 ?? Array.Empty<PathLine>(),wall=>
+                wall.kind!="towerFootprint" && (map.id!="summoners-rift-14-1" ||
+                (wall.id!="sr-wall-005" && wall.id!="sr-wall-003" && wall.id!="sr-wall-084" && wall.id!="sr-wall-086")));
+            foreach (var wall in terrainWalls)
                 Fill(pixels,wall.points,Parse(map.theme?.wallCapColor,new Color32(79,86,85,255)));
-            Paint(pixels, map.walls23, new Color32(86, 103, 99, 255), 0);
+            Paint(pixels, terrainWalls, new Color32(86, 103, 99, 255), 0);
             terrain = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
             terrain.wrapMode = TextureWrapMode.Clamp;
             terrain.SetPixels32(pixels);

@@ -15,7 +15,7 @@ namespace AshLan
         const byte DeflateJson=1;
         const byte NumberedDeflateJson=2;
         const int Prefix=4;
-        internal const byte ProbeKind=3,MoveKind=4,DestinationKind=5,StartKind=6;
+        internal const byte ProbeKind=3,MoveKind=4,DestinationKind=5,StartKind=6,MonitorKind=7;
 
         // Negotiated only on the ordered public stream. Movement and probes
         // have no nested JSON, inventory, draft, or loadout fields.

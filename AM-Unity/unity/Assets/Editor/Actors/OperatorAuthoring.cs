@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AshLan;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -12,9 +13,85 @@ public static class OperatorAuthoring
 {
     const string Folder="Assets/Resources/Operators";
     static readonly string[] Names={"Idle","Move","Attack","Q","E","R","Defeat","Pose"};
-    [Serializable] class Motion {public float duration,pivotX,pivotY,scale;}
+    [Serializable] internal class Motion {public float duration,pivotX,pivotY,scale;}
     [Serializable] class Source {public Motion[] clips;}
     static Queue<string> pending;
+
+    // Measure from the foot pivot to a broad opaque row over the body. The
+    // outer silhouette includes weapons, horns and sometimes an entire flag.
+    internal static float BodyFraction(string id,out Motion[] motions)
+    {
+        string path="Assets/Resources/Actors/"+id;
+        var clips=JsonUtility.FromJson<Source>(File.ReadAllText(path+".json")).clips;
+        motions=clips;
+        var atlas=new Texture2D(2,2,TextureFormat.RGBA32,false);
+        try
+        {
+            if(!atlas.LoadImage(File.ReadAllBytes(path+".png")) || atlas.height%Names.Length!=0 ||
+                atlas.width%(atlas.height/Names.Length)!=0 || clips.Length!=Names.Length)
+                throw new InvalidDataException(id+" invalid actor grid");
+            int cell=atlas.height/Names.Length,columns=atlas.width/cell;
+            // LoadImage can decode to ARGB32 or RGBA32 depending on the device.
+            var pixels=atlas.GetPixels32();
+            var heights=new float[columns];
+            float Median(int row)
+            {
+                var clip=clips[row];
+                int strip=cell/4,left=Mathf.Clamp(Mathf.RoundToInt(cell*clip.pivotX)-strip/2,0,cell-strip);
+                int top=atlas.height-row*cell-1;
+                for(int frame=0;frame<columns;frame++)
+                {
+                    int y=0;
+                    for(;y<cell;y++)
+                    {
+                        int start=(top-y)*atlas.width+frame*cell+left,opaque=0;
+                        for(int x=0;x<strip;x++)if(pixels[start+x].a>=128)opaque++;
+                        if(opaque>=strip*.6f)break;
+                    }
+                    heights[frame]=(1-clip.pivotY-(float)y/cell)*clip.scale;
+                }
+                Array.Sort(heights);
+                return (heights[(columns-1)/2]+heights[columns/2])*.5f;
+            }
+            // A prop can cross the centre in one pose. Both rows are in
+            // idle-cell units after applying the original clip scale.
+            float fraction=Mathf.Min(Median(0),Median(1));
+            if(!(fraction>=.4f && fraction<=1))throw new InvalidDataException(id+" unexpected body height "+fraction);
+            return (float)Math.Round(fraction,5);
+        }
+        finally {UnityEngine.Object.DestroyImmediate(atlas);}
+    }
+
+    [MenuItem("LAN/Refresh operator body heights")]
+    public static void RefreshHeights()
+    {
+        if(Application.isPlaying)throw new InvalidOperationException("Finish playback first");
+        var heroes=(JObject)JObject.Parse(File.ReadAllText("Assets/Resources/Match/Config.bytes"))["heroes"];
+        var ids=heroes.Properties().Select(p=>p.Name).Concat(new[]{"amiyaGuard","amiyaMedic"});
+        var data=new JObject();
+        foreach(string id in ids.OrderBy(s=>s,StringComparer.Ordinal))data.Add(id,BodyFraction(id,out _));
+        const string file="Assets/Resources/OperatorHeights.json";
+        string json=data.ToString().Replace("\r\n","\n")+"\n";
+        if(!File.Exists(file) || File.ReadAllText(file)!=json)
+        {
+            File.WriteAllText(file,json);
+            AssetDatabase.ImportAsset(file);
+        }
+        Debug.Log("OPERATOR_HEIGHTS_READY count="+data.Count);
+    }
+
+    // Batch import only new atlases. Keep the open scene and previously
+    // authored animation curves untouched.
+    public static void ImportMissing()
+    {
+        if (Application.isPlaying || pending != null) throw new InvalidOperationException("Finish playback or import first");
+        AssetDatabase.Refresh();
+        foreach (string path in Directory.GetFiles("Assets/Resources/Actors", "*.png"))
+            Create(Path.GetFileNameWithoutExtension(path));
+        RefreshHeights();
+        AssetDatabase.SaveAssets();
+        Debug.Log("OPERATOR_IMPORT_PASS actors=" + Directory.GetFiles(Folder, "*.prefab").Length);
+    }
 
     [MenuItem("LAN/Materialize operator prefabs and animations")]
     public static void Materialize()
@@ -30,6 +107,7 @@ public static class OperatorAuthoring
         try
         {
             if(pending.Count!=0){Create(pending.Dequeue());return;}
+            RefreshHeights();
             AddDeploymentPreview();
             AssetDatabase.SaveAssets();
             Debug.Log("AM_OPERATORS_READY "+Directory.GetFiles(Folder,"*.prefab").Length+" prefabs");
@@ -50,8 +128,30 @@ public static class OperatorAuthoring
             Create(Path.GetFileNameWithoutExtension(file),true);
             count++;
         }
+        RefreshHeights();
         AssetDatabase.SaveAssets();
         Debug.Log("OPERATOR_TRACKS_READY actors="+count);
+    }
+
+    // Materialize only the additional 2.5.4 sets. Never overwrite an existing authoring prefab.
+    [MenuItem("LAN/Import 2.5.4 operator additions")]
+    public static void ImportPort254()
+    {
+        if(Application.isPlaying || pending!=null)throw new InvalidOperationException("Finish playback or the current import first");
+        AssetDatabase.Refresh();
+        string[] ids={"qiubai","hellagur","chongyue","crownslayer","talulah","ray","skadi","kaltsit","lee","magallan"};
+        foreach(var id in ids)
+        {
+            Create(id);
+            var actor=AssetDatabase.LoadAssetAtPath<GameObject>(Folder+"/"+id+".prefab");
+            var art=actor.GetComponent<OperatorArt>();
+            var count=AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/Actors/"+id+".png").OfType<Sprite>().Count();
+            if(count!=192 || art==null || art.motions.Length!=Names.Length || !actor.GetComponent<SpriteRenderer>().sprite ||
+                art.motions.Any(clip=>!clip || clip.length<=0 || AnimationUtility.GetObjectReferenceCurveBindings(clip).Length==0))
+                throw new InvalidDataException(id+" incomplete 2.5.4 actor");
+            Debug.Log("PORT_ACTOR_PASS "+id+" frames="+count+" clips="+art.motions.Length);
+        }
+        AssetDatabase.SaveAssets();
     }
 
     static void Create(string id,bool refresh=false)
@@ -111,7 +211,7 @@ public static class OperatorAuthoring
         try
         {
             var rig=root.AddComponent<OperatorArt>();var sprite=root.GetComponent<SpriteRenderer>();
-            sprite.sprite=frames["Idle_0"];root.transform.localScale=Vector3.one*(id.StartsWith("enemy")?4:7.5f);
+            sprite.sprite=frames["Idle_0"];root.transform.localScale=Vector3.one*(id.StartsWith("enemy")?4:OperatorArt.DefaultSpan);
             root.AddComponent<Animator>();
             rig.motions=new AnimationClip[8];
             string animationPath=Folder+"/"+id+".anim";

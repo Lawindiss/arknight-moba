@@ -57,13 +57,13 @@ public sealed partial class SundialAuthoring
         radii.Add(8.4f);
     }
 
-    void BakeLights()
+    void BakeLights(MapData map)
     {
         var courts=surface.transform.Find("Cloisters").GetComponentsInChildren<MeshFilter>(true);
         Array.Sort(courts,(a,b)=>string.CompareOrdinal(a.name,b.name));
         foreach(var court in courts)
         {
-            if(ArenaRelief.RebuiltCourt(court.name))continue;
+            if(ArenaRelief.RebuiltCourt(court.name) || ArenaRelief.RetiredScenery(map,court.name,default))continue;
             if(!court.name.StartsWith("Court-sr-wall-",StringComparison.Ordinal))continue;
             var toLocal=surface.transform.worldToLocalMatrix*court.transform.localToWorldMatrix;
             var verts=court.sharedMesh.vertices;
@@ -87,6 +87,19 @@ public sealed partial class SundialAuthoring
                 Lantern(p,(v.y-.78f)*scale);
             }
         }
+        // Warm points of reference at the two camp entrances on each side.
+        if(map.GardenSanctuary)foreach(var wall in map.walls23)
+        {
+            if(wall.id!="sr-wall-103" && wall.id!="sr-wall-203" &&
+               wall.id!="sr-wall-112" && wall.id!="sr-wall-212")continue;
+            var start=wall.layout185.axis[0];
+            var p=new Vector2(start.x,start.z);
+            var y=Ground(p);
+            Shell(p,y-.26f,y+4.08f,1.38f,1.12f,Stone(140,132,129));
+            Shell(p,y+4.08f,y+4.31f,1.26f,1.38f,Ivory);
+            Shell(p,y+4.31f,y+4.49f,1.03f,.91f,Brass);
+            Lantern(p,y+4.49f);
+        }
         int count=lights.Count;
         if(count<6)throw new InvalidOperationException("Missing arcade caps: "+count);
         // Flush amber eyes in the existing curb, clear of the playable strip.
@@ -107,8 +120,8 @@ public sealed partial class SundialAuthoring
 
     void BakeGlow(int pillars)
     {
-        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(Folder+"/Glow.asset");
-        if(!mesh){mesh=new Mesh{name="Glow"};AssetDatabase.CreateAsset(mesh,Folder+"/Glow.asset");}
+        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(output+"/Glow.asset");
+        if(!mesh){mesh=new Mesh{name="Glow"};AssetDatabase.CreateAsset(mesh,output+"/Glow.asset");}
         var material=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Glow.mat");
         if(!material)
         {
@@ -164,7 +177,7 @@ public sealed partial class SundialAuthoring
                 pixels[z*n+x]=(byte)Mathf.Max(pixels[z*n+x],Mathf.RoundToInt(f*255));
             }
         }
-        const string path=Folder+"/ArcadeLight.asset";
+        string path=output+"/ArcadeLight.asset";
         var field=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         if(!field)
         {

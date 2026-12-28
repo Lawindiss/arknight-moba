@@ -15,8 +15,11 @@ namespace AshLan
     [Serializable] public class RoomMessage
     {
         public string type,player,team,hero,map,view,error,ticket,name;
-        public bool unlocked,packedSnapshots,fixedTeams;
-        public bool udpSnapshots,deltaSnapshots,orderedDeltas,directOffer,fastStart,retryDirect;
+        public bool unlocked,dukeUnlocked,packedSnapshots,fixedTeams,lobbyEdit,bpEnabled;
+        public string draftId;
+        public int revision;
+        public bool springSkills125;
+        public bool udpSnapshots,deltaSnapshots,orderedDeltas,directOffer,fastStart,retryDirect,monitor;
         public int basis;
         public string udpKey;
         public int roomProtocol,orderSequence,snapshotSequence,teamSize,roomLimit;
@@ -30,6 +33,33 @@ namespace AshLan
     {
         public const int Port=48787;
         public const int DuelPort=48788;
+        // Share the actual endpoint if Windows reserves the usual port or
+        // another room is already listening on this machine.
+        public static string LanEndpoint(string host,int port,int standard=Port)=>
+            port==standard?host:host+":"+port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        public static bool TryLanAddress(string raw,int standard,out string host,out int port)
+        {
+            host=(raw??"").Trim();
+            port=standard;
+            int colon=host.IndexOf(':');
+            if(colon>=0)
+            {
+                if(!int.TryParse(host.Substring(colon+1),System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture,out port) || port<1 || port>IPEndPoint.MaxPort)
+                    return false;
+                host=host.Substring(0,colon);
+            }
+            if(host.Length==0 || host.Length>253)return false;
+            // Reject partial IPv4 and numeric room codes which the framework
+            // would otherwise silently reinterpret as an integer IPv4 address.
+            if(IPAddress.TryParse(host,out var ip))
+                return ip.AddressFamily==AddressFamily.InterNetwork && ip.ToString()==host;
+            if(Uri.CheckHostName(host)!=UriHostNameType.Dns)return false;
+            foreach(char c in host)if(char.IsLetter(c))return true;
+            return false;
+        }
+
         public const string DuelProtocol="ash-csharp-duel-v2";
         public const string LaneDuelProtocol="ash-csharp-lane-v2";
         internal string TrainingProtocol { get; }
@@ -42,8 +72,7 @@ namespace AshLan
         public long SentBytes => Interlocked.Read(ref sentBytes);
         public long ReceivedBytes => Interlocked.Read(ref receivedBytes);
         readonly bool trainingDuel;
-        // Match tests can bind a private, OS-assigned loopback port. Keep
-        // the effective port on the room through every socket replacement.
+        // Keep the effective port for invites, UDP and every socket replacement.
         public int RoomPort { get; }
         readonly RoomTunnel tunnel;
         bool direct;
@@ -91,12 +120,16 @@ namespace AshLan
         }
 #endif
         public static string NewInternetCode(bool domestic=false)=>RoomTunnel.NewCode(domestic);
+#if UNITY_EDITOR
+        public static bool DomesticEndpointConfigured=>RoomTunnel.HasRelay;
+#endif
         internal string RelayName=>tunnel?.Domestic==true?"国内中继":"普通中继";
         public string InternetCode=>tunnel?.Code;
         public bool TunnelReady=>tunnel?.Ready==true;
         internal string JoinStage=>tunnel?.Stage;
         sealed class Peer : IDisposable
         {
+            const int MaxFramesPerSecond=100;
             public readonly TcpClient socket;
             readonly NativeRoom owner;
             readonly Queue<byte[]> reliable=new Queue<byte[]>();
@@ -104,13 +137,14 @@ namespace AshLan
             byte[] body,latest;
             int offset;
             public string id;
-            public float lastSeen,windowStart;
+            public float lastSeen,windowStart,nextMapPing;
             public int frameCount;
             readonly NetworkStream stream;
             readonly object gate=new object();
             bool writing,closed;
             volatile Exception writeError;
-            public bool packedSnapshots,numbered;
+            public bool packedSnapshots,numbered,lobbyEdit;
+            internal PeerMonitor monitor;
             public bool delta,ordered,wantsDirect,started,fastStart,retryDirect;
             int round;
             float retryDirectAt;
@@ -294,6 +328,11 @@ namespace AshLan
                 byte[] newest=null;
                 for(int i=0;i<32 && socket.Available>0;i++)
                 {
+                    // Loading the battlefield can stall the guest for several
+                    // seconds. Keep queued host updates in TCP until the next
+                    // window. Player commands at the host still fail on excess.
+                    if(!host && started && frameCount>=MaxFramesPerSecond &&
+                        Time.realtimeSinceStartup-windowStart<1)break;
                     var buffer=body??header;
                     int n=stream.Read(buffer,offset,Math.Min(socket.Available,buffer.Length-offset));
                     if(n<=0)throw new EndOfStreamException();
@@ -311,11 +350,21 @@ namespace AshLan
                     {
                         float now=Time.realtimeSinceStartup;
                         if(now-windowStart>=1){windowStart=now;frameCount=0;}
-                        if(++frameCount>100)throw new InvalidDataException("Command rate");
+                        if(++frameCount>MaxFramesPerSecond)throw new InvalidDataException("Command rate");
                         // Skip obsolete independent snapshots before inflation and
                         // JSON decoding. A control frame is an ordering barrier.
                         var wire=body;
                         body=null;lastSeen=now;
+                        if(monitor!=null && wire[0]==RoomFrames.MonitorKind)
+                        {
+                            if(host)monitor.Accept(wire,now);
+                            else
+                            {
+                                var reply=monitor.Reply(wire,now,Time.frameCount);
+                                if(reply!=null)SendFrame(reply,false);
+                            }
+                            continue;
+                        }
                         if(ordered && wire[0]==RoomFrames.ProbeKind)
                         {
                             if(wire.Length!=5)throw new InvalidDataException("Invalid timing probe");
@@ -396,6 +445,7 @@ namespace AshLan
             var message=guestFrames.Poll();
             if(message==null)return;
             presentedFrame=Time.frameCount;
+            if(peers.Count>0)peers[0].monitor?.Presented(Time.realtimeSinceStartup);
             if(tunnel!=null)
             {
                 float now=Time.realtimeSinceStartup;
@@ -499,8 +549,8 @@ namespace AshLan
         {
             if(internetCode!=null)
             {
-                if(trainingDuel || loopbackPort!=-1 || !RoomTunnel.Valid(internetCode))
-                    throw new ArgumentException("请输入 8 位公网房间号");
+                if(trainingDuel || loopbackPort!=-1 || !RoomTunnel.Valid(internetCode,host))
+                    throw new ArgumentException(RoomTunnel.InvalidCode);
                 loopbackOnly=true;
                 if(host)loopbackPort=0;
                 address=IPAddress.Loopback.ToString();
@@ -512,9 +562,16 @@ namespace AshLan
             if(loopbackPort < -1 || loopbackPort > IPEndPoint.MaxPort ||
                 (loopbackPort>=0 && !loopbackOnly) || (!host && loopbackPort==0))
                 throw new ArgumentOutOfRangeException(nameof(loopbackPort));
+            int port=loopbackPort>=0 ? loopbackPort : trainingDuel ? DuelPort : Port;
+            if(!host && internetCode==null && loopbackPort<0)
+            {
+                if(!TryLanAddress(address,port,out var machine,out port))
+                    throw new ArgumentException("请填写房主地址，可在地址后附加端口");
+                address=machine;
+            }
             if(loopbackOnly && !host && address!=IPAddress.Loopback.ToString())
                 throw new ArgumentException("Loopback guest must use 127.0.0.1",nameof(address));
-            RoomPort=loopbackPort>=0 ? loopbackPort : trainingDuel ? DuelPort : Port;
+            RoomPort=port;
             this.choice=choice;this.catalog=catalog;this.address=address;
             try
             {
@@ -523,11 +580,21 @@ namespace AshLan
                     Map=choice.map;PlayerId="local";
                     TeamSize=Math.Max(1,catalog.maps.First(m=>m.id==Map).teamSize);
                     FixedTeams=choice.scrim?.Length==10 && !choice.draft && !trainingDuel;
-                    listener=new TcpListener(loopbackOnly?IPAddress.Loopback:IPAddress.Any,RoomPort);
-                    listener.Start(RoomTunnel.ConnectionLimit);
+                    var bind=loopbackOnly?IPAddress.Loopback:IPAddress.Any;
+                    listener=new TcpListener(bind,RoomPort);
+                    try{listener.Start(RoomTunnel.ConnectionLimit);}
+                    catch(SocketException e) when(loopbackPort<0 && internetCode==null &&
+                        (e.SocketErrorCode==SocketError.AddressAlreadyInUse || e.SocketErrorCode==SocketError.AccessDenied))
+                    {
+                        listener.Stop();
+                        // Let the OS allocate a free port while binding, without
+                        // a probe/rebind race. Keep the original interface scope.
+                        listener=new TcpListener(bind,0);
+                        listener.Start(RoomTunnel.ConnectionLimit);
+                    }
                     RoomPort=((IPEndPoint)listener.LocalEndpoint).Port;
                     if(internetCode!=null)tunnel=new RoomTunnel(internetCode,RoomPort);
-                    seats.Add(new Seat {id=PlayerId,name=LanClient.RoomAlias(alias,"Host"),team=choice.team,hero=choice.hero,summons=choice.summons,ready=true,theresisTrialUnlocked=choice.unlocked});
+                    seats.Add(new Seat {id=PlayerId,name=LanClient.RoomAlias(alias,"Host"),team=choice.team,hero=choice.hero,summons=choice.summons,ready=true,theresisTrialUnlocked=choice.unlocked,dukeTrialUnlocked=choice.dukeUnlocked});
                 }
                 else
                 {
@@ -567,9 +634,9 @@ namespace AshLan
                     connection.GetAwaiter().GetResult();
                     var peer=new Peer(joining,this);
                     joining=null;connection=null;peers.Add(peer);
-                    peer.Send(new RoomMessage {type=Reconnecting?"resume":"join",name=Reconnecting?null:guestName,
+                    peer.Send(new RoomMessage {springSkills125=true,type=Reconnecting?"resume":"join",name=Reconnecting?null:guestName,
                         map=trainingDuel?TrainingProtocol:null,
-                        retryDirect=tunnel!=null,fastStart=tunnel!=null,directOffer=direct,orderedDeltas=tunnel!=null,deltaSnapshots=!trainingDuel,udpSnapshots=udp!=null,packedSnapshots=true,roomProtocol=NumberedProtocol,ticket=ticket,hero=choice.hero,team=choice.team,summons=choice.summons,unlocked=choice.unlocked});
+                        monitor=!trainingDuel,lobbyEdit=!trainingDuel,retryDirect=tunnel!=null,fastStart=tunnel!=null,directOffer=direct,orderedDeltas=tunnel!=null,deltaSnapshots=!trainingDuel,udpSnapshots=udp!=null,packedSnapshots=true,roomProtocol=NumberedProtocol,ticket=ticket,hero=choice.hero,team=choice.team,summons=choice.summons,unlocked=choice.unlocked,dukeUnlocked=choice.dukeUnlocked});
                 }
             }
             if(Time.realtimeSinceStartup-lastPing>3)
@@ -588,6 +655,11 @@ namespace AshLan
                     peer.Pump(this);
                     peer.PumpDirect(Time.realtimeSinceStartup);
                     if(!Host)peer.Measure(Time.realtimeSinceStartup);
+                    else if(peer.id!=null && peer.monitor!=null)
+                    {
+                        var request=peer.monitor.Request(Time.realtimeSinceStartup);
+                        if(request!=null)peer.SendFrame(request,false);
+                    }
                 }
                 catch(Exception failure)
                 {
@@ -597,8 +669,12 @@ namespace AshLan
                         guestFrames?.Reset();
                         previousView=0;
                         server?.Disconnect();server=null;newestUdp=null;
-                        if(string.IsNullOrEmpty(ticket))throw new IOException(tunnel==null?"Disconnected from host":
-                            "公网连接失败，请检查房间号、房间人数和网络",failure);
+                        // Loopback EOF can reach this thread before the tunnel publishes Failure.
+                        if(string.IsNullOrEmpty(ticket))
+                        {
+                            if(tunnel!=null)throw new IOException(tunnel.Failure??tunnel.JoinFailure);
+                            throw new IOException("Disconnected from host",failure);
+                        }
                         if(!Reconnecting)retryDeadline=Time.realtimeSinceStartup+30;
                         retryAt=Time.realtimeSinceStartup+(tunnel!=null?.25f:1);continue;
                     }
@@ -679,6 +755,15 @@ namespace AshLan
                 if(Host && p.delta && !p.ordered && RoomDelta.Key(m.basis))p.basis=m.basis;
                 return;
             }
+            if(m.type=="mapPing")
+            {
+                if(!Playing || trainingDuel || m.order==null || !ValidMapPing(m.order.i,m.order.x,m.order.z))return;
+                if(!Host){Received?.Invoke(m);return;}
+                if(p.id==null || Time.realtimeSinceStartup<p.nextMapPing)return;
+                p.nextMapPing=Time.realtimeSinceStartup+.25f;
+                RelayMapPing(p.id,m.order.i,m.order.x,m.order.z);
+                return;
+            }
             if(!Host)
             {
                 if(m.type=="welcome")
@@ -686,14 +771,24 @@ namespace AshLan
                     PlayerId=m.player;Map=m.map;FixedTeams=m.fixedTeams;ticket=m.ticket;retryDeadline=0;
                     TeamSize=m.teamSize>0?m.teamSize:Math.Max(1,catalog.maps.FirstOrDefault(entry=>entry.id==Map)?.teamSize??1);
                     announcedLimit=m.roomLimit;
+                    lobbyEdit=m.lobbyEdit;
+                    bpEnabled=m.bpEnabled;
+                    lobbyRevision=m.revision;
+                    if(lobbyEdit && !string.IsNullOrEmpty(m.hero) && ValidSpells(m.summons))
+                    {
+                        choice.hero=m.hero;
+                        choice.summons=(string[])m.summons.Clone();
+                    }
                     p.numbered=m.roomProtocol>=NumberedProtocol;
+                    if(m.monitor && p.numbered && !trainingDuel)
+                        p.monitor=new PeerMonitor(Time.realtimeSinceStartup,Time.frameCount);
                     p.delta=p.numbered && m.deltaSnapshots && !trainingDuel;
                     p.ordered=p.delta && tunnel!=null && m.orderedDeltas;
                     if(p.ordered)EnableGuestDecoder();
                     p.retryDirect=p.ordered && m.retryDirect;
                     p.wantsDirect=m.directOffer;
                     p.BeginDirect(ticket);
-                    if(tunnel!=null && (m.team=="A" || m.team=="E"))
+                    if(m.team=="A" || m.team=="E")
                     {
                         choice.team=m.team;
                         if(!FixedTeams && choice.scrim!=null && !Scrim.HasSeat(m.team,choice.hero))choice.scrim=null;
@@ -701,7 +796,17 @@ namespace AshLan
                     if(p.numbered)sentOrder=Math.Max(sentOrder,m.orderSequence);
                     ConnectUdp(p,m.udpKey);
                 }
-                if(m.type=="lobby" && m.seats!=null){seats.Clear();seats.AddRange(m.seats);}
+                if(m.type=="draftCancelled")Drafting=false;
+                if(m.type=="lobby" && m.seats!=null)
+                {
+                    seats.Clear();seats.AddRange(m.seats);
+                    if(lobbyEdit)
+                    {
+                        bpEnabled=m.bpEnabled;
+                        lobbyRevision=m.revision;
+                        SyncSelection();
+                    }
+                }
                 if(m.type=="start")
                 {
                     if(p.started)return;
@@ -709,6 +814,7 @@ namespace AshLan
                     Map=m.map;Playing=true;
                     // The renderer starts from an empty view on (re)join.
                     guestFrames?.Reset();
+                    p.monitor?.StartMatch(Time.realtimeSinceStartup,Time.frameCount);
                     receivedSnapshot=0;lastSnapshotAt=Time.realtimeSinceStartup;
                 }
                 if(m.type=="snapshot")
@@ -716,6 +822,7 @@ namespace AshLan
                     if(!Playing || (p.numbered && m.snapshotSequence<=receivedSnapshot))return;
                     guestFrames?.Reset();
                     receivedSnapshot=m.snapshotSequence;lastSnapshotAt=Time.realtimeSinceStartup;
+                    p.monitor?.Presented(lastSnapshotAt);
                 }
                 if(m.type=="draft")Drafting=true;
                 Received?.Invoke(m);return;
@@ -730,8 +837,11 @@ namespace AshLan
                 }
                 if(trainingDuel && (!m.packedSnapshots || m.team!="E" || m.hero!="eyja"))
                     throw new InvalidDataException("Expected a C# duel guest");
+                p.lobbyEdit=m.lobbyEdit && !trainingDuel;
                 p.packedSnapshots=m.packedSnapshots;
                 p.numbered=m.packedSnapshots && m.roomProtocol>=NumberedProtocol;
+                if(m.monitor && p.numbered && !trainingDuel)
+                    p.monitor=new PeerMonitor(Time.realtimeSinceStartup,Time.frameCount);
                 p.delta=p.numbered && m.deltaSnapshots && !trainingDuel;
                 p.ordered=p.delta && tunnel!=null && m.orderedDeltas;
                 p.retryDirect=p.ordered && m.retryDirect;
@@ -755,38 +865,24 @@ namespace AshLan
                     else if(Drafting)p.Send(new RoomMessage{type="draft",view=lastDraft});
                     Lobby();return;
                 }
-                if(m.type!="join" || Playing || Drafting)throw new InvalidDataException();
-                if(tunnel!=null && seats.Count>=RoomLimit)
+                if(m.type!="join")throw new InvalidDataException();
+                var error=Playing?"对局已开始":Drafting?"房间正在禁选":AllocateSeat(m);
+                if(error!=null)
                 {
-                    p.Send(new RoomMessage{type="error",error="房间已满，请等待空位。"});
+                    p.Send(new RoomMessage{type="error",error=error});
                     return;
                 }
-                // Keep the chosen side when possible. Never move a fixed lineup
-                // player or change a hero to make a public room fit.
-                bool Available(string team)=>seats.Count(s=>s.team==team)<TeamSize &&
-                    !seats.Any(s=>s.team==team && s.hero==m.hero);
-                if(tunnel!=null && !FixedTeams && (m.team=="A" || m.team=="E") && !Available(m.team))
-                {
-                    string other=m.team=="A"?"E":"A";
-                    if(Available(other))m.team=other;
-                }
-                if(FixedTeams && (!Scrim.HasSeat(m.team,m.hero) || seats.Any(s=>s.hero==m.hero)))
-                {
-                    p.Send(new RoomMessage{type="error",error="5v5 席位不符或已被占用，请离房后选择空闲位置。"});
-                    return;
-                }
-                if((m.team!="A"&&m.team!="E") || (m.hero=="theresis"?!m.unlocked:!catalog.heroes.Any(h=>h.id==m.hero)) ||
-                    !Available(m.team) ||
-                    m.summons==null || m.summons.Length!=2 || m.summons.Distinct().Count()!=2 ||
-                    m.summons.Any(s=>!Summoners.Contains(s))) {p.Send(new RoomMessage{type="error",error=tunnel==null?"Unavailable hero, team or loadout":"席位已满或同队干员重复，请离房后更换阵营或干员。"});return;}
                 p.id="guest"+(++nextSeat);
                 // Guests on the previous protocol omit name. Always validate it
                 // here before displaying or forwarding the roster to other peers.
-                seats.Add(new Seat {id=p.id,hero=m.hero,team=m.team,name=LanClient.RoomAlias(m.name,p.id),summons=m.summons,theresisTrialUnlocked=m.unlocked});
+                seats.Add(new Seat {id=p.id,hero=m.hero,team=m.team,name=LanClient.RoomAlias(m.name,p.id),summons=m.summons,theresisTrialUnlocked=m.unlocked,dukeTrialUnlocked=m.dukeUnlocked});
                 tickets[p.id]=Guid.NewGuid().ToString("N");
                 if(p.numbered)lastOrders[p.id]=0;
                 Welcome(p);
-                Lobby();return;
+                Lobby();
+                if(!trainingDuel && !m.springSkills125)
+                    Received?.Invoke(new RoomMessage{type="skillMismatch"});
+                return;
             }
             if(Playing && m.type=="resync" && p.numbered)
             {
@@ -798,26 +894,46 @@ namespace AshLan
                 }
                 return;
             }
-            bool ready=!Playing && m.type=="ready";
+            bool ready=!Playing && !Drafting && (m.type=="ready" || (p.lobbyEdit && m.type=="unready"));
+            bool edit=p.lobbyEdit && !Playing && !Drafting && m.type=="loadout";
             bool draft=Drafting && !Playing && (m.type=="pick" || m.type=="confirm");
             bool order=Playing && m.type=="order" && m.order!=null && AllowedOrders.Contains(m.order.type);
-            if(!ready && !draft && !order)return;
+            if(!ready && !edit && !draft && !order)return;
             if(p.numbered)
             {
                 if(m.orderSequence<=lastOrders[p.id])return;
                 lastOrders[p.id]=m.orderSequence;
             }
-            if(ready){seats.Find(s=>s.id==p.id).ready=true;Lobby();return;}
+            if((ready || edit) && p.lobbyEdit && m.revision!=lobbyRevision)
+            {
+                p.Send(new RoomMessage{type="error",error="房间规则已更新，请重新确认"});
+                return;
+            }
+            if(ready){seats.Find(s=>s.id==p.id).ready=m.type=="ready";Lobby();return;}
+            if(edit)
+            {
+                var error=ApplySeat(p.id,m);
+                if(error!=null)p.Send(new RoomMessage{type="error",error=error});
+                return;
+            }
+            if(draft && p.lobbyEdit && (string.IsNullOrEmpty(m.draftId) ||
+                (m.type=="pick"?string.IsNullOrEmpty(m.hero):!ValidSpells(m.summons))))
+            {
+                DraftError(p.id,"禁选已更新，请重新确认");
+                return;
+            }
             m.player=p.id;Received?.Invoke(m);
         }
 
         void Welcome(Peer peer)
         {
+            var seat=seats.Find(s=>s.id==peer.id);
             peer.BeginDirect(tickets[peer.id]);
             peer.Send(new RoomMessage {
-                retryDirect=peer.retryDirect,directOffer=direct,type="welcome",player=peer.id,map=Map,ticket=tickets[peer.id],fixedTeams=FixedTeams,
-                team=tunnel==null?null:seats.Find(s=>s.id==peer.id).team,
-                teamSize=TeamSize,roomLimit=RoomLimit,
+                springSkills125=true,retryDirect=peer.retryDirect,directOffer=direct,type="welcome",player=peer.id,map=Map,ticket=tickets[peer.id],fixedTeams=FixedTeams,
+                team=seat.team,hero=seat.hero,summons=seat.summons,revision=lobbyRevision,
+                lobbyEdit=peer.lobbyEdit,bpEnabled=BpEnabled,
+                teamSize=TeamSize,roomLimit=RoomLimit,monitor=peer.monitor!=null,
                 udpKey=peer.udpKey,
                 deltaSnapshots=peer.delta,orderedDeltas=peer.ordered,
                 roomProtocol=peer.numbered?NumberedProtocol:0,
@@ -846,9 +962,40 @@ namespace AshLan
         }
         static readonly HashSet<string> Summoners=new HashSet<string>{"flash","heal","ghost","ignite","exhaust","smite","barrier"};
         static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","skill","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
-        void Lobby(){if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats});}
+        void Lobby()
+        {
+            if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,bpEnabled=BpEnabled,revision=lobbyRevision});
+        }
         void Broadcast(RoomMessage m){foreach(var p in peers)if(!Host || p.id!=null)p.Send(m);}
-        public void Ready()=>SendAction(new RoomMessage{type="ready"});
+
+        // Reliable UI messages never enter the simulation's numbered command stream.
+        static bool ValidMapPing(int kind,float x,float z)=>kind>=1 && kind<=3 &&
+            float.IsFinite(x) && float.IsFinite(z);
+
+        public void SendMapPing(int kind,float x,float z)
+        {
+            if(!Playing || trainingDuel || Reconnecting || PlayerId==null || !ValidMapPing(kind,x,z))return;
+            RelayMapPing(PlayerId,kind,x,z);
+        }
+
+        void RelayMapPing(string sender,int kind,float x,float z)
+        {
+            var message=new RoomMessage{type="mapPing",player=sender,order=new BattleOrder{i=kind,x=x,z=z}};
+            if(!Host)
+            {
+                if(peers.Count>0)peers[0].Send(message);
+                return;
+            }
+            // Use the authenticated seat. The sender already drew its own ping.
+            string team=seats.Find(s=>s.id==sender)?.team;
+            if(team!="A" && team!="E")return;
+            message.team=team;
+            foreach(var peer in peers)
+                if(peer.id!=null && peer.id!=sender && seats.Find(s=>s.id==peer.id)?.team==team)
+                    peer.Send(message);
+            if(sender!=PlayerId && seats.Find(s=>s.id==PlayerId)?.team==team)Received?.Invoke(message);
+        }
+        public void Ready()=>SetReady(true);
         public bool CanStart=>Host && !Playing && seats.TrueForAll(s=>s.ready);
         public void DraftState(string json){if(Host){Drafting=true;lastDraft=json;Broadcast(new RoomMessage{type="draft",view=json});}}
         public void DraftChoice(RoomMessage m){if(Drafting)SendAction(m);}

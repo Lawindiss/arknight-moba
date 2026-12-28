@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Reflection;
 using AshLan;
+using UnityEditor;
 using UnityEngine;
 
 public static class UiEffectCacheSmoke
@@ -20,6 +21,7 @@ public static class UiEffectCacheSmoke
         try
         {
             var client=owner.AddComponent<LanClient>();
+            CheckArtwork();
             CheckRoster();
             CheckCaptions(client);
             CheckProfile(client);
@@ -27,6 +29,45 @@ public static class UiEffectCacheSmoke
         }
         finally { UnityEngine.Object.DestroyImmediate(owner); }
         Debug.Log("UI_EFFECT_CACHE_PASS roster, profile, skills, cooldowns and effect reuse");
+    }
+
+    static void CheckArtwork()
+    {
+        if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)return;
+
+        // Check the actual imported textures, including assets already in the editor cache.
+        // A small sample tolerates block compression while catching a colour wash at import.
+        const int size=128;
+        var previous=RenderTexture.active;
+        var buffer=RenderTexture.GetTemporary(size,size,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        var pixels=new Texture2D(size,size,TextureFormat.RGBA32,false);
+        try
+        {
+            void CheckColour(string file,int spread)
+            {
+                var art=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/"+file+".png");
+                Check(art!=null,"Missing UI art "+file);
+                Graphics.Blit(art,buffer);
+                RenderTexture.active=buffer;
+                pixels.ReadPixels(new Rect(0,0,size,size),0,0,false);
+                int vivid=0;
+                foreach(var c in pixels.GetPixels32())
+                    if(c.a>=192 && Math.Max(c.r,Math.Max(c.g,c.b))-Math.Min(c.r,Math.Min(c.g,c.b))>=spread)
+                        ++vivid;
+                Check(vivid>=size*size/100,"Lost colour in "+file+" ("+vivid+" saturated samples)");
+            }
+            CheckColour("FrontEnd/Posters/exusiai",145);
+            CheckColour("FrontEnd/Portraits/exusiai",145);
+            CheckColour("SkillIcons/ulpian_0",135);
+            CheckColour("Relief/GardenSanctuary/Minimap",105);
+        }
+        finally
+        {
+            RenderTexture.active=previous;
+            RenderTexture.ReleaseTemporary(buffer);
+            UnityEngine.Object.DestroyImmediate(pixels);
+        }
+        Debug.Log("INTERFACE_ART_PASS imported poster, portrait, skill and minimap colours");
     }
 
     static void CheckRoster()
@@ -67,11 +108,14 @@ public static class UiEffectCacheSmoke
         var rows=(IList)type.GetField("profileLines",Hidden).GetValue(client);
         GUIContent Row(int i)=> (GUIContent)rows[i].GetType().GetField("text").GetValue(rows[i]);
         float height=Layout(200,"QER");
-        var heading=Row(2);
-        Check(height>0 && rows.Count==4 && heading.text=="E   two","Initial layout");
-        Check(Layout(200,"QER")==height && ReferenceEquals(heading,Row(2)),"Layout rebuilt on stable view");
+        var first=Row(0);
+        Check(height>0 && rows.Count==2 && first.text=="Q   one" && Row(1).text=="a long line to wrap","Selected skill layout");
+        Check(Layout(200,"QER")==height && ReferenceEquals(first,Row(0)),"Layout rebuilt on stable view");
+        type.GetField("profileSkill",Hidden).SetValue(client,1);
+        Layout(200,"QER");
+        Check(rows.Count==1 && Row(0).text=="E   two","Switching skills kept stale text");
         Layout(200,"QWE");
-        Check(Row(2).text=="W   two","Keys did not update");
+        Check(Row(0).text=="W   two","Keys did not update");
         var before=Row(0);
         Layout(110,"QWE");
         Check(!ReferenceEquals(before,Row(0)),"Resize kept stale line breaks");

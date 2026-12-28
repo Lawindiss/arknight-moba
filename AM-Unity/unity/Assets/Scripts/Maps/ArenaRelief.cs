@@ -156,14 +156,47 @@ namespace AshLan
             return false;
         }
 
-        public void BindFog(Texture2D fog,bool wideMid=false,bool tideworks=false)
+        // The shared battlefield also serves recordings. Hide only the old
+        // meshes on the live clone and use the same filter for baked shadows.
+        public static bool RetiredScenery(MapData map,string label,Vector3 position)
+        {
+            if(!map.OpenSanctuary)return false;
+            if(label.StartsWith("Citrus-",System.StringComparison.Ordinal) ||
+               label.StartsWith("Orchards-",System.StringComparison.Ordinal))return true;
+            if(label.Length>=17 && label.StartsWith("Court-sr-wall-",System.StringComparison.Ordinal))
+            {
+                string id=label.Substring(6,11);
+                foreach(var wall in map.walls23)
+                    if(wall.id==id)return wall.kind=="arcade";
+                return true;
+            }
+            if(!label.StartsWith("Olive-",System.StringComparison.Ordinal))return false;
+            foreach(var wall in map.walls23)
+            {
+                var a=wall.points[wall.points.Length-1];
+                bool inside=false;
+                foreach(var b in wall.points)
+                {
+                    if((a.z>position.z)!=(b.z>position.z) &&
+                        position.x<a.x+(b.x-a.x)*(position.z-a.z)/(b.z-a.z))inside=!inside;
+                    a=b;
+                }
+                if(inside)return false;
+            }
+            return true;
+        }
+
+        public void BindFog(Texture2D fog,MapData map)
         {
             staticGround=true;
+            bool wideMid=map.WideMid,tideworks=map.Tideworks;
             // Keep object-space stonework and individual frustum culling. Putting
             // the fog texture in a renderer override would split every instance.
             var extent=new Vector4(halfX,halfZ,heightScale,wideMid?1:0);
-            var lighting=wideMid?Resources.Load<Texture2D>(tideworks?"Relief/Tideworks/ArcadeLight":"Relief/WideFord/ArcadeLight"):null;
-            var land=tideworks?Resources.Load<Texture2D>("Relief/Tideworks/Land"):null;
+            var lighting=wideMid?Resources.Load<Texture2D>(map.DistrictPath+"/ArcadeLight"):null;
+            var land=tideworks?Resources.Load<Texture2D>(map.DistrictPath+"/Land"):null;
+            var courts=map.OpenSanctuary?Resources.Load<Texture2D>(map.DistrictPath+"/CourtField"):null;
+            var courses=map.OpenSanctuary?Resources.Load<Texture2D>(map.DistrictPath+"/Courses"):null;
             var properties = new MaterialPropertyBlock();
             foreach (var renderer in GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -173,7 +206,8 @@ namespace AshLan
                 if(wideMid)
                 {
                     string label=renderer.name;
-                    if(tideworks && (ReplacedMasonry(label) || RebuiltCourt(label) || label.StartsWith("Inlay-Plaza-",System.StringComparison.Ordinal) || label.StartsWith("Inlay-Lane-",System.StringComparison.Ordinal)))
+                    if(tideworks && (ReplacedMasonry(label) || RebuiltCourt(label) || RetiredScenery(map,label,renderer.transform.position) ||
+                        label.StartsWith("Inlay-Plaza-",System.StringComparison.Ordinal) || label.StartsWith("Inlay-Lane-",System.StringComparison.Ordinal)))
                     { renderer.enabled=false;continue; }
                     if(label=="Shallow-Ford"){renderer.enabled=false;continue;}
                     if(label=="Inlay-Foundations" || label=="Standing" || label=="Ruin")localExtent.w=2;
@@ -195,6 +229,11 @@ namespace AshLan
                     }
                 }
                 renderer.GetPropertyBlock(properties);
+                if(courts!=null && renderer.name.StartsWith("Ground-",System.StringComparison.Ordinal))
+                {
+                    properties.SetTexture("_CourtField",courts);
+                    properties.SetTexture("_Courses",courses);
+                }
                 if(land!=null)
                 {
                     properties.SetFloat("_Tideworks",1);

@@ -138,6 +138,19 @@ public static class BattleCommandSmoke
             Call("AttackNearestInRange",area,hover);
             Check(Next("attack").target==enemy.id && Get("pointerDrag").ToString()=="None" &&
                 !(bool)Call("ReadCursorAttack"),"Ready A must stop dragging and use current cursor exactly once");
+            player.basicAttackCd199=.1f;
+            Call("AttackNearestInRange",area,hover);
+            Call("ApplyBattlePress",1,new Point{x=8,z=0},null);
+            Next("moveTo");
+            Call("CancelPointerDrag");
+            Check((bool)Call("ReadCursorAttack"),"Missing buffered A after right click");
+            Call("AttackNearestInRange",area,hover);
+            player.basicAttackCd199=0;
+            Check((bool)Call("ReadCursorAttack"),"Missing buffered A after cooldown");
+            Call("AttackNearestInRange",area,hover);
+            Check(Next("attack").resumeMove,"Delayed A discarded the newer ground click");
+            Call("AttackNearestInRange",area,hover);
+            Check(!Next("attack").resumeMove,"Buffered movement leaked into a later attack");
             player.basicAttackCd199=.25f;
             Call("AttackNearestInRange",area,hover);
             Call("ApplyBattlePress",1,new Point{x=5,z=0},null);
@@ -189,6 +202,10 @@ public static class BattleCommandSmoke
             self.position+=new Vector3(-.34f,0,.15f);
             var tip=Screen(self.position+new Vector3(.3f,0,1.15f));
             Call("SkillKeyDown",0,false);
+            Check(Get("aiming")==null && queue.Count==0 && ((string)Get("cooldownTip")).Contains("尚未学习"),
+                "Unlearned skill must not start targeting");
+            player.skillLv[0]=1;
+            Call("SkillKeyDown",0,false);
             Check(queue.Count==0 && (string)Get("aiming")=="skill","Cone fired on key down");
             Call("DispatchBattlePress",0,area,tip,Time.frameCount+4);
             var cone=Next("skill");
@@ -222,6 +239,12 @@ public static class BattleCommandSmoke
             Check(queue.Count==0,"Targeted skill fired on key down");
             Call("DispatchBattlePress",0,area,hover,Time.frameCount+6);
             Check(Next("skill").target==enemy.id,"Targeted skill lost explicit target ID");
+            // The support selector uses the same visible actors as the overlay.
+            // A new snapshot row alone is not yet a rendered ally.
+            var ally=Actor("ally","A",enemy.x,enemy.z);
+            ally.hp=ally.maxHp*.5f;
+            view.units=new[]{player,minion,enemy,ally};
+            field.Sync(view,"A","local");
             foreach(var scheme in new[]{"ark","lol"})
             {
                 Set("controlScheme",scheme);
@@ -233,8 +256,36 @@ public static class BattleCommandSmoke
                         var shape=entry.aim[i].shape;
                         bool selfCast=(shape=="self" || shape=="selfCircle" || shape=="buff") &&
                             !(entry.id=="exusiai" && i==0);
+                        // Initial actions change with stance or recast phase.
+                        if(entry.id=="talulah" && i==1 || (entry.id=="ray" || entry.id=="magallan") && i==2 ||
+                           entry.id=="crownslayer" && i==0) selfCast=true;
                         Call("SkillKeyDown",i,false);
                         string label=scheme+" "+entry.id+"/"+i;
+                        // With the pet following, a desktop tap casts at the owner.
+                        if(entry.id=="kaltsit" && i<2)
+                        {
+                            var tap=Next("skill");
+                            Check(Get("aiming")==null && tap.i==i && tap.p?.kaltsitMode=="tap" &&
+                                !tap.p.kaltsitAim201,label+" pet tap");
+                            // A confirmed point is always a deployment, even close to the doctor.
+                            Check((bool)Call("Aim","skill",i),label+" pet aim");
+                            Call("LocalPoint",new Point{x=player.x+.3f,z=player.z+.4f},null);
+                            var deploy=Next("skill");
+                            Check(deploy.i==i && deploy.p?.kaltsitMode=="deploy" && deploy.p.kaltsitAim201,
+                                label+" directional deployment");
+                            player.kaltsit201=new KaltsitState{petMode="deployed"};
+                            Call("SkillKeyDown",i,false);
+                            Check(queue.Count==0 && (int)Get("pendingPetSkill")==i,label+" first press");
+                            Call("UpdatePetTap",true);
+                            Check(queue.Count==0 && (int)Get("pendingPetSkill")==-1,label+" cancel tap");
+                            Call("SkillKeyDown",i,false);
+                            Call("SkillKeyDown",i,false);
+                            var recall=Next("skill");
+                            Check(recall.i==i && recall.p?.kaltsitMode=="recall" && !recall.p.kaltsitAim201 &&
+                                (int)Get("pendingPetSkill")==-1,label+" double tap");
+                            player.kaltsit201=null;
+                            continue;
+                        }
                         if(selfCast)
                         {
                             Check(Get("aiming")==null && Next("skill").i==i,label+" self cast");
@@ -242,16 +293,25 @@ public static class BattleCommandSmoke
                         }
                         Check(queue.Count==0 && (string)Get("aiming")=="skill",label+" fired before click");
                         Call("DispatchBattlePress",0,area,hover,Time.frameCount+7);
-                        Check(Next("skill").i==i && Get("aiming")==null,label+" confirmation");
+                        Check(queue.Count==1,label+" expected one confirmed order "+Get("cooldownTip"));
+                        var castOrder=Next("skill");
+                        Check(castOrder.i==i && Get("aiming")==null,label+" confirmation");
+                        if((entry.id=="lee" || entry.id=="skadi") && i==2 || entry.id=="swire2" && i==0)
+                            Check(castOrder.target==ally.id,label+" must choose an injured ally");
                     }
                 }
             }
+            view.units=new[]{player,minion,enemy};
             player.hero="chen";
+            field.Sync(view,"A","local");
             Call("SkillKeyDown",2,true);
             Check(Next("learn").i==2 && Get("aiming")==null,"Ctrl hotkey must only learn");
             Call("BattleHotkey","skill",0);
             Call("ReadPanelKeys",false,true,false);
-            Check(Get("aiming")==null,"Panel retained a pending cast");
+            Check(Get("aiming")==null && (bool)Get("score"),"Panel retained a pending cast");
+            Call("ReadPanelKeys",false,true,false);
+            Check(!(bool)Get("score"),"Scoreboard did not close before testing world input");
+            player.skillLv[0]=0;
             Call("ShowOrderResult",false,"skill",0);
             var first=(string)Get("orderReason");
             Call("ShowOrderResult",true,"move",0);
@@ -269,6 +329,7 @@ public static class BattleCommandSmoke
             view.time+=2;
             Check((bool)Call("DropCoolingAim"),"expired Texas recast retained");
             player.hero="saria";
+            player.skillLv[0]=1;
             player.skillCd[0]=3;
             player.saria1511=new SariaCharges{charges=1};
             Call("SkillKeyDown",0,false);
@@ -277,6 +338,206 @@ public static class BattleCommandSmoke
             Call("SkillKeyDown",0,false);
             Check(Get("aiming")==null && queue.Count==0,"empty charges fired");
             Debug.Log("CAST_COOLDOWN_PASS keys, both schemes, confirmation, summoners, recast, charge");
+            player.hero="chen";player.skillCd[0]=0;player.skillCd[1]=0;
+            Set("releasePreference",1);
+            Call("PressCastKey",KeyCode.Q,0,false,false);
+            Check(Get("desktopSuggestion")==null && (KeyCode)Get("releaseKey")==KeyCode.Q &&
+                queue.Count==0,"release waits with manual aim");
+            Call("ReleaseAtCursor",area,tip);
+            Check(Next("skill").i==0 && Get("aiming")==null,"one order on release");
+            Call("ReleaseAtCursor",area,tip);
+            Check(queue.Count==0,"release repeated");
+            Call("PressCastKey",KeyCode.Q,0,false,false);
+            Call("DismissDesktopAim",Time.frameCount);
+            Call("ReleaseAtCursor",area,tip);
+            Check(queue.Count==0,"cancelled release fired");
+            Call("PressCastKey",KeyCode.Q,0,false,false);
+            Call("ReadPanelKeys",false,true,false);
+            Call("ReleaseAtCursor",area,tip);
+            Check(queue.Count==0 && Get("aiming")==null,"release fired through panel");
+            Call("ReadPanelKeys",false,true,false);
+            Call("PressCastKey",KeyCode.Q,0,false,false);
+            Call("ReleaseAtCursor",area,new Vector2(7,109));
+            Check(queue.Count==0 && Get("aiming")==null,"release on minimap must cancel");
+            Call("PressCastKey",KeyCode.Q,0,true,false);
+            Check(Next("learn").i==0 && (KeyCode)Get("releaseKey")==KeyCode.None,"skill upgrade armed cast");
+            player.hero="talulah";player.talulah202=new TalulahState{wRemaining=.5f};
+            player.maxMp=100;player.mp=0;
+            Call("PressCastKey",KeyCode.Space,1,false,false);
+            Check((string)Get("aiming")=="skill","free recast blocked by mana");
+            player.talulah202.wRemaining=0;
+            Call("ReleaseAtCursor",area,tip);
+            Check(queue.Count==0 && Get("aiming")==null,"expired counter reactivated");
+            Call("PressCastKey",KeyCode.Space,1,false,false);
+            Check(queue.Count==0 && ((string)Get("cooldownTip")).Contains("法力不足    0 / 60"),"mana reason");
+            player.mp=100;
+            Call("PressCastKey",KeyCode.Space,1,false,false);
+            Check(Next("skill").i==1 && (KeyCode)Get("releaseKey")==KeyCode.None,"instant self cast armed");
+            player.hero="magallan";
+            player.trio209=new CompanionState{charges=2,mode="frost"};
+            Check((bool)Call("Aim","skill",1),"drone aim");
+            Call("LocalPoint",new Point{x=48,z=0},null);
+            var clamped=Next("skill");
+            Check(clamped.x<=12 && clamped.x>11.995f && clamped.p.x==clamped.x,"command did not match clamped preview");
+            Check((bool)Call("Aim","skill",1),"arm second drone");
+            player.trio209.mode="laser";
+            Check((bool)Call("DropCoolingAim"),"held placement survived mode switch");
+            player.hero="duke234";
+            player.duke234=new DukeState{hpCosts=new[]{500,0,0},unlocked=true};
+            Check(!(bool)Call("Aim","skill",0) && ((string)Get("cooldownTip")).Contains("剩余生命"),"lethal blood shortage");
+            player.duke234.hpCosts[0]=499;
+            Check((bool)Call("Aim","skill",0),"nonlethal blood shortage");
+            player.duke234.controlled=true;
+            Check((bool)Call("DropCoolingAim"),"field turned into self cleanse");
+            player.duke234.controlled=false;
+            Check((bool)Call("Aim","skill",2),"blood column");
+            player.duke234.unlocked=false;
+            Check((bool)Call("DropCoolingAim") && ((string)Get("cooldownTip")).Contains("血线"),"prey left while aiming");
+            player.duke234=null;
+            player.hero="cqbw";player.skillCd[0]=13;
+            player.cqbw1514=new GrenadeState{qCharges=1,qReadyGap=.25f};
+            Check(!(bool)Call("Aim","skill",0),"ignored firing gap");
+            player.cqbw1514.qReadyGap=0;
+            Check((bool)Call("Aim","skill",0),"recharge blocked remaining grenade");
+            player.cqbw1514.qCharges=0;
+            Check((bool)Call("DropCoolingAim"),"empty grenade still armed");
+            void Early(int index)
+            {
+                Check((bool)Call("Aim","skill",index),"early aim "+player.hero);
+                Call("LocalPoint",new Point{x=player.x+4,z=player.z+2},null);
+                Check(queue.Count==0 && Get("waitingCast")!=null && Get("aiming")==null,"early wait "+player.hero);
+            }
+            var grenade=player.cqbw1514;
+            grenade.qCharges=1;grenade.qReadyGap=.12f;
+            Early(0);
+            Call("SendReadyFollowUp");
+            Check(queue.Count==0,"sent before ready");
+            grenade.qReadyGap=0;view.time+=.15f;
+            Call("SendReadyFollowUp");Call("SendReadyFollowUp");
+            Check(Next("skill").i==0,"grenade release");
+            grenade.qReadyGap=.05f;
+            Early(0);
+            Call("ReadPanelKeys",true,false,false);
+            grenade.qReadyGap=0;view.time+=.05f;
+            Call("SendReadyFollowUp");
+            Check(queue.Count==0 && Get("waitingCast")==null,"cancelled grenade");
+            player.hero="skadi";player.skillCd[0]=0;
+            var wave=player.skadi210=new SkadiState{eStage=1,eWindowRemaining=1,eNextIn=.15f};
+            Early(1);
+            var queued=(BattleOrder)Get("waitingCast");
+            float originX=queued.x;
+            player.x+=1;wave.eNextIn=0;view.time+=.15f;
+            Call("SendReadyFollowUp");
+            var follow=Next("skill");
+            Check(follow.i==1 && Mathf.Abs(follow.p.x-originX-1)<.001f,"lost slash direction while moving");
+            player.x-=1;wave.eNextIn=.05f;
+            Early(1);
+            wave.eNextIn=0;wave.eStage=2;view.time+=.05f;
+            Call("SendReadyFollowUp");
+            Check(queue.Count==0 && Get("waitingCast")==null,"changed combo stage");
+            wave.eNextIn=.1f;
+            Early(1);
+            wave.eNextIn=0;view.time+=.35f;
+            Call("SendReadyFollowUp");
+            Check(queue.Count==0 && Get("waitingCast")==null,"stale network frame");
+            wave.eNextIn=.1f;
+            Early(1);
+            player.alive=false;wave.eNextIn=0;view.time+=.1f;
+            Call("SendReadyFollowUp");
+            Check(queue.Count==0 && Get("waitingCast")==null,"cast after death");
+            player.alive=true;player.skadi210=null;player.hero="chen";player.skillCd[0]=0;
+            Debug.Log("FOLLOW_UP_PASS grenade, cancel, direction, stage, stalled feed and death");
+            foreach(string heroId in new[]{"surtr","mlynar"})
+            {
+                player.hero=heroId;
+                player.skillCd[1]=heroId=="surtr"?17:0;
+                player.mp=0;
+                var s=player.skillStock=new SkillStock{eWindow=2.9f,eDelay=.2f};
+                Check(!(bool)Call("Aim","skill",1),heroId+" ignored recovery");
+                s.eDelay=.1f;
+                Early(1);
+                // LocalPoint has already compensated for the rendered caster
+                // position. Preserve that accepted aim as the caster moves.
+                var aimed=(BattleOrder)Get("waitingCast");
+                float aimX=aimed.x,aimZ=aimed.z;
+                player.z+=1;s.eDelay=0;view.time+=.1f;
+                Call("SendReadyFollowUp");
+                var repeat=Next("skill");
+                Check(repeat.i==1 && Mathf.Abs(repeat.z-aimZ-1)<.001f && Mathf.Abs(repeat.x-aimX)<.001f &&
+                    repeat.x==repeat.p.x && repeat.z==repeat.p.z,heroId+" buffered direction");
+                player.z-=1;
+                Check((bool)Call("Aim","skill",1),heroId+" blocked free recast");
+                s.eWindow=0;
+                Check((bool)Call("DropCoolingAim"),heroId+" stale follow-up");
+                s.eWindow=2;s.eDelay=.1f;
+                Early(1);
+                s.eWindow=0;view.time+=.1f;
+                Call("SendReadyFollowUp");
+                Check(queue.Count==0 && Get("waitingCast")==null,heroId+" sent expired follow-up");
+            }
+            player.skillCd[1]=0;
+            player.hero="dionysus";
+            player.skillStock=new SkillStock{nextRound=2};
+            player.mp=44;
+            Check(!(bool)Call("Aim","skill",0) && ((string)Get("cooldownTip")).Contains("44 / 45"),"Dionysus charged round");
+            player.mp=45;
+            Check((bool)Call("Aim","skill",0),"Dionysus threshold");
+            player.skillStock.nextRound=3;
+            Check((bool)Call("DropCoolingAim"),"Dionysus stage changed");
+            player.hero="qiubai";player.skillStock=null;
+            player.mp=44;
+            Check(!(bool)Call("Aim","skill",0),"Qiu Bai hit refund used before casting");
+            player.mp=45;
+            Check((bool)Call("Aim","skill",0),"Qiu Bai exact cost");
+            player.statusBuffs=new[]{new StatusBuff{key="item_actualize",t=3}};
+            Check((bool)Call("DropCoolingAim") && ((string)Get("cooldownTip")).Contains("45 / 90"),"Actualize changed while aiming");
+            player.statusBuffs=null;
+            player.hero="crownslayer";player.op250=new OperatorState250{extraLv=1};
+            player.mp=19;
+            Check(!(bool)Call("Aim","skill",3),"Crownslayer extra rank one price");
+            player.mp=20;
+            Check((bool)Call("Aim","skill",3),"Crownslayer first rank");
+            player.op250.extraLv=5;
+            Check((bool)Call("DropCoolingAim") && ((string)Get("cooldownTip")).Contains("20 / 40"),"Crownslayer final rank");
+            player.op250=null;
+            player.hero="chen";player.mp=100;
+            player.chen152=new SkillMotionState{stacks=14,max=15};
+            Check(!(bool)Call("Aim","skill",2) && ((string)Get("cooldownTip")).Contains("14 / 15"),"Chen missing stack");
+            player.chen152.stacks=15;
+            Check((bool)Call("Aim","skill",2),"Chen full stacks");
+            Set("aiming",null);player.chen152=null;
+            player.hero="logos";player.skillCd[1]=12;player.mp=0;
+            player.logos195=new Logos{Eactive=true,Eremaining=4};
+            Check(!(bool)Call("Aim","skill",2) && ((string)Get("cooldownTip")).Contains("提喻"),"Logos mutually exclusive");
+            Call("BattleHotkey","skill",1);
+            Check(Next("skill").i==1 && Get("aiming")==null,"Logos E cancellation");
+            player.logos195=null;player.skillCd[1]=0;
+            Debug.Log("SKILL_RESOURCE_PASS exact costs, ranked price, late actions, buffs, stacks and toggle");
+            player.hero="jian";player.mp=0;player.skillCd[2]=139;
+            player.skillStock=new SkillStock{r=3,rEnd=view.time+6,lockEnd=view.time+.5f};
+            Check(!(bool)Call("Aim","skill",2),"Jian blink ignored recovery");
+            view.time+=.5f;
+            Check((bool)Call("Aim","skill",2),"Jian extra blink blocked by regular cooldown or mana");
+            player.skillStock.r=0;
+            Check((bool)Call("DropCoolingAim"),"expired Jian blink");
+            player.skillCd[2]=0;player.hero="wisdel";player.mp=100;player.range=15.5f;
+            player.skillStock=new SkillStock{q=1,qMax=2,eActive=true};
+            Check(!(bool)Call("Aim","skill",2) && ((string)Get("cooldownTip")).Contains("弹药"),"missing reserves");
+            Check((bool)Call("Aim","skill",0),"shadow deployment");
+            Call("LocalPoint",new Point{x=50,z=0},null);
+            var shadow=Next("skill");
+            Check(shadow.p.x<=15.5f && shadow.p.x>15.49f,"shadow range");
+            player.mp=0;player.skillCd[1]=19;
+            Call("BattleHotkey","skill",1);
+            Check(Next("skill").i==1,"cancel stance while cooling");
+            player.hero="viviana";player.skillCd[1]=0;player.skillStock=null;
+            player.viviana196=new Viviana{rCharge=new Charge{serial=5,elapsed=1.3f,min=1,max=3,hold=true}};
+            Call("BattleHotkey","skill",2);
+            Check(Next("skill").p.release,"charge confirmation missing");
+            player.viviana196=null;player.hero="chen";player.mp=100;
+            Debug.Log("SKILL_STOCK_PASS recast, delay, ammo, range, cancel, release");
+            Set("releasePreference",0);
+            Debug.Log("RELEASE_CAST_PASS hold, cursor, once, Esc, map, rank, mana, recast expiry and placement");
             field.VerifySkillIndicators(match.Catalog);
             Debug.Log("BATTLE_COMMAND_PASS hover, both schemes, instant, confirmed, target, learn, panel, errors");
         }

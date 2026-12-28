@@ -83,7 +83,12 @@ public static class ShopCatalogSmoke
             activate.Invoke(client,new[]{Find("arena_2003"),(object)Array.IndexOf(me.items,"arena_2003"),me});
             Require(aiming.GetValue(client)==null && !match.Step(0).units.First(u=>u.id=="local").items.Contains("arena_2003"),
                 "Potion required a battlefield click or failed to execute");
-            activate.Invoke(client,new[]{Find("arena_3152"),(object)2,me});
+            var holder=new Unit{id="local",alive=true,items=new[]{"arena_1001","arena_2003","arena_3152"}};
+#if UNITY_STANDALONE_WIN
+            activate.Invoke(client,new[]{Find("arena_3152"),(object)1,holder});
+            Require(aiming.GetValue(client)==null,"Stale equipment slot entered targeting");
+#endif
+            activate.Invoke(client,new[]{Find("arena_3152"),(object)2,holder});
             Require((string)aiming.GetValue(client)=="item160" && (int)slot.GetValue(client)==2,"Aimed item lost its inventory slot");
             clientType.GetField("localView",Hidden).SetValue(client,new Snapshot {units=new[]{new Unit{id="local",items=new[]{"arena_3109","arena_3152"}}}});
             var ground=clientType.GetMethod("GroundOnly",Hidden);

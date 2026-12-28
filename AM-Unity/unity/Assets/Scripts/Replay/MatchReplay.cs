@@ -20,6 +20,7 @@ namespace AshLan
         string ColorTeam => replayTeam=="E"?"E":"A";
         bool pausedReplay,library;
         string[] records=Array.Empty<string>();
+        GUIStyle timelineThumb;
         ReplayInfo replayInfo;
         static string ReplayRoot => Path.Combine(Application.persistentDataPath,"replays");
 
@@ -58,10 +59,12 @@ namespace AshLan
             }catch(Exception e){Debug.LogError("Replay save: "+e.Message);}
             finally{recording=null;replayWriter=null;}
         }
-        void OpenLibrary()
+        void OpenLibrary(string root=null)
         {
-            records=Directory.Exists(ReplayRoot)?Directory.GetDirectories(ReplayRoot)
+            root??=ReplayRoot;
+            records=Directory.Exists(root)?Directory.GetDirectories(root)
                 .Where(p=>File.Exists(Path.Combine(p,"meta.json"))).OrderByDescending(p=>p).ToArray():Array.Empty<string>();
+            selectScroll=Vector2.zero;
             library=true;
         }
         void LoadReplay(string folder)
@@ -73,7 +76,7 @@ namespace AshLan
                 var map=localMatch.OpenReplay(meta);
                 if(info?.chunks==null||info.chunks.Length==0)throw new InvalidDataException("Empty replay");
                 arena.Configure(map);
-                battlefield=new Battlefield(arenaCamera,map,arena.Texture){Overview=true};
+                battlefield=new Battlefield(arenaCamera,map,arena.Texture){Overview=true,ReduceFlashes=LessFlash,MinimapMedia=media};
                 replaySpeed=2;replayTeam="all";followId="";
                 library=false;playingReplay=folder;replayInfo=info;activeChunk=-1;pausedReplay=false;Seek(0);
             }catch(Exception e){CloseLocal();notice=e.Message;}
@@ -125,63 +128,135 @@ namespace AshLan
                 default:return "击败地图目标";
             }
         }
+        void DrawReplayLibrary(float width,float height)
+        {
+            DeploymentStyles();
+            CityBackdrop(new Rect(0,0,width,height));
+            float w=Mathf.Min(width-20,822);
+            var panel=new Rect((width-w)*.5f,16,w,height-32);
+            SkySurface(panel);
+            var banner=new Rect(panel.x+1,panel.y+1,w-2,47);
+            DeployFill(banner,HeaderBlue);
+            HallIcon(new Rect(panel.x+9,panel.y+4,38,38),4);
+            SkyText(new Rect(panel.x+55,panel.y,w-375,46),"对局回放   ·   "+records.Length+" 场",17,Ivory,LeftText);
+            if(RuleSwitch(new Rect(panel.xMax-307,panel.y+5,160,36),"录制后续对局",options.record))ToggleRecording();
+            if(DeployButton(new Rect(panel.xMax-127,panel.y+6,120,34),"返回大厅") || MenuEscape())
+            {
+                if(MenuEscape())Event.current.Use();
+                library=false;
+                return;
+            }
+            if(records.Length==0)
+            {
+                DrawMark(SkySquare(panel.center-Vector2.up*40,64),Mark.Replay,Muted);
+                SkyText(new Rect(panel.x,panel.center.y+20,w,32),"暂无本机录像",19,Ivory);
+                SkyText(new Rect(panel.x,panel.center.y+59,w,24),options.record?
+                    "录制已开启。本地对局或房主对局结束后，可在此回放。":
+                    "打开右上角的录制开关，下次对局结束后即可在此回放。",13,Muted,bold:false);
+                return;
+            }
+            const float row=55;
+            var list=new Rect(panel.x+11,panel.y+57,w-22,panel.height-68);
+            var view=DeckScrollTrack(list,records.Length*row,ref selectScroll,12);
+            selectScroll=GUI.BeginScrollView(view,selectScroll,new Rect(0,0,view.width,records.Length*row),
+                false,false,GUIStyle.none,GUIStyle.none);
+            for(int i=0;i<records.Length;i++)
+            {
+                var r=new Rect(0,i*row,view.width,row-5);
+                if(!DeploymentRowVisible(r,selectScroll.y,view.height))continue;
+                if(GUI.Button(r,GUIContent.none,GUIStyle.none)) {LoadReplay(records[i]);break;}
+                if(Event.current.type!=EventType.Repaint)continue;
+                bool hover=!TouchInterface && r.Contains(Event.current.mousePosition);
+                Glass(r,hover?CoolSelection:Paper,4);
+                GUI.Label(new Rect(0,r.y,54,r.height),(i+1).ToString("00"),terminalCenter);
+                string name=Path.GetFileName(records[i]);
+                string title=name;
+                if(name.Length>=15 && DateTime.TryParseExact(name.Substring(0,15),"yyyyMMdd-HHmmss",
+                    System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.AssumeUniversal,out var start))
+                    title=start.ToLocalTime().ToString("yyyy-MM-dd    HH:mm:ss");
+                GUI.Label(new Rect(59,r.y+3,r.width-190,24),title,depHeading);
+                string subtitle=name==title?"本机录像":"录像编号   "+name.Substring(name.LastIndexOf('-')+1);
+                GUI.Label(new Rect(59,r.y+25,r.width-190,20),subtitle,depFine);
+                var play=new Rect(r.xMax-101,r.y+8,91,r.height-16);
+                Glass(play,hover?Ink:CoolSelection,4);
+                GUI.Label(play,"播放",depActive);
+            }
+            GUI.EndScrollView();
+        }
+
+        static string PlaybackTime(float t)
+        {
+            int seconds=Mathf.Max(0,Mathf.FloorToInt(t));
+            return $"{seconds/60:00}:{seconds%60:00}";
+        }
+
+        float Timeline(Rect bar,float current,float duration)
+        {
+            if(duration<=0)return current;
+            timelineThumb??=new GUIStyle(GUIStyle.none){fixedWidth=14,fixedHeight=18};
+            float next=GUI.HorizontalSlider(bar,current,0,duration,GUIStyle.none,timelineThumb);
+            var track=new Rect(bar.x+7,bar.center.y-2,bar.width-14,4);
+            float ratio=Mathf.Clamp01(next/duration);
+            Glass(track,Line,2);
+            track.width*=ratio;
+            Glass(track,DockMint,2);
+            Glass(new Rect(track.xMax-6,bar.center.y-6,12,12),Color.white,6);
+            return next;
+        }
+
         void DrawReplay(float width,float height)
         {
-            if(library)
-            {
-                GUILayout.Label("本机录像");
-                if(GUILayout.Button("返回",GUILayout.Width(75)))library=false;
-                selectScroll=GUILayout.BeginScrollView(selectScroll,GUILayout.Height(height-80));
-                foreach(var folder in records)if(GUILayout.Button(Path.GetFileName(folder)))LoadReplay(folder);
-                GUILayout.EndScrollView();return;
-            }
-            GUILayout.BeginHorizontal();
-            if(GUILayout.Button(pausedReplay?"播放":"暂停",GUILayout.Width(55)))
+            if(library){DrawReplayLibrary(width,height);return;}
+            PrepareBattleStyles();
+            var markers=replayInfo.markers;
+            bool events=replayTeam=="all" && markers?.Length>0;
+            float top=events?97:65;
+            DeployFill(new Rect(0,0,width,top),BattlePaper);
+            float step=(width-114)/8;
+            Rect Button(int index,int slots=1)=>new Rect(6+index*step,5,step*slots-5,32);
+            if(BattleButton(Button(0),pausedReplay?"播放":"暂停",true))
             {
                 pausedReplay=!pausedReplay;
                 if(pausedReplay)media.Reset();
                 else if(replayTime>=replayInfo.duration)Seek(0);
                 else media.Prime(localView,followId);
             }
-            if(GUILayout.Button("−10 秒"))Seek(replayTime-10);
-            if(GUILayout.Button("+10 秒"))Seek(replayTime+10);
-            if(GUILayout.Button(ReplaySpeeds[replaySpeed]+"×"))replaySpeed=(replaySpeed+1)%ReplaySpeeds.Length;
-            if(GUILayout.Button(replayTeam=="all"?"视野 · 全图":replayTeam=="A"?"视野 · 蓝方":"视野 · 红方"))
+            if(BattleButton(Button(1),"−10 秒"))Seek(replayTime-10);
+            if(BattleButton(Button(2),"+10 秒"))Seek(replayTime+10);
+            if(BattleButton(Button(3),ReplaySpeeds[replaySpeed]+"×"))replaySpeed=(replaySpeed+1)%ReplaySpeeds.Length;
+            if(BattleButton(Button(4,2),replayTeam=="all"?"视野 · 全图":replayTeam=="A"?"视野 · 蓝方":"视野 · 红方"))
             {
                 replayTeam=replayTeam=="all"?"A":replayTeam=="A"?"E":"all";
                 Seek(replayTime);
             }
+            if(BattleButton(new Rect(width-99,5,93,32),"返回大厅") || MenuEscape())
+            {
+                if(MenuEscape())Event.current.Use();
+                CloseLocal();
+                return;
+            }
+            if(localView==null)return;
             var followed=Array.Find(localView.units,u=>u.id==followId);
-            if(GUILayout.Button(followed==null?"镜头 · 全图":"跟随 · "+followed.hero))
+            string name=followed==null?null:BattleHero(followed.hero)?.name??followed.hero;
+            if(BattleButton(Button(6,2),name==null?"镜头 · 全图":"跟随 · "+name))
             {
                 var heroes=Array.FindAll(localView.units,u=>u.kind=="hero");
                 int next=Array.FindIndex(heroes,u=>u.id==followId)+1;
                 Follow(next<heroes.Length?heroes[next].id:"");
             }
-            GUILayout.Label(Mathf.FloorToInt(replayTime)+" / "+Mathf.CeilToInt(replayInfo.duration)+" s");
-            if(GUILayout.Button("退出",GUILayout.Width(50)))CloseLocal();
-            GUILayout.EndHorizontal();
-            if(playingReplay==null)return;
-            float time=GUILayout.HorizontalSlider(replayTime,0,replayInfo.duration);
+            float time=Timeline(new Rect(6,39,width-140,24),replayTime,replayInfo.duration);
             if(Math.Abs(time-replayTime)>.001f)Seek(time);
-            float top=60;
-            var markers=replayInfo.markers;
-            if(markers!=null && markers.Length>0)
+            BattleLabel(new Rect(width-133,39,127,24),PlaybackTime(replayTime)+" / "+PlaybackTime(replayInfo.duration),battleKey,BattleGold);
+            if(events && replayTeam=="all")
             {
                 // The recording's marker index is an omniscient observer feature.
-                if(replayTeam=="all")
-                {
-                    var previous=Array.FindLast(markers,m=>m.time<replayTime-.1f);
-                    var next=Array.Find(markers,m=>m.time>replayTime+.1f);
-                    GUILayout.BeginHorizontal();
-                    if(previous!=null && GUILayout.Button("上一事件 · "+MarkerLabel(previous)))Seek(previous.time);
-                    if(next!=null && GUILayout.Button("下一事件 · "+MarkerLabel(next)))Seek(next.time);
-                    GUILayout.EndHorizontal();
-                    top+=25;
-                }
+                var previous=Array.FindLast(markers,m=>m.time<replayTime-.1f);
+                var next=Array.Find(markers,m=>m.time>replayTime+.1f);
+                if(previous!=null && BattleButton(new Rect(6,64,width/2-9,27),"上一事件 · "+MarkerLabel(previous)))Seek(previous.time);
+                if(next!=null && BattleButton(new Rect(width/2+3,64,width/2-9,27),"下一事件 · "+MarkerLabel(next)))Seek(next.time);
             }
             var area=new Rect(0,top,width,height-top-4);
-            battlefield.Viewport(new Rect(14/(width+28),16/(height+24),width/(width+28),area.height/(height+24)));
+            TrainingViewport(area);
             battlefield.Overlay(area,ColorTeam,followId,null,true,(_,unit)=>{
                 if(unit?.kind=="hero")Follow(unit.id);
             },minimap:MiniRect(area));

@@ -28,7 +28,7 @@ namespace AshLan
                 rulesTraining = new TrainingMatch(catalog, PreviewMap, PreviewSeat, 123);
                 trainingBaseRange = (float)catalog.GetHero("chen")["range"];
                 arena.Configure(map);
-                battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true };
+                battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true, ReduceFlashes = LessFlash, MinimapMedia = media };
                 rulesClock = new FixedStepClock();
                 previousClockTime = ClockTime();
                 trainingState = null;
@@ -85,6 +85,7 @@ namespace AshLan
         void UpdateRulesTraining()
         {
             if (duelSetup || rulesDuel != null) { UpdateRulesDuel(); return; }
+            if (BlockBattleInput) return;
             ReadBattleCamera(cancelMovement || Input.GetKeyDown(KeyCode.Escape),true);
             if (pointerDrag != PointerDrag.None)
             {
@@ -110,6 +111,7 @@ namespace AshLan
                 if (movement.AfterTick()) rulesTraining.Move(PreviewSeat, 0, 0);
             }
             if (steps > 0) SyncRulesTraining();
+            if(battlefield.ChoosingMapPing || pingInputFrame==Time.frameCount)return;
             if (Input.GetKeyDown(KeyCode.Escape)) previewMode = PreviewAim.None;
             if (Input.GetKeyDown(KeyCode.V)) PreviewOrder("attack");
             else if (ReadCursorAttack() && !previewAim && !Input.GetKeyDown(KeyCode.Q))
@@ -203,39 +205,45 @@ namespace AshLan
         void DrawRulesTraining(float width, float height)
         {
             if (duelSetup || rulesDuel != null) { DrawRulesDuel(width, height); return; }
-            if (TouchInterface) { DrawTouchDummyTraining(width, height); return; }
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("陈 · 假人训练");
-            bool openDuel = GUILayout.Button("C# 1v1");
-            GUI.enabled = !trainingState.QLearned || trainingState.DummyId != null && trainingState.QCooldown <= 0;
-            string skillLabel = trainingState.QCooldown > 0 ? $"Q ({trainingState.QCooldown:0.0}s)" : "施放 Q";
-            if (GUILayout.Button(trainingState.QLearned ? skillLabel : "学习 Q"))
+            PrepareBattleStyles();
+            var s=trainingState;
+            bool hasDummy=s.DummyId!=null;
+            DeployFill(new Rect(0,0,width,62),BattlePaper);
+            float step=(width-16)/6;
+            Rect Item(int i)=>new Rect(4+i*step+(i==5?8:0),3,step-4,33);
+            if(BattleButton(Item(0),"双人训练",true)){OpenDuelSetup();return;}
+            string skill=!s.QLearned?"学习 Q":s.QCooldown>0?$"Q  {s.QCooldown:0.0}s":"施放 Q";
+            if(BattleButton(Item(1),skill,previewMode==PreviewAim.Skill))
             {
-                if (trainingState.QLearned) ArmTrainingSkill();
-                else PreviewOrder("learnQ");
+                if(!s.QLearned)PreviewOrder("learnQ");
+                else if(!hasDummy)notice="先放置一个假人";
+                else if(TouchInterface)PreviewOrder("skillQ");
+                else ArmTrainingSkill();
             }
-            GUI.enabled = trainingState.DummyId == null;
-            if (GUILayout.Button("放置近身假人")) PreviewOrder("dummyAdd");
-            GUI.enabled = true;
-            if (GUILayout.Button(trainingState.DummyId == null ? "点地放假人" : "移动假人"))
+            if(BattleButton(Item(2),!hasDummy?"近身假人":TouchInterface?"普攻":"普攻   V"))
+                PreviewOrder(hasDummy?"attack":"dummyAdd");
+            if(BattleButton(Item(3),hasDummy?"移动假人":"点地放假人",previewMode==PreviewAim.Dummy))
             {
                 CancelPointerDrag();
-                previewMode = PreviewAim.Dummy;
+                previewMode=previewMode==PreviewAim.Dummy?PreviewAim.None:PreviewAim.Dummy;
+                notice="";
             }
-            GUI.enabled = trainingState.DummyId != null;
-            if (GUILayout.Button("移除假人")) PreviewOrder("dummyRemove");
-            if (GUILayout.Button("普攻 [V]")) PreviewOrder("attack");
-            GUI.enabled = true;
-            bool exit = GUILayout.Button("返回主菜单");
-            GUILayout.EndHorizontal();
-            if (exit) { CloseLocal(); return; }
-            if (openDuel) { OpenDuelSetup(); return; }
-            GUILayout.Label(previewMode == PreviewAim.Dummy ? "左键点地放置假人 · 右键或 Esc 取消" :
-                previewMode == PreviewAim.Skill ? "左键点假人施放 Q · 右键或 Esc 取消" : trainingState.DummyId == null ?
-                (MouseScheme ? "右键移动，左键点敌普攻。按 Q 后左键确认。" : "WASD 或右键移动，左键点敌普攻。按 Q 后左键确认。") :
-                $"假人 HP {trainingState.DummyHp:0.##}　累计伤害 {trainingState.DamageDealt:0.##}　{lastHit}　{notice}");
-            var area = new Rect(0, 62, width, Mathf.Max(1, height - 62));
+            GUI.enabled=hasDummy;
+            if(BattleButton(Item(4),"移除假人"))PreviewOrder("dummyRemove");
+            GUI.enabled=true;
+            if(LeaveButton(Item(5),"结束训练")){RequestBattleExit();return;}
+            string hint=previewMode==PreviewAim.Dummy?
+                TouchInterface?"点地放置假人，点取消中止":"左键点地放置假人，右键或 Esc 取消":
+                previewMode==PreviewAim.Skill?"左键点假人施放 Q，右键或 Esc 取消":
+                !string.IsNullOrEmpty(notice)?notice:
+                hasDummy?$"假人生命 {s.DummyHp:0.##}    累计伤害 {s.DamageDealt:0.##}    {lastHit}":
+                TouchInterface?"拖动摇杆移动，点「近身假人」开始练习。":
+                MouseScheme?"右键移动，左键点敌普攻。按 Q 后左键确认。":"WASD 或右键移动，左键点敌普攻。按 Q 后左键确认。";
+            BattleLabel(new Rect(8,36,118,25),"陈  /  假人训练",battleKey,BattleGold);
+            BattleLabel(new Rect(128,36,width-136,25),hint,battleSmall,BattleWhite);
+            var area=new Rect(0,62,width,Mathf.Max(1,height-62));
             TrainingViewport(area);
+            if(TouchInterface){DrawTouchDummyTraining(area);return;}
             var mini = DuelMini(area);
             var e = Event.current;
             if (e.type == EventType.MouseDown && e.button <= 1 && mini.Contains(e.mousePosition))

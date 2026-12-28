@@ -1,0 +1,1606 @@
+{
+  "version": "2.5.4",
+  "runtimeSHA256": "f600154772715d40c0d3d67545cb4e20c20b3fe701246ce9e851e928a0b4387e",
+  "inventorySHA256": "e813587803196553c92cce95e7dc23e378e785d123cc68c57877fc1b15119e76",
+  "heroes": [
+    {
+      "id": "ulpian",
+      "name": "乌尔比安",
+      "portrait": {
+        "src": "assets/739c5af87f3db695ee67d25fb2c71653983fb4d6fb09bdfb6dfd6fe7b4618b44.png",
+        "sha256": "739c5af87f3db695ee67d25fb2c71653983fb4d6fb09bdfb6dfd6fe7b4618b44",
+        "resource": "Icons/739c5af87f3db695ee67d25fb2c71653983fb4d6fb09bdfb6dfd6fe7b4618b44"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_1_Begin",
+          "src": "assets/c60f76acc6bcfd7642f4d768ac200220ea92e3b63755920d28fed77fde228fdb.png",
+          "sha256": "c60f76acc6bcfd7642f4d768ac200220ea92e3b63755920d28fed77fde228fdb",
+          "resource": "SkillIcons/ulpian_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_2_Begin",
+          "src": "assets/e24368837ca6d7931ca4002e6648c5bc66145eeeea8e26f3ae2d1231819676f1.png",
+          "sha256": "e24368837ca6d7931ca4002e6648c5bc66145eeeea8e26f3ae2d1231819676f1",
+          "resource": "SkillIcons/ulpian_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill_3_Begin",
+          "src": "assets/339b3a0915f6cfee7e6f567fed0fd4e933bd6252d3838b3caf041330579e8430.png",
+          "sha256": "339b3a0915f6cfee7e6f567fed0fd4e933bd6252d3838b3caf041330579e8430",
+          "resource": "SkillIcons/ulpian_2"
+        }
+      ]
+    },
+    {
+      "id": "wisdel",
+      "name": "维什戴尔",
+      "portrait": {
+        "src": "assets/05626df3d93d7b0d03c6285a25c0bfb7b56327d566c529c5c6601a037c4709aa.png",
+        "sha256": "05626df3d93d7b0d03c6285a25c0bfb7b56327d566c529c5c6601a037c4709aa",
+        "resource": "Icons/05626df3d93d7b0d03c6285a25c0bfb7b56327d566c529c5c6601a037c4709aa"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_1",
+          "src": "assets/cdcefdce47e58e4abcd5436fe6b60baccba4a49b0c03acebd8dc64686f7a3fba.png",
+          "sha256": "cdcefdce47e58e4abcd5436fe6b60baccba4a49b0c03acebd8dc64686f7a3fba",
+          "resource": "SkillIcons/wisdel_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_2_Begin",
+          "src": "assets/a812a643a4806db26ddb7290c0afaa1f56995262584e09dd806f1c3077a5f4d2.png",
+          "sha256": "a812a643a4806db26ddb7290c0afaa1f56995262584e09dd806f1c3077a5f4d2",
+          "resource": "SkillIcons/wisdel_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill_3_Begin",
+          "src": "assets/f0e022824fe0a11d1e53f5266879265609df1bb3ffb58dc05514737b183f0517.png",
+          "sha256": "f0e022824fe0a11d1e53f5266879265609df1bb3ffb58dc05514737b183f0517",
+          "resource": "SkillIcons/wisdel_2"
+        }
+      ]
+    },
+    {
+      "id": "eyja",
+      "name": "艾雅法拉",
+      "portrait": {
+        "src": "assets/0159a7f6f3862136df800b9cf64afc286d766e20e79974d29346d0a1f23c836e.png",
+        "sha256": "0159a7f6f3862136df800b9cf64afc286d766e20e79974d29346d0a1f23c836e",
+        "resource": "Icons/0159a7f6f3862136df800b9cf64afc286d766e20e79974d29346d0a1f23c836e"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_Start",
+          "src": "assets/f6a5b51b634ae5f10f8e5aff287c714295d6a100e66082f2209c48f010a4eca6.png",
+          "sha256": "f6a5b51b634ae5f10f8e5aff287c714295d6a100e66082f2209c48f010a4eca6",
+          "resource": "SkillIcons/eyja_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_Loop",
+          "src": "assets/de1d0bbf97acd5e3b30cb3f4f1ade7b5e12151ad005f1bb97afce100f54f3547.png",
+          "sha256": "de1d0bbf97acd5e3b30cb3f4f1ade7b5e12151ad005f1bb97afce100f54f3547",
+          "resource": "SkillIcons/eyja_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill_Start",
+          "src": "assets/8fd2e87bfd8c0d5cd9ab20a88831aa593c719c2d5be088bfa76a25cc0c5b8993.png",
+          "sha256": "8fd2e87bfd8c0d5cd9ab20a88831aa593c719c2d5be088bfa76a25cc0c5b8993",
+          "resource": "SkillIcons/eyja_2"
+        }
+      ]
+    },
+    {
+      "id": "saria",
+      "name": "赛雷娅",
+      "portrait": {
+        "src": "assets/31884bcd4c53b3793d0ade5c45296035124d84d55e8ea4807bb870cb0160eacf.png",
+        "sha256": "31884bcd4c53b3793d0ade5c45296035124d84d55e8ea4807bb870cb0160eacf",
+        "resource": "Icons/31884bcd4c53b3793d0ade5c45296035124d84d55e8ea4807bb870cb0160eacf"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_Begin",
+          "src": "assets/03ca59ba39385605611b9b9e9d05c2f3efc58ac46c353dd12c31c080b84582b8.png",
+          "sha256": "03ca59ba39385605611b9b9e9d05c2f3efc58ac46c353dd12c31c080b84582b8",
+          "resource": "SkillIcons/saria_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_Begin",
+          "src": "assets/21cfdc551d4b3d93d050139bd1d1cb1707284a7b13e1882d3d2407d6f8f649e9.png",
+          "sha256": "21cfdc551d4b3d93d050139bd1d1cb1707284a7b13e1882d3d2407d6f8f649e9",
+          "resource": "SkillIcons/saria_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill_Loop",
+          "src": "assets/776fafe4fe404439d993a35b7b60fb521aec6a3f7baa6fee8f233c2e8e1a4be0.png",
+          "sha256": "776fafe4fe404439d993a35b7b60fb521aec6a3f7baa6fee8f233c2e8e1a4be0",
+          "resource": "SkillIcons/saria_2"
+        }
+      ]
+    },
+    {
+      "id": "ascln",
+      "name": "阿斯卡伦",
+      "portrait": {
+        "src": "assets/66fa956d549fb270cd5a076fe1bf3cfe8ffc022c81bfc6c48e36179c534ed55e.png",
+        "sha256": "66fa956d549fb270cd5a076fe1bf3cfe8ffc022c81bfc6c48e36179c534ed55e",
+        "resource": "Icons/66fa956d549fb270cd5a076fe1bf3cfe8ffc022c81bfc6c48e36179c534ed55e"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_1",
+          "src": "assets/819ac6afb8619b9b19a713d172898678f4bc1bc761cf9db697426b3d0ac952a6.png",
+          "sha256": "819ac6afb8619b9b19a713d172898678f4bc1bc761cf9db697426b3d0ac952a6",
+          "resource": "SkillIcons/ascln_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_2",
+          "src": "assets/033bbec204ce479b0624151c7bdb80cd59d510b0fafd7d7389086b6e7e0e0e00.png",
+          "sha256": "033bbec204ce479b0624151c7bdb80cd59d510b0fafd7d7389086b6e7e0e0e00",
+          "resource": "SkillIcons/ascln_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill_3_Begin",
+          "src": "assets/2d45f712cf1d59750c67b1e286dbff4cc3907f089c553d7cb1eb8d25ad1f2275.png",
+          "sha256": "2d45f712cf1d59750c67b1e286dbff4cc3907f089c553d7cb1eb8d25ad1f2275",
+          "resource": "SkillIcons/ascln_2"
+        }
+      ]
+    },
+    {
+      "id": "hsguma",
+      "name": "星熊",
+      "portrait": {
+        "src": "assets/18174908a824ae29bd1afc01967426de865f2958c19eeea2fef842c59b020a0c.png",
+        "sha256": "18174908a824ae29bd1afc01967426de865f2958c19eeea2fef842c59b020a0c",
+        "resource": "Icons/18174908a824ae29bd1afc01967426de865f2958c19eeea2fef842c59b020a0c"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_Begin",
+          "src": "assets/4fd34f0b5769a021adb3a44d7aecf7a7b13c095213780911eb509878392cde0c.png",
+          "sha256": "4fd34f0b5769a021adb3a44d7aecf7a7b13c095213780911eb509878392cde0c",
+          "resource": "SkillIcons/hsguma_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_Begin",
+          "src": "assets/0afc9ff1682994e8987aca77ad1acf40c61d944f571734afcda78ab7206745a6.png",
+          "sha256": "0afc9ff1682994e8987aca77ad1acf40c61d944f571734afcda78ab7206745a6",
+          "resource": "SkillIcons/hsguma_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill",
+          "src": "assets/4f2ea798b634e2414a8f974d972c7fb603f8760b806060a78d38a3befd8eec7f.png",
+          "sha256": "4f2ea798b634e2414a8f974d972c7fb603f8760b806060a78d38a3befd8eec7f",
+          "resource": "SkillIcons/hsguma_2"
+        }
+      ]
+    },
+    {
+      "id": "typhon",
+      "name": "提丰",
+      "portrait": {
+        "src": "assets/73cbdd629f7a8d3209b7e1240b7d2c41ffa3fa0e51b57e39ade9ff7c4d59dbe1.png",
+        "sha256": "73cbdd629f7a8d3209b7e1240b7d2c41ffa3fa0e51b57e39ade9ff7c4d59dbe1",
+        "resource": "Icons/73cbdd629f7a8d3209b7e1240b7d2c41ffa3fa0e51b57e39ade9ff7c4d59dbe1"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_2_1_Begin",
+          "src": "assets/1193fa4e6ff61f1c13ee8a35db0d29eaf0493dfa4ad17175d0948ba5f8509c25.png",
+          "sha256": "1193fa4e6ff61f1c13ee8a35db0d29eaf0493dfa4ad17175d0948ba5f8509c25",
+          "resource": "SkillIcons/typhon_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_2_2_Loop",
+          "src": "assets/1193fa4e6ff61f1c13ee8a35db0d29eaf0493dfa4ad17175d0948ba5f8509c25.png",
+          "sha256": "1193fa4e6ff61f1c13ee8a35db0d29eaf0493dfa4ad17175d0948ba5f8509c25",
+          "resource": "SkillIcons/typhon_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill_3_Begin",
+          "src": "assets/09f11634327e7bdb93626de2a82ada049edb093ea565828e525bee750e317b9b.png",
+          "sha256": "09f11634327e7bdb93626de2a82ada049edb093ea565828e525bee750e317b9b",
+          "resource": "SkillIcons/typhon_2"
+        }
+      ]
+    },
+    {
+      "id": "logos",
+      "name": "逻各斯",
+      "portrait": {
+        "src": "assets/4e0785aa7d07289ac8a0c26f42aaf19c85a4c5fad71c84154c9e615894ee98d4.png",
+        "sha256": "4e0785aa7d07289ac8a0c26f42aaf19c85a4c5fad71c84154c9e615894ee98d4",
+        "resource": "Icons/4e0785aa7d07289ac8a0c26f42aaf19c85a4c5fad71c84154c9e615894ee98d4"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "殁亡",
+          "src": "assets/cb912fce76e773449b18bd11824260f72644a11c5809a05ce2fe4b61d207d883.png",
+          "sha256": "cb912fce76e773449b18bd11824260f72644a11c5809a05ce2fe4b61d207d883",
+          "resource": "SkillIcons/logos_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "提喻",
+          "src": "assets/7b4275a7e5229e57c5d38178aba0702864d86fa325c193b540a83d0af6c3fe94.png",
+          "sha256": "7b4275a7e5229e57c5d38178aba0702864d86fa325c193b540a83d0af6c3fe94",
+          "resource": "SkillIcons/logos_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "延异视阈",
+          "src": "assets/b7f6789aab34f928673faea531814a492160c5488f2f115be884e5eeadc4ae36.png",
+          "sha256": "b7f6789aab34f928673faea531814a492160c5488f2f115be884e5eeadc4ae36",
+          "resource": "SkillIcons/logos_2"
+        }
+      ]
+    },
+    {
+      "id": "surtr",
+      "name": "史尔特尔",
+      "portrait": {
+        "src": "assets/7cebc3f2519ae1e1639b64d96b02e0d35699a89d803f13f212d585dc7bfda962.png",
+        "sha256": "7cebc3f2519ae1e1639b64d96b02e0d35699a89d803f13f212d585dc7bfda962",
+        "resource": "Icons/7cebc3f2519ae1e1639b64d96b02e0d35699a89d803f13f212d585dc7bfda962"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "烈焰魔剑",
+          "src": "assets/8ea5d2cb785d85011eff5c4fd8d276215490fb4669e1518c68f759465c8b1aa0.png",
+          "sha256": "8ea5d2cb785d85011eff5c4fd8d276215490fb4669e1518c68f759465c8b1aa0",
+          "resource": "SkillIcons/surtr_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "熔核巨影",
+          "src": "assets/eeb4b71633a3dd91d00a70231eabf12b8151eeeb76ed1b27d0f99a2fb42bb759.png",
+          "sha256": "eeb4b71633a3dd91d00a70231eabf12b8151eeeb76ed1b27d0f99a2fb42bb759",
+          "resource": "SkillIcons/surtr_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "黄昏",
+          "src": "assets/d6546d4bded70a6d4eb0017cf5724ef79d59822cda672756fc765a81310a183f.png",
+          "sha256": "d6546d4bded70a6d4eb0017cf5724ef79d59822cda672756fc765a81310a183f",
+          "resource": "SkillIcons/surtr_2"
+        }
+      ]
+    },
+    {
+      "id": "zuole",
+      "name": "左乐",
+      "portrait": {
+        "src": "assets/7e3f004a2d889c9d8b44b810579b36bfe5e0a7ff1191fbab3df4ead03b32198c.png",
+        "sha256": "7e3f004a2d889c9d8b44b810579b36bfe5e0a7ff1191fbab3df4ead03b32198c",
+        "resource": "Icons/7e3f004a2d889c9d8b44b810579b36bfe5e0a7ff1191fbab3df4ead03b32198c"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "Skill_1_Begin",
+          "src": "assets/39c864e2eb4c280419b0bee71e07017ee62ef242e34c4ed93c3c7b0f248de03f.png",
+          "sha256": "39c864e2eb4c280419b0bee71e07017ee62ef242e34c4ed93c3c7b0f248de03f",
+          "resource": "SkillIcons/zuole_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "Skill_2_Begin",
+          "src": "assets/a02d3a260c2e29aff9660772bf6a33d10e12852ec099a5727a7957bf36545d77.png",
+          "sha256": "a02d3a260c2e29aff9660772bf6a33d10e12852ec099a5727a7957bf36545d77",
+          "resource": "SkillIcons/zuole_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "Skill_3",
+          "src": "assets/e362a6bf6c8017c368572227eaf1ec2ce71bea946c5f52381f572e1288517296.png",
+          "sha256": "e362a6bf6c8017c368572227eaf1ec2ce71bea946c5f52381f572e1288517296",
+          "resource": "SkillIcons/zuole_2"
+        }
+      ]
+    },
+    {
+      "id": "mlynar",
+      "name": "玛恩纳",
+      "portrait": {
+        "src": "assets/ac809125c223fbf0c6e2de1fe6a946e6a40b1ec5c2edb6faabd9f283e8d15319.png",
+        "sha256": "ac809125c223fbf0c6e2de1fe6a946e6a40b1ec5c2edb6faabd9f283e8d15319",
+        "resource": "Icons/ac809125c223fbf0c6e2de1fe6a946e6a40b1ec5c2edb6faabd9f283e8d15319"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "未声张的怒火",
+          "src": "assets/b16a3e55ba96fa3f315a1c305cd2316904b395f7ef700212660bd6985ab79592.png",
+          "sha256": "b16a3e55ba96fa3f315a1c305cd2316904b395f7ef700212660bd6985ab79592",
+          "resource": "SkillIcons/mlynar_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "未宽解的悲哀",
+          "src": "assets/1ad0bc0b3fcbb9d7fe1ed0bc307ac16f3e8dea052e78721d24f4e5b709b92f09.png",
+          "sha256": "1ad0bc0b3fcbb9d7fe1ed0bc307ac16f3e8dea052e78721d24f4e5b709b92f09",
+          "resource": "SkillIcons/mlynar_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "未照耀的荣光",
+          "src": "assets/736c929e0945a5982070d45f076f5ed75f8731a66c2bd6f426ac59a101c7f00f.png",
+          "sha256": "736c929e0945a5982070d45f076f5ed75f8731a66c2bd6f426ac59a101c7f00f",
+          "resource": "SkillIcons/mlynar_2"
+        }
+      ]
+    },
+    {
+      "id": "mon3tr",
+      "name": "Mon3tr",
+      "portrait": {
+        "src": "assets/efe30bc8e5a0aa8bf7c8db5ae184c35566798da2d933c7ce1dc2df849bd20ac7.png",
+        "sha256": "efe30bc8e5a0aa8bf7c8db5ae184c35566798da2d933c7ce1dc2df849bd20ac7",
+        "resource": "Icons/efe30bc8e5a0aa8bf7c8db5ae184c35566798da2d933c7ce1dc2df849bd20ac7"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "超压链接 / 撕裂协议",
+          "src": "assets/2704e12f039b6b88beb0201172fdcf28015760e320322ed7869f31d5e163ae40.png",
+          "sha256": "2704e12f039b6b88beb0201172fdcf28015760e320322ed7869f31d5e163ae40",
+          "resource": "SkillIcons/mon3tr_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "重构体部署 / 协同跃迁",
+          "src": "assets/6b7ed44584918a4d7328e1d364308b34e93a81d2b0caf9187b81f45982f7469b.png",
+          "sha256": "6b7ed44584918a4d7328e1d364308b34e93a81d2b0caf9187b81f45982f7469b",
+          "resource": "SkillIcons/mon3tr_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "协议切换",
+          "src": "assets/06aee342d61441420aef70f595ea8dd753b6f3b9b68980f734c402bcae0b3b94.png",
+          "sha256": "06aee342d61441420aef70f595ea8dd753b6f3b9b68980f734c402bcae0b3b94",
+          "resource": "SkillIcons/mon3tr_2"
+        }
+      ]
+    },
+    {
+      "id": "exusiai",
+      "name": "新约能天使",
+      "portrait": {
+        "src": "assets/58361927c7ac9a1e5f96dec4080d139238d1769ad344a2a6fcb9c36f4df17167.png",
+        "sha256": "58361927c7ac9a1e5f96dec4080d139238d1769ad344a2a6fcb9c36f4df17167",
+        "resource": "Icons/58361927c7ac9a1e5f96dec4080d139238d1769ad344a2a6fcb9c36f4df17167"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "天空大扫除",
+          "src": "assets/e951f9e0c33272499cb40ab4ec4c7dfc001855315727daaa68447016ed11847f.png",
+          "sha256": "e951f9e0c33272499cb40ab4ec4c7dfc001855315727daaa68447016ed11847f",
+          "resource": "SkillIcons/exusiai_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "开火成瘾症",
+          "src": "assets/9910424148df1e3a1b1aed79608e4de526372e2332fd2e4bf4adc9bba8135798.png",
+          "sha256": "9910424148df1e3a1b1aed79608e4de526372e2332fd2e4bf4adc9bba8135798",
+          "resource": "SkillIcons/exusiai_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "使命必达！",
+          "src": "assets/016f40e10b2dc28e760fdfc0518a85b63b3fb6d696e273b3a90e4b2cebc10ceb.png",
+          "sha256": "016f40e10b2dc28e760fdfc0518a85b63b3fb6d696e273b3a90e4b2cebc10ceb",
+          "resource": "SkillIcons/exusiai_2"
+        }
+      ]
+    },
+    {
+      "id": "dionysus",
+      "name": "酒神",
+      "portrait": {
+        "src": "assets/3e110b6ce0fa35f180d6ee23e507367113929e0e20e36efa82ea188fd558cca0.png",
+        "sha256": "3e110b6ce0fa35f180d6ee23e507367113929e0e20e36efa82ea188fd558cca0",
+        "resource": "Icons/3e110b6ce0fa35f180d6ee23e507367113929e0e20e36efa82ea188fd558cca0"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "暗夜回声",
+          "src": "assets/e78321b071b7a5ddc1c4162f29c240c322e8c4004a0cb0a85771d4393bebc214.png",
+          "sha256": "e78321b071b7a5ddc1c4162f29c240c322e8c4004a0cb0a85771d4393bebc214",
+          "resource": "SkillIcons/dionysus_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "群体性谵妄",
+          "src": "assets/cb7ae3c9c67aae63863592032fe04fa4f4b1fc8b4e42ab158e52408e8cd4784e.png",
+          "sha256": "cb7ae3c9c67aae63863592032fe04fa4f4b1fc8b4e42ab158e52408e8cd4784e",
+          "resource": "SkillIcons/dionysus_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "空剧场",
+          "src": "assets/42eaac31a7e398d250597dbe1b17ef0c51b2b78b4619d247177aec03b0bbc032.png",
+          "sha256": "42eaac31a7e398d250597dbe1b17ef0c51b2b78b4619d247177aec03b0bbc032",
+          "resource": "SkillIcons/dionysus_2"
+        }
+      ]
+    },
+    {
+      "id": "wang",
+      "name": "望",
+      "portrait": {
+        "src": "assets/45867063608f1de36d58d3d3ea616d6a8ecdd871f6b39cc6eb49c673a3d75e84.png",
+        "sha256": "45867063608f1de36d58d3d3ea616d6a8ecdd871f6b39cc6eb49c673a3d75e84",
+        "resource": "Icons/45867063608f1de36d58d3d3ea616d6a8ecdd871f6b39cc6eb49c673a3d75e84"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "取势",
+          "src": "assets/0e2cf25813cadaa5e51e97da29d21ef64dde4eada4689acd79a2224ab65d4b32.png",
+          "sha256": "0e2cf25813cadaa5e51e97da29d21ef64dde4eada4689acd79a2224ab65d4b32",
+          "resource": "SkillIcons/wang_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "连星",
+          "src": "assets/429f9fce828e86dccf1f8f49eb7c76e737a9900c78e4369c2a5e3f401ea03334.png",
+          "sha256": "429f9fce828e86dccf1f8f49eb7c76e737a9900c78e4369c2a5e3f401ea03334",
+          "resource": "SkillIcons/wang_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "天下劫",
+          "src": "assets/00d2f5913eeb195a825707cee0a9b14be7e65758e04d3ad4b0c4ac4160394ad1.png",
+          "sha256": "00d2f5913eeb195a825707cee0a9b14be7e65758e04d3ad4b0c4ac4160394ad1",
+          "resource": "SkillIcons/wang_2"
+        }
+      ]
+    },
+    {
+      "id": "ines",
+      "name": "伊内丝",
+      "portrait": {
+        "src": "assets/59ceac4f51978b8a126912783a567f5788de65fece652106716ef3ed84ba5174.png",
+        "sha256": "59ceac4f51978b8a126912783a567f5788de65fece652106716ef3ed84ba5174",
+        "resource": "Icons/59ceac4f51978b8a126912783a567f5788de65fece652106716ef3ed84ba5174"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "淬影投哨",
+          "src": "assets/3247c2fafea2e9aff231c793ab46e5687afe14eea4fb3c6480c80456531bf097.png",
+          "sha256": "3247c2fafea2e9aff231c793ab46e5687afe14eea4fb3c6480c80456531bf097",
+          "resource": "SkillIcons/ines_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "暗夜突袭",
+          "src": "assets/4c7b03b6eb9c6f1e52723f4b366a9f5389bac0c059a66fecc5f00842eb8656eb.png",
+          "sha256": "4c7b03b6eb9c6f1e52723f4b366a9f5389bac0c059a66fecc5f00842eb8656eb",
+          "resource": "SkillIcons/ines_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "独影归途",
+          "src": "assets/39ec65ca2153587dd60b9415675a97538714c89f5646d8f52579012a47a1c49e.png",
+          "sha256": "39ec65ca2153587dd60b9415675a97538714c89f5646d8f52579012a47a1c49e",
+          "resource": "SkillIcons/ines_2"
+        }
+      ]
+    },
+    {
+      "id": "schwarz",
+      "name": "黑",
+      "portrait": {
+        "src": "assets/5ea8f020f3364b98399d2b4d2b27aa86672c568cbb300f3a808269e9be7d7093.png",
+        "sha256": "5ea8f020f3364b98399d2b4d2b27aa86672c568cbb300f3a808269e9be7d7093",
+        "resource": "Icons/5ea8f020f3364b98399d2b4d2b27aa86672c568cbb300f3a808269e9be7d7093"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "贯甲弩矢",
+          "src": "assets/e0b461dab8f0cbaea26c02455e58d80ba000ce377e68b60b28afcf3017900b8c.png",
+          "sha256": "e0b461dab8f0cbaea26c02455e58d80ba000ce377e68b60b28afcf3017900b8c",
+          "resource": "SkillIcons/schwarz_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "战术换位",
+          "src": "assets/dc9dd80dd4ed1320d644df877fdafffcc64eef64d4491e3852afe89948f553ff.png",
+          "sha256": "dc9dd80dd4ed1320d644df877fdafffcc64eef64d4491e3852afe89948f553ff",
+          "resource": "SkillIcons/schwarz_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "战术的终结",
+          "src": "assets/0da56f61fcc5ace39e223fdaf0c7e7aaeb7a4566c2ba61e1468a8af92ad98112.png",
+          "sha256": "0da56f61fcc5ace39e223fdaf0c7e7aaeb7a4566c2ba61e1468a8af92ad98112",
+          "resource": "SkillIcons/schwarz_2"
+        }
+      ]
+    },
+    {
+      "id": "ceobe",
+      "name": "刻俄柏",
+      "portrait": {
+        "src": "assets/1f3ea589dedef49c86cf588842063062ce07ee405ff2e9d936eaa82e979a1f94.png",
+        "sha256": "1f3ea589dedef49c86cf588842063062ce07ee405ff2e9d936eaa82e979a1f94",
+        "resource": "Icons/1f3ea589dedef49c86cf588842063062ce07ee405ff2e9d936eaa82e979a1f94"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "很冰的斧",
+          "src": "assets/17452cf06ae1c856118526a543709435a6b2bee7968b9c637b64ece3b138285a.png",
+          "sha256": "17452cf06ae1c856118526a543709435a6b2bee7968b9c637b64ece3b138285a",
+          "resource": "SkillIcons/ceobe_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "很热的刀",
+          "src": "assets/964b4b40a64ac1ec5890fb13a285ba3d1e7e90fde47a41c452de60a536b50259.png",
+          "sha256": "964b4b40a64ac1ec5890fb13a285ba3d1e7e90fde47a41c452de60a536b50259",
+          "resource": "SkillIcons/ceobe_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "很重的枪",
+          "src": "assets/ab94f86ccf97bfa2d4bb03900f5bbacd343d4678222a967fff7fe48b54f25e46.png",
+          "sha256": "ab94f86ccf97bfa2d4bb03900f5bbacd343d4678222a967fff7fe48b54f25e46",
+          "resource": "SkillIcons/ceobe_2"
+        }
+      ]
+    },
+    {
+      "id": "bagpipe",
+      "name": "风笛",
+      "portrait": {
+        "src": "assets/4460801fac694070addc2b2b36766d1d79bb6625be6a54ed2ceb0d7acd7346ed.png",
+        "sha256": "4460801fac694070addc2b2b36766d1d79bb6625be6a54ed2ceb0d7acd7346ed",
+        "resource": "Icons/4460801fac694070addc2b2b36766d1d79bb6625be6a54ed2ceb0d7acd7346ed"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "精密填弹",
+          "src": "assets/cec19929ad2ca29bc8c6862243d7785c9a85e8de433b16f033011cf3b5f66597.png",
+          "sha256": "cec19929ad2ca29bc8c6862243d7785c9a85e8de433b16f033011cf3b5f66597",
+          "resource": "SkillIcons/bagpipe_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "高效冲击",
+          "src": "assets/461f501749c38c04ff00dbe51cc08fb71b4ca71c6e4e7bacba75e7ef47fb7eea.png",
+          "sha256": "461f501749c38c04ff00dbe51cc08fb71b4ca71c6e4e7bacba75e7ef47fb7eea",
+          "resource": "SkillIcons/bagpipe_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "闭膛连发",
+          "src": "assets/9a0170d812c4e34cbdd3caf6cfd8c569242aaac130f48c9a083cd083abab0bdd.png",
+          "sha256": "9a0170d812c4e34cbdd3caf6cfd8c569242aaac130f48c9a083cd083abab0bdd",
+          "resource": "SkillIcons/bagpipe_2"
+        }
+      ]
+    },
+    {
+      "id": "haruka",
+      "name": "遥",
+      "portrait": {
+        "src": "assets/d86c06cb2bd529cef99b11ca64468888f7561eabcf287b0701c8ba157fc751f8.png",
+        "sha256": "d86c06cb2bd529cef99b11ca64468888f7561eabcf287b0701c8ba157fc751f8",
+        "resource": "Icons/d86c06cb2bd529cef99b11ca64468888f7561eabcf287b0701c8ba157fc751f8"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "夜啼彩羽",
+          "src": "assets/939dd4ffeccfda8536dffeee12359b35ceb0387544d77c6d89d6e815485483dd.png",
+          "sha256": "939dd4ffeccfda8536dffeee12359b35ceb0387544d77c6d89d6e815485483dd",
+          "resource": "SkillIcons/haruka_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "幽隙栖萤",
+          "src": "assets/a9f6e191e94bb3213e43de717edf3e8ae3af4d994a2806ce0750da1ce17293df.png",
+          "sha256": "a9f6e191e94bb3213e43de717edf3e8ae3af4d994a2806ce0750da1ce17293df",
+          "resource": "SkillIcons/haruka_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "夏末游鳞",
+          "src": "assets/479e61d8700f91616fa32fde7020c426390d802d1f3b245b5bb95cc009f8faae.png",
+          "sha256": "479e61d8700f91616fa32fde7020c426390d802d1f3b245b5bb95cc009f8faae",
+          "resource": "SkillIcons/haruka_2"
+        }
+      ]
+    },
+    {
+      "id": "chen",
+      "name": "陈",
+      "portrait": {
+        "src": "assets/5cdfb0c37220a78edbb6d1cedfc35fa860063034cebe4ce82de8e251d87bad4d.png",
+        "sha256": "5cdfb0c37220a78edbb6d1cedfc35fa860063034cebe4ce82de8e251d87bad4d",
+        "resource": "Icons/5cdfb0c37220a78edbb6d1cedfc35fa860063034cebe4ce82de8e251d87bad4d"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "鞘击",
+          "src": "assets/e74e2ddf3fa1a5e080c9bc65fe91353fa034d4c362507d6e3d47dedbbac628a8.png",
+          "sha256": "e74e2ddf3fa1a5e080c9bc65fe91353fa034d4c362507d6e3d47dedbbac628a8",
+          "resource": "SkillIcons/chen_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "赤霄·拔刀",
+          "src": "assets/09c4cb9d0437a225ddcd316d3eb327e47be95f34134eebb83db274c8e260460d.png",
+          "sha256": "09c4cb9d0437a225ddcd316d3eb327e47be95f34134eebb83db274c8e260460d",
+          "resource": "SkillIcons/chen_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "赤霄·绝影",
+          "src": "assets/c48d3feba969a31b21da3cf3301748df962256b36a9d6febc0a72b1eeca3e033.png",
+          "sha256": "c48d3feba969a31b21da3cf3301748df962256b36a9d6febc0a72b1eeca3e033",
+          "resource": "SkillIcons/chen_2"
+        }
+      ]
+    },
+    {
+      "id": "swire2",
+      "name": "琳琅诗怀雅",
+      "portrait": {
+        "src": "assets/cc846194681ed0aa210caa9bae2ea6f307b1f73d170eba17da28d847735a1e72.png",
+        "sha256": "cc846194681ed0aa210caa9bae2ea6f307b1f73d170eba17da28d847735a1e72",
+        "resource": "Icons/cc846194681ed0aa210caa9bae2ea6f307b1f73d170eba17da28d847735a1e72"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "仗义疏财",
+          "src": "assets/1514b404704fbaa4735b255f4488064f77d32116e8cac447ad3c241b91236797.png",
+          "sha256": "1514b404704fbaa4735b255f4488064f77d32116e8cac447ad3c241b91236797",
+          "resource": "SkillIcons/swire2_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "见面礼",
+          "src": "assets/81b09b2b322d37ab52687e2142d9ddd4c3ae8e1311b88e36d54dafbb9b567a30.png",
+          "sha256": "81b09b2b322d37ab52687e2142d9ddd4c3ae8e1311b88e36d54dafbb9b567a30",
+          "resource": "SkillIcons/swire2_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "千金一掷",
+          "src": "assets/07492996ae1fc6b9d12113859408c3f91edff2ef5fbcdbae2f4349eec5ff8d16.png",
+          "sha256": "07492996ae1fc6b9d12113859408c3f91edff2ef5fbcdbae2f4349eec5ff8d16",
+          "resource": "SkillIcons/swire2_2"
+        }
+      ]
+    },
+    {
+      "id": "silence2",
+      "name": "淬羽赫默",
+      "portrait": {
+        "src": "assets/20bc8e486b1f8d9592318bf58e33b69bed352cf79589d9c21956ee3cb1e19ce9.png",
+        "sha256": "20bc8e486b1f8d9592318bf58e33b69bed352cf79589d9c21956ee3cb1e19ce9",
+        "resource": "Icons/20bc8e486b1f8d9592318bf58e33b69bed352cf79589d9c21956ee3cb1e19ce9"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "进取之心",
+          "src": "assets/c1e0d25e39201d141fb692ec9d5fe63f6d06e9bff9f76b1c6620b71a69c23b34.png",
+          "sha256": "c1e0d25e39201d141fb692ec9d5fe63f6d06e9bff9f76b1c6620b71a69c23b34",
+          "resource": "SkillIcons/silence2_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "俯瞰视界",
+          "src": "assets/747630c092620c57db5c0e37b1bd2307490530bccf8d9cb814625d4c01713750.png",
+          "sha256": "747630c092620c57db5c0e37b1bd2307490530bccf8d9cb814625d4c01713750",
+          "resource": "SkillIcons/silence2_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "无畏者协议",
+          "src": "assets/8ea1ba70757cf278e25863f63e8afb2891911b69f97279c2e48c5feef879b9cc.png",
+          "sha256": "8ea1ba70757cf278e25863f63e8afb2891911b69f97279c2e48c5feef879b9cc",
+          "resource": "SkillIcons/silence2_2"
+        }
+      ]
+    },
+    {
+      "id": "amiya",
+      "name": "阿米娅",
+      "portrait": {
+        "src": "assets/cf3529aa76413865f3adcca74daa07807412c4833509991cde46c700d67e626d.png",
+        "sha256": "cf3529aa76413865f3adcca74daa07807412c4833509991cde46c700d67e626d",
+        "resource": "Icons/cf3529aa76413865f3adcca74daa07807412c4833509991cde46c700d67e626d"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "战术咏唱·γ型",
+          "src": "assets/d1595d81aa39863c2c04a1b498b62c870025eed1037da2a972cba7a9e9ee163b.png",
+          "sha256": "d1595d81aa39863c2c04a1b498b62c870025eed1037da2a972cba7a9e9ee163b",
+          "resource": "SkillIcons/amiya_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "精神爆发",
+          "src": "assets/12e79192ecb311c7c173bfa25768233ebe69425752d8ef59d574e42612eba15d.png",
+          "sha256": "12e79192ecb311c7c173bfa25768233ebe69425752d8ef59d574e42612eba15d",
+          "resource": "SkillIcons/amiya_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "奇美拉",
+          "src": "assets/0a742e56c8d2263fa7f4ae3b788b4b750c3c638614907cfd00eb2b9f4370884f.png",
+          "sha256": "0a742e56c8d2263fa7f4ae3b788b4b750c3c638614907cfd00eb2b9f4370884f",
+          "resource": "SkillIcons/amiya_2"
+        }
+      ]
+    },
+    {
+      "id": "mudrock",
+      "name": "泥岩",
+      "portrait": {
+        "src": "assets/07405534780595b5f2a82c10bc6c92f96a7138486ac32309d1722ecb6a3f6aa0.png",
+        "sha256": "07405534780595b5f2a82c10bc6c92f96a7138486ac32309d1722ecb6a3f6aa0",
+        "resource": "Icons/07405534780595b5f2a82c10bc6c92f96a7138486ac32309d1722ecb6a3f6aa0"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "防御力强化·γ型",
+          "src": "assets/417239b4ffa24f465c9c7bf5318a05fb17a1e583fea59b13962350f12378803f.png",
+          "sha256": "417239b4ffa24f465c9c7bf5318a05fb17a1e583fea59b13962350f12378803f",
+          "resource": "SkillIcons/mudrock_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "岩崩锤",
+          "src": "assets/305144d093a1354db4886b2be710432b7e2f52d2a255c7ab5fabc880a5ce7181.png",
+          "sha256": "305144d093a1354db4886b2be710432b7e2f52d2a255c7ab5fabc880a5ce7181",
+          "resource": "SkillIcons/mudrock_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "秽壤的血脉",
+          "src": "assets/c46ae43016f12e60a81cf4af8cdbb72bb03d00940547a498333a12db15d68968.png",
+          "sha256": "c46ae43016f12e60a81cf4af8cdbb72bb03d00940547a498333a12db15d68968",
+          "resource": "SkillIcons/mudrock_2"
+        }
+      ]
+    },
+    {
+      "id": "cqbw",
+      "name": "W",
+      "portrait": {
+        "src": "assets/3905db31f8078d115146172bfd4bcf948c857bfc8b0ffcc92214372dca215942.png",
+        "sha256": "3905db31f8078d115146172bfd4bcf948c857bfc8b0ffcc92214372dca215942",
+        "resource": "Icons/3905db31f8078d115146172bfd4bcf948c857bfc8b0ffcc92214372dca215942"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "红桃K",
+          "src": "assets/73d8eb1e415c0412e6574756b1c115be060f8f5cd046ed85effe5d1f4c9394e2.png",
+          "sha256": "73d8eb1e415c0412e6574756b1c115be060f8f5cd046ed85effe5d1f4c9394e2",
+          "resource": "SkillIcons/cqbw_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "惊吓盒子",
+          "src": "assets/3aacd3af6d36aec82be75519af8969d2cbd5b351167fe6a94b3c6488f2856dc3.png",
+          "sha256": "3aacd3af6d36aec82be75519af8969d2cbd5b351167fe6a94b3c6488f2856dc3",
+          "resource": "SkillIcons/cqbw_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "D12",
+          "src": "assets/9e4cd7ad84a93c0256d76df495ea9c9a69a5da3f635c14498b8edbfa0a00fefb.png",
+          "sha256": "9e4cd7ad84a93c0256d76df495ea9c9a69a5da3f635c14498b8edbfa0a00fefb",
+          "resource": "SkillIcons/cqbw_2"
+        }
+      ]
+    },
+    {
+      "id": "gdglow",
+      "name": "澄闪",
+      "portrait": {
+        "src": "assets/fab685e9b6794264460fa6cd6a8962e31b766262cfa24f65f3965cdd9e4bf5ab.png",
+        "sha256": "fab685e9b6794264460fa6cd6a8962e31b766262cfa24f65f3965cdd9e4bf5ab",
+        "resource": "Icons/fab685e9b6794264460fa6cd6a8962e31b766262cfa24f65f3965cdd9e4bf5ab"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "火花四溅",
+          "src": "assets/196d8067c561bf0aa637f25416019d2cc152f90f24cc3b71c339c3175606c30e.png",
+          "sha256": "196d8067c561bf0aa637f25416019d2cc152f90f24cc3b71c339c3175606c30e",
+          "resource": "SkillIcons/gdglow_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "电流翻涌",
+          "src": "assets/749a57192bb0c1cfaddb7a623bee1a504df0cb868666e9b930acc9a187e51f69.png",
+          "sha256": "749a57192bb0c1cfaddb7a623bee1a504df0cb868666e9b930acc9a187e51f69",
+          "resource": "SkillIcons/gdglow_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "澄净闪耀",
+          "src": "assets/4bc320125843d240811216a69a55e7996e35ac9f7d5acd107ce141a64dbf84ae.png",
+          "sha256": "4bc320125843d240811216a69a55e7996e35ac9f7d5acd107ce141a64dbf84ae",
+          "resource": "SkillIcons/gdglow_2"
+        }
+      ]
+    },
+    {
+      "id": "dusk",
+      "name": "夕",
+      "portrait": {
+        "src": "assets/10f3abdd85c9373278ccb4c102207b4b435a83489d575698657d44aff42875e4.png",
+        "sha256": "10f3abdd85c9373278ccb4c102207b4b435a83489d575698657d44aff42875e4",
+        "resource": "Icons/10f3abdd85c9373278ccb4c102207b4b435a83489d575698657d44aff42875e4"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "工笔入化",
+          "src": "assets/dc2c689670a8566ad442d3813215cbf0821e73e105a53111951a2db5d1e97b7b.png",
+          "sha256": "dc2c689670a8566ad442d3813215cbf0821e73e105a53111951a2db5d1e97b7b",
+          "resource": "SkillIcons/dusk_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "泼墨淋漓",
+          "src": "assets/210e4bad428b7d5fd8fe33c8d6940f0fe781ac5aed3aa5057b61aae74c3de4e0.png",
+          "sha256": "210e4bad428b7d5fd8fe33c8d6940f0fe781ac5aed3aa5057b61aae74c3de4e0",
+          "resource": "SkillIcons/dusk_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "写意胜形",
+          "src": "assets/215ccde04cd5966cce95c9dc48300a5ecba93ca3d9424b4eaf9f5ad60e60e545.png",
+          "sha256": "215ccde04cd5966cce95c9dc48300a5ecba93ca3d9424b4eaf9f5ad60e60e545",
+          "resource": "SkillIcons/dusk_2"
+        }
+      ]
+    },
+    {
+      "id": "nearl2",
+      "name": "耀骑士临光",
+      "portrait": {
+        "src": "assets/cd991d632b790307c492e9d77514e53e8f8f866a34de00f23c0ce89bf3334ca0.png",
+        "sha256": "cd991d632b790307c492e9d77514e53e8f8f866a34de00f23c0ce89bf3334ca0",
+        "resource": "Icons/cd991d632b790307c492e9d77514e53e8f8f866a34de00f23c0ce89bf3334ca0"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "灿焰长刃",
+          "src": "assets/a02db74353146a7e455e73da09f7e864fd6d952db3e2c265c797fa79ec942112.png",
+          "sha256": "a02db74353146a7e455e73da09f7e864fd6d952db3e2c265c797fa79ec942112",
+          "resource": "SkillIcons/nearl2_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "耀阳颔首",
+          "src": "assets/186f4281d8a8f597866661bae315a409a7c186d042cddf2c1708c33fa66c0936.png",
+          "sha256": "186f4281d8a8f597866661bae315a409a7c186d042cddf2c1708c33fa66c0936",
+          "resource": "SkillIcons/nearl2_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "逐夜烁光",
+          "src": "assets/9320dce741d5ff0cc2b53512d80b5446aba8807340233d6912c7e3ffbffc68cb.png",
+          "sha256": "9320dce741d5ff0cc2b53512d80b5446aba8807340233d6912c7e3ffbffc68cb",
+          "resource": "SkillIcons/nearl2_2"
+        }
+      ]
+    },
+    {
+      "id": "gladiia",
+      "name": "歌蕾蒂娅",
+      "portrait": {
+        "src": "assets/38b97c381c787e3996925272deabc3bbc59b216a5d8fcbc7e14448780e8762eb.png",
+        "sha256": "38b97c381c787e3996925272deabc3bbc59b216a5d8fcbc7e14448780e8762eb",
+        "resource": "Icons/38b97c381c787e3996925272deabc3bbc59b216a5d8fcbc7e14448780e8762eb"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "缺水的大洋裂断",
+          "src": "assets/297e1bd2d4fd423b426d88bb1760a9a231f913c88aeadf729087ea88537409ef.png",
+          "sha256": "297e1bd2d4fd423b426d88bb1760a9a231f913c88aeadf729087ea88537409ef",
+          "resource": "SkillIcons/gladiia_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "缺水的掌握怒海",
+          "src": "assets/e040cf449d6a9dd2b72cac4df4cbe849085fd72e48dd17db9ff2c45c2680b087.png",
+          "sha256": "e040cf449d6a9dd2b72cac4df4cbe849085fd72e48dd17db9ff2c45c2680b087",
+          "resource": "SkillIcons/gladiia_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "缺水的碎漩狂舞",
+          "src": "assets/a288ff83db0e418a598cb83c37dc64804eee4fcb851ba4076ce29ed36b881687.png",
+          "sha256": "a288ff83db0e418a598cb83c37dc64804eee4fcb851ba4076ce29ed36b881687",
+          "resource": "SkillIcons/gladiia_2"
+        }
+      ]
+    },
+    {
+      "id": "jian",
+      "name": "锏",
+      "portrait": {
+        "src": "assets/60dcf72ec3381e7c0d39a42a4dc51addc63da477df14122272f4b880fa96efe0.png",
+        "sha256": "60dcf72ec3381e7c0d39a42a4dc51addc63da477df14122272f4b880fa96efe0",
+        "resource": "Icons/60dcf72ec3381e7c0d39a42a4dc51addc63da477df14122272f4b880fa96efe0"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "纯粹的武力",
+          "src": "assets/d29e8af20519fe6d3eae4ede2e5b3fdd55a732ca8ebdeb17d69cb5a422028b82.png",
+          "sha256": "d29e8af20519fe6d3eae4ede2e5b3fdd55a732ca8ebdeb17d69cb5a422028b82",
+          "resource": "SkillIcons/jian_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "无声的嘲笑",
+          "src": "assets/94da329bf2bb98e04ddd63f844cfd1a1549308f575d53328dc86a2789b150425.png",
+          "sha256": "94da329bf2bb98e04ddd63f844cfd1a1549308f575d53328dc86a2789b150425",
+          "resource": "SkillIcons/jian_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "归于宁静",
+          "src": "assets/8f08a7fe8235e9e92ed7ac55e01df9b47d05813c48077f5a164fd60cac4d79b3.png",
+          "sha256": "8f08a7fe8235e9e92ed7ac55e01df9b47d05813c48077f5a164fd60cac4d79b3",
+          "resource": "SkillIcons/jian_2"
+        }
+      ]
+    },
+    {
+      "id": "texas2",
+      "name": "缄默德克萨斯",
+      "portrait": {
+        "src": "assets/521d2de27ae9e372616362b5d1c7a58bb6265c0894cfec8548e071d5f1bfd003.png",
+        "sha256": "521d2de27ae9e372616362b5d1c7a58bb6265c0894cfec8548e071d5f1bfd003",
+        "resource": "Icons/521d2de27ae9e372616362b5d1c7a58bb6265c0894cfec8548e071d5f1bfd003"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "细雨无声",
+          "src": "assets/bc4c4c8df55e4a4df71920de524d133e82e8fbae3049e5943c96ec7b0607e8ac.png",
+          "sha256": "bc4c4c8df55e4a4df71920de524d133e82e8fbae3049e5943c96ec7b0607e8ac",
+          "resource": "SkillIcons/texas2_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "阵雨连绵",
+          "src": "assets/f5a00c753b687b786a91d1533b8a54d51d664c241023aff244b21e50250ac368.png",
+          "sha256": "f5a00c753b687b786a91d1533b8a54d51d664c241023aff244b21e50250ac368",
+          "resource": "SkillIcons/texas2_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "剑雨滂沱",
+          "src": "assets/33eb00342e888a959615a6787ad1211076f30ec3e975fad018c9d01b1032f9b1.png",
+          "sha256": "33eb00342e888a959615a6787ad1211076f30ec3e975fad018c9d01b1032f9b1",
+          "resource": "SkillIcons/texas2_2"
+        }
+      ]
+    },
+    {
+      "id": "theresis",
+      "name": "特雷西斯",
+      "portrait": {
+        "src": "assets/88581363b96ccb6e42dc5a0e8a375a04523ff87e7263ab3a9a8c31b79d0c328c.png",
+        "sha256": "88581363b96ccb6e42dc5a0e8a375a04523ff87e7263ab3a9a8c31b79d0c328c",
+        "resource": "Icons/88581363b96ccb6e42dc5a0e8a375a04523ff87e7263ab3a9a8c31b79d0c328c"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "瞬杀",
+          "src": "assets/99c117370d7a1fbd4e285b4819f6316afdae2bd0e2dfe51dcbb30dec2d7098fa.png",
+          "sha256": "99c117370d7a1fbd4e285b4819f6316afdae2bd0e2dfe51dcbb30dec2d7098fa",
+          "resource": "SkillIcons/theresis_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "卫护",
+          "src": "assets/97fe5149e3120fe4a76e62cd2e26bfb2891334eaf5cf26b4a89501fbd1dce380.png",
+          "sha256": "97fe5149e3120fe4a76e62cd2e26bfb2891334eaf5cf26b4a89501fbd1dce380",
+          "resource": "SkillIcons/theresis_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "尊主残影",
+          "src": "assets/1204fc94cdef0019dcfa35e82dc57479c96ba538ae4367124f4e68cf673d29ec.png",
+          "sha256": "1204fc94cdef0019dcfa35e82dc57479c96ba538ae4367124f4e68cf673d29ec",
+          "resource": "SkillIcons/theresis_2"
+        }
+      ]
+    },
+    {
+      "id": "viviana",
+      "name": "薇薇安娜",
+      "portrait": {
+        "src": "assets/9631a2a1da8d7ec5f9682d9eb6f4cdba83c618e3962474cc1509525604935d92.png",
+        "sha256": "9631a2a1da8d7ec5f9682d9eb6f4cdba83c618e3962474cc1509525604935d92",
+        "resource": "Icons/9631a2a1da8d7ec5f9682d9eb6f4cdba83c618e3962474cc1509525604935d92"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "光影迅捷剑",
+          "src": "assets/6dffab34c2b40ac416a4e8015cd527b13d89df098b6c069dbcff260985d5ee5a.png",
+          "sha256": "6dffab34c2b40ac416a4e8015cd527b13d89df098b6c069dbcff260985d5ee5a",
+          "resource": "SkillIcons/viviana_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "烛燃影息",
+          "src": "assets/e8a3e3d18308dba1df94ac27b635c96301407405a5502044f8ea1b42b357d6e3.png",
+          "sha256": "e8a3e3d18308dba1df94ac27b635c96301407405a5502044f8ea1b42b357d6e3",
+          "resource": "SkillIcons/viviana_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "微光之触",
+          "src": "assets/06877c71a004eb90626a0729b7a93dc763ed2c74cf903b38e38e03028bab281e.png",
+          "sha256": "06877c71a004eb90626a0729b7a93dc763ed2c74cf903b38e38e03028bab281e",
+          "resource": "SkillIcons/viviana_2"
+        }
+      ]
+    },
+    {
+      "id": "kaltsit",
+      "name": "凯尔希",
+      "portrait": {
+        "src": "assets/6a64cf1f991db756140ce4914419670a97be0745bd9d207f5cdfcf9e14d5b64b.png",
+        "sha256": "6a64cf1f991db756140ce4914419670a97be0745bd9d207f5cdfcf9e14d5b64b",
+        "resource": "Icons/6a64cf1f991db756140ce4914419670a97be0745bd9d207f5cdfcf9e14d5b64b"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "结构加固",
+          "src": "assets/f71ad3b3c12aa7fb6316df3757cac711afa21c02fdb1b5810784e794c44b52a7.png",
+          "sha256": "f71ad3b3c12aa7fb6316df3757cac711afa21c02fdb1b5810784e794c44b52a7",
+          "resource": "SkillIcons/kaltsit_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "战术协同",
+          "src": "assets/a491497b4326856fbfefc34cd95d33fb3fec398b427ddda698463fef991e091b.png",
+          "sha256": "a491497b4326856fbfefc34cd95d33fb3fec398b427ddda698463fef991e091b",
+          "resource": "SkillIcons/kaltsit_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "熔毁",
+          "src": "assets/9bb3cc0d22644b5529945615e940cc5ccc930f8c1c189e4faafbb2b8f325b825.png",
+          "sha256": "9bb3cc0d22644b5529945615e940cc5ccc930f8c1c189e4faafbb2b8f325b825",
+          "resource": "SkillIcons/kaltsit_2"
+        }
+      ]
+    },
+    {
+      "id": "ray",
+      "name": "莱伊",
+      "portrait": {
+        "src": "assets/52007b3ce24a74c592bde9e5765478808bf4b1d8973053765bd23e49044982d4.png",
+        "sha256": "52007b3ce24a74c592bde9e5765478808bf4b1d8973053765bd23e49044982d4",
+        "resource": "Icons/52007b3ce24a74c592bde9e5765478808bf4b1d8973053765bd23e49044982d4"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "巡哨伙伴",
+          "src": "assets/ecad762704be4262e68beaa1689d3460bbf77cd4bd930aa6d35780490787a3b0.png",
+          "sha256": "ecad762704be4262e68beaa1689d3460bbf77cd4bd930aa6d35780490787a3b0",
+          "resource": "SkillIcons/ray_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "广域警觉",
+          "src": "assets/c1c6e485cc01fc95835773aa6602e24b086242138109b5feea79ac2aeffef8e7.png",
+          "sha256": "c1c6e485cc01fc95835773aa6602e24b086242138109b5feea79ac2aeffef8e7",
+          "resource": "SkillIcons/ray_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "得见光芒",
+          "src": "assets/2f3d4d37d5f3911b67be7bf7f991f163b8a8093607140d8abe1a2ab45975b89f.png",
+          "sha256": "2f3d4d37d5f3911b67be7bf7f991f163b8a8093607140d8abe1a2ab45975b89f",
+          "resource": "SkillIcons/ray_2"
+        }
+      ]
+    },
+    {
+      "id": "magallan",
+      "name": "麦哲伦",
+      "portrait": {
+        "src": "assets/0900e84af77aa455fa87a4f39f2ca2889609ee61ed23cf5dd0370419c2e3a44a.png",
+        "sha256": "0900e84af77aa455fa87a4f39f2ca2889609ee61ed23cf5dd0370419c2e3a44a",
+        "resource": "Icons/0900e84af77aa455fa87a4f39f2ca2889609ee61ed23cf5dd0370419c2e3a44a"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "多模式切换",
+          "src": "assets/520144e9f02fb1fdb425c75bec91d3747d177ab527c6d8960afe266a97574783.png",
+          "sha256": "520144e9f02fb1fdb425c75bec91d3747d177ab527c6d8960afe266a97574783",
+          "resource": "SkillIcons/magallan_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "专业无人机操作",
+          "src": "assets/70af317c27c56ddee8c24fbd449b1a8905a5ffffb53dd74cc354fc8facc0f055.png",
+          "sha256": "70af317c27c56ddee8c24fbd449b1a8905a5ffffb53dd74cc354fc8facc0f055",
+          "resource": "SkillIcons/magallan_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "花啊，绽放吧！",
+          "src": "assets/5d65c76fcd746ab52171542683c3a128af41a092bacf325762178d1864d0ed6a.png",
+          "sha256": "5d65c76fcd746ab52171542683c3a128af41a092bacf325762178d1864d0ed6a",
+          "resource": "SkillIcons/magallan_2"
+        }
+      ]
+    },
+    {
+      "id": "lee",
+      "name": "老鲤",
+      "portrait": {
+        "src": "assets/74267d69b974d0a270ec9e54fe21fcf49eba62e461aba4c627828907394e3512.png",
+        "sha256": "74267d69b974d0a270ec9e54fe21fcf49eba62e461aba4c627828907394e3512",
+        "resource": "Icons/74267d69b974d0a270ec9e54fe21fcf49eba62e461aba4c627828907394e3512"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "驱凶辟邪",
+          "src": "assets/b1800504702c5886f63ae51fb572006d9dbd0ea90d5f61fcfc02e8224ba998bd.png",
+          "sha256": "b1800504702c5886f63ae51fb572006d9dbd0ea90d5f61fcfc02e8224ba998bd",
+          "resource": "SkillIcons/lee_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "瞒天过海",
+          "src": "assets/801a2f9bbb1da444c4ed84e0212817426454e0d7d72675be2f1c58a247061434.png",
+          "sha256": "801a2f9bbb1da444c4ed84e0212817426454e0d7d72675be2f1c58a247061434",
+          "resource": "SkillIcons/lee_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "贵客盈门",
+          "src": "assets/0a4f9faa82ee592f1518fd24cbefbbafdbe41ab432687029df741b97b090fc4f.png",
+          "sha256": "0a4f9faa82ee592f1518fd24cbefbbafdbe41ab432687029df741b97b090fc4f",
+          "resource": "SkillIcons/lee_2"
+        }
+      ]
+    },
+    {
+      "id": "skadi",
+      "name": "斯卡蒂",
+      "portrait": {
+        "src": "assets/31c2d0b8cc8b2e63bc39426696d9fa73852b34bf372ff75c4e64743149802aa0.png",
+        "sha256": "31c2d0b8cc8b2e63bc39426696d9fa73852b34bf372ff75c4e64743149802aa0",
+        "resource": "Icons/31c2d0b8cc8b2e63bc39426696d9fa73852b34bf372ff75c4e64743149802aa0"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "猎人的无畏",
+          "src": "assets/cec19929ad2ca29bc8c6862243d7785c9a85e8de433b16f033011cf3b5f66597.png",
+          "sha256": "cec19929ad2ca29bc8c6862243d7785c9a85e8de433b16f033011cf3b5f66597",
+          "resource": "SkillIcons/skadi_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "跃浪击",
+          "src": "assets/fec64da4bb831863516cf38620d13ccdc3d01dda5e3cafdc71dc42d29a25aa46.png",
+          "sha256": "fec64da4bb831863516cf38620d13ccdc3d01dda5e3cafdc71dc42d29a25aa46",
+          "resource": "SkillIcons/skadi_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "潮涌悲歌",
+          "src": "assets/56ea518a7c62d9131088ea197f603e3925a0d078d94ac44d0ba511a516bc7cba.png",
+          "sha256": "56ea518a7c62d9131088ea197f603e3925a0d078d94ac44d0ba511a516bc7cba",
+          "resource": "SkillIcons/skadi_2"
+        }
+      ]
+    },
+    {
+      "id": "duke234",
+      "name": "血魔大君",
+      "portrait": {
+        "src": "assets/510b52800ccecfacdb06ae909ea1b1b54235eea30fc7485b00e38cfd0c63a805.svg",
+        "sha256": "510b52800ccecfacdb06ae909ea1b1b54235eea30fc7485b00e38cfd0c63a805",
+        "resource": "Icons/510b52800ccecfacdb06ae909ea1b1b54235eea30fc7485b00e38cfd0c63a805"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "血霭遮月",
+          "src": "assets/6ef1ec51547d3f92d41559bf33e1d69ad6c5ec31f031ea379e9de9d0543ba78e.svg",
+          "sha256": "6ef1ec51547d3f92d41559bf33e1d69ad6c5ec31f031ea379e9de9d0543ba78e",
+          "resource": "SkillIcons/duke234_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "血涌濯身",
+          "src": "assets/9724313ec09a69db5887f110be498bfae1660fe004874a090d592bded406ca18.svg",
+          "sha256": "9724313ec09a69db5887f110be498bfae1660fe004874a090d592bded406ca18",
+          "resource": "SkillIcons/duke234_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "沉沦之殁",
+          "src": "assets/c16bb13ed768bc1b392b67e1500a69247fafcdc0ebdeda49fba98ef412f90e44.svg",
+          "sha256": "c16bb13ed768bc1b392b67e1500a69247fafcdc0ebdeda49fba98ef412f90e44",
+          "resource": "SkillIcons/duke234_2"
+        }
+      ]
+    },
+    {
+      "id": "qiubai",
+      "name": "仇白",
+      "portrait": {
+        "src": "assets/f2a6ef236863912788e2630cd403829d65991220476b49aff8a1f1699918a005.png",
+        "sha256": "f2a6ef236863912788e2630cd403829d65991220476b49aff8a1f1699918a005",
+        "resource": "Icons/f2a6ef236863912788e2630cd403829d65991220476b49aff8a1f1699918a005"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "留羽",
+          "src": "assets/6dc1a354c1e7927c6ce64d1474eb19a7cb2c70e76a665506de515680c8336933.png",
+          "sha256": "6dc1a354c1e7927c6ce64d1474eb19a7cb2c70e76a665506de515680c8336933",
+          "resource": "SkillIcons/qiubai_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "承影",
+          "src": "assets/267ccb981c4c17491830a51265b4fbfb759f7c2620faa17ace4c5380337d2f2a.png",
+          "sha256": "267ccb981c4c17491830a51265b4fbfb759f7c2620faa17ace4c5380337d2f2a",
+          "resource": "SkillIcons/qiubai_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "问雪",
+          "src": "assets/529be2464709df8a47a0d57550b26664feaf122c29614bd6e8b61eab19022c13.png",
+          "sha256": "529be2464709df8a47a0d57550b26664feaf122c29614bd6e8b61eab19022c13",
+          "resource": "SkillIcons/qiubai_2"
+        }
+      ]
+    },
+    {
+      "id": "hellagur",
+      "name": "赫拉格",
+      "portrait": {
+        "src": "assets/e224b581735db09dde6c277a41aed1a39988bcc398f6cd944c338d5169766b79.png",
+        "sha256": "e224b581735db09dde6c277a41aed1a39988bcc398f6cd944c338d5169766b79",
+        "resource": "Icons/e224b581735db09dde6c277a41aed1a39988bcc398f6cd944c338d5169766b79"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "新月",
+          "src": "assets/53d4747e599fe0ea123bb147339c01f46df47776e57815ef9cd85eb64ee3cfe9.png",
+          "sha256": "53d4747e599fe0ea123bb147339c01f46df47776e57815ef9cd85eb64ee3cfe9",
+          "resource": "SkillIcons/hellagur_0"
+        },
+        {
+          "slot": 1,
+          "key": "KeyE",
+          "name": "弦月",
+          "src": "assets/b116b52daa9fca00fd3f0ef2f79c31cef877c085c4b6f05546392ac6d078f4cf.png",
+          "sha256": "b116b52daa9fca00fd3f0ef2f79c31cef877c085c4b6f05546392ac6d078f4cf",
+          "resource": "SkillIcons/hellagur_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "满月",
+          "src": "assets/b33b598762c5fb7653bfc8e6e46f27b8896bf1f380fd0136764d0ee4cad30a98.png",
+          "sha256": "b33b598762c5fb7653bfc8e6e46f27b8896bf1f380fd0136764d0ee4cad30a98",
+          "resource": "SkillIcons/hellagur_2"
+        }
+      ]
+    },
+    {
+      "id": "chongyue",
+      "name": "重岳",
+      "portrait": {
+        "src": "assets/41cdaafd4bb7099e57f488ba08b5de50294e43b871619693c5d101912ef211cc.png",
+        "sha256": "41cdaafd4bb7099e57f488ba08b5de50294e43b871619693c5d101912ef211cc",
+        "resource": "Icons/41cdaafd4bb7099e57f488ba08b5de50294e43b871619693c5d101912ef211cc"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "冲盈",
+          "src": "assets/2476628211920d1ebb8a9653787370a5d2a59ed150a41310dbaa655504f94cef.png",
+          "sha256": "2476628211920d1ebb8a9653787370a5d2a59ed150a41310dbaa655504f94cef",
+          "resource": "SkillIcons/chongyue_0"
+        },
+        {
+          "slot": 1,
+          "key": "Space",
+          "name": "拂尘",
+          "src": "assets/76da810362a15974f4ece7bcefe4564278d12f3d4fa846cd3e79cd502f45be60.png",
+          "sha256": "76da810362a15974f4ece7bcefe4564278d12f3d4fa846cd3e79cd502f45be60",
+          "resource": "SkillIcons/chongyue_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "归宗",
+          "src": "assets/cf264670e8773933e3cbef72a2c0ab5faa373aed9b921068b5c3b1ca6f206e33.png",
+          "sha256": "cf264670e8773933e3cbef72a2c0ab5faa373aed9b921068b5c3b1ca6f206e33",
+          "resource": "SkillIcons/chongyue_2"
+        },
+        {
+          "slot": 3,
+          "key": "KeyE",
+          "name": "我无",
+          "src": "assets/ebaecb452cd90f8cf56255f4fca58b82c963217a67e88345f4c8a5cfe5ae9671.png",
+          "sha256": "ebaecb452cd90f8cf56255f4fca58b82c963217a67e88345f4c8a5cfe5ae9671",
+          "resource": "SkillIcons/chongyue_3"
+        }
+      ]
+    },
+    {
+      "id": "crownslayer",
+      "name": "弑君者",
+      "portrait": {
+        "src": "assets/89da152b7fc47ae71205b304ffd7b9528287ff0842a52d95188206be20ed5b00.png",
+        "sha256": "89da152b7fc47ae71205b304ffd7b9528287ff0842a52d95188206be20ed5b00",
+        "resource": "Icons/89da152b7fc47ae71205b304ffd7b9528287ff0842a52d95188206be20ed5b00"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "烟尘蔽目",
+          "src": "assets/10b6b8e2add6bad65797d5b4b5e9abb90013b0866b032372515ad22793207b64.png",
+          "sha256": "10b6b8e2add6bad65797d5b4b5e9abb90013b0866b032372515ad22793207b64",
+          "resource": "SkillIcons/crownslayer_0"
+        },
+        {
+          "slot": 1,
+          "key": "Space",
+          "name": "硝烟震爆",
+          "src": "assets/0a70bb620b2604992680eee03646910b91c5e327b4e5d89450bc55b68061ee9c.png",
+          "sha256": "0a70bb620b2604992680eee03646910b91c5e327b4e5d89450bc55b68061ee9c",
+          "resource": "SkillIcons/crownslayer_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "烽烟行刑场",
+          "src": "assets/bbe2fa82bcc30891f99bec6294219d448df729c3d1799310c74d55e251d9ec61.png",
+          "sha256": "bbe2fa82bcc30891f99bec6294219d448df729c3d1799310c74d55e251d9ec61",
+          "resource": "SkillIcons/crownslayer_2"
+        },
+        {
+          "slot": 3,
+          "key": "KeyE",
+          "name": "吞咽苦厄",
+          "src": "assets/741b9121b1bedf92874cd04da91049f3706617a4f142ac84e20177f9a17b22db.png",
+          "sha256": "741b9121b1bedf92874cd04da91049f3706617a4f142ac84e20177f9a17b22db",
+          "resource": "SkillIcons/crownslayer_3"
+        }
+      ]
+    },
+    {
+      "id": "talulah",
+      "name": "塔露拉",
+      "portrait": {
+        "src": "assets/talulah202-avatar.png",
+        "sha256": "9c68b300ebf0728c706016815dacec47a253e378a1aa18ff0cfe51af454a6962",
+        "resource": "Icons/talulah202-avatar"
+      },
+      "skills": [
+        {
+          "slot": 0,
+          "key": "KeyQ",
+          "name": "烈焰双斩",
+          "src": "assets/talulah202-icon-q.png",
+          "sha256": "7c91df9875c7e70efa0c16db577c5e132c60899968b1bd3b15071621eb00e315",
+          "resource": "SkillIcons/talulah_0"
+        },
+        {
+          "slot": 1,
+          "key": "Space",
+          "name": "蓄焰反击",
+          "src": "assets/talulah202-icon-w.png",
+          "sha256": "38837382f7022d1e47006d12d42a555c726545a53d5bd58c67e72b9ef2c4c155",
+          "resource": "SkillIcons/talulah_1"
+        },
+        {
+          "slot": 2,
+          "key": "KeyR",
+          "name": "火雨",
+          "src": "assets/talulah202-icon-r.png",
+          "sha256": "47105fec89ff06cd649f148e0b3a88dfa5136a0021290ca3cf0989b71c8155b1",
+          "resource": "SkillIcons/talulah_2"
+        },
+        {
+          "slot": 3,
+          "key": "KeyE",
+          "name": "守护冲锋",
+          "src": "assets/talulah202-icon-extra.png",
+          "sha256": "836791564c479d0453ac4958019e130b3c49ff4736da6d4e6ba5d102fc8d8ecc",
+          "resource": "SkillIcons/talulah_3"
+        }
+      ]
+    }
+  ]
+}

@@ -73,6 +73,7 @@ namespace AshLan
                 options.record=options.training=options.trial=options.draft=false;
                 deadline=Time.realtimeSinceStartup+40;
                 double start=Time.realtimeSinceStartupAsDouble;
+                SimulationCheck(orderResults.Count==0,"Orders leaked from previous deployment");
                 LaunchDeployment(false);
                 SimulationCheck(deployment!=null && frontTransition,"Deployment did not start");
                 while(deployment!=null && Time.realtimeSinceStartup<deadline)
@@ -91,8 +92,11 @@ namespace AshLan
                     continue;
                 }
                 double loadMs=(Time.realtimeSinceStartupAsDouble-start)*1000;
+                // A saved shop preference can queue one order in CommitLocalView.
+                // No live ticks have collected the opening order yet.
+                bool shopSync=orderResults.Count==1 && orderResults.Peek().type=="autoEquip171";
                 SimulationCheck(deployment==null && !frontTransition && loadingRoot==null && loadingArena==null &&
-                    openingOperator==null && !openingOverlay && localView?.time==0 && orderResults.Count==0 &&
+                    openingOperator==null && !openingOverlay && localView?.time==0 && (orderResults.Count==0 || shopSync) &&
                     Array.FindAll(localView.roster,u=>u.team=="A").Length==5 &&
                     Array.FindAll(localView.roster,u=>u.team=="E").Length==5 &&
                     Array.Exists(localView.units,u=>u.id==LocalId && u.team==side && u.hero==options.hero),
@@ -111,6 +115,9 @@ namespace AshLan
                     longest=Mathf.Max(longest,Time.unscaledDeltaTime*1000);
                 }
                 SimulationCheck(localView!=null && localView.time>=2,"Opening did not advance");
+                if(shopSync)SimulationCheck(orderResults.Count==0 &&
+                    Array.Exists(localView.units,u=>u.id==LocalId && u.autoEquip171==autoEquipWanted),
+                    "Opening shop preference did not sync");
                 Debug.Log($"DEPLOYMENT_TIMING side={side} loadMs={loadMs:F2} firstMs={firstMs:F2} openingMaxMs={longest:F2}");
                 ExitBattle();
                 yield return null;
@@ -163,10 +170,13 @@ namespace AshLan
             while(!frontReady && loadFailure==null && Time.realtimeSinceStartup<deadline)yield return null;
             SimulationCheck(frontReady,"Menu "+loadFailure);
             controlScheme="ark";
+            // Follow the walk to the bridge even if the player normally pans manually.
+            cameraPreference=0;
             StartSimulation("A");
             Unit Player()=>Array.Find(localView.units,u=>u.id==LocalId);
             var spawn=Player();
-            bool moved=false,cast=false,pose=false;
+            bool moved=false,reachedBridge=false,cast=false,pose=false;
+            float approachAt=0;
             int damage=0,peakUnits=0,longFrames=0;
             float maxFrame=0,started=Time.realtimeSinceStartup;
             deadline=started+105;
@@ -200,15 +210,32 @@ namespace AshLan
                 if(!cast)
                 {
                     SimulationCheck(me.skillLv[0]==1 && Mathf.Abs(me.x-spawn.x)>20,"Learning Q or movement");
+                    // Check the actual click destination before following the wave.
+                    // A different jungle route can shift the fight off the bridge.
+                    if(!reachedBridge)
+                    {
+                        if(me.x*me.x+me.z*me.z>1.21f)continue;
+                        reachedBridge=true;
+                        Debug.Log($"SIMULATION_BRIDGE_PASS time={localView.time:F2} x={me.x:F2} z={me.z:F2}");
+                    }
                     Unit target=null;
-                    float nearest=36;
+                    float nearest=24*24;
                     foreach(var u in localView.units)
                     {
-                        if(!u.alive || u.team!="E")continue;
+                        if(!u.alive || u.team!="E" || (u.kind!="hero" && u.kind!="minion"))continue;
                         float d=(u.x-me.x)*(u.x-me.x)+(u.z-me.z)*(u.z-me.z);
                         if(d<nearest){nearest=d;target=u;}
                     }
                     if(target==null)continue;
+                    if(nearest>=36)
+                    {
+                        if(localView.time>=approachAt)
+                        {
+                            LocalPoint(new Point{x=target.x,z=target.z},null);
+                            approachAt=localView.time+.5f;
+                        }
+                        continue;
+                    }
                     BattleHotkey("skill",0);
                     LocalPoint(new Point{x=target.x,z=target.z},target);
                     cast=true;
@@ -218,8 +245,8 @@ namespace AshLan
                         if(ev.type=="hit" && ev.from==LocalId && ev.audioSlot==0 && ev.n>0){damage=(int)ev.n;break;}
             }
             float elapsed=Time.realtimeSinceStartup-started;
-            SimulationCheck(localView!=null && localView.time>=61 && pose && damage>0,
-                $"Normal match timeout or no Q hit. cast={cast} pose={pose} damage={damage}");
+            SimulationCheck(localView!=null && localView.time>=61 && reachedBridge && pose && damage>0,
+                $"Normal match timeout or no Q hit. bridge={reachedBridge} cast={cast} pose={pose} damage={damage}");
             Debug.Log($"SIMULATION_COMBAT time={localView.time:F2} wall={elapsed:F2}s peakUnits={peakUnits} maxFrame={1000*maxFrame:F1}ms over50ms={longFrames} Q={damage} hp={Player().hp}");
             CaptureSimulation(Path.Combine(folder,"simulation.png"));
             var engine=localMatch;

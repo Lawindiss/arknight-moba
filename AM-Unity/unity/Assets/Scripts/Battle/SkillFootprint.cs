@@ -4,8 +4,8 @@ namespace AshLan
 {
     // Client prediction only. Keep the dimensions in server X/Z units. A cast
     // distance limits the endpoint, while the footprint can extend beyond it.
-    internal enum SkillArea { None, Sector, Strip, Capsule, Disk, Lock, Dash, Aura, Empower, Self }
-    internal enum SkillLock { None, Whirlpool, Link, Strike, Decay, Shield, Heal, Trap }
+    internal enum SkillArea { None, Sector, Strip, Capsule, Disk, Lock, Dash, Aura, Empower, Self, Square }
+    internal enum SkillLock { None, Whirlpool, Link, Strike, Decay, Shield, Heal, Trap, Operator, Flame }
 
     internal struct SkillFootprint
     {
@@ -17,9 +17,57 @@ namespace AshLan
         internal static SkillFootprint For(Unit me,int slot,AimShape guide)
         {
             var s=new SkillFootprint {reach=guide?.range??0,radius=guide?.radius??0,angle=guide?.angle??0};
-            if((uint)slot>=3)return default;
+            if(me?.dioReach126>0 && slot==0 && guide?.shape=="line")
+            {s.area=SkillArea.Strip;s.fixedLength=true;s.reach=me.dioReach126;s.radius=1.9f;return s;}
+            if(guide?.shape=="hexWater"){s.area=SkillArea.Sector;s.fixedLength=true;return s;}
+            if(guide?.shape=="hexArea"){s.area=SkillArea.Disk;return s;}
+            if((uint)slot>3 || slot==3 && !LanClient.HasCommand(me.hero))return default;
+            if(OperatorTargeting.Locked(me,slot))
+            {
+                s.area=SkillArea.Lock;
+                s.pick=SkillLock.Operator;
+                s.dual=me.hero=="talulah" || me.hero=="lee" || me.hero=="skadi";
+                return s;
+            }
             switch(me.hero)
             {
+                case "talulah":
+                    if(slot==2){s.area=SkillArea.Strip;s.radius=22;s.fixedLength=true;}
+                    else if(slot==1 && guide?.shape=="cone"){s.area=SkillArea.Sector;s.angle=100;s.fixedLength=true;}
+                    else s.area=SkillArea.Self;
+                    break;
+                case "kaltsit":
+                    s.area=guide?.shape=="self"?SkillArea.Self:SkillArea.Disk;
+                    // 10.5 is the doctor's command reach. The pet's path
+                    // starts at its own position and has a separate hit test.
+                    if(slot<2)s.radius=1.25f;
+                    break;
+                case "ray":case "magallan":case "lee":case "skadi":
+                case "duke234":case "qiubai":case "hellagur":case "chongyue":case "crownslayer":
+                    s.Catalogue(guide);
+                    if(s.area==SkillArea.Sector && s.angle<=0)
+                        s.angle=me.hero=="chongyue" && slot==3?90:110;
+                    if(me.hero=="magallan" && slot==1)s.radius=me.trio209?.mode=="frost"?8:1;
+                    if(me.hero=="lee" && slot==0 || me.hero=="magallan" && slot==2)s.radius=.85f;
+                    if(me.hero=="chongyue")
+                    {
+                        if(slot==0 || slot==2){s.fixedLength=false;s.radius=1.5f;}
+                        if(slot==1 && me.op250?.empower==true && me.op250.power>0)s.reach=8.05f;
+                    }
+                    if(me.hero=="duke234" && slot==1){s.area=SkillArea.Aura;s.reach=12;}
+                    if(me.hero=="crownslayer" && slot==2){s.area=SkillArea.Aura;s.reach=12;}
+                    break;
+                case "amiya":
+                    if (me.amiya1512?.form == "guard" && slot == 1)
+                    { s.area = SkillArea.Capsule; s.radius = 3; }
+                    else if (me.amiya1512?.form == "guard" && slot == 2)
+                    { s.area = SkillArea.Sector; s.angle = 197.25f; s.fixedLength = true; }
+                    else if (me.amiya1512?.form == "medic" && slot == 1)
+                    { s.area = SkillArea.Disk; s.dual = true; }
+                    else if (me.amiya1512?.form == "medic" && slot == 2)
+                    { s.area = SkillArea.Aura; s.dual = true; }
+                    else s.area = SkillArea.Empower;
+                    break;
                 case "chen":
                     s.area=slot==0?SkillArea.Sector:SkillArea.Strip;
                     s.fixedLength=true;
@@ -30,6 +78,8 @@ namespace AshLan
                     else {s.area=SkillArea.Strip;s.radius=1.5f;s.fixedLength=true;}
                     break;
                 case "eyja":
+                    if(slot==2 && me?.spring125!=null && me.spring125.phase!=2)
+                    {s.area=SkillArea.Strip;s.fixedLength=true;s.reach=18;s.radius=2.1f;break;}
                     s.area=slot==1?SkillArea.Disk:SkillArea.Empower;
                     // Empowered basic attacks use the buffed range plus
                     // Match.attack's one-unit target allowance.
@@ -57,6 +107,14 @@ namespace AshLan
                     if(slot==1){s.area=SkillArea.Capsule;s.pick=SkillLock.Strike;s.radius=1.5f;}
                     if(slot==2){s.area=SkillArea.Disk;s.secondary=9;}
                     break;
+                case "mlynar" when slot<2:
+                    // Q hits along the actual dash, E grants an empowered
+                    // attack when crossing a unit within the same corridor.
+                    s.area=SkillArea.Capsule;s.radius=2;s.reach=slot==0?6:4;
+                    break;
+                case "dionysus" when slot==0:
+                    s.area=SkillArea.Strip;s.reach=14;s.radius=1.9f;s.fixedLength=true;
+                    break;
                 case "logos":
                     if(slot==0){s.area=SkillArea.Aura;s.reach=18;}
                     if(slot==1){s.area=SkillArea.Lock;s.pick=SkillLock.Decay;}
@@ -78,12 +136,59 @@ namespace AshLan
                     if(slot==1){s.area=SkillArea.Disk;s.radius+=1;s.pick=SkillLock.Trap;}
                     if(slot==2){s.area=SkillArea.Capsule;s.fixedLength=true;s.radius=4;s.dual=true;}
                     break;
+                default:
+                    s.Catalogue(guide);
+                    // These casts use dimensions from the rule implementation
+                    // that differ from the catalogue or describe movement only.
+                    if(me.hero=="typhon" && slot==1)s.reach=18.9f;
+                    if(me.hero=="ascln")
+                    {
+                        if(slot==1){s.area=SkillArea.Disk;s.fixedLength=false;s.radius=6.3f;}
+                        else {s.area=SkillArea.Aura;s.reach=slot==0?7.2f:9;}
+                    }
+                    if(me.hero=="jian" && slot==2)
+                    {s.area=SkillArea.Capsule;s.radius=2.1f;s.fixedLength=false;}
+                    if(me.hero=="cqbw" && slot==0)s.fixedLength=false;
+                    if(me.hero=="viviana" && slot==2 && guide?.shape=="circle")
+                    {s.area=SkillArea.Disk;s.pick=SkillLock.Flame;s.radius=4;}
+                    if(me.hero=="viviana" && slot==1)
+                    {s.area=SkillArea.Dash;s.fixedLength=true;}
+                    if(me.hero=="ines" && slot<2)s.fixedLength=false;
+                    if(me.hero=="silence2" && slot!=0)s.dual=true;
+                    if(me.hero=="swire2" && slot==0){s.area=SkillArea.Lock;s.pick=SkillLock.Shield;}
+                    // The deployment circle is a cast range, not a damaging
+                    // area. Global locks keep their dedicated targeting.
+                    if(me.hero=="nearl2" && slot==2)s.area=SkillArea.None;
+                    if(me.hero=="wisdel" && slot==0 && me.range>0)
+                    {s.area=SkillArea.Disk;s.reach=me.range;s.radius=1;}
+                    break;
             }
             return s;
         }
 
+        void Catalogue(AimShape guide)
+        {
+            switch(guide?.shape)
+            {
+                case "line":
+                    area=SkillArea.Strip;
+                    radius=guide.width>0?guide.width*.5f:1.5f;
+                    fixedLength=true;
+                    break;
+                case "circle":area=SkillArea.Disk;break;
+                case "square":area=SkillArea.Square;break;
+                case "cone":
+                    area=SkillArea.Sector;fixedLength=true;
+                    if(angle>0 && angle<=Mathf.PI*2)angle*=Mathf.Rad2Deg;
+                    break;
+                case "dash":area=SkillArea.Dash;fixedLength=true;break;
+                case "selfCircle":area=SkillArea.Aura;if(reach<=0)reach=radius;break;
+                case "self":case "buff":area=SkillArea.Self;reach=0;break;
+            }
+        }
+
         internal float Padding=>texas ? .75f : 0;
-        internal bool NeedsTarget=>area==SkillArea.Lock || pick==SkillLock.Strike || pick==SkillLock.Whirlpool;
+        internal bool NeedsTarget=>area==SkillArea.Lock || pick==SkillLock.Strike || pick==SkillLock.Whirlpool || pick==SkillLock.Flame;
 
         internal bool Contains(Vector2 offset,Vector2 end,Vector2 dir)
         {
@@ -92,7 +197,9 @@ namespace AshLan
             switch(area)
             {
                 case SkillArea.Aura:return offset.magnitude<=reach+eps;
-                case SkillArea.Disk:return (offset-end).magnitude<=radius+Padding+eps;
+                case SkillArea.Disk:return (offset-end).sqrMagnitude<=(radius+Padding+eps)*(radius+Padding+eps);
+                case SkillArea.Square:
+                    return Mathf.Abs(offset.x-end.x)<=radius+eps && Mathf.Abs(offset.y-end.y)<=radius+eps;
                 case SkillArea.Sector:
                     float d=offset.magnitude;
                     return d<=reach+Padding+eps && along+eps>=d*Mathf.Cos(angle*Mathf.Deg2Rad*.5f);
@@ -118,6 +225,9 @@ namespace AshLan
         Unit SkillTarget(Unit me,SkillFootprint spec,Vector2 cursor)
         {
             if(spec.pick==SkillLock.None)return null;
+            if(me.hero=="swire2" && spec.pick==SkillLock.Shield)return CoinHeal(me,spec.reach,cursor);
+            if(spec.pick==SkillLock.Operator)
+                return OperatorTargeting.Find(current,me,spec.reach,cursor.x,cursor.y,HeroesOnly);
             Unit best=null;
             float score=float.PositiveInfinity;
             foreach(var a in actors.Values)
@@ -143,7 +253,7 @@ namespace AshLan
                         break;
                     default:
                         if(!SkillEnemy(u,me))continue;
-                        if(spec.pick==SkillLock.Decay && u.kind!="hero")continue;
+                        if((spec.pick==SkillLock.Decay || spec.pick==SkillLock.Flame) && u.kind!="hero")continue;
                         if(spec.pick==SkillLock.Whirlpool && d>4)continue;
                         if(spec.pick==SkillLock.Trap && d>spec.radius)continue;
                         break;
@@ -163,15 +273,31 @@ namespace AshLan
         {
             readonly Rect bounds;
             readonly Vector2[] points;
+            readonly string tower;
             internal SkillWall(PathLine wall)
             {
+                // The four nexus towers in the arena kept their original 2.5.4
+                // plinths. The relocated ones carry their live ID in the hull.
+                if(wall.id?.StartsWith("hull254-",System.StringComparison.Ordinal)==true)
+                    tower=wall.id.Substring("hull254-".Length);
+                else switch(wall.id)
+                {
+                    case "sr-wall-005":tower="towerA6";break;
+                    case "sr-wall-003":tower="towerA7";break;
+                    case "sr-wall-084":tower="towerE6";break;
+                    case "sr-wall-086":tower="towerE7";break;
+                }
                 points=System.Array.ConvertAll(wall.points,p=>new Vector2(p.x,p.z));
                 var lo=points[0];var hi=lo;
                 foreach(var p in points){lo=Vector2.Min(lo,p);hi=Vector2.Max(hi,p);}
                 bounds=Rect.MinMaxRect(lo.x-.65f,lo.y-.65f,hi.x+.65f,hi.y+.65f);
             }
+            bool Retired(Battlefield field)=>tower!=null && field.actors.TryGetValue(tower,out var a)
+                && a.unit?.kind=="tower" && !a.unit.alive && bounds.Contains(SkillPosition(a.unit));
+
             internal void NearestEdge(Battlefield field,Vector2 p,ref Vector2 result,ref float best)
             {
+                if(Retired(field))return;
                 var a=points[points.Length-1];
                 foreach(var b in points)
                 {
@@ -192,9 +318,28 @@ namespace AshLan
                 }
             }
 
-            internal bool Blocks(Vector2 p)
+            internal void ClosestContact(Battlefield field,Vector2 from,Vector2 p,ref Vector2 normal,ref float best)
             {
-                if(!bounds.Contains(p))return false;
+                if(!bounds.Contains(p) || Retired(field))return;
+                var a=points[points.Length-1];
+                foreach(var b in points)
+                {
+                    var edge=b-a;
+                    var t=Mathf.Clamp01(Vector2.Dot(p-a,edge)/Mathf.Max(.000001f,edge.sqrMagnitude));
+                    var offset=p-a-t*edge;
+                    if(offset.sqrMagnitude<best)
+                    {
+                        best=offset.sqrMagnitude;
+                        float s=Mathf.Clamp01(Vector2.Dot(from-a,edge)/Mathf.Max(.000001f,edge.sqrMagnitude));
+                        normal=from-a-s*edge;
+                    }
+                    a=b;
+                }
+            }
+
+            internal bool Blocks(Battlefield field,Vector2 p)
+            {
+                if(!bounds.Contains(p) || Retired(field))return false;
                 var a=points[points.Length-1];
                 bool inside=false;
                 foreach(var b in points)
@@ -213,8 +358,24 @@ namespace AshLan
         {
             if(Mathf.Abs(p.x)>halfX-.5f || Mathf.Abs(p.y)>halfZ-.5f)return false;
             if(skillWalls.Count>0 && (Mathf.Abs(p.x)>extent-3 || Mathf.Abs(p.y)>extent-3))return false;
-            foreach(var wall in skillWalls)if(wall.Blocks(p))return false;
+            foreach(var wall in skillWalls)if(wall.Blocks(this,p))return false;
             return true;
+        }
+
+        Vector2 CrossingLanding(Vector2 origin,Vector2 delta)
+        {
+            // Match.dash23 samples forward every .15. Mlynar can cross
+            // a blocked cell and lands at the last clear sample.
+            float length=delta.magnitude;
+            if(length<.0001f)return Vector2.zero;
+            var direction=delta/length;
+            var last=Vector2.zero;
+            for(float d=.15f;d<=length+.15f;d+=.15f)
+            {
+                var offset=direction*Mathf.Min(d,length);
+                if(SkillClear(origin+offset))last=offset;
+            }
+            return last;
         }
 
         Vector2 SkillLanding(Vector2 origin,Vector2 delta,bool blink,float step=.2f)

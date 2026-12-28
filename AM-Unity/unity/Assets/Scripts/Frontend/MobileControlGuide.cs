@@ -54,7 +54,7 @@ namespace AshLan
                     LessonMessage("已取消施法");
                     break;
                 case MobileAction.Cast:
-                    LessonMessage("已释放技能 " + SkillKeys[lessonSlot], lessonTouch.Delta);
+                    LessonMessage("已释放技能 " + SkillKeys[lessonSlot], lessonTouch.AimDelta);
                     break;
                 case MobileAction.Attack:
                     LessonMessage("已发出普攻指令");
@@ -97,13 +97,13 @@ namespace AshLan
             {
                 var button = layout.Skill(i);
                 bool selected = i == lessonSlot;
-                Glass(button, selected ? ControlAccent : DockInk,100);
-                Glass(button, selected ? ControlAccent : DockEdge, 100, 1);
-                BattleLabel(button, SkillKeys[i].ToString(), dockTime, selected ? ControlInk : Color.white);
+                Glass(button, selected ? Signal : DockInk,100);
+                Glass(button, selected ? Signal : DockEdge, 100, 1);
+                BattleLabel(button, SkillKeys[i].ToString(), dockTime, selected ? Ink : Color.white);
             }
             if (lessonSlot >= 0) DrawTouchCancel(layout, lessonTouch);
             var at = LessonOrigin(layout);
-            var direction = lessonSlot >= 0 ? lessonTouch.CanCast(layout) ? lessonTouch.Delta : Vector2.zero :
+            var direction = lessonSlot >= 0 ? lessonTouch.CanCast(layout) ? lessonTouch.AimDelta : Vector2.zero :
                 fresh ? lessonAim : Vector2.zero;
             if (direction.sqrMagnitude > .01f)
             {
@@ -113,8 +113,9 @@ namespace AshLan
                 // RotateAroundPivot treats the pivot as a screen pixel here.
                 var tilt = Quaternion.Euler(0,0,Mathf.Atan2(direction.y,direction.x) * Mathf.Rad2Deg);
                 GUI.matrix = previous * Matrix4x4.TRS(at,tilt,Vector3.one);
-                DeployFill(new Rect(0,-1,length,2),ControlAccent);
-                Glass(new Rect(length-4,-4,8,8),ControlAccent,4);
+                var aimGold=new Color32(255,211,77,255);
+                DeployFill(new Rect(0,-1,length,2),aimGold);
+                Glass(new Rect(length-4,-4,8,8),aimGold,4);
                 GUI.matrix = previous;
 #if UNITY_STANDALONE_WIN
                 lessonTipPixel = (at + direction.normalized * length) * InterfaceScale;
@@ -130,44 +131,35 @@ namespace AshLan
             PrepareDock();
             var area = new Rect(0,0,width,height);
             var safe = MobileSafe(area);
-            DeployFill(area, ControlPaper);
-            if (deploymentCity != null) GUI.DrawTexture(area,deploymentCity,ScaleMode.ScaleAndCrop);
-            DeployFill(area,new Color(.95f,.96f,.98f,.48f));
+            CityBackdrop(area);
             float w = Mathf.Min(806,safe.width-44);
             float h = Mathf.Min(422,safe.height-24);
             float x = Mathf.Floor(safe.center.x-w/2), y = Mathf.Floor(safe.center.y-h/2);
-            DeployFill(new Rect(x,y+2,20,10), ControlAccent);
+            DeployFill(new Rect(x,y+5,20,3), Signal);
             GUI.Label(new Rect(x+26,y-3,170,19),"TOUCH CONTROLS",controlMark);
             GUI.Label(new Rect(x,y+13,225,39),"触屏操作",controlTitle);
 
-            bool Button(Rect rect, string label, bool primary = false)
-            {
-                bool pressed = GUI.Button(rect,GUIContent.none,GUIStyle.none);
-                DeployFill(rect,primary ? ControlAccent : ControlInk);
-                GUI.Label(new Rect(rect.x+14,rect.y,rect.width-22,rect.height),label,primary ? controlActive : controlButton);
-                return pressed;
-            }
-            bool keyboard = Button(new Rect(x+w-197,y+10,110,38),"键鼠设置   ›");
-            bool back = Button(new Rect(x+w-80,y+10,80,38),"返回");
+            bool keyboard = DeployButton(new Rect(x+w-197,y+10,110,38),"键鼠设置");
+            bool back = DeployButton(new Rect(x+w-80,y+10,80,38),"返回");
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
             { back = true; Event.current.Use(); }
             float bottom = y + h;
             var field = new Rect(x,y+60,w,Mathf.Max(154,h-224));
             DrawLessonField(field);
             float row = (bottom-field.yMax-58)/3;
-            DeployFill(new Rect(x,field.yMax,w,row*3), Color.white);
+            DeployFill(new Rect(x,field.yMax,w,row*3), Card);
             void Hint(int i,string action,string detail)
             {
                 float top = field.yMax+i*row;
-                if (i != 0) DeployFill(new Rect(x+14,top,w-28,1),ControlLine);
-                GUI.Label(new Rect(x+14,top,92,row),action,controlActive);
+                if (i != 0) DeployFill(new Rect(x+14,top,w-28,1),Line);
+                GUI.Label(new Rect(x+14,top,92,row),action,controlButton);
                 GUI.Label(new Rect(x+111,top,w-124,row),detail,controlHelp);
             }
             Hint(0,"移动与普攻","按住普攻连打，拖动选敌，松手锁定。拖回中心可解锁。");
             Hint(1,"瞄准施法","轻点智能选敌，拖动手动瞄准。松手释放，拖到取消区可取消。");
             Hint(2,"升级与购买","点技能图标上的 + 学习或升级。点金币打开商店，购物时对局继续。");
-            GUI.Label(new Rect(x,bottom-44,w-205,36),"编成页的「操作设置」可再次打开此页。",controlHelp);
-            bool done = Button(new Rect(x+w-192,bottom-46,192,46), NeedsControlSetup ? "进入编成                 →" : "返回编成                 →", true);
+            GUI.Label(new Rect(x,bottom-44,w-205,36),"从大厅右上角的「操作」可再次查看。",controlHelp);
+            bool done = SkyCommand(new Rect(x+w-192,bottom-46,192,46),"完成练习");
             if (back)
             {
                 changingControls = false;

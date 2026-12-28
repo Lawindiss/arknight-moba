@@ -141,6 +141,29 @@ namespace AshLan
             return hovered>=0;
         }
 
+        string SkillDescription123(ContentEntry hero,int slot)
+        {
+            string text=hero.skillDescriptions[slot];
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(string.IsNullOrEmpty(text) || TouchInterface || playingReplay!=null || room!=null || nativeRoom!=null || connected || !string.IsNullOrEmpty(token))return text;
+            if(hero.id=="dionysus" && slot==0)
+                return text.Replace("距离14","距离16").Replace("长14","长16").Replace("长度14","长度16");
+            if(hero.id=="eyja" && slot==2)
+                return "一段 · 淘气包直冲18，沿途造成120/190/260（+85%术强）术伤，眩晕0.75/0.9/1.05秒。停驻5秒，可受击并主动攻击。"
+                      +"\n二段 · 存活时可免费骑乘5秒，移速和减伤+25/30/35%（真实伤害除外），仅可移动。火山在半径16内自动攻击10轮，每轮至多4个目标，各受42/58/74（+32%术强）术伤。"
+                      +"\n每轮重选 · 干员＞兵线＞大小龙＞野怪＞召唤物，同类就近，不锁建筑。";
+            if(hero.id=="qiubai" && slot==1)
+                return text.Replace("直接命中消耗旧印记并刷新承影。","仅承影位移命中消耗自己的落英印记并刷新承影。普攻和其他技能保留印记。");
+            if(hero.id=="nearl2")
+            {
+                if(slot==0)return text.Replace("70/100/130/160/190","80/110/140/170/200").Replace("9/8.5/8/7.5/7秒","8.5/8/7.5/7/6.5秒");
+                if(slot==1)return text.Replace("100/140/180/220/260","110/150/190/230/270").Replace("22/21/20/19/18秒","20/19/18/17/16秒");
+                if(slot==2)return text.Replace("全图选择","施放时从战绩面板选择").Replace("25%最大生命护盾","28%最大生命护盾").Replace("120/105/90秒","110/95/80秒");
+            }
+#endif
+            return text;
+        }
+
         static Color BuffAccent(string key)=>key=="red"?BattleRed:key=="blue"?new Color32(108,202,255,255):DockMint;
 
         void DrawBuffTooltip(Rect bounds,Rect tile,StatusBuff buff,ContentEntry hero,bool recalling)
@@ -150,7 +173,7 @@ namespace AshLan
             {
                 int i=buff.slot;
                 title=ProfileSkillName(i<(hero?.skills?.Length??0)?hero.skills[i]:null,i);
-                body=i<(hero?.skillDescriptions?.Length??0)?hero.skillDescriptions[i]:"";
+                body=i<(hero?.skillDescriptions?.Length??0)?SkillDescription123(hero,i):"";
             }
             else if(BuffInfo.TryGetValue(buff.key,out var info))
             {

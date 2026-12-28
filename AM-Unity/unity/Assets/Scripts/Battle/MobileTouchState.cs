@@ -6,14 +6,14 @@ namespace AshLan
     // screen. Only controls and panels are inset for a notch or navigation bar.
     internal readonly struct MobileBattleLayout
     {
-        public readonly Rect Safe,Dock,Mini,Pad,Attack,Cancel,LastHit,Tower,Zoom,Follow;
+        public readonly Rect Safe,Dock,Mini,Pad,Attack,Cancel,LastHit,Tower,Zoom,Follow,Reinforce;
         readonly float scale;
         public static Rect Centered(Vector2 p,float size)=>new Rect(p.x-size*.5f,p.y-size*.5f,size,size);
         public static Rect ZoomButton(Rect mini)=>mini.width<=0?default:new Rect(mini.xMax+5,mini.y,33,33);
         public static bool Inside(Rect button,Vector2 p)=>button.width>0 &&
             (button.center-p).sqrMagnitude<=button.width*button.width*.25f;
 
-        public MobileBattleLayout(Rect safe,Rect dock,Rect mini)
+        public MobileBattleLayout(Rect safe,Rect dock,Rect mini,bool hasReinforcements=false)
         {
             Safe=safe;Dock=dock;Mini=mini;
             scale=Mathf.Min(1,Mathf.Min(safe.width/760f,(dock.y-safe.y)/309f));
@@ -26,11 +26,20 @@ namespace AshLan
             Pad=Centered(new Vector2(safe.x+108*s,dock.y-74*s),134*s);
             Zoom=ZoomButton(mini);
             Follow=mini.width<=0?default:new Rect(Zoom.x,Zoom.yMax+5,33,33);
+            Reinforce=default;
+            if(hasReinforcements)
+            {
+                var shop=Shop;
+                // With the map enlarged, keep both buttons against its right edge.
+                Reinforce=shop.y<mini.yMax ? new Rect(shop.x,shop.yMax+5,76,shop.height)
+                    : new Rect(shop.xMax+5,shop.y,76,shop.height);
+            }
         }
 
         public Rect Skill(int slot)
         {
-            var d=slot==0?new Vector2(-152,-29):slot==1?new Vector2(-106,-111):new Vector2(-13,-160);
+            var d=slot==0?new Vector2(-152,-29):slot==1?new Vector2(-106,-111):
+                slot==3?new Vector2(-202,-106):new Vector2(-13,-160);
             return Centered(Attack.center+d*scale,(slot==2?66:61)*scale);
         }
 
@@ -42,9 +51,10 @@ namespace AshLan
         public Rect Shop=>Mini.yMax+78<Pad.y-16*scale
             ?new Rect(Mini.x,Mini.yMax+21,62,46):new Rect(Zoom.x,Follow.yMax+6,62,46);
         public Rect Menu=>new Rect(Safe.xMax-56,Safe.y+6,50,36);
+        public Rect Signal=>new Rect(Safe.xMax-54,Safe.y+52,46,46);
         public Rect Expand=>new Rect(Menu.x-68,Menu.y,62,36);
         public Rect Score=>new Rect(Safe.center.x-80,Menu.y,160,33);
-        public bool PanelButton(Vector2 p)=>Shop.Contains(p) || Menu.Contains(p) ||
+        public bool PanelButton(Vector2 p)=>Shop.Contains(p) || Reinforce.Contains(p) || Menu.Contains(p) ||
             Expand.Contains(p) || Score.Contains(p);
 
         // Give the thumb a little room outside the painted rim. Never take a
@@ -56,7 +66,7 @@ namespace AshLan
                 Follow.Contains(p) || Inside(Attack,p) || StickZone(p))return -1;
             if(extended && (PanelButton(p) || Inside(LastHit,p) || Inside(Tower,p) ||
                 Inside(Utility(0),p) || Inside(Utility(1),p)))return -1;
-            if(learn)for(int i=0;i<skills;i++)if(Inside(Learn(i),p))return -1;
+            if(learn)for(int i=0;i<Mathf.Min(3,skills);i++)if(Inside(Learn(i),p))return -1;
             int slot=-1;
             float nearest=float.PositiveInfinity;
             for(int i=0;i<skills+(extended?2:0);i++)
@@ -104,7 +114,8 @@ namespace AshLan
             Mathf.Min(area.xMax-14,safe.xMax),Mathf.Min(area.yMax-12,safe.yMax));
     }
 
-    internal enum MobileAction { None, Aim, Cast, Cancel, Attack, Minimap, Field, Zoom, Follow, Learn, Summon, Recall, Restore }
+    internal enum MobileAction { None, Aim, Cast, Cancel, Attack, Minimap, Field, Zoom, Follow, Learn, Summon, Recall, Restore,
+        MapHold, PingWheel, PingRelease }
 
     // Android can lose focus without a pause (e.g. the keyboard), or pause
     // before focus changes. Resume controls only once both have cleared.
@@ -139,6 +150,13 @@ namespace AshLan
     {
         const float DragThreshold=10,AimRange=52;
         int moveId=-1,skillId=-1,attackId=-1,mapId=-1,panId=-1;
+        const float MapHoldTime=.3f;
+        float holdStart;
+        bool mapDrag,mapWheel;
+        public bool FromSignal {get;private set;}
+        public Vector2 MapTarget {get;private set;}
+        public bool HoldingMap=>mapId>=0 && !mapDrag && !mapWheel;
+        public float MapProgress(float now)=>Mathf.Clamp01((now-holdStart)/MapHoldTime);
         Vector2 panStart,panLast;
         public Vector2 PanDelta {get;private set;}
         public bool Panning {get;private set;}
@@ -149,6 +167,10 @@ namespace AshLan
         public bool QuickTap {get;private set;}
         const float SampleGrace=.09f;
         const float SkillDrag=6,SkillReturn=4;
+        // Player preferences survive a gesture reset and are shared with
+        // the practice screen. They never change the initial hit areas.
+        public bool FixedStick {get;set;}
+        public bool CompactAim {get;set;}
         public Vector2 StickCenter {get;private set;}
         public bool Steering=>moveId>=0;
         public bool NewStick {get;private set;}
@@ -212,7 +234,7 @@ namespace AshLan
         // Keep the captured thumb and the floating pad together across a
         // brief missing sample when a second finger presses/releases a button.
         // A real lift, cancellation, reused id or empty input wins immediately.
-        bool ButtonTransition(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended)
+        bool ButtonTransition(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,int skillCount)
         {
             bool active=Attacking;
             for(int i=0;i<count;i++)
@@ -222,19 +244,19 @@ namespace AshLan
                 // A lone skill-up cannot stand in for a missing movement thumb.
                 if(t.id==skillId && (t.phase==TouchPhase.Moved || t.phase==TouchPhase.Stationary))active=true;
                 if(t.phase!=TouchPhase.Began)continue;
-                active|=layout.SpellAt(t.point,3,extended,false,out _)>=0 ||
+                active|=layout.SpellAt(t.point,skillCount,extended,false,out _)>=0 ||
                     MobileBattleLayout.Inside(layout.Attack,t.point) ||
                     extended && (MobileBattleLayout.Inside(layout.LastHit,t.point) || MobileBattleLayout.Inside(layout.Tower,t.point));
             }
             return active;
         }
 
-        void ReadStick(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,float now)
+        void ReadStick(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,float now,int skillCount)
         {
             int index=Find(touches,count,moveId);
             NewStick=false;
             if(index<0 && Steering && Move!=Vector2.zero && count>0 &&
-                now-lastStickSample<SampleGrace && ButtonTransition(layout,touches,count,extended))return;
+                now-lastStickSample<SampleGrace && ButtonTransition(layout,touches,count,extended,skillCount))return;
             if(index<0 || touches[index].phase==TouchPhase.Ended || touches[index].phase==TouchPhase.Canceled)
             {
                 moveId=-1;
@@ -256,7 +278,7 @@ namespace AshLan
             var offset=touches[index].point-StickCenter;
             // Follow the thumb beyond the rim. Reversing never requires
             // dragging all the way back from the edge of the screen.
-            if(offset.magnitude>limit)
+            if(!FixedStick && offset.magnitude>limit)
             {
                 var center=touches[index].point-offset.normalized*limit;
                 float r=layout.Pad.width*.5f;
@@ -307,7 +329,7 @@ namespace AshLan
             dragged=false;
             // The lower row is near the system gesture edge. A downward drag
             // can reach full range without leaving the safe area.
-            DragRadius=summon?Mathf.Clamp(layout.Safe.yMax-pressed.y-4,16,38):AimRange;
+            DragRadius=summon?Mathf.Clamp(layout.Safe.yMax-pressed.y-4,16,38):CompactAim?38:AimRange;
             return summon?MobileAction.Summon:MobileAction.Aim;
         }
 
@@ -338,16 +360,37 @@ namespace AshLan
             return MobileAction.None;
         }
 
-        MobileAction ReadButtons(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,bool learn,int skillCount,bool allowPan)
+        MobileAction TrackMap(MobileBattleLayout layout,BattleTouch touch,float now)
+        {
+            bool released=touch.phase==TouchPhase.Ended;
+            if(released)mapId=-1;
+            Point=touch.point;
+            if(!mapWheel && !mapDrag)
+            {
+                if(FromSignal && (layout.Signal.Contains(Point) || !layout.Safe.Contains(Point) || layout.Dock.Contains(Point)))
+                    holdStart=float.PositiveInfinity;
+                else if(float.IsPositiveInfinity(holdStart) || (Point-MapTarget).sqrMagnitude>DragThreshold*DragThreshold)
+                {
+                    // Once a minimap drag starts, stopping mid-pan must never arm a ping.
+                    if(!FromSignal)mapDrag=true;
+                    else {MapTarget=Point;holdStart=now;}
+                }
+                else if(now-holdStart>=MapHoldTime)mapWheel=true;
+            }
+            if(mapWheel)return released?MobileAction.PingRelease:MobileAction.PingWheel;
+            if(FromSignal)return released?MobileAction.None:MobileAction.MapHold;
+            if(!mapDrag && !released)return MobileAction.MapHold;
+            Point=new Vector2(Mathf.Clamp(Point.x,layout.Mini.x,layout.Mini.xMax),
+                Mathf.Clamp(Point.y,layout.Mini.y,layout.Mini.yMax));
+            return MobileAction.Minimap;
+        }
+
+        MobileAction ReadButtons(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,bool learn,int skillCount,bool allowPan,
+            bool allowPings,float now)
         {
             int map=Find(touches,count,mapId);
-            if(map>=0 && touches[map].phase!=TouchPhase.Canceled && touches[map].phase!=TouchPhase.Ended)
-            {
-                var p=touches[map].point;
-                Point=new Vector2(Mathf.Clamp(p.x,layout.Mini.x,layout.Mini.xMax),
-                    Mathf.Clamp(p.y,layout.Mini.y,layout.Mini.yMax));
-                return MobileAction.Minimap;
-            }
+            if(map>=0 && touches[map].phase!=TouchPhase.Canceled &&
+                !(mapDrag && touches[map].phase==TouchPhase.Ended))return TrackMap(layout,touches[map],now);
             mapId=-1;
             int held=Find(touches,count,attackId);
             AttackStarted=false;
@@ -378,10 +421,15 @@ namespace AshLan
                     layout.StickZone(p))continue;
                 if(layout.Zoom.Contains(p))return MobileAction.Zoom;
                 if(layout.Follow.Contains(p))return MobileAction.Follow;
-                if(layout.Mini.Contains(p))
+                bool signal=allowPings && layout.Signal.Contains(p);
+                if(signal || layout.Mini.Contains(p))
                 {
-                    mapId=touch.id;Point=p;ReleaseAttack();
-                    return MobileAction.Minimap;
+                    mapId=touch.id;MapTarget=Point=p;ReleaseAttack();
+                    FromSignal=signal;
+                    mapDrag=!allowPings;
+                    mapWheel=false;
+                    holdStart=signal?float.PositiveInfinity:now;
+                    return mapDrag?MobileAction.Minimap:MobileAction.MapHold;
                 }
                 if(extended)
                 {
@@ -392,7 +440,7 @@ namespace AshLan
                             return n==0?MobileAction.Recall:MobileAction.Restore;
                     }
                 }
-                if(learn)for(int n=0;n<skillCount;n++)
+                if(learn)for(int n=0;n<Mathf.Min(3,skillCount);n++)
                     if(MobileBattleLayout.Inside(layout.Learn(n),p)){Slot=n;return MobileAction.Learn;}
                 int button=MobileBattleLayout.Inside(layout.Attack,p)?0:
                     extended && MobileBattleLayout.Inside(layout.LastHit,p)?1:
@@ -455,7 +503,7 @@ namespace AshLan
             return CanCast(layout)?MobileAction.Cast:MobileAction.Cancel;
         }
 
-        public MobileAction Read(MobileBattleLayout layout,BattleTouch[] touches,int count,bool aimed,int skillCount=3,bool extended=false,bool learn=false,float? sampleTime=null,bool allowPan=false)
+        public MobileAction Read(MobileBattleLayout layout,BattleTouch[] touches,int count,bool aimed,int skillCount=3,bool extended=false,bool learn=false,float? sampleTime=null,bool allowPan=false,bool allowPings=false)
         {
             QuickTap=false;
             float now=sampleTime??Time.unscaledTime;
@@ -466,7 +514,7 @@ namespace AshLan
                 // require the other thumb to lift first.
                 return ReadSkillPress(layout,touches,count,skillCount,extended,learn,now);
             }
-            ReadStick(layout,touches,count,extended,now);
+            ReadStick(layout,touches,count,extended,now,skillCount);
             if(aimed || skillId>=0 || !allowPan || panId>=0 && Find(touches,count,panId)<0)DropPan();
             if(aimed)
                 for(int i=0;i<count;i++)
@@ -480,7 +528,7 @@ namespace AshLan
             if(press!=MobileAction.None)return press;
 
             bool tracking=panId>=0;
-            var action=ReadButtons(layout,touches,count,extended,learn,skillCount,allowPan && !aimed);
+            var action=ReadButtons(layout,touches,count,extended,learn,skillCount,allowPan && !aimed,allowPings && !aimed,now);
             if(action!=MobileAction.None)DropPan();
             else if(tracking)return TrackPan(touches,count);
             return action;

@@ -4,16 +4,28 @@ using UnityEngine.Networking;
 
 namespace AshLan
 {
-    [Serializable] public class Point { public float x, z; public string target; public bool release,cancel; }
-    [Serializable] public class PathLine { public string id,kind; public Point[] points; }
+    [Serializable] public class Point { public float x, z; public string target,kaltsitMode; public bool release,cancel,hold,kaltsitAim201; }
+    [Serializable] public class PathLine
+    {
+        public string id,kind;
+        public Point[] points;
+#if UNITY_EDITOR
+        [Serializable] public class Blueprint { public Point[] axis; }
+        public Blueprint layout185;
+#endif
+    }
     [Serializable] public class Brush { public string id; public float x,z,rx,rz,a; public Point[] points28; }
     [Serializable] public class MapTheme { public string groundColor, roadColor, riverColor, wallCapColor; }
     [Serializable] public class CampSite { public float x,z; public string kind,epic163; }
     [Serializable] public class MapSite { public float x,z;public bool inner; }
     [Serializable] public class MapData
     {
-        public const int SanctuaryLayout=4, GrandLayout=5, ReedLayout=6, WideLayout=7, TideLayout=8;
-        public bool Tideworks=>id=="sanctuary-forest-185" && unityJungle==TideLayout;
+        public const int SanctuaryLayout=4, GrandLayout=5, ReedLayout=6, WideLayout=7, TideLayout=8, OpenLayout=9, GardenLayout=10;
+        public bool GardenSanctuary=>id=="sanctuary-forest-185" && unityJungle==GardenLayout;
+        public bool OpenSanctuary=>GardenSanctuary || id=="sanctuary-forest-185" && unityJungle==OpenLayout;
+        public bool Tideworks=>OpenSanctuary || id=="sanctuary-forest-185" && unityJungle==TideLayout;
+        public string DistrictPath=>GardenSanctuary?"Relief/GardenSanctuary":OpenSanctuary?"Relief/OpenSanctuary":Tideworks?"Relief/Tideworks":
+            WideMid?"Relief/WideFord":ReedFord?"Relief/ReedFord":"Relief/Sundial";
         public bool WideMid=>Tideworks || id=="sanctuary-forest-185" && unityJungle==WideLayout;
         public bool ReedFord=>WideMid || id=="sanctuary-forest-185" && unityJungle==ReedLayout;
         public bool GrandSanctuary=>ReedFord || id=="sanctuary-forest-185" && unityJungle==GrandLayout;
@@ -28,12 +40,20 @@ namespace AshLan
         public MapTheme theme;
     }
     [Serializable] public class Config { public MapData map; }
-    [Serializable] public class Seat { public string id, team, name, hero; public bool ready,theresisTrialUnlocked; public string[] summons; }
-    [Serializable] public class Room { public string code, phase, host, mapId; public bool bpEnabled, trainingShop; public DraftView draft149s; public Seat[] players; }
+    [Serializable] public class Seat { public string id, team, name, hero, lane163; public bool ready,theresisTrialUnlocked,dukeTrialUnlocked,bot,confirmed; public string[] summons; }
+    [Serializable] public class Room { public string code, phase, host, mapId, mapName; public int teamSize,countdown; public bool bpEnabled, trainingShop, fillAI; public DraftView draft149s; public Seat[] players; }
     [Serializable] public class TeamSwitch { public bool A,E; }
     [Serializable] public class TrainingControls { public bool ai,minions,jungle; }
     [Serializable] public class TrainingView { public TrainingControls controls; }
-    [Serializable] public class TeamCost { public float A,E; public TeamSwitch aiEnabled159G; public HarvesterState harvester171; }
+    [Serializable] public class TeamCost
+    {
+        public float A,E,readyA,readyE,nextWaveIn;
+        public TeamSwitch aiEnabled159G;
+        public HarvesterState harvester171;
+        public QueuedReinforcements pending;
+    }
+    [Serializable] public class QueuedReinforcements { public ReinforcementOrder A,E; }
+    [Serializable] public class ReinforcementOrder { public int tier; }
     [Serializable] public class HarvesterState { public Grant A,E; }
     [Serializable] public class Grant { public bool available,affordable; public string grantId; }
     [Serializable] public class LogosField
@@ -45,6 +65,9 @@ namespace AshLan
     [Serializable] public class Logos
     {
         public bool[] canEvolve;
+#if UNITY_STANDALONE_WIN
+        public bool[] evolved;
+#endif
         public bool Qactive,Eactive,Ractive;
         public string ETarget;
         public float Eremaining,Rremaining;
@@ -54,7 +77,12 @@ namespace AshLan
     }
     [Serializable] public class AttackMotion188 { public string phase,target; public float startedAt,launchAt,endAt; public int id; }
     [Serializable] public class SkillMotionCast { public int slot; public float remaining,duration; }
-    [Serializable] public class SkillMotionState { public SkillMotionCast cast; }
+    [Serializable] public class SkillMotionState
+    {
+        public SkillMotionCast cast;
+        public int coins,max,stacks;
+        public float progress,interval;
+    }
     [Serializable] public partial class Charge { public int serial; }
     [Serializable] public partial class Viviana { public Charge rCharge; }
     [Serializable] public class SariaCharges { public int charges; }
@@ -67,8 +95,19 @@ namespace AshLan
         public string[] bought;
     }
     [Serializable] public class ShieldEquipment { public float magicShield; }
+    [Serializable] public class BeaconTimer53 { public float remaining; }
+    [Serializable] public class BeaconState53
+    {
+        public int charges;
+        public float cooldown;
+        public BeaconTimer53 pending;
+    }
     [Serializable] public partial class Unit
     {
+        public BeaconState53 beacon1512;
+        public BeaconTimer53 beaconIncoming1512;
+        public bool blockBeacon53;
+        public float healCd;
         public RecallState recall;
         public AutoShopState autoShop;
         public string id, team, name, hero, kind, anim, role, camp;
@@ -80,7 +119,7 @@ namespace AshLan
         public float TotalShield => hp>0 ? Math.Max(0,shield)+Math.Max(0,equipment160?.magicShield ?? 0) : 0;
         internal bool protectedObjective;
         public float mp, maxMp, gold;
-        public int level, points, kills, deaths,assists,cs;
+        public int level, points, passiveLv, kills, deaths,assists,cs;
         public float respawn, attackDuration153, attackMoveUntil153, basicAttackCd199, stun;
         public AttackMotion188 attack188;
         public SkillMotionState chen152,swire158,duo149y;
@@ -88,7 +127,7 @@ namespace AshLan
         public SariaCharges saria1511;
         public int zlQCharges;
         public int[] skillLv;
-        public string[] items;
+        public string[] items,summons;
         public bool autoEquip171;
         public string[] customBuild171;
         public Logos logos195;
@@ -103,6 +142,8 @@ namespace AshLan
     {
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;
+        public TrialResult dukeCompletion234;
+        public bool dukeCompleted234;
         public TeamCost cost;
         public WorldEffect[] vision,flyingProjectiles195,fields23,wards160;
     }
@@ -116,7 +157,7 @@ namespace AshLan
     [Serializable] public class Entry
     {
         public string code, team, hero = "chen", name = "Unity", mapId = "prts-duel149h";
-        public bool bpEnabled,fillAI,theresisTrialUnlocked;
+        public bool bpEnabled,fillAI,theresisTrialUnlocked,dukeTrialUnlocked;
         public string[] summons;
     }
     [Serializable] public class Move { public string type = "moveTo"; public float x, z; }

@@ -30,6 +30,30 @@ namespace AshLan
         const string StopMotion="{\"type\":\"move\",\"x\":0,\"z\":0}";
         bool webSetup,webAI=true;
         MapData webMap;
+        [Serializable] sealed class WebConfig
+        {
+            public MapData map;
+            public string[] heroIds;
+        }
+        System.Collections.Generic.HashSet<string> webHeroes;
+        bool UnsupportedInRoom(string hero)=>room!=null && webHeroes!=null && !webHeroes.Contains(hero);
+
+        void ReadWebRoster(WebConfig config,string json)
+        {
+            webHeroes=null;
+            if(config.heroIds!=null && config.heroIds.Length>0)
+                webHeroes=new System.Collections.Generic.HashSet<string>(config.heroIds);
+            else if(webCapability==null && json.IndexOf("\"heroes\"",StringComparison.Ordinal)>=0)
+            {
+                // Legacy web servers may return the entire configuration instead
+                // of a reduced map. Read their declared list, never infer it from BP bans.
+                var heroes=Newtonsoft.Json.Linq.JObject.Parse(json)["heroes"] as Newtonsoft.Json.Linq.JObject;
+                if(heroes==null)return;
+                webHeroes=new System.Collections.Generic.HashSet<string>();
+                foreach(var hero in heroes.Properties())webHeroes.Add(hero.Name);
+            }
+            rosterSource=null;
+        }
         void ExitBattle(){if(room!=null){if(!busy)StartCoroutine(LobbyAction("leave","{}"));}else CloseLocal();}
         [SerializeField] Camera arenaCamera;
         [SerializeField] ArenaArt sceneMap;
@@ -64,31 +88,129 @@ namespace AshLan
             media=new BattleMedia(gameObject);
             StartCoroutine(LoadFrontEnd());
 #if UNITY_STANDALONE_WIN
+            StartCoroutine(media.WarmEquipment132());
             CheckFrontEndSmokeArgs();
+            CheckLobbySmokeArgs();
             CheckSimulationSmokeArgs();
+#if UNITY_STANDALONE_WIN
+            CheckOperatorScaleSmokeArgs();
+            CheckTowerArtSmokeArgs();
 #endif
+#endif
+            LoadHallPreferences();
             interfaceFont=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","Noto Sans CJK SC","Droid Sans Fallback","Arial"},16);
+        }
+
+        // Only advertise the two OP250 contracts implemented by this client.
+        // Pre-202 hosts and the native Unity bridge predate version negotiation.
+        [Serializable] sealed class WebRequirements
+        {
+            public int schemaVersion,protocol;
+            public string capability;
+            public string[] requiredCapabilities;
+        }
+        const string Web253="op250-v1-5216da8e3c13bfbc-f104ec8ab6ba7c1d";
+        const string WebBloodPreview="op250-v1-8df4dafc4f560401-895d76e5b67fef5b";
+        string webCapability;
+
+        static string SupportedWebVersion(string json)
+        {
+            if(string.IsNullOrEmpty(json) || !json.TrimStart().StartsWith("{",StringComparison.Ordinal))return null;
+            WebRequirements version;
+            try{version=JsonUtility.FromJson<WebRequirements>(json);}
+            catch(ArgumentException){return null;}
+            if(version?.schemaVersion!=202 || version.protocol!=1 || version.requiredCapabilities?.Length!=1 ||
+                version.requiredCapabilities[0]!=version.capability)return null;
+            return version.capability==Web253 || version.capability==WebBloodPreview ? version.capability : null;
+        }
+
+        bool checkingWeb;
+
+        void CancelWebEntry()
+        {
+            if(!busy || !webSetup || JoinedRoom)return;
+            generation++;
+            checkingWeb=busy=awaitingSeat=false;
+            webCapability=null;
+            notice="已取消连接";
+        }
+
+        static Packet WebPacket(string json)
+        {
+            if(string.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith("{",StringComparison.Ordinal))return null;
+            try{return JsonUtility.FromJson<Packet>(json);}
+            catch(ArgumentException){return null;}
+        }
+
+        static bool ValidEntry(Packet packet)
+        {
+            var state=packet?.room;
+            return state?.players!=null && WebRoomCode(state.code) && !string.IsNullOrEmpty(state.phase) &&
+                !string.IsNullOrEmpty(packet.token) && !string.IsNullOrEmpty(packet.id) &&
+                Array.TrueForAll(state.players,p=>p!=null) && Array.Exists(state.players,p=>p.id==packet.id);
+        }
+
+        // A POST may already have been accepted when the user cancels. Release
+        // that seat using only its own origin and ticket, even after a new join.
+        static IEnumerator LeaveCancelledSeat(string origin,string capability,Packet entry)
+        {
+            if(!ValidEntry(entry))yield break;
+            using(var request=new UnityWebRequest(origin+"/api/leave","POST"))
+            {
+                request.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes("{}"));
+                request.downloadHandler=new DownloadHandlerBuffer();
+                request.SetRequestHeader("Content-Type","application/json");
+                request.SetRequestHeader("Authorization","Bearer "+entry.token);
+                if(capability!=null)request.SetRequestHeader("X-Ark-Client-Capabilities",capability);
+                request.timeout=5;
+                yield return request.SendWebRequest();
+            }
+        }
+
+        IEnumerator CheckWebVersion(int session)
+        {
+            webCapability=null;
+            using(var req=UnityWebRequest.Get(endpoint+"/api/capabilities"))
+            {
+                req.timeout=5;
+                yield return req.SendWebRequest();
+                if(session!=generation || req.responseCode==404)yield break;
+                else if(req.result!=UnityWebRequest.Result.Success)
+                    notice="无法读取房间版本，请检查服务器地址及网络";
+                else if((webCapability=SupportedWebVersion(req.downloadHandler.text))==null)
+                    notice="网页房间与当前客户端版本不兼容，请检查服务器地址或更新游戏";
+            }
         }
 
         IEnumerator Post(string action, string body, Action<string> ok)
         {
             int session = generation;
-            using (var request = new UnityWebRequest(endpoint + "/api/" + action, "POST"))
+            string origin=endpoint,capability=webCapability;
+            using (var request = new UnityWebRequest(origin + "/api/" + action, "POST"))
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
                 request.downloadHandler = new DownloadHandlerBuffer();
                 request.SetRequestHeader("Content-Type", "application/json");
+                if(webCapability!=null)request.SetRequestHeader("X-Ark-Client-Capabilities",webCapability);
                 if (token != null) request.SetRequestHeader("Authorization", "Bearer " + token);
                 request.timeout = 8;
                 yield return request.SendWebRequest();
-                if (session != generation) yield break;
+                if(session!=generation)
+                {
+                    if((action=="join" || action=="create") && request.result==UnityWebRequest.Result.Success)
+                        yield return LeaveCancelledSeat(origin,capability,WebPacket(request.downloadHandler.text));
+                    yield break;
+                }
                 string json = request.downloadHandler.text;
                 if (request.result == UnityWebRequest.Result.Success) ok?.Invoke(json);
                 else
                 {
-                    notice = request.error;
-                    if (json.StartsWith("{")) notice = JsonUtility.FromJson<Packet>(json).error ?? notice;
-                    if (request.responseCode == 401) ResetSession();
+                    notice = request.result==UnityWebRequest.Result.ConnectionError ?
+                        "连接失败，请检查服务器地址及网络":request.error;
+                    var detail=WebPacket(json)?.error;
+                    if(!string.IsNullOrWhiteSpace(detail))notice=detail;
+                    draftPendingUntil=seatPendingUntil=0;seatSaving=false;
+                    if (request.responseCode == 401) { ResetSession();notice="连接已过期，请重新加入房间"; }
                 }
             }
         }
@@ -104,23 +226,71 @@ namespace AshLan
         {
             if (!Uri.TryCreate(server.Trim(), UriKind.Absolute, out var uri) ||
                 (uri.Scheme != "http" && uri.Scheme != "https"))
-            { notice = "Enter a full http:// server address."; yield break; }
+            { notice = "请填写有效的网页服务器地址"; yield break; }
             endpoint = uri.GetLeftPart(UriPartial.Authority);
             busy = true;
+            BeginLobbyJoin(create);
             notice = "";
             var entry = new Entry {code=code.Trim(),team=webSetup?options.team:create?"A":team,hero=webSetup?options.hero:"chen",
                 mapId=options.map,bpEnabled=webSetup && options.draft,fillAI=webSetup && webAI,
-                summons=options.summons,theresisTrialUnlocked=PlayerPrefs.GetInt("theresisTrial")==1};
+                summons=options.summons,theresisTrialUnlocked=PlayerPrefs.GetInt("theresisTrial")==1,
+                dukeTrialUnlocked=PlayerPrefs.GetInt("dukeTrial234")==1};
             entry.name=RoomAlias(TerminalAlias,entry.name);
-            yield return Post(create ? "create" : "join", JsonUtility.ToJson(entry), json =>
+            int session=generation;
+            checkingWeb=true;
+            yield return CheckWebVersion(session);
+            if(session!=generation)yield break;
+            checkingWeb=false;
+            if(!string.IsNullOrEmpty(notice)){busy=false;yield break;}
+            void Joined(string json)
             {
-                var p = JsonUtility.FromJson<Packet>(json);
-                room = p.room; code = room.code; id = p.id; token = p.token;
-                options.training=options.trial=false;
+                var p=WebPacket(json);
+                if(!ValidEntry(p))
+                {
+                    notice="未收到有效的房间信息，请检查网页服务器地址和端口";
+                    return;
+                }
+                code=p.room.code;id=p.id;token=p.token;
+                options.training=options.trial=options.dukeTrial=false;
+                ApplyWebRoom(p.room);
+                if(options.hero!=entry.hero)
+                    notice="该网页服未提供"+(RosterHero(entry.hero)?.name??entry.hero)+"，当前出战已改为"+(RosterHero(options.hero)?.name??options.hero);
                 StartCoroutine(Listen(generation));
                 StartCoroutine(Maintain(generation));
-            });
-            busy = false;
+            }
+            yield return Post(create ? "create" : "join",JsonUtility.ToJson(entry),Joined);
+            // Retry an explicitly rejected same-side duplicate only. A network
+            // timeout can be ambiguous and must never create a second seat.
+            if(session==generation && !create && room==null && notice?.Contains("同一阵营不能重复")==true)
+            {
+                entry.team=entry.team=="A"?"E":"A";
+                notice="";
+                yield return Post("join",JsonUtility.ToJson(entry),Joined);
+            }
+            if(session==generation)busy=false;
+        }
+
+        void ApplyWebRoom(Room state)
+        {
+            if(room?.phase=="waiting" && state.phase=="waiting" && state.bpEnabled!=room.bpEnabled)
+                notice="选人规则已更新，请重新准备";
+            if(state.phase!="waiting")editingSeat=false;
+            room=state;
+            if(state.phase=="draft")ApplyDraft(state.draft149s);
+            else if(draftView!=null)
+            {
+                draftView=null;
+                leavePrompt=false;
+                if(state.phase=="waiting")notice="已取消禁选，请重新准备";
+            }
+            if(state.players==null)return;
+            var mine=Array.Find(state.players,s=>s.id==id);
+            if(mine==null)return;
+            options.team=mine.team;
+            if(!string.IsNullOrEmpty(mine.hero))options.hero=mine.hero;
+            if(mine.summons?.Length==2 && (options.summons[0]!=mine.summons[0] || options.summons[1]!=mine.summons[1]))
+                options.summons=(string[])mine.summons.Clone();
+            if(state.phase=="waiting")ReceiveLobby(mine);
         }
 
         IEnumerator Listen(int session)
@@ -128,7 +298,9 @@ namespace AshLan
             while (session == generation)
             {
                 orderedMoves=false;
-                using (var req = new UnityWebRequest(endpoint + "/api/events?unity=1", "GET"))
+                string route=endpoint+"/api/events?unity=1";
+                if(webCapability!=null)route+="&cap202="+webCapability;
+                using (var req = new UnityWebRequest(route, "GET"))
                 {
                     stream = req;
                     req.SetRequestHeader("Authorization", "Bearer " + token);
@@ -149,17 +321,7 @@ namespace AshLan
                             // Older hosts ignore the query and omit audioSlot on combat events.
                             p=NetworkProjection.Web(json);
                         }
-                        if(p.room!=null)
-                        {
-                            room=p.room;
-                            draftView=room.phase=="draft"?room.draft149s:null;
-                            var seat=Array.Find(room.players,s=>s.id==id);
-                            if(seat!=null)
-                            {
-                                options.team=seat.team;options.hero=seat.hero;
-                                if(seat.summons?.Length==2)options.summons=seat.summons;
-                            }
-                        }
+                        if(p.room!=null)ApplyWebRoom(p.room);
                         if(p.snapshot!=null)snapshot=p.snapshot;
                         connected = true;
                         lastFrame = Time.realtimeSinceStartup;
@@ -191,7 +353,9 @@ namespace AshLan
                     configured=null;
                     yield return Post("config", "{\"unityView\":1}", json =>
                     {
-                        webMap=JsonUtility.FromJson<Config>(json).map;
+                        var config=JsonUtility.FromJson<WebConfig>(json);
+                        webMap=config.map;
+                        ReadWebRoster(config,json);
                         arena.Configure(webMap);
                         configured = requested;
                     });
@@ -216,9 +380,13 @@ namespace AshLan
 
         IEnumerator LobbyAction(string action, string body)
         {
-            busy = true;
-            yield return Post(action, body, _ => { if (action == "leave") ResetSession(); });
-            busy = false;
+            busy=true;
+            int current=generation;
+            notice="";
+            yield return Post(action,body,null);
+            if(current!=generation)yield break;
+            if(action=="leave")ResetSession();
+            busy=false;
         }
 
         void ResetSession()
@@ -226,7 +394,7 @@ namespace AshLan
             generation++;
             stream?.Abort(); stream = null;
             if(room!=null)CloseLocal();
-            webSetup=false;webMap=null;
+            webSetup=hallPage==HallPage.Squad;webMap=null;webCapability=null;webHeroes=null;busy=false;
             room = null; snapshot = null; token = null; id = null; selected = null;
             connected = false; loaded = false; sending = false; pendingOrders.Clear(); lastQueuedMotion=null;
             orderedMoves=false; motionSerial=activeMotions=0;
@@ -319,6 +487,16 @@ namespace AshLan
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             if(interfaceFont!=null && GUI.skin.font!=interfaceFont)GUI.skin.font=interfaceFont;
             float width = Screen.width / scale, height = Screen.height / scale;
+            if (ExitPromptOpen || webLeaving)
+            {
+#if UNITY_STANDALONE_WIN
+                PumpLobbySmokeInput();
+#endif
+                DrawBattleExit(width, height);
+                return;
+            }
+            if (exitClosedFrame == Time.frameCount && Event.current.type != EventType.Layout &&
+                Event.current.type != EventType.Repaint) return;
             if (frontTransition || (rulesTraining == null && room == null && localView == null &&
                 nativeRoom == null && draftView == null && rawMap == null && !library && playingReplay == null))
             {
@@ -333,58 +511,48 @@ namespace AshLan
                 DrawFrontEnd(width, height);
                 return;
             }
+            if(localView==null && rulesTraining==null && (draftView!=null || nativeRoom!=null || room!=null))
+            {
+                DrawRoomScreen(width,height);
+                return;
+            }
             bool battleUi=localMatch!=null || nativeRoom!=null || room!=null;
             bool onField=localView!=null && playingReplay==null && rulesTraining==null && battleUi &&
                 !store && !score && !tactics && string.IsNullOrEmpty(localView.winner);
             bool touchScore=TouchInterface && score && localView!=null && string.IsNullOrEmpty(localView.winner);
             var pane=onField || touchScore ? new Rect(0,0,width,height) : BattlePanelBounds(width,height);
-            GUILayout.BeginArea(pane);
+            if((battlefield?.ChoosingMapPing==true || pingInputFrame==Time.frameCount) &&
+                Event.current.type==EventType.MouseDown)Event.current.Use();
+            var prior=GUI.matrix;
+            GUI.matrix=prior*Matrix4x4.Translate(new Vector3(pane.x,pane.y,0));
+#if UNITY_STANDALONE_WIN
+            PumpLobbySmokeInput();
+#endif
             if (rulesTraining != null)
                 DrawRulesTraining(pane.width, pane.height);
-            else if (battleUi && (room==null || localView!=null || draftView!=null))
-                DrawLocal(pane.width, pane.height);
-
-            else
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("ROOM " + room.code + "    " + room.phase + (connected ? "" : "    Connecting..."));
-                GUI.enabled = !busy;
-                if (GUILayout.Button("Leave", GUILayout.Width(70))) StartCoroutine(LobbyAction("leave", "{}"));
-                GUI.enabled = true;
-                GUILayout.EndHorizontal();
-                var me = Array.Find(room.players, p => p.id == id);
-                if (room.phase == "waiting" || room.phase == "draft")
-                {
-                    foreach (var p in room.players)
-                        GUILayout.Label(p.team + "   " + p.name + "   /   " + p.hero + (p.ready ? "   READY" : ""));
-                    GUI.enabled = !busy;
-                    if (me != null && GUILayout.Button(me.ready ? "Cancel ready" : "Ready", GUILayout.Width(180)))
-                        StartCoroutine(LobbyAction("ready", me.ready ? "{\"ready\":false}" : "{\"ready\":true}"));
-                    if (room.host == id && GUILayout.Button("Start match", GUILayout.Width(180)))
-                        StartCoroutine(LobbyAction("start", "{}"));
-                    GUI.enabled = true;
-                }
-                else if (snapshot?.units != null && me != null)
-                {
-                    GUILayout.Label((TouchInterface?"点敌人普攻":"Tap ground to move  /  Tap an enemy to attack") + "     |     " + (snapshot.winner ?? ""));
-                    arena.Draw(new Rect(4, 92, width - 36, height - 130), snapshot.units, id, me.team,
-                        selected, connected && room.phase == "playing", Issue);
-                }
-            }
+            else DrawLocal(pane.width,pane.height);
             if(battleUi && localView!=null && playingReplay==null)
             {
-                if(!touchScore && ShowBattleNotice && battleKey!=null && Event.current.type==EventType.Repaint)
+                if(!touchScore && !dockMenu && ShowBattleNotice && battleKey!=null && Event.current.type==EventType.Repaint)
                 {
                     float y=onField ? BattleDock(pane).y-32 : pane.height-28;
                     DeployFill(new Rect((pane.width-320)/2,y,320,25),BattlePaper);
                     BattleLabel(new Rect((pane.width-320)/2,y,320,25),notice==RejectedOrder?orderReason:notice,battleKey,BattleGold);
                 }
             }
-            else if(room!=null || localMatch!=null)GUILayout.Label(notice);
-            GUILayout.EndArea();
+            if(onField || rulesTraining!=null)battlefield?.DrawMapPingWheel();
+            GUI.matrix=prior;
         }
 
         void OnApplicationQuit(){FinishRecording();}
-        void OnDestroy() { if(room!=null)ResetSession();else CloseLocal(); }
+        void OnDestroy()
+        {
+            if(horizontalFade!=null)Destroy(horizontalFade);
+            if(verticalFade!=null)Destroy(verticalFade);
+            DisposeUiSounds19A();
+            ReleaseMarks();
+            if(room!=null)ResetSession();else CloseLocal();
+        }
     }
 }
+

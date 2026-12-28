@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AshLan;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -28,9 +29,10 @@ public static class UnitAppearanceSmoke
         return new Unit{id=id,kind=kind,hero=hero,role=role,team=team,alive=true,anim="idle",maxHp=100,hp=100,face=1};
     }
 
-    static int Row(SpriteRenderer image)
+    static int Row(SpriteRenderer image)=>Row(image.sprite);
+
+    static int Row(Sprite s)
     {
-        var s=image.sprite;
         return Mathf.RoundToInt(s.texture.height/s.rect.height)-1-Mathf.RoundToInt(s.rect.y/s.rect.height);
     }
 
@@ -67,10 +69,75 @@ public static class UnitAppearanceSmoke
                         Check(image.sprite.texture==Resources.Load<Texture2D>("Units/"+u.role+u.team),"Wrong live troop "+u.id);
                 }
                 VerifyRoles(battle,match.Catalog.heroes);
+                VerifyOperatorSizes(battle,match.Catalog.heroes,camera);
             }
         }
         UnityEngine.Object.DestroyImmediate(camera.gameObject);
         Debug.Log("UNIT_APPEARANCE_SMOKE_PASS authoritative wave, six troop skins, motion, death, fog, roster and special units");
+    }
+
+    static void VerifyOperatorSizes(Battlefield battle,ContentEntry[] roster,Camera camera)
+    {
+        var heroes=roster.Select(h=>h.id).Concat(new[]{"theresis","duke234","amiya"})
+            .Select(id=>Make("size-"+id,"hero",hero:id)).ToArray();
+        var view=new Snapshot{time=120,units=heroes,events=Array.Empty<CombatEvent>()};
+        battle.ResetPresentation();
+        var sizes=new Dictionary<string,(float fraction,OperatorAuthoring.Motion[] clips)>();
+        void Verify(Unit unit,string art,int row)
+        {
+            if(art=="duke234")
+            {
+                // The Red Court actor uses a deforming mesh, not a sheet of sprite rows.
+                var root=GameObject.Find(unit.id);
+                var renderer=root?root.GetComponentInChildren<MeshRenderer>():null;
+                var mesh=renderer?renderer.GetComponent<MeshFilter>()?.sharedMesh:null;
+                Check(renderer && renderer.enabled && renderer.sharedMaterial && mesh && mesh.vertexCount>0,
+                    "Missing Duke mesh in pose "+row);
+                var up=camera.transform.up;
+                var heights=mesh.vertices.Select(v=>Vector3.Dot(up,renderer.transform.TransformPoint(v))).ToArray();
+                float span=heights.Max()-heights.Min();
+#if UNITY_STANDALONE_WIN
+                Check(span>6.2f && span<6.9f,"Duke mesh height "+span);
+#else
+                Check(Mathf.Abs(span-OperatorArt.BodyHeight)<.45f,"Duke mesh height "+span);
+#endif
+                return;
+            }
+            var image=Visible(unit);
+            var sprite=image.sprite;
+            Check(Row(image)==row && sprite.texture==Resources.Load<Texture2D>("Actors/"+art),"Wrong pose for "+art);
+            if(!sizes.TryGetValue(art,out var size))
+            {
+                float fraction=OperatorAuthoring.BodyFraction(art,out var clips);
+                sizes.Add(art,size=(fraction,clips));
+                foreach(var frame in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(sprite)).OfType<Sprite>())
+                {
+                    var clip=clips[Row(frame)];
+                    var pivot=Vector2.Scale(frame.rect.size,new Vector2(clip.pivotX,clip.pivotY));
+                    Check(Vector2.Distance(frame.pivot,pivot)<.01f,"Wrong foot pivot "+art+"/"+frame.name);
+                }
+            }
+            float cell=image.transform.lossyScale.y*sprite.rect.height/sprite.pixelsPerUnit;
+            float height=cell*size.fraction/size.clips[row].scale;
+            Check(Mathf.Abs(height-OperatorArt.BodyHeight)<.01f,$"{art} row {row} normalized height {height}");
+            Check(Mathf.Abs(image.transform.Find("Foot shadow").lossyScale.x-1)<.001f,"Scaled shadow for "+art);
+        }
+        foreach(var (pose,row) in new[]{("idle",0),("move",1),("attack",2),("idle",0)})
+        {
+            foreach(var unit in heroes)unit.anim=pose;
+            view.time+=.1f;battle.Sync(view,"A","");
+            foreach(var unit in heroes)Verify(unit,unit.hero,row);
+        }
+        var amiya=heroes.Single(u=>u.hero=="amiya");
+        foreach(var form in new[]{"guard","medic","caster"})
+        {
+            amiya.amiya1512=new AmiyaState{form=form};
+            view.time+=.1f;battle.Sync(view,"A","");
+            Verify(amiya,form=="guard"?"amiyaGuard":form=="medic"?"amiyaMedic":"amiya",0);
+        }
+        // Catch an accidental return to full-silhouette bounds (Bagpipe's flag).
+        Check(sizes["bagpipe"].fraction<.61f && sizes["saria"].fraction>.85f,"Prop or margin counted as body");
+        Debug.Log("OPERATOR_SIZE_PASS sheets="+sizes.Count+" idle, move, attack, forms, pivots and shadows");
     }
 
     static void VerifyRoles(Battlefield battle,ContentEntry[] roster)

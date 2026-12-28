@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using AshLan;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -39,6 +40,37 @@ public static class SanctuaryReplaySmoke
                 "new recording lost layout");
             CheckTowers(current, match.ReplayFrame(0));
 
+            var open = match.Begin(new MatchOptions {map=Id, grandSanctuary=true, record=true});
+            match.Step(4);
+            var replay = match.OpenReplay(match.FinishReplay());
+            match.ReadChunk(match.DrainReplay());
+            Require(open.GardenSanctuary && replay.GardenSanctuary && replay.walls23.Length==36+22 &&
+                System.Array.FindAll(replay.walls23,w=>w.kind=="towerFootprint").Length==22 &&
+                replay.brushes.Length==30 && Array.FindAll(replay.walls23,w=>w.kind=="arcade").Length==10,
+                "live jungle replay");
+            CheckTowers(replay,match.ReplayFrame(0));
+            using(var field=new Battlefield(camera,replay,Texture2D.whiteTexture))
+            {
+                var relief=UnityEngine.Object.FindObjectOfType<ArenaRelief>();
+                var kit=relief.transform.Find("GardenSanctuary(Clone)");
+                Require(kit!=null && kit.Find("Defences")!=null && kit.Find("Reach102-0")!=null &&
+                    kit.Find("Reach103-2")!=null && kit.Find("Reach112-8")!=null &&
+                    kit.Find("Cover-10")!=null && kit.Find("Cover-13")!=null,
+                    "missing live ruins or structures");
+                foreach(string name in new[]{"Court-sr-wall-103-1","Court-sr-wall-102-1"})
+                    Require(!relief.transform.Find("Cloisters/"+name).GetComponent<MeshRenderer>().enabled,
+                        "retired wall still visible "+name);
+                foreach(string key in new[]{"Land","Courses","CourtField","Minimap","ArcadeLight"})
+                    Require(Resources.Load<Texture2D>(replay.DistrictPath+"/"+key)!=null,"missing live texture "+key);
+                CheckGuestSlides(field,replay);
+            }
+            var previousOpen=new MapData{id=Id,unityJungle=MapData.OpenLayout};
+            Require(previousOpen.DistrictPath!=open.DistrictPath &&
+                Resources.Load<GameObject>(previousOpen.DistrictPath).transform.Find("Reach208-5")!=null,"v9 district");
+            var tide=new MapData{id=Id,unityJungle=MapData.TideLayout};
+            Require(tide.DistrictPath!=open.DistrictPath &&
+                Resources.Load<GameObject>(tide.DistrictPath).transform.Find("Spillway-23")!=null,"v8 district");
+
             var old = match.OpenReplay(fixture["meta"].ToString(Formatting.None));
             Require(old.id == Id && old.unityJungle == 3 && old.brushes.Length == 12 &&
                 Mathf.Abs(old.towersA[4].x - local.towersA[4].x) > .5f, "v3 recording replaced by catalog");
@@ -66,7 +98,7 @@ public static class SanctuaryReplaySmoke
             marker.towersA = new[] {new MapSite {x = -125.59946f, z = -73.3996f}};
             CheckSurface(camera, marker, "sanctuary-forest-185-towers");
             Require(match.Map(Id).unityJungle == local.unityJungle, "replay changed local catalog");
-            Debug.Log("SANCTUARY_REPLAY_PASS recorded=3,4 surfaces=5 perspectives=A,E");
+            Debug.Log("SANCTUARY_REPLAY_PASS recorded=3,4,10 legacy districts=8,9 perspectives=A,E");
         }
         finally
         {
@@ -75,6 +107,36 @@ public static class SanctuaryReplaySmoke
             {
                 if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
                 EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+    }
+
+    static void CheckGuestSlides(Battlefield field, MapData map)
+    {
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        T Method<T>(string name) where T:Delegate =>
+            (T)Delegate.CreateDelegate(typeof(T),field,typeof(Battlefield).GetMethod(name,flags));
+        var walk=Method<Func<Vector2,Vector2,Vector2>>("GuestWalk");
+        var clear=Method<Func<Vector2,bool>>("SkillClear");
+        // These two approaches to the top jungle bend used to round the
+        // predicted foot back into the wall on successive 120 Hz frames.
+        var points=Array.Find(map.walls23,w=>w.id=="sr-wall-100").points;
+        Vector2 At(int i)=>new Vector2(points[i].x,points[i].z);
+        foreach(int edge in new[]{4,17})
+        foreach(int hz in new[]{30,60,120,240})
+        {
+            var a=At(edge-1);
+            var b=At(edge);
+            var tangent=(b-a).normalized;
+            var normal=new Vector2(-tangent.y,tangent.x);
+            var at=Vector2.Lerp(a,b,.13f)+normal*.651f;
+            var step=(-.8f*tangent-.6f*normal)*((1f/hz)*11.353503f);
+            for(int i=0;i<Mathf.CeilToInt(.45f*hz);i++)
+            {
+                var delta=walk(at,step);
+                at+=delta;
+                Require(clear(at) && delta.magnitude<=step.magnitude+.00003f,"guest wall clearance or speed");
+                Require(delta.magnitude>.002f,$"guest stalled at edge {edge}, {hz} Hz");
             }
         }
     }

@@ -12,9 +12,14 @@ namespace AshLan
     // material enters Unity. Clients only dial the operator provisioned endpoint.
     internal sealed partial class RoomTunnel
     {
-        const int LocalRelayPort=48838;
-        readonly string relayHost;
-        readonly int relayPort;
+        // The public address is shared with guests. The forwarding target
+        // belongs only to the host and must match the tunnel's local port.
+        sealed class RelayBindingException : IOException
+        {
+            internal RelayBindingException(string message,Exception inner=null):base(message,inner) {}
+        }
+        volatile string relayHost;
+        int relayPort;
         static bool checkedRelay;
         static string endpointHost;
         static int endpointPort;
@@ -46,6 +51,15 @@ namespace AshLan
         static string Helper=>System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "AMUnity","RoomRelay","SakuraRoomHost.exe");
         internal static bool CanHostDomestic=>HasRelay && File.Exists(Helper);
+
+        static int ReadLocalRelayPort()
+        {
+            string file=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Helper),"am-relay.port");
+            if(!File.Exists(file))return 48838; // Original installer, before per-host configuration.
+            if(int.TryParse(File.ReadAllText(file).Trim(),out int port) && port>=1024 && port<=65535)
+                return port;
+            throw new RelayBindingException("国内中继本机端口配置无效，请检查 am-relay.port");
+        }
 #else
         internal static bool CanHostDomestic=>false;
 #endif
@@ -53,24 +67,41 @@ namespace AshLan
         // On Windows this listener receives only loopback connections from
         // the official forwarding client. A successful authenticated round trip
         // through the external port is required before publishing the room code.
-        async Task RunDomesticHost()
+        async Task RunDomesticHost(System.Diagnostics.Process personal=null,int personalPort=0)
         {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             bool testing=false;
 #if UNITY_EDITOR
             testing=NativeRoom.TestRelayPort>0;
 #endif
-            var listener=new TcpListener(IPAddress.Loopback,testing?relayPort:LocalRelayPort);
-            listener.Server.ExclusiveAddressUse=true;
-            listener.Start(ConnectionLimit);
+            int localPort=personal!=null?personalPort:testing?relayPort:ReadLocalRelayPort();
+            var listener=new TcpListener(IPAddress.Loopback,localPort);
+            try
+            {
+                listener.Server.ExclusiveAddressUse=true;
+                listener.Start(ConnectionLimit);
+            }
+            catch(SocketException e)
+            {
+                listener.Stop();
+                string reason=e.SocketErrorCode==SocketError.AccessDenied?"被系统保留或拒绝":
+                    e.SocketErrorCode==SocketError.AddressAlreadyInUse?"已被占用":"无法监听";
+                throw new RelayBindingException($"国内中继本机端口 {localPort} {reason}，请检查房主端口配置",e);
+            }
             using var cancel=stop.Register(listener.Stop);
             var capacity=new SemaphoreSlim(ConnectionLimit);
             try
             {
-                using var helper=testing?null:System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Helper)
+                using var original=testing || personal!=null?null:System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Helper)
                 {
                     UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true
                 });
+                var helper=personal??original;
+                if(personal!=null)
+                {
+                    personal.StandardInput.WriteLine("start");
+                    personal.StandardInput.Flush();
+                }
                 using var accepting=CancellationTokenSource.CreateLinkedTokenSource(stop);
                 using var stopAccept=accepting.Token.Register(listener.Stop);
                 var server=AcceptLoop();
@@ -87,14 +118,14 @@ namespace AshLan
                             while(helper?.HasExited!=true && !server.IsCompleted)await Task.Delay(500,stop);
                             throw new EndOfStreamException();
                         }
-                        catch(Exception) when(!stop.IsCancellationRequested && !Ready) {}
+                        catch(Exception e) when(!stop.IsCancellationRequested && !Ready && !(e is RelayBindingException)) {}
                     }
                     throw new IOException("Relay unavailable");
                 }
                 finally
                 {
                     accepting.Cancel();
-                    helper?.StandardInput.Close();
+                    original?.StandardInput.Close();
                     try {await server;}catch(Exception) when(accepting.IsCancellationRequested) {}
                 }
 

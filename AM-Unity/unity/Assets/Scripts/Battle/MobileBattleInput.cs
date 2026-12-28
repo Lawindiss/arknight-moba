@@ -14,6 +14,7 @@ namespace AshLan
             if(string.IsNullOrEmpty(self) || !actors.TryGetValue(self,out var actor) || !actor.unit.alive)return false;
             var origin=actor.root.transform.position;
             float reach=spell==null?shape?.range??0:SummonerArea(spell).reach;
+            if(spell==null && actor.unit.hero=="wisdel" && shape?.shape=="area")reach=actor.unit.range;
             var offset=MobileTouchState.GroundOffset(delta,reach,Mathf.Abs((viewAngle*Vector3.forward).y));
             cursor=spell==null?ScreenPoint(area,origin.x+offset.x,0,origin.z+offset.y):
                 GroundScreen(area,actor.unit.x+offset.x,actor.unit.z+offset.y);
@@ -34,7 +35,7 @@ namespace AshLan
         Rect BattlePanelBounds(float width,float height)
         {
             var area=new Rect(0,0,width,height);
-            if(Application.isMobilePlatform && (rulesTraining!=null || localView!=null && playingReplay==null))
+            if(Application.isMobilePlatform && (rulesTraining!=null || localView!=null || rawMap!=null || library))
                 return MobileBattleLayout.Panel(area,MobileSafe(area));
             return new Rect(14,12,width-28,height-24);
         }
@@ -47,6 +48,9 @@ namespace AshLan
         void MobileActivation(bool pauseEvent,bool blocked)
         {
             if(!mobileGate.Update(pauseEvent,blocked))return;
+            exitPress=default;
+            battlefield?.CancelMapPing();
+            waitingCast=null;
             mobileTouches.Reset(true);
             panelFinger=-1;
             ResetTouchAttack();
@@ -65,6 +69,7 @@ namespace AshLan
             if(localView==null || rulesTraining!=null || playingReplay!=null)return;
 #if UNITY_ANDROID && !UNITY_EDITOR
             mobileFrames.Activation(mobileGate.Blocked);
+            mobileBudget.ResetWindow();
 #endif
             if(mobileGate.Blocked)
             {
@@ -78,7 +83,7 @@ namespace AshLan
         MobileBattleLayout TouchLayout(Rect area)
         {
             var safe=MobileSafe(area);
-            return new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),BattleMini(area));
+            return new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),BattleMini(area),localView?.cost!=null);
         }
 
         bool ReadBattleTouches()
@@ -109,6 +114,7 @@ namespace AshLan
         {
             if(store || score || tactics || dockMenu || cancelMovement || mobileGate.Blocked)
             {
+                battlefield?.CancelMapPing();
                 EndTouchPan();
                 mobileTouches.Reset(count>0);
                 ResetTouchAttack();
@@ -123,8 +129,10 @@ namespace AshLan
             bool winding=me?.attack188?.phase=="windup";
             if(touchWindup && !winding && me?.alive==true)movement.RefreshHeldDirection();
             touchWindup=winding;
-            var action=mobileTouches.Read(layout,samples,count,aiming!=null,3,true,me?.points>0,allowPan:me?.alive==true);
+            var action=mobileTouches.Read(layout,samples,count,aiming!=null,HasCommand(me?.hero)?4:3,true,me?.points>0,
+                allowPan:me?.alive==true,allowPings:true);
             ApplyTouchPan(area);
+            if(HandleTouchPing(action,area,layout,false))return;
             if(action==MobileAction.Minimap || action==MobileAction.Zoom || action==MobileAction.Follow)
             {
                 ResetTouchAttack();
@@ -143,18 +151,26 @@ namespace AshLan
             // Unity can report Ended and the next Began in either order in
             // one frame. Finish the old slot before reading the new origin.
             if(!released)return;
-            var next=mobileTouches.ReadSkillPress(layout,samples,count,3,true,me?.points>0,Time.unscaledTime);
+            var next=mobileTouches.ReadSkillPress(layout,samples,count,HasCommand(me?.hero)?4:3,true,me?.points>0,Time.unscaledTime);
             if(next!=MobileAction.None)DispatchMobileAction(area,me,next,false);
         }
 
+        bool touchChargeRelease;
         void DispatchMobileAction(Rect area,Unit me,MobileAction action,bool held)
         {
+            if(action!=MobileAction.None)queuedTouchTarget=null;
+            else RetryTouchAttack(me);
+            if(held && !mobileTouches.CapturingSkill && (action==MobileAction.Cast || action==MobileAction.None) &&
+                me?.hero=="viviana" && aiming=="skill" && slot==2 && Time.unscaledTime-aimedAt>=.45f)
+                touchChargeRelease=true;
             if(lookingAtMap && (mobileTouches.NewStick || action==MobileAction.Attack || action==MobileAction.Aim || action==MobileAction.Summon))
                 EndCameraGesture();
             // Never route an unarmed touch through LocalPoint's desktop move
             // fallback. A miss must not clear a lock or interrupt steering.
             if(action==MobileAction.Field && aiming==null)
             {
+                var ally=battlefield.PickHealTarget(area,mobileTouches.Point,me,false);
+                if(ally!=null){ResetTouchAttack(true);AttackTarget(ally);return;}
                 var pointed=battlefield.PickTarget(area,mobileTouches.Point,options.team,false,false);
                 if(pointed!=null)TouchFire(me,pointed.id);
                 return;
@@ -179,6 +195,11 @@ namespace AshLan
             if(held && !mobileTouches.CapturingSkill && aiming=="skill" &&
                 (action==MobileAction.None || action==MobileAction.Cast))
             {
+                if(action==MobileAction.None && PetSkill(me,slot))
+                {
+                    TapPetSkill(me,slot);
+                    return;
+                }
                 var shape=CurrentAim(slot)?.shape;
                 if(shape=="self" || shape=="selfCircle" || shape=="buff")
                 {
@@ -186,9 +207,9 @@ namespace AshLan
                     return;
                 }
             }
-            if(held && action==MobileAction.None && mobileTouches.QuickTap && SuggestedTarget() is Unit suggested)
+            if(held && action==MobileAction.None && (mobileTouches.QuickTap || touchChargeRelease && !mobileTouches.CapturingSkill) && touchSuggestion!=null)
             {
-                CastSuggestion(suggested);
+                ConfirmShown(touchSuggestion);
                 return;
             }
             switch(action)
@@ -201,7 +222,7 @@ namespace AshLan
                         mobileTouches.DropSkill();
                         aiming=null;
                     }
-                    else ResetCursorAttack();
+                    else {ResetCursorAttack();touchSuggestion=SuggestedTarget();}
                     break;
                 case MobileAction.Recall:
                     Order(new BattleOrder{type="recall"});
@@ -211,7 +232,10 @@ namespace AshLan
                     Order(new BattleOrder{type="heal"});
                     break;
                 case MobileAction.Learn:
-                    SkillKeyDown(mobileTouches.Slot,true);
+                    int level=me==null?0:NextRankLevel(me,mobileTouches.Slot);
+                    if(me?.level>0 && (level==0 || me.level<level))
+                        ShowOrderResult(false,"learn",mobileTouches.Slot);
+                    else SkillKeyDown(mobileTouches.Slot,true);
                     break;
                 case MobileAction.Aim:
                     returnArmedAtPress=ReturnCaster(mobileTouches.Slot)!=null;
@@ -220,7 +244,11 @@ namespace AshLan
                         mobileTouches.DropSkill();
                         returnArmedAtPress=false;
                     }
-                    else ResetCursorAttack();
+                    else
+                    {
+                        ResetCursorAttack();
+                        touchSuggestion=returnArmedAtPress || PetSkill(me,slot)?null:SuggestedTarget();
+                    }
                     break;
                 case MobileAction.Cancel:
                     aiming=null;
@@ -286,22 +314,30 @@ namespace AshLan
             if(me?.alive==false)return;
             DrawTouchPad(layout,mobileTouches,true);
             DrawTouchSpells(layout,me);
-            for(int i=0;i<3;i++)
+            int count=HasCommand(me?.hero)?4:3;
+            for(int i=0;i<count;i++)
             {
                 var button=layout.Skill(i);
                 DrawTouchSkill(button,hero,i);
                 if(aiming=="skill" && slot==i)DrawAimHandle(button);
-                int level=me?.skillLv!=null && i<me.skillLv.Length?me.skillLv[i]:0;
+                int level=OperatorRank(me,i);
                 for(int j=0;j<level;j++)
                     Glass(MobileBattleLayout.Centered(new Vector2(button.center.x+(j-(level-1)*.5f)*6,button.yMax-5),4),BattleGold,3);
-                if(me?.points>0)
+                if(i<3 && me?.points>0)
                 {
                     var learn=layout.Learn(i);
+                    int required=NextRankLevel(me,i);
                     Glass(learn,DockInk,18);
-                    Glass(learn,DockMint,18,2);
+                    if(required==0 || me.level<required)
+                    {
+                        Glass(learn,DockEdge,18,1);
+                        BattleLabel(learn,RankHint(required),dockHint,BattleDim);
+                        continue;
+                    }
+                    Glass(learn,Gilt,18,2);
                     var c=learn.center;
-                    Glass(new Rect(c.x-6,c.y-1,12,2),DockMint,1);
-                    Glass(new Rect(c.x-1,c.y-6,2,12),DockMint,1);
+                    Glass(new Rect(c.x-6,c.y-1,12,2),Gilt,1);
+                    Glass(new Rect(c.x-1,c.y-6,2,12),Gilt,1);
                 }
             }
             if(aiming!=null || mobileTouches.Attacking && mobileTouches.AttackAiming)
@@ -310,11 +346,12 @@ namespace AshLan
 
         static void TouchDisc(Rect r,Color edge,bool pressed=false)
         {
-            Glass(r,new Color32(5,20,33,185),100);
-            Glass(r,edge,100,pressed?3:1.6f);
-            var inner=MobileBattleLayout.Centered(r.center,r.width-9);
-            Glass(inner,new Color(edge.r,edge.g,edge.b,pressed?.4f:.1f),100);
-            Glass(inner,new Color(edge.r,edge.g,edge.b,.55f),100,1);
+            // A dark rim separates the key from both pale paving and water.
+            Glass(r,new Color32(5,20,46,192),100);
+            Glass(InsetBox(r,1),edge,100,pressed?3:1.5f);
+            var inner=InsetBox(r,4.5f);
+            if(pressed)Glass(inner,Opacity(edge,.36f),100);
+            else if(r.width>=60)Glass(inner,Opacity(edge,.35f),100,1);
         }
 
         void DrawTouchPad(MobileBattleLayout layout, MobileTouchState state,bool extended=false)
@@ -322,7 +359,7 @@ namespace AshLan
             var pad=layout.Pad;
             if(state.Steering)pad.center=state.StickCenter;
             var center=pad.center;
-            var edge=new Color32(182,231,247,192);
+            var edge=new Color32(193,222,255,201);
             Glass(pad,new Color32(5,20,36,116),100);
             Glass(pad,edge,100,1.5f);
             Glass(MobileBattleLayout.Centered(center,pad.width*.69f),new Color32(158,216,236,100),100,1);
@@ -339,18 +376,14 @@ namespace AshLan
             var thumb=center+axis*pad.width*.31f;
             TouchDisc(MobileBattleLayout.Centered(thumb,pad.width*.39f),state.Steering?DockMint:edge,state.Steering);
             Glass(MobileBattleLayout.Centered(thumb,pad.width*.24f),new Color32(200,244,255,135),100);
+            Glass(SkySquare(thumb,pad.width*.09f),state.Steering?Gilt:Ivory,100);
 
             var attack=layout.Attack;
             TouchDisc(attack,BattleGold,state.Attacking && state.AttackKind==0);
             var hub=attack.center;
             float s=attack.width/88;
-            var blade=new Vector2(1,-1)*s;
-            var guard=new Vector2(1,1)*s;
-            var cross=hub+new Vector2(-8,-3)*s;
-            Battlefield.Outline(cross-blade*7,cross+blade*19,BattleGold,5*s);
-            Battlefield.Outline(cross+blade*4,cross+blade*21,Color.white,2*s);
-            Battlefield.Outline(cross-guard*7,cross+guard*7,BattleGold,3*s);
-            BattleLabel(new Rect(hub.x-30,hub.y+5*s,60,22),"普攻",battleCenter,Color.white);
+            DrawMark(SkySquare(hub-Vector2.up*9*s,attack.width*.41f),Mark.Battle,state.Attacking?Ivory:BattleGold);
+            SkyText(new Rect(hub.x-30,hub.y+11*s,60,18),"普攻",attack.width<64?10:13,Ivory,shadow:true);
             if(!extended)return;
             if(state.Attacking && state.AttackAiming)
             {

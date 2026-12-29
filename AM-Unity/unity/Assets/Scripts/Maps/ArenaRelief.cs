@@ -51,12 +51,16 @@ namespace AshLan
         void CacheGroundBounds()
         {
             if(!gameObject.activeInHierarchy || tiles.Length==0)return;
+            foreach(var tile in tiles)
+                if(!tile || !tile.enabled || !tile.gameObject.activeInHierarchy)return;
+            // A room host can pick in the same frame that the arena is scaled.
+            // Sync once before caching bounds so the outer lanes and spawns stay clickable.
+            if(heightScale!=1)Physics.SyncTransforms();
             var bounds=new TileBounds[tiles.Length];
             bottom=float.PositiveInfinity;
             top=float.NegativeInfinity;
             for(int i=0;i<tiles.Length;i++)
             {
-                if(!tiles[i] || !tiles[i].enabled || !tiles[i].gameObject.activeInHierarchy)return;
                 var b=tiles[i].bounds;
                 b.Expand(.02f);
                 bounds[i]=new TileBounds{min=b.min,max=b.max};

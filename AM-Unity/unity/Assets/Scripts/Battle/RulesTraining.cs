@@ -97,11 +97,7 @@ namespace AshLan
                 }
             }
             if (TouchInterface) ReadTrainingTouches(false);
-            var direction = cancelMovement ? Vector2.zero : Vector2.ClampMagnitude(KeyboardDirection(), 1);
-            if (TouchInterface && mobileTouches.Move != Vector2.zero) direction = mobileTouches.Move;
-            if (movement.Read(direction, Time.unscaledTime, true, cancelMovement))
-                rulesTraining.Move(PreviewSeat, direction.x, direction.y);
-            cancelMovement = false;
+            ReadTrainingMotion(KeyboardDirection());
             long now = ClockTime();
             int steps = rulesClock.Advance(TimeSpan.FromTicks(Math.Max(0L, now - previousClockTime)), 24);
             previousClockTime = now;
@@ -122,6 +118,15 @@ namespace AshLan
             if (Input.GetKeyDown(KeyCode.Q)) ArmTrainingSkill();
         }
 
+        void ReadTrainingMotion(Vector2 direction)
+        {
+            direction = cancelMovement ? Vector2.zero : Vector2.ClampMagnitude(direction, 1);
+            if (TouchInterface && mobileTouches.Move != Vector2.zero) direction = mobileTouches.Move;
+            if (movement.Read(direction, Time.unscaledTime, true, cancelMovement))
+                rulesTraining.Move(PreviewSeat, direction.x, direction.y);
+            cancelMovement = false;
+        }
+
         void ArmTrainingSkill()
         {
             if(trainingState.QCooldown>0){notice="技能冷却中";return;}
@@ -136,7 +141,11 @@ namespace AshLan
             if (!TouchInterface && Event.current.button == 1)
             {
                 previewMode = PreviewAim.None;
-                if (rulesTraining.MoveTo(PreviewSeat, point.x, point.z)) BeginMoveDrag(point);
+                if (rulesTraining.MoveTo(PreviewSeat, point.x, point.z))
+                {
+                    SteerCursorAttack();
+                    BeginMoveDrag(point);
+                }
                 return;
             }
             if (previewMode == PreviewAim.Dummy)
@@ -156,14 +165,21 @@ namespace AshLan
         void PreviewOrder(string type)
         {
             pendingCursorAttack = false;
+            queuedTouchTarget = null;
             bool drag = type == "cursorAttack" && pointerDrag == PointerDrag.Move && Input.GetMouseButton(1);
             if (!drag) CancelPointerDrag();
             previewMode = PreviewAim.None;
             var stick = mobileTouches.Move;
-            bool steering = TouchInterface && type == "attack" && stick != Vector2.zero;
+            bool steering = TouchInterface && (type == "attack" || type == "cursorAttack") && stick != Vector2.zero;
             bool accepted = rulesTraining.Submit(PreviewSeat, steering ? "cursorAttack" : type, trainingState.DummyId,
-                hardLock: type == "attack", resumeMove: steering || drag || SustainCursorAttack);
-            if (accepted && steering) rulesTraining.Move(PreviewSeat, stick.x, stick.y);
+                hardLock: type == "attack", resumeMove: steering || drag || SustainCursorAttack ||
+                    type == "cursorAttack" && resumeBufferedMove);
+            resumeBufferedMove = false;
+            if (accepted && steering)
+            {
+                RecordAttackStick(stick, true);
+                rulesTraining.Move(PreviewSeat, stick.x, stick.y);
+            }
             notice = accepted ? "" : "当前无法执行该指令";
             SyncRulesTraining();
         }
@@ -176,11 +192,16 @@ namespace AshLan
             var hero = new Unit { id = PreviewSeat, team = "A", kind = "hero", hero = "chen",
                 alive = true, face = 1, range = trainingBaseRange,
                 basicAttackCd199 = (float)s.AttackCooldown, hp = (float)s.HeroHp, maxHp = (float)s.HeroHp,
+                attackDuration153 = (float)((s.AttackEnd - s.AttackStart) * .81),
+                attack188 = s.AttackPhase == "idle" ? null : new AttackMotion188 {
+                    id = s.AttackId, phase = s.AttackPhase, target = s.AttackTarget,
+                    startedAt = (float)s.AttackStart, launchAt = (float)s.AttackLaunch, endAt = (float)s.AttackEnd
+                },
                 x = (float)s.HeroX, z = (float)s.HeroZ };
-            if (previous != null && (previous.HeroX != s.HeroX || previous.HeroZ != s.HeroZ))
+            if (s.AttackPhase != "windup" && previous != null && (previous.HeroX != s.HeroX || previous.HeroZ != s.HeroZ))
             {
                 hero.anim = "move";
-                hero.face = s.HeroZ < previous.HeroZ ? -1 : 1;
+                hero.face = s.HeroX < previous.HeroX ? -1 : 1;
             }
             var units = new[] { hero };
             if (s.DummyId != null)
@@ -196,6 +217,9 @@ namespace AshLan
                 var e = events[i];
                 lastRulesEvent = e.Id;
                 visible[i] = new CombatEvent { id = (int)e.Id, type = e.Type, action = e.Action, from = e.From,
+                    hero = "chen", attack188Id = e.AttackId, audioSlot = e.AttackId > 0 ? -1 : 0,
+                    attackLaunched188 = e.AttackId > 0 && (e.Type == "attack" || e.Type == "hit"),
+                    x = e.To == null ? hero.x : (float)s.DummyX, z = e.To == null ? hero.z : (float)s.DummyZ,
                     to = e.To, n = (float)e.Amount, time = e.Tick * FixedStepClock.TickMilliseconds / 1000f };
                 if (e.Type == "hit") lastHit = $"第 {e.Tick} tick 命中　伤害 {e.Amount:0.##}";
             }

@@ -36,9 +36,10 @@ namespace AshLan
         static bool Evolved124(Unit u,int slot)=>u?.logos195?.evolved is bool[] a && a.Length>slot && a[slot];
         void PrepareInk124(string hero)
         {
+            if(hero=="logos")LoadScripts();
             if(hero=="eyja")PrepareStreams125();
             if(hero=="mlynar"){PrepareDawn124();return;}
-            if(pigment124 || (hero!="logos" && hero!="typhon" && hero!="eyja"))return;
+            if(pigment124 || (hero!=null && hero!="logos" && !IsVolley257(hero) && hero!="eyja" && hero!="talulah" && hero!="skadi"))return;
             pigment124=Strokes124.Palette();
             low124=new Strokes124("Ink | range planes");
             high124=new Strokes124("Ink | live strokes");
@@ -46,7 +47,7 @@ namespace AshLan
         void ClearInk124()
         {
             inkSolo124=hasInk124=false;
-            priorEvent124=0;ClearSpring125();
+            priorEvent124=0;ClearSpring125();ClearVolley257();
             scripts124.Clear();seals124.Clear();decay124.Clear();
             dawnStates124.Clear();
             low124?.Clear();high124?.Clear();
@@ -57,7 +58,7 @@ namespace AshLan
             low124=high124=null;
             if(pigment124)Battlefield.DestroyOwned(pigment124);
             pigment124=null;
-            DisposeDawn124();ReleaseStreams125();
+            DisposeDawn124();ReleaseStreams125();ReleaseScripts();triedScripts=false;
         }
         void SyncInk124(bool local)
         {
@@ -69,14 +70,16 @@ namespace AshLan
                 return;
             }
             inkSolo124=true;
+            if(!pigment124)PrepareInk124(null);
             hasInk124=false;
+            BeginVolley257();
             float now=snapshot.time;
             foreach(var k in scripts124.Values)k.caster=null;
             foreach(var u in snapshot.units??Array.Empty<Unit>())
             {
                 if(u==null || !u.alive || string.IsNullOrEmpty(u.id))continue;
                 if(u.kind!="hero")continue;
-                if(u.hero=="typhon"){PrepareInk124(u.hero);continue;}
+                if(IsVolley257(u.hero)){PrepareInk124(u.hero);WatchVolley257(u,now);continue;}
                 if(u.hero!="logos" || u.logos195==null)continue;
                 PrepareInk124(u.hero);
                 var state=u.logos195;
@@ -93,6 +96,7 @@ namespace AshLan
             {
                 if(e==null || e.id<=priorEvent124 || e.time>now+.0001f)continue;
                 high=Math.Max(high,e.id);
+                if(IsVolley257(e.hero))Event257(e,now);
                 if(e.type=="logos195projectileClear")
                 {
                     // A visible projectile may leave a final fleck at its last
@@ -130,6 +134,7 @@ namespace AshLan
                 }
             }
             priorEvent124=high;
+            hasInk124|=PruneVolley257(now);
             for(int i=seals124.Count-1;i>=0;i--)
             {
                 var e=seals124[i];
@@ -158,6 +163,7 @@ namespace AshLan
         {
             if(!inkSolo124 && !springActive125)return;
             low124?.Clear();high124?.Clear();
+            ornament257=0;
             right124=camera.transform.right;up124=camera.transform.up;
         }
         void FlushInk124(float now,float elapsed)
@@ -166,6 +172,7 @@ namespace AshLan
             if(inkSolo124)DrawDawnState124(now);
             if(!pigment124)return;
             if(springActive125)DrawSpring125(now);
+            DrawVolley257(now);
             if(hasInk124)
             {
                 foreach(var k in scripts124.Values)
@@ -174,18 +181,32 @@ namespace AshLan
                     if(u==null)continue;
                     var lg=u.logos195;
                     Vector3 p=Place124(u);
-                    if(lg.Qactive && OnScreen(p,6))Mantle124(k,p,now);
+                    if(lg.Qactive && OnScreen(p,8))
+                    {
+                        if(haveScripts)ScriptAura(0,p,u,now-k.qStart);
+                        Mantle124(k,p,now);
+                    }
                     if(lg.Eactive && lg.Eremaining>elapsed && !string.IsNullOrEmpty(lg.ETarget))
                     {
                         var enemy=Visible(lg.ETarget);
                         if(enemy?.alive==true && enemy.kind=="hero" && enemy.team!=u.team && OnScreen(p,26))
+                        {
+                            if(haveScripts)
+                            {
+                                ScriptAura(1,p,u,now-k.eStart);
+                            }
                             Chain124(k,p,Place124(enemy),now);
+                        }
                         continue;
                     }
                     var f=lg.field;
                     if(lg.Ractive && lg.Rremaining>elapsed && f!=null && f.owner==u.id &&
                         f.team==u.team && f.life==lg.life && f.expires>now && f.rad>0 && f.rad<64 &&
-                        f.arc>0 && f.arc<=360 && OnScreen(p,f.rad+4))Scriptorium124(k,f,now);
+                        f.arc>0 && f.arc<=360 && OnScreen(p,f.rad+4))
+                    {
+                        if(haveScripts)ScriptAura(2,p,u,now-k.rStart);
+                        Scriptorium124(k,f,now);
+                    }
                 }
                 foreach(var e in seals124)
                 {
@@ -214,23 +235,22 @@ namespace AshLan
             var c=b.cue;
             if(c.hero=="eyja" && c.slot==2 && (Visible(c.from)?.spring125!=null||springActive125))return true;
             if(c.hero=="mlynar" && c.slot==2 && snapshot.solo102?.enabled==true)return DawnContact124(b,age);
-            bool arrow=c.hero=="typhon" && c.slot==1;
-            if(!arrow && (c.hero!="logos" || (uint)c.slot>2))return false;
+            if(c.hero!="logos" || (uint)c.slot>2)return false;
             PrepareInk124(c.hero);
             float t=Mathf.Clamp01(age/b.length);
-            if(arrow)
-            {
-                if(c.hit)ShardHit124(Ground(c.target),Billboard(c.direction),t);
-                else Arrow124(c.origin,c.direction,b.style.range,t);
-                return true;
-            }
             if(!scripts124.TryGetValue(c.from,out var k) || k.caster==null)return true;
             if(c.hit)
             {
                 var p=Ground(c.target);
-                if(OnScreen(p,6))InkHit124(p,c.slot,t,k);
+                if(!OnScreen(p,7))return true;
+                if(haveScripts)
+                {
+                    float size=c.slot==2?1.29f:c.slot==1?1.14f:1;
+                    ScriptTile(3+c.slot,p+up124*2.14f,t*24,size,1-Mathf.SmoothStep(0,1,(t-.72f)/.28f));
+                }
+                else InkHit124(p,c.slot,t,k);
             }
-            else if(OnScreen(Place124(k.caster),7))Opening124(Place124(k.caster),c.slot,t,k);
+            else if(OnScreen(Place124(k.caster),8))ScriptStart(b,Place124(k.caster),t);
             return true;
         }
     }

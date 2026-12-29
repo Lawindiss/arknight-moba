@@ -138,6 +138,41 @@ public static class UnitAppearanceSmoke
         // Catch an accidental return to full-silhouette bounds (Bagpipe's flag).
         Check(sizes["bagpipe"].fraction<.61f && sizes["saria"].fraction>.85f,"Prop or margin counted as body");
         Debug.Log("OPERATOR_SIZE_PASS sheets="+sizes.Count+" idle, move, attack, forms, pivots and shadows");
+        VerifyWalkingAttacks(battle,heroes);
+    }
+
+    static void VerifyWalkingAttacks(Battlefield battle,Unit[] heroes)
+    {
+        // The Duke uses a mesh. Kal'tsit's heal has its own release event.
+        var units=heroes.Where(u=>u.hero!="duke234" && u.hero!="kaltsit").ToList();
+        foreach(var form in new[]{"guard","medic"})
+        {
+            var u=Make("swing-"+form,"hero",hero:"amiya");
+            u.amiya1512=new AmiyaState{form=form};
+            units.Add(u);
+        }
+        var view=new Snapshot{time=130,units=units.ToArray(),events=Array.Empty<CombatEvent>()};
+        foreach(var u in units)
+        {
+            u.anim="attack";u.attackDuration153=.81f;
+            u.attack188=new AttackMotion188{id=1,phase="recovery",startedAt=129.9f,launchAt=130,endAt=130.9f};
+        }
+        battle.Sync(view,"A","");
+        var releases=units.Select(u=>Visible(u).sprite).ToArray();
+        battle.AnimateOperators(130.02f);
+        for(int i=0;i<units.Count;i++)
+        {
+            var image=Visible(units[i]);
+            Check(Row(releases[i])==2 && Row(image)==2 && image.sprite!=releases[i],
+                "Strike did not advance before walking for "+units[i].id);
+        }
+        foreach(var u in units){u.anim="move";u.x+=.25f;}
+        view.time=130.025f;battle.Sync(view,"A","");
+        foreach(var u in units)Check(Row(Visible(u))==1,"First step still drawing attack for "+u.id);
+        foreach(var u in units)u.anim="idle";
+        view.time=130.05f;battle.Sync(view,"A","");
+        foreach(var u in units)Check(Row(Visible(u))==0,"Stopped step replayed old attack for "+u.id);
+        Debug.Log("OPERATOR_WALK_ATTACK_PASS sheets="+units.Count);
     }
 
     static void VerifyRoles(Battlefield battle,ContentEntry[] roster)

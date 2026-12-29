@@ -25,6 +25,8 @@ namespace AshLan
         void ClearDuelControls()
         {
             ResetCursorAttack();
+            ResetTouchAttack();
+            lastTouchShot = float.NegativeInfinity;
             if (TouchInterface) mobileTouches.Reset(Input.touchCount > 0);
             previewMode = PreviewAim.None;
             duelAimedSlot = -1;

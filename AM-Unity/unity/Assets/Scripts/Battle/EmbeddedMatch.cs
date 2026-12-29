@@ -13,6 +13,7 @@ namespace AshLan
         [NonSerialized] public string search, art;
         [NonSerialized] public bool isNew;
         [NonSerialized] public ContentEntry[] forms;
+        [NonSerialized] public float nearlShieldP0;
         public bool unique;
         public string[] build;
         public int cost, teamSize;
@@ -33,6 +34,9 @@ namespace AshLan
         public bool training,trial,unlocked,dukeTrial,dukeUnlocked,record,draft,grandSanctuary,hexMode;
         public Seat[] seats;
         public string[] scrim;
+#if UNITY_STANDALONE_WIN
+        public string trialCode35;
+#endif
     }
 
     internal static class Scrim
@@ -75,6 +79,9 @@ namespace AshLan
         bool disposed;
         public bool CanSchedule => owner!=null && !disposed;
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool contractsReady35;
+#endif
         readonly LocalSnapshotDecoder frames = new LocalSnapshotDecoder();
         internal Task Ready { get; }
 
@@ -115,11 +122,24 @@ namespace AshLan
                 {
                     OpenVM();
                     Call(null, "var module={exports:{}};");
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    // The 5v5 core is already complete. Only patch the guarded contract
+                    // hooks, never the upstream byte offsets for a different build.
+                    if(owner!=null)
+                    {
+                        try{core=TrialCore35.Prepare(core);contractsReady35=true;}
+                        catch(Exception e){Debug.LogWarning("CC35 disabled: "+e.Message);}
+                    }
+#endif
                     CallUtf8(null,core,core.Length);
                     CallUtf8(null,draft,draft.Length);
                     CallUtf8(null,studio,studio.Length);
                     CallUtf8(null,bridge,bridge.Length);
                     Call(null,SpringRules125.Source);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    Call(null,FormationVisual257E.Source);
+                    if(contractsReady35)Call(null,TrialCore35.Source);
+#endif
                     Catalog=JsonUtility.FromJson<MatchCatalog>(CallUtf8("ashCatalog",config,config.Length));
                     return true;
                 }
@@ -137,9 +157,20 @@ namespace AshLan
         {
             // Capture menu choices on the main thread before crossing the VM queue.
             var json=JsonUtility.ToJson(options);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            bool signed35=solo&&options.trial&&!string.IsNullOrEmpty(options.trialCode35);
+#endif
             return owner.Submit(()=>
             {
-                var map=JsonUtility.FromJson<Config>(Call(solo?"ashBeginSolo87":"ashBegin",json)).map;
+                string entry=solo?"ashBeginSolo87":"ashBegin";
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(signed35)
+                {
+                    if(!contractsReady35)throw new InvalidOperationException("本次合约战斗校验失败，已取消入场");
+                    entry="ashBeginContract35";
+                }
+#endif
+                var map=JsonUtility.FromJson<Config>(Call(entry,json)).map;
                 return (map, Step(0));
             });
         }

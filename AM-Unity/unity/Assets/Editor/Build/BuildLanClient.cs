@@ -117,7 +117,7 @@ public static class BuildLanClient
         {
             MatchResources.Sync();
             PlayerSettings.enableFrameTimingStats=true;
-            PlayerSettings.bundleVersion="2.5.6-unity.mig"+PreviewNumber;
+            PlayerSettings.bundleVersion="2.5.8-unity.mig"+PreviewNumber;
             var folder=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-versionedPlaytest")>=0
                 ? "Builds/Windows-Playtest-"+PreviewNumber : "Builds/Windows-Playtest";
             // Only the isolated Windows preview can use a caller-provided, empty build directory.
@@ -147,7 +147,7 @@ public static class BuildLanClient
         foreach(string conflicting in new[]{"-ashRevision", "-isolatedPlaytest", "-versionedPlaytest"})
             if(System.Array.IndexOf(args,conflicting)>=0)
                 throw new System.ArgumentException("Unexpected preview option "+conflicting);
-        const string version="2.5.6";
+        const string version="2.5.8";
         const string folder="Builds/Windows-Offline-"+version;
         if(System.IO.Directory.Exists(folder))
             throw new System.IO.IOException("Output already exists: "+folder);
@@ -220,6 +220,19 @@ public static class BuildLanClient
         var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, output, target, BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded)
             throw new System.Exception(target + " build " + report.summary.result);
+        if (target == BuildTarget.StandaloneWindows64)
+            WriteDx12Launcher(output);
         Debug.Log($"ASH_BUILD_PASS target={target} bytes={report.summary.totalSize}");
+    }
+
+    // Keep the usual renderer available on older PCs. The alternate entry
+    // point travels with the player and only affects the process it starts.
+    static void WriteDx12Launcher(string output)
+    {
+        var folder = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(output));
+        const string script = "@echo off\r\nsetlocal DisableDelayedExpansion\r\n" +
+            "start \"\" /D \"%~dp0.\" \"%~dp0AshLAN.exe\" -force-d3d12\r\n";
+        System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "AshLAN-DX12.cmd"),
+            script, System.Text.Encoding.ASCII);
     }
 }

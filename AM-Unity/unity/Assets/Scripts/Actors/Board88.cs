@@ -36,6 +36,9 @@ namespace AshLan
         {
             var at=Ground(center);
             if(!OnScreen(at,halfExtent*1.42f))return;
+            #if !UNITY_EDITOR
+            if(Ready4("wang"))Table4(at,halfExtent,age,casting,side);
+#endif
             var tint=!string.IsNullOrEmpty(team) && !string.IsNullOrEmpty(side) && team!=side?
                 new Color(.894f,.635f,.408f):new Color(.914f,.745f,.365f);
             // Draw below actors. Reuse the pooled quad, property block and

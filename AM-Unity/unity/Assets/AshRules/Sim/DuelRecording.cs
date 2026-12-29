@@ -19,6 +19,8 @@ namespace AshRules
         [JsonIgnore] public double? X, Z;
         public bool Accepted;
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool ResumeMove;
+        // Old recordings must replay their original cooldown and rejected inputs.
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RefundLostTarget;
 
         // Mono and CoreCLR do not always choose the same round-trip decimal.
         // Use exact binary64 coordinates, including signed zero, across runtimes.
@@ -37,6 +39,10 @@ namespace AshRules
 
     public sealed partial class DuelMatch
     {
+        // Set once by playback, before tick zero. No network order can
+        // change combat timing during a match.
+        internal bool LegacyAttackTiming { get; set; }
+        internal bool LegacyAttackMovement { get; set; }
         public long ElapsedTicks => tick;
         public bool Complete => ended;
 
@@ -51,7 +57,7 @@ namespace AshRules
                 case "move": return input.X.HasValue && input.Z.HasValue && Move(id, input.X.Value, input.Z.Value);
                 case "moveTo": return input.X.HasValue && input.Z.HasValue && MoveTo(id, input.X.Value, input.Z.Value);
                 case "attack": return Attack(id, input.Target, true);
-                case "cursorAttack": return CursorAttack(id, input.Target, input.ResumeMove);
+                case "cursorAttack": return CursorAttack(id, input.Target, input.ResumeMove, input.RefundLostTarget);
                 case "learn": return LearnSkill(id, input.Slot);
                 case "skill": return CastSkill(id, input.Slot, input.X, input.Z);
                 case "buy": return !string.IsNullOrEmpty(input.Target) && Buy(id, input.Target);
@@ -122,9 +128,11 @@ namespace AshRules
     /// <summary>Optional local or host input log for the fixed two-seat training modes.</summary>
     public sealed class DuelRecording
     {
-        // The terminal digest includes both projected seats. Version 3 adds
-        // Eyja's active buffs and stars, including their visibility and clocks.
-        internal const string Tag = "ash-duel-input/3";
+        // Version 4 shortens windup and allows movement on release. Version 3
+        // still needs its original clock to reproduce the recorded event digest.
+        internal const string Tag = "ash-duel-input/5";
+        internal const string ImmediateStepTag = "ash-duel-input/4";
+        internal const string LegacyTag = "ash-duel-input/3";
         public const int MaxBytes = 16 * 1024 * 1024;
         const int MaxTicks = 144000, MaxInputs = 60000;
         public string Format, Version, Config, Map, BlueId, RedId, Blue, Red, Result;
@@ -170,7 +178,8 @@ namespace AshRules
 
         void Validate(string version, string config)
         {
-            if (Format != Tag || Version != version || Config != config || string.IsNullOrEmpty(version) ||
+            if ((Format != Tag && Format != ImmediateStepTag && Format != LegacyTag) ||
+                Version != version || Config != config || string.IsNullOrEmpty(version) ||
                 string.IsNullOrEmpty(config) || Map != DuelMatch.MapId || Blue != "chen" || Red != "eyja" ||
                 BlueId != "local" || !ValidName(RedId) || BlueId == RedId || BlueSpells?.Length != 2 ||
                 RedSpells?.Length != 2 || Result?.Length != 64 || Duration <= 0 || Duration > MaxTicks ||
@@ -235,6 +244,8 @@ namespace AshRules
             var red = new SummonerSpells(data.RedSpells[0], data.RedSpells[1]);
             match = data.Lanes ? DuelMatch.WithLanes(catalog, a, e, data.Seed, blue, red)
                 : new DuelMatch(catalog, a, e, data.Seed, blue, red);
+            match.LegacyAttackTiming = data.Format == DuelRecording.LegacyTag;
+            match.LegacyAttackMovement = data.Format != DuelRecording.Tag;
             CommandsAtTick();
         }
 

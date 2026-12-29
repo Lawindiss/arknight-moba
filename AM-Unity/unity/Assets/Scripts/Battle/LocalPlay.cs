@@ -260,6 +260,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             trialAttempt29=options.trial?view?.trialMatch29:null;
             trialResult29=null;
+            ResetReport35();
 #endif
             scheduledBattle=room==null && (nativeRoom==null || nativeRoom.Host) && localMatch.CanSchedule;
             afterScheduledStep=null;
@@ -374,6 +375,7 @@ namespace AshLan
             options.hexMode=false;
             StopPlans59();
 #if UNITY_STANDALONE_WIN
+            EndTrial35();
             trialAttempt29=trialResult29=null;
 #endif
             waitingCast=null;
@@ -397,6 +399,9 @@ namespace AshLan
             ResetHall();
             rawMap=null;grabbed=null;
             nativeRoom?.Dispose();nativeRoom=null;options.seats=null;
+#if UNITY_STANDALONE_WIN
+            EndCrystal257();
+#endif
             battlefield?.Dispose();battlefield=null;
             if (frontCatalog != null && localMatch?.Catalog != null)
             {
@@ -413,6 +418,9 @@ namespace AshLan
             arena.Clear();
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool axisWindup257E;
+#endif
         void LateUpdate()
         {
             // A mobile decode submitted in Update may already be available
@@ -426,11 +434,18 @@ namespace AshLan
             frameWindow.Observe(Time.realtimeSinceStartupAsDouble,Application.isFocused,!TouchInterface && ShowFrameHud);
 #endif
             battlefield?.AnimateOperators(playingReplay!=null?(float?)replayTime:null);
+#if UNITY_STANDALONE_WIN
+            if(finale257!=null)AdvanceCrystal257();
+            if(report35!=null)AdvanceReport35();
+#endif
             UpdateEnemyHover();
         }
 
         void ApplyLiveFrame(Snapshot view,int steps=1,bool publish=true)
         {
+#if UNITY_STANDALONE_WIN
+            bool lastHit257=!string.IsNullOrEmpty(view?.winner) && localView!=null && string.IsNullOrEmpty(localView.winner);
+#endif
             if(!scheduledBattle && nativeRoom?.Host==true && (publish || !string.IsNullOrEmpty(view.winner)))
                 nativeRoom.Publish(localMatch);
             localView=view;
@@ -442,6 +457,12 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             media.Play(view,LocalId,room==null && nativeRoom==null && playingReplay==null);
             RecordTrial29(view);
+            if(lastHit257)
+            {
+                CaptureReport35(view);
+                battlefield?.CancelMapPing();
+                StartCrystal257(view);
+            }
 #else
             media.Play(view,LocalId);
 #endif
@@ -552,6 +573,9 @@ namespace AshLan
             if(!foreground && battlefield!=null)cancelMovement=true;
 #endif
             if (deployment!=null) return;
+#if UNITY_STANDALONE_WIN
+            if(selecting35)return;
+#endif
             PollBattleExit();
             if(dockMenu && !LiveNetworkMatch)
             {
@@ -628,6 +652,25 @@ namespace AshLan
             catch (Exception e) { CloseLocal(); notice = e.Message; Debug.LogException(e); }
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool DefeatedSeat257E(Unit me) => !TouchInterface && rulesTraining==null && playingReplay==null &&
+            me!=null && me.kind=="hero" && !me.alive;
+
+        void ClearDeathInput257E()
+        {
+            // Drop queued attacks and casts while keeping the camera and menus available.
+            waitingCast=null;
+            ResetCursorAttack();
+            CancelPointerDrag();
+            selected=null;
+            desktopSuggestion=null;
+            pendingPetSkill=-1;
+            if(aiming!="training176")aiming=null;
+            if(movement.Read(Vector2.zero,Time.unscaledTime,true,true))
+                Order(new BattleOrder{type="move"});
+        }
+#endif
+
         void ReadBattleControls(bool localTicks)
         {
 #if UNITY_STANDALONE_WIN
@@ -638,6 +681,10 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(!TouchInterface && !store && !dockMenu && !MonitorOpen && Input.GetKeyDown(KeyCode.F3))
                 ToggleFrameHud();
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            bool defeated257E=DefeatedSeat257E(InputCaster());
+            if(defeated257E)ClearDeathInput257E();
 #endif
             if(emoteOpen && Input.GetKeyDown(KeyCode.Escape)){emoteOpen=false;return;}
             if(!dockMenu && !MonitorOpen && ReadHexKeys())
@@ -664,7 +711,28 @@ namespace AshLan
             cancelMovement=false;
             if(blocked || escape)waitingCast=null;
             if(blocked){queuedTouchTarget=null;CancelPointerDrag();mobileTouches.Reset(Application.isMobilePlatform && Input.touchCount>0);}
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(defeated257E)
+            {
+                if(!blocked && !escape && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)))
+                {
+                    ReadCastKey(KeyCode.Q,0,true);
+                    ReadOperatorKeys(InputCaster(),true);
+                }
+                if(!blocked && !escape && aiming=="training176")ReadDesktopBattlePointer();
+                return;
+            }
+#endif
             Vector2 dir=blocked ? Vector2.zero : Vector2.ClampMagnitude(mobileTouches.Move + KeyboardDirection(), 1);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // As on touch, refresh only the physical direction still held when
+            // the confirmed swing ends. A released or reversed axis never replays.
+            bool winding257E=!blocked && !TouchInterface && !MouseScheme && dir!=Vector2.zero &&
+                InputCaster()?.attack188?.phase=="windup";
+            if(axisWindup257E && !winding257E && !blocked && !TouchInterface && !MouseScheme && dir!=Vector2.zero)
+                movement.RefreshHeldDirection();
+            axisWindup257E=winding257E;
+#endif
             if(movement.Read(dir,Time.unscaledTime,localTicks,blocked))
                 Order(new BattleOrder{type="move",x=dir.x,z=dir.y});
             if(battlefield.ChoosingMapPing || pingInputFrame==Time.frameCount)return;
@@ -689,6 +757,10 @@ namespace AshLan
                 return;
             }
             PollCastRelease();
+            // A ground click on the very frame the cooldown ends belongs to
+            // this swing. Capture the route before polling consumes the tap.
+            bool steerFirst=pendingCursorAttack && Input.GetMouseButtonDown(1) && aiming==null;
+            if(steerFirst)ReadDesktopBattlePointer();
             bool cursorAttack=ReadCursorAttack();
             if(aiming==null && (cursorAttack || Input.GetKeyDown(KeyCode.V)) && suppressLeftFrame!=Time.frameCount && !Input.GetMouseButtonDown(0))
             {
@@ -696,7 +768,7 @@ namespace AshLan
                 if(cursorAttack)AttackNearestInRange(area,cursor);
                 else AttackAtCursor(area,cursor);
             }
-            ReadDesktopBattlePointer();
+            if(!steerFirst)ReadDesktopBattlePointer();
             SendReadyFollowUp();
         }
         static Rect MiniRect(Rect area)
@@ -813,16 +885,25 @@ namespace AshLan
 
         // A tap can wait for one ready frame. Repeats exist only while the key
         // is physically held, so releasing during recovery cannot queue a shot.
-        bool pendingCursorAttack, cursorHeld, cursorRepeat, bufferedHeroesOnly, resumeBufferedMove;
-        string bufferedCursorTarget;
-        const float CursorHoldDelay=.12f;
+        bool pendingCursorAttack, cursorHeld, cursorRepeat, bufferedHeroesOnly, resumeBufferedMove, cursorSteering;
+        string bufferedCursorTarget,heldCursorTarget;
+        Vector2 bufferedCursorPoint;
+        float cursorBufferExpires,cursorBufferClock;
+        const float CursorHoldDelay=.12f, CursorTapDuration=.2f;
         bool SustainCursorAttack => cursorHeld && Time.unscaledTime-cursorPressedAt>=CursorHoldDelay;
         float cursorPressedAt;
 
         void ResetCursorAttack()
         {
-            resumeBufferedMove=bufferedHeroesOnly=pendingCursorAttack=cursorHeld=cursorRepeat=false;
-            bufferedCursorTarget=null;
+            resumeBufferedMove=bufferedHeroesOnly=pendingCursorAttack=cursorHeld=cursorRepeat=cursorSteering=false;
+            bufferedCursorTarget=heldCursorTarget=null;
+            cursorBufferExpires=cursorBufferClock=0;
+        }
+
+        void SteerCursorAttack()
+        {
+            if(cursorHeld)cursorSteering=true;
+            if(pendingCursorAttack)resumeBufferedMove=true;
         }
 
         bool ReadCursorAttack() => PollCursorAttack(Input.GetKeyDown(KeyCode.A),Input.GetKey(KeyCode.A),
@@ -837,9 +918,11 @@ namespace AshLan
             {
                 resumeBufferedMove=bufferedHeroesOnly=false;
                 bufferedCursorTarget=null;
+                cursorBufferExpires=cursorBufferClock=0;
             }
+            if(pressed || !held){cursorSteering=false;heldCursorTarget=null;}
             if(pressed)cursorPressedAt=now;
-            if(cursorHeld && !held && now-cursorPressedAt>=CursorHoldDelay)pendingCursorAttack=false;
+            if(cursorHeld && !held && now-cursorPressedAt>=CursorTapDuration)pendingCursorAttack=false;
             cursorHeld=held && (pressed || cursorHeld);
             cursorRepeat=!pressed && !pendingCursorAttack && cursorHeld;
             bool requested=pressed || pendingCursorAttack || cursorRepeat;
@@ -849,21 +932,39 @@ namespace AshLan
 
         Unit CursorTarget(Rect area,Vector2 cursor,string self)
         {
-            // Moving the mouse to steer after a tap must not redirect that
-            // swing. A held A can still track a new hover on later attacks.
+            // Bound a tap on both clocks, even when the first poll found no
+            // target. Never mark an expired tap as having fired in Battlefield.
+            if(!cursorHeld && cursorBufferExpires!=0 &&
+                (Time.unscaledTime>cursorBufferExpires || battlefield.SnapshotTime>cursorBufferClock))
+            {ResetCursorAttack();return null;}
+            // A stationary pointer is not a retarget when the camera or a
+            // minion moves. Allow a deliberate re-aim until the next ground order.
+            bool buffered=bufferedCursorTarget!=null;
+            bool preserve=resumeBufferedMove || (cursor-bufferedCursorPoint).sqrMagnitude<=36;
             var enemy=battlefield.CursorAttack(area,cursor,self,cursorRepeat,out bool waiting,bufferedHeroesOnly,
-#if UNITY_STANDALONE_WIN
-                // Without a new ground order the current mouse position is intentional aim.
-                resumeBufferedMove?bufferedCursorTarget:null,
-#else
-                bufferedCursorTarget,
-#endif
-                !cursorRepeat && bufferedCursorTarget==null);
+                preserve?bufferedCursorTarget:null,!cursorRepeat && (!buffered || !preserve),
+                cursorSteering && cursorRepeat?heldCursorTarget:null);
             pendingCursorAttack=waiting && !cursorRepeat;
-            bufferedCursorTarget=pendingCursorAttack?(bufferedCursorTarget??enemy?.id):null;
+            if(!pendingCursorAttack)
+            {
+                bufferedCursorTarget=null;
+                cursorBufferExpires=cursorBufferClock=0;
+            }
+            else
+            {
+                if(cursorBufferExpires==0)
+                {
+                    const float window=Battlefield.CursorBuffer+.1f;
+                    cursorBufferExpires=Time.unscaledTime+window;
+                    cursorBufferClock=battlefield.SnapshotTime+window;
+                }
+                if(enemy!=null){bufferedCursorTarget=enemy.id;bufferedCursorPoint=cursor;}
+            }
             // Releasing the modifier during cooldown must not turn this tap into a minion attack.
             bufferedHeroesOnly=pendingCursorAttack && (bufferedHeroesOnly || battlefield.HeroesOnly);
-            return waiting?null:enemy;
+            if(waiting)return null;
+            if(cursorHeld)heldCursorTarget=enemy?.id??heldCursorTarget;
+            return enemy;
         }
 
         void AttackNearestInRange(Rect area,Vector2 cursor)
@@ -1001,7 +1102,13 @@ namespace AshLan
             }
             TrackAim(me,action,index);
             cooldownTipUntil=0;
-            CancelPointerDrag();dockMenu=false;aiming=action;slot=index;store=false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(action!="training176" && DefeatedSeat257E(me)){aiming=null;return false;}
+            if((action=="skill" || action=="summon") && HeldDrag257E)dragGate257E=DragGate257E.Aim;
+            else
+#endif
+                CancelPointerDrag();
+            dockMenu=false;aiming=action;slot=index;store=false;
             return true;
         }
 
@@ -1029,8 +1136,14 @@ namespace AshLan
         }
         void Order(BattleOrder order)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if((order.type=="attack" || order.type=="moveTo" || order.type=="skill" || order.type=="summon" ||
+                order.type=="heal" || order.type=="recall" || order.type=="item160" ||
+                order.type=="move" && (order.x!=0 || order.z!=0)) && DefeatedSeat257E(InputCaster()))
+            {aiming=null;return;}
+#endif
             if((order.type=="attack" || order.type=="skill" || order.type=="summon" || order.type=="heal" ||
-                order.type=="recall" || order.type=="item160" || order.type=="hexCast206" || order.type=="hexActive206")
+                order.type=="recall" || order.type=="item160" || order.type=="wardAttackP0" || order.type=="hexCast206" || order.type=="hexActive206")
                 && InputCaster()?.Rider125==true)
             {
                 aiming=null;
@@ -1049,7 +1162,10 @@ namespace AshLan
             if(order.type!="moveTo" && order.type!="move")
             {
                 pendingCursorAttack=false;
-                if(order.action!="cursorAttack" || !order.resumeMove)CancelPointerDrag();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(!HoldAfterOrder257E(order))
+#endif
+                    if(order.action!="cursorAttack" || !order.resumeMove)CancelPointerDrag();
                 if(order.type=="recall"){ResetTouchAttack();aiming=null;selected=null;dockMenu=false;}
                 if(order.type=="recall" || order.type=="attack" && order.action!="cursorAttack")ResetCursorAttack();
             }
@@ -1130,7 +1246,11 @@ namespace AshLan
         {
             if(DropCoolingAim())return;
             if(aiming==HexCast){CommitHexTarget(point);return;}
-            if(aiming=="item160" && PcItems30){CommitItem30(point);return;}
+            if(aiming=="item160" && (PcItems30 || localView?.balanceP0==true))
+            {
+                CommitItem30(point,TouchInterface && localView?.balanceP0==true?enemy?.id:null);
+                return;
+            }
             if (aiming != null)
             {
                 if(enemy==null && battlefield?.HeroesOnly==true && !(aiming=="skill" && OperatorTargeting.Locked(InputCaster(),slot)) &&
@@ -1289,12 +1409,25 @@ namespace AshLan
             DropCoolingAim();
             var guide=aiming=="skill"?VisibleSkillGuide(hero,slot,me,options.team):aiming==HexCast?HexGuide():null;
             bool draggingAttack=TouchInterface && mobileTouches.Attacking && mobileTouches.AttackAiming;
-            string locked=draggingAttack?touchFocus:attackLock;
+            string cursorFocus=pendingCursorAttack?bufferedCursorTarget:cursorHeld && cursorSteering?heldCursorTarget:null;
+            string priority=TouchInterface?battlefield.LockedEnemy(me,battlefield.PortraitLock)?.id:null;
+            string locked=draggingAttack?touchFocus:queuedTouchTarget??priority??attackLock??battlefield.LockedEnemy(me,cursorFocus)?.id;
             var suggested=PreviewSuggestion(out bool lostTarget);
+            if(Event.current.type==EventType.Repaint)
+            {
+                if(TouchInterface)
+                {
+                    var controls=TouchLayout(area);
+                    battlefield.ScoreBounds=controls.Score;
+                    PrepareTouchPortraits(controls,me?.alive==true && aiming==null && !dockMenu);
+                }
+                else battlefield.ScoreBounds=DesktopScoreStrip(area);
+            }
             battlefield.Overlay(area,options.team,LocalId,mobileTouches.Attacking?touchFocus:locked??selected,
                 aiming!=null,DesktopBattleClick,guide,DesktopPointerGroundOnly(),dock,mini,touchAim,aiming=="skill"?slot:-1,
                 TouchInterface && CancellingTouch(area)?null:AimedSummoner,TouchInterface,
-                TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,suggested,lostTarget);
+                TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,suggested,lostTarget,
+                AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             Rect practiceBounds=options.training?PracticeBounds27(mini,dock):default;
             if(practiceBounds.width>0)
@@ -1379,9 +1512,14 @@ namespace AshLan
                     battlefield?.AddMapPing(m.order.i,new Vector2(m.order.x,m.order.z),Time.unscaledTime);
                 return;
             }
+            if(m.type=="balanceMismatch")
+            {
+                notice="有玩家的 5v5 规则版本不同，塔锁和视野提示可能不一致";
+                return;
+            }
             if(m.type=="skillMismatch")
             {
-                notice="有玩家使用旧版技能，请全员更新至 2.5.6 同步版";
+                notice="有玩家使用旧版技能，请全员更新至 2.5.8 同步版";
                 return;
             }
             if(m.type=="welcome" || m.type=="lobby")
@@ -1391,6 +1529,8 @@ namespace AshLan
                 WarmRoom(nativeRoom.Map,m.seats);
                 if(m.type=="welcome" && !m.springSkills125)
                     notice="房主使用旧版技能，本局按房主版本判定";
+                else if(m.type=="welcome" && nativeRoom.StandardFive && m.balanceRevision!=NativeRoom.BalanceRevision)
+                    notice="房主的 5v5 规则版本不同，本局以房主判定为准";
                 return;
             }
             if(m.type=="draftCancelled")

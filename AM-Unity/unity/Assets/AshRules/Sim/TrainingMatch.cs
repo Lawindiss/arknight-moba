@@ -8,7 +8,9 @@ namespace AshRules
     {
         public long Tick;
         public double TimeSeconds, HeroX, HeroZ, DummyX, DummyZ, DummyHp, DummyMaxHp, HeroHp, DamageDealt, MP, QCooldown, AttackCooldown;
-        public string DummyId, AttackPhase, ChaseTarget;
+        public string DummyId, AttackPhase, ChaseTarget, AttackTarget;
+        public int AttackId;
+        public double AttackStart, AttackLaunch, AttackEnd;
         public double? DestinationX, DestinationZ;
         public bool Ended, QLearned;
         public int SwordStacks;
@@ -23,10 +25,12 @@ namespace AshRules
         public string From { get; }
         public string To { get; }
         public double Amount { get; }
+        public int AttackId { get; }
 
-        internal TrainingEvent(long id, long tick, string type, string action, string from, string to, double amount)
+        internal TrainingEvent(long id, long tick, string type, string action, string from, string to, double amount, int attackId)
         {
             Id = id; Tick = tick; Type = type; Action = action; From = from; To = to; Amount = amount;
+            AttackId = attackId;
         }
     }
 
@@ -41,8 +45,10 @@ namespace AshRules
         readonly DuelNavigation navigation;
         readonly DuelBody body;
         int dummySequence;
-        double moveLockedUntil, protectedUntil;
-        bool cursorWindup;
+        double moveLockedUntil;
+        bool cursorWindup, cancelled;
+        int attackId;
+        double attackStart, attackLaunch;
         string dummyId, chaseTarget, windupTarget;
         (bool Ground, double X, double Z)? bufferedMove;
         readonly double heroHp, ad, attackInterval, attackRange, acquisitionRange, maxMp, mpRegen;
@@ -157,6 +163,7 @@ namespace AshRules
                     Emit("skill");
                     Emit("chen152", "cast");
                     CancelWindup(false);
+                    moveLockedUntil = 0;
                     body.CancelBoost(t);
                     return true;
                 default:
@@ -176,20 +183,24 @@ namespace AshRules
         {
             if ((!cursor && body.Walked) || launchAt >= 0 || t + Epsilon < attackReady || !InRange(attackRange)) return;
             cursorWindup = cursor;
+            cancelled = false;
+            attackId++;
+            attackStart = t;
             windupTarget = dummyId;
-            launchAt = t + Math.Min(.30, Math.Max(.06, attackInterval * .24));
+            attackLaunch = launchAt = t + BasicAttackTiming.StandardWindup(attackInterval);
             moveLockedUntil = launchAt;
             attackReady = t + attackInterval;
-            Emit("attackWindup188", to: dummyId);
+            Emit("attackWindup188", to: dummyId, swing: attackId);
         }
 
-        void CancelWindup(bool movement)
+        void CancelWindup(bool refund)
         {
             if (launchAt < 0) return;
             launchAt = -1;
+            cancelled = true;
             moveLockedUntil = 0;
-            if (movement) attackReady = t;
-            Emit("attackCancel188");
+            if (refund) attackReady = t;
+            Emit("attackCancel188", swing: attackId);
         }
 
         void StopOrder()
@@ -199,7 +210,7 @@ namespace AshRules
             bufferedMove = null;
         }
 
-        bool ProtectSwing => launchAt >= 0 || t < protectedUntil;
+        bool ProtectSwing => launchAt >= 0;
 
         public bool MoveTo(string seatId, double tx, double tz)
         {
@@ -210,7 +221,6 @@ namespace AshRules
                 return true;
             }
             StopOrder();
-            moveLockedUntil = 0;
             body.MoveTo(t, tx, tz);
             return true;
         }
@@ -229,7 +239,6 @@ namespace AshRules
                     return true;
                 }
                 StopOrder();
-                moveLockedUntil = 0;
             }
             else if (bufferedMove?.Ground == false) bufferedMove = null;
             body.Move(t, directionX, directionZ);
@@ -263,17 +272,17 @@ namespace AshRules
             body.RefreshBoost(t, true);
             tick++;
             t += Dt;
-            if (launchAt >= 0 && t >= launchAt)
+            if (launchAt >= 0 && t + Epsilon >= launchAt)
             {
                 if (windupTarget != dummyId || !VisibleDummy())
-                    CancelWindup(false);
+                    CancelWindup(cursorWindup);
                 else
                 {
                     launchAt = -1;
-                    protectedUntil = cursorWindup ? t : t + .06;
-                    moveLockedUntil = attackReady - attackInterval * .19;
-                    Hit(ad);
-                    Emit("attack", to: dummyId);
+                    attackLaunch = t;
+                    moveLockedUntil = t + BasicAttackTiming.FollowThrough(attackInterval, t - attackStart);
+                    Hit(ad, attackId);
+                    Emit("attack", to: dummyId, swing: attackId);
                     body.CancelBoost(t);
                 }
             }
@@ -309,11 +318,11 @@ namespace AshRules
             }
         }
 
-        void Hit(double baseDamage)
+        void Hit(double baseDamage, int swing = 0)
         {
             double damage = Math.Floor(baseDamage * (1 + stacks * bonusPerStack) + .5);
             damageDealt += Math.Min(DummyMaxHp, damage);
-            Emit("hit", to: dummyId, amount: damage);
+            Emit("hit", to: dummyId, amount: damage, swing: swing);
             GainStack();
         }
 
@@ -325,9 +334,9 @@ namespace AshRules
             Emit("chen152", "sword");
         }
 
-        void Emit(string type, string action = null, string to = null, double amount = 0)
+        void Emit(string type, string action = null, string to = null, double amount = 0, int swing = 0)
         {
-            events.Add(new TrainingEvent(events.Count + 1L, tick, type, action, seat, to, amount));
+            events.Add(new TrainingEvent(events.Count + 1L, tick, type, action, seat, to, amount, swing));
         }
 
         public TrainingEvent[] EventsAfter(long id)
@@ -347,7 +356,10 @@ namespace AshRules
                 DummyHp = dummyId != null ? DummyMaxHp : 0, DamageDealt = damageDealt,
                 HeroHp = heroHp, DummyMaxHp = dummyId != null ? DummyMaxHp : 0,
                 AttackCooldown = Math.Max(0, attackReady - t),
-                AttackPhase = launchAt >= 0 ? "windup" : t + Epsilon < attackReady ? "recovery" : "idle",
+                AttackId = attackId, AttackTarget = windupTarget,
+                AttackStart = attackStart, AttackLaunch = attackLaunch, AttackEnd = attackReady,
+                AttackPhase = launchAt >= 0 ? "windup" : t + Epsilon >= attackReady ? "idle" :
+                    cancelled ? "cancelled" : "recovery",
                 SwordStacks = stacks, Ended = ended, MP = mp, QLearned = qLearned, QCooldown = Math.Max(0, qReady - t)
             };
         }

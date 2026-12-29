@@ -11,6 +11,12 @@ namespace AshLan
 {
     public sealed partial class LanClient
     {
+        // The same encounter is checked live, over TCP and after a replay seek.
+        // Each tick is 50 ms. Eyja fires two ticks after the order and her
+        // projectile reaches Chen three ticks later at this distance.
+        const int DuelMeetTick = 235, DuelShotTick = DuelMeetTick + 2, DuelHitTick = DuelShotTick + 3;
+        const int DuelKillTick = 515, DuelRespawnTick = DuelKillTick + 279;
+
         static void RequireDuel(bool ok, string message)
         {
             if (!ok) throw new InvalidOperationException("C# 1v1: " + message);
@@ -30,7 +36,7 @@ namespace AshLan
             }
             Debug.Log("CSHARP_LANE_DUEL_PASS visible waves, Q, tower, core victory, TCP mode check, projectile, last hit and reward privacy");
             Debug.Log("CSHARP_DUEL_LOADOUT_PASS trade, spell selection, flash, ghost, barrier, ignite, TCP receipts and seat privacy");
-            Debug.Log("CSHARP_DUEL_PASS local seat switch, TCP host/guest, fog, projectile, kill 519, respawn 798, return to roster");
+            Debug.Log($"CSHARP_DUEL_PASS local seat switch, TCP host/guest, fog, projectile {DuelShotTick}, kill {DuelKillTick}, respawn {DuelRespawnTick}, return to roster");
 #if UNITY_EDITOR
             EditorApplication.Exit(0);
 #else
@@ -112,6 +118,7 @@ namespace AshLan
         // The host object remains the sole clock even while it has no view.
         IEnumerable VerifyGuestLoadout(RulesDuelSession host, RulesDuelSession guest)
         {
+            long start = guest.State.Tick;
             rulesDuel = guest;
             try
             {
@@ -123,7 +130,7 @@ namespace AshLan
                 RequireDuel(DuelTrade(), "guest buy");
                 foreach (var f in AwaitDuel(host, () => host.ActionSequence == 2, "buy receipt")) yield return f;
                 host.Advance(1);
-                foreach (var f in AwaitDuel(host, () => guest.State.Tick == 799, "purchase view")) yield return f;
+                foreach (var f in AwaitDuel(host, () => guest.State.Tick == start + 1, "purchase view")) yield return f;
                 RequireDuel(guest.State.Private.Accepted && guest.State.Private.ActionSequence == 2 &&
                     guest.Self.MaxHp == 1170 && guest.Loadout.Items[0] == "arena_1028" &&
                     host.Loadout.Items.Length == 0 && host.State.Private.VisibleEnemyShield == null &&
@@ -132,7 +139,7 @@ namespace AshLan
                 RequireDuel(DuelTrade(), "guest sale");
                 foreach (var f in AwaitDuel(host, () => host.ActionSequence == 3, "sale receipt")) yield return f;
                 host.Advance(1);
-                foreach (var f in AwaitDuel(host, () => guest.State.Tick == 800, "sale view")) yield return f;
+                foreach (var f in AwaitDuel(host, () => guest.State.Tick == start + 2, "sale view")) yield return f;
                 RequireDuel(guest.Loadout.Items.Length == 0 && guest.Self.MaxHp == 1020 &&
                     guest.Self.Gold == 530, "guest refund");
                 ToggleDuelStore();
@@ -140,7 +147,7 @@ namespace AshLan
                 RequireDuel(host.Submit(new BattleOrder { type = "summon", i = 1 }), "host ghost");
                 foreach (var f in AwaitDuel(host, () => host.ActionSequence == 4, "barrier receipt")) yield return f;
                 host.Advance(1);
-                foreach (var f in AwaitDuel(host, () => guest.State.Tick == 801, "barrier view")) yield return f;
+                foreach (var f in AwaitDuel(host, () => guest.State.Tick == start + 3, "barrier view")) yield return f;
                 RequireDuel(guest.Loadout.Shield > 224 && guest.Loadout.SummonCooldowns[0] > 79 &&
                     host.Loadout.GhostTime > 5 && guest.Loadout.GhostTime == 0 &&
                     host.State.Private.VisibleEnemyShield == null && host.Enemy == null &&
@@ -150,13 +157,13 @@ namespace AshLan
                 RequireDuel(host.Submit(new BattleOrder { type = "moveTo", x = -3, z = -3 }), "host move");
                 foreach (var f in AwaitDuel(host, () => host.ReceivedOrders > moves, "second meeting")) yield return f;
                 host.Advance(240);
-                foreach (var f in AwaitDuel(host, () => guest.State.Tick == 1041, "second reveal")) yield return f;
+                foreach (var f in AwaitDuel(host, () => guest.State.Tick == start + 243, "second reveal")) yield return f;
                 RequireDuel(guest.Enemy != null && guest.State.Private.VisibleEnemyShield.HasValue, "second opponent");
                 double hp = host.Self.Hp;
                 DuelSummon(1);
                 foreach (var f in AwaitDuel(host, () => host.ActionSequence == 5, "ignite receipt")) yield return f;
                 host.Advance(1);
-                foreach (var f in AwaitDuel(host, () => guest.State.Tick == 1042, "ignite view")) yield return f;
+                foreach (var f in AwaitDuel(host, () => guest.State.Tick == start + 244, "ignite view")) yield return f;
                 RequireDuel(guest.State.Private.Accepted && guest.Enemy.Hp == hp - 230 &&
                     host.Self.Hp == guest.Enemy.Hp && guest.Loadout.SummonCooldowns[1] > 84, "guest ignite");
             }
@@ -175,6 +182,9 @@ namespace AshLan
             try
             {
                 PreviewOrder("dummyAdd");
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                CheckPracticeAttacks();
+#endif
                 string dummy = trainingState.DummyId;
                 long pausedTick = trainingState.Tick;
                 OpenDuelSetup();
@@ -194,29 +204,33 @@ namespace AshLan
                 RequireDuel(local?.Ready == true && local.Team == "A" && !DuelAttack() &&
                     local.State.Units.Length == 1, "initial blue fog " + notice);
                 DuelMeet();
-                local.Advance(235);
+                local.Advance(DuelMeetTick);
                 SyncRulesDuel();
                 RequireDuel(DuelAttack(), "blue attack");
                 DuelSwitch();
                 RequireDuel(local.Team == "E" && DuelAttack(), "red attack");
-                local.Advance(6);
+                local.Advance(1);
+                RequireDuel(local.Self.AttackPhase == "windup" && local.State.Projectiles.Length == 0, "early red shot");
+                local.Advance(DuelShotTick - DuelMeetTick - 1);
                 SyncRulesDuel();
-                RequireDuel(local.State.Projectiles.Length == 1, "red projectile");
+                RequireDuel(local.State.Projectiles.Length == 1 && local.State.Projectiles[0].From == local.PlayerId &&
+                    local.Enemy.Hp == local.Enemy.MaxHp, "red projectile");
                 foreach (var frame in CaptureDuel("03-red")) yield return frame;
                 yield return null;
-                local.Advance(3);
+                local.Advance(DuelHitTick - DuelShotTick);
                 SyncRulesDuel();
-                RequireDuel(local.Self.Hp < local.Self.MaxHp && local.Enemy.Hp < local.Enemy.MaxHp, "both heroes took damage");
-                local.Advance(275);
+                RequireDuel(local.State.Projectiles.Length == 0 && local.Self.Hp < local.Self.MaxHp &&
+                    local.Enemy.Hp < local.Enemy.MaxHp, "both heroes took damage");
+                local.Advance(DuelKillTick - DuelHitTick);
                 SyncRulesDuel();
-                RequireDuel(!local.Self.Alive && local.Self.Deaths == 1, "local kill at 519");
+                RequireDuel(!local.Self.Alive && local.Self.Deaths == 1, $"local kill at {DuelKillTick}");
                 yield return null;
-                local.Advance(278);
-                RequireDuel(!local.Self.Alive, "early respawn at 797");
+                local.Advance(DuelRespawnTick - DuelKillTick - 1);
+                RequireDuel(!local.Self.Alive, "early respawn");
                 local.Advance(1);
                 SyncRulesDuel();
                 RequireDuel(local.Self.Alive && local.Self.Hp == local.Self.MaxHp &&
-                    local.Enemy == null && !DuelAttack(), "red respawn and fog at 798");
+                    local.Enemy == null && !DuelAttack(), $"red respawn and fog at {DuelRespawnTick}");
                 DuelMeet();
                 local.Advance(240);
                 SyncRulesDuel();
@@ -258,8 +272,8 @@ namespace AshLan
                     DuelMeet();
                     RequireDuel(guest.Submit(new BattleOrder { type = "moveTo", x = 3, z = 3 }), "remote move");
                     foreach (var frame in AwaitDuel(guest, () => host.ReceivedOrders == 1, "move")) yield return frame;
-                    host.Advance(235);
-                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == 235, "reveal")) yield return frame;
+                    host.Advance(DuelMeetTick);
+                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == DuelMeetTick, "reveal")) yield return frame;
                     RequireDuel(!guest.State.Private.Accepted && guest.State.Private.ActionSequence == 1 &&
                         guest.Loadout.Items.Length == 0 && host.Loadout.Items.Length == 0 && !host.State.Private.CanShop &&
                         !host.Submit(new BattleOrder { type = "buy", id = "arena_1028" }), "authority trade restrictions");
@@ -269,22 +283,22 @@ namespace AshLan
                     RequireDuel(DuelAttack() && guest.Enemy?.Id == host.PlayerId, "host attack and visibility");
                     RequireDuel(guest.Submit(new BattleOrder { type = "attack", target = guest.Enemy.Id }), "remote attack");
                     foreach (var frame in AwaitDuel(guest, () => host.ReceivedOrders == 2, "attack")) yield return frame;
-                    host.Advance(6);
-                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == 241, "projectile")) yield return frame;
+                    host.Advance(DuelShotTick - DuelMeetTick);
+                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == DuelShotTick, "projectile")) yield return frame;
                     var shot = RulesDuelView.Convert(guest.State, "E", null);
                     RequireDuel(shot.flyingProjectiles195.Length == 1 && shot.flyingProjectiles195[0].owner == guest.PlayerId,
                         "remote projectile");
-                    host.Advance(3);
-                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == 244, "hit")) yield return frame;
+                    host.Advance(DuelHitTick - DuelShotTick);
+                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == DuelHitTick, "hit")) yield return frame;
                     RequireDuel(guest.Self.Hp == host.Enemy.Hp && guest.Enemy.Hp == host.Self.Hp &&
                         guest.Self.Hp < guest.Self.MaxHp && guest.Enemy.Hp < guest.Enemy.MaxHp &&
                         Array.Exists(guest.State.Events, e => e.Type == "hit"), "remote hit projection");
-                    host.Advance(275);
-                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == 519, "kill")) yield return frame;
+                    host.Advance(DuelKillTick - DuelHitTick);
+                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == DuelKillTick, "kill")) yield return frame;
                     RequireDuel(host.Self.Kills == 1 && !guest.Self.Alive && guest.Self.Deaths == 1 &&
                         !Array.Exists(guest.State.Events, e => e.Type == "gold"), "remote death and reward privacy");
-                    host.Advance(279);
-                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == 798, "respawn")) yield return frame;
+                    host.Advance(DuelRespawnTick - DuelKillTick);
+                    foreach (var frame in AwaitDuel(guest, () => guest.State.Tick == DuelRespawnTick, "respawn")) yield return frame;
                     RequireDuel(guest.Self.Alive && guest.Self.Hp == guest.Self.MaxHp && guest.Enemy == null &&
                         host.Enemy == null && guest.State.Units.Length == 1, "remote respawn and fog");
                     foreach (var frame in VerifyGuestLoadout(host, guest)) yield return frame;

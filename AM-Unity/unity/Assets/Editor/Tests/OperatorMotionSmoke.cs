@@ -68,7 +68,164 @@ public static class OperatorMotionSmoke
         Check(motion2.Sample(target,null,6.35f,clips,.42f,false,true),7,.35f,"stun advances while controlled");
         target.stun=0;
         Check(motion2.Sample(target,null,6.7f,clips,.42f,false,true),0,0,"control ends");
+        VerifyAttackRelease(clips);
+        VerifyRifleRecoil(clips);
+        VerifyMovingAttacks(clips);
+        VerifyHealingAttack(clips);
         VerifySpriteSampling();
+    }
+
+    static void VerifyAttackRelease(float[] clips)
+    {
+        var motion=new OperatorMotion();
+        var swing=new AttackMotion188{id=8,phase="windup",startedAt=1,launchAt=1.2f,endAt=2.4f};
+        var me=new Unit{id="me",hero="chen",alive=true,anim="attack",attack188=swing,attackDuration153=1};
+        Check(motion.Sample(me,null,1.24f,clips,.4f),2,.4f,"late windup awaits release");
+        swing.phase="recovery";swing.launchAt=1.25f;
+        var hit=new CombatEvent{id=1,type="hit",time=1.25f,from=me.id,to="foe",n=20,
+            attackLaunched188=true,attack188Id=swing.id};
+        var contact=motion.Sample(me,new[]{hit},1.25f,clips,.4f);
+        Close(contact.At(.025f),.4f,"brief confirmed contact");
+        var next=motion.Sample(me,null,1.35f,clips,.4f);
+        Close(next.normalized,contact.At(.1f),"follow-through across snapshots");
+        if(next.normalized<=.5f)throw new InvalidOperationException("Follow-through stalled");
+        Check(motion.Sample(me,null,1.85f,clips,.4f),0,0,"long cooldown did not pin the attack sprite");
+        motion.Reset();
+        var release=motion.Sample(me,null,1.25f,clips,.4f);
+        if(release.At(.025f)<=.4f)throw new InvalidOperationException("A launch without contact paused");
+        me.anim="move";
+        Check(motion.Sample(me,null,1.275f,clips,.4f),1,0,"long custom windup keeps immediate walk");
+    }
+
+    static void VerifyMovingAttacks(float[] clips)
+    {
+        foreach(var hero in new[]{"typhon","schwarz"})
+        {
+            var motion=new OperatorMotion();
+            var swing=new AttackMotion188{id=1,phase="windup",startedAt=1,launchAt=1.1f,endAt=2};
+            var me=new Unit{id="me",kind="hero",hero=hero,alive=true,anim="attack",attack188=swing,attackDuration153=.81f};
+            var draw=motion.Sample(me,null,1,clips,.02f);
+            if(draw.row!=2 || draw.normalized<.5f || draw.At(.05f)<=draw.normalized)
+                throw new InvalidOperationException(hero+" skipped the draw");
+            Close(draw.At(.15f),1,hero+" holds the last key before release");
+            swing.phase="recovery";me.anim="move";
+            var shot=motion.Sample(me,null,1.1f,clips,.02f);
+            Check(shot,2,.02f,hero+" wraps to release key");
+            if(shot.At(.02f)<.10f)throw new InvalidOperationException(hero+" missed the release before the first step");
+            Check(motion.Sample(me,null,1.125f,clips,.02f),1,0,hero+" first moving step");
+            var hit=new CombatEvent{id=5,type="hit",attackLaunched188=true,attack188Id=1,time=1.175f,from=me.id,n=9};
+            Check(motion.Sample(me,new[]{hit},1.175f,clips,.02f),1,.05f,hero+" delayed hit cannot interrupt stride");
+            me.anim="idle";
+            Check(motion.Sample(me,null,1.25f,clips,.02f),0,0,hero+" stop does not replay shot");
+        }
+
+        var slash=new OperatorMotion();
+        var chen=new Unit{id="c",kind="hero",hero="chen",alive=true,anim="move",attackDuration153=.8f,
+            attack188=new AttackMotion188{id=2,phase="recovery",startedAt=2,launchAt=2.1f,endAt=3}};
+        var contact=new CombatEvent{id=7,type="hit",from=chen.id,n=10,time=2.1f,attackLaunched188=true,attack188Id=2};
+        var cut=slash.Sample(chen,new[]{contact},2.1f,clips,.29f);
+        Close(cut.At(.008f),.29f,"melee contact still holds");
+        if(cut.At(.045f)<.36f)throw new InvalidOperationException("Blade did not advance before the first step");
+        Check(slash.Sample(chen,null,2.15f,clips,.29f),1,0,"walk interrupts cut");
+        chen.anim="idle";
+        Check(slash.Sample(chen,null,2.155f,clips,.29f),0,0,"cut stays interrupted on stop");
+        slash.Reset();
+        slash.Sample(chen,new[]{contact},2.1f,clips,.29f);
+        chen.chen152=new SkillMotionState{cast=new SkillMotionCast{slot=1,duration=.5f,remaining=.25f}};
+        Check(slash.Sample(chen,null,2.16f,clips,.29f),4,.5f,"cast interrupts cut");
+        chen.chen152=null;
+        Check(slash.Sample(chen,null,2.18f,clips,.29f),0,0,"cut stays interrupted");
+        chen.anim="move";chen.kind="summon";
+        // On the first observation (or after a seek), stride phase follows match time.
+        Check(new OperatorMotion().Sample(chen,null,2.15f,clips,.29f),1,.15f,"summon keeps its own stride");
+
+        // Reach the follow-through before switching to the first walking key.
+        var heavy=new OperatorMotion();
+        var theresis=new Unit{id="t",kind="hero",hero="theresis",alive=true,anim="attack",attackDuration153=.94f,
+            attack188=new AttackMotion188{id=3,phase="recovery",startedAt=3,launchAt=3.15f,endAt=4}};
+        var hitSword=new CombatEvent{id=8,type="hit",from=theresis.id,n=10,time=3.15f,attackLaunched188=true,attack188Id=3};
+        var impact=heavy.Sample(theresis,new[]{hitSword},3.15f,clips,.588f);
+        if(impact.row!=2 || (int)(impact.At(.033f)*24)<=(int)(impact.normalized*24))
+            throw new InvalidOperationException("Theresis lost the slash before moving");
+        Check(heavy.Sample(theresis,null,3.175f,clips,.588f),2,impact.At(.025f),"stationary follow-through");
+        Check(heavy.Sample(theresis,null,3.2f,clips,.588f,travelling:true),1,0,"chase with stale attack flag");
+    }
+
+    static void VerifyHealingAttack(float[] clips)
+    {
+        var motion=new OperatorMotion();
+        var unit=new Unit{id="doctor",hero="kaltsit",kind="hero",alive=true,anim="attack"};
+        var begin=new CombatEvent{id=1,type="kaltsit201",action="healStart",time=1,from=unit.id,windup=.24f};
+        var heal=new CombatEvent{id=2,type="kaltsit201",action="healHit",time=1.25f,from=unit.id,n=9};
+        var aim=motion.Sample(unit,new[]{begin},1.12f,clips,.44f);
+        Check(aim,2,.22f,"healing gesture");
+        Close(aim.At(.15f),.44f,"heal awaits confirmation");
+        var release=motion.Sample(unit,new[]{heal},1.25f,clips,.44f);
+        Check(release,2,.44f,"heal marker");
+        unit.anim="move";
+        Check(motion.Sample(unit,new[]{heal},1.3f,clips,.44f),1,0,"step after heal");
+        Check(motion.Sample(unit,null,1.35f,clips,.44f),1,.05f,"keep stride after heal");
+        Check(motion.Sample(unit,new[]{begin},1.1f,clips,.44f),1,.1f,"moving before heal cancels gesture");
+    }
+
+    static void VerifyRifleRecoil(float[] clips)
+    {
+        // A base-speed rifle should reach the first recoil keys in order,
+        // with time left for the barrel to settle before a buffered walk.
+        var rifle=new OperatorMotion();
+        var fire=new AttackMotion188{id=1,phase="recovery",startedAt=1,launchAt=1.1f,endAt=2.16f};
+        var shooter=new Unit{id="e",hero="exusiai",alive=true,anim="attack",attack188=fire,attackDuration153=.85f};
+        var recoil=rifle.Sample(shooter,null,1.1f,clips,.2f);
+        float previous=.2f;
+        for(int i=1;i<=8;i++)
+        {
+            float phase=recoil.At(i/60f);
+            if(phase<=previous || phase-previous>2.01f/24)
+                throw new InvalidOperationException("Rifle skipped recoil frames at "+i);
+            previous=phase;
+        }
+        Check(rifle.Sample(shooter,null,1.2f,clips,.2f),2,recoil.At(.1f),"continuous recoil between ticks");
+        shooter.anim="move";
+        Check(rifle.Sample(shooter,null,1.25f,clips,.2f,travelling:true),1,0,"first free rifle step");
+
+        var motion=new OperatorMotion();
+        var swing=new AttackMotion188{id=9,phase="windup",startedAt=2,launchAt=2.05f,endAt=3};
+        var me=new Unit{id="me",hero="exusiai",alive=true,anim="attack",attack188=swing,attackDuration153=.85f};
+        Check(motion.Sample(me,null,2.025f,clips,.2f),2,.1f,"rifle windup");
+        swing.phase="recovery";me.anim="move";
+        var shot=motion.Sample(me,null,2.05f,clips,.2f);
+        Check(shot,2,.2f,"rifle launch during retreat");
+        Close(shot.At(.004f),.2f,"visible rifle firing key");
+        if(shot.At(1f/60)<=.2f || shot.At(1f/60)>=.27f || shot.At(.045f)<.30f)
+            throw new InvalidOperationException("Rifle skipped or lost the first recoil keys");
+        Check(motion.Sample(me,null,2.1f,clips,.2f),1,0,"rifle first moving step");
+        me.anim="idle";
+        var impact=new CombatEvent{id=10,type="hit",from=me.id,n=10,time=2.15f,
+            attack188Id=swing.id,attackLaunched188=true};
+        Check(motion.Sample(me,new[]{impact},2.15f,clips,.2f,travelling:true),
+            1,.05f,"delayed hit does not replace walk");
+        Check(motion.Sample(me,null,2.2f,clips,.2f,travelling:true),1,.1f,"continue stride");
+        Check(motion.Sample(me,null,2.25f,clips,.2f),0,0,"stopping does not restart recoil");
+
+        // Seek into a shot, then interrupt it before the barrel settles.
+        Check(motion.Sample(me,null,2.1f,clips,.2f),2,shot.At(.05f),"seek into stationary shot");
+        var skill=new CombatEvent{id=11,type="skill",from=me.id,slot=0,time=2.12f};
+        Check(motion.Sample(me,new[]{skill},2.12f,clips,.2f),3,0,"skill replaces recoil");
+        swing.id++;swing.startedAt=2.13f;swing.launchAt=2.18f;swing.phase="windup";
+        var next=new CombatEvent{id=12,type="attackWindup188",from=me.id,time=2.13f,attack188Id=swing.id};
+        Check(motion.Sample(me,new[]{next},2.13f,clips,.2f),2,0,"new shot takes priority");
+        swing.phase="cancelled";
+        Check(motion.Sample(me,null,2.14f,clips,.2f),0,0,"cancelled rifle windup");
+        swing.id++;swing.phase="recovery";swing.startedAt=2.15f;swing.launchAt=2.2f;swing.endAt=2.32f;
+        me.attackDuration153=.12f;me.anim="idle";
+        if(motion.Sample(me,null,2.3f,clips,.2f).row!=2)
+            throw new InvalidOperationException("Fast rifle shot lost its recoil");
+        swing.id++;swing.startedAt=2.32f;swing.launchAt=2.37f;swing.endAt=2.5f;swing.phase="windup";
+        Check(motion.Sample(me,null,2.32f,clips,.2f),2,0,"next windup replaces recoil");
+        swing.phase="recovery";me.stun=.02f;me.anim="idle";
+        Check(motion.Sample(me,null,2.38f,clips,.2f,false,true),7,0,"stun interrupts rifle");
+        me.stun=0;
+        Check(motion.Sample(me,null,2.4f,clips,.2f),0,0,"stun does not replay rifle");
     }
 
     // Verify the visible sprite as well as the logical pose row.

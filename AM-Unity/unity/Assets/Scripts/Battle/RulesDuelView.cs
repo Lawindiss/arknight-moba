@@ -66,7 +66,7 @@ namespace AshLan
                     alive = p.Alive, x = (float)p.X, z = (float)p.Z, speed = (float)p.Speed,
                     face = Math.Abs(p.Cast?.Dx ?? 0) > .001 ? Math.Sign(p.Cast.Dx) :
                         Math.Abs(facing) > .001 ? Math.Sign(facing) : p.Team == "A" ? 1 : -1,
-                    anim = !p.Alive ? "die" : p.Walking ? "move" : "idle",
+                    anim = !p.Alive ? "die" : p.Walking && p.AttackPhase != "windup" ? "move" : "idle",
                     level = p.Level, gold = p.Gold, kills = p.Kills, deaths = p.Deaths, cs = p.Cs ?? 0, stun = (float)p.Stun,
                     hp = (float)p.Hp, maxHp = (float)p.MaxHp, mp = (float)p.Mp, maxMp = (float)p.MaxMp,
                     shield = (float)(gear?.Shield ?? state.Private?.VisibleEnemyShield ?? 0),
@@ -80,6 +80,7 @@ namespace AshLan
                     skillCd = skills == null ? null : Array.ConvertAll(skills.Cooldowns, v => (float)v),
                     sumCd = gear == null ? null : Array.ConvertAll(gear.SummonCooldowns, v => (float)v),
                     respawn = (float)p.Respawn, basicAttackCd199 = (float)p.AttackCooldown,
+                    attackDuration153 = (float)(Math.Min(1.4, (p.AttackEnd - p.AttackStart) * .9) * .9),
                     attack188 = p.AttackPhase == "idle" ? null : new AttackMotion188 {
                         id = p.AttackId, phase = p.AttackPhase, startedAt = (float)p.AttackStart,
                         launchAt = (float)p.AttackLaunch, endAt = (float)p.AttackEnd
@@ -101,10 +102,16 @@ namespace AshLan
                 float tx = (float)(e.AimX ?? target?.x ?? (ox + e.Dx * e.Range) ?? ox);
                 float tz = (float)(e.AimZ ?? target?.z ?? (oz + e.Dz * e.Range) ?? oz);
                 bool cast = e.Type == "chen152" && e.Action == "cast";
+                // Duel hit events have no swing id. Only Chen's unskilled
+                // physical contact is synchronous with a confirmed release.
+                bool contact = e.Type == "hit" && e.Slot < 0 && e.DamageType == "physical" &&
+                    actor?.hero == "chen" && actor.attack188?.phase == "recovery" &&
+                    actor.attack188.launchAt == (float)e.TimeSeconds;
                 events[i] = new CombatEvent {
                     id = (int)e.Id, time = (float)e.TimeSeconds, type = e.Type, hero = actor?.hero, action = e.Action, minion = e.Minion,
                     kind = e.Type == "equipment160" || e.Type == "summon" ? e.Action : null,
-                    from = e.From, to = e.To, n = (float)e.Amount, attack188Id = e.AttackId,
+                    from = e.From, to = e.To, n = (float)e.Amount, attack188Id = contact ? actor.attack188.id : e.AttackId,
+                    attackLaunched188 = contact || e.Type == "attack" && e.AttackId > 0,
                     ox = ox, oz = oz, tx = tx, tz = tz, x = cast ? ox : tx, z = cast ? oz : tz,
                     slot = e.Slot, audioSlot = e.Slot, final = e.Final, index = e.Strike ?? 0,
                     dirX = (float)(e.Dx ?? 0), dirZ = (float)(e.Dz ?? 0)

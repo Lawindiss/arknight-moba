@@ -97,6 +97,7 @@ namespace AshLan
             if(owner?.hero!="gdglow" || !owner.alive || owner.kind!="hero" || owner.team!=f.team)return;
             var at=Ground(new Vector2(owner.x,owner.z));
             float elapsed=now-snapshot.time;
+            if(inkSolo124){Current257(f,owner,at,now,elapsed);return;}
             if(f.qLeft>elapsed && OnScreen(at,3))
             {
                 var tint=new Color(1,.62f,.9f,.81f);

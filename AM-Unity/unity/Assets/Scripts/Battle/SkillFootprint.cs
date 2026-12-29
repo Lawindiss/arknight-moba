@@ -83,7 +83,7 @@ namespace AshLan
                     s.area=slot==1?SkillArea.Disk:SkillArea.Empower;
                     // Empowered basic attacks use the buffed range plus
                     // Match.attack's one-unit target allowance.
-                    if(slot!=1)s.reach=slot==2?19:12.7f;
+                    if(slot!=1)s.reach=slot==2?19:me.attackReachP0>0?me.attackReachP0:12.7f;
                     break;
                 case "exusiai":
                     if(slot==1){s.area=SkillArea.Lock;s.pick=SkillLock.Link;}
@@ -96,7 +96,7 @@ namespace AshLan
                     else s.dual=true;
                     break;
                 case "ulpian":
-                    if(slot==1){s.area=SkillArea.Empower;s.reach=8.2f;}
+                    if(slot==1){s.area=SkillArea.Empower;s.reach=me.attackReachP0>0?me.attackReachP0:8.2f;}
                     else {s.area=SkillArea.Capsule;s.radius=slot==0?2.7f:3.15f;}
                     break;
                 case "texas2":
@@ -141,6 +141,8 @@ namespace AshLan
                     // These casts use dimensions from the rule implementation
                     // that differ from the catalogue or describe movement only.
                     if(me.hero=="typhon" && slot==1)s.reach=18.9f;
+                    if(me.hero=="typhon" && me.attackReachP0>0 && (slot==0 || slot==2 && me.typhonShotsP0>0))
+                    {s.area=SkillArea.Empower;s.reach=me.attackReachP0;}
                     if(me.hero=="ascln")
                     {
                         if(slot==1){s.area=SkillArea.Disk;s.fixedLength=false;s.radius=6.3f;}
@@ -337,9 +339,15 @@ namespace AshLan
                 }
             }
 
-            internal bool Blocks(Battlefield field,Vector2 p)
+            internal bool Blocks(Battlefield field,Vector2 p) =>
+                bounds.Contains(p) && !Retired(field) && CoversPoint(p);
+
+            // Rendering also needs the original closed joint on replay seeks,
+            // before actor retirement has caught up with the requested frame.
+            internal bool ClosedFootprint(Vector2 p)=>bounds.Contains(p) && CoversPoint(p);
+
+            bool CoversPoint(Vector2 p)
             {
-                if(!bounds.Contains(p) || Retired(field))return false;
                 var a=points[points.Length-1];
                 bool inside=false;
                 foreach(var b in points)

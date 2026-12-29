@@ -20,13 +20,15 @@ namespace AshLan
             public float height,visualHeight,birth,started;
             public string action;
             public int last;
+            public int interruptedAttack;
+            public bool travelling;
 #if UNITY_STANDALONE_WIN
             public MeshRenderer ink;
             public Material originalInk;
             public float fireAt;
             public bool columnActive;
 #endif
-            public void Reset(){action=null;last=0;birth=float.NaN;}
+            public void Reset(){action=null;last=0;birth=float.NaN;interruptedAttack=-1;travelling=false;}
             public void Dispose(){model.Dispose();}
         }
 
@@ -315,15 +317,29 @@ namespace AshLan
                 }
 #endif
                 float age=now-p.birth;
-                bool move=u.anim=="move" || a.blendDuration>0;
+                bool hero=u.kind=="hero";
+                bool predicted=hero && a==followedActor && guestMotion?.Active==true && guestMotion.Direction.sqrMagnitude>.000001f;
+                bool move=u.anim=="move" || a.blendDuration>0 || p.travelling || predicted;
                 string clip=move?"move":"idle";
                 float progress=Mathf.Repeat(age*(move?1.25f:.63f),1);
                 var attack=u.attack188;
+                if(hero && attack?.phase=="recovery" && (p.travelling || predicted ||
+                    (u.anim=="move" && current.time>attack.launchAt+.001f)))p.interruptedAttack=attack.id;
                 if(u.kind=="amber234" && age<.5f){clip="start";progress=age*2;}
                 else if(p.action!=null && p.action!="attack" && now-p.started<.85f)
                 {clip=p.action;progress=(now-p.started)/.85f;}
-                else if(attack!=null && attack.endAt>attack.startedAt && now>=attack.startedAt && now<attack.endAt)
-                {clip="attack";progress=(now-attack.startedAt)/(attack.endAt-attack.startedAt);}
+                else if(attack!=null && attack.id!=p.interruptedAttack && attack.endAt>attack.startedAt &&
+                    now>=attack.startedAt && now<attack.endAt && attack.phase!="cancelled")
+                {
+                    clip="attack";
+                    // The lord extends his hand about a quarter into this clip.
+                    // Match that gesture to release instead of the whole cooldown.
+                    if(hero && attack.launchAt>attack.startedAt && attack.launchAt<attack.endAt)
+                        progress=attack.phase=="windup" || now<attack.launchAt
+                            ? .26f*Mathf.InverseLerp(attack.startedAt,attack.launchAt,now)
+                            : Mathf.Lerp(.26f,1,Mathf.InverseLerp(attack.launchAt,attack.endAt,now));
+                    else progress=(now-attack.startedAt)/(attack.endAt-attack.startedAt);
+                }
                 else if(u.anim=="attack" && u.kind=="spawn234")
                 {clip="attack";progress=Mathf.Repeat(age*2,1);}
                 else if(p.action=="attack" && now-p.started<.35f && (attack==null || attack.id==0))

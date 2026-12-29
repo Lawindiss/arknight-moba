@@ -301,6 +301,7 @@ namespace AshLan
                     {
                         input.Type = "cursorAttack";
                         input.ResumeMove = order.resumeMove;
+                        input.RefundLostTarget = true;
                     }
                     input.Target = order.target; break;
                 case "learn": break;

@@ -15,7 +15,7 @@ namespace AshLan
         {
             bool hostile=f.team!=team;
             bool mastered=Evolved124(k.caster,2);
-            Ink124 edge=hostile?Coral:Aqua, deep=hostile?Red:Ink, air=hostile?Ember:Sea;
+            Ink124 edge=hostile?Coral:Sky, deep=hostile?Red:Night, air=hostile?Ember:Azure;
             Ink124 trim=mastered?Gold:Ice;
             const int n=96;
             float span=f.arc*Mathf.Deg2Rad;
@@ -102,14 +102,20 @@ namespace AshLan
             for(int s=-1;s<=1;s+=2)
             {
                 Vector3 h=x*s;
-                for(int j=0;j<3;j++)
+                for(int j=0;j<(haveScripts?1:3);j++)
                 {
                     float a=(.83f-.32f*j)+.061f*Mathf.Sin(2.1f*age+j);
                     var v=h*Mathf.Cos(a)+y*Mathf.Sin(a);
                     var w=y*Mathf.Cos(a)-h*Mathf.Sin(a);
                     float size=(1.12f-.173f*j)*open;
                     var p=center+y*(3.14f-.4f*j)+v*(3.14f+(.27f*pulse));
-                    Quill124(p,v*size,w*size,j==0?trim:edge,open*(1-j*.14f),j==0);
+                    if(haveScripts)
+                    {
+                        var spark=p+h*.73f;
+                        high124.Star(spark,x*.78f,y*1.08f,trim,open*glow);
+                        high124.Band(spark-y*1.9f,spark,h*.074f,edge,0,open*.91f);
+                    }
+                    else Quill124(p,v*size,w*size,j==0?trim:edge,open*(1-j*.14f),j==0);
                 }
                 d.Arc(center,Vector3.right,Vector3.forward,3.6f+.28f*pulse,.135f,age+s*1.57f,2.54f,edge,.81f,23);
             }

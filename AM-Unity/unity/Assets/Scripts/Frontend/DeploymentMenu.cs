@@ -219,6 +219,15 @@ namespace AshLan
 
         }
 
+        void SelectTrial(bool duke)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            OpenContracts35(duke);
+#else
+            LaunchDeployment(true,duke:duke);
+#endif
+        }
+
         void DrawTrialPrompt(float width,float height)
         {
             DeployFill(new Rect(0,0,width,height),new Color(0,0,0,.58f));
@@ -248,7 +257,7 @@ namespace AshLan
                 {
                     trialPrompt=false;
                     inspectedHero=null;
-                    LaunchDeployment(true,duke:i==1);
+                    SelectTrial(i==1);
                 }
                 GUI.enabled=enabled;
             }
@@ -309,7 +318,7 @@ namespace AshLan
                     if(SkyCommand(primary,"挑战"+profile.name))
                     {
                         inspectedHero=null;
-                        LaunchDeployment(true,duke:profile.id=="duke234");
+                        SelectTrial(profile.id=="duke234");
                     }
                 }
                 return;

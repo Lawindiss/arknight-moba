@@ -48,6 +48,42 @@ public static class CommandFeedbackSmoke
         if(!ok)throw new InvalidOperationException("Command feedback: "+message);
     }
 
+    static void CheckRifleAim(Battlefield field,Action<BattleOrder> note)
+    {
+        var attack=new BattleOrder{type="attack",action="cursorAttack",target="rifleTarget"};
+        float time=2;
+        foreach(string hero in new[]{"exusiai","ray"})
+        {
+            var me=new Unit{id=hero,kind="hero",hero=hero,team="A",alive=true,anim="idle",face=1,range=12,hp=100,maxHp=100};
+            var foe=new Unit{id=attack.target,kind="minion",team="E",role="melee",alive=true,x=-5,anim="idle",hp=50,maxHp=50};
+            void Sync(bool visible=true)
+            {
+                time+=.05f;
+                field.Sync(new Snapshot{time=time,units=visible ? new[]{me,foe} : new[]{me}},"A",me.id);
+            }
+            Sync();
+            var image=GameObject.Find(me.id).GetComponent<SpriteRenderer>();
+            bool Raised()=>image.sprite.name.StartsWith("Attack_",StringComparison.Ordinal);
+            void Aim()
+            {
+                note(attack);
+                note(new BattleOrder{type="move",x=1});
+                field.AnimateOperators(time+.016f);
+            }
+            Aim();
+            Check(Raised() && image.flipX && me.attack188==null && me.x==0,hero+" initial aim only");
+            Sync();
+            Check(!Raised(),hero+" no shot after rejection");
+            me.basicAttackCd199=.1f;
+            Sync();Aim();Check(!Raised(),hero+" cooldown");
+            me.basicAttackCd199=0;
+            foe.x=40;Sync();Aim();Check(!Raised(),hero+" out of range");
+            foe.x=-5;Sync(false);Aim();Check(!Raised(),hero+" hidden");
+            me.stun=.25f;
+            Sync();Aim();Check(!Raised(),hero+" controlled");
+        }
+    }
+
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Isolated batch editor required");
@@ -97,6 +133,7 @@ public static class CommandFeedbackSmoke
             note(move);
             Sync(.25f,2);
             Check(!anchor(view,mini,now,out _,out _),"Rewind cleanup");
+            CheckRifleAim(field,note);
 
             glyphs=(Texture2D)type.GetMethod("BuildCommandGlyphs",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
             Check(glyphs && glyphs.width==3*glyphs.height && !glyphs.isReadable,"Immutable atlas");

@@ -19,6 +19,7 @@ namespace AshLan
         public string draftId;
         public int revision;
         public bool springSkills125;
+        public int balanceRevision;
         public bool udpSnapshots,deltaSnapshots,orderedDeltas,directOffer,fastStart,retryDirect,monitor;
         public int basis;
         public string udpKey;
@@ -66,6 +67,16 @@ namespace AshLan
         // Missing on legacy JSON peers. New framing is enabled only after
         // both sides opt in and the host confirms it in the welcome message.
         const int NumberedProtocol=1;
+        // Presentation capability, not a simulation override. A legacy host
+        // remains authoritative and its snapshots never opt a guest into P0.
+        internal const int BalanceRevision=1;
+        internal bool StandardFive=>!trainingDuel && !choice.hexMode && !choice.training &&
+            TeamSize==5 && (Map=="sanctuary-forest-185" || Map=="summoners-rift-14-1");
+        void CheckBalancePeer(RoomMessage hello)
+        {
+            if(StandardFive && hello.balanceRevision!=BalanceRevision)
+                Received?.Invoke(new RoomMessage{type="balanceMismatch"});
+        }
         // Count completed stream I/O, including four-byte frame headers.
         // Counters belong to the room and survive guest socket replacement.
         long sentBytes,receivedBytes;
@@ -634,7 +645,7 @@ namespace AshLan
                     connection.GetAwaiter().GetResult();
                     var peer=new Peer(joining,this);
                     joining=null;connection=null;peers.Add(peer);
-                    peer.Send(new RoomMessage {springSkills125=true,type=Reconnecting?"resume":"join",name=Reconnecting?null:guestName,
+                    peer.Send(new RoomMessage {springSkills125=true,balanceRevision=BalanceRevision,type=Reconnecting?"resume":"join",name=Reconnecting?null:guestName,
                         map=trainingDuel?TrainingProtocol:null,
                         monitor=!trainingDuel,lobbyEdit=!trainingDuel,retryDirect=tunnel!=null,fastStart=tunnel!=null,directOffer=direct,orderedDeltas=tunnel!=null,deltaSnapshots=!trainingDuel,udpSnapshots=udp!=null,packedSnapshots=true,roomProtocol=NumberedProtocol,ticket=ticket,hero=choice.hero,team=choice.team,summons=choice.summons,unlocked=choice.unlocked,dukeUnlocked=choice.dukeUnlocked});
                 }
@@ -854,6 +865,7 @@ namespace AshLan
                     if(id==null || lastOrders.ContainsKey(id)!=p.numbered)throw new InvalidDataException();
                     p.id=id;
                     Welcome(p);
+                    CheckBalancePeer(m);
                     if(Playing)
                     {
                         var resume=new RoomMessage{type="start",map=Map,view=customMap};
@@ -882,6 +894,7 @@ namespace AshLan
                 Lobby();
                 if(!trainingDuel && !m.springSkills125)
                     Received?.Invoke(new RoomMessage{type="skillMismatch"});
+                else CheckBalancePeer(m);
                 return;
             }
             if(Playing && m.type=="resync" && p.numbered)
@@ -930,7 +943,7 @@ namespace AshLan
             var seat=seats.Find(s=>s.id==peer.id);
             peer.BeginDirect(tickets[peer.id]);
             peer.Send(new RoomMessage {
-                springSkills125=true,retryDirect=peer.retryDirect,directOffer=direct,type="welcome",player=peer.id,map=Map,ticket=tickets[peer.id],fixedTeams=FixedTeams,
+                springSkills125=true,balanceRevision=BalanceRevision,retryDirect=peer.retryDirect,directOffer=direct,type="welcome",player=peer.id,map=Map,ticket=tickets[peer.id],fixedTeams=FixedTeams,
                 team=seat.team,hero=seat.hero,summons=seat.summons,revision=lobbyRevision,
                 lobbyEdit=peer.lobbyEdit,bpEnabled=BpEnabled,
                 teamSize=TeamSize,roomLimit=RoomLimit,monitor=peer.monitor!=null,
@@ -961,7 +974,7 @@ namespace AshLan
             peer.SendFrame(frame,false);
         }
         static readonly HashSet<string> Summoners=new HashSet<string>{"flash","heal","ghost","ignite","exhaust","smite","barrier"};
-        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","skill","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
+        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","wardAttackP0","skill","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
         void Lobby()
         {
             if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,bpEnabled=BpEnabled,revision=lobbyRevision});

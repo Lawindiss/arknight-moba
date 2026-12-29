@@ -1,0 +1,3203 @@
+[
+  {
+    "digests": {
+      "core": "47627afe9b78",
+      "draft": "a3f0270c24d5",
+      "studio": "4bb216aec5e3",
+      "bridge": "33a6ccc9decc",
+      "spring": "25d52c7653bf",
+      "config": "05204828929e"
+    },
+    "buildings": [
+      {
+        "map": "sanctuary-forest-185",
+        "states": 4096,
+        "checks": 26624,
+        "falseOpen": 2926,
+        "falseClosed": 264,
+        "initiallyOpen": [
+          "towerA2",
+          "towerA5",
+          "towerA6",
+          "towerA7",
+          "towerA10",
+          "towerE2",
+          "towerE5",
+          "towerE6",
+          "towerE7",
+          "towerE10"
+        ]
+      },
+      {
+        "map": "summoners-rift-14-1",
+        "states": 4096,
+        "checks": 26624,
+        "falseOpen": 2240,
+        "falseClosed": 602,
+        "initiallyOpen": [
+          "towerA2",
+          "towerA5",
+          "towerA7",
+          "towerA10",
+          "towerE2",
+          "towerE5",
+          "towerE6",
+          "towerE10"
+        ]
+      }
+    ],
+    "sight": [
+      {
+        "map": "sanctuary-forest-185",
+        "centers": 30,
+        "invalid": [],
+        "cast": true,
+        "distance": 20.6288,
+        "cooldown": 60
+      },
+      {
+        "map": "summoners-rift-14-1",
+        "centers": 39,
+        "invalid": [
+          "sr-grass-018",
+          "sr-grass-021",
+          "sr-grass-022",
+          "sr-grass-025"
+        ],
+        "cast": true,
+        "distance": 25.7334,
+        "cooldown": 60
+      }
+    ],
+    "ward": [
+      {
+        "hz": 40,
+        "visibleOnTop": true,
+        "bystander": 10,
+        "finisher": 0
+      },
+      {
+        "hz": 20,
+        "visibleOnTop": true,
+        "bystander": 10,
+        "finisher": 0
+      }
+    ],
+    "combat": [
+      {
+        "hz": 40,
+        "tenacity": 0.3,
+        "stun": 1,
+        "afterBarrier": 257.4
+      },
+      {
+        "hz": 20,
+        "tenacity": 0.3,
+        "stun": 1,
+        "afterBarrier": 257.4
+      }
+    ],
+    "tribute": [
+      {
+        "hz": 40,
+        "marks": [
+          417.725,
+          871.475
+        ]
+      },
+      {
+        "hz": 20,
+        "marks": [
+          414.25,
+          864.25
+        ]
+      }
+    ],
+    "support": [
+      {
+        "hz": 40,
+        "normal": 192,
+        "withSupport": 192,
+        "at500": 192
+      },
+      {
+        "hz": 20,
+        "normal": 192,
+        "withSupport": 192.075,
+        "at500": 192.125
+      }
+    ],
+    "ledger": {
+      "digests": {
+        "core": "47627afe9b78",
+        "draft": "a3f0270c24d5",
+        "studio": "4bb216aec5e3",
+        "bridge": "33a6ccc9decc",
+        "spring": "25d52c7653bf",
+        "config": "05204828929e"
+      },
+      "gear": [
+        {
+          "key": "wolf",
+          "gold": 85,
+          "xp": 118.75,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 5,
+          "spawn": 55,
+          "respawn": 135
+        },
+        {
+          "key": "blue",
+          "gold": 90,
+          "xp": 137.5,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 8,
+          "spawn": 55,
+          "respawn": 300
+        },
+        {
+          "key": "gromp",
+          "gold": 90,
+          "xp": 168.75,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 6,
+          "spawn": 67,
+          "respawn": 135
+        },
+        {
+          "key": "raptor",
+          "gold": 75,
+          "xp": 118.75,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 5,
+          "spawn": 55,
+          "respawn": 135
+        },
+        {
+          "key": "red",
+          "gold": 90,
+          "xp": 137.5,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 8,
+          "spawn": 55,
+          "respawn": 300
+        },
+        {
+          "key": "golem",
+          "gold": 100,
+          "xp": 156.25,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 8,
+          "spawn": 67,
+          "respawn": 135
+        },
+        {
+          "key": "crab",
+          "gold": 55,
+          "xp": 125,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 5,
+          "spawn": 175,
+          "respawn": 150
+        },
+        {
+          "key": "dragon",
+          "gold": 75,
+          "xp": 200,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 30,
+          "spawn": 300,
+          "respawn": 300
+        },
+        {
+          "key": "baron",
+          "gold": 250,
+          "xp": 650,
+          "friendGold": 150,
+          "friendXp": 650,
+          "cost": 300,
+          "spawn": 1200,
+          "respawn": 360
+        }
+      ],
+      "plainSix": [
+        530,
+        670,
+        0,
+        0,
+        40
+      ],
+      "gearSix": [
+        530,
+        837.5,
+        0,
+        0,
+        40
+      ],
+      "pairSix": [
+        530,
+        418.75,
+        48,
+        418.75,
+        40
+      ],
+      "auto": [
+        [
+          "crownslayer",
+          "arena_2022+arena_1052",
+          0,
+          false
+        ],
+        [
+          "texas2",
+          "arena_2022+arena_1052",
+          0,
+          false
+        ],
+        [
+          "gladiia",
+          "arena_1001",
+          350,
+          false
+        ],
+        [
+          "ines",
+          "arena_1001+arena_2022",
+          100,
+          false
+        ],
+        [
+          "mlynar",
+          "arena_1001+arena_2022",
+          100,
+          false
+        ],
+        [
+          "ascln",
+          "arena_1001+arena_2022",
+          100,
+          false
+        ],
+        [
+          "bagpipe",
+          "arena_1001",
+          350,
+          false
+        ],
+        [
+          "zuole",
+          "arena_1001",
+          350,
+          false
+        ],
+        [
+          "chen",
+          "arena_1001",
+          350,
+          false
+        ],
+        [
+          "viviana",
+          "arena_1001",
+          350,
+          false
+        ],
+        [
+          "ray",
+          "arena_1001+arena_1042",
+          100,
+          false
+        ],
+        [
+          "skadi",
+          "arena_1001",
+          350,
+          false
+        ]
+      ],
+      "builtIn": []
+    },
+    "wolf": [
+      {
+        "hero": "crownslayer",
+        "starter": false,
+        "buy": [
+          "arena_2022",
+          "arena_1052"
+        ],
+        "startGold": 0,
+        "seconds": 16.225,
+        "hpPct": 77.6724,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "crownslayer",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 12.55,
+        "hpPct": 91.1897,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "texas2",
+        "starter": false,
+        "buy": [
+          "arena_2022",
+          "arena_1052"
+        ],
+        "startGold": 0,
+        "seconds": 17.325,
+        "hpPct": 71.6514,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "texas2",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.65,
+        "hpPct": 88.7339,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "gladiia",
+        "starter": false,
+        "buy": [
+          "arena_1001"
+        ],
+        "startGold": 350,
+        "seconds": 15.8,
+        "hpPct": 95.9939,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "gladiia",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 11.9,
+        "hpPct": 100,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ines",
+        "starter": false,
+        "buy": [
+          "arena_1001",
+          "arena_2022"
+        ],
+        "startGold": 100,
+        "seconds": 14.45,
+        "hpPct": 78.9091,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "ines",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.925,
+        "hpPct": 95.6364,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "mlynar",
+        "starter": false,
+        "buy": [
+          "arena_1001",
+          "arena_2022"
+        ],
+        "startGold": 100,
+        "seconds": 14.05,
+        "hpPct": 69.6996,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "mlynar",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.3,
+        "hpPct": 86.5962,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ascln",
+        "starter": false,
+        "buy": [
+          "arena_1001",
+          "arena_2022"
+        ],
+        "startGold": 100,
+        "seconds": 13.525,
+        "hpPct": 81.2963,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "ascln",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.45,
+        "hpPct": 95.2222,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "bagpipe",
+        "starter": false,
+        "buy": [
+          "arena_1001"
+        ],
+        "startGold": 350,
+        "seconds": 14.875,
+        "hpPct": 81.6949,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "bagpipe",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 11.2,
+        "hpPct": 94.9492,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "zuole",
+        "starter": false,
+        "buy": [
+          "arena_1001"
+        ],
+        "startGold": 350,
+        "seconds": 17.675,
+        "hpPct": 89.3561,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "zuole",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 12.675,
+        "hpPct": 100,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "chen",
+        "starter": false,
+        "buy": [
+          "arena_1001"
+        ],
+        "startGold": 350,
+        "seconds": 13.925,
+        "hpPct": 81.5385,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "chen",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.175,
+        "hpPct": 97.4872,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "viviana",
+        "starter": false,
+        "buy": [
+          "arena_1001"
+        ],
+        "startGold": 350,
+        "seconds": 18.375,
+        "hpPct": 78.7402,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "viviana",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.175,
+        "hpPct": 94.063,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ray",
+        "starter": false,
+        "buy": [
+          "arena_1001",
+          "arena_1042"
+        ],
+        "startGold": 100,
+        "seconds": 12.05,
+        "hpPct": 81.3725,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "ray",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 8.325,
+        "hpPct": 96.0392,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "skadi",
+        "starter": false,
+        "buy": [
+          "arena_1001"
+        ],
+        "startGold": 350,
+        "seconds": 17.2,
+        "hpPct": 74.6087,
+        "smite": true,
+        "xp": 95,
+        "stacks": 0
+      },
+      {
+        "hero": "skadi",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.3,
+        "hpPct": 90.9565,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      }
+    ],
+    "march": [
+      {
+        "digests": {
+          "core": "47627afe9b78",
+          "draft": "a3f0270c24d5",
+          "studio": "4bb216aec5e3",
+          "bridge": "33a6ccc9decc",
+          "spring": "25d52c7653bf",
+          "config": "05204828929e"
+        },
+        "map": "summoners-rift-14-1",
+        "hz": 20,
+        "mode": "live",
+        "end": 310.001,
+        "waves": [
+          7.001,
+          33.001,
+          59.001,
+          85.001,
+          111.001,
+          137.001,
+          163.001,
+          189.001,
+          215.001,
+          241.001,
+          267.001,
+          293.001
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "stalls": 21,
+        "worst": 303,
+        "top": [
+          [
+            1,
+            "m13",
+            "Emid",
+            303,
+            [
+              64.162,
+              68.236,
+              "towerE3",
+              2.637
+            ]
+          ],
+          [
+            1,
+            "m10",
+            "Amid",
+            292.05,
+            [
+              -25.25,
+              -23.046,
+              "towerA5",
+              2.485
+            ]
+          ],
+          [
+            2,
+            "m37",
+            "Emid",
+            277,
+            [
+              64.162,
+              68.252,
+              "towerE3",
+              2.648
+            ]
+          ],
+          [
+            3,
+            "m61",
+            "Emid",
+            225,
+            [
+              64.162,
+              68.249,
+              "towerE3",
+              2.646
+            ]
+          ],
+          [
+            4,
+            "m88",
+            "Emid",
+            199,
+            [
+              64.163,
+              68.24,
+              "towerE3",
+              2.641
+            ]
+          ]
+        ],
+        "overtaken": 14,
+        "neverPassed": 11,
+        "reversed": 0,
+        "maxReverse": 0,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 209,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m1",
+            7.451,
+            -54.227,
+            -100.176
+          ]
+        },
+        "traces": [
+          {
+            "id": "m10",
+            "lane": "Amid",
+            "role": "melee",
+            "wave": 1,
+            "byWave": 2,
+            "at": 44.101,
+            "age": 37.1,
+            "x": -25.251,
+            "z": -23.046,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 26.15,
+            "triggers": 0
+          },
+          {
+            "id": "m13",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 1,
+            "byWave": 2,
+            "at": 44.351,
+            "age": 37.35,
+            "x": 64.162,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 37.35,
+            "triggers": 0
+          },
+          {
+            "id": "m37",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 2,
+            "byWave": 3,
+            "at": 70.351,
+            "age": 37.35,
+            "x": 64.162,
+            "z": 68.252,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 37.35,
+            "triggers": 0
+          },
+          {
+            "id": "m61",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 3,
+            "byWave": 4,
+            "at": 96.351,
+            "age": 37.35,
+            "x": 64.162,
+            "z": 68.249,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 25.95,
+            "triggers": 0
+          },
+          {
+            "id": "m66",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 3,
+            "byWave": 4,
+            "at": 105.751,
+            "age": 46.75,
+            "x": -102.319,
+            "z": 60.806,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.65,
+            "triggers": 0
+          },
+          {
+            "id": "m88",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 4,
+            "byWave": 5,
+            "at": 122.451,
+            "age": 37.45,
+            "x": 64.163,
+            "z": 68.24,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 25.95,
+            "triggers": 0
+          },
+          {
+            "id": "m117",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 5,
+            "byWave": 6,
+            "at": 148.351,
+            "age": 37.35,
+            "x": 64.163,
+            "z": 68.265,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 37.35,
+            "triggers": 0
+          },
+          {
+            "id": "m122",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 5,
+            "byWave": 6,
+            "at": 157.751,
+            "age": 46.75,
+            "x": -102.316,
+            "z": 60.795,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.65,
+            "triggers": 0
+          },
+          {
+            "id": "m148",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 6,
+            "byWave": 7,
+            "at": 174.451,
+            "age": 37.45,
+            "x": 64.162,
+            "z": 68.249,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 25.95,
+            "triggers": 0
+          },
+          {
+            "id": "m174",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 7,
+            "byWave": 8,
+            "at": 200.351,
+            "age": 37.35,
+            "x": 64.162,
+            "z": 68.249,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 25.95,
+            "triggers": 0
+          },
+          {
+            "id": "m179",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 7,
+            "byWave": 8,
+            "at": 209.601,
+            "age": 46.6,
+            "x": -101.035,
+            "z": 58.132,
+            "target": "m185",
+            "firstTarget": 208.301,
+            "targetSeconds": 1.35,
+            "maxIdle": 23.65,
+            "triggers": 0
+          },
+          {
+            "id": "m212",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 8,
+            "byWave": 9,
+            "at": 227.451,
+            "age": 38.45,
+            "x": 64.162,
+            "z": 68.249,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 25.95,
+            "triggers": 0
+          },
+          {
+            "id": "m238",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 9,
+            "byWave": 10,
+            "at": 252.351,
+            "age": 37.35,
+            "x": 64.162,
+            "z": 68.249,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 25.95,
+            "triggers": 0
+          },
+          {
+            "id": "m243",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 9,
+            "byWave": 10,
+            "at": 261.751,
+            "age": 46.75,
+            "x": -102.319,
+            "z": 60.806,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.65,
+            "triggers": 0
+          }
+        ],
+        "unpassedWithTargetHistory": 0,
+        "unpassedUnengaged": [
+          [
+            "m10",
+            "Amid",
+            -25.25,
+            -23.046,
+            5,
+            292.05,
+            0
+          ],
+          [
+            "m13",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            303,
+            0
+          ],
+          [
+            "m37",
+            "Emid",
+            64.162,
+            68.252,
+            1,
+            277,
+            0
+          ],
+          [
+            "m61",
+            "Emid",
+            64.162,
+            68.249,
+            1,
+            225,
+            0
+          ],
+          [
+            "m88",
+            "Emid",
+            64.163,
+            68.24,
+            1,
+            199,
+            0
+          ],
+          [
+            "m117",
+            "Emid",
+            64.163,
+            68.265,
+            1,
+            199,
+            0
+          ],
+          [
+            "m148",
+            "Emid",
+            64.162,
+            68.249,
+            1,
+            147,
+            0
+          ],
+          [
+            "m174",
+            "Emid",
+            64.162,
+            68.249,
+            1,
+            121,
+            0
+          ],
+          [
+            "m212",
+            "Emid",
+            64.162,
+            68.249,
+            1,
+            95,
+            0
+          ],
+          [
+            "m238",
+            "Emid",
+            64.162,
+            68.249,
+            1,
+            69,
+            0
+          ],
+          [
+            "m271",
+            "Emid",
+            64.162,
+            68.249,
+            1,
+            43,
+            0
+          ]
+        ]
+      },
+      {
+        "digests": {
+          "core": "47627afe9b78",
+          "draft": "a3f0270c24d5",
+          "studio": "4bb216aec5e3",
+          "bridge": "33a6ccc9decc",
+          "spring": "25d52c7653bf",
+          "config": "05204828929e"
+        },
+        "map": "summoners-rift-14-1",
+        "hz": 40,
+        "mode": "live",
+        "end": 310,
+        "waves": [
+          7,
+          33.025,
+          59.05,
+          85.075,
+          111.1,
+          137.125,
+          163.15,
+          189.175,
+          215.2,
+          241.225,
+          267.25,
+          293.275
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          5,
+          5,
+          6,
+          4,
+          3,
+          5,
+          5,
+          5,
+          4,
+          4
+        ],
+        "stalls": 46,
+        "worst": 303,
+        "top": [
+          [
+            1,
+            "m13",
+            "Emid",
+            303,
+            [
+              64.162,
+              68.236,
+              "towerE3",
+              2.637
+            ]
+          ],
+          [
+            1,
+            "m15",
+            "Emid",
+            300.875,
+            [
+              55.087,
+              67.432,
+              "towerE3",
+              7.185
+            ]
+          ],
+          [
+            2,
+            "m37",
+            "Emid",
+            250.95,
+            [
+              64.162,
+              68.236,
+              "towerE3",
+              2.637
+            ]
+          ],
+          [
+            3,
+            "m70",
+            "Emid",
+            250.475,
+            [
+              64.162,
+              68.236,
+              "towerE3",
+              2.637
+            ]
+          ],
+          [
+            1,
+            "m10",
+            "Amid",
+            228.375,
+            [
+              -25.249,
+              -23.046,
+              "towerA5",
+              2.484
+            ]
+          ]
+        ],
+        "overtaken": 33,
+        "neverPassed": 23,
+        "reversed": 0,
+        "maxReverse": 0,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 209,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m1",
+            7.45,
+            -54.299,
+            -100.087
+          ]
+        },
+        "traces": [
+          {
+            "id": "m13",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 1,
+            "byWave": 2,
+            "at": 44.3,
+            "age": 37.3,
+            "x": 64.162,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 37.3,
+            "triggers": 0
+          },
+          {
+            "id": "m15",
+            "lane": "Emid",
+            "role": "ranged",
+            "wave": 1,
+            "byWave": 2,
+            "at": 44.3,
+            "age": 37.3,
+            "x": 55.087,
+            "z": 67.432,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 35.175,
+            "triggers": 0
+          },
+          {
+            "id": "m10",
+            "lane": "Amid",
+            "role": "melee",
+            "wave": 1,
+            "byWave": 2,
+            "at": 44.85,
+            "age": 37.85,
+            "x": -25.25,
+            "z": -23.047,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 27.1,
+            "triggers": 0
+          },
+          {
+            "id": "m8",
+            "lane": "Etop",
+            "role": "siege",
+            "wave": 1,
+            "byWave": 2,
+            "at": 54.2,
+            "age": 47.2,
+            "x": 99.798,
+            "z": -59.645,
+            "target": null,
+            "firstTarget": 52,
+            "targetSeconds": 1,
+            "maxIdle": 23.875,
+            "triggers": 0
+          },
+          {
+            "id": "m34",
+            "lane": "Amid",
+            "role": "melee",
+            "wave": 2,
+            "byWave": 3,
+            "at": 70.55,
+            "age": 37.525,
+            "x": -26.978,
+            "z": -19,
+            "target": null,
+            "firstTarget": 45.225,
+            "targetSeconds": 0.15,
+            "maxIdle": 24.4,
+            "triggers": 0
+          },
+          {
+            "id": "m37",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 2,
+            "byWave": 3,
+            "at": 71.225,
+            "age": 38.2,
+            "x": 64.164,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 26,
+            "triggers": 0
+          },
+          {
+            "id": "m42",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 2,
+            "byWave": 3,
+            "at": 80.75,
+            "age": 47.725,
+            "x": -97.918,
+            "z": 48.539,
+            "target": "m47",
+            "firstTarget": 78.05,
+            "targetSeconds": 2.225,
+            "maxIdle": 23.4,
+            "triggers": 0
+          },
+          {
+            "id": "m67",
+            "lane": "Amid",
+            "role": "melee",
+            "wave": 3,
+            "byWave": 4,
+            "at": 96.25,
+            "age": 37.2,
+            "x": -28.517,
+            "z": -22.056,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 26.625,
+            "triggers": 0
+          },
+          {
+            "id": "m70",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 3,
+            "byWave": 4,
+            "at": 96.45,
+            "age": 37.4,
+            "x": 64.162,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 36.925,
+            "triggers": 0
+          },
+          {
+            "id": "m72",
+            "lane": "Emid",
+            "role": "ranged",
+            "wave": 3,
+            "byWave": 4,
+            "at": 96.45,
+            "age": 37.4,
+            "x": 53.371,
+            "z": 70.393,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 35.275,
+            "triggers": 0
+          },
+          {
+            "id": "m65",
+            "lane": "Etop",
+            "role": "siege",
+            "wave": 3,
+            "byWave": 4,
+            "at": 105.85,
+            "age": 46.8,
+            "x": 99.543,
+            "z": -55.714,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.975,
+            "triggers": 0
+          },
+          {
+            "id": "m106",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 4,
+            "byWave": 5,
+            "at": 123.275,
+            "age": 38.2,
+            "x": 64.163,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 38.2,
+            "triggers": 0
+          },
+          {
+            "id": "m111",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 4,
+            "byWave": 5,
+            "at": 131.725,
+            "age": 46.65,
+            "x": -98.118,
+            "z": 50.705,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.4,
+            "triggers": 0
+          },
+          {
+            "id": "m117",
+            "lane": "Ebot",
+            "role": "siege",
+            "wave": 4,
+            "byWave": 5,
+            "at": 135,
+            "age": 49.925,
+            "x": 48.193,
+            "z": 97.667,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 25.75,
+            "triggers": 0
+          },
+          {
+            "id": "m138",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 5,
+            "byWave": 6,
+            "at": 148.525,
+            "age": 37.425,
+            "x": 64.162,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 36.95,
+            "triggers": 0
+          },
+          {
+            "id": "m140",
+            "lane": "Emid",
+            "role": "ranged",
+            "wave": 5,
+            "byWave": 6,
+            "at": 148.525,
+            "age": 37.425,
+            "x": 56.816,
+            "z": 70.396,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 35.875,
+            "triggers": 0
+          },
+          {
+            "id": "m133",
+            "lane": "Etop",
+            "role": "siege",
+            "wave": 5,
+            "byWave": 6,
+            "at": 158.125,
+            "age": 47.025,
+            "x": 102.465,
+            "z": -58.261,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.875,
+            "triggers": 0
+          },
+          {
+            "id": "m174",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 6,
+            "byWave": 7,
+            "at": 175.35,
+            "age": 38.225,
+            "x": 64.164,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 26,
+            "triggers": 0
+          },
+          {
+            "id": "m179",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 6,
+            "byWave": 7,
+            "at": 183.775,
+            "age": 46.65,
+            "x": -98.118,
+            "z": 50.705,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.4,
+            "triggers": 0
+          },
+          {
+            "id": "m185",
+            "lane": "Ebot",
+            "role": "siege",
+            "wave": 6,
+            "byWave": 7,
+            "at": 184.725,
+            "age": 47.6,
+            "x": 51.165,
+            "z": 99.731,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 45.25,
+            "triggers": 0
+          },
+          {
+            "id": "m209",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 7,
+            "byWave": 8,
+            "at": 200.675,
+            "age": 37.525,
+            "x": 64.162,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 37.05,
+            "triggers": 0
+          },
+          {
+            "id": "m211",
+            "lane": "Emid",
+            "role": "ranged",
+            "wave": 7,
+            "byWave": 8,
+            "at": 200.675,
+            "age": 37.525,
+            "x": 51.643,
+            "z": 73.537,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 35.3,
+            "triggers": 0
+          },
+          {
+            "id": "m204",
+            "lane": "Etop",
+            "role": "siege",
+            "wave": 7,
+            "byWave": 8,
+            "at": 210.175,
+            "age": 47.025,
+            "x": 102.465,
+            "z": -58.261,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.875,
+            "triggers": 0
+          },
+          {
+            "id": "m218",
+            "lane": "Ebot",
+            "role": "melee",
+            "wave": 7,
+            "byWave": 8,
+            "at": 214.125,
+            "age": 50.975,
+            "x": -63.479,
+            "z": 105.86,
+            "target": null,
+            "firstTarget": 205.15,
+            "targetSeconds": 7.85,
+            "maxIdle": 24.425,
+            "triggers": 0
+          },
+          {
+            "id": "m220",
+            "lane": "Ebot",
+            "role": "siege",
+            "wave": 7,
+            "byWave": 8,
+            "at": 214.125,
+            "age": 50.975,
+            "x": 48.192,
+            "z": 91.88,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 47.625,
+            "triggers": 0
+          },
+          {
+            "id": "m246",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 8,
+            "byWave": 9,
+            "at": 227.4,
+            "age": 38.225,
+            "x": 64.164,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 26,
+            "triggers": 0
+          },
+          {
+            "id": "m251",
+            "lane": "Abot",
+            "role": "melee",
+            "wave": 8,
+            "byWave": 9,
+            "at": 235.825,
+            "age": 46.65,
+            "x": -98.118,
+            "z": 50.705,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.4,
+            "triggers": 0
+          },
+          {
+            "id": "m256",
+            "lane": "Ebot",
+            "role": "ranged",
+            "wave": 8,
+            "byWave": 9,
+            "at": 238.3,
+            "age": 49.125,
+            "x": 50.349,
+            "z": 94.7,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 47.175,
+            "triggers": 0
+          },
+          {
+            "id": "m257",
+            "lane": "Ebot",
+            "role": "siege",
+            "wave": 8,
+            "byWave": 9,
+            "at": 238.3,
+            "age": 49.125,
+            "x": 53.283,
+            "z": 96.704,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 47.05,
+            "triggers": 0
+          },
+          {
+            "id": "m293",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 9,
+            "byWave": 10,
+            "at": 253.725,
+            "age": 38.525,
+            "x": 64.163,
+            "z": 68.236,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 38.05,
+            "triggers": 0
+          },
+          {
+            "id": "m295",
+            "lane": "Emid",
+            "role": "ranged",
+            "wave": 9,
+            "byWave": 10,
+            "at": 253.725,
+            "age": 38.525,
+            "x": 55.051,
+            "z": 73.326,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 36.825,
+            "triggers": 0
+          },
+          {
+            "id": "m288",
+            "lane": "Etop",
+            "role": "siege",
+            "wave": 9,
+            "byWave": 10,
+            "at": 262.225,
+            "age": 47.025,
+            "x": 102.465,
+            "z": -58.261,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 23.875,
+            "triggers": 0
+          },
+          {
+            "id": "m304",
+            "lane": "Ebot",
+            "role": "siege",
+            "wave": 9,
+            "byWave": 10,
+            "at": 267.4,
+            "age": 52.2,
+            "x": 55.5,
+            "z": 99.689,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 50.6,
+            "triggers": 0
+          }
+        ],
+        "unpassedWithTargetHistory": 1,
+        "unpassedUnengaged": [
+          [
+            "m13",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            303,
+            0
+          ],
+          [
+            "m15",
+            "Emid",
+            55.087,
+            67.432,
+            2,
+            300.875,
+            0
+          ],
+          [
+            "m37",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            250.95,
+            0
+          ],
+          [
+            "m70",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            250.475,
+            0
+          ],
+          [
+            "m72",
+            "Emid",
+            53.363,
+            70.363,
+            2,
+            197.6,
+            0
+          ],
+          [
+            "m106",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            224.925,
+            0
+          ],
+          [
+            "m117",
+            "Ebot",
+            48.191,
+            97.528,
+            3,
+            195.975,
+            0
+          ],
+          [
+            "m138",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            198.425,
+            0
+          ],
+          [
+            "m140",
+            "Emid",
+            56.767,
+            70.388,
+            2,
+            197.35,
+            0
+          ],
+          [
+            "m174",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            146.85,
+            0
+          ],
+          [
+            "m185",
+            "Ebot",
+            51.161,
+            99.736,
+            4,
+            170.525,
+            0
+          ],
+          [
+            "m209",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            146.375,
+            0
+          ],
+          [
+            "m211",
+            "Emid",
+            51.643,
+            73.468,
+            2,
+            144.625,
+            0
+          ],
+          [
+            "m220",
+            "Ebot",
+            48.191,
+            91.878,
+            3,
+            143.5,
+            0
+          ],
+          [
+            "m246",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            94.8,
+            0
+          ],
+          [
+            "m256",
+            "Ebot",
+            50.344,
+            94.701,
+            3,
+            118.875,
+            0
+          ],
+          [
+            "m257",
+            "Ebot",
+            53.277,
+            96.701,
+            3,
+            118.75,
+            0
+          ],
+          [
+            "m293",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            94.325,
+            0
+          ],
+          [
+            "m295",
+            "Emid",
+            55.046,
+            73.321,
+            2,
+            93.1,
+            0
+          ],
+          [
+            "m304",
+            "Ebot",
+            55.5,
+            99.689,
+            1,
+            93.2,
+            0
+          ],
+          [
+            "m332",
+            "Emid",
+            64.162,
+            68.236,
+            1,
+            42.75,
+            0
+          ],
+          [
+            "m343",
+            "Ebot",
+            49.056,
+            88.154,
+            2,
+            65.375,
+            0
+          ]
+        ]
+      },
+      {
+        "digests": {
+          "core": "47627afe9b78",
+          "draft": "a3f0270c24d5",
+          "studio": "4bb216aec5e3",
+          "bridge": "33a6ccc9decc",
+          "spring": "25d52c7653bf",
+          "config": "05204828929e"
+        },
+        "map": "sanctuary-forest-185",
+        "hz": 20,
+        "mode": "live",
+        "end": 310.001,
+        "waves": [
+          7.001,
+          33.001,
+          59.001,
+          85.001,
+          111.001,
+          137.001,
+          163.001,
+          189.001,
+          215.001,
+          241.001,
+          267.001,
+          293.001
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stalls": 0,
+        "worst": 1.05,
+        "top": [],
+        "overtaken": 0,
+        "neverPassed": 28,
+        "reversed": 0,
+        "maxReverse": 0,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 262,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m5",
+            7.451,
+            134.67,
+            72.117
+          ]
+        },
+        "traces": [],
+        "unpassedWithTargetHistory": 28,
+        "unpassedUnengaged": []
+      },
+      {
+        "digests": {
+          "core": "47627afe9b78",
+          "draft": "a3f0270c24d5",
+          "studio": "4bb216aec5e3",
+          "bridge": "33a6ccc9decc",
+          "spring": "25d52c7653bf",
+          "config": "05204828929e"
+        },
+        "map": "sanctuary-forest-185",
+        "hz": 40,
+        "mode": "live",
+        "end": 310,
+        "waves": [
+          7,
+          33.025,
+          59.05,
+          85.075,
+          111.1,
+          137.125,
+          163.15,
+          189.175,
+          215.2,
+          241.225,
+          267.25,
+          293.275
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          2,
+          0,
+          1,
+          0,
+          2,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "stalls": 8,
+        "worst": 301.45,
+        "top": [
+          [
+            1,
+            "m15",
+            "Emid",
+            301.45,
+            [
+              96.017,
+              95.83,
+              "towerE3",
+              2.637
+            ]
+          ],
+          [
+            6,
+            "m143",
+            "Emid",
+            104.05,
+            [
+              30.542,
+              25.386,
+              "towerE5",
+              2.893
+            ]
+          ],
+          [
+            5,
+            "m116",
+            "Emid",
+            25.4,
+            [
+              98,
+              98.644,
+              "towerE3",
+              6.043
+            ]
+          ],
+          [
+            7,
+            "m173",
+            "Abot",
+            24.5,
+            [
+              -135.07,
+              -73.265,
+              "towerA0",
+              3.144
+            ]
+          ],
+          [
+            9,
+            "m235",
+            "Abot",
+            24.5,
+            [
+              -135.07,
+              -73.265,
+              "towerA0",
+              3.144
+            ]
+          ]
+        ],
+        "overtaken": 5,
+        "neverPassed": 13,
+        "reversed": 0,
+        "maxReverse": 0,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 265,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m17",
+            7.4,
+            -140.342,
+            -72.485
+          ]
+        },
+        "traces": [
+          {
+            "id": "m15",
+            "lane": "Emid",
+            "role": "ranged",
+            "wave": 1,
+            "byWave": 2,
+            "at": 51.625,
+            "age": 44.625,
+            "x": 96.017,
+            "z": 95.83,
+            "target": null,
+            "firstTarget": null,
+            "targetSeconds": 0,
+            "maxIdle": 43.075,
+            "triggers": 0
+          },
+          {
+            "id": "m19",
+            "lane": "Abot",
+            "role": "ranged",
+            "wave": 1,
+            "byWave": 2,
+            "at": 62.125,
+            "age": 55.125,
+            "x": -131.839,
+            "z": 91.308,
+            "target": "m24",
+            "firstTarget": 60.85,
+            "targetSeconds": 1.3,
+            "maxIdle": 24.5,
+            "triggers": 0
+          },
+          {
+            "id": "m69",
+            "lane": "Abot",
+            "role": "ranged",
+            "wave": 3,
+            "byWave": 4,
+            "at": 122.2,
+            "age": 63.15,
+            "x": -134.257,
+            "z": 80.87,
+            "target": null,
+            "firstTarget": 110.6,
+            "targetSeconds": 10.95,
+            "maxIdle": 24.5,
+            "triggers": 0
+          },
+          {
+            "id": "m93",
+            "lane": "Abot",
+            "role": "ranged",
+            "wave": 4,
+            "byWave": 5,
+            "at": 141.25,
+            "age": 56.175,
+            "x": -134.503,
+            "z": 90.006,
+            "target": "m97",
+            "firstTarget": 110.975,
+            "targetSeconds": 29.075,
+            "maxIdle": 0.65,
+            "triggers": 0
+          },
+          {
+            "id": "m143",
+            "lane": "Emid",
+            "role": "melee",
+            "wave": 6,
+            "byWave": 7,
+            "at": 181.525,
+            "age": 44.4,
+            "x": 30.637,
+            "z": 25.563,
+            "target": "m141",
+            "firstTarget": 180.625,
+            "targetSeconds": 0.4,
+            "maxIdle": 26.825,
+            "triggers": 0
+          }
+        ],
+        "unpassedWithTargetHistory": 12,
+        "unpassedUnengaged": [
+          [
+            "m15",
+            "Emid",
+            96.017,
+            95.83,
+            1,
+            301.45,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "digests": {
+      "core": "6432aad184c8",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "7f00112a730f",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "buildings": [
+      {
+        "map": "sanctuary-forest-185",
+        "states": 4096,
+        "checks": 26624,
+        "falseOpen": 0,
+        "falseClosed": 0,
+        "initiallyOpen": [
+          "towerA2",
+          "towerA5",
+          "towerA10",
+          "towerE2",
+          "towerE5",
+          "towerE10"
+        ]
+      },
+      {
+        "map": "summoners-rift-14-1",
+        "states": 4096,
+        "checks": 26624,
+        "falseOpen": 0,
+        "falseClosed": 0,
+        "initiallyOpen": [
+          "towerA2",
+          "towerA5",
+          "towerA10",
+          "towerE2",
+          "towerE5",
+          "towerE10"
+        ]
+      }
+    ],
+    "sight": [
+      {
+        "map": "sanctuary-forest-185",
+        "centers": 30,
+        "invalid": [],
+        "cast": false,
+        "distance": null,
+        "cooldown": 0
+      },
+      {
+        "map": "summoners-rift-14-1",
+        "centers": 39,
+        "invalid": [],
+        "cast": false,
+        "distance": null,
+        "cooldown": 0
+      }
+    ],
+    "ward": [
+      {
+        "hz": 40,
+        "visibleOnTop": false,
+        "bystander": 0,
+        "finisher": 10
+      },
+      {
+        "hz": 20,
+        "visibleOnTop": false,
+        "bystander": 0,
+        "finisher": 10
+      }
+    ],
+    "combat": [
+      {
+        "hz": 40,
+        "tenacity": 0.3,
+        "stun": 0.7,
+        "afterBarrier": 400
+      },
+      {
+        "hz": 20,
+        "tenacity": 0.3,
+        "stun": 0.7,
+        "afterBarrier": 400
+      }
+    ],
+    "tribute": [
+      {
+        "hz": 40,
+        "marks": [
+          414,
+          864
+        ]
+      },
+      {
+        "hz": 20,
+        "marks": [
+          414,
+          864
+        ]
+      }
+    ],
+    "support": [
+      {
+        "hz": 40,
+        "normal": 192,
+        "withSupport": 228,
+        "at500": 252
+      },
+      {
+        "hz": 20,
+        "normal": 192,
+        "withSupport": 228,
+        "at500": 252
+      }
+    ],
+    "ledger": {
+      "digests": {
+        "core": "6432aad184c8",
+        "draft": "20f9f566b38d",
+        "studio": "4bb216aec5e3",
+        "bridge": "7f00112a730f",
+        "spring": "f34a72fa033d",
+        "config": "05204828929e"
+      },
+      "gear": [
+        {
+          "key": "wolf",
+          "gold": 85,
+          "xp": 118.75,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 5,
+          "spawn": 55,
+          "respawn": 135
+        },
+        {
+          "key": "blue",
+          "gold": 90,
+          "xp": 137.5,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 8,
+          "spawn": 55,
+          "respawn": 300
+        },
+        {
+          "key": "gromp",
+          "gold": 90,
+          "xp": 168.75,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 6,
+          "spawn": 67,
+          "respawn": 135
+        },
+        {
+          "key": "raptor",
+          "gold": 75,
+          "xp": 118.75,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 5,
+          "spawn": 55,
+          "respawn": 135
+        },
+        {
+          "key": "red",
+          "gold": 90,
+          "xp": 137.5,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 8,
+          "spawn": 55,
+          "respawn": 300
+        },
+        {
+          "key": "golem",
+          "gold": 100,
+          "xp": 156.25,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 8,
+          "spawn": 67,
+          "respawn": 135
+        },
+        {
+          "key": "crab",
+          "gold": 55,
+          "xp": 125,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 5,
+          "spawn": 175,
+          "respawn": 150
+        },
+        {
+          "key": "dragon",
+          "gold": 75,
+          "xp": 200,
+          "friendGold": 0,
+          "friendXp": 0,
+          "cost": 30,
+          "spawn": 300,
+          "respawn": 300
+        },
+        {
+          "key": "baron",
+          "gold": 250,
+          "xp": 650,
+          "friendGold": 150,
+          "friendXp": 650,
+          "cost": 300,
+          "spawn": 1200,
+          "respawn": 360
+        }
+      ],
+      "plainSix": [
+        530,
+        670,
+        0,
+        0,
+        40
+      ],
+      "gearSix": [
+        530,
+        837.5,
+        0,
+        0,
+        40
+      ],
+      "pairSix": [
+        530,
+        418.75,
+        48,
+        418.75,
+        40
+      ],
+      "auto": [
+        [
+          "crownslayer",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "texas2",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "gladiia",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "ines",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "mlynar",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "ascln",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "bagpipe",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "zuole",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "chen",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "viviana",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "ray",
+          "arena_1103",
+          200,
+          true
+        ],
+        [
+          "skadi",
+          "arena_1103",
+          200,
+          true
+        ]
+      ],
+      "builtIn": []
+    },
+    "wolf": [
+      {
+        "hero": "crownslayer",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 12.35,
+        "hpPct": 91.1897,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "crownslayer",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 12.35,
+        "hpPct": 91.1897,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "texas2",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.575,
+        "hpPct": 88.7339,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "texas2",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.575,
+        "hpPct": 88.7339,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "gladiia",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 11.8,
+        "hpPct": 100,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "gladiia",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 11.8,
+        "hpPct": 100,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ines",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.85,
+        "hpPct": 95.6364,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ines",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.85,
+        "hpPct": 95.6364,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "mlynar",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.2,
+        "hpPct": 87.2832,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "mlynar",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.2,
+        "hpPct": 87.2832,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ascln",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.35,
+        "hpPct": 95.2222,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ascln",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.35,
+        "hpPct": 95.2222,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "bagpipe",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 11.125,
+        "hpPct": 94.9492,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "bagpipe",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 11.125,
+        "hpPct": 94.9492,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "zuole",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 12.6,
+        "hpPct": 100,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "zuole",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 12.6,
+        "hpPct": 100,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "chen",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.1,
+        "hpPct": 97.4872,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "chen",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 10.1,
+        "hpPct": 97.4872,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "viviana",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.1,
+        "hpPct": 94.063,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "viviana",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.1,
+        "hpPct": 94.063,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ray",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 8.05,
+        "hpPct": 96.0392,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "ray",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 8.05,
+        "hpPct": 96.0392,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "skadi",
+        "starter": false,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.15,
+        "hpPct": 90.9565,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      },
+      {
+        "hero": "skadi",
+        "starter": true,
+        "buy": [
+          "arena_1103"
+        ],
+        "startGold": 200,
+        "seconds": 13.15,
+        "hpPct": 90.9565,
+        "smite": true,
+        "xp": 118.75,
+        "stacks": 1
+      }
+    ],
+    "march": [
+      {
+        "digests": {
+          "core": "6432aad184c8",
+          "draft": "20f9f566b38d",
+          "studio": "4bb216aec5e3",
+          "bridge": "7f00112a730f",
+          "spring": "f34a72fa033d",
+          "config": "05204828929e"
+        },
+        "map": "summoners-rift-14-1",
+        "hz": 20,
+        "mode": "live",
+        "end": 310.001,
+        "waves": [
+          7.001,
+          33.001,
+          59.001,
+          85.001,
+          111.001,
+          137.001,
+          163.001,
+          189.001,
+          215.001,
+          241.001,
+          267.001,
+          293.001
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stalls": 0,
+        "worst": 1,
+        "top": [],
+        "overtaken": 0,
+        "neverPassed": 0,
+        "reversed": 10,
+        "maxReverse": 0.285,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 6,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m57",
+            72.551,
+            -15.663,
+            -13.67
+          ]
+        },
+        "traces": [],
+        "unpassedWithTargetHistory": 0,
+        "unpassedUnengaged": []
+      },
+      {
+        "digests": {
+          "core": "6432aad184c8",
+          "draft": "20f9f566b38d",
+          "studio": "4bb216aec5e3",
+          "bridge": "7f00112a730f",
+          "spring": "f34a72fa033d",
+          "config": "05204828929e"
+        },
+        "map": "summoners-rift-14-1",
+        "hz": 40,
+        "mode": "live",
+        "end": 310,
+        "waves": [
+          7,
+          33.025,
+          59.05,
+          85.075,
+          111.1,
+          137.125,
+          163.15,
+          189.175,
+          215.2,
+          241.225,
+          267.25,
+          293.275
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stalls": 0,
+        "worst": 1.075,
+        "top": [],
+        "overtaken": 0,
+        "neverPassed": 0,
+        "reversed": 15,
+        "maxReverse": 0.152,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 2,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m67",
+            108.5,
+            -96.253,
+            82.941
+          ]
+        },
+        "traces": [],
+        "unpassedWithTargetHistory": 0,
+        "unpassedUnengaged": []
+      },
+      {
+        "digests": {
+          "core": "6432aad184c8",
+          "draft": "20f9f566b38d",
+          "studio": "4bb216aec5e3",
+          "bridge": "7f00112a730f",
+          "spring": "f34a72fa033d",
+          "config": "05204828929e"
+        },
+        "map": "sanctuary-forest-185",
+        "hz": 20,
+        "mode": "live",
+        "end": 310.001,
+        "waves": [
+          7.001,
+          33.001,
+          59.001,
+          85.001,
+          111.001,
+          137.001,
+          163.001,
+          189.001,
+          215.001,
+          241.001,
+          267.001,
+          293.001
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stalls": 0,
+        "worst": 1,
+        "top": [],
+        "overtaken": 0,
+        "neverPassed": 22,
+        "reversed": 0,
+        "maxReverse": 0,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 22,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m4",
+            62.001,
+            121.41,
+            -116.309
+          ]
+        },
+        "traces": [],
+        "unpassedWithTargetHistory": 22,
+        "unpassedUnengaged": []
+      },
+      {
+        "digests": {
+          "core": "6432aad184c8",
+          "draft": "20f9f566b38d",
+          "studio": "4bb216aec5e3",
+          "bridge": "7f00112a730f",
+          "spring": "f34a72fa033d",
+          "config": "05204828929e"
+        },
+        "map": "sanctuary-forest-185",
+        "hz": 40,
+        "mode": "live",
+        "end": 310,
+        "waves": [
+          7,
+          33.025,
+          59.05,
+          85.075,
+          111.1,
+          137.125,
+          163.15,
+          189.175,
+          215.2,
+          241.225,
+          267.25,
+          293.275
+        ],
+        "firstTen": 240,
+        "stalledByWave": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stalls": 0,
+        "worst": 1.05,
+        "top": [],
+        "overtaken": 2,
+        "neverPassed": 23,
+        "reversed": 10,
+        "maxReverse": 0.334,
+        "triggers": 0,
+        "helped": 0,
+        "maxTries": 0,
+        "gauges": {
+          "invalidPoint": 0,
+          "invalidSegment": 0,
+          "insideCollision": 0,
+          "routeBack": 0,
+          "routeSkip": 36,
+          "overWalkBudget": 0
+        },
+        "details": {
+          "routeSkip": [
+            "m24",
+            61.975,
+            -121.936,
+            114.521
+          ]
+        },
+        "traces": [
+          {
+            "id": "m118",
+            "lane": "Abot",
+            "role": "ranged",
+            "wave": 5,
+            "byWave": 6,
+            "at": 166.4,
+            "age": 55.3,
+            "x": -131.999,
+            "z": 89.676,
+            "target": "m123",
+            "firstTarget": 136.575,
+            "targetSeconds": 26.925,
+            "maxIdle": 1.05,
+            "triggers": 0
+          },
+          {
+            "id": "m144",
+            "lane": "Abot",
+            "role": "ranged",
+            "wave": 6,
+            "byWave": 7,
+            "at": 191.2,
+            "age": 54.075,
+            "x": -132.451,
+            "z": 92.44,
+            "target": "m149",
+            "firstTarget": 163.975,
+            "targetSeconds": 26.9,
+            "maxIdle": 0.325,
+            "triggers": 0
+          }
+        ],
+        "unpassedWithTargetHistory": 23,
+        "unpassedUnengaged": []
+      }
+    ]
+  }
+]

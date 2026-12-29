@@ -1,14 +1,3 @@
-const AI_POOL167=(function aiPool167(){
- const roles=['top','jungle','mid','bot','support'],disabled=['weedy','amiya'];
- const lanes={top:['gladiia','ulpian','hsguma','mudrock','surtr','zuole','chen','nearl2','viviana','lee','skadi'],jungle:['texas2','gladiia','ines','mlynar','ascln','bagpipe','zuole','chen','viviana','ray','skadi'],mid:['logos','eyja','dionysus','wang','ceobe','gdglow','dusk','amiya','cqbw'],bot:['schwarz','exusiai','typhon','wisdel','cqbw','ceobe','ray'],support:['saria','haruka','silence2','mon3tr','swire2','wang','amiya','magallan','lee']};
- function eligible(heroes){return (Array.isArray(heroes)?heroes:Object.keys(heroes||{})).filter(h=>!disabled.includes(h)&&h!=='theresis'&&h!=='duke234'&&(Array.isArray(heroes)||heroes[h]&&heroes[h].previewOnly!==true&&heroes[h].implemented!==false&&heroes[h].disabled!==true&&heroes[h].excludeFromAIPool!==true));}
- function laneOf(hero){return roles.find(r=>lanes[r].includes(hero))||'mid';}
- function pool(heroes,role,free=null){const all=eligible(heroes).filter(h=>!free||free.includes(h));if(role==='duel')return all;const known=new Set(Object.values(lanes).flat()),choices=all.filter(h=>lanes[role]?.includes(h)||!known.has(h)&&laneOf(h)===role);return choices.length?choices:all;}
- function plannedRoles(heroes,seats,size=5){const plan=[],used=new Set();for(let i=0;i<seats.length;i++){const seat=seats[i],preferred=roles.includes(seat.lane163)?seat.lane163:laneOf(seat.hero),role=!used.has(preferred)?preferred:roles.find(r=>!used.has(r));plan[i]=role||preferred;used.add(plan[i]);}for(let i=seats.length;i<size;i++){const role=roles.find(r=>!used.has(r))||'support';plan[i]=role;used.add(role);}return plan;}
- function quick(heroes,used,index,seats,size){const role=size===1?'duel':plannedRoles(heroes,seats,size)[index],free=eligible(heroes).filter(h=>!used.has(h)),choices=pool(heroes,role,free);return choices.length?choices[Math.floor(Math.random()*choices.length)]:null;}
- function draftRole(seat,seats,hero){const occupied=new Set(seats.filter(s=>s.team===seat.team&&s!==seat&&s.lane163).map(s=>s.lane163));for(const s of seats.filter(s=>s.team===seat.team&&s!==seat&&!s.bot&&!s.hero&&!s.lane163)){const desired=laneOf(s.preferredHero);if(!occupied.has(desired))occupied.add(desired);}const free=roles.filter(r=>!occupied.has(r));return free.find(r=>lanes[r].includes(hero))||free[0]||roles.find(r=>lanes[r].includes(hero))||'support';}
- return{roles,lanes,disabled,eligible,laneOf,pool,plannedRoles,quick,draftRole};
-})();
 ﻿/* 协议版本：客户端与服务端必须一致，见《协议说明.md》 */
 const PROTOCOL=1;
 'use strict';
@@ -19,7 +8,7 @@ function lanStartupLog(message){try{fs.appendFileSync(startupLog,'['+new Date().
 process.on('uncaughtExceptionMonitor',e=>lanStartupLog(e.stack||e.message));
 lanStartupLog('Server loading; pid '+process.pid+'; runtime '+process.version);
 // SELECTION8 SERVER
-const {Match,validateRoster,Balance149k,ReplayStaticPerformance173}=require('./lan-core.cjs');const dir=__dirname,port=Number(process.argv.includes('--port')?process.argv[process.argv.indexOf('--port')+1]:process.env.PORT||8787),config=JSON.parse(fs.readFileSync(path.join(dir,'lan-config.json'),'utf8'));
+const {Match,validateRoster,Balance149k,ReplayStaticPerformance173,AI_POOL167,AI_POOL_P0}=require('./lan-core.cjs');const dir=__dirname,port=Number(process.argv.includes('--port')?process.argv[process.argv.indexOf('--port')+1]:process.env.PORT||8787),config=JSON.parse(fs.readFileSync(path.join(dir,'lan-config.json'),'utf8'));
 // A 5v5 server records the match at 10 Hz while publishing at 20 Hz.
 // The core requests its recording from inside tick(), before the outer
 // combat extensions finish. Record that request at the end of this same
@@ -100,8 +89,9 @@ const createDraft149s=function createDraft149s(options={}) {
  const banTheresisFeedback201=rawPool149x.includes('theresis')&&(Array.isArray(options.heroes)||!!options.heroes?.theresis)&&!options.heroes?.theresis?.disabled&&!options.heroes?.theresis?.previewOnly&&options.heroes?.theresis?.implemented!==false;
  const pool=pickPoolFeedback201.slice();if(banTheresisFeedback201&&!pool.includes('theresis'))pool.push('theresis');if(rawPool149x.includes('duke234')&&!options.heroes?.duke234?.disabled&&!options.heroes?.duke234?.previewOnly&&options.heroes?.duke234?.implemented!==false&&!pool.includes('duke234'))pool.push('duke234');/* FEEDBACK201_UI_BAN_POOL_END */
  const teamSize=options.teamSize===1?1:5,fillAI=options.fillAI!==false;
- const laneRules163=teamSize===5,laneHeroes163=AI_POOL167.lanes;
- function chooseLane163(seat,hero){return AI_POOL167.draftRole(seat,seats,hero);}
+ const draftPool=teamSize===5&&options.balanceP0?AI_POOL_P0:AI_POOL167;
+ const laneRules163=teamSize===5,laneHeroes163=draftPool.lanes;
+ function chooseLane163(seat,hero){return draftPool.draftRole(seat,seats,hero);}
  function setLane163(id,lane){
   const seat=seats.find(s=>s.id===id);if(!laneRules163||!seat||seat.bot||seat.hero)return false;
   if(lane!=='auto'&&!Object.hasOwn(laneHeroes163,lane))return false;
@@ -129,7 +119,7 @@ const createDraft149s=function createDraft149s(options={}) {
    const raw=humans[i],bot=!raw||raw.bot===true,id=raw?.id||'bot'+team+i;
    if(typeof id!=='string'||!id||ids.has(id))throw Error('座位凭据无效');
    ids.add(id);
-   seats.push({id,team,index:i,bot,lane163:AI_POOL167.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,dukeTrialUnlocked:!bot&&(raw?.dukeTrialUnlocked===true||options.heroes?.duke234?.trialUnlocked===true),theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
+   seats.push({id,team,index:i,bot,lane163:draftPool.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,dukeTrialUnlocked:!bot&&(raw?.dukeTrialUnlocked===true||options.heroes?.duke234?.trialUnlocked===true),theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
   }
  }
  if((options.seats||[]).some(s=>s.team!=='A'&&s.team!=='E'))throw Error('请选择蓝方或红方阵营');
@@ -165,8 +155,8 @@ const createDraft149s=function createDraft149s(options={}) {
   /* FEEDBACK201_UI_AUTO_BAN_BEGIN */const free=available().filter(h=>turn.kind!=='ban'||pickPoolFeedback201.includes(h));/* FEEDBACK201_UI_AUTO_BAN_END */
   if(turn.kind==='ban'){const protectedHeroes=seats.filter(s=>s.team===turn.team&&!s.bot).map(s=>s.preferredHero),candidates=free.filter(h=>!protectedHeroes.includes(h));const choices=candidates.length?candidates:free;return choices[Math.floor(random()*choices.length)];}
   const seat=seats.find(s=>s.id===turn.seatId);if(!seat.bot&&free.includes(seat.preferredHero))return seat.preferredHero;
-  const role=laneRules163?(seat.lane163=seat.lane163||chooseLane163(seat,seat.preferredHero)):teamSize===1?'duel':AI_POOL167.roles[seat.index];
-  const choices=AI_POOL167.pool(pool,role,free);return choices[Math.floor(random()*choices.length)];
+  const role=laneRules163?(seat.lane163=seat.lane163||chooseLane163(seat,seat.preferredHero)):teamSize===1?'duel':draftPool.roles[seat.index];
+  const choices=draftPool.pool(pool,role,free);return choices[Math.floor(random()*choices.length)];
  }
  function completeIfReady(){if(phase==='confirm'&&seats.every(s=>s.confirmed)){phase='complete';deadline=0;revision++;}}
  function snapshot(now=clock){

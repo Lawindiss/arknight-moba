@@ -137,6 +137,8 @@ namespace AshLan
             }
             var banner=media.eliminations[media.eliminations.Count-1];
             float y=area.y+(TouchInterface?48:45);
+            float feedRight=TouchInterface ? MobileBattleLayout.SignalButton(area).xMin-6 : area.xMax-8;
+            if(TouchInterface && feedRight-170<area.center.x+146)y=area.y+110;
             for(int i=media.eliminations.Count-1;i>=0;i--)
             {
                 var entry=media.eliminations[i];
@@ -152,7 +154,7 @@ namespace AshLan
                 var edge=entry.ally?(hit.from==LocalId?BattleGold:DockMint):BattleRed;
                 string from=KillActorName(hit.killerHero,hit.from,hit.killerKind);
                 string to=KillActorName(hit.victimHero,hit.to);
-                int reward=PcSettingsSupported && !TouchInterface ? Bounty35.Reward(hit) : 0;
+                int reward=Bounty35.Reward(hit);
                 if(entry==banner && age<2.8f)
                 {
                     float intro=Mathf.Clamp01(age/.18f);
@@ -170,7 +172,17 @@ namespace AshLan
                     continue;
                 }
                 GUI.color=new Color(1,1,1,Mathf.Clamp01((4.2f-age)*4));
-                var row=new Rect(area.xMax-178,y,170,23);
+                var row=new Rect(feedRight-170,y,170,23);
+                if(TouchInterface && battlefield?.Portraits.HudLayout is MobileBattleLayout hud)
+                {
+                    // Keep the feed clear of occupied portrait lock buttons during a fight.
+                    for(int slot=0;slot<Battlefield.PortraitTargets.Capacity;slot++)
+                    {
+                        if(battlefield.Portraits[slot]==null)continue;
+                        var tile=hud.Portrait(slot);
+                        if(row.Overlaps(tile))row.y=tile.yMax+4;
+                    }
+                }
                 Glass(row,DockInk,3);
                 Glass(new Rect(row.x,row.y,3,23),edge,1);
                 if(reward>0)
@@ -179,7 +191,7 @@ namespace AshLan
                     BattleLabel(row,from+"击败"+to+"  +"+reward,killBounty,edge);
                 }
                 else BattleLabel(row,from+"  击败  "+to,killDetail,edge);
-                y+=26;
+                y=row.yMax+3;
             }
             GUI.color=prior;
         }

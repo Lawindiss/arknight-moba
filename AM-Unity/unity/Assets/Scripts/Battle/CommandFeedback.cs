@@ -9,11 +9,49 @@ namespace AshLan
         Vector2 commandGround;
         string commandTarget;
         float commandUntil;
+        bool readyRifle,rifleLeft;
+        float rifleAt;
+
+        // Begin lifting the rifle on input, then let the first authoritative
+        // snapshot take over. A fast attack can fit between two snapshots.
+        void PrepareRifle(BattleOrder order)
+        {
+            var a=followedActor;
+            if(order.action!="cursorAttack" || a?.sheet==null || a.pose.row>1)return;
+            var u=a.unit;
+            if((u.hero!="exusiai" && u.hero!="ray") || !u.alive || u.stun>0 ||
+                u.basicAttackCd199>1e-8f || u.attack188?.phase=="windup")return;
+            var target=LockedEnemy(u,order.target);
+            if(target==null)return;
+            rifleLeft=Mathf.Abs(target.x-u.x)>.05f ? target.x<u.x : u.face<0;
+            rifleAt=Time.unscaledTime;
+            readyRifle=true;
+        }
+
+        void DrawRifleAim(Actor a,ref int row,ref float phase)
+        {
+            if(!readyRifle || row>1 || a.blendDuration>0 || guestMotion?.Active==true)return;
+            float age=Time.unscaledTime-rifleAt;
+            if(age<0 || age>.075f)
+            {
+                readyRifle=false;
+                a.image.flipX=a.stride.Left;
+                return;
+            }
+            // Stay strictly before the firing key until the VM releases it.
+            float limit=Mathf.Max(0,a.sheet.attackPoint-1f/Mathf.Max(1,a.sheet.columns));
+            row=2;
+            phase=limit*Mathf.Clamp01(age/.10f);
+            a.image.flipX=rifleLeft;
+        }
 
         // Acknowledge the local gesture immediately. It never changes the selected
         // unit, moves an actor, or predicts whether the simulation accepts a hit.
         internal void NoteCommand(BattleOrder order)
         {
+            // The stick movement queued immediately behind an attack is for
+            // after release. A different action replaces the aiming gesture.
+            if(order.type!="move")readyRifle=false;
             switch(order.type)
             {
                 case "moveTo":
@@ -27,6 +65,7 @@ namespace AshLan
                         return;
                     }
                     if(order.action!="cursorAttack")attackRangeUntil=Time.unscaledTime+.6f;
+                    else PrepareRifle(order);
                     commandTarget=order.target;
                     break;
                 case "move":

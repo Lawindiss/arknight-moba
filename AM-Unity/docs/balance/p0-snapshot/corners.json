@@ -1,0 +1,295 @@
+[
+  {
+    "digests": {
+      "core": "02fcd9aa17d8",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "runs": [
+      {
+        "hz": 20,
+        "walkers": 460,
+        "passed": 397,
+        "combat": 45,
+        "maxIdle": 14.7,
+        "issues": [
+          {
+            "site": 0,
+            "team": "E",
+            "role": "costVagrant",
+            "wall": "sr-wall-008",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 1.157
+          },
+          {
+            "site": 0,
+            "team": "E",
+            "role": "costSpsbrR",
+            "wall": "sr-wall-008",
+            "idle": 0,
+            "walked": 102.08,
+            "net": 0.648
+          },
+          {
+            "site": 0,
+            "team": "E",
+            "role": "melee",
+            "wall": "sr-wall-008",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 1.157
+          },
+          {
+            "site": 0,
+            "team": "E",
+            "role": "ranged",
+            "wall": "sr-wall-008",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 1.157
+          },
+          {
+            "site": 16,
+            "team": "E",
+            "role": "costVagrant",
+            "wall": "sr-wall-052",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.58
+          },
+          {
+            "site": 16,
+            "team": "E",
+            "role": "costUrchin",
+            "wall": "sr-wall-052",
+            "idle": 14.7,
+            "walked": 78.88,
+            "net": 0.61
+          },
+          {
+            "site": 16,
+            "team": "E",
+            "role": "costSpsbrR",
+            "wall": "sr-wall-052",
+            "idle": 0,
+            "walked": 102.08,
+            "net": 0.643
+          },
+          {
+            "site": 16,
+            "team": "E",
+            "role": "melee",
+            "wall": "sr-wall-052",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.58
+          },
+          {
+            "site": 16,
+            "team": "E",
+            "role": "ranged",
+            "wall": "sr-wall-052",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.58
+          },
+          {
+            "site": 28,
+            "team": "A",
+            "role": "costVagrant",
+            "wall": "sr-wall-076",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.595
+          },
+          {
+            "site": 28,
+            "team": "A",
+            "role": "costSpsbrR",
+            "wall": "sr-wall-076",
+            "idle": 0,
+            "walked": 102.08,
+            "net": 0.649
+          },
+          {
+            "site": 28,
+            "team": "A",
+            "role": "melee",
+            "wall": "sr-wall-076",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.595
+          },
+          {
+            "site": 28,
+            "team": "A",
+            "role": "ranged",
+            "wall": "sr-wall-076",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.595
+          },
+          {
+            "site": 42,
+            "team": "E",
+            "role": "costUrchin",
+            "wall": "sr-wall-050",
+            "idle": 12.15,
+            "walked": 78.88,
+            "net": 0.594
+          },
+          {
+            "site": 45,
+            "team": "A",
+            "role": "costVagrant",
+            "wall": "sr-wall-057",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.582
+          },
+          {
+            "site": 45,
+            "team": "A",
+            "role": "costSpsbrR",
+            "wall": "sr-wall-057",
+            "idle": 0,
+            "walked": 102.08,
+            "net": 1.914
+          },
+          {
+            "site": 45,
+            "team": "A",
+            "role": "melee",
+            "wall": "sr-wall-057",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.582
+          },
+          {
+            "site": 45,
+            "team": "A",
+            "role": "ranged",
+            "wall": "sr-wall-057",
+            "idle": 0,
+            "walked": 92.8,
+            "net": 0.582
+          }
+        ]
+      },
+      {
+        "hz": 40,
+        "walkers": 460,
+        "passed": 410,
+        "combat": 45,
+        "maxIdle": 15.9,
+        "issues": [
+          {
+            "site": 28,
+            "team": "A",
+            "role": "costVagrant",
+            "wall": "sr-wall-076",
+            "idle": 15.9,
+            "walked": 92.8,
+            "net": 0.585
+          },
+          {
+            "site": 28,
+            "team": "A",
+            "role": "costSpsbrR",
+            "wall": "sr-wall-076",
+            "idle": 15.9,
+            "walked": 102.08,
+            "net": 0.64
+          },
+          {
+            "site": 28,
+            "team": "A",
+            "role": "melee",
+            "wall": "sr-wall-076",
+            "idle": 15.9,
+            "walked": 92.8,
+            "net": 0.585
+          },
+          {
+            "site": 28,
+            "team": "A",
+            "role": "ranged",
+            "wall": "sr-wall-076",
+            "idle": 15.9,
+            "walked": 92.8,
+            "net": 0.585
+          },
+          {
+            "site": 42,
+            "team": "E",
+            "role": "costSpsbrR",
+            "wall": "sr-wall-050",
+            "idle": 15.15,
+            "walked": 102.08,
+            "net": 0.386
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "digests": {
+      "core": "ede6535b9c12",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "runs": [
+      {
+        "hz": 20,
+        "walkers": 460,
+        "passed": 415,
+        "combat": 45,
+        "maxIdle": 5.95,
+        "issues": []
+      },
+      {
+        "hz": 40,
+        "walkers": 460,
+        "passed": 415,
+        "combat": 45,
+        "maxIdle": 6.4,
+        "issues": []
+      }
+    ]
+  },
+  {
+    "digests": {
+      "core": "ac98b7a328f8",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "runs": [
+      {
+        "hz": 20,
+        "walkers": 460,
+        "passed": 415,
+        "combat": 45,
+        "maxIdle": 5.95,
+        "issues": []
+      },
+      {
+        "hz": 40,
+        "walkers": 460,
+        "passed": 415,
+        "combat": 45,
+        "maxIdle": 6.4,
+        "issues": []
+      }
+    ]
+  }
+]

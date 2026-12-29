@@ -115,9 +115,20 @@ namespace AshLan
         public int spawnVersion163,level163;
         public bool neutral163;
         public float x, z, hp, maxHp, shield, face, speed, range;
+        public float attackReachP0, rayMarkedReachP0;
+        public int typhonShotsP0;
         public ShieldEquipment equipment160;
         public float TotalShield => hp>0 ? Math.Max(0,shield)+Math.Max(0,equipment160?.magicShield ?? 0) : 0;
-        internal bool protectedObjective;
+        // The authority resolves station prerequisites. Old frames omit the
+        // field and retain the standalone duel renderer's existing flag.
+        public int structureLockP0;
+        [UnityEngine.SerializeField, UnityEngine.Serialization.FormerlySerializedAs("protectedObjective")]
+        bool duelProtected;
+        internal bool protectedObjective
+        {
+            get => duelProtected || structureLockP0>0;
+            set => duelProtected=value;
+        }
         public float mp, maxMp, gold;
         public int level, points, passiveLv, kills, deaths,assists,cs;
         public float respawn, attackDuration153, attackMoveUntil153, basicAttackCd199, stun;
@@ -135,11 +146,21 @@ namespace AshLan
         public bool alive,inner;
     }
     [Serializable] public partial class CombatEvent { public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
+    public partial class CombatEvent
+    {
+        // slot/audioSlot select art and audio. The signed settlement slot is
+        // meaningful only when hitKindP0 is present, including on replays.
+        public string hitKindP0;
+        public int settlementSlotP0;
+        public bool BasicContactP0 => string.IsNullOrEmpty(hitKindP0)
+            ? audioSlot<0 || attackLaunched188 : hitKindP0=="basic" || hitKindP0=="empowered";
+    }
     [Serializable] public class TrialResult { public string winner,source,baseId,playerId; }
     [Serializable] public class TrialState { public string invalidated; public TrialResult completion; }
-    [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end; public int slot,i; public string id,team,owner,hero,kind; }
+    [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end,launchAt; public int slot,i,hp; public string id,team,owner,hero,kind,to; }
     [Serializable] public partial class Snapshot
     {
+        public bool balanceP0;
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;
         public TrialResult dukeCompletion234;

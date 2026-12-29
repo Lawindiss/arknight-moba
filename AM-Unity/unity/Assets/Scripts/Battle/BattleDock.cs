@@ -484,7 +484,13 @@ namespace AshLan
                     (releaseKey!=KeyCode.None?"    ·    松键施放    Esc 取消":desktopSuggestion!=null?"    ·    移动鼠标改向    左键施放":"    ·    左键施放    Esc 取消"):
                     mobileTouches.Dragging || SelfSummoner(AimedSummoner)?"    ·    松开施放":
                     mobileTouches.CapturingSkill?"    ·    拖动瞄准":"    ·    点击目标");
+            if(aiming=="item160" && AimingWardP0 && hint==null)
+                hint=battlefield?.IndicatorHint??(TouchInterface?"选择布眼位置":"选择布眼位置    左键确认    Esc 取消");
             if(aiming=="item160" && hint==null && PcItems30)hint=AimMessage30();
+            if(AimedSummoner=="smite" && me?.gear30?.smiteP0>0 && hint!=null &&
+                hint!=Battlefield.LostAim && hint!="松开取消")
+                hint+="    真伤 "+me.gear30.smiteP0+"    回复 "+(me.gear30.jungleP0>=20?"12%":"8%")+
+                    "    "+Mathf.Min(20,me.gear30.jungleP0)+"/20";
 #if UNITY_STANDALONE_WIN
             if(hint==null && !TouchInterface && aiming==null && me?.NearlWait52>0)
                 hint="耀阳降临    "+ShortTime(me.NearlWait52)+" 秒";
@@ -512,6 +518,8 @@ namespace AshLan
             if(me?.alive==true && (hint==null || recallButton.Contains(Event.current.mousePosition)))
                 hint=RecallNotice(me)??hint;
             if(me!=null && !me.alive)hint=respawnCaption.Get(Mathf.CeilToInt(me.respawn),"等待复活    "," 秒");
+            if(hint==null && aiming==null && me?.alive==true && !dockMenu && localView?.balanceP0==true)
+                hint=battlefield?.BrushCaption34;
             if(hint==null && aiming==null && me?.alive==true && !tactics && !store && !score)
                 hint=RankHint123(me);
             if(nativeRoom?.Reconnecting==true)hint="正在重连房主…";

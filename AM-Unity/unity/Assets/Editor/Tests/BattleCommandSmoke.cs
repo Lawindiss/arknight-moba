@@ -198,6 +198,45 @@ public static class BattleCommandSmoke
             Check(!Key(false,false,1.8f) && !Key(false,false,1.9f),"Release fired a stray swing");
             Check(Key(true,true,2) && !Key(false,true,2.1f,true) && !Key(false,true,2.2f),
                 "Held attack resumed after blocked input");
+            // A retreating cursor should not switch to a minion behind us,
+            // but aiming directly at its body is an intentional switch.
+            view.time=3;
+            Check(Key(true,true,3),"New A press");
+            Call("AttackNearestInRange",area,hover);
+            Check(Next("attack").target==enemy.id,"First kiting target");
+            Call("ApplyBattlePress",1,new Point{x=-6,z=0},null);
+            Next("moveTo");
+            view.time=4;
+            Check(Key(false,true,4),"Held A during retreat");
+            Call("AttackNearestInRange",area,area.center+Vector2.left*125);
+            Check(Next("attack").target==enemy.id,"Steering at empty ground lost the last target");
+            view.time=5;
+            Check(Key(false,true,5),"A after turn");
+            Call("AttackNearestInRange",area,mobPoint);
+            Check(Next("attack").target==minion.id,"Explicit hover failed to change the steering target");
+            Check(!Key(false,false,5.1f),"Release while steering fired an extra attack");
+            player.basicAttackCd199=.18f;
+            Check(Key(true,true,6),"Begin buffered tap");
+            Call("AttackNearestInRange",area,hover);
+            Check(Key(false,false,6.14f),"Short press dropped before first attack");
+            Set("cursorBufferExpires",-1f);
+            player.basicAttackCd199=0;
+            Call("AttackNearestInRange",area,hover);
+            Check(queue.Count==0 && !(bool)Get("pendingCursorAttack"),"Stale tap fired after a stalled snapshot");
+            Call("ResetCursorAttack");
+            // Independent training and duel scenes own a Battlefield without
+            // a local VM snapshot. Use its clock for the same one-shot buffer.
+            Set("localView",null);
+            player.basicAttackCd199=.14f;
+            Call("CursorTarget",area,hover,player.id);
+            Check((bool)Get("pendingCursorAttack"),"Independent duel did not queue A");
+            Call("SteerCursorAttack");
+            view.time+=.15f;
+            player.basicAttackCd199=0;
+            Check((Unit)Call("CursorTarget",area,mobPoint,player.id)==enemy && (bool)Get("resumeBufferedMove"),
+                "Independent duel lost A during steering");
+            Call("ResetCursorAttack");
+            Set("localView",view);
             var self=GameObject.Find("local").transform;
             self.position+=new Vector3(-.34f,0,.15f);
             var tip=Screen(self.position+new Vector3(.3f,0,1.15f));

@@ -430,8 +430,18 @@ function ashSoloBalance123(config) {
     if(!kit)return;
     const q={...kit.q,base:[80,110,140,170,200],cd:[8.5,8,7.5,7,6.5]};
     const e={...kit.e,base:[110,150,190,230,270],cd:[20,19,18,17,16]};
-    const r={...kit.r,shield:.28,cd:[110,95,80]};
-    const skills=n.skills.map((sk,i)=>i<3?{...sk,cd:[q,e,r][i].cd[0]}:sk);
+    const r={...kit.r,shield:config.balanceP0?kit.r.shield:.28,cd:[110,95,80]};
+    const skills=n.skills.map((sk,i)=>{
+        if(i>=3)return sk;
+        const before=[kit.q,kit.e,kit.r][i], live=[q,e,r][i];
+        const result={...sk,cd:live.cd[0]};
+        if(config.balanceP0){
+            result.desc=sk.desc.replace(before.cd.join('/'),live.cd.join('/'));
+            if(i<2)result.desc=result.desc.replace(before.base.join('/'),live.base.join('/'));
+            else result.desc=result.desc.replace(/\d+%最大生命护盾/,Math.round(100*live.shield)+'%最大生命护盾');
+        }
+        return result;
+    });
     config.heroes={...config.heroes,nearl2:{...n,skills,mechanics167:{...kit,q,e,r}}};
 }
 function ashBegin(options,step=.05,entry103=null) {
@@ -495,6 +505,15 @@ function ashBegin(options,step=.05,entry103=null) {
     // Only the installed Unity module enables the shared kit. A guest may
     // never opt the room into solo movement or missed-minion compensation.
     const kits256=typeof ashBindSpring125==='function';
+    // Select the ordinary 5v5 rules here, never from an untrusted seat or an
+    // order. Each rematch starts with a fresh map. Frames without this flag
+    // (including old recordings) keep the original presentation.
+    const mapP0=config.map;
+    config.balanceP0=!!(kits256 && !options.trial && !options.dukeTrial &&
+        !options.training && !config.hex206.enabled && mapP0.id===options.map &&
+        mapP0.teamSize===5 && mapP0.arena160 &&
+        (mapP0.id==='sanctuary-forest-185' && mapP0.version==='sanctuary-forest-1.8.5' && mapP0.unityJungle===10 ||
+         mapP0.id==='summoners-rift-14-1' && mapP0.version==='kazimierz-arena-1.6.0'));
     if(entry103===ashContact87 || kits256)ashSoloBalance123(config);
     if(entry103===ashContact87)config.pcOffline256=true;
     battle = new module.exports.Match(config,seats,{fillAI:!options.trial});
@@ -718,6 +737,16 @@ function ashSkillState28(u,now) {
         if(Number.isFinite(u.nearl167?.rWait) && u.nearl167.rWait>0)
             delay[2]=Math.max(raw(2),u.nearl167.rWait);
         break;
+    case 'mon3tr':
+        s=u.mon3tr170;
+        if(s){
+            const switching=Math.max(0,(s.transitionUntil188||0)-now);
+            if(s.mode==='medical' && s.body)again(1,switching);
+            if(s.mode==='meltdown')saved(1,s.eCharges,s.eRecharge,Math.max(raw(1),switching));
+            if(switching>1e-7)for(let i=0;i<3;i++)
+                delay[i]=Math.max(switching,delay[i]===-1?raw(i):delay[i]);
+        }
+        break;
     case 'wang':
         s=u.wang167;
         if(s){saved(0,s.black,s.blackNext,raw(0));saved(1,s.white,s.whiteNext,raw(1));}
@@ -764,7 +793,8 @@ function ashLocalUnit(u,units,side,now) {
         // The public lineup already contains the selected spells. Forward them only for the opening cards.
         summons:units==null && battle?.t===0 ? u.summons : undefined,
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, ownerId:u.kind==="spawn234" || u.kind==="amber234"?u.ownerId:undefined, anim:u.anim, role:u.role, camp:u.camp,
-        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner,
+        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
+        attackReachP0:u.attackReachP0, rayMarkedReachP0:u.rayMarkedReachP0, typhonShotsP0:u.typhonShotsP0,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
         level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
         chess23:u.chess23, color167:u.color167, trainingDummy176:u.trainingDummy176, nearlSun167:u.nearlSun167,
@@ -774,7 +804,7 @@ function ashLocalUnit(u,units,side,now) {
         epic163:u.epic163, element163:u.element163, baron163:u.baron163, neutral163:u.neutral163,
         spawnVersion163:u.spawnVersion163, level163:u.level163, nativeCast170:u.nativeCast170, leash170:u.leash170,
         attackDuration153:u.attackDuration153, attackMoveUntil153:u.attackMoveUntil153, attack188:u.attack188,
-        basicAttackCd199:u.basicAttackCd199,
+        basicAttackCd199:u.basicAttackCd199,structureLockP0:u.structureLockP0,
         // Only the authority can publish an emote. Omit inactive fields on
         // full replacement rows (the delta codec swaps entire changed units).
         emote001:units && u.emote001 || undefined,
@@ -794,10 +824,14 @@ function ashLocalUnit(u,units,side,now) {
     };
     // JsonUtility cannot deserialize the dynamic equipment160.cooldowns dictionary.
     // Use the exact same slot ordering as row.items. Roster, fog and result rows stay public.
-    if(teamShop && u.kind==='hero' && u.visible!==false && u.equipment160 && (u.items?.length || u.equipment160.quest>=1000)){
+    if(teamShop && u.kind==='hero' && u.visible!==false && u.equipment160 && (u.items?.length || u.equipment160.quest>=1000 || u.equipment160.smiteP0)){
         const s=u.equipment160;
         row.gear30={delay:(u.items||[]).slice(0,6).map(id=>Math.max(0,s.cooldowns?.[id]||0)),
             refill:s.refill??-1,stasis:s.stasis||0,questDone:s.quest>=1000};
+        if(s.smiteP0){
+            row.gear30.smiteP0=s.smiteP0;
+            row.gear30.jungleP0=s.jungle||0;
+        }
     }
     if(teamShop && u.kind==='hero' && u.visible!==false) {
         if(u.healCd>0)row.healCd=u.healCd;
@@ -987,6 +1021,7 @@ function ashLocalView(view,side) {
         time:view.time, winner:view.winner, units:ashLocalRows(view.units,view.units,view.winner?null:side,view.time),
         roster:ashLocalRows(view.roster),
         events:(view.events||[]).map(e=>ashLocalEvent27(e,side)),
+        balanceP0:view.balanceP0 || undefined,
         ...unityOrdnance(view),trioSummons209:view.trioSummons209,
         dukeCompletion234:battle?.dukeCompletion234,
         vision:view.vision, fields23:view.fields23, wards160:view.wards160,
@@ -1490,7 +1525,10 @@ function ashRoomView({team,compact}) {
         const axis=battle.t-p.inputTime<.8 && p.input && Math.hypot(p.input.x,p.input.z)>.05;
         const speed=p.speed*(p.buffs?.sprint23?1.15:1)*(p.buffs?.haste?1.4:1)*
             Math.max(0,p.slow>0 ? 1-(p.slowPct23??.4) : 1);
+        // Only seats on the recipient's team are present. This is the
+        // attacker's known reveal timer, independent of enemy detection.
         motion.push({id:p.id,ack:processedOrders.get(p.id)||0,step:tickSeconds,speed:locked?0:speed,
+            brush34:battle.c.balanceP0 && !battle.result ? ashBrush34(p,battle.t,team) : undefined,
             moving:!!(p.dest || axis)});
     }
     return '{"guestMotion":'+JSON.stringify(motion)+','+text.slice(1);
@@ -1520,7 +1558,7 @@ function ashRemoteOrder({player,order,sequence}) {
         if(!me || me.cd>1e-8 || me.attack188?.phase==='windup')return 'rejected';
         // A stale position must not turn an in-range attack into a chase.
         const target=battle.units.find(u=>u.id===order.target);
-        if(!target || Math.hypot(target.x-me.x,target.z-me.z)>me.range+1)return 'rejected';
+        if(!target || Math.hypot(target.x-me.x,target.z-me.z)>battle.attackReachP0(me,target))return 'rejected';
     }
     return battle.intent(player,order) ? 'ok' : 'rejected';
 }
@@ -1647,9 +1685,16 @@ function ashReplayFrame({time,previous,team}) {
         for(const frame of frames){
             if(frame.time<=from || frame.time>s.time)continue;
             const visible=all?null:new Set(frame.visibleTeams165?.[team]||[]);
+            const start=events.length;
             const omitted=!all&&frame.teamVisuals165?.[team]?.omitEvents165;
+            const wards=!all && frame.balanceP0 ? frame.teamVisuals165?.[team]?.wards160||[] : null;
             for(const event of frame.events||[]){
                 if(seen.has(event.id)||omitted&&omitted.includes(event.id))continue;
+                // Older P0 chunks can lack an omission list even for a hidden
+                // ward. Check the projection at event time, not the seek time.
+                if(wards && event.type==='equipment160' &&
+                    ['ward','supportWard','controlWard','farWard'].includes(event.kind) &&
+                    !wards.some(w=>w.owner===event.from && w.kind===event.kind && w.x===event.x && w.z===event.z))continue;
                 const shared=['heroKill36','towerDestroyed','end'].includes(event.type);
                 const harpoon=event.type==='gladiia171' && ['qHit','eHit'].includes(event.stage) && event.visibleTeams171?.includes(team);
                 if(!all && !shared && ((event.from && !visible.has(event.from)) || (!harpoon && event.to && !visible.has(event.to))))continue;
@@ -1659,12 +1704,23 @@ function ashReplayFrame({time,previous,team}) {
                 if(gain || event.itemGold27!==undefined)events.push({...event,itemGold27:gain||undefined});
                 else events.push(event);
             }
+            // Resolve each event against its own frame. A later seek or a
+            // change in detection must not expose a previous hidden target.
+            if(visible && frame.balanceP0 && events.length>start){
+                const seenNow={roster:frame.roster,units:frame.units.filter(u=>visible.has(u.id)),
+                    events:events.splice(start)};
+                for(const event of module.exports.projectTeamEventsP0(seenNow,team,visible))events.push(event);
+            }
         }
     }
     const {visionTeams165,visibleTeams165,teamVisuals165,...frame}=s;
     if(all)return ashNetworkSnapshot({...frame,vision:[],events});
     const visible=new Set(visibleTeams165?.[team]||[]);
     const {skillRows165,omitEvents165,...visuals}=teamVisuals165?.[team]||{};
+    if(frame.balanceP0){
+        for(const key of ['wards160','flyingProjectiles195','gladiiaZones171'])
+            if(!Array.isArray(visuals[key]))visuals[key]=[];
+    }
     const units=frame.units.filter(u=>visible.has(u.id));
     // Restore only the team-specific presentation fields. Never overwrite
     // positions, identity, team membership, or the decoded full frame.
@@ -1691,7 +1747,8 @@ function ashReplayFrame({time,previous,team}) {
             zones:(frame.jungle163.zones||[]).filter(q=>allowed(q,28)),
             vision:(frame.jungle163.vision||[]).filter(q=>q.team===team)};
     }
-    return ashNetworkSnapshot({...frame,...visuals,jungle163:jungle,vision:visionTeams165?.[team]||[],units,events},team);
+    const result={...frame,...visuals,jungle163:jungle,vision:visionTeams165?.[team]||[],units,events};
+    return ashNetworkSnapshot(frame.balanceP0 ? module.exports.projectTeamP0(result,team,true) : result,team);
 }
 // This extra entry is requested by Windows solo deployment only. Ordinary
 // drafts do not expose the setter, even for a room seat named "local".
@@ -1706,7 +1763,14 @@ function ashSetSoloLane110(input){
     return JSON.stringify(draft.snapshot(now));
 }
 function ashStartDraft(options,soloLane110=false){
-    draft=createDraft149s({soloLane110,id:'unity-'+Date.now(),heroes:settings.heroes,teamSize:settings.maps17[options.map].map.teamSize,
+    const map=settings.maps17[options.map].map;
+    // BP precedes ashBegin. The sanctuary upgrade from layout 4 to 10 runs at deployment.
+    const balanceP0=typeof ashBindSpring125==='function' && !options.training && !options.hexMode &&
+        !options.trial && !options.dukeTrial && map.id===options.map && map.teamSize===5 && map.arena160 &&
+        (map.id==='sanctuary-forest-185' && map.version==='sanctuary-forest-1.8.5' &&
+          (map.unityJungle===10 || options.grandSanctuary && map.unityJungle===4) ||
+         map.id==='summoners-rift-14-1' && map.version==='kazimierz-arena-1.6.0');
+    draft=createDraft149s({soloLane110,balanceP0,id:'unity-'+Date.now(),heroes:settings.heroes,teamSize:map.teamSize,
         fillAI:true,seats:options.seats?.length?options.seats:[{id:'local',name:'Player',team:options.team,
         hero:options.hero,summons:options.summons,theresisTrialUnlocked:options.unlocked,dukeTrialUnlocked:options.dukeUnlocked===true || options.dukeTrialUnlocked===true}]});
     return JSON.stringify(draft.snapshot());

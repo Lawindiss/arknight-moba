@@ -413,15 +413,68 @@ namespace AshLan
         PointerDrag pointerDrag;
         Vector2 dragPosition;
         float nextMoveOrder;
-        // Network matches tick at 20 Hz. Give a held pointer one opportunity
-        // to update per tick while preserving the existing solo repeat rate.
-        float MoveInterval => nativeRoom!=null || room!=null ? .05f : .1f;
+        // Let a drag change direction once per simulation step. Stationary
+        // pointers still send nothing, including during a protected windup.
+        float MoveInterval => nativeRoom!=null ? 1f/EmbeddedMatch.RoomHz : .05f;
 
-        void CancelPointerDrag() => pointerDrag = PointerDrag.None;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        enum DragGate257E { None, Aim, Cast, Shot }
+        DragGate257E dragGate257E;
+        float dragOrderedAt257E;
+        int dragSwing257E;
+
+        bool HeldDrag257E => pointerDrag==PointerDrag.Move && !TouchInterface && BattlePointerReady &&
+            Application.isFocused && Input.GetMouseButton(1) && InputCaster()?.alive==true;
+
+        bool HoldAfterOrder257E(BattleOrder order)
+        {
+            bool shot=order.type=="attack" && order.action=="cursorAttack" && order.resumeMove;
+            if((!shot && order.type!="skill" && order.type!="summon") || !HeldDrag257E)return false;
+            dragGate257E=shot ? DragGate257E.Shot : DragGate257E.Cast;
+            dragOrderedAt257E=localView.time;
+            dragSwing257E=InputCaster()?.attack188?.id??0;
+            nextMoveOrder=Time.unscaledTime+MoveInterval;
+            return true;
+        }
+
+        // Defer automatic repeat orders only. A new physical right press still
+        // takes the normal path and can deliberately cancel the windup.
+        bool AwaitDrag257E(Rect area,Vector2 cursor,bool left,bool right,float now)
+        {
+            if(!right || !BattlePointerReady || !WorldInput(area,cursor) || BattleMini(area).Contains(cursor))
+            { CancelPointerDrag();return true; }
+            if(dragGate257E==DragGate257E.Aim)
+            {
+                if(aiming==null)CancelPointerDrag();
+                return true;
+            }
+            if(left && dragGate257E==DragGate257E.Cast)return true;
+            if(aiming!=null || left){CancelPointerDrag();return true;}
+            var me=InputCaster();
+            if(me?.alive!=true){CancelPointerDrag();return true;}
+            if(now<nextMoveOrder || localView.time<=dragOrderedAt257E)return true;
+            if(dragGate257E!=DragGate257E.Shot)return false;
+            // One older VM step may still be in flight. Wait for this swing or
+            // the existing retry interval on a rejected/out-of-range request.
+            return me.attack188?.phase=="windup" ||
+                ((me.attack188?.id??0)==dragSwing257E && localView.time-dragOrderedAt257E<.15f);
+        }
+#endif
+
+        void CancelPointerDrag()
+        {
+            pointerDrag=PointerDrag.None;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            dragGate257E=DragGate257E.None;
+#endif
+        }
 
         void BeginMoveDrag(Point point)
         {
             pointerDrag = PointerDrag.Move;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            dragGate257E=DragGate257E.None;
+#endif
             dragPosition = new Vector2(point.x, point.z);
             nextMoveOrder = Time.unscaledTime + MoveInterval;
         }
@@ -429,6 +482,12 @@ namespace AshLan
         void ContinuePointerDrag(Rect area, Vector2 cursor, bool left, bool right, float now, bool preview = false)
         {
             if (pointerDrag == PointerDrag.None) return;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            bool resume257E=!preview && dragGate257E!=DragGate257E.None;
+            if(resume257E && AwaitDrag257E(area,cursor,left,right,now))return;
+#else
+            const bool resume257E=false;
+#endif
             if (preview ? previewAim || !area.Contains(cursor) : !BattlePointerReady || aiming != null || !WorldInput(area, cursor))
             {
                 CancelPointerDrag();
@@ -440,8 +499,13 @@ namespace AshLan
             nextMoveOrder = now + MoveInterval;
             if (!battlefield.TryGroundPoint(area, cursor, out var ground)) return;
             var target = new Vector2(ground.x, ground.z);
-            if ((target - dragPosition).sqrMagnitude < .04f) return;
+            // A cast/attack may clear the route even when the pointer hasn't moved.
+            if (!resume257E && (target - dragPosition).sqrMagnitude < .04f) return;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            dragGate257E=DragGate257E.None;
+#endif
             dragPosition = target;
+            SteerCursorAttack();
             if (preview) rulesTraining.MoveTo(PreviewSeat, target.x, target.y);
             else Order(new BattleOrder { type = "moveTo", x = target.x, z = target.y });
         }
@@ -475,7 +539,11 @@ namespace AshLan
         {
             if (!BattlePointerReady || !WorldInput(area,cursor)) { CancelPointerDrag(); return; }
             if (!ClaimDesktopPress(button, true, frame)) return;
-            CancelPointerDrag();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(!(button==0 && HeldDrag257E && (dragGate257E==DragGate257E.Aim ||
+                 dragGate257E==DragGate257E.Cast && suppressLeftFrame==frame)))
+#endif
+                CancelPointerDrag();
             if (button==1) aiming=null;
             var mini = BattleMini(area);
             if (mini.Contains(cursor))
@@ -487,6 +555,7 @@ namespace AshLan
             if(button==0 && PointPatient128(area,cursor,true))return;
 #endif
             if(button==0 && ConfirmSuggestion(cursor))return;
+            if(button==0 && TryWardPressP0(area,cursor,true))return;
             bool handled = battlefield.IssuePoint(area, cursor, options.team, aiming != null,
                 (point, unit) => ApplyBattlePress(button, point, unit), true, button == 1 || DesktopSamplesGround(),
                 LocalId,aiming=="skill"?slot:-1);
@@ -499,6 +568,7 @@ namespace AshLan
             int button = Event.current.button;
             if ((uint)button > 1 || !ClaimDesktopPress(button, false, Time.frameCount)) return;
             if(button==0 && ConfirmSuggestion(Event.current.mousePosition))return;
+            if(button==0 && TryWardPressP0(DesktopBattleArea(out _),Event.current.mousePosition,true))return;
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(button==0 && PointPatient128(DesktopBattleArea(out _),Event.current.mousePosition,true))return;
 #endif
@@ -525,16 +595,22 @@ namespace AshLan
 
         void ApplyBattlePress(int button, Point point, Unit enemy)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(DefeatedSeat257E(InputCaster()) && (button!=0 || aiming!="training176"))return;
+#endif
             // Ground steering can change the route without discarding a buffered A.
-            if (button != 1) resumeBufferedMove = pendingCursorAttack = false;
-            else resumeBufferedMove = pendingCursorAttack;
             if (button == 1)
             {
+                SteerCursorAttack();
                 aiming=null;
                 LocalPoint(point, null);
                 BeginMoveDrag(point);
             }
-            else if (aiming != null || enemy != null) LocalPoint(point, enemy);
+            else
+            {
+                resumeBufferedMove = pendingCursorAttack = false;
+                if (aiming != null || enemy != null) LocalPoint(point, enemy);
+            }
         }
     }
 }

@@ -18,6 +18,7 @@ namespace AshLan
             VerifyAdaptivePlayback();
             VerifyFragments();
             VerifyDelayedStop();
+            VerifySwingTurn();
             foreach(int fps in new[]{30,60,120})
             {
                 float dt=1f/fps;
@@ -68,6 +69,46 @@ namespace AshLan
             for(int i=0;i<10;i++)position=wall.Render(i/60f,1f/60);
             Check(position.x>0 && position.x<=.35f,"click path crossed a wall");
             Debug.Log("GUEST_MOTION_PASS first-frame direction, turn, release, late ack, blink, lock, stale feed and wall at 30/60/120 Hz");
+        }
+
+        static void VerifySwingTurn()
+        {
+            var motion=new GuestMotion((p,d)=>d);
+            var state=new GuestMotionState{speed=12,step=.025f};
+            var unit=new Unit{alive=true};
+            motion.Confirm(state,unit,null,0,0);
+            var attack=new BattleOrder{type="attack",action="cursorAttack"};
+            var turn=new BattleOrder{type="move",x=-1};
+            motion.Submit(attack,1,.01f,default);
+            motion.Submit(turn,2,.01f,default);
+            Check(!motion.Active,"stick ran ahead of A");
+            motion.Confirm(state,unit,unit,.025f,.05f);
+            motion.Submit(turn,3,.06f,default);
+            Check(!motion.Active,"old snapshot released A");
+            state.ack=3;state.speed=0;
+            motion.Confirm(state,unit,unit,.05f,.1f);
+            motion.Submit(turn,4,.11f,default);
+            Check(!motion.Active,"confirmed windup slid");
+            state.ack=4;state.speed=12;
+            motion.Confirm(state,unit,unit,.05f,.15f);
+            motion.Submit(turn,5,.16f,default);
+            Check(motion.Active && motion.Render(.16f,.016f).x<0,"no first turn after launch");
+            var poses=new OperatorMotion();
+            var clips=new[]{1f,1f,1f,1f,1f,1f,1f,1f};
+            unit.hero="ray";unit.anim="idle";unit.attackDuration153=.55f;
+            unit.attack188=new AttackMotion188{id=3,phase="windup",startedAt=1,launchAt=1.05f,endAt=2};
+            Check(!poses.BeginPredictedStep(unit),"prediction interrupted windup");
+            unit.attack188.phase="recovery";
+            Check(poses.Sample(unit,null,1.05f,clips,.22f).row==2,"shot not shown at release");
+            Check(poses.BeginPredictedStep(unit),"first predicted step kept recoil");
+            Check(poses.Sample(unit,null,1.075f,clips,.22f).row==0,"predicted stop replayed recoil");
+            unit.attack188=null;unit.hero=null;
+            motion.Submit(attack,6,.17f,default);
+            state.ack=6;
+            motion.Confirm(state,unit,unit,.05f,.2f);
+            motion.Submit(turn,7,.21f,default);
+            Check(motion.Active,"rejected attack kept guest frozen");
+            Debug.Log("GUEST_ATTACK_PASS attack, stick, old ack, windup, turn and rejection");
         }
 
         static void VerifyDelayedStop()

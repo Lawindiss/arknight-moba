@@ -2,7 +2,11 @@
 
 **Unity Hub 打开 `AM-Unity/unity`。** 本目录自带 Unity 客户端所需的对局输入、地图素材和构建脚本。编辑器只读取 `AM-Unity` 下的数据。修改仓库顶层的网页版不会自动更新客户端。
 
-## 2.5.6 合并版
+## 2.5.8 双端联机版
+
+电脑和安卓共用 5v5 规则、普攻时序和提丰的眩晕间隔。Windows 单机出战页可以进入特雷西斯、血魔大君的试炼，选择合约或粘贴行动码，结算后可把战报保存到系统图片目录下的“灰烬交汇/危机合约”。
+
+十人版按[公网房间说明](tools/room-relay/README.md)准备本机中继配置。执行 `BuildLanClient.TenWindows` 会在 `unity/Builds/Windows-5v5` 生成包含联机助手的客户端。执行 `BuildLanClient.TenAndroid` 生成 `unity/Builds/Android-5v5/AshLAN.apk`。Windows 请完整解压后启动 `AshLAN.exe`，游戏会按需调用助手。
 
 本次更新在原有的 Windows 和 Android 联机客户端上合入了 `codex/unity-port254` 的单机玩法和战斗表现。工程仍使用 **Unity 2022.3.57f1c2**。两边的功能对比、验证方法与兼容范围见[合并记录](CHANGELOG.md)。
 

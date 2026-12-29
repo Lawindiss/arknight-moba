@@ -169,6 +169,7 @@ namespace AshLan
                         if(e.action=="drop" || e.action=="slam"){part="slam";atEnd=true;break;}
                         portrait=e.slot==0?"chongyue-chyue_01":e.slot==1?"chongyue-chyue_02":"chongyue-chyue_03";
                         lift=1.85f;
+                        if(e.action=="grab")portrait=null;
                         if(e.slot==0)
                         {
                             part="punch";atEnd=true;
@@ -237,6 +238,7 @@ namespace AshLan
                 var at=Ground(b.anchor+b.axis*(sheet.cx*b.scale));
                 if(!OnScreen(at,Mathf.Max(sheet.w*b.scale,sheet.h)*.6f))continue;
                 if(e.hero=="qiubai" && NativeAutumn){DrawAutumn(b,t);continue;}
+                bool sourced=native19.TryGetValue(e.hero,out var native);
                 if(b.portrait!=null)
                 {
                     var decal=FourTexture(b.portrait);
@@ -244,19 +246,46 @@ namespace AshLan
                     {
                         float h=e.hero=="chongyue" && e.slot==2?10:e.hero=="qiubai"?8.5f:8;
                         var origin=Ground(new Vector2(e.ox,e.oz));
-                        pool.Draw(origin+camera.transform.up*(h*.45f),camera.transform.rotation,
-                            new Vector2(b.axis.x<0?-h:h,h),FourFieldShape,
-                            new Color(1,1,1,.58f*Mathf.Clamp01((1-t)*2)),decal,fixedOrder:-16995);
+                        float opacity=.58f*Mathf.Clamp01((1-t)*2);
+                        var cam=camera.transform;
+                        float mirror=b.axis.x<0?-1:1;
+                        if(sourced)
+                        {
+                            float age=t*b.duration;
+                            Vector3 travel=new Vector3(b.axis.x,0,b.axis.y);
+                            mirror=Vector3.Dot(travel,cam.right)<0?-1:1;
+                            if(e.hero=="chongyue")
+                            {
+                                float time=age/(e.slot==2?.36f:.29f);
+                                h=e.slot==2?8.9f:7.85f;
+                                opacity=.84f*(1-Mathf.SmoothStep(0,1,(time-.33f)/.67f));
+                                origin-=travel*(.87f+.68f*time);
+                            }
+                            else if(e.hero=="crownslayer")
+                            {
+                                // The provided smear moves along the visible displacement.
+                                // Never keep a copy at the start of an invisible leap.
+                                float time=age/(e.slot==1?Mathf.Max(.12f,e.duration):.245f);
+                                h=5.84f;
+                                opacity=.64f*(1-Mathf.SmoothStep(0,1,time));
+                                if(e.slot==1 || e.slot==3)
+                                    origin+=travel*(Mathf.Clamp01(time)*sheet.length*b.scale*.79f);
+                            }
+                        }
+                        if(opacity>.01f)pool.Draw(origin+cam.up*(h*.45f),cam.rotation,
+                            new Vector2(mirror*h,h),FourFieldShape,
+                            new Color(1,1,1,opacity),decal,fixedOrder:-16995);
                     }
                 }
                 float guide=1;
-                if(native19.TryGetValue(e.hero,out var native))
+                if(sourced)
                 {
                     DrawNative19(native,b,t);
                     guide=Guide19(sheet.name);
                     if(fog20!=null && sheet.name=="crownslayer-smoke")
                         guide=e.action=="smoke"?0:(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.31f,.50f,now-e.time)))*.41f;
-                    if(guide==0)continue;
+                    if(e.hero=="chongyue" && e.slot==2 && e.action!="grab" && sheet.name=="chongyue-grab")guide=0;
+                    if(guide<=.002f)continue;
                 }
                 var tex=SkillLibrary.Resolve(sheet.clip);
                 if(!tex)continue;

@@ -134,6 +134,7 @@ namespace AshLan
                 .Invoke(localMatch,new object[]{null,"Math.random=(()=>{let seed=42205;return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);})();"});
             options.map="sanctuary-forest-185";
             options.hero="chen";options.team=side;
+            options.summons=new[]{"flash","ignite"};
             options.record=options.training=options.trial=options.draft=false;
             Deploy();
             SimulationCheck(scheduledBattle && localView?.time==0 && activeMap.id==options.map &&
@@ -263,10 +264,12 @@ namespace AshLan
             second=Player();
             // Choose a point on the ground directly under the model. A unit
             // pick here must still find us, but Flash must use the terrain.
-            var area=new Rect(0,0,800,450);
-            var world=GameObject.Find(LocalId).transform.position+new Vector3(0,0,3.4f);
-            var vp=arenaCamera.WorldToViewportPoint(world);
-            var cursor=new Vector2(vp.x*area.width,(1-vp.y)*area.height);
+            // Aim inwards, away from the allied health plate above the E fountain.
+            var area=DesktopBattleArea(out _);
+            var world=new Vector3(second.x,0,second.z-2.5f);
+            var cursor=battlefield.GroundScreen(area,world.x,world.z);
+            SimulationCheck(battlefield.TryGroundPoint(area,cursor,out var ground) &&
+                Mathf.Abs(ground.x-world.x)<.05f && Mathf.Abs(ground.z-world.z)<.05f,"E fountain ground pick");
             Unit picked=null;
             battlefield.TouchPoint(area,cursor,options.team,true,(_,unit)=>picked=unit);
             SimulationCheck(picked?.id==LocalId,"Flash setup must overlap the player, picked "+picked?.id);
@@ -291,6 +294,10 @@ namespace AshLan
             SimulationCheck(localView?.winner=="E" && pendingStep==null &&
                 JsonUtility.FromJson<Snapshot>(localMatch.TeamView("A")).winner=="E","Final team views");
             var complete=localView;
+            // The score panel follows the optional core destruction cinematic.
+            float resultDeadline=Time.realtimeSinceStartup+6;
+            while(finale257!=null && Time.realtimeSinceStartup<resultDeadline)yield return null;
+            SimulationCheck(finale257==null,"Core finale did not return to results");
             yield return new WaitForSecondsRealtime(.2f);
             SimulationCheck(complete==localView && localMatch.Step(5).time==complete.time,"Match advanced after victory");
             Debug.Log("SIMULATION_END_PASS final attack, both perspectives, frozen clock");

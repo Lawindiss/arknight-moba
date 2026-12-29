@@ -41,6 +41,16 @@ namespace AshLan
                 Check(safe.Contains(buttons[i].min) && safe.Contains(buttons[i].max),"button inset "+i);
                 for(int j=0;j<i;j++)Check(!buttons[j].Overlaps(buttons[i]),"control overlap "+i+"/"+j);
             }
+            for(int i=0;i<Battlefield.PortraitTargets.Capacity;i++)
+            {
+                var portrait=live.Portrait(i);
+                Check(safe.Contains(portrait.min) && safe.Contains(portrait.max),"portrait safe area "+i);
+                foreach(var button in buttons)Check(!portrait.Overlaps(button),"portrait overlap "+i+" "+button);
+                for(int n=0;n<3;n++)Check(!portrait.Overlaps(live.Learn(n)),"portrait covered level-up");
+                for(int j=0;j<i;j++)Check(!portrait.Overlaps(live.Portrait(j)),"portrait spacing");
+                Check(live.SpellAt(portrait.center+Vector2.up*portrait.height*.5f,4,true,true,out _)<0,
+                    "skill stole portrait tap");
+            }
             foreach(int slots in new[]{3,4})
             {
                 for(int i=0;i<slots+2;i++)
@@ -176,6 +186,17 @@ namespace AshLan
             Sample(3,Down(7,right),Down(2,fire));
             Sample(3.01f,new BattleTouch(7,TouchPhase.Canceled,right),Move(2,fire));
             Check(!state.Steering,"canceled thumb");
+            state.Reset();
+            Sample(4,Down(7,right),Down(2,fire));
+            Check(Sample(4.02f,Move(7,right))==MobileAction.None && state.Attacking,
+                "one missing attack sample must neither fire nor drop the held attack");
+            Check(Sample(4.04f,Move(7,right),Move(2,fire))==MobileAction.Attack && !state.AttackStarted,
+                "restored attack finger restarted the gesture");
+            Sample(4.15f,Move(7,right));
+            Check(!state.Attacking && state.Steering,"lost attack finger stayed captured");
+            Sample(4.2f,Move(7,right),Down(2,fire));
+            Check(Sample(4.21f,Move(7,right),new BattleTouch(2,TouchPhase.Canceled,fire))==MobileAction.None &&
+                !state.Attacking,"OS cancelled attack fired");
             state.Reset();
             Check(Read(false,Down(2,button),Down(7,right))==MobileAction.Aim &&
                 state.Move==Vector2.right && state.Slot==1,"simultaneous stick and skill");
@@ -733,6 +754,8 @@ namespace AshLan
                 var shot=Next();
                 Check(shot.action=="cursorAttack" && shot.target==other.id && shot.resumeMove &&
                     Next().type=="move","hero priority and windup movement");
+                Check(!client.movement.Read(Vector2.right,Time.unscaledTime,false,false),
+                    "the usual movement poll repeated the attack's stick packet");
                 var heldFire=new BattleTouch(4,TouchPhase.Stationary,firing.point);
                 Frame(heldFire,new BattleTouch(3,TouchPhase.Stationary,moving.point));
                 Check(client.pendingOrders.Count==0,"duplicated swing on same frame");
@@ -765,7 +788,39 @@ namespace AshLan
                 other.alive=true;fight.time+=1;hero.basicAttackCd199=.1f;
                 Frame(firing);Release(4,firing.point);hero.basicAttackCd199=0;fight.time+=.4f;Frame();
                 Check(client.pendingOrders.Count==0 && client.queuedTouchTarget==null,"late attack after stale tap");
+                fight.time+=1;hero.basicAttackCd199=.18f;
+                var lastHit=layout.LastHit.center;
+                Frame(new BattleTouch(6,TouchPhase.Began,lastHit));
+                Frame(new BattleTouch(6,TouchPhase.Stationary,lastHit));
+                Release(6,lastHit);
+                Check(client.queuedTouchTarget==creep.id && client.queuedTouchKind==1 && client.pendingOrders.Count==0,
+                    "a second input sample discarded a last-hit tap");
+                fight.time+=.2f;hero.basicAttackCd199=0;Frame();Frame();
+                Check(Next().target==creep.id && client.pendingOrders.Count==0,"buffered last hit");
+                fight.time+=1;
+                hero.hero="mon3tr";tower.x=8.5f;
+                Check(field.LockedEnemy(hero,tower.id)==null,"Mon3tr cannot hit in the extra unit of ordinary range");
+                hero.hero="kaltsit";hero.range=10.5f;tower.x=11;
+                Check(field.LockedEnemy(hero,tower.id)==null,"pet command outside the doctor's range");
+                tower.x=10.5f;
+                Check(field.LockedEnemy(hero,tower.id)==tower,"pet command on the range boundary");
+                hero.range=8;
+                tower.x=8;hero.hero="chen";
+                other.kind="minion";other.hp=70;other.maxHp=5000;
+                Check(field.TouchAttackTarget(hero,1,Vector2.zero,null)==creep,"last hit used health percentage");
+                other.kind="hero";other.hp=other.maxHp=500;
                 Debug.Log("TOUCH_BUFFER_PASS ready, stale, lost target and no duplicate");
+                var clock=new Unit{basicAttackCd199=.5f,attack188=new AttackMotion188{phase="recovery",startedAt=2,endAt=3}};
+                Check(Mathf.Approximately(Battlefield.AttackProgress(clock,0),.5f) &&
+                    Mathf.Approximately(Battlefield.AttackProgress(clock,3),.55f),"attack clock ran ahead of the last snapshot");
+                clock.basicAttackCd199=.01f;
+                Check(Battlefield.AttackProgress(clock,.05f)<1,"predicted a ready attack too early");
+                clock.basicAttackCd199=0;
+                Check(Battlefield.AttackProgress(clock,0)==1,"confirmed attack ready");
+                clock.attack188.phase="windup";
+                Check(Battlefield.AttackProgress(clock,0)<1,"still winding up");
+                clock.attack188=null;clock.basicAttackCd199=.1f;
+                Check(Battlefield.AttackProgress(clock,0)==0,"missing swing looked ready");
 #if UNITY_STANDALONE_WIN
                 var mouseAtHero=field.SmokeTorso(area,other.id);
                 var mouseAtCreep=field.SmokeTorso(area,creep.id);
@@ -782,6 +837,24 @@ namespace AshLan
                 other.alive=false;hero.basicAttackCd199=0;fight.time+=.1f;
                 Check(client.CursorTarget(area,mouseAtCreep,hero.id)==null,"lost cursor target switched to creep");
                 other.alive=true;client.ResetCursorAttack();
+                hero.basicAttackCd199=.12f;
+                client.CursorTarget(area,mouseAtHero,hero.id);
+                other.alive=false;hero.basicAttackCd199=0;fight.time+=.15f;
+                Check(client.CursorTarget(area,mouseAtHero,hero.id)==null,"stationary aim silently switched to creep");
+                other.alive=true;client.ResetCursorAttack();
+                hero.basicAttackCd199=.1f;
+                client.CursorTarget(area,mouseAtHero,hero.id);
+                hero.basicAttackCd199=0;fight.time+=.1f;
+                Check(client.CursorTarget(area,mouseAtCreep,hero.id)==creep,"deliberate re-aim was ignored");
+                hero.basicAttackCd199=.9f;
+                client.CursorTarget(area,mouseAtHero,hero.id);
+                Check(!client.pendingCursorAttack,"a very early tap would fire nearly a second later");
+                hero.basicAttackCd199=.18f;
+                client.CursorTarget(area,mouseAtHero,hero.id);
+                fight.time+=.65f;hero.basicAttackCd199=0;
+                Check(client.CursorTarget(area,mouseAtHero,hero.id)==null && !client.pendingCursorAttack,
+                    "catching up after a stall fired an expired tap");
+                client.ResetCursorAttack();
                 Debug.Log("CURSOR_BUFFER_PASS steer without retargeting and drop dead targets");
 #endif
                 var near=firing.point+Vector2.right*18;
@@ -838,12 +911,112 @@ namespace AshLan
                 tower.alive=true;
                 Frame();fight.time+=1;
                 Debug.Log("ATTACK_LOCK_PASS drag, distance, persistent focus, release, cancel, range and death");
+                // A second enemy with the same art must still have a different
+                // portrait identity. Lock it while visible but outside reach.
+                var originalUnits=fight.units;
+                var priorityHero=new Unit{id="priority",team="E",hero=other.hero,kind="hero",alive=true,x=14,hp=500,maxHp=500};
+                var both=new[]{hero,other,creep,tower,priorityHero};
+                void Project(params Unit[] visible)
+                {
+                    fight.units=visible;
+                    field.Sync(fight,"A",hero.id);
+                }
+                void PickPortrait(Vector2 p){Tap(11,p);Release(11,p);}
+                Project(both);
+                var p0=layout.Portrait(0).center;
+                var p1=layout.Portrait(1).center;
+                Check(field.Portraits[0]==other && field.Portraits[1]==priorityHero && field.Portraits[2]==null,
+                    "portrait eligibility");
+                Tap(11,p1);
+                Frame(new BattleTouch(11,TouchPhase.Canceled,p1));
+                Tap(11,p1);Release(11,p0);
+                Check(field.PortraitLock==null && client.pendingOrders.Count==0,"cancelled portrait selected a target");
+                Frame(moving);
+                Tap(11,p1);
+                Check(client.mobileTouches.Steering && client.mobileTouches.Move.x>.9f,"portrait stopped walking on a sample gap");
+                Frame(walking,new BattleTouch(11,TouchPhase.Canceled,p1));
+                Frame();
+                PickPortrait(p1);
+                Check(field.PortraitLock==priorityHero.id && client.pendingOrders.Count==0 &&
+                    !client.mobileTouches.Panning && field.CameraLocked,"portrait selection issued an order");
+                PickPortrait(p0);
+                Check(field.PortraitLock==other.id,"switch portrait");
+                PickPortrait(p0);
+                Check(field.PortraitLock==null,"second tap did not deselect");
+                PickPortrait(p1);
+                Project(hero,priorityHero,tower,other,creep);
+                Check(field.Portraits[1]==priorityHero,"snapshot order moved a portrait");
+                Frame(firing,moving);
+                client.attackReadyAt=0;
+                Frame(walking,heldFire);
+                Check(Next().target==other.id && Next().type=="move" && field.PortraitLock==priorityHero.id,
+                    "range fallback lost movement or lock");
+                fight.time+=1;priorityHero.x=7.5f;
+                Frame(heldFire,walking);
+                Check(Next().target==priorityHero.id && Next().type=="move","held attack ignored returning target");
+                Frame(walking,heldFire,new BattleTouch(11,TouchPhase.Began,p1));
+                fight.time+=1;
+                Frame(new BattleTouch(11,TouchPhase.Ended,p1),heldFire,walking);
+                Check(field.PortraitLock==null && Next().target==other.id && Next().type=="move",
+                    "deselect while holding did not restore automatic focus");
+                Tap(11,p1);
+                Check(client.mobileTouches.Attacking && client.pendingOrders.Count==0,"portrait sample gap dropped or repeated attack");
+                fight.time+=1;
+                Frame(heldFire,new BattleTouch(11,TouchPhase.Ended,p1),walking);
+                Check(Next().target==priorityHero.id && Next().type=="move","selection interrupted continuous fire");
+                fight.time+=1;priorityHero.x=14;
+                Project(hero,priorityHero,tower,creep);
+                Frame(heldFire,walking);
+                Check(Next().target==creep.id && Next().type=="move" && field.PortraitLock==priorityHero.id,
+                    "out of range blocked normal minion attack");
+                fight.time+=1;
+                Project(hero,priorityHero);
+                Frame(heldFire);
+                Check(client.pendingOrders.Count==0 && field.PortraitLock==priorityHero.id,"chased out-of-range portrait");
+                Frame();Project(both);
+                hero.basicAttackCd199=.1f;
+                Frame(firing);Release(4,firing.point);
+                Check(client.queuedTouchTarget==other.id,"missing buffered fallback");
+                priorityHero.x=7.5f;hero.basicAttackCd199=0;fight.time+=.1f;
+                Frame();Frame();
+                Check(Next().target==priorityHero.id && client.pendingOrders.Count==0,"buffer missed returning priority");
+                fight.time+=1;hero.basicAttackCd199=.1f;
+                Frame(firing);Release(4,firing.point);
+                Check(client.queuedTouchTarget==priorityHero.id,"missing buffered priority");
+                priorityHero.x=14;hero.basicAttackCd199=0;fight.time+=.1f;
+                Frame();
+                Check(Next().target==other.id && field.PortraitLock==priorityHero.id,"buffer chased an out-of-range target");
+                priorityHero.x=7.5f;
+                fight.time+=1;
+                Frame(firing);Release(4,near);
+                Check(Next().target==creep.id && field.PortraitLock==priorityHero.id,"portrait stole an explicit drag");
+                fight.time+=1;
+                Frame(firing);Release(4,firing.point);
+                Check(Next().target==priorityHero.id,"drag replaced portrait priority");
+                fight.time+=1;
                 Tap(7,layout.LastHit.center);
                 Check(Next().target==creep.id,"last hit priority");
                 Frame();fight.time+=1;
                 Tap(8,layout.Tower.center);
                 Check(Next().target==tower.id,"tower priority");
                 Frame();fight.time+=1;
+                Check(field.PortraitLock==priorityHero.id,"explicit button cleared portrait");
+                fight.roster=both;
+                Project(originalUnits);
+                Check(field.PortraitLock==null && field.Portraits[1]==null,"scoreboard leaked hidden enemy");
+                Project(both);fight.roster=null;
+                Check(field.PortraitLock==null,"returning from fog restored a stale lock");
+                Tap(11,p1);
+                var replacement=new Unit{id="replacement",team="E",hero=other.hero,kind="hero",alive=true,x=5,hp=500,maxHp=500};
+                Project(hero,other,replacement);
+                Release(11,p1);
+                Check(field.PortraitLock==null && client.pendingOrders.Count==0,"tap transferred to a replacement");
+                Project(both);
+                PickPortrait(p1);
+                priorityHero.alive=false;Project(both);
+                Check(field.PortraitLock==null && field.Portraits[1]==null,"defeated portrait retained");
+                Project(originalUnits);
+                Debug.Log("PORTRAIT_LOCK_PASS tap, switch, reach, fallback, steering, buffer, manual aim, vision and death");
                 hero.alive=false;
                 field.Sync(fight,"A",hero.id);
                 Tap(8,layout.Attack.center);

@@ -1,0 +1,763 @@
+{
+  "tower": {
+    "id": 22,
+    "hz": 20,
+    "first": 29634,
+    "last": 29897,
+    "match": "ec25e88bdded3c25f1f2868f3fd9250ee430dd221a2df33ebd00bfeb409fb41e",
+    "trace": "3ac08c575f06101e6490e4148b4015f8dc51873f583823fd68b179fa34e08bcc",
+    "base": {
+      "core": "99e87c7cc612977770afe5950ffea8ff8aa4fce3fb59520bbb617f0e85e9e1ea",
+      "stalls": [
+        "m3596",
+        "c3670",
+        "c3671",
+        "m3719",
+        "m3720",
+        "m3721",
+        "m3722"
+      ],
+      "loops": 0,
+      "issues": [],
+      "steps": [],
+      "attacks": {
+        "c3085": [
+          [
+            29669,
+            "towerA1"
+          ],
+          [
+            29734,
+            "towerA1"
+          ],
+          [
+            29799,
+            "towerA1"
+          ],
+          [
+            29864,
+            "towerA1"
+          ]
+        ],
+        "m3594": [],
+        "c3270": [
+          [
+            29669,
+            "m3802"
+          ],
+          [
+            29734,
+            "seat4"
+          ],
+          [
+            29799,
+            "seat1"
+          ],
+          [
+            29864,
+            "m3805"
+          ]
+        ],
+        "m3719": []
+      },
+      "risk": [],
+      "later": {},
+      "rear": {
+        "id": "m3719",
+        "from": 29750,
+        "through": 29897,
+        "sameSince": 29750,
+        "locked": 0,
+        "positions": 1
+      }
+    },
+    "adjusted": {
+      "core": "19feff4a959f339c741082b8429377b36fb3b4216d781e35f962a0ddf373898a",
+      "stalls": [],
+      "loops": 0,
+      "issues": [],
+      "steps": [
+        [
+          29707,
+          0.2755,
+          1.35,
+          1.3,
+          false,
+          "towerA1"
+        ],
+        [
+          29708,
+          0.2755,
+          1.3,
+          1.25,
+          false,
+          "towerA1"
+        ],
+        [
+          29709,
+          0.2755,
+          1.25,
+          1.2,
+          false,
+          "towerA1"
+        ],
+        [
+          29710,
+          0.2755,
+          1.2,
+          1.15,
+          false,
+          "towerA1"
+        ],
+        [
+          29711,
+          0.2755,
+          1.15,
+          1.1,
+          false,
+          "towerA1"
+        ],
+        [
+          29712,
+          0.2755,
+          1.1,
+          1.05,
+          false,
+          "towerA1"
+        ],
+        [
+          29713,
+          0.2755,
+          1.05,
+          1,
+          false,
+          "towerA1"
+        ],
+        [
+          29714,
+          0.2755,
+          1,
+          0.95,
+          false,
+          "towerA1"
+        ],
+        [
+          29715,
+          0.046,
+          0.95,
+          0.9,
+          false,
+          "towerA1"
+        ]
+      ],
+      "attacks": {
+        "c3085": [
+          [
+            29669,
+            "towerA1"
+          ],
+          [
+            29734,
+            "towerA1"
+          ],
+          [
+            29799,
+            "towerA1"
+          ],
+          [
+            29864,
+            "towerA1"
+          ]
+        ],
+        "m3594": [
+          [
+            29750,
+            "towerA1"
+          ],
+          [
+            29773,
+            "towerA1"
+          ],
+          [
+            29796,
+            "towerA1"
+          ],
+          [
+            29819,
+            "towerA1"
+          ],
+          [
+            29842,
+            "towerA1"
+          ],
+          [
+            29865,
+            "towerA1"
+          ],
+          [
+            29888,
+            "towerA1"
+          ]
+        ],
+        "c3270": [
+          [
+            29669,
+            "m3802"
+          ],
+          [
+            29734,
+            "c3731"
+          ],
+          [
+            29799,
+            "c3731"
+          ],
+          [
+            29864,
+            "c3731"
+          ]
+        ],
+        "m3719": []
+      },
+      "risk": [
+        {
+          "tick": 29706,
+          "inside": [
+            "towerA1"
+          ],
+          "entered": [],
+          "margin": 3.455327
+        }
+      ],
+      "later": {
+        "seat1": [
+          29859,
+          9.50023,
+          7.61564,
+          9,
+          "c3507"
+        ]
+      },
+      "rear": {
+        "id": "m3719",
+        "from": 29750,
+        "through": 29897,
+        "sameSince": 29750,
+        "locked": 148,
+        "positions": 1
+      }
+    }
+  },
+  "side": {
+    "id": 23,
+    "hz": 20,
+    "first": 31690,
+    "last": 31955,
+    "match": "bc392af97fadb57245233821ddfc79cf9116d7209aa1e1942f1934833274ff99",
+    "trace": "188000e5c989be9f34da1f99e78d8f83e1a133f937a0851200cb8cb6d9a7e475",
+    "base": "ede6535b9c12c6a985f6dd23a7abf799863171674d1b8d0a03f05efc51f57edc",
+    "adjusted": "19feff4a959f339c741082b8429377b36fb3b4216d781e35f962a0ddf373898a",
+    "alternating": {
+      "base": {
+        "activeTravel": 6.0924604,
+        "activeNet": 0.6461472,
+        "turns": 29,
+        "firstStall": null,
+        "idle": 5.65,
+        "maxStopped": {
+          "seconds": 4.15,
+          "first": 31785,
+          "last": 31868
+        },
+        "firstOne": 1597.35,
+        "firstLock": 1597.5,
+        "loopTicks": [
+          31855,
+          31860,
+          31865,
+          31870,
+          31875,
+          31880,
+          31885,
+          31890,
+          31895,
+          31900,
+          31905,
+          31910,
+          31915,
+          31920,
+          31925,
+          31930,
+          31935
+        ],
+        "checkpoints": [
+          {
+            "tick": 31850,
+            "travel": 6.4924607,
+            "net": 0.6461471,
+            "qualifies": true
+          },
+          {
+            "tick": 31855,
+            "travel": 6.0924607,
+            "net": 0.6461471,
+            "qualifies": true
+          },
+          {
+            "tick": 31860,
+            "travel": 5.9024607,
+            "net": 0.4605405,
+            "qualifies": true
+          },
+          {
+            "tick": 31865,
+            "travel": 5.9024607,
+            "net": 0.4605405,
+            "qualifies": true
+          },
+          {
+            "tick": 31870,
+            "travel": 6.1924609,
+            "net": 0.5676427,
+            "qualifies": true
+          },
+          {
+            "tick": 31875,
+            "travel": 6.5773827,
+            "net": 0.7420767,
+            "qualifies": true
+          },
+          {
+            "tick": 31880,
+            "travel": 6.7600612,
+            "net": 0.8952697,
+            "qualifies": true
+          },
+          {
+            "tick": 31885,
+            "travel": 6.764825,
+            "net": 0.8972495,
+            "qualifies": true
+          },
+          {
+            "tick": 31890,
+            "travel": 6.764825,
+            "net": 0.8972495,
+            "qualifies": true
+          },
+          {
+            "tick": 31895,
+            "travel": 6.764825,
+            "net": 0.8972495,
+            "qualifies": true
+          },
+          {
+            "tick": 31900,
+            "travel": 6.0948251,
+            "net": 0.782478,
+            "qualifies": true
+          },
+          {
+            "tick": 31905,
+            "travel": 5.4248251,
+            "net": 0.6732658,
+            "qualifies": true
+          },
+          {
+            "tick": 31910,
+            "travel": 4.8648249,
+            "net": 0.8085546,
+            "qualifies": true
+          },
+          {
+            "tick": 31915,
+            "travel": 4.2023644,
+            "net": 0.6797937,
+            "qualifies": true
+          },
+          {
+            "tick": 31920,
+            "travel": 3.4123645,
+            "net": 0.3479303,
+            "qualifies": true
+          },
+          {
+            "tick": 31925,
+            "travel": 2.8523645,
+            "net": 0.4627674,
+            "qualifies": true
+          },
+          {
+            "tick": 31930,
+            "travel": 2.6523645,
+            "net": 0.3252398,
+            "qualifies": true
+          },
+          {
+            "tick": 31935,
+            "travel": 2.0923644,
+            "net": 0.4313688,
+            "qualifies": true
+          },
+          {
+            "tick": 31940,
+            "travel": 1.4284602,
+            "net": 0.3468583,
+            "qualifies": false
+          },
+          {
+            "tick": 31945,
+            "travel": 1.4766949,
+            "net": 0.8617042,
+            "qualifies": false
+          }
+        ],
+        "minGap": 0.0000277,
+        "yield": 0,
+        "framesInRange": 0
+      },
+      "adjusted": {
+        "activeTravel": 1.5363433,
+        "activeNet": 0.9530846,
+        "turns": 3,
+        "firstStall": null,
+        "idle": 4.95,
+        "maxStopped": {
+          "seconds": 3.75,
+          "first": 31768,
+          "last": 31843
+        },
+        "firstOne": 1594.25,
+        "firstLock": 1594.05,
+        "loopTicks": [],
+        "checkpoints": [
+          {
+            "tick": 31850,
+            "travel": 1.1763432,
+            "net": 0.7437919,
+            "qualifies": false
+          },
+          {
+            "tick": 31855,
+            "travel": 1.5363435,
+            "net": 0.9530846,
+            "qualifies": false
+          },
+          {
+            "tick": 31860,
+            "travel": 1.3528044,
+            "net": 0.7742143,
+            "qualifies": false
+          },
+          {
+            "tick": 31865,
+            "travel": 1.3601593,
+            "net": 0.7768199,
+            "qualifies": false
+          },
+          {
+            "tick": 31870,
+            "travel": 1.3646919,
+            "net": 0.7784446,
+            "qualifies": false
+          },
+          {
+            "tick": 31875,
+            "travel": 1.9528422,
+            "net": 1.0105337,
+            "qualifies": false
+          },
+          {
+            "tick": 31880,
+            "travel": 2.7173731,
+            "net": 1.5971681,
+            "qualifies": false
+          }
+        ],
+        "safety": {},
+        "minGap": 0.000003,
+        "yield": 0.87,
+        "framesInRange": 103
+      },
+      "closure": {
+        "frames": 76,
+        "closed": 76,
+        "blocked": 76,
+        "pinched": 75,
+        "minReverse": 3.6519349
+      }
+    },
+    "fixed": {
+      "base": {
+        "activeTravel": 6.0924604,
+        "activeNet": 0.6461472,
+        "turns": 29,
+        "firstStall": null,
+        "idle": 5.65,
+        "maxStopped": {
+          "seconds": 4.15,
+          "first": 31785,
+          "last": 31868
+        },
+        "firstOne": 1597.35,
+        "firstLock": 1597.5,
+        "loopTicks": [
+          31855,
+          31860,
+          31865,
+          31870,
+          31875,
+          31880,
+          31885,
+          31890,
+          31895,
+          31900,
+          31905,
+          31910,
+          31915,
+          31920,
+          31925,
+          31930,
+          31935
+        ],
+        "checkpoints": [
+          {
+            "tick": 31850,
+            "travel": 6.4924607,
+            "net": 0.6461471,
+            "qualifies": true
+          },
+          {
+            "tick": 31855,
+            "travel": 6.0924607,
+            "net": 0.6461471,
+            "qualifies": true
+          },
+          {
+            "tick": 31860,
+            "travel": 5.9024607,
+            "net": 0.4605405,
+            "qualifies": true
+          },
+          {
+            "tick": 31865,
+            "travel": 5.9024607,
+            "net": 0.4605405,
+            "qualifies": true
+          },
+          {
+            "tick": 31870,
+            "travel": 6.1924609,
+            "net": 0.5676427,
+            "qualifies": true
+          },
+          {
+            "tick": 31875,
+            "travel": 6.5773827,
+            "net": 0.7420767,
+            "qualifies": true
+          },
+          {
+            "tick": 31880,
+            "travel": 6.722688,
+            "net": 0.8872543,
+            "qualifies": true
+          },
+          {
+            "tick": 31885,
+            "travel": 6.722688,
+            "net": 0.8872543,
+            "qualifies": true
+          },
+          {
+            "tick": 31890,
+            "travel": 6.722688,
+            "net": 0.8872543,
+            "qualifies": true
+          },
+          {
+            "tick": 31895,
+            "travel": 6.722688,
+            "net": 0.8872543,
+            "qualifies": true
+          },
+          {
+            "tick": 31900,
+            "travel": 6.0526881,
+            "net": 0.7732547,
+            "qualifies": true
+          },
+          {
+            "tick": 31905,
+            "travel": 5.3826881,
+            "net": 0.6651507,
+            "qualifies": true
+          },
+          {
+            "tick": 31910,
+            "travel": 4.822688,
+            "net": 0.7991288,
+            "qualifies": true
+          },
+          {
+            "tick": 31915,
+            "travel": 4.1602275,
+            "net": 0.6694731,
+            "qualifies": true
+          },
+          {
+            "tick": 31920,
+            "travel": 3.3702275,
+            "net": 0.3436998,
+            "qualifies": true
+          },
+          {
+            "tick": 31925,
+            "travel": 2.8102275,
+            "net": 0.4549014,
+            "qualifies": true
+          },
+          {
+            "tick": 31930,
+            "travel": 2.6102276,
+            "net": 0.3223788,
+            "qualifies": true
+          },
+          {
+            "tick": 31935,
+            "travel": 2.0502274,
+            "net": 0.4241861,
+            "qualifies": true
+          },
+          {
+            "tick": 31940,
+            "travel": 1.534654,
+            "net": 0.4716071,
+            "qualifies": false
+          },
+          {
+            "tick": 31945,
+            "travel": 1.5023144,
+            "net": 0.92223,
+            "qualifies": false
+          }
+        ],
+        "minGap": 0.0000123,
+        "yield": 0,
+        "framesInRange": 0
+      },
+      "adjusted": {
+        "activeTravel": 0.19,
+        "activeNet": 0.19,
+        "turns": 0,
+        "firstStall": 31851,
+        "idle": 9.1,
+        "maxStopped": {
+          "seconds": 8.8,
+          "first": 31696,
+          "last": 31872
+        },
+        "firstOne": 1594.1,
+        "firstLock": 1595.8,
+        "loopTicks": [],
+        "checkpoints": [
+          {
+            "tick": 31850,
+            "travel": 0.59,
+            "net": 0.19,
+            "qualifies": false
+          },
+          {
+            "tick": 31855,
+            "travel": 0.19,
+            "net": 0.19,
+            "qualifies": false
+          },
+          {
+            "tick": 31860,
+            "travel": 0,
+            "net": 0,
+            "qualifies": false
+          },
+          {
+            "tick": 31865,
+            "travel": 0,
+            "net": 0,
+            "qualifies": false
+          },
+          {
+            "tick": 31870,
+            "travel": 0,
+            "net": 0,
+            "qualifies": false
+          },
+          {
+            "tick": 31875,
+            "travel": 0.4799751,
+            "net": 0.4799751,
+            "qualifies": false
+          },
+          {
+            "tick": 31880,
+            "travel": 1.2974263,
+            "net": 0.9446633,
+            "qualifies": false
+          },
+          {
+            "tick": 31885,
+            "travel": 1.7674263,
+            "net": 0.8785753,
+            "qualifies": false
+          },
+          {
+            "tick": 31890,
+            "travel": 2.4647976,
+            "net": 1.04529,
+            "qualifies": false
+          },
+          {
+            "tick": 31895,
+            "travel": 3.1610281,
+            "net": 1.2114188,
+            "qualifies": false
+          },
+          {
+            "tick": 31900,
+            "travel": 3.1610281,
+            "net": 1.2114188,
+            "qualifies": false
+          },
+          {
+            "tick": 31905,
+            "travel": 3.4772165,
+            "net": 1.3589634,
+            "qualifies": false
+          },
+          {
+            "tick": 31910,
+            "travel": 3.4772388,
+            "net": 1.3589727,
+            "qualifies": false
+          },
+          {
+            "tick": 31915,
+            "travel": 4.2741695,
+            "net": 1.6409525,
+            "qualifies": false
+          }
+        ],
+        "safety": {},
+        "minGap": 0.0000029,
+        "yield": 0.87,
+        "framesInRange": 102
+      },
+      "closure": {
+        "frames": 177,
+        "closed": 177,
+        "blocked": 177,
+        "pinched": 176,
+        "minReverse": 3.5153876
+      }
+    }
+  }
+}

@@ -30,8 +30,8 @@ namespace AshLan
             switch(spell)
             {
                 case "flash":return "闪现    最远 9    选择落点";
-                case "ignite":return "点燃    射程 12.6    对单个敌人造成伤害";
-                case "exhaust":return "虚弱    射程 12.6    减速 4 秒";
+                case "ignite":return "点燃    射程 12.6    对单个敌人造成 230 点真实伤害";
+                case "exhaust":return "虚弱    射程 12.6    基础减速 4 秒";
                 case "smite":return "惩戒    射程 10.8    仅限可见野怪";
                 case "heal":return "治疗    半径 12.6    治疗自己和友方干员";
                 case "ghost":return "疾跑    自身加速 6 秒";
@@ -40,12 +40,13 @@ namespace AshLan
             }
         }
 
-        // Both the preview and the confirmed order use this selection. Smite
-        // rejects an explicit invalid target rather than hitting a nearby camp.
+        // Preview and confirm must agree. An explicit lock lost to range,
+        // visibility or a building prerequisite must not select a neighbour.
         internal Unit SummonerTarget(Unit me,string spell,Vector2 cursor,Unit pointed)
         {
             if(HeroesOnly && pointed==null)return null;
             bool smite=spell=="smite";
+            bool standard=current?.balanceP0==true;
             float range=SummonerArea(spell).reach+(smite ? .001f : 0);
             Unit best=null;
             float nearest=float.PositiveInfinity;
@@ -54,8 +55,9 @@ namespace AshLan
                 var u=a.unit;
                 if(!SkillVisible(a) || u.team==me.team || u.chess23 ||
                     Vector2.Distance(SkillPosition(me),SkillPosition(u))>range)continue;
-                if(smite && (u.team!="N" || u.kind!="camp" && u.kind!="crab" ||
-                    pointed!=null && pointed.id!=u.id))continue;
+                if(standard && (u.protectedObjective || spell=="exhaust" && (u.kind=="tower" || u.kind=="base")))continue;
+                if((standard || smite) && pointed!=null && pointed.id!=u.id)continue;
+                if(smite && (u.team!="N" || u.kind!="camp" && u.kind!="crab"))continue;
                 if(HeroesOnly && u.kind!="hero")continue;
                 float distance=(SkillPosition(u)-cursor).sqrMagnitude;
                 if(distance>=nearest)continue;

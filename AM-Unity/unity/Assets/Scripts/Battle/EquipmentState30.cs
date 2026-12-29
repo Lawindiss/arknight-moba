@@ -10,6 +10,7 @@ namespace AshLan
         public int refill;
         public float stasis;
         public bool questDone;
+        public int smiteP0, jungleP0;
 
         internal static string Block(Unit me,int index,ContentEntry item)
         {
@@ -45,7 +46,7 @@ namespace AshLan
 
         // The PC activeEquipment194 dock selects a visible hero near the cursor.
         // Do not let the core fallback silently cast on the caster or a different team.
-        internal static Unit Target(string kind,Unit me,Unit[] visible,Point point)
+        internal static Unit Target(string kind,Unit me,Unit[] visible,Point point,string pickedId=null)
         {
             if(me==null || visible==null || point==null)return null;
             bool hostile=kind=="gunblade";
@@ -54,8 +55,12 @@ namespace AshLan
             foreach(var u in visible)
             {
                 if(u?.kind!="hero" || !u.alive || string.IsNullOrEmpty(u.id) || (u.team==me.team)==hostile ||
+                    pickedId!=null && u.id!=pickedId ||
                     kind=="vow" && u.id==me.id)continue;
                 float dx=u.x-me.x,dz=u.z-me.z;
+                // An explicit touch must still refer to this visible, legal unit.
+                // Only an unclaimed ground point may search its four-unit radius.
+                if(pickedId!=null)return dx*dx+dz*dz<=20*20?u:null;
                 if(dx*dx+dz*dz>20.001f*20.001f)continue;
                 dx=u.x-point.x;dz=u.z-point.z;
                 float d=dx*dx+dz*dz;
@@ -106,17 +111,28 @@ namespace AshLan
             cooldownTipUntil=Time.unscaledTime+1.5f;
         }
 
-        void CommitItem30(Point at)
+        void CommitItem30(Point at,string pickedId)
         {
             var me=InputCaster();
             var item=itemAim30;
             string reason=me?.id!=itemOwner30?"施放者已变化，请重新选择":EquipmentState30.Block(me,slot,item);
             if(reason!=null){aiming=null;EquipmentNotice30(reason);return;}
             if(at==null || !float.IsFinite(at.x) || !float.IsFinite(at.z))return;
+            if(AimingWardP0)
+            {
+                if(!battlefield.WardLandingP0(me,item.active,new Vector2(at.x,at.z),out var landing))
+                {
+                    EquipmentNotice30("布眼落点超距或不可通行，请重新选择");
+                    return;
+                }
+                // Submit the displayed point. The host resolves and validates it
+                // again against its current walls and caster position.
+                at=new Point{x=landing.x,z=landing.y};
+            }
             Unit target=null;
             if(shopCatalog.Find(item.id)?.use==ShopCatalog.Use.Unit)
             {
-                target=EquipmentState30.Target(item.active,me,localView.units,at);
+                target=EquipmentState30.Target(item.active,me,localView.units,at,pickedId);
                 if(target==null)
                 {
                     EquipmentNotice30(item.active=="gunblade"?"请选择范围内的可见敌方干员":"请选择范围内的友方干员");

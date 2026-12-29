@@ -1,0 +1,234 @@
+[
+  {
+    "id": 0,
+    "map": "sanctuary-forest-185",
+    "limit": 1800,
+    "end": 1473.05,
+    "winner": "A",
+    "seed": 42205,
+    "lineup": 0,
+    "mirrored": false,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 850,
+    "lateStalls": []
+  },
+  {
+    "id": 1,
+    "map": "sanctuary-forest-185",
+    "limit": 1800,
+    "end": 1384.625,
+    "winner": "E",
+    "seed": 42205,
+    "lineup": 0,
+    "mirrored": true,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 754,
+    "lateStalls": []
+  },
+  {
+    "id": 2,
+    "map": "sanctuary-forest-185",
+    "limit": 1800,
+    "end": 1548.775,
+    "winner": "A",
+    "seed": 42206,
+    "lineup": 1,
+    "mirrored": false,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 922,
+    "lateStalls": [
+      [
+        "c2907",
+        "E",
+        "top",
+        1115.325,
+        78.416,
+        -136.189,
+        8.675
+      ]
+    ]
+  },
+  {
+    "id": 3,
+    "map": "sanctuary-forest-185",
+    "limit": 1800,
+    "end": 1501.875,
+    "winner": "A",
+    "seed": 42206,
+    "lineup": 1,
+    "mirrored": true,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 874,
+    "lateStalls": []
+  },
+  {
+    "id": 4,
+    "map": "sanctuary-forest-185",
+    "limit": 1800,
+    "end": 1613.925,
+    "winner": "E",
+    "seed": 42207,
+    "lineup": 2,
+    "mirrored": false,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 969,
+    "lateStalls": []
+  },
+  {
+    "id": 5,
+    "map": "sanctuary-forest-185",
+    "limit": 1800,
+    "end": 1655.225,
+    "winner": "A",
+    "seed": 42207,
+    "lineup": 2,
+    "mirrored": true,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 1020,
+    "lateStalls": []
+  },
+  {
+    "id": 8,
+    "map": "summoners-rift-14-1",
+    "limit": 1800,
+    "end": 1047.85,
+    "winner": "A",
+    "seed": 42205,
+    "lineup": 0,
+    "mirrored": false,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 435,
+    "lateStalls": [
+      [
+        "c3735",
+        "A",
+        "mid",
+        854.45,
+        77.25,
+        69.385,
+        11.35
+      ]
+    ]
+  },
+  {
+    "id": 9,
+    "map": "summoners-rift-14-1",
+    "limit": 1800,
+    "end": 1134.675,
+    "winner": "E",
+    "seed": 42205,
+    "lineup": 0,
+    "mirrored": true,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 530,
+    "lateStalls": []
+  },
+  {
+    "id": 16,
+    "map": "summoners-rift-14-1",
+    "limit": 1800,
+    "end": 1527.7,
+    "winner": "E",
+    "seed": 42206,
+    "lineup": 1,
+    "mirrored": false,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 894,
+    "lateStalls": [
+      [
+        "c3088",
+        "E",
+        "top",
+        1103.225,
+        98.122,
+        -67.981,
+        12.475
+      ],
+      [
+        "m3179",
+        "E",
+        "bot",
+        1157.225,
+        -99.816,
+        -41.112,
+        18.725
+      ],
+      [
+        "m3280",
+        "A",
+        "top",
+        1216.15,
+        106.779,
+        33.466,
+        13.975
+      ],
+      [
+        "c3366",
+        "A",
+        "top",
+        1219.95,
+        103.511,
+        31.825,
+        10.175
+      ],
+      [
+        "harvester171-3686",
+        "E",
+        "bot",
+        1346.55,
+        -98.797,
+        3.28,
+        14.65
+      ]
+    ]
+  },
+  {
+    "id": 17,
+    "map": "summoners-rift-14-1",
+    "limit": 1800,
+    "end": 1035.425,
+    "winner": "E",
+    "seed": 42206,
+    "lineup": 1,
+    "mirrored": true,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 434,
+    "lateStalls": []
+  },
+  {
+    "id": 18,
+    "map": "summoners-rift-14-1",
+    "limit": 1800,
+    "end": 1693.5,
+    "winner": "E",
+    "seed": 42207,
+    "lineup": 2,
+    "mirrored": false,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 1037,
+    "lateStalls": []
+  },
+  {
+    "id": 19,
+    "map": "summoners-rift-14-1",
+    "limit": 1800,
+    "end": 1800,
+    "winner": null,
+    "seed": 42207,
+    "lineup": 2,
+    "mirrored": true,
+    "core": "02fcd9aa17d8",
+    "lateWaveUnits": 1134,
+    "lateStalls": [
+      [
+        "c4158",
+        "E",
+        "bot",
+        1620.275,
+        -61.246,
+        95.195,
+        111.025
+      ]
+    ]
+  }
+]

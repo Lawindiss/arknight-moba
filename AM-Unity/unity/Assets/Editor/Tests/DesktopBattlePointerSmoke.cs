@@ -14,8 +14,48 @@ public static class DesktopBattlePointerSmoke
         if (!passed) throw new InvalidOperationException(message);
     }
 
+    // This entry does not instantiate a renderer, so it also works on the
+    // headless command line. Run() additionally exercises the real actor path.
+    public static void CheckBuildingLocks()
+    {
+        var selectable=typeof(Battlefield).GetMethod("EnemyTarget",BindingFlags.Static | BindingFlags.NonPublic);
+        bool Enemy(Unit u) => (bool)selectable.Invoke(null,new object[]{u,"A",false});
+        var legacy=JsonUtility.FromJson<Snapshot>("{\"units\":[{\"kind\":\"tower\",\"team\":\"E\",\"alive\":true}]}");
+        Check(!legacy.balanceP0 && Enemy(legacy.units[0]),"Legacy replay inherited the new building lock");
+        foreach(var kind in new[]{"tower","base"})
+        for(int reason=0;reason<=3;reason++)
+        {
+            string json="{\"balanceP0\":true,\"units\":[{\"kind\":\""+kind+
+                "\",\"team\":\"E\",\"alive\":true,\"structureLockP0\":"+reason+"}]}";
+            foreach(var frame in new[]{NetworkProjection.Native(json),NetworkProjection.Web("{\"snapshot\":"+json+"}").snapshot})
+            {
+                var u=frame.units[0];
+                Check(frame.balanceP0 && u.structureLockP0==reason && Enemy(u)==(reason==0),
+                    "Incorrect building target decision "+kind+" "+reason);
+            }
+        }
+        var decoderType=typeof(Battlefield).Assembly.GetType("AshLan.LocalSnapshotDecoder",true);
+        var decoder=Activator.CreateInstance(decoderType,true);
+        Snapshot Decode(int step,int basis,string slots,string rows)
+        {
+            string packet="{\"sequence\":"+step+",\"basis\":"+basis+",\"units\":["+slots+
+                "],\"events\":[],\"roster\":[],\"frame\":{\"balanceP0\":true,\"units\":["+rows+
+                "],\"events\":[],\"roster\":[]}}";
+            return (Snapshot)decoderType.GetMethod("Decode").Invoke(decoder,new object[]{packet});
+        }
+        const string row="{\"id\":\"towerE4\",\"kind\":\"tower\",\"team\":\"E\",\"alive\":true,\"structureLockP0\":";
+        var initial=Decode(1,0,"",row+"1}");
+        var opened=Decode(2,1,"0",row+"0}");
+        var same=Decode(3,2,"1","");
+        Check(!Enemy(initial.units[0]) && Enemy(opened.units[0]) && Enemy(same.units[0]) &&
+            same.balanceP0 && ReferenceEquals(same.units[0],opened.units[0]),
+            "The local frame decoder retained a stale lock or overwrote an earlier frame");
+        Debug.Log("P0_BUILDING_LOCKS_PASS");
+    }
+
     public static void Run()
     {
+        CheckBuildingLocks();
         var root = new GameObject("Desktop pointer probe");
         root.SetActive(false);
         var camera = new GameObject("Desktop pointer camera").AddComponent<Camera>();
@@ -81,6 +121,19 @@ public static class DesktopBattlePointerSmoke
                 var cursor = top + Vector2.right * 10;
                 Point ground = null;
                 Check(field.IssuePoint(area, cursor, "A", false, (p,u)=>ground=p, true, true), "Ground ray missed");
+
+                var attacker = new Unit {id="local",kind="hero",team="A",hero="chen",alive=true,range=12};
+                Unit TouchTower()=> (Unit)typeof(Battlefield).GetMethod("TouchAttackTarget",Hidden)
+                    .Invoke(field,new object[]{attacker,2,Vector2.zero,enemy.id});
+                Unit Locked()=> (Unit)typeof(Battlefield).GetMethod("LockedEnemy",Hidden)
+                    .Invoke(field,new object[]{attacker,enemy.id});
+                enemy.structureLockP0=1;
+                Press(0,cursor);
+                Check(queue.Count==0 && TouchTower()==null && Locked()==null,
+                    "Locked tower accepted a desktop click, mobile tower button or existing touch lock");
+                enemy.structureLockP0=0;
+                Check(TouchTower()?.id==enemy.id && Locked()?.id==enemy.id,
+                    "The mobile tower button did not recover after the predecessor fell");
 
                 Press(1, cursor);
                 var walk = Next("moveTo");

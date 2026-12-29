@@ -68,7 +68,7 @@ namespace AshLan
             byte[] body,latest;
             int offset;
             public string id;
-            public float lastSeen,windowStart;
+            public float lastSeen,windowStart,nextMapPing;
             public int frameCount;
             readonly NetworkStream stream;
             readonly object gate=new object();
@@ -458,6 +458,15 @@ namespace AshLan
         void Handle(Peer p,RoomMessage m)
         {
             if(m.type=="ping")return;
+            if(m.type=="mapPing")
+            {
+                if(!Playing || trainingDuel || m.order==null || !ValidMapPing(m.order.i,m.order.x,m.order.z))return;
+                if(!Host){Received?.Invoke(m);return;}
+                if(p.id==null || Time.realtimeSinceStartup<p.nextMapPing)return;
+                p.nextMapPing=Time.realtimeSinceStartup+.25f;
+                RelayMapPing(p.id,m.order.i,m.order.x,m.order.z);
+                return;
+            }
             if(!Host)
             {
                 if(m.type=="welcome")
@@ -616,6 +625,33 @@ namespace AshLan
         static readonly HashSet<string> Summoners=new HashSet<string>{"flash","heal","ghost","ignite","exhaust","smite","barrier"};
         static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","skill","talulahExtra","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
         void Lobby(){if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,hexMode=HexMode,modeRevision=modeRevision});}
+        // Reliable UI messages never enter the simulation's numbered command stream.
+        static bool ValidMapPing(int kind,float x,float z)=>kind>=1 && kind<=3 &&
+            float.IsFinite(x) && float.IsFinite(z);
+
+        public void SendMapPing(int kind,float x,float z)
+        {
+            if(!Playing || trainingDuel || Reconnecting || PlayerId==null || !ValidMapPing(kind,x,z))return;
+            RelayMapPing(PlayerId,kind,x,z);
+        }
+
+        void RelayMapPing(string sender,int kind,float x,float z)
+        {
+            var message=new RoomMessage{type="mapPing",player=sender,order=new BattleOrder{i=kind,x=x,z=z}};
+            if(!Host)
+            {
+                if(peers.Count>0)peers[0].Send(message);
+                return;
+            }
+            // Use the authenticated seat. The sender already drew its own ping.
+            string team=seats.Find(s=>s.id==sender)?.team;
+            if(team!="A" && team!="E")return;
+            message.team=team;
+            foreach(var peer in peers)
+                if(peer.id!=null && peer.id!=sender && seats.Find(s=>s.id==peer.id)?.team==team)
+                    peer.Send(message);
+            if(sender!=PlayerId && seats.Find(s=>s.id==PlayerId)?.team==team)Received?.Invoke(message);
+        }
         void Broadcast(RoomMessage m){foreach(var p in peers)if(!Host || p.id!=null)p.Send(m);}
         public void Ready()=>SendAction(new RoomMessage{type="ready",modeRevision=modeRevision});
         public bool CanStart=>Host && !Playing && seats.TrueForAll(s=>s.ready);

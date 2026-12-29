@@ -77,15 +77,21 @@ namespace AshLan
 
         void ReadBattleCamera(bool blocked,bool training=false)
         {
-            if(Application.isMobilePlatform){if(blocked)EndTouchPan();return;}
+            if(Application.isMobilePlatform)
+            {
+                if(blocked){EndTouchPan();battlefield?.CancelMapPing();}
+                return;
+            }
             if(battlefield==null)return;
             if(blocked || !Application.isFocused)
             {
+                battlefield.CancelMapPing();
                 EndCameraGesture();
                 return;
             }
             if(Input.GetKeyDown(KeyCode.F2))
             {
+                battlefield.CancelMapPing();
                 SelectCameraMode(!FreeCamera);
                 return;
             }
@@ -96,6 +102,7 @@ namespace AshLan
             var mini=training?DuelMini(area):BattleMini(area);
             bool canPan=training ? !DuelAiming && (rulesDuel==null || !DuelHotbar(area).Contains(cursor))
                 : !dockMenu && aiming==null && WorldInput(area,cursor);
+            if(ReadMapPing(area,mini,cursor,canPan && !lookingAtMap && !draggingCamera,training))return;
             var follow=training?KeyCode.Space:BattleFollowKey;
             UpdateCameraGesture(area,mini,cursor,Input.GetMouseButton(0),Input.GetMouseButtonDown(2),
                 Input.GetMouseButton(2),Input.GetKeyDown(follow) || Input.GetKey(follow),

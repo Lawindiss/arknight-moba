@@ -21,7 +21,7 @@ namespace AshLan
             var prefab = Resources.Load<GameObject>("Battlefields/" + map.id);
             if (prefab != null && prefab.GetComponent<ArenaArt>() != null) arena.Clear();
             else arena.Configure(map);
-            battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true };
+            battlefield = new Battlefield(arenaCamera, map, arena.Texture) { SmoothMovement = true, MinimapMedia = media };
         }
 
         // Keep the paused dummy authority intact. Only its presentation and

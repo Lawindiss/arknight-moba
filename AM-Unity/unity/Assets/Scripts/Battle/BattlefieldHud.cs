@@ -450,6 +450,14 @@ namespace AshLan
                     switch(caster.unit.hero)
                     {
                         #if !UNITY_EDITOR
+                        case "typhon":case "mudrock":case "gdglow":
+                            if(offlinePresentation257 && hit.absorbed<=0)
+                            {
+                                tint=caster.unit.hero=="typhon"?new Color(.78f,.58f,1f,.48f):
+                                     caster.unit.hero=="mudrock"?new Color(1f,.67f,.31f,.53f):new Color(1f,.76f,.93f,.44f);
+                                size*=.46f;
+                            }
+                            break;
                         case "eyja":
                             if(!hit.basic && hit.absorbed<=0 && hit.impactSlot46==2 && caster.unit.spring125!=null)
                                 continue;
@@ -468,6 +476,9 @@ namespace AshLan
                             break;
                     }
                 }
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(hit.outgoing && !hit.critical && hit.absorbed<=0 && hit.damage>0 && skills.DrewContact4(hit.id))continue;
 #endif
                 float angle=(hit.id%2==0?.72f:-.72f)+(hit.id%5-2)*.09f;
                 impacts.Draw(point,camera.transform.rotation,Vector2.one*size,

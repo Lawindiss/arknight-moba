@@ -350,7 +350,18 @@ namespace AshLan
                         bool self=u.id==LocalId;
                         if(self)DeployFill(new Rect(0,y,w,row),new Color32(59,54,41,255));
                         Color color=self?BattleGold:SelectableRow53(picker,u)?BattleBlue:Color.white;
-                        BattleLabel(new Rect(12,y,130,row),BattleHero(u.hero)?.name??u.hero,battleText,color);
+                        var nameRect257E=new Rect(12,y,130,row);
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+                        if(!TouchInterface && string.IsNullOrEmpty(localView.winner))
+                        {
+                            var portrait257E=new Rect(12,y+3,22,22);
+                            var avatar257E=media.VisibleIcon(u.hero);
+                            if(avatar257E!=null)GUI.DrawTexture(portrait257E,avatar257E,ScaleMode.ScaleAndCrop);
+                            DrawRespawn257E(portrait257E,u,tint);
+                            nameRect257E=new Rect(38,y,104,row);
+                        }
+#endif
+                        BattleLabel(nameRect257E,BattleHero(u.hero)?.name??u.hero,battleText,color);
                         BattleLabel(new Rect(143,y,47,row),"Lv."+u.level,battleSmall,color);
                         BattleLabel(new Rect(194,y,143,row),$"{u.kills}  /  {u.deaths}  /  {u.assists}",battleCenter,color);
                         BattleLabel(new Rect(337,y,58,row),u.cs.ToString(),battleCenter,color);

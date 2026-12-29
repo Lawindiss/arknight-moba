@@ -234,8 +234,19 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(inkSolo124)
             {
-                if(cue.hero=="typhon" && cue.slot==1)length=cue.hit?.31f:.46f;
-                if(cue.hero=="logos" && (uint)cue.slot<3)length=cue.hit?.295f:.43f;
+                if(IsVolley257(cue.hero))length=Duration257(cue);
+                if(cue.hero=="logos" && (uint)cue.slot<3)
+                {
+                    if(cue.hit && cue.slot==1)
+                    {
+                        // One lock step may carry two damage components.
+                        foreach(var b in bursts)
+                            if(b.cue.hit && b.cue.slot==1 && b.cue.from==cue.from && b.cue.to==cue.to &&
+                               Mathf.Abs(b.cue.time-cue.time)<.001f)return;
+                    }
+                    length=cue.hit?(haveScripts?(cue.slot==0?.39f:cue.slot==1?.44f:.52f):.295f)
+                                  :(cue.slot==2?.82f:.51f);
+                }
                 if(cue.hero=="mlynar" && cue.slot==2 && ready124)length=.54f;
             }
 #endif
@@ -259,10 +270,29 @@ namespace AshLan
             else if(cue.hit && TrioEvent32.Supported(cue.hero) && PairedTrio32(cue))return;
 #endif
             if(snapshot.time-cue.time>=length)return;
-            if(bursts.Count==MaxBursts)
+            int capacity=MaxBursts;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            capacity=Capacity257();
+#endif
+            if(bursts.Count>=capacity)
             {
                 // Preserve casts under heavy multi-hit damage.
                 int oldestHit=0;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(inkSolo124 && FxQuality257D.Level>=1)
+                {
+                    for(;oldestHit<bursts.Count;oldestHit++)
+                    {
+                        var old=bursts[oldestHit].cue;
+                        if(old.hit && old.from!=viewer && old.to!=viewer)break;
+                    }
+                    if(oldestHit==bursts.Count)
+                    {
+                        if(cue.hit && cue.from!=viewer && cue.to!=viewer)return;
+                        oldestHit=0;
+                    }
+                }
+#endif
                 while(oldestHit<bursts.Count && !bursts[oldestHit].cue.hit)oldestHit++;
                 if(oldestHit==bursts.Count && cue.hit)return;
                 bursts.RemoveAt(oldestHit==bursts.Count?0:oldestHit);
@@ -341,6 +371,19 @@ namespace AshLan
             team=observer;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             SyncInk124(pcItems117);
+            Sync4(view);
+            if(inkSolo124 && !elementReady && view.roster!=null && FxQuality257D.Level>0)
+                foreach(var h in view.roster)if(h?.hero=="texas2" || h?.hero=="surtr" || h?.hero=="gladiia"){WarmElement();break;}
+            if(inkSolo124 && !detail257.started && view.units!=null)
+            {
+                detail257.started=view.roster!=null && Visible(self)!=null;
+                int level=FxQuality257D.Level;
+                detail257.Register(library,Visible(self)?.hero,level);
+                if(view.roster!=null)foreach(var row in view.roster)
+                    detail257.Register(library,row?.hero,level);
+                foreach(var unit in view.units)if(unit?.kind=="hero")
+                    detail257.Register(library,unit.hero,level);
+            }
 #endif
             SyncStrikes();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -428,13 +471,16 @@ namespace AshLan
             contacts46.Clear();
 #endif
             library.Stream();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(inkSolo124){detail257.Tick();if(snapshot!=null){PumpElement();Pump4();}}
+#endif
             if(snapshot==null)return;
             var shots=snapshot.flyingProjectiles195;
             var fields=snapshot.fields23;
             if(strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
 #if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
-                !hasInk124 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
+                !hasInk124 && !running4 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
 #endif
                 !ulpianActive && regentCount==0 && shields.Count==0 && !hasFourFields && fourCount==0 &&
 #endif
@@ -453,6 +499,7 @@ namespace AshLan
             pool.Begin();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             BeginInk124();
+            Draw4(snapshot.time+elapsed,elapsed);
 #endif
             float now=snapshot.time+elapsed;
             for(int i=bursts.Count-1;i>=0;i--)
@@ -485,7 +532,10 @@ namespace AshLan
                 if(field.r<=0 || field.end<=now || now<field.start)continue;
                 var p=new Vector3(field.x,height(field.x,field.z),field.z);
                 if(!OnScreen(p,field.r))continue;
-                var style=library.Lookup("dionysus",field.i);
+                #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(Ready4("dionysus"))Stage4(field,p,now);
+#endif
+            var style=library.Lookup("dionysus",field.i);
                 var color=style?.tint??Color.cyan;
                 color.a=.44f;
                 pool.Draw(p,Horizontal,field.r*2,
@@ -506,6 +556,10 @@ namespace AshLan
                 if(!OnScreen(at,mark.radius))continue;
                 if(count==boundaries.Count)boundaries.Add(new SkillBoundary());
                 boundaries[count++].Draw(pool,at,mark.radius,height,mark.team,team);
+                
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(inkSolo124){Mark257(mark,at,now,elapsed);continue;}
+#endif
                 float phase=1-Mathf.Clamp01((mark.delayRemaining-elapsed)/.65f);
                 pool.Draw(at,Horizontal,mark.radius*2,new Vector4(5,phase,0,0),
                     new Color(.95f,.43f,.93f,.64f));
@@ -750,9 +804,12 @@ namespace AshLan
             bool basic=hex || weapon.Ranged && shot.kind=="homing" && shot.slot<0;
             var axis=new Vector2(shot.x-shot.ox,shot.z-shot.oz);
             bool smoothShot=basic;
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            smoothShot|=inkSolo124 && !hex && Ready4(shot.hero) && (shot.kind=="ceobe"||shot.kind=="schwarz");
+#endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             bool quill=inkSolo124 && !hex && IsQuill124(shot);
-            smoothShot|=quill;
+            smoothShot|=quill || (inkSolo124 && !hex && shot.kind=="homing" && (shot.hero=="typhon" || shot.hero=="gdglow"));
 #endif
             if(smoothShot && lastShots!=null &&
                 (elapsed<blend || hex) && !string.IsNullOrEmpty(shot.id))
@@ -768,6 +825,9 @@ namespace AshLan
                         if(elapsed<blend)point=Vector2.Lerp(from,point,elapsed/blend);
                         break;
                     }
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(!hex && Shot4(shot,point,axis,snapshot.time+elapsed))return true;
+#endif
             var p=Ground(point)+(basic?camera.transform.up*2.52f:Vector3.up*1.68f);
 #if UNITY_STANDALONE_WIN
             if(!basic && TowerLaunch!=null)
@@ -795,6 +855,8 @@ namespace AshLan
             if(!OnScreen(p,3))return false;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(quill)return QuillFlight124(point,axis,shot);
+            if(inkSolo124 && !hex && shot.kind=="homing" && (shot.hero=="typhon" || shot.hero=="gdglow"))
+                return Flight257(shot,point,axis,snapshot.time+elapsed);
 #endif
             if(hex)
             {
@@ -857,6 +919,20 @@ namespace AshLan
                 return;
             }
 #endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(inkSolo124 && FxQuality257D.Level>0)
+            {
+                var shape=Cell257(age/clip.duration,clip.directional);
+                if(FxQuality257D.Level>=2 && detail257.Get(clip.name,out var hi))
+                {
+                    texture=hi;
+                }
+                else if(!DetailList257D.Smooth(clip.name))
+                    shape=new Vector4(0,frame,.064f,0);
+                pool.Draw(center,rotation,clip.span,shape,new Color(1,1,1,opacity),texture);
+                return;
+            }
+#endif
             pool.Draw(center,rotation,clip.span,new Vector4(0,frame,.064f,0),new Color(1,1,1,opacity),texture);
         }
 
@@ -867,6 +943,8 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(TrioEvent32.Owns(cue)){DrawTrio32(cue,age,b.length);return;}
 #if !UNITY_EDITOR
+            if(Suppressed4(cue))return;
+            if(inkSolo124 && IsVolley257(cue.hero) && VolleyCue257(b,age))return;
             if(IsPulse105(cue)){Pulse105(cue,age);return;}
             if(inkSolo124 && InkCue124(b,age))return;
             if(SkillEventRouter.Warning81(cue.evt))
@@ -919,6 +997,15 @@ namespace AshLan
             // local hits, healing, and persistent zone edges keep full weight.
             float opacity=cue.hit && bursts.Count>10 && viewer!=null && cue.from!=viewer &&
                 cue.to!=viewer && style.family!="heal"?Mathf.Lerp(1,.44f,(bursts.Count-10)/14f):1;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(inkSolo124 && pigment124)
+            {
+                opacity=Contact257(opacity);
+                if(ElementBurst(b,at,age,opacity))return;
+                if(cue.hit)ContactDetail257(b,at,age,opacity);
+                else DetailCast257(b,age,opacity);
+            }
+#endif
             bool texas=!cue.hit && cue.hero=="texas2";
             bool rain=texas && cue.slot==2 && Visible(cue.from)?.texas193?.rUntil>0;
             if(tex!=null && !rain)
@@ -1021,6 +1108,7 @@ namespace AshLan
 #if !UNITY_EDITOR
             Clear117();
             ClearInk124();
+            Reset4();
 #endif
             ResetUlpian();
             ResetRegent();
@@ -1049,7 +1137,7 @@ namespace AshLan
             autumn?.Dispose();
             foreach(var bank in native19.Values)bank.Dispose();
             native19.Clear();
-            fog20=null;
+            fog20=null;smokeRim=fistRing=null;
 #endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             foreach(var strip in strips102)Battlefield.DestroyOwned(strip);
@@ -1057,6 +1145,9 @@ namespace AshLan
             ClearBands105();
             Dispose117();
             DisposeInk124();
+            detail257.Dispose();
+            ReleaseElement();
+            Release4();
 #endif
             pool.Dispose();
             foreach(var edge in boundaries)edge.Dispose();

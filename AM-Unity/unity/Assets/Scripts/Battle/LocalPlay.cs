@@ -124,6 +124,9 @@ namespace AshLan
         int slot;
         MovementInput movement;
         bool cancelMovement;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool axisWindup257E;
+#endif
         bool pcBlurred, pcBrake, pcPointBrake;
         int pcSliderRelease, pcHeldArrows;
         bool TakePcBrake(out bool point)
@@ -192,9 +195,12 @@ namespace AshLan
 
         void OpenBattlefield(MapData map,ArenaArt prepared=null)
         {
-            battlefield=new Battlefield(arenaCamera,map,arena.Texture,prepared,room!=null && ReferenceEquals(map,webMap)){SmoothMovement=true};
+            battlefield=new Battlefield(arenaCamera,map,arena.Texture,prepared,room!=null && ReferenceEquals(map,webMap)){SmoothMovement=true,MinimapMedia=media};
 #if UNITY_STANDALONE_WIN
             battlefield.BindDuelAim(map,frontRules);
+#if !UNITY_EDITOR
+            battlefield.offlinePresentation257=room==null && nativeRoom==null && playingReplay==null;
+#endif
 #endif
             // Input runs before the first HUD repaint. Both must use the same camera.
             FitBattleViewport(Screen.height/InterfaceScale);
@@ -208,6 +214,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             trialAttempt29=options.trial?view?.trialMatch29:null;
             trialResult29=null;
+            ResetReport35();
 #endif
             localView=view;
             scheduledBattle=room==null && (nativeRoom==null || nativeRoom.Host) && localMatch.CanSchedule;
@@ -376,6 +383,9 @@ namespace AshLan
             draftView=null;
             rawMap=null;grabbed=null;
             nativeRoom?.Dispose();nativeRoom=null;options.seats=null;
+#if UNITY_STANDALONE_WIN
+            EndCrystal257();
+#endif
             battlefield?.Dispose();battlefield=null;
             if (frontCatalog != null && localMatch?.Catalog != null)
             {
@@ -387,6 +397,7 @@ namespace AshLan
             }
 #if UNITY_STANDALONE_WIN
             trialAttempt29=trialResult29=null;
+            EndTrial35();
 #endif
             localMatch?.Dispose(); localMatch = null; localView = null;
             ResetBattlePanels();
@@ -407,6 +418,10 @@ namespace AshLan
             if(stallTrace!=null)stallTrace.lateStart=StallTrace.Clock;
 #endif
             battlefield?.AnimateOperators(playingReplay!=null?(float?)replayTime:null);
+#if UNITY_STANDALONE_WIN
+            if(finale257!=null)AdvanceCrystal257();
+            if(report35!=null)AdvanceReport35();
+#endif
             UpdateEnemyHover();
 #if UNITY_STANDALONE_WIN
             if(stallTrace!=null)stallTrace.lateEnd=StallTrace.Clock;
@@ -420,6 +435,10 @@ namespace AshLan
             if(!scheduledBattle && nativeRoom?.Host==true)nativeRoom.Publish(localMatch);
 #if UNITY_STANDALONE_WIN
             if(stallTrace!=null)stallTrace.syncStart=StallTrace.Clock;
+#endif
+#if UNITY_STANDALONE_WIN
+            bool lastHit257=!string.IsNullOrEmpty(view?.winner) && localView!=null &&
+                string.IsNullOrEmpty(localView.winner);
 #endif
             localView=view;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -441,6 +460,12 @@ namespace AshLan
             if(!scheduledBattle && recording!=null)WriteReplayPart(steps);
 #if UNITY_STANDALONE_WIN
             RecordTrial29(view);
+            if(lastHit257)CaptureReport35(view);
+            if(lastHit257)
+            {
+                battlefield?.CancelMapPing();
+                StartCrystal257(view);
+            }
 #else
             var result=view.theresisTrial?.completion;
             if(options.trial && !options.dukeTrial && result?.winner=="A" && PlayerPrefs.GetInt("theresisTrial")!=1 && result.source=="baseDeath" && result.baseId=="baseE" && result.playerId=="local")
@@ -515,6 +540,7 @@ namespace AshLan
 #endif
             if(!focused)
             {
+                battlefield?.CancelMapPing();
                 StopDraftSound21B();
                 companion26=default;
                 cancelMovement=!pcBlurred;ResetCursorAttack();CancelPointerDrag();
@@ -558,6 +584,9 @@ namespace AshLan
             if(!foreground && battlefield!=null)cancelMovement=true;
 #endif
             if (deployment!=null) return;
+#if UNITY_STANDALONE_WIN
+            if(selecting35)return;
+#endif
             if (rulesTraining != null)
             {
                 UpdateRulesTraining();
@@ -603,12 +632,37 @@ namespace AshLan
             catch (Exception e) { CloseLocal(); notice = e.Message; Debug.LogException(e); }
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool DefeatedSeat257E(Unit me) => !TouchInterface && rulesTraining==null && playingReplay==null &&
+            me!=null && me.kind=="hero" && !me.alive;
+
+        void ClearDeathInput257E()
+        {
+            // A held key that started on the death screen is not a fresh press.
+            // DirectionHeld already re-arms individual keys on release or key-down.
+            pcHeldArrows=255;
+            pcBrake=pcPointBrake=false;
+            ResetCursorAttack();
+            CancelPointerDrag();
+            selected=null;
+            desktopSuggestion=null;
+            companion26=default;
+            if(aiming!="training176")aiming=null;
+            if(movement.Read(Vector2.zero,Time.unscaledTime,true,true))
+                Order(new BattleOrder{type="move"});
+        }
+#endif
+
         void ReadBattleControls(bool localTicks)
         {
 #if UNITY_STANDALONE_WIN
             if(soakActive)return;
 #elif UNITY_ANDROID && !UNITY_EDITOR
             if(androidPairLog!=null)return;
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            bool defeated257E=DefeatedSeat257E(InputCaster());
+            if(defeated257E)ClearDeathInput257E();
 #endif
             if(TakePcBrake(out bool point))
             {
@@ -644,9 +698,30 @@ namespace AshLan
             if(cancelMovement)DismissDesktopAim(Time.frameCount);
             cancelMovement=false;
             if(blocked){CancelPointerDrag();mobileTouches.Reset(Application.isMobilePlatform && Input.touchCount>0);}
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Camera, shop, map pings, training tools and level-up stay available.
+            if(defeated257E)
+            {
+                if(!blocked && !overlay && !escape && !BlocksHotkeys22 &&
+                    (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)))
+                    ReadSkillBindings(true,skillKeyPressed);
+                if(!blocked && !overlay && !escape && aiming=="training176")ReadDesktopBattlePointer();
+                return;
+            }
+#endif
             Vector2 dir=blocked ? Vector2.zero : Vector2.ClampMagnitude(mobileTouches.Move + KeyboardDirection(), 1);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // As on touch, refresh only the physical direction still held when
+            // the confirmed swing ends. A released or reversed axis never replays.
+            bool winding257E=!blocked && !TouchInterface && !MouseScheme && dir!=Vector2.zero &&
+                InputCaster()?.attack188?.phase=="windup";
+            if(axisWindup257E && !winding257E && !blocked && !TouchInterface && !MouseScheme && dir!=Vector2.zero)
+                movement.RefreshHeldDirection();
+            axisWindup257E=winding257E;
+#endif
             if(movement.Read(dir,Time.unscaledTime,localTicks,blocked))
                 Order(new BattleOrder{type="move",x=dir.x,z=dir.y});
+            if(battlefield.ChoosingMapPing || pingInputFrame==Time.frameCount)return;
             if(!blocked && !TouchInterface && Input.GetKeyDown(KeyCode.M))largeMini=!largeMini;
             if(blocked || overlay || escape || BlocksHotkeys22)companion26=default;
             if (blocked || CancelDesktopInput(escape)) { ResetCursorAttack(); return; }
@@ -667,7 +742,7 @@ namespace AshLan
         static Rect MiniRect(Rect area)
         {
             area=MobileSafe(area);
-            float size=Mathf.Min(112,Mathf.Round(area.height*.235f));
+            float size=Mathf.Min(136,Mathf.Floor(area.height*.25f));
             return new Rect(area.x+5,area.y+5,size,size);
         }
         static readonly Func<KeyCode,bool> skillKeyPressed=Input.GetKeyDown;
@@ -908,6 +983,9 @@ namespace AshLan
         bool Aim(string action,int index)
         {
             var me=InputCaster();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(action!="training176" && DefeatedSeat257E(me)){aiming=null;return false;}
+#endif
             if(action=="skill" && me?.hero=="talulah" && (uint)index<3 &&
                 (me.skillLv==null || index>=me.skillLv.Length || me.skillLv[index]<=0))
             {
@@ -938,7 +1016,12 @@ namespace AshLan
                 return false;
             }
             cooldownTipUntil=0;
-            CancelPointerDrag();dockMenu=false;aiming=action;slot=index;store=false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if((action=="skill" || action=="summon") && HeldDrag257E)dragGate257E=DragGate257E.Aim;
+            else
+#endif
+                CancelPointerDrag();
+            dockMenu=false;aiming=action;slot=index;store=false;
             return true;
         }
 
@@ -951,6 +1034,11 @@ namespace AshLan
         void Order(BattleOrder order)
         {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // IMGUI can still run after the polling path on a death frame.
+            if((order.type=="attack" || order.type=="moveTo" || order.type=="skill" || order.type=="summon" ||
+                order.type=="heal" || order.type=="recall" || order.type=="item160" ||
+                order.type=="move" && (order.x!=0 || order.z!=0)) && DefeatedSeat257E(InputCaster()))
+            { aiming=null;return; }
             if((order.type=="attack" || order.type=="skill" || order.type=="summon" || order.type=="heal" ||
                 order.type=="recall" || order.type=="item160" || order.type=="hexCast206" || order.type=="hexActive206")
                 && InputCaster()?.Rider125==true)
@@ -966,7 +1054,10 @@ namespace AshLan
             if(order.type!="moveTo" && order.type!="move" && order.type!="emote001")
             {
                 pendingCursorAttack=false;
-                if(order.action!="cursorAttack" || !order.resumeMove)CancelPointerDrag();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(!HoldAfterOrder257E(order))
+#endif
+                    if(order.action!="cursorAttack" || !order.resumeMove)CancelPointerDrag();
                 if(order.type=="recall"){companion26=default;ResetTouchAttack();aiming=null;selected=null;dockMenu=false;}
                 if(order.type=="recall" || order.type=="attack" && order.action!="cursorAttack")ResetCursorAttack();
             }
@@ -1237,6 +1328,12 @@ namespace AshLan
 
         void ReceiveNative(RoomMessage m)
         {
+            if(m.type=="mapPing")
+            {
+                if(m.team==options.team && m.order!=null && string.IsNullOrEmpty(localView?.winner))
+                    battlefield?.AddMapPing(m.order.i,new Vector2(m.order.x,m.order.z),Time.unscaledTime);
+                return;
+            }
             if(m.type=="draft"){SetDraft(m.view);return;}
             if(m.type=="pick"||m.type=="confirm")
             {

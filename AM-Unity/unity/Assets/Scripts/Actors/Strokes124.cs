@@ -10,7 +10,8 @@ namespace AshLan
     internal enum Ink124
     {
         Void, Shadow, Plum, Violet, Iris, Lilac, Rose, Pearl, Ice, Sky, Sea, Aqua,
-        Star, Ochre, Gold, Ash, Red, Ember, Coral, Cyan, Ink, Azure, Night, Glint
+        Star, Ochre, Gold, Ash, Red, Ember, Coral, Cyan, Ink, Azure, Night, Glint,
+        Basalt, Slate, Sand, Clay, Magma, PlumPink, Azalea, Petal, Bolt
     }
 
     internal sealed class Strokes124 : IDisposable
@@ -23,7 +24,8 @@ namespace AshLan
         static readonly uint[] hues={
             0x100b26,0x211354,0x471289,0x7919ff,0x9249ff,0xbc8fff,0xe6adff,0xfff5ff,
             0xd3faff,0x6edfff,0x148bcd,0x23efef,0xfffffc,0xffb452,0xffe6a2,0x9cb6d9,
-            0x8d1837,0xff4337,0xff9980,0x32dcff,0x0c193e,0x345aff,0x201c5d,0xff65f3
+            0x8d1837,0xff4337,0xff9980,0x32dcff,0x0c193e,0x345aff,0x201c5d,0xff65f3,
+            0x201c23,0x514452,0xffe2ac,0x95614d,0xff642a,0x5f175b,0xff4d9b,0xffbfde,0x7a68ff
         };
         public static Texture2D Palette()
         {

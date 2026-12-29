@@ -228,6 +228,7 @@ namespace AshLan
                 duelStore && Input.GetKeyDown(KeyCode.Escape))
             { ToggleDuelStore(); return; }
             ReadBattleCamera(duelStore || cancelMovement || Input.GetKeyDown(KeyCode.Escape),true);
+            if(battlefield.ChoosingMapPing || pingInputFrame==Time.frameCount){ReadDuelMotion(KeyboardDirection());return;}
             if (duelStore) { ResetCursorAttack(); return; }
             if (Input.GetKeyDown(KeyCode.Escape)) { previewMode = PreviewAim.None; duelAimedSlot = -1; return; }
             if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(PcCode(keys[4]))) DuelSummon(0);

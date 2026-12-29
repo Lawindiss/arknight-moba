@@ -50,6 +50,7 @@ namespace AshLan
         void MobileActivation(bool pauseEvent,bool blocked)
         {
             if(!mobileGate.Update(pauseEvent,blocked))return;
+            battlefield?.CancelMapPing();
             mobileTouches.Reset(true);
             panelFinger=-1;
             ResetTouchAttack();
@@ -112,6 +113,7 @@ namespace AshLan
         {
             if(store || score || tactics || dockMenu || cancelMovement || mobileGate.Blocked)
             {
+                battlefield?.CancelMapPing();
                 EndTouchPan();
                 mobileTouches.Reset(count>0);
                 ResetTouchAttack();
@@ -127,8 +129,9 @@ namespace AshLan
             if(touchWindup && !winding && me?.alive==true)movement.RefreshHeldDirection();
             touchWindup=winding;
             int skillCount=FourthSkill.Count(me?.hero);
-            var action=mobileTouches.Read(layout,samples,count,aiming!=null,skillCount,true,me?.points>0,allowPan:me?.alive==true);
+            var action=mobileTouches.Read(layout,samples,count,aiming!=null,skillCount,true,me?.points>0,allowPan:me?.alive==true,allowPings:true);
             ApplyTouchPan(area);
+            if(HandleTouchPing(action,area,layout,false))return;
             if(action==MobileAction.Minimap || action==MobileAction.Zoom || action==MobileAction.Follow)
             {
                 ResetTouchAttack();

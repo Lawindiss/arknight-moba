@@ -92,7 +92,7 @@ namespace AshLan
         public float x, z, hp, maxHp, shield, face, speed, range;
         public ShieldEquipment equipment160;
         public float TotalShield => hp>0 ? Math.Max(0,shield)+Math.Max(0,equipment160?.magicShield ?? 0) : 0;
-        internal bool protectedObjective;
+        [UnityEngine.SerializeField] internal bool protectedObjective;
         public float mp, maxMp, gold;
         public int level, points, kills, deaths,assists,cs;
         public float respawn, attackDuration153, attackMoveUntil153, basicAttackCd199, stun;

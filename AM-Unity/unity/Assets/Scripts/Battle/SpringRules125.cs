@@ -330,5 +330,350 @@ function ashTuning256(c) {
   return row;
  };
 })()
+
+// UNITY-FEEDBACK-257E/E-A. Windows solo only. No catalog mutation outside this match.
+;(()=>{
+ const inherited=ashSoloBalance123,project=ashHero;
+ const peer={""jian"":""chen"",""talulah"":""surtr"",""kaltsit"":""mon3tr"",""qiubai"":""chen"",""hellagur"":""chen"",""chongyue"":""chen"",""crownslayer"":""mlynar""};
+ function fallback(c,key){
+   const source=peer[key],hero=c.heroes[key];
+   if(!source||!hero)return;
+   const usable=ids=>Array.isArray(ids)&&ids.length>0&&ids.length<=6&&
+     module.exports.CustomBuild171.validate(ids,c.items).ok&&
+     ids.every(id=>!c.items.find(it=>it.id===id)?.needsSmite);
+   if(usable(hero.recommendedBuild149m))return;
+   return [hero.recommendedBuild,c.recommendedBuilds171?.[key]?.items,
+     c.heroes[source]?.recommendedBuild149m,c.heroes.chen?.recommendedBuild149m].find(usable);
+ }
+ // The battle shelf and its copy-to-preset command read this projected catalog.
+ // Neither the raw settings nor a saved player plan is modified.
+ ashHero=function(key,hero){
+   const row=project(key,hero);
+   const kit=fallback(settings,key);
+   if(kit)row.build=kit.slice();
+   return row;
+ };
+ ashSoloBalance123=function(c){
+   inherited(c);
+   // The legacy universal fighter fallback uses item IDs absent from this catalog.
+   // Keep each existing plan, and clone the already shipped kit for a missing plan.
+   for(const key of Object.keys(peer)){
+     const kit=fallback(c,key);
+     if(kit)c.heroes[key]={...c.heroes[key],recommendedBuild149m:kit.slice()};
+   }
+ };
+ const P=module.exports.Match.prototype;
+ const intent=P.intent,next=P.autoEquipNext171,update=P.autoEquipUpdate171,sell=P.sell;
+ const manualSale=new WeakSet(),declined=new WeakSet(),paused=new WeakMap();
+ const knife=(m,id)=>m.c.items.find(it=>it.id===id&&it.effects160?.jungle);
+ const local=(m,p)=>m.c?.pcOffline256&&p?.id==='local'&&!p.bot;
+ // Only an explicit, successful sell may remove the human's jungle item.
+ // AI at 20 stacks keeps its existing six-slot replacement rule.
+ P.sell=function(p,id,...args){
+   if(local(this,p)&&!manualSale.has(p)&&knife(this,id))return false;
+   return sell.call(this,p,id,...args);
+ };
+ P.intent=function(id,c,...args){
+   if(!this.c?.pcOffline256||id!=='local'||(c?.type!=='sell'&&c?.type!=='autoEquip171'&&c?.type!=='customBuild171'))
+     return intent.call(this,id,c,...args);
+   const p=this.players.find(u=>u.id===id);
+   if(!local(this,p))return intent.call(this,id,c,...args);
+   if(c.type==='sell')manualSale.add(p);
+   let ok;
+   try{ok=intent.call(this,id,c,...args);}
+   finally{if(c.type==='sell')manualSale.delete(p);}
+   if(ok){
+     if(c.type==='sell'){
+       if(knife(this,c.id))declined.add(p);
+       if(p.autoEquip171)paused.set(this,p);
+     }else{
+       // Applying a plan or explicitly toggling auto-buy resumes immediately.
+       paused.delete(this);
+       if(c.type==='autoEquip171'&&c.enabled)declined.delete(p);
+     }
+   }
+   return ok;
+ };
+ P.autoEquipUpdate171=function(...args){
+   const p=paused.get(this);
+   if(p?.alive){
+     // Keep manual control while brushing the rim. This uses the same map-aware
+     // predicate as the core and does not expand the area in which trading is legal.
+     const contains=module.exports.OpeningFountain171.contains;
+     if(!contains(this.map,p.team,p)){
+       const near=(dx,dz)=>contains(this.map,p.team,{x:p.x+dx,z:p.z+dz});
+       if(!near(1.5,0)&&!near(-1.5,0)&&!near(0,1.5)&&!near(0,-1.5))paused.delete(this);
+     }
+   }
+   return update.apply(this,args);
+ };
+ P.autoEquipNext171=function(p,...args){
+   if(!local(this,p))return next.call(this,p,...args);
+   if(paused.get(this)===p){
+     // No id means no checkout. 'next' is the actual deferred product, never a fake item.
+     const offer=next.call(this,p,...args);
+     return offer.done?offer:{blocked:true,next:offer.id||offer.next||offer.target,cost:offer.cost};
+   }
+   const custom=p.customBuildHero171===p.hero&&Array.isArray(p.customBuild171);
+   if(!custom&&!declined.has(p)&&p.summons?.includes('smite')&&
+      (p.shop160?.jungle||0)<20&&p.items.length<6&&!p.items.some(id=>knife(this,id))){
+     const starter=knife(this,'arena_1103');
+     if(starter?.needsSmite&&module.exports.CustomBuild171.purchasable(starter)){
+       const cost=Math.ceil(starter.cost*this.hexShopMultiplier206(p)),target=starter.id;
+       // Only a proposal. The authoritative intent checks fountain, gold, group and slots.
+       return p.gold+1e-8>=cost?{id:target,target,cost}:{saving:true,target,next:target,cost};
+     }
+   }
+   return next.call(this,p,...args);
+ };
+})();
+;
+// Windows solo only. One planner per validated trial, never per prototype.
+// Core still owns learning, purchases, CC, windups, aggro, hit checks and retreat.
+(function installTrialAI257(){
+ const finish=ashFinishSolo87;
+ ashFinishSolo87=function(reply,options){
+   const out=finish(reply,options), m=battle;
+   if(options?.trial===true && !options.training && m?.[ashContact87] &&
+      m.map.id==='prts-duel149h' && m.players.length===2){
+     const duke=options.dukeTrial===true, tag=duke?m.c.dukeTrial234:m.c.theresisTrial;
+     const rival=m.players.find(p=>p.id==='rival' && p.bot && p.team==='E');
+     if(tag?.enabled && tag.playerId==='local' && m.players.some(p=>p.id==='local' && p.team==='A' && !p.bot) &&
+        rival?.hero===(duke?'duke234':'theresis'))
+       Object.defineProperty(m,'trialAI257',{value:planner(m,rival,duke)});
+   }
+   return out;
+ };
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const point=u=>({x:u.x,z:u.z});
+ function toward(a,b,length){
+   const f=length/(dist(a,b)||1);
+   return {x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f};
+ }
+ function planner(m,p,duke){
+   const role=p.hero, skills=m.c.heroes[role].skills;
+   const owns=u=>u===p && u.bot && u.hero===role && !u.court234?.body;
+   const structure=(team,kind)=>m.units.find(u=>u.team===team && u.kind===kind);
+   const tower=structure('A','tower'), core=structure('A','base');
+   const ownTower=structure('E','tower'), home=structure('E','base');
+   const blade=duke?null:m.theresisRules();
+   let life=-1, last=-10, rethink=0, nextCast=0, nextSpawn=0, seen=null;
+   let chest=null, boxPause=0, escapeUntil=0;
+   function ready(i){return p.skillLv[i]>0 && p.skillCd[i]<=1e-6;}
+   function fire(i,at){
+     if(!m.skill(p,i,at))return false;
+     nextCast=m.t+.48;
+     if(duke && i===1)nextSpawn=m.t+2.6;
+     return true;
+   }
+   // Predict from two *visible* samples only. A dash, blink or lost sight
+   // discards velocity. The stored point can never follow a hidden opponent.
+   function observe(u){
+     const t=m.t, elapsed=seen?t-seen.t:0, now={...point(u),id:u.id,t,vx:0,vz:0};
+     if(seen?.id===u.id && elapsed>.08 && elapsed<=.35 && dist(seen,u)<=(u.speed||12)*elapsed+1){
+       now.vx=(u.x-seen.x)/elapsed;now.vz=(u.z-seen.z)/elapsed;
+     }
+     seen=now;
+   }
+   function aim(u,delay,cap){
+     if(seen?.id!==u.id || seen.t!==m.t || u.stun>0 || u.root23>0)return point(u);
+     const dt=Math.min(delay,cap/(Math.hypot(seen.vx,seen.vz)||1));
+     return {x:u.x+seen.vx*dt,z:u.z+seen.vz*dt};
+   }
+   function regent(hero,wave){
+     const s=p.theresis,d=hero?dist(p,hero):Infinity;
+     if(!s || s.cast || p.silence23>0)return;
+     const recast=s.eRecast?.ready && s.eRecast.until>m.t;
+     if(recast){
+       const u=d<=blade.e.range?hero:wave.find(v=>dist(p,v)<=blade.e.range);
+       if(u && dist(p,u)>.1 && fire(1,u))return;
+     }
+     // Shield first under immediate pressure. Keep enough mana for at least one
+     // converging slash before committing the shades.
+     if(hero && !recast && !s.shield && ready(1) && p.mp>=blade.e.mana &&
+        (d<=12 || d<=17 && (p.hp<p.maxHp*.7 || hero.range>=d-1)) && fire(1,p))return;
+     if(d<=16 && ready(2) && !s.r?.active && p.skillLv[0] && p.mp>=blade.r.mana+blade.q.mana &&
+        hero.hp>p.ad && fire(2,p))return;
+     if(!p.skillLv[0] || s.qCharges<1 || s.qGapUntil>m.t+1e-6 || p.mp<blade.q.mana)return;
+     if(d<=blade.q.range && d>.1)return fire(0,aim(hero,Math.min(.55,blade.q.windup+d/blade.q.speed),Math.min(2.6,d*.45)));
+     // Only spend a spare charge on a line of at least three minions.
+     if(hero || s.qCharges<2 || wave.length<3 || p.mp<blade.q.mana*2+blade.e.mana)return;
+     for(const u of wave){
+       const length=dist(p,u);
+       if(length<.1 || length>blade.q.range)continue;
+       const x=(u.x-p.x)/length,z=(u.z-p.z)/length;
+       let hits=0;
+       for(const v of wave){
+         const a=v.x-p.x,b=v.z-p.z,along=a*x+b*z;
+         if(along>0 && along<=blade.q.range && Math.abs(a*z-b*x)<=blade.q.width*.5)hits++;
+       }
+       if(hits>=3)return fire(0,u);
+     }
+   }
+   function court(hero,wave){
+     const s=p.court234,d=hero?dist(p,hero):Infinity;
+     if(!s || s.castUntil>m.t)return;
+     const cost=i=>skills[i].blood[p.skillLv[i]-1];
+     const reserve=s.guard<=m.t?20:0;
+     const threshold=(25+5*p.skillLv[2])/100;
+     const rSoon=hero && ready(2) && !hero.court234?.body && hero.hp/hero.maxHp<threshold+.13;
+     if(rSoon && hero.hp/hero.maxHp<threshold && d<=skills[2].range && p.mp>=cost(2)+reserve &&
+        !(p.silence23>0) && fire(2,aim(hero,.25,1.7)))return;
+     const keep=reserve+(rSoon?cost(2):0);
+     // Q centres on self when cleansing. Don't spend it on a distant target then.
+     const self=p.silence23>0 || p.root23>0 || p.slow>0 || p.disarm23>0 ||
+                p.fear23>0 || p.taunt23>0 || p.knockback149y?.until>m.t;
+     if(ready(0) && p.mp>=keep+cost(0)){
+       if(self && (d<=4.5 || d<13 && (p.silence23>0 || p.root23>0) && p.hp<p.maxHp*.55)){
+         if(fire(0,p))return;
+       }else if(!self){
+         if(d<=skills[0].range && fire(0,aim(hero,.16,1.3)))return;
+         if(!hero && p.mp>=p.maxMp*.75 && wave.length>=3){
+           const cluster=wave.find(u=>dist(p,u)<=skills[0].range && wave.filter(v=>dist(u,v)<=4.5).length>=3);
+           if(cluster && fire(0,cluster))return;
+         }
+       }
+     }
+     if(!ready(1) || p.silence23>0 || !s.charges || m.t<nextSpawn)return;
+     const r=skills[1].range;
+     let amber=0,summons=0;
+     for(const u of m.bloodCourt234.pets){
+       if(!u.alive || u.ownerId!==p.id)continue;
+       if(u.kind==='amber234' && dist(p,u)<=r)amber++;
+       if(u.kind==='spawn234' && !u.fromColumn235)summons++;
+     }
+     if(summons>=8 || p.mp<keep+cost(1)+(amber?0:skills[1].forceBlood))return;
+     if(d<=r && (amber || !summons || d<=7) ||
+        !hero && s.charges===2 && amber>=2 && wave.filter(v=>dist(p,v)<=r).length>=3)
+       fire(1,p);
+   }
+   function plan(label,goal,target){
+     if(p.target!==(target?.id??null) || !goal || !p.goal || dist(goal,p.goal)>3){
+       p.path=null;p.pathTime=0;
+     }
+     p.aiState=label;p.target=target?.id??null;p.attackUntil=target?m.t+.5:0;
+     p.goal=goal?point(goal):null;
+   }
+   function engage(u,label,range=p.range-.6){
+     const d=dist(p,u);
+     const goal=!m.clearLine23(p,u)?u:d<=range?null:toward(u,p,range-.8);
+     plan(label,goal,u);
+   }
+   // Slots and spawn identifiers are public in the trial view. In brush the bot
+   // can check a known spawn point, but may lock only a visible, living chest.
+   const checked=[];
+   function seekChest(enemies){
+     const status=duke?m.dukeChestState234:m.theresisTrialState;
+     if(!status || m.t<boxPause || p.hp<p.maxHp*.55)return false;
+     let slot,nearest=chest?32:25;
+     for(const row of status.slots){
+       if(!row.unitId || checked[row.slot]===row.unitId || chest && chest.id!==row.unitId)continue;
+       const d=dist(p,row);
+       if(d<nearest){slot=row;nearest=d;}
+     }
+     if(!slot){chest=null;return false;}
+     const box=enemies.find(u=>u.kind==='trialChest' && u.id===slot.unitId);
+     if(!chest)chest={id:slot.unitId,at:m.t,best:Infinity};
+     if(box && nearest<=p.range && m.clearLine23(p,box)){
+       chest.at=m.t;
+       plan('争夺宝箱',null,box);return true;
+     }
+     if(nearest<chest.best-.4){chest.at=m.t;chest.best=nearest;}
+     if(nearest<1.3 || m.t-chest.at>2){
+       if(nearest<1.3)checked[slot.slot]=slot.unitId;
+       chest=null;boxPause=m.t+4;return false;
+     }
+     plan('查探草丛',slot,null);return true;
+   }
+   function decide(){
+     const enemies=m.enemies(p,34).filter(u=>u.hp>0 && !(u.shop160?.stasis>m.t ||
+       u.timeEnd159F?.until>m.t || u.court234?.immune>m.t));
+     const hero=enemies.find(u=>u.team==='A' && u.kind==='hero');
+     const wave=enemies.filter(u=>u.team==='A' && u.kind==='minion').sort((a,b)=>dist(p,a)-dist(p,b));
+     const side=enemies.find(u=>u.team==='A' && ['summon','spawn234','theresisClone'].includes(u.kind) && dist(p,u)<p.range+3);
+     const d=hero?dist(p,hero):Infinity;
+     if(hero)observe(hero);
+     else if(seen)seen.vx=seen.vz=0;
+     const objective=tower.alive?tower:core, range=objective.range, gap=dist(p,objective);
+     const holding=gap<=range+.4;
+     const marked=objective.aggro===p.id && objective.aggroUntil>m.t;
+     const cover=!marked && m.units.some(u=>u.kind==='minion' && u.alive && u.team===p.team &&
+       dist(u,objective)<=range-(holding ? .2 : 1.2) && u.hp>(holding?0:objective.ad*.4));
+     const canSiege=cover && gap<33;
+     const waiting=toward(objective,home,range+3.4);
+     const danger=!cover && gap<range+1.4;
+     if(danger)escapeUntil=m.t+1.2;
+     if(danger || m.t<escapeUntil){
+       chest=null;plan('避开塔火',gap<range+3?toward(objective,gap>.2?p:home,range+3.8):null,null);return;
+     }
+     // Never provoke aggro by casting at a defender while tanking the structure.
+     const defend=ownTower.alive?ownTower:home;
+     const homeThreat=m.units.find(u=>u.alive && u.team==='A' && (u.kind==='hero'||u.kind==='minion') &&
+       m.visible(p.team,u) && dist(u,defend)<defend.range && !m.schwarzUntargetable149m?.(u));
+     if(homeThreat && dist(p,homeThreat)>24 && d>15 && !canSiege){
+       chest=null;plan('回防',homeThreat,null);return;
+     }
+     const under=hero && dist(hero,objective)<range+1;
+     const push=canSiege && (holding || !hero || under) && (!wave.length || dist(p,wave[0])>p.range || holding);
+     if(push){
+       chest=null;engage(objective,objective===tower?'掩护推塔':'进攻核心');return;
+     }
+     if(m.t>=nextCast && !(p.attack188?.phase==='windup') && !m.attackMovementLocked153?.(p) &&
+        !(p.stun>0 || p.suppress23>0 || p.air149y?.until>m.t || p.charm23?.t>0 ||
+          p.shop160?.stasis>m.t || p.timeEnd159F?.until>m.t)){
+       if(duke)court(hero,wave);
+       else regent(hero,wave);
+     }
+     const close=wave.find(u=>u.alive && dist(p,u)<20);
+     const fight=hero?.alive && d<=23 && (!under || d<=p.range);
+     if(!fight && !side && !close && d>23 && !homeThreat && !canSiege && seekChest(enemies))return;
+     chest=null;
+     if(fight){
+       // The caster maintains spacing instead of following the melee target into the tower.
+       if(duke && d<6 && !holding && dist(p,home)>8)
+         plan('拉开距离',toward(p,home,5),hero);
+       else {
+         const convert=duke && ready(1) && p.court234.charges>0 && p.mp>=54 && m.t>=nextSpawn && hero.stun>0;
+         engage(hero,'交战推进',duke?(convert?skills[1].range-1:13):p.range-.5);
+       }
+     }else if(side || close){
+       engage(side||close,'清理兵线');
+     }else if(seen && m.t-seen.t<=1.25 && !hero && dist(p,seen)<20){
+       plan('搜索视野',dist(p,seen)>1.3?seen:null,null);
+     }else if(canSiege)engage(objective,objective===tower?'掩护推塔':'进攻核心');
+     else plan(gap<=range+5?'等待兵线':'沿线推进',dist(p,waiting)>1?waiting:null,null);
+     // A partial chase or last known point must not pull the boss under a live
+     // tower. Don't sample a hidden target's current position between decisions.
+     if(p.goal && dist(p.goal,objective)<range+2 && (!cover || fight)){
+       plan('等待兵线',dist(p,waiting)>1?waiting:null,p.target&&fight&&d<=p.range?hero:null);
+     }
+   }
+   function act(u,dt){
+     if(!owns(u) || !p.alive || m.result)return false;
+     if(life!==p.deaths || m.t-last>.65){
+       if(life!==p.deaths){life=p.deaths;nextSpawn=nextCast=0;}
+       seen=chest=null;rethink=escapeUntil=0;
+     }
+     last=m.t;
+     if(m.t+1e-6>=rethink){
+       rethink=m.t+.2;
+       decide();
+     }
+     if(p.goal && dist(p,p.goal)>.55 && !m.attackMovementLocked153?.(p) &&
+        !(p.theresis?.cast || p.court234?.castUntil>m.t))
+       m.navigate(p,p.goal,dt);
+     return true;
+   }
+   function cleanse(){
+     // The stun fast path runs outside ai(). Use the same skill API so normal
+     // costs, cast locks, cooldown, blood guard reserve and pacing still apply.
+     const s=p.court234;
+     if(!duke || !s || !ready(0) || p.stun<.3 || s.castUntil>m.t || m.t<nextCast ||
+        p.mp<skills[0].blood[p.skillLv[0]-1]+(s.guard<=m.t?20:0))return false;
+     return fire(0,p);
+   }
+   return {owns,act,cleanse};
+ }
+})();
 "; } }
 #endif

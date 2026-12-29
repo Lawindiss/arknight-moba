@@ -198,6 +198,15 @@ namespace AshLan
                 if(t<0 || t>=1)continue;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 if(s.dawn){DrawDawn123(s,now-e.time);continue;}
+                if(Own4(e))continue;    
+            if(inkSolo124 && WeaponE(s,t,now-e.time))continue;
+                if(inkSolo124 && !s.contact && e.hero=="talulah" && DrawBlade257D(s,t,now))continue;
+                if(inkSolo124 && !s.contact && e.hero=="skadi" && DrawTideEdge257D(s,t,now))continue;
+                if(inkSolo124 && IsVolley257(e.hero))
+                {
+                    if(!s.contact)Muzzle257(s,now-e.time);
+                    continue;
+                }
 #endif
                 var end=s.start+s.axis;
                 // The sprite stands along camera up. World up alone projects
@@ -218,7 +227,16 @@ namespace AshLan
                     if(e.hero=="theresis")tint.a*=.7f;
 #endif
                     var rot=s.contact?camera.transform.rotation:Billboard(s.axis);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(inkSolo124 && FxQuality257D.Level>=1 && s.contact)
+                    {
+                        pool.Draw(at,rot,clip.span*scale,Cell257(t,true),new Color(1,1,1,tint.a),tex);
+                        continue;
+                    }
                     int cell=Mathf.Min(15,(int)(16*t));
+#else
+                    int cell=Mathf.Min(15,(int)(16*t));
+#endif
                     pool.Draw(at,rot,clip.span*scale,new Vector4(0,cell,.064f,0),
                         new Color(1,1,1,tint.a),tex);
                     continue;

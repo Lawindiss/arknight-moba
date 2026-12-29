@@ -8,6 +8,40 @@ public static class CommandFeedbackSmoke
 {
     const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
     delegate bool Anchor(Rect area,Rect mini,float now,out Vector2 center,out bool onMini);
+    delegate bool Choose(Vector2 cursor,bool held,float now,out int kind,out Vector2 ground);
+
+    static void CheckMapPings(Battlefield field,Rect view,Rect mini)
+    {
+        var type=typeof(Battlefield);
+        var begin=(Func<Rect,Rect,Vector2,bool,float,Rect?,bool>)Delegate.CreateDelegate(typeof(Func<Rect,Rect,Vector2,bool,float,Rect?,bool>),
+            field,type.GetMethod("BeginMapPing",Private));
+        var choose=(Choose)Delegate.CreateDelegate(typeof(Choose),field,type.GetMethod("UpdateMapPing",Private));
+        var expire=(Action<float>)Delegate.CreateDelegate(typeof(Action<float>),field,type.GetMethod("ExpireMapPings",Private));
+        var list=(System.Collections.IList)type.GetField("mapPings",Private).GetValue(field);
+        var big=new Rect(5,105,240,240);
+        var at=big.center+new Vector2(60,-30);
+        Check(begin(view,big,at,true,1,null) && !choose(at+Vector2.left*40,true,1,out _,out _) &&
+            choose(at+Vector2.left*40,false,1,out int kind,out var ground) &&
+            kind==1 && ground==new Vector2(50,25),"Enlarged map question mark at press location");
+        Check(begin(view,mini,view.center,false,2.2f,null) &&
+            choose(view.center+Vector2.down*40,false,2.25f,out kind,out ground) &&
+            kind==2 && ground.magnitude<.01f,"World danger ping");
+        Check(begin(view,mini,mini.center,true,3,null) && choose(mini.center+new Vector2(50,35),false,3,out kind,out ground) &&
+            kind==3 && ground.magnitude<.01f,"Small map flag");
+        Check(begin(view,mini,mini.min,true,4,null) && !choose(mini.min,false,4,out _,out _),"Edge cancel");
+        Check(begin(view,mini,view.center,false,4.2f,null) && !choose(view.center+Vector2.right*30,false,4.1f,out _,out _),
+            "Quick middle drag sent an alert");
+        expire(5.99f);Check(list.Count==3,"Marker expired early");
+        expire(6);Check(list.Count==2,"First marker did not expire after five seconds");
+        expire(8);Check(list.Count==0,"Markers survived five seconds");
+        var directions=new[]{Vector2.left,Vector2.down,Vector2.right};
+        for(int i=0;i<directions.Length;i++)
+            Check(begin(view,mini,view.center,false,9,view) &&
+                choose(view.center+directions[i]*50,false,9,out kind,out ground) && kind==i+1 &&
+                ground.magnitude<.01f,"Touch wheel direction "+i);
+        Check(begin(view,mini,mini.min,false,10,view) && !choose(mini.min,false,10,out _,out _),"Touch edge cancel");
+        expire(14);Check(list.Count==0,"Touch marker expiry");
+    }
 
     static void Check(bool ok,string message)
     {
@@ -36,6 +70,7 @@ public static class CommandFeedbackSmoke
                 field.Sync(new Snapshot{time=time,units=visible?new[]{unit}:Array.Empty<Unit>(),roster=new[]{unit}},"A","observer");
             }
             Sync(1,3);
+            CheckMapPings(field,view,mini);
             var move=new BattleOrder{type="moveTo",x=0,z=0};
             note(move);
             Check(anchor(view,mini,now,out var point,out var small) && !small && (point-view.center).magnitude<.1f,

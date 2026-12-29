@@ -397,6 +397,10 @@ namespace AshLan
             SimulationCheck(localView?.winner=="E" && pendingStep==null &&
                 JsonUtility.FromJson<Snapshot>(localMatch.TeamView("A")).winner=="E","Final team views");
             var complete=localView;
+            // The score panel follows the optional core destruction cinematic.
+            float resultDeadline=Time.realtimeSinceStartup+6;
+            while(finale257!=null && Time.realtimeSinceStartup<resultDeadline)yield return null;
+            SimulationCheck(finale257==null,"Core finale did not return to results");
             yield return new WaitForSecondsRealtime(.2f);
             SimulationCheck(complete==localView && localMatch.Step(5).time==complete.time,"Match advanced after victory");
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-prtsScoreSmoke")>=0)

@@ -106,14 +106,30 @@ namespace AshLan
                 string json = request.downloadHandler.text;
                 if (request.result == UnityWebRequest.Result.Success)
                 {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(ack!=null && ack==webSync && !string.IsNullOrEmpty(json))
+                    {
+                        try{ack.CheckResync(json);}
+                        catch(Newtonsoft.Json.JsonException){json=null;}
+                    }
+#else
                     if(ack!=null && ack==webSync)ack.CheckResync(json);
+#endif
                     ok?.Invoke(json);
                 }
                 else
                 {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(action=="create" || action=="join")
+                    {notice=EntryError257E(request.responseCode,json);yield break;}
+#endif
                     if(webLobbyOpen28){notice=LobbyError28(request.responseCode);yield break;}
                     notice = request.error;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    notice=ReadPacket257E(json)?.error??notice;
+#else
                     if (json.StartsWith("{")) notice = JsonUtility.FromJson<Packet>(json).error ?? notice;
+#endif
                     if (request.responseCode == 401) ResetSession();
                 }
             }
@@ -126,10 +142,130 @@ namespace AshLan
             return string.IsNullOrWhiteSpace(alias)?fallback:alias;
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // UNITY-FEEDBACK-257E/E-D. Keep the endpoint's protocol unchanged. The wider
+        // edit buffer prevents a pasted leading space or seventh digit from silently
+        // changing the requested room. A completely filled buffer can be truncated.
+        const int RoomInputLimit257E=32;
+        static bool RoomCode257E(string raw,bool lobby,out string normalized)
+        {
+            normalized=null;
+            if(string.IsNullOrEmpty(raw) || raw.Length>=RoomInputLimit257E)return false;
+            var text=new StringBuilder(6);
+            foreach(var value in raw)
+            {
+                if(char.IsWhiteSpace(value) || value=='\u200B' || value=='\uFEFF')continue;
+                char ch=value>='０' && value<='９'?(char)('0'+value-'０'):value;
+                bool ascii=ch>='0' && ch<='9' || ch>='A' && ch<='Z' || ch>='a' && ch<='z';
+                if(!ascii || text.Length>=6)return false;
+                text.Append(ch);
+            }
+            if(text.Length!=6)return false;
+            var candidate=text.ToString();
+            // The restricted lobby accepts decimal codes only. A direct compatible
+            // room can use a mixed case six-character code; never change its case.
+            if(lobby && !WebLobby28E.Code(candidate))return false;
+            normalized=candidate;
+            return true;
+        }
+
+        static bool RoomInfo257E(Room row,string expected,string seat)
+        {
+            if(row==null || string.IsNullOrWhiteSpace(seat) || row.players==null)return false;
+            // Do not allocate a normalisation buffer for every live update.
+            if(expected!=null)
+            {
+                if(row.code!=expected)return false;
+            }
+            else if(!RoomCode257E(row.code,false,out var canonical) || canonical!=row.code)return false;
+            bool found=false;
+            foreach(var member in row.players)
+            {
+                if(string.IsNullOrWhiteSpace(member?.id))return false;
+                if(member.id!=seat)continue;
+                if(found)return false;
+                found=true;
+            }
+            return found;
+        }
+
+        static Packet ReadPacket257E(string json)
+        {
+            if(string.IsNullOrWhiteSpace(json))return null;
+            try{return JsonUtility.FromJson<Packet>(json);}
+            catch(ArgumentException){return null;}
+            catch(FormatException){return null;}
+        }
+
+        static Packet ReadCommand257E(string json)
+        {
+            // A lost acknowledgement must not grant success or cause a second cast.
+            // Leave the queue free to send the next unrelated player action.
+            return ReadPacket257E(json)??new Packet{accepted=false,reason="未收到有效操作回执，请核对对局状态。"};
+        }
+
+        static bool Welcome257E(string json,string expected,bool lobby,out Packet accepted)
+        {
+            accepted=null;
+            var row=ReadPacket257E(json);
+            if(row==null || string.IsNullOrWhiteSpace(row.token) || !RoomInfo257E(row.room,expected,row.id) ||
+                lobby && !WebLobby28E.Code(row.room.code))return false;
+            accepted=row;
+            return true;
+        }
+
+        static string EntryError257E(long status,string json)
+        {
+            // Do not echo raw messages, room numbers, addresses or account information.
+            string error=ReadPacket257E(json)?.error??"";
+            if(error.Contains("中继"))return "中继连接失败，请确认房主在线并检查连接。";
+            if(error.Contains("服务器房间数量已满"))return "服务器房间已满，请稍后再创建。";
+            if(error.Contains("房间已满") || error.Contains("阵营已满") || error.Contains("席位已满"))
+                return "房间或所选阵营已满，请检查空位。";
+            if(error.Contains("已经开始") || error.Contains("已开始"))return "对局或禁选已开始，请等待下一局。";
+            if(error.Contains("版本") || status==426)return "版本不兼容，请与房主核对游戏版本。";
+            if(error.Contains("找不到房间") || error.Contains("房间已关闭") || status==404 || status==410)
+                return "找不到房间或房间已关闭，请核对服务器与房间号。";
+            if(status==401 || status==403)return "无法进入，请检查密码及房间权限。";
+            if(status==429)return "操作频繁，请稍后重试。";
+            if(status==0 || status==408 || status==504)return "连接未响应，请核对服务器地址及网络。";
+            if(status>=500)return "服务器暂时不可用，请稍后重试。";
+            if(status==400 || status==409)return "房间拒绝加入，请核对房间设置、编成和版本。";
+            return "房间信息与请求不符或不完整，请核对服务器与房间号。";
+        }
+
+        static bool Packed257E(string json,out Packet packet,out bool ordered)
+        {
+            packet=null;
+            ordered=false;
+            var envelope=ReadPacket257E(json);
+            if(string.IsNullOrWhiteSpace(envelope?.unityPacked))return false;
+            try
+            {
+                var inner=RoomFrames.Unpack(Convert.FromBase64String(envelope.unityPacked));
+                var result=ReadPacket257E(inner);
+                if(result==null || result.room==null && result.snapshot==null)return false;
+                packet=result;
+                ordered=envelope.orderedMoves;
+                return true;
+            }
+            catch(Exception e) when(e is FormatException || e is ArgumentException ||
+                e is System.IO.InvalidDataException || e is System.IO.IOException){return false;}
+        }
+#endif
+
         IEnumerator Enter(bool create)=>Enter28(create,null,false,null);
 
         IEnumerator Enter28(bool create,string title,bool hidden,string password)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(!create)
+            {
+                if(!RoomCode257E(code,title!=null,out var requested257E))
+                {notice="请输入完整的六位房间号。";yield break;}
+                code=requested257E;
+            }
+#endif
             if(title!=null && (!webLobbyOpen28 || lobbyBase28!=WebLobby28E.LocalOrigin(server) ||
                 !WebLobby28E.Title(title) || !create && !WebLobby28E.Code(code.Trim()) ||
                 password==null || password.Length>128)){notice="请检查房间号和房间设置。";yield break;}
@@ -149,9 +285,15 @@ namespace AshLan
             password=null;
             yield return Post(create ? "create" : "join", body, json =>
             {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                // Match the code sent by this attempt, not the editable text field.
+                if(!Welcome257E(json,create?null:entry.code,title!=null,out var p))
+                {notice=EntryError257E(200,json);return;}
+#else
                 var p = JsonUtility.FromJson<Packet>(json);
                 if(title!=null && (p?.room==null || string.IsNullOrEmpty(p.id) || string.IsNullOrEmpty(p.token)))
                 {notice=LobbyError28(0);return;}
+#endif
                 webRestricted28=webLobbyOpen28;
                 webLobbyOpen28=false;
                 room = p.room; code = room.code; id = p.id; token = p.token;
@@ -172,6 +314,9 @@ namespace AshLan
                     stream = req;
                     if(webRestricted28)req.redirectLimit=0;
                     var sync=webSync=new WebSync26E(id);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    bool invalidInfo257E=false;
+#endif
                     req.SetRequestHeader("Authorization", "Bearer " + token);
                     req.downloadHandler = new RoomStream(json =>
                     {
@@ -180,22 +325,53 @@ namespace AshLan
                         if(json.StartsWith("{\"unityPacked\":",StringComparison.Ordinal))
                         {
                             // Complete, team-filtered view. No V8 round-trip on the main thread.
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                            if(!Packed257E(json,out p,out var orderFlag257E))
+                            {
+                                invalidInfo257E=true;
+                                connected=false;
+                                sync.Invalidate();
+                                return;
+                            }
+                            orderedMoves=orderFlag257E;
+#else
                             var envelope=JsonUtility.FromJson<Packet>(json);
                             orderedMoves=envelope.orderedMoves;
                             var inner=RoomFrames.Unpack(Convert.FromBase64String(envelope.unityPacked));
                             p=JsonUtility.FromJson<Packet>(inner);
+#endif
                         }
                         else
                         {
                             try { p=sync.Read(json); }
                             catch(Exception e)
                             {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                                if(e is Newtonsoft.Json.JsonException || e is FormatException)
+                                {
+                                    invalidInfo257E=true;
+                                    connected=false;
+                                    sync.Invalidate();
+                                    return;
+                                }
+#endif
                                 // Let the coroutine reopen the stream outside the download callback.
                                 connected=false;
                                 Debug.LogWarning("Web snapshot resync: "+e.GetType().Name);
                                 return;
                             }
                         }
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                        // A room-elided frame is valid. A replacement roster must belong
+                        // to this exact seat in the room accepted at join time.
+                        if(p==null || p.room!=null && !RoomInfo257E(p.room,room?.code,id))
+                        {
+                            invalidInfo257E=true;
+                            connected=false;
+                            sync.Invalidate();
+                            return;
+                        }
+#endif
                         if(p.room!=null)
                         {
                             room=p.room;
@@ -219,6 +395,19 @@ namespace AshLan
                         yield return null;
                     }
                     if (session != generation) yield break;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    // Finish only the stream that reported the bad packet. Do not
+                    // reset a newer session, retry a rejected seat or abort in a callback.
+                    if(!ReferenceEquals(stream,req) || !ReferenceEquals(sync,webSync))yield break;
+                    if(invalidInfo257E || req.responseCode==401 || req.responseCode==403 ||
+                        req.responseCode==404 || req.responseCode==410)
+                    {
+                        stream=null;webSync=null;
+                        ResetSession();
+                        notice=invalidInfo257E?"房间数据异常，已退出本次连接。":"房间已关闭或席位失效，请重新加入。";
+                        yield break;
+                    }
+#endif
                     stream = null; webSync=null;
                     connected = false;
                 }
@@ -329,7 +518,11 @@ namespace AshLan
                     else if(WebPlanTicket59(next,out int ticket))
                     {
                         yield return Post("command",next,json=>{
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                            PlanAnswer59(ticket,ReadCommand257E(json).accepted);
+#else
                             PlanAnswer59(ticket,JsonUtility.FromJson<Packet>(json).accepted);
+#endif
                             WebOrderResult(json);
                         });
                     }
@@ -354,8 +547,13 @@ namespace AshLan
 
         void WebHexResult(string json)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            var result=ReadCommand257E(json);
+            if(result.accepted)return; // Only a new snapshot commits cards and cooldowns.
+#else
             var result=JsonUtility.FromJson<Packet>(json);
             if(result.accepted)return; // Only a new snapshot commits cards and cooldowns.
+#endif
             hexSent=null;
             notice=RejectedOrder;
             orderReason=string.IsNullOrEmpty(result.reason)?"强化未生效，请核对当前选项或技能状态":result.reason;
@@ -364,8 +562,13 @@ namespace AshLan
 
         void WebOrderResult(string json)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            var result=ReadCommand257E(json);
+            notice=result.accepted ? "" : (result.reason ?? "操作未生效，请核对目标和距离。");
+#else
             var result=JsonUtility.FromJson<Packet>(json);
             notice=result.accepted ? "" : (result.reason ?? "Order rejected. Move closer to a visible enemy.");
+#endif
         }
 
         void Issue(Point point, Unit enemy)
@@ -429,6 +632,9 @@ namespace AshLan
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             if(interfaceFont!=null && GUI.skin.font!=interfaceFont)GUI.skin.font=interfaceFont;
             float width = Screen.width / scale, height = Screen.height / scale;
+            #if UNITY_STANDALONE_WIN
+            if(selecting35){Canvas35(DrawContracts35);stallTrace?.EndGui();return;}
+#endif
             if(webLobbyOpen28){DrawLobby28(width,height);return;}
             if (frontTransition || (rulesTraining == null && room == null && localView == null &&
                 nativeRoom == null && draftView == null && rawMap == null && !library && playingReplay == null))
@@ -453,11 +659,24 @@ namespace AshLan
 #endif
                 return;
             }
+#if UNITY_STANDALONE_WIN
+            if(finale257!=null && DrawCrystal257())
+            {
+                stallTrace?.EndGui();
+                return;
+            }
+            if(report35!=null && !details35 && ink35!=null){Canvas35(DrawResult35);stallTrace?.EndGui();return;}
+#endif
             bool battleUi=localMatch!=null || nativeRoom!=null || room!=null;
             bool onField=localView!=null && playingReplay==null && rulesTraining==null && battleUi &&
                 !store && !score && !tactics && string.IsNullOrEmpty(localView.winner);
             bool touchScore=TouchInterface && score && localView!=null && string.IsNullOrEmpty(localView.winner);
             var pane=onField || touchScore ? new Rect(0,0,width,height) : BattlePanelBounds(width,height);
+            if((battlefield?.ChoosingMapPing==true || pingInputFrame==Time.frameCount) &&
+                Event.current.type==EventType.MouseDown)Event.current.Use();
+            #if UNITY_STANDALONE_WIN
+            if(onField&&localView.contract35!=null)DrawWarnings35(pane);
+#endif
             GUILayout.BeginArea(pane);
             if (rulesTraining != null)
                 DrawRulesTraining(pane.width, pane.height);
@@ -509,8 +728,10 @@ namespace AshLan
                 }
             }
             else if(room!=null || localMatch!=null)GUILayout.Label(notice);
+            if(onField || rulesTraining!=null)battlefield?.DrawMapPingWheel();
             GUILayout.EndArea();
 #if UNITY_STANDALONE_WIN
+            if(details35)BackToReport35(width,height);
             if(stallTrace!=null)stallTrace.EndGui();
 #endif
         }

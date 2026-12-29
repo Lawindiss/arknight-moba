@@ -118,6 +118,45 @@ namespace AshLan
 #endif
         }
 
+        // Read only the current public roster frame, including on replay seeks.
+        // Enemy world entities may be absent under fog. Never extrapolate with a local clock.
+        GUIStyle scoreRespawn257E;
+        readonly string[] scoreSeconds257E=new string[100];
+
+        string ScoreViewTeam257E()
+        {
+            if(playingReplay!=null)return replayTeam;
+            var id257E=LocalId;
+            if(!string.IsNullOrEmpty(id257E) && localView?.roster!=null)
+                foreach(var member in localView.roster)
+                    if(member!=null && member.id==id257E)return member.team;
+            return options.team;
+        }
+
+        static int ScoreRespawnSeconds257E(Unit u,string viewer)
+        {
+            if(u==null || u.alive || !(u.respawn>0) || u.respawn>=int.MaxValue)return 0;
+            if(!(viewer=="A" && u.team=="E" || viewer=="E" && u.team=="A"))return 0;
+            return Mathf.CeilToInt(u.respawn);
+        }
+
+        void DrawRespawn257E(Rect portrait,Unit u,Color tint)
+        {
+            if(u==null || u.alive || localView==null || !string.IsNullOrEmpty(localView.winner))return;
+            int sec=ScoreRespawnSeconds257E(u,ScoreViewTeam257E());
+            if(sec<=0)return;
+            string text=sec<scoreSeconds257E.Length ? (scoreSeconds257E[sec]??=sec.ToString()) : sec.ToString();
+            int size=Mathf.Clamp(Mathf.FloorToInt(portrait.width*(text.Length>2 ? .42f : .59f)),10,27);
+            if(scoreRespawn257E==null)scoreRespawn257E=TerminalText(size,Color.white,true,TextAnchor.MiddleCenter);
+            else if(scoreRespawn257E.fontSize!=size)scoreRespawn257E.fontSize=size;
+            DeployFill(portrait,new Color32(6,11,17,192));
+            DeployFill(new Rect(portrait.x+portrait.width*.25f,portrait.yMax-2,portrait.width*.5f,1.5f),tint);
+            var shadow=portrait;
+            shadow.y+=1;
+            BattleLabel(shadow,text,scoreRespawn257E,Color.black);
+            BattleLabel(portrait,text,scoreRespawn257E,Color.white);
+        }
+
         string ScoreOperatorName(string hero)
         {
             // The selectable battle catalog omits locked trial opponents.
@@ -141,6 +180,7 @@ namespace AshLan
             DeployFill(portrait,PrtsGrey);
             var avatar=media.VisibleIcon(u.hero);
             if(avatar!=null)GUI.DrawTexture(portrait,avatar,ScaleMode.ScaleAndCrop);
+            DrawRespawn257E(portrait,u,tint);
             float label=portrait.xMax+6;
             BattleLabel(new Rect(label,y,w*.198f-label,self ? row-12 : row),ScoreOperatorName(u.hero),prName,color);
             if(self)

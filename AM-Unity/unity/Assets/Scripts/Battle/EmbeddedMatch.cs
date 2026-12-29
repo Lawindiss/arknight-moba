@@ -26,6 +26,9 @@ namespace AshLan
         public bool training,trial,dukeTrial,dukeTrialUnlocked,unlocked,record,draft,grandSanctuary,hexMode;
         public Seat[] seats;
         public string[] scrim;
+#if UNITY_STANDALONE_WIN
+        public string trialCode35;
+#endif
     }
 
     internal static class Scrim
@@ -68,6 +71,7 @@ namespace AshLan
         bool disposed;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         bool soloReady87;
+        bool contractsReady35;
 #endif
         string BeginEntry87(bool solo)
         {
@@ -121,6 +125,11 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                     var reviewed=core;
                     core=OpeningCompile.Prepare87(reviewed,owner!=null,out soloReady87);
+                    if(soloReady87&&owner!=null)
+                    {
+                        try{core=TrialCore35.Prepare(core);contractsReady35=true;}
+                        catch(Exception e){Debug.LogWarning("CC35 disabled: "+e.Message);}
+                    }
                     if(!soloReady87)Debug.LogWarning("SOLO87_DISABLED Core verification failed. Using the unmodified rules.");
                     if(owner!=null && !ReferenceEquals(core,reviewed))Debug.Log("OPENING_COMPILE_PASS functions=117");
 #elif UNITY_STANDALONE_WIN
@@ -137,6 +146,8 @@ namespace AshLan
                     CallUtf8(null,bridge,bridge.Length);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                     if(soloReady87)Call(null,SpringRules125.Source);
+                    if(soloReady87)Call(null,FormationVisual257E.Source);
+                    if(contractsReady35)Call(null,TrialCore35.Source);
 #endif
                     Catalog=JsonUtility.FromJson<MatchCatalog>(CallUtf8("ashCatalog",config,config.Length));
                     return true;
@@ -155,10 +166,20 @@ namespace AshLan
         {
             // Capture menu choices on the main thread before crossing the VM queue.
             var json=JsonUtility.ToJson(options);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            bool signed35=solo87&&options.trial&&!string.IsNullOrEmpty(options.trialCode35);
+#endif
             return owner.Submit(()=>
             {
                 string reply;
                 string entry=BeginEntry87(solo87);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(signed35)
+                {
+                    if(!contractsReady35||standard92!=null)throw new InvalidOperationException("本次合约战斗校验失败，已取消入场");
+                    entry="ashBeginContract35";
+                }
+#endif
 #if UNITY_STANDALONE_WIN
                 if(standard92!=null)
                 {

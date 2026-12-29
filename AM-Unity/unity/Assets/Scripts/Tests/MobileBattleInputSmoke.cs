@@ -35,7 +35,7 @@ namespace AshLan
             }
             var live=new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),mini);
             var buttons=new[]{live.Summon(0),live.Summon(1),live.Utility(0),live.Utility(1),live.Shop,
-                live.Score,live.Menu,live.Expand,live.Pad,live.Attack,live.LastHit,live.Tower,live.Skill(0),live.Skill(1),live.Skill(2)};
+                live.Score,live.Menu,live.Expand,live.Pad,live.Attack,live.LastHit,live.Tower,live.Skill(0),live.Skill(1),live.Skill(2),live.Signal};
             for(int i=0;i<buttons.Length;i++)
             {
                 Check(safe.Contains(buttons[i].min) && safe.Contains(buttons[i].max),"button inset "+i);
@@ -170,6 +170,29 @@ namespace AshLan
             Check(Sample(7,Down(1,layout.Mini.center))==MobileAction.Minimap &&
                 Sample(7.02f,Move(1,layout.Mini.center),Down(3,button))==MobileAction.Aim,
                 "minimap held while pressing skill");
+            state.Reset();
+            MobileAction Ping(float now,params BattleTouch[] samples)=>state.Read(layout,samples,samples.Length,false,4,
+                extended:true,sampleTime:now,allowPan:true,allowPings:true);
+            var pin=layout.Mini.center;
+            Check(Ping(8,Down(1,pin))==MobileAction.MapHold && Ping(8.1f,Up(1,pin))==MobileAction.Minimap,
+                "short map tap");
+            Check(Ping(9,Down(1,pin))==MobileAction.MapHold &&
+                Ping(9.1f,Move(1,pin+Vector2.right*20))==MobileAction.Minimap &&
+                Ping(9.7f,Move(1,pin))==MobileAction.Minimap,"map drag armed a ping");
+            Check(Ping(10,Down(2,pin),Down(4,right))==MobileAction.MapHold &&
+                Ping(10.29f,Move(4,right),Move(2,pin))==MobileAction.MapHold &&
+                Ping(10.31f,Move(4,right),Move(2,pin+Vector2.one))==MobileAction.PingWheel &&
+                Ping(10.5f,Up(2,pin+Vector2.right*40),Move(4,right))==MobileAction.PingRelease &&
+                state.MapTarget==pin && state.Move==Vector2.right,"steer and ping");
+            Check(Ping(11,Down(3,layout.Signal.center))==MobileAction.MapHold &&
+                Ping(11.4f,Move(3,layout.Signal.center))==MobileAction.MapHold &&
+                Ping(11.6f,Move(3,world))==MobileAction.MapHold &&
+                Ping(11.91f,Move(3,world))==MobileAction.PingWheel &&
+                Ping(12,new BattleTouch(3,TouchPhase.Canceled,world))==MobileAction.None,"drag signal and OS cancel");
+            Ping(13,Down(3,pin));Ping(13.4f,Move(3,pin));
+            Check(Ping(13.5f,Down(5,button),Move(3,pin))==MobileAction.Aim && !state.HoldingMap,
+                "skill must take priority over pending map gesture");
+            Debug.Log("TOUCH_PING_PASS tap, drag, 300ms hold, signal drag, two fingers, cancel, skill priority");
             state.Reset();
             var diagonal=MobileTouchState.GroundOffset(new Vector2(18,-18),20,.8f);
             Check(Mathf.Abs(diagonal.x-diagonal.y*.8f)<.001f && diagonal.magnitude<20,"camera pitch and partial range");

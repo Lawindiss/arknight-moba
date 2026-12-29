@@ -199,7 +199,12 @@ namespace AshLan
         void CompanionTap26(Unit me,int index)
         {
             if(!CompanionReadySkill26(me,index))return;
-            string mode=companion26.Tap(index,me.kaltsit201?.petMode=="deployed",Time.unscaledTimeAsDouble);
+            // A second tap of the same slot can recall. A different ready
+            // slot commits the first tap instead of overwriting its pending action.
+            double now=Time.unscaledTimeAsDouble;
+            if(companion26.pending && (companion26.pendingSlot!=index || now>companion26.due))
+                CompanionCast26(me,companion26.pendingSlot,"tap");
+            string mode=companion26.Tap(index,me.kaltsit201?.petMode=="deployed",now);
             if(mode!=null)CompanionCast26(me,index,mode);
         }
 

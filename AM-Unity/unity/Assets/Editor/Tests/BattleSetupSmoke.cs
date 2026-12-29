@@ -36,7 +36,7 @@ public static class BattleSetupSmoke
         var init=(Task)type.GetProperty("Ready",Hidden).GetValue(engine);
         init.GetAwaiter().GetResult();
         var options=new MatchOptions {map="sanctuary-forest-185",hero="chen",team="A"};
-        var begin=(Task<(MapData map,Snapshot view)>)type.GetMethod("ScheduleBegin",Hidden).Invoke(engine,new object[]{options});
+        var begin=(Task<(MapData map,Snapshot view)>)type.GetMethod("ScheduleBegin",Hidden).Invoke(engine,new object[]{options,Type.Missing,Type.Missing});
         var (map,view)=begin.GetAwaiter().GetResult();
         Check(JsonUtility.ToJson(map)==JsonUtility.ToJson(engine.Map(options.map)), "MapData differs after projection");
         Check(view.time==0 && view.roster.Length==10 && Array.Exists(view.units,u=>u.id=="local" && u.hero=="chen"),"Wrong opening state");

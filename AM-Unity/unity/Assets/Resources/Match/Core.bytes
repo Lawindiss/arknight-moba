@@ -1,4 +1,13 @@
 'use strict';
+// One lock per caster and victim across empowered openers, centre-line E and main-target R.
+const typhonControl35=new WeakMap();
+function tryTyphonStun35(m,p,u,seconds){
+ if(!u||!u.alive||u.kind==="tower"||u.kind==="base")return;
+ let hits=typhonControl35.get(p);if(!hits)typhonControl35.set(p,hits=new WeakMap());
+ if((hits.get(u)??-1)>m.t+1e-7)return;
+ const before=u.stun||0;m.control23(u,"stun",seconds);
+ if((u.stun||0)>before)hits.set(u,m.t+1.5);
+}
 const AI_POOL167=(function aiPool167(){
  const roles=['top','jungle','mid','bot','support'],disabled=['weedy','amiya'];
  const lanes={top:['qiubai','hellagur','chongyue','gladiia','ulpian','hsguma','mudrock','surtr','zuole','chen','nearl2','viviana','lee','skadi'],jungle:['crownslayer','texas2','gladiia','ines','mlynar','ascln','bagpipe','zuole','chen','viviana','ray','skadi'],mid:['logos','eyja','dionysus','wang','ceobe','gdglow','dusk','amiya','cqbw'],bot:['schwarz','exusiai','typhon','wisdel','cqbw','ceobe','ray'],support:['crownslayer','saria','haruka','silence2','mon3tr','swire2','wang','amiya','magallan','lee']};
@@ -252,7 +261,7 @@ class Match{
    case 'saria':if(i===0){const q=this.friends(p,reach(10)).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(q)this.heal(q,ad*2.1,p);}else if(i===1){heal(reach(13),ad*1.4);area(p,reach(13),ad*3.3,true);for(const u of this.enemies(p,reach(13)))u.slow=3;}else buff(10);break;
    case 'ascln':if(i===0){area(p,reach(8),ad*1.8,false);p.buffs.haste={t:2};}else if(i===1){const to=this.ascalonDash199(p,point,true);for(const u of this.enemies(p,reach(7),p,true)){if(u.kind==='tower'||u.kind==='base')continue;u.stun=Math.max(u.stun||0,JUNGLE6.stun);u.slow=Math.max(u.slow||0,2);this.cancelRecall(u,'眩晕中断');this.damage(p,u,ad*1.6,false,false,i);}buff(8);}else{buff(8);area(p,reach(10),ad*2.5,false);p.buffs.guard={t:8};}break;
    case 'hsguma':if(i===0){buff(6);p.shield=this.shieldAmountFang1511(p,this.amount149k(p,0,'shield',p.maxHp*.18));p.buffs.shield={t:6};}else if(i===1){buff(10);p.buffs.guard={t:10};}else{this.cone(p,point,reach(8),Math.PI/2,ad*1.95,false,i);buff(7);p.fieldTick=.5;}break;
-   case 'typhon':if(i===0)buff(8);else if(i===1){this.cone(p,point,reach(21),Math.PI/3,ad*2.4,false,i);for(const u of this.enemies(p,reach(21)))if(lineDistance(u,p,pt)<reach(4))u.stun=Math.max(u.stun||0,.6);}else{const u=this.enemies(p,reach(30),pt).sort((a,b)=>dist(a,pt)-dist(b,pt))[0];buff(16,{charges:10,target:u?.id});p.target=u?.id;p.attackUntil=this.t+16;}break;
+   case 'typhon':if(i===0)buff(8);else if(i===1){this.cone(p,point,reach(21),Math.PI/3,ad*2.4,false,i);for(const u of this.enemies(p,reach(21)))if(lineDistance(u,p,pt)<reach(4))tryTyphonStun35(this,p,u,.35);}else{const u=this.enemies(p,reach(30),pt).sort((a,b)=>dist(a,pt)-dist(b,pt))[0];buff(16,{charges:10,target:u?.id});p.target=u?.id;p.attackUntil=this.t+16;}break;
    case 'logos':if(i===0){area(pt,reach(6),ad*2.4,true);for(const u of this.enemies(p,reach(6),pt))if(u.kind!=='hero'&&u.hp<u.maxHp*.12)this.damage(p,u,ad*2,true,true,i);p.buffs.logos0={t:Infinity,duration:Infinity,slot:0,permanent:true,mpPerSec:(sk.mpPerSec||15)};}else if(i===1){const u=this.enemies(p,reach(24)).filter(u=>this.logosTarget169(p,u,reach(24))).sort((a,b)=>dist(a,pt)-dist(b,pt))[0];buff(6,{target:u?.id});}else{delete p.buffs.logos0;buff(8);}break;
    case 'surtr':throw Error('Surtr170 dispatch must precede legacy skill switch');
    case 'zuole':if(i===0){buff(999999,{charges:1,permanent:true});p.cd=0;p.anim='idle';}else if(i===1){this.startZuoleE154(p);}else{buff(3,{aim:{x:point.x,z:point.z},elapsed:0,index:0,ad});p.buffs.guard={t:3};}break;
@@ -275,7 +284,7 @@ class Match{
   if(this.minionAttackDistance193(p,u)>r+(p.kind==='tower'?0:1))return;if(p.kind==='tower'){const cont41=(p.focusTarget===u.id)&&(this.t-(p.focusAt41??-99)<=2.0);p.focusHits=cont41?Math.min(4,(p.focusHits||0)+1):0;p.focusTarget=u.id;p.focusAt41=this.t;if(u.kind==='hero')n*=1+.2*p.focusHits;}p.cd=cd/(1-(p.fogPenalty234||0));p.anim='attack';p.animUntil=this.t+.45;if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
   const splash=p.hero==='wisdel'?(wr13?5:3):tr13?reach(4):p.buffs?.eyja2?7:0;
   if(p.hero==='logos'&&p.buffs?.logos2){this.logosVolley169(p,u,n,magic,visualSlot13);return;}
-  const impact13=()=>{if(!u.alive||this.opBlock250(p,u,true))return;const ctx154=p.oldBasic154;p.oldBasic154={primary:u,ulpian:p.hero==='ulpian'&&visualSlot13===1,zuoleQ:zq,skillActive:tr13,rewarded:false};try{const old=p.visualSlot13;p.visualSlot13=visualSlot13;try{if(this.opIs250(p))this.opBasic250(p,u,n);else if(splash)this.area(p,u,splash*(visualSlot13!==null&&!tr13?SKILL_SCALE:1),n,magic,null);else if(p.hero==='duke234'&&p.court234&&!p.court234.body)this.dukeBasic234(p,u,n);else this.damage(p,u,n,magic);if(tr13&&u.alive){u.stun=Math.max(u.stun||0,.4);this.cancelRecall(u,'眩晕中断');}}finally{p.visualSlot13=old;}}finally{p.oldBasic154=ctx154;}};
+  const impact13=()=>{if(!u.alive||this.opBlock250(p,u,true))return;const ctx154=p.oldBasic154;p.oldBasic154={primary:u,ulpian:p.hero==='ulpian'&&visualSlot13===1,zuoleQ:zq,skillActive:tr13,rewarded:false};try{const old=p.visualSlot13;p.visualSlot13=visualSlot13;try{if(this.opIs250(p))this.opBasic250(p,u,n);else if(splash)this.area(p,u,splash*(visualSlot13!==null&&!tr13?SKILL_SCALE:1),n,magic,null);else if(p.hero==='duke234'&&p.court234&&!p.court234.body)this.dukeBasic234(p,u,n);else this.damage(p,u,n,magic);if(tr13&&u.alive)tryTyphonStun35(this,p,u,.2);}finally{p.visualSlot13=old;}}finally{p.oldBasic154=ctx154;}};
   const flight40=['ray','magallan'].includes(p.hero)?Math.max(.08,dist(p,u)/55):tr13?.62:wr13?Math.max(.14,dist(p,u)/55):['wisdel','eyja','typhon','logos','duke234'].includes(p.hero)?Math.max(.15,dist(p,u)/65):0;if(flight40)this.pending13.push({at:this.t+flight40,flying195:p.range>9?this.projectileMeta195(p,u,flight40):null,run:()=>{if(u.alive)impact13();}});else impact13();
   
   this.emit({type:'attack',from:p.id,to:u.id,x:u.x,z:u.z,hero:p.hero,slot:zq?0:visualSlot13,hits:qHit?.hits,flight40,empowered:zq||visualSlot13!==null});
@@ -298,6 +307,9 @@ class Match{
  navigate(p,goal,dt){if(!p.path||this.t>(p.pathTime||0)||dist(goal,p.pathGoal||p)>5){p.path=this.nav.path(p,goal);p.pathTime=this.t+1.2;p.pathGoal={x:goal.x,z:goal.z};}while(p.path.length>1&&dist(p,p.path[0])<2)p.path.shift();const dest=p.path[0]||goal;this.move(p,dest.x,dest.z,dt,p.speed*(p.buffs?.haste?1.4:1));}
  tick(dt=.05){if(this.result)return;this.t+=dt;this.updateFlying195?.();for(let j=this.pending13.length-1;j>=0;j--)if(this.pending13[j]&&this.pending13[j].at<=this.t){const p=this.pending13.splice(j,1)[0];p.run();}this.wave-=dt;if(this.wave<=0){this.wave=26;if(this.units.filter(u=>u.kind==='minion'&&u.alive).length<160)this.spawnScheduled149p();}
   const order=(++this.tickNo%2)?this.units:this.units.slice().reverse();for(const p of order){
+   /* Silence is a duration. Keep it ticking through stun. The deployed
+      Kal'tsit companion advances its own control clock in step201. */
+   if(p.silence23>0&&!p.kaltsitPet201)p.silence23=p.alive&&p.silence23>dt+1e-8?p.silence23-dt:0;
    /* COOLDOWN_CLOCK149X */
    if(p.kind==='hero'){p.skillCd=p.skillCd.map(v=>Math.max(0,v-dt*(p.buffs.blue?1.2:1)));if(p.hero==='saria'&&p.skillLv[0]>0)this.sariaCharges1511(p);p.sumCd=p.sumCd.map(v=>Math.max(0,v-dt));p.healCd=Math.max(0,p.healCd-dt);if(p.hero==='zuole'&&p.zlQCharges<2&&p.skillCd[0]<=0){p.zlQCharges++;p.skillCd[0]=p.zlQCharges<2?ZUOLE_Q11.recharge(this.c.heroes.zuole.skills[0].cd,p.skillLv[0],p.haste):0;}}
    if(!p.alive){if(p.kind==='hero'){p.cd=Math.max(0,(p.cd||0)-dt);p.stun=Math.max(0,(p.stun||0)-dt);p.slow=Math.max(0,(p.slow||0)-dt);}if(p.respawn>0){p.respawn-=dt;if(p.respawn<=0){if(p.kind==='hero')this.clearHeroCredit170(p);p.alive=true;p.hp=p.maxHp;p.mp=p.maxMp;p.target=null;const b=p.kind==='hero'?this.fountainSpawn165(p):p.home||(p.team==='A'?this.map.allyBase:this.map.enemyBase);if(p.kind==='hero'){p.dest=null;p.path=null;p.destStall=0;p.input={x:0,z:0};p.attackUntil=0;p.ulpianLastHeal11=-Infinity;}p.x=b.x;p.z=b.z;p.routeIndex=1;p.path=null;}}continue;}
@@ -383,6 +395,8 @@ function install23(Match,Navigator){
  /* v49 前置防御塔机制：按"距己方基地的距离"由外向内逐座解锁 */
 function gD41(t,b){return Math.hypot(t.x-b.x,t.z-b.z);}
 function gBase41(u,map){try{return (u.team==="A")?map.allyBase:map.enemyBase;}catch(e){return {x:0,z:0};}}
+// Snapshot-only helper: use the damage gate itself with a compact tower list.
+ P.protectedObjective257=function(u,towers){return !!u.alive&&gate41(u,towers,this.map);};
 function gate41(u,units,map){
  if(!u||!units||!map)return false;
  var i,q,sib,far;
@@ -394,7 +408,7 @@ function gate41(u,units,map){
    if(sib.length<2)continue;
    var b=gBase41(q,map);
    far=sib.slice().sort(function(a,c){return gD41(c,b)-gD41(a,b);})[0];
-   if(far&&far.id===q.id)return true;}
+   if(far&&(far.id===q.id||Math.abs(gD41(far,b)-gD41(q,b))<=1e-6))return true;}
   return false;}
  if(u.kind!=="tower")return false;
  sib=[];for(i=0;i<units.length;i++){q=units[i];
@@ -574,7 +588,11 @@ install23(Match,Navigator);
  Match.prototype.navigate=function(p,goal,dt){
   if(!goal)return;
   if(!p.path||this.t>(p.pathTime||0)||Math.hypot(goal.x-(p.pathGoal?.x??p.x),goal.z-(p.pathGoal?.z??p.z))>3){p.path=this.nav.path(p,goal);p.pathTime=this.t+1.2;p.pathGoal={x:goal.x,z:goal.z};}
-  while(p.path.length&&Math.hypot(p.x-p.path[0].x,p.z-p.path[0].z)<.25)p.path.shift();
+  while(p.path.length&&Math.hypot(p.x-p.path[0].x,p.z-p.path[0].z)<.25){
+   // A narrow turn can still hide the next leg within the normal .25 snap.
+   if(p.path.trialWing257&&p.path.length>1&&Math.hypot(p.x-p.path[0].x,p.z-p.path[0].z)>=.02&&!this.nav.walkLine24(p,p.path[1]))break;
+   p.path.shift();
+  }
   // Skip a waypoint only when the complete walk segment clears collision.
   while(p.path.length>1&&this.nav.walkLine24(p,p.path[1]))p.path.shift();
   const dest=p.path[0]||(this.nav.walkLine24(p,goal)?goal:null);if(!dest)return;
@@ -1982,7 +2000,7 @@ Object.assign(module.exports,{Balance149k});
   if(!landed)return out;
   /* Surtr170 kills refresh Q during Twilight and never extend Embers. */
   if(!own||!ordinary||building(u))return out;
-  if(typNext)s.typ=typNext;if(typFirst){s.first[u.id]=true;if(u.alive)this.control23(u,'stun',1);}
+  if(typNext)s.typ=typNext;if(typFirst){s.first[u.id]=true;if(u.alive)tryTyphonStun35(this,p,u,.5);}
   if(basic&&u===ctx.primary&&!ctx.rewarded){ctx.rewarded=true;
    if(p.hero==='ulpian'&&ctx.ulpian)this.heal(p,p.maxHp*.1*(ctx.ulpianLow171?1.2:1),p,'ability',1);
    if(p.hero==='zuole'){const low=p.hp<p.maxHp*.5;if(!ctx.alreadyHealed)this.heal(p,p.ad*(ctx.zuoleQ?.6:.12),p,'ability',ctx.zuoleQ?0:null);if(Math.random()<(low?.75:.23))for(let i=0;i<3;i++)p.skillCd[i]=Math.max(0,p.skillCd[i]-1);}
@@ -2077,7 +2095,7 @@ function installStructures170(Match){/* COMBAT194_STRUCTURE_ABSORPTION */
  };
  P.move=function(p,...a){return structure(p)?false:old.move.call(this,p,...a);};
  P.navigate=function(p,...a){return structure(p)?false:old.navigate.call(this,p,...a);};
- P.snapshot=function(...a){for(const u of this.units)if(structure(u))this.expireStructureCombo170(u);const s=old.snapshot.apply(this,a);for(const v of s.units)if(structure(v)){const u=SnapshotIndex173.find(this,'units',v.id);if(u.dukePool234)v.dukePool234=true;v.attackInterval154=u.atkCd;v.focusHits=u.focusHits||0;v.focusTarget=u.focusTarget||null;}return s;};
+ P.snapshot=function(...a){for(const u of this.units)if(structure(u))this.expireStructureCombo170(u);const s=old.snapshot.apply(this,a),gates257=this.c.pcOffline256?this.units.filter(u=>u.kind==='tower'):null;for(const v of s.units)if(structure(v)){const u=SnapshotIndex173.find(this,'units',v.id);if(gates257&&this.protectedObjective257(u,gates257))v.protectedObjective=true;if(u.dukePool234)v.dukePool234=true;v.attackInterval154=u.atkCd;v.focusHits=u.focusHits||0;v.focusTarget=u.focusTarget||null;}return s;};
 }
 installStructures170(Match);
 
@@ -3299,9 +3317,10 @@ P.wangPlacement172=function(p,point,color,castRange=Infinity){
  const facing=p.team==='A'?0:Math.PI;
  // Search the nearest ring first. A full site rejects the cast before costs
  // or oldest-piece replacement, rather than silently stacking a main.
- for(let ring=1;!main&&ring<=12;ring++)for(let i=0;i<48;i++){
+ const rings=separate(point)?12:24;
+ for(let ring=1;!main&&ring<=rings;ring++)for(let i=0;i<48;i++){
   const a=facing+i*Math.PI/24,r=3.3*ring/12,at={x:point.x+Math.cos(a)*r,z:point.z+Math.sin(a)*r};
-  if(mainLegal(at)){main=at;break;}
+  if(mainLegal(at)&&(ring<=12||this.clearLine23(point,at))){main=at;break;}
  }
  if(!main)return null;
  occupied.push(main);const board=boardAt(main),requested=board?3:color==='black'?1:0,extras=[];
@@ -3566,7 +3585,13 @@ installPerformanceCore167(Match);
  };
  P.attack=function(p,u,...args){const prior=this.aggroContext170;this.aggroContext170={kind:'basic',from:p?.id,to:u?.id};try{return O.attack.call(this,p,u,...args);}finally{this.aggroContext170=prior;}};
  for(const k of ['area','cone'])if(O[k])P[k]=function(){const before=this.aggroArea170||0;this.aggroArea170=before+1;try{return O[k].apply(this,arguments);}finally{this.aggroArea170=before;}};
- P.minionLegal170=function(p,u,r=rules(this).minionSense){return !unavailable(this,u)&&u!==p&&u.team!==p.team&&u.team!=='N'&&/* THERESIS_CLONE_NPC_MINION */['hero','minion','summon','construct','sentry','tower','base','theresisClone'].includes(u.kind)&&D(p,u)<=r+1e-8&&this.visible(p.team,u);};
+ P.minionLegal170=function(p,u,r=rules(this).minionSense){
+  // Cheap rejection precedes the per-hero untargetable test. The exact
+  // radius, stealth checks and candidate order stay unchanged.
+  if(!u?.alive||u===p||u.team===p.team||u.team==='N')return false;
+  const dx=p.x-u.x,dz=p.z-u.z,limit=r+1e-8;
+  if(dx>limit||dx< -limit||dz>limit||dz< -limit)return false;
+  return !unavailable(this,u)&&/* THERESIS_CLONE_NPC_MINION */['hero','minion','summon','construct','sentry','tower','base','theresisClone'].includes(u.kind)&&D(p,u)<=r+1e-8&&this.visible(p.team,u);};
  P.minionHelpValid170=function(p,u){const r=rules(this),a=p.helpOrigin170;return !!(a&&this.t<(p.helpUntil170||0)&&u?.kind==='hero'&&this.minionLegal170(p,u,r.minionSense)&&D(a,u)<=r.minionSense&&D(a,p)<=r.minionChase);};
  P.minionHelp170=function(p,u){
   const r=rules(this);for(const m of this.units){if(m.kind!=='minion'||!m.alive||m.team!==u.team||!this.minionLegal170(m,p,r.minionSense)||D(m,u)>r.minionSense)continue;
@@ -3575,7 +3600,7 @@ installPerformanceCore167(Match);
   }
  };
  P.minionTick170=function(p,dt){
-  const r=rules(this),ignored=p.ignoreHeroes170||(p.ignoreHeroes170={});let u=this.units.find(v=>v.id===p.helpTarget170);
+  const r=rules(this),ignored=p.ignoreHeroes170||(p.ignoreHeroes170={});let u=p.helpTarget170!=null?this.units.find(v=>v.id===p.helpTarget170):null;
   for(const id of Object.keys(ignored)){const v=this.units.find(v=>v.id===id);if(!v?.alive||D(p,v)>r.minionSense||D(p,v)<=p.range)delete ignored[id];}
   if(!this.minionHelpValid170(p,u)){if(u?.kind==='hero'&&D(p,u)>p.range)ignored[u.id]=true;p.helpTarget170=null;p.helpUntil170=0;p.helpOrigin170=null;u=null;}
   if(u&&this.minionAttackDistance193(p,u)>(this.minionReach193?.(p,u)??p.range+.08)&&this.minionFriendlyBlocked192?.(p,u)){
@@ -4476,6 +4501,33 @@ module.exports.WangRadius171={"version":"1.7.1-wang-radius-spacing-1","blackRadi
   if(!enabled||this.walkClear24!==fastClear)return setArena.apply(this,args);
   return scoped(this,setArena,args);
  };
+ // WAVE257E: far lane nodes often stay behind the same wall for many
+ // ticks. Retry that failed quarter-unit sample first. Only a blocked
+ // sample may short-circuit. A clear ray still tests every original sample.
+ const laneWalk257=N.walkLine24;
+ function laneSight257(p,plan){
+  const previous=plan.blockedAt257||(plan.blockedAt257=[]);
+  outer:for(let i=plan.path.length-1;i>plan.index;i--){
+   const q=plan.path[i],dx=q.x-p.x,dz=q.z-p.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.25));
+   const hit=previous[i];
+   if(hit){
+    const j=Math.max(1,Math.min(n,Math.round(hit*n)));
+    if(!this.walkClear24(p.x+dx*j/n,p.z+dz*j/n))continue;
+   }
+   for(let j=1;j<=n;j++)if(!this.walkClear24(p.x+dx*j/n,p.z+dz*j/n)){
+    previous[i]=j/n;continue outer;
+   }
+   return i;
+  }
+  return plan.index;
+ }
+ N.laneSight257=function(p,plan){
+  if(!enabled||!this.arenaWalls160||this.walkClear24!==fastClear||this.walkLine24!==laneWalk257){
+   for(let i=plan.path.length-1;i>plan.index;i--)if(this.walkLine24(p,plan.path[i]))return i;
+   return plan.index;
+  }
+  return scoped(this,laneSight257,[p,plan]);
+ };
  const version='1.7.3-collision-broadphase-1';
  const status=()=>({version,enabled,cellSize:CELL,radius:RADIUS,mutableGeometry:true});
  module.exports.CollisionPerformance173=Object.freeze({version,cellSize:CELL,radius:RADIUS,mutableGeometry:true,status,setEnabled(value){enabled=!!value;return status();}});
@@ -4687,12 +4739,12 @@ const ReplayStatic173=(()=>{
   if(budget.left<=0)return false;budget.left--;state.retryAt=m.t+.6;
   const ox=p.x,oz=p.z,d=Math.hypot(target.x-ox,target.z-oz)||1,fx=(target.x-ox)/d,fz=(target.z-oz)/d,sx=-fz,sz=fx;
   const step=1,forward=Math.ceil(Math.min(22,d+4)),lateral=12,reach=(p.role==='ranged'||p.ranged===true)?p.range-.15:attackReach193(p,target,.04);
-  const back=Math.min(1,radius(p)*.5),point=(i,j)=>({x:ox+(fx*i+sx*j)*step,z:oz+(fz*i+sz*j)*step});
+  const back=target.kind==='tower'||target.kind==='base'?step:Math.min(1,radius(p)*.5),point=(i,j)=>({x:ox+(fx*i+sx*j)*step,z:oz+(fz*i+sz*j)*step});
   const anchor=state.anchor||(state.anchor={x:ox,z:oz,fx,fz});
   const allowed=q=>(q.x-anchor.x)*anchor.fx+(q.z-anchor.z)*anchor.fz>=-back-EPS;
   const legal=(a,b)=>allowed(b)&&m.nav.walkLine24(a,b)&&clearSegment(a,b,neighbors);
-  const base=target.kind==='base',contactDistance=q=>m.minionAttackDistance193({...p,x:q.x,z:q.z},target);
-  const heuristic=q=>Math.max(0,(base?Math.hypot(q.x-target.x,q.z-target.z)-(m.baseFootprint193(target)?.radius||0):Math.hypot(q.x-target.x,q.z-target.z))-reach);
+  const base=target.kind==='base'&&m.baseFootprint193(target),contactDistance=q=>m.minionAttackDistance193({kind:'minion',team:p.team,x:q.x,z:q.z},target);
+  const heuristic=q=>Math.max(0,(base?Math.hypot(q.x-target.x,q.z-target.z)-base.radius:Math.hypot(q.x-target.x,q.z-target.z))-reach);
   const start={i:0,j:0,x:ox,z:oz,g:0,f:heuristic(p),previous:null},open=[start],nodes=new Map([['0,0',start]]),closed=new Set();
   // Bounded, deterministic local A*: find a free attack position around the
   // whole crowd, including a brief sideways/backwards step out of a wedge.
@@ -4720,7 +4772,7 @@ const ReplayStatic173=(()=>{
   if(!m.nav.walkLine24(p,q)||!clearSegment(p,q,near(c,p,n+radius(p)+MAX_RADIUS))){state.path=null;state.retryAt=m.t+.15;return false;}
   const result=O.move.call(m,p,next.x,next.z,dt,speed);update(c,p);return result;
  }
- P.move=function(p,tx,tz,dt,speed=p?.speed||7){
+ P.move=function(p,tx,tz,dt,speed=p?.speed||7,corner257=false){
   if(!body(p))return O.move.call(this,p,tx,tz,dt,speed);
   if(!Number.isFinite(dt)||dt<=0||!movable(this,p)||this.attackMovementLocked153?.(p))return false;
   const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(!Number.isFinite(d)||d<.02)return false;
@@ -4728,14 +4780,14 @@ const ReplayStatic173=(()=>{
   const step=Math.max(0,Math.min(d,rate*dt)-(p.walkTick24===this.tickNo?(p.walkUsed24||0):0));if(step<=0)return false;
   const c=grid(this),neighbors=near(c,p,step+radius(p)+MAX_RADIUS);
   const target=p.target&&this.units.find(u=>u.id===p.target&&u.alive),contact=target&&this.minionAttackDistance193(p,target)<=attackReach193(p,target)+.42;
-  if(target&&target.team!==p.team&&this.minionAttackDistance193(p,target)>attackReach193(p,target)&&(this.nav.walkLine24(p,target)||target.kind==='base')){
+  if(target&&target.team!==p.team&&this.minionAttackDistance193(p,target)>attackReach193(p,target)&&(this.nav.walkLine24(p,target)||target.kind==='base'||target.kind==='tower')){
    const distance=Math.hypot(p.x-target.x,p.z-target.z);let state=detours193.get(p);
    if(state?.id!==target.id)detours193.set(p,state={id:target.id,path:null,retryAt:0,stall:0,lastDistance:distance,lastTime:this.t,lastTick:this.tickNo});
    if(state.lastTick!==this.tickNo){state.stall=distance<state.lastDistance-.015?0:state.stall+Math.min(.1,Math.max(0,this.t-state.lastTime));state.lastDistance=distance;state.lastTime=this.t;state.lastTick=this.tickNo;}
    const active=followDetour193(this,c,p,target,state,step,dt,speed);if(active!==null)return active;
    const routeNeighbors=near(c,p,Math.min(24,distance)+radius(p)+MAX_RADIUS),reach=attackReach193(p,target,.04),travel=Math.max(0,distance-reach),approach={x:p.x+(target.x-p.x)/distance*travel,z:p.z+(target.z-p.z)/distance*travel};
    const blockers=routeNeighbors.filter(u=>u.team===p.team&&!clearSegment(p,approach,[u]));
-   if(blockers.length>=2||blockers.length&&state.stall>=.2||target.kind==='base'&&state.stall>=.2){
+   if(blockers.length>=2||blockers.length&&state.stall>=.2||(target.kind==='base'||target.kind==='tower')&&state.stall>=.2){
     if(this.t>=state.retryAt&&planDetour193(this,p,target,routeNeighbors,state)){const walked=followDetour193(this,c,p,target,state,step,dt,speed);if(walked!==null)return walked;}
     // Do not enter a multi-body pocket while waiting for a planning slot.
     if(blockers.length>=2)return false;
@@ -4748,7 +4800,7 @@ const ReplayStatic173=(()=>{
   if(walkStep<=EPS)return false;
   // Once combat ends, collision avoidance must not choose a backwards diagonal
   // merely because it is perpendicular to a nearby, off-center lane waypoint.
-  const march=!target&&this.laneForward194?.(p);
+  const march=!target&&!corner257&&this.laneForward194?.(p);
   // Slide around a blocker within the existing walking budget, without adding speed.
   const angles=[0,Math.PI/8,-Math.PI/8,Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2];
   // Include exact lane tangents: coarse steering angles can otherwise reject
@@ -4756,7 +4808,12 @@ const ReplayStatic173=(()=>{
   if(march){const relative=Math.atan2(march.z,march.x)-Math.atan2(dz,dx);angles.push(relative+Math.PI/2,relative-Math.PI/2,relative);}
   for(const angle of angles){
    const cs=Math.cos(angle),sn=Math.sin(angle),vx=(dx*cs-dz*sn)/d,vz=(dx*sn+dz*cs)/d,q={x:p.x+vx*walkStep,z:p.z+vz*walkStep};
-   if(march&&vx*march.x+vz*march.z<-EPS)continue;
+   if(march&&vx*march.x+vz*march.z<-EPS){
+    // Only use a backwards path node to escape a concave terrain pocket.
+    // Allied bodies alone must never disable forward-only lane movement.
+    if(angle!==0||[[1,0],[.707,.707],[.707,-.707],[0,1],[0,-1]].some(([a,b])=>
+      this.nav.walkLine24(p,{x:p.x+(a*march.x-b*march.z)*Math.max(1,walkStep),z:p.z+(a*march.z+b*march.x)*Math.max(1,walkStep)})))continue;
+   }
    // At the contact edge, wait rather than orbit sideways around the opponent.
    if(contact&&Math.hypot(q.x-target.x,q.z-target.z)>=Math.hypot(p.x-target.x,p.z-target.z)-EPS)continue;
    if(!this.nav.walkLine24(p,q)||!clearSegment(p,q,neighbors))continue;
@@ -4926,14 +4983,26 @@ const ReplayStatic173=(()=>{
   // entering its tiny arrival radius. Continue to the furthest visible node
   // instead of walking back to touch that obsolete node. Visibility is against
   // terrain only; ordinary body avoidance still applies to the actual step.
-  for(let i=plan.path.length-1;i>plan.index;i--)if(this.nav.walkLine24(p,plan.path[i])){plan.index=i;break;}
-  const dest=plan.path[plan.index]||plan.goal,before={x:p.x,z:p.z},distance=D(p,plan.goal),out=O.move.call(this,p,dest.x,dest.z,dt,speed);
+  if(plan.path.length>plan.index+1)plan.index=this.nav.laneSight257(p,plan);
+  const dest=plan.path[plan.index]||plan.goal,before={x:p.x,z:p.z},distance=D(p,plan.goal),out=O.move.call(this,p,dest.x,dest.z,dt,speed,!p.target&&plan.corner257&&plan.index<plan.path.length-1&&this.nav.walkLine24(p,dest));
   if(this.nav.walkClear24(p.x,p.z))s.safe={x:p.x,z:p.z};
   const movement=D(before,p);
   // A clear unit never gets projected or snapped. Failure only invalidates its
   // plan; the next attempt still walks through normal collision and tick budget.
-  if(movement<.001&&distance>.2)s.stall+=dt;else s.stall=0;
-  if(s.stall>=.6){s.plan=null;s.stall=0;s.retryAt=this.t;s.failed=false;}
+  // WAVE257E: a legal sideways step can alternate forever at the corner
+  // of a friendly tower. Check net progress, retaining the same walk budget.
+  if(!p.target&&distance>.2){
+   if(s.watch257!==plan||distance<s.best257-.12){s.watch257=plan;s.best257=distance;s.stall=0;}
+   else s.stall+=dt;
+  }else if(movement<.001&&distance>.2)s.stall+=dt;else s.stall=0;
+  if(s.stall>=.6){
+   // A stale grid step behind the unit can be the only legal way around
+   // a tower. Allow intermediate nodes until the final goal is in sight.
+   if(!p.target&&!plan.corner257&&plan.index<plan.path.length-1&&
+      !this.nav.walkLine24(p,plan.goal)&&this.nav.walkLine24(p,dest)){
+    plan.corner257=true;s.stall=0;
+   }else{s.plan=null;s.stall=0;s.retryAt=this.t;s.failed=false;}
+  }
   return out;
  };
 /* LANE_ENDPOINT193_BEGIN */
@@ -5763,14 +5832,14 @@ const ReplayStatic173=(()=>{
  const P=Match.prototype,O={};for(const k of ['attack','move','navigate','intent','skill','control23','tick','snapshot','emit'])O[k]=P[k];
  const actor=p=>p?.kind==='hero'&&!p.trainingDummy176;
  const blocked=(m,p)=>!p?.alive||p.stun>0||p.disarm23>0||p.suppress23>0||p.air149y?.until>m.t||p.timeEnd159F?.until>m.t||p.shop160?.stasis>m.t||p.mon3tr170?.transitionUntil188>m.t;
- function cancel(m,p,reason,keepAnimation=false){const s=p?.attack188;if(!s||s.phase!=='windup')return false;
+ function cancel(m,p,reason,keepAnimation=false,missedLaunch=false){const s=p?.attack188;if(!s||s.phase!=='windup')return false;
   // No legacy attack/projectile has run during windup. Release only this
   // unfired reservation, never a real shot's recovery or a skill's new timer.
   // Pending callbacks run before the old tick decrements CD, so its own
   // reservation can be up to one current simulation step ahead of wall time.
   const remaining=Math.max(0,(s.reservedCd||0)-(m.t-s.startedAt)),tick=Math.max(0,m.attackTickDt188||0);
   const own=Number.isFinite(p.cd)&&p.cd>=remaining-1e-7&&p.cd<=remaining+tick+1e-7;
-  if(reason==='move'&&own){p.cd=Math.max(0,(s.cooldownBefore||0)-(m.t-s.startedAt));s.cooldownReleased188=true;}
+  if((reason==='move'||missedLaunch)&&own){p.cd=Math.max(0,(s.cooldownBefore||0)-(m.t-s.startedAt));s.cooldownReleased188=true;}
   s.phase='cancelled';s.reason=reason;s.cancelledAt=m.t;p.attackMoveUntil153=0;if(!keepAnimation&&p.anim==='attack'){p.anim='idle';p.animUntil=m.t;}m.emit({type:'attackCancel188',from:p.id,hero:p.hero,attack188Id:s.id,reason,cooldownReleased188:!!s.cooldownReleased188,x:p.x,z:p.z});return true;}
  function moving(m,p){if(!actor(p))return;if(!cancel(m,p,'move')){const s=p.attack188;if(s?.phase==='recovery'){p.attackMoveUntil153=0;if(p.anim==='attack'){p.anim='idle';p.animUntil=m.t;}}}}
  P.emit=function(e){const c=this.attackLaunch188;if(c&&c.p.id===e?.from){e.attack188Id=c.s.id;e.attackLaunched188=true;e.launchAt188=this.t;}return O.emit.call(this,e);};
@@ -5798,7 +5867,14 @@ const ReplayStatic173=(()=>{
    const elapsed=this.t-s.startedAt,reserved=p.cd,seq=this.eventSeq||0,prior=this.attackLaunch188;
    p.cd=0;p.attackMoveUntil153=0;this.attackLaunch188={p,s};
    try{O.attack.call(this,p,u,...a);}finally{this.attackLaunch188=prior;}
-   if(!(p.cd>0)){p.cd=reserved;cancel(this,p,'invalid-target');return;}
+   if(!(p.cd>0)){
+     // An enemy walking out of range before launch never produced a hit.
+     // Release only this windup's own reservation, never an actual shot,
+     // a channel, control interruption, ally heal, or another cooldown.
+     const escaped=!restorative&&u.alive&&u.team!==p.team&&u.kind==='hero'&&
+       Math.hypot(u.x-p.x,u.z-p.z)>(p.range||0)+1+1e-7;
+     p.cd=reserved;cancel(this,p,'invalid-target',false,escaped);return;
+   }
    // Legacy attack now owns the one real projectile/hit and its special cadence.
    // Its pending delay is flight/contact time, not another windup. Preserve
    // start-to-start cadence by subtracting the windup from its assigned CD.
@@ -6359,10 +6435,37 @@ const DukeTrial234=module.exports.DukeTrial234=(()=>{
   if(locked(this,p)||!goal)return old.call(this,p,goal,dt,...args);
   const before=point(p),out=old.call(this,p,goal,dt,...args);if(s)s.lastPosition=point(p);
   // Preserve every successful original route and ordinary attack/control wait.
-  if(D(before,p)>0||locked(this,p)||this.nav.arenaWalls160||!this.nav.walkClear24(p.x,p.z)||!this.nav.block[this.nav.cell(p)]||p.path?.length)return out;
+  // F15: a walkable grid cell can be disconnected by a narrow diagonal wing.
+  // Retry only a failed solo trial route. Never override the original move.
+  const blockedCell=this.nav.block[this.nav.cell(p)],wing=this.c.pcOffline256&&D(p,goal)>.25;
+  if(D(before,p)>0||locked(this,p)||this.nav.arenaWalls160||!this.nav.walkClear24(p.x,p.z)||(!blockedCell&&!wing)||p.path?.length)return out;
   if(!s){s={goal:point(goal),lastPosition:point(p),nextAt:deadlines.get(p)||0,attempts:0,candidatesTested:0,routes:0,anchor:null,path:null};cache.set(p,s);}
   if(this.t<s.nextAt-EPS)return out;s.nextAt=this.t+RETRY;deadlines.set(p,s.nextAt);s.attempts++;
-  const found=route(this,p,goal,s);if(!found)return out;
+  let found=blockedCell?route(this,p,goal,s):null;
+  if(!found&&wing&&!this.nav.walkLine24(p,goal)){
+   // Search the nearby wing at half-unit spacing. Every segment must pass
+   // the same normal collision check, including the final leg to the goal.
+   const nav=this.nav,open=[{x:p.x,z:p.z,i:0,j:0}],seen=new Set([0]);
+   for(let n=0;n<96&&open.length;n++){
+    const a=open.pop();
+    if(a.parent&&nav.walkLine24(a,goal)){
+     found=[point(goal)];
+     for(let b=a;b.parent;b=b.parent)found.push(point(b));
+     found.reverse();found.trialWing257=true;s.anchor=found[0];s.routes++;break;
+    }
+    for(let i=a.i-1;i<=a.i+1;i++)for(let j=a.j-1;j<=a.j+1;j++){
+     const id=i*65+j;
+     if(Math.abs(i)>24||Math.abs(j)>24||seen.has(id))continue;
+     const q={x:p.x+i*.5,z:p.z+j*.5,i,j,parent:a};
+     if(!nav.walkClear24(q.x,q.z)){seen.add(id);continue;}
+     if(!nav.walkLine24(a,q))continue;
+     seen.add(id);q.rank=D(q,goal);
+     let k=open.length;while(k>0&&open[k-1].rank<q.rank)k--;
+     open.splice(k,0,q);
+    }
+   }
+  }
+  if(!found)return out;
   // Existing navigate -> move owns control gates, per-tick walking budget,
   // collision, and eventual replan. The anchor is a waypoint, never a teleport.
   p.path=s.path=found;p.pathTime=this.t+1.2;p.pathGoal=point(goal);const result=old.call(this,p,goal,dt,...args);s.lastPosition=point(p);return result;
@@ -7254,6 +7357,12 @@ const TARGETING_PROFILES199={"texas2":{"name":"缄默德克萨斯","ratio":0.177
     p.nextTarget199=p.nextMove199=null;return O.intent.call(this,p.id,order,...a);
    }
   }
+  // A released movement axis supersedes only a buffered axis. Do not erase
+  // a ground destination or an intentional target change on zero heartbeats.
+  if(p&&!p.bot&&p.nextMove199?.type==='move'&&c?.type==='move'&&
+     Number.isFinite(c.x)&&Number.isFinite(c.z)&&Math.hypot(c.x,c.z)<=.05)p.nextMove199=null;
+  if(p&&!p.bot&&p.nextMove199?.type==='moveTo'&&c?.type==='moveTo'&&
+     c.action==='stopDrag24'&&Number.isFinite(c.x)&&Number.isFinite(c.z)&&D(p,c)<=.05)p.nextMove199=null;
   if(p&&!p.bot&&moving&&p.attack188?.phase==='windup'&&protectedNow(this,p)){
    p.nextMove199={...c};p.nextTarget199=null;return true;
   }

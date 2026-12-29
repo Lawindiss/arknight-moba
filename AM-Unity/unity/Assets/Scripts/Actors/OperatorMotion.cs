@@ -68,7 +68,7 @@ namespace AshLan
 
     // Times are in match seconds. Network latency, pause and replay speed do not
     // change the point in a clip corresponding to an authoritative snapshot.
-    public sealed class OperatorMotion
+    public sealed partial class OperatorMotion
     {
         public struct Pose
         {
@@ -121,6 +121,10 @@ namespace AshLan
         public void Reset()
         {
             texasCancel=float.NegativeInfinity;
+            
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            Reset257();
+#endif
             lastTime=hitTime=float.NegativeInfinity;aimedAttack=lastEvent=interruptedAttack=0;actionRow=lastLocomotion=-1;alive=eventWindup=stunned=false;
         }
 
@@ -143,6 +147,19 @@ namespace AshLan
                 if(!alive && e.to==unit.id && e.type=="heroKill36"){deathTime=e.time;continue;}
                 if(alive && e.to==unit.id && e.type=="hit" && e.n>0 && (!revived || e.time>lastTime))hitTime=e.time;
                 if(e.from!=unit.id || !alive || revived && e.time<=lastTime)continue;
+                
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(tuned257) {
+                    MotionEvent257(unit,e);
+                    if(unit.hero=="nearl2" && e.type=="operator167" && e.action=="rArrival")
+                    {
+                        // Use the landing/recovery portion at arrival, never while only the warning is visible.
+                        actionRow=5;actionDuration=.76f;actionStart=e.time-.27f;
+                        eventWindup=false;lastLocomotion=-1;
+                        continue;
+                    }
+                }
+#endif
                 if(unit.hero=="texas2" && e.type=="texas193" && e.phase=="cancel" && e.slot==0)
                     texasCancel=e.time;
                 int slot=e.type=="skill"?e.slot:SkillEventRouter.SpecialCastSlot(e);
@@ -155,6 +172,10 @@ namespace AshLan
                 {
                     if(unit.hero=="logos" && e.life>0 && unit.logos195?.life>0 && e.life!=unit.logos195.life)continue;
                     actionRow=3+slot;actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    // Tactical shift is instantaneous. Its short arsenal clip never creates a duo cast.
+                    if(tuned257 && unit.hero=="schwarz" && slot==1)actionDuration=Mathf.Max(.43f,actionDuration);
+#endif
                 }
                 else if(e.type=="attack" && e.attack188Id==0)
                 {
@@ -178,7 +199,11 @@ namespace AshLan
             lastTime=now;
             if(alive && unit.stun>0 && !stunned)stunStart=now;
             stunned=alive && unit.stun>0;
-            if(!alive){actionRow=-1;return Once(6,now-deathTime,durations[6]);}
+            if(!alive){actionRow=-1;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(tuned257)Reset257();
+#endif
+                return Once(6,now-deathTime,durations[6]);}
 
             // An interrupted cast may still be in a seek frame's event window.
             var logos=unit.logos195;
@@ -192,6 +217,24 @@ namespace AshLan
             bool walking=unit.anim=="move" || (travelling && unit.anim=="idle" && !protectedAction);
             if((walking || unit.stun>0) && attack!=null)interruptedAttack=attack.id;
             var cast=unit.hero=="chen"?unit.chen152?.cast:unit.hero=="swire2"?unit.swire158?.cast:unit.duo149y?.cast;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Loading two cartridges does not immobilise Bagpipe. Let locomotion
+            // drive her feet. Stopping resumes the remaining segment of the same cast.
+            if(tuned257 && walking && unit.hero=="bagpipe" && cast!=null && cast.slot==0)cast=null;
+            if(tuned257 && !stunned && cast!=null && cast.slot>=0 && cast.slot<3 && cast.remaining>0 && cast.duration>0 &&
+               ((unit.hero=="chen" && cast.slot<2) || (unit.hero=="swire2" && cast.slot==0) ||
+                ((unit.hero=="schwarz" || unit.hero=="bagpipe") && cast.slot==1)))
+            {
+                // The skill front is authoritative. Do not squeeze the entire attack + recovery
+                // onto the two windup samples. Keep the same continuous phase across release.
+                float tail=unit.hero=="bagpipe"?.18f:unit.hero=="schwarz"?.19f:cast.slot==0?.21f:.23f;
+                int recovery4=3+cast.slot;
+                actionRow=recovery4;eventWindup=false;lastLocomotion=-1;
+                actionStart=now-Mathf.Max(0,cast.duration-cast.remaining);
+                actionDuration=cast.duration+tail;
+                return Once(recovery4,now-actionStart,actionDuration);
+            }
+#endif
             if(cast!=null && cast.slot>=0 && cast.slot<3 && cast.remaining>0 && cast.duration>0)
             {
                 actionRow=-1;lastLocomotion=-1;
@@ -212,11 +255,22 @@ namespace AshLan
                 return Once(3+texas.slot,now-texas.startedAt,texas.until-texas.startedAt);
             }
 
+            
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(tuned257 && !walking && Pose257(unit,now,out Pose frame257))
+            {lastLocomotion=-1;return frame257;}
+#endif
             if(attack!=null && (attack.phase=="windup" || attack.phase=="recovery") &&
                attack.id!=interruptedAttack && now>=attack.startedAt && now<attack.endAt &&
                (actionRow<0 || actionStart<attack.startedAt))
             {
                 float point=attackPoint>0 && attackPoint<1?attackPoint:.35f;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(tuned257 && unit.hero=="mudrock")point=.455f;
+                if(tuned257 && unit.hero=="ceobe" && unit.power4>0 && attack.launchAt<=attack.startedAt+.001f)
+                    point=.375f;
+                if(tuned257 && unit.hero=="typhon")return Bow257(attack,now);
+#endif
                 lastLocomotion=-1;
                 if(now<attack.launchAt)
                     return new Pose(2,point*Mathf.InverseLerp(attack.startedAt,attack.launchAt,now),

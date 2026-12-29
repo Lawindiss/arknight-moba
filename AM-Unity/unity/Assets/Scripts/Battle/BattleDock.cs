@@ -653,9 +653,9 @@ namespace AshLan
             if(!TouchInterface && new Rect(x,y,161,DockHeight).Contains(Event.current.mousePosition))
                 hint=SkillHint22(hero?.id);
             if(dockMenu && !TouchInterface && hint==null)
-                hint=FreeCamera && FollowF128(hero?.id,MouseScheme)?"F2 切换镜头    按住 F1 跟随    "+KeyWord(LayoutKeys(hero.id,false)[1])+(hero.id=="talulah"?" 开盾或反击":" 施放第二技能"):
-                    FreeCamera?"F2 切换镜头    移到屏幕边缘或中键拖动    按住空格跟随，松开停留":
-                    "F2 切换镜头    按住小地图左键拖动查看，松开回到角色";
+                hint=FreeCamera && FollowF128(hero?.id,MouseScheme)?"F2 切换镜头    按住 F1 跟随    "+KeyWord(LayoutKeys(hero.id,false)[1])+(hero.id=="talulah"?" 开盾或反击":" 施放第二技能")+MapPingHint(hero.id):
+                    FreeCamera?"F2 切换镜头    边缘或中键拖动平移    空格跟随"+MapPingHint(hero?.id):
+                    "F2 切换镜头    左键拖动小地图查看"+MapPingHint(hero?.id);
             if(hint==null && aiming=="skill" && RosterAim52(me))
                 hint=LearnMask123(me)!=0?"逐夜烁光    选择敌方头像传送    Esc 取消":
                     "逐夜烁光    左键指向施放    Tab 战绩点选敌方头像    Esc 取消";

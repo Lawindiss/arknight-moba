@@ -52,6 +52,10 @@ namespace AshLan
             public GameObject root;
             public SpriteRenderer image;
             public RedPose red;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            public IdleBody257 idle257;
+            public bool idleSkip257;
+#endif
             public SpriteRenderer shadow;
             public string art;
             public readonly OperatorMotion motion=new OperatorMotion();
@@ -291,6 +295,9 @@ namespace AshLan
 #endif
             effects=new VivianaPresentation(scene.transform,camera,Height);
             skills=new SkillPresentation(scene.transform,camera,Height);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            skills.bladeField257D=this;
+#endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             skills.ItemGroundVisible119=GearGroundVisible119;
 #endif
@@ -681,6 +688,9 @@ namespace AshLan
         {
 #if UNITY_STANDALONE_WIN
             if(a.red!=null)ParkRedModel(a.red);
+#if !UNITY_EDITOR
+            a.idle257?.Release();
+#endif
 #else
             a.red?.Dispose();
 #endif
@@ -732,6 +742,10 @@ namespace AshLan
             ClearHover();HeroesOnly=false;
             hudPlates.Clear();current=null;nextFog=0;lastTeam=null;followedActor=null;attackRangeUntil=0;lastCursorShot=float.NegativeInfinity;
             hits.Clear();shieldBreaks.Clear();hitIds.Clear();hudHitsDirty=true;minimapDirty=true;effects.Reset();skills.Reset();impacts.Reset();leashPool.Reset();
+            mapDeaths.Clear();
+            mapPortraits.Clear();
+            mapPings.Clear();
+            CancelMapPing();
             ClearCommandFeedback();
             foreach(var actor in actors.Values)
             {
@@ -751,6 +765,7 @@ namespace AshLan
         void SyncHits(Snapshot view)
         {
             recentVictims.Clear();
+            ExpireMapDeaths(view);
             var jungle=view.jungle163;
             hasNeutralEffects=jungle!=null && (jungle.shots?.Length>0 || jungle.zones?.Length>0);
             for(int i=shieldBreaks.Count-1;i>=0;i--)
@@ -768,6 +783,7 @@ namespace AshLan
             {
                 float age=view.time-hit.time;
                 if(age>=0 && hit.id>motionSequence)motionSequence=hit.id;
+                if(hit.type=="heroKill36" && age>=0 && age<MapDeathDuration)RecordMapDeath(view,hit);
                 if(!hasNeutralEffects && jungle!=null && age>=0 && age<=.32f &&
                    (hit.type=="neutralImpact163" || hit.type=="neutralChain163" && hit.ids!=null && age<.18f))
                     hasNeutralEffects=true;
@@ -807,7 +823,10 @@ namespace AshLan
 
         internal void PrepareHeroArt(string hero)
         {
-            Load(hero);
+            var loaded=Load(hero);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(offlinePresentation257)LoadIdle257(hero,loaded);
+#endif
             skills.Prepare(hero,prime:current==null);
 #if UNITY_STANDALONE_WIN
             #if !UNITY_EDITOR
@@ -978,6 +997,9 @@ namespace AshLan
 
         internal void SyncProjected57(Snapshot view,string team,string self,string replayPerspective,bool pcItems117=false)
         {
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            offlinePresentation257=pcItems117;
+#endif
             bool teamChanged=lastTeam!=team;
             if(current!=null && (teamChanged || view.time<current.time))ResetPresentation();
             lastTeam=team;
@@ -1131,16 +1153,30 @@ namespace AshLan
                 else if(a.art==ShadeArt)SampleShade(a,view,previousTime);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 else if(u.Ram125)PoseRam125(a,view);
+                else if(hero && (SkillPresentation.IsVolley257(u.hero) || u.hero=="chen" || u.hero=="swire2" ||
+                    u.hero=="bagpipe" || u.hero=="schwarz" || u.hero=="nearl2" || u.hero=="ceobe"))
+                {
+                    a.motion.tuned257=pcItems117;
+                    a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling,skip,priorSequence);
+                }
 #endif
                 else a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling,skip,priorSequence);
                 DrawPose(a,0);
                 if(hero && a.pose.row==2)a.motion.RecoverAim(u,view.units);
-                if(hero && a.pose.row>1)a.stride.ActionFacing(a.pose.row==2?a.motion.AttackLeft(u):u.face<0);
+                if(hero && a.pose.row>1)
+                {
+                    bool facing=a.pose.row==2?a.motion.AttackLeft(u):u.face<0;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(pcItems117 && a.motion.tuned257)facing=a.motion.Facing257(a.pose.row,facing);
+#endif
+                    a.stride.ActionFacing(facing);
+                }
                 bool left=u.hexKnight206?a.image.flipX:hero?a.stride.Left:u.face<0;
                 if(a.image.flipX!=left)
                 {
                     a.image.flipX=left;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    a.idle257?.Face(left);
                     if(u.Rider125)DrawPose(a,0);
 #endif
                 }
@@ -1393,6 +1429,9 @@ namespace AshLan
                 tint=Color.Lerp(tint,new Color(tone,tone,tone,tint.a),phase);
             }
             if(!actor.drawnColor.Equals(tint))actor.image.color=actor.drawnColor=tint;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(actor.unit.kind=="hero"||actor.idle257!=null)ShowIdle257(actor,row,phase,tint);
+#endif
         }
 
         internal Vector2 MinimapGround(Rect rect,Vector2 pixel)=>new Vector2(
@@ -1410,10 +1449,9 @@ namespace AshLan
         }
         readonly Texture2D minimapChart;
         Texture2D minimapSymbols;
-        // Waves, buildings and camps, operators, then the followed player.
+        // Draw waves, buildings and camps under the operator portraits.
         readonly List<MinimapMarker>[] minimapLayers={
-            new List<MinimapMarker>(64),new List<MinimapMarker>(48),
-            new List<MinimapMarker>(10),new List<MinimapMarker>(1)
+            new List<MinimapMarker>(64),new List<MinimapMarker>(48)
         };
         bool minimapDirty=true,hasNeutralEffects;
         Rect minimapBounds;
@@ -1552,6 +1590,8 @@ namespace AshLan
                 GUI.DrawTextureWithTexCoords(marker.bounds,minimapSymbols,marker.uv);
             }
             DrawCampTimers();
+            DrawMapPortraits();
+            DrawMinimapPings(rect);
             DrawPitTimers(rect);
             GUI.color=previous;
         }
@@ -1586,19 +1626,21 @@ namespace AshLan
                 AddSiteMarkers(rect,pitSites,pit:true);
                 AddSiteMarkers(rect,riverSites,river:true);
             }
+            mapPortraits.Clear();
             foreach(var u in current.units)
             {
                 if(!u.alive)continue;
+                if(IsMapHero(u))
+                {
+                    AddMapHero(rect,u,team,!string.IsNullOrEmpty(self) && u.id==self);
+                    continue;
+                }
                 bool neutral=NeutralMotion.IsNeutral(u);
                 int layer=1;
                 var shape=Symbol.Circle;
                 var color=u.team==team ? new Color(.22f,.91f,1) : new Color(1,.37f,.31f);
                 float size;
-                if(!string.IsNullOrEmpty(self) && u.id==self)
-                {
-                    layer=3;shape=Symbol.Player;size=9;color=new Color(1,.9f,.23f);
-                }
-                else if(u.kind=="hero"){layer=2;size=7;}
+                if(u.kind=="hero"){shape=Symbol.Player;size=7;}
                 else if(u.kind=="tower"){shape=Symbol.Square;size=4.6f;}
                 else if(u.kind=="base"){shape=Symbol.Diamond;size=8;}
                 else if(neutral && NeutralMotion.IsEpic(u))
@@ -1619,6 +1661,7 @@ namespace AshLan
                 minimapLayers[layer].Add(new MinimapMarker{bounds=new Rect(x-r,y-r,size,size),
                     uv=SymbolUV(shape),color=color});
             }
+            LayoutMapPortraits(rect,team);
             LayoutCampTimers(rect);
         }
 
@@ -1641,8 +1684,7 @@ namespace AshLan
             if(current.training176?.controls?.jungle==false || current.campTimers163==null)return;
             timerSpace.Clear();
             // Keep all heroes legible, especially the player standing on a kill.
-            for(int i=2;i<minimapLayers.Length;i++)
-                foreach(var marker in minimapLayers[i])timerSpace.Add(marker.bounds);
+            foreach(var marker in mapPortraits)timerSpace.Add(marker.bounds);
             foreach(var clock in current.campTimers163)
             {
                 int left=clock.seconds;
@@ -1830,6 +1872,29 @@ namespace AshLan
             return null;
         }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // Both trial chests are wider than the normal humanoid capsule. Use
+        // their drawn lid and shell only for the live desktop basic-attack pick.
+        // Eligibility, fog, explicit plate priority and attack reach stay separate.
+        float ChestDistance257E(Rect area,Vector2 pixel,Actor a,float prior)
+        {
+            var image=a.image;
+            if(image==null || !image.enabled || image.sprite==null)return prior;
+            var bottom=ActorPoint(area,a,0);
+            float pixelsPerUnit=area.height/(2f*camera.orthographicSize);
+            float span=image.sprite.bounds.size.y*Mathf.Abs(image.transform.lossyScale.y)*pixelsPerUnit;
+            if(span<=0)return prior;
+            // PaintedPiece.Chest spans 16..83 by 12..78 on a 100-unit tile,
+            // pivot .50/.05. The blood chest uses 148 by 112 of 160 pixels.
+            bool painted=a.sheet==null;
+            float x=(pixel.x-bottom.x)/span, y=(bottom.y-pixel.y)/span;
+            float dx=Mathf.Abs(x)/(painted?.34f:.475f);
+            float dy=Mathf.Abs(y-(painted?.40f:.37f))/(painted?.34f:.36f);
+            float edge=Mathf.Max(dx,dy);
+            return edge<=1 ? Mathf.Min(prior,edge*5f) : prior;
+        }
+#endif
+
         internal Unit PickTarget(Rect area,Vector2 pixel,string team,bool targetAll,bool desktop)
         {
             var pointed=PointedPlate(pixel);
@@ -1843,6 +1908,10 @@ namespace AshLan
                 var top=ActorPoint(area,a,1);
                 if(desktop && (top.y>=area.yMax || top.y<area.yMin && ActorPoint(area,a,0).y<area.yMin))continue;
                 float d=TargetDistance(area,pixel,a,top);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(desktop && !targetAll && u.kind=="trialChest" && chestPrefix123!=null)
+                    d=ChestDistance257E(area,pixel,a,d);
+#endif
                 if(d<distance){distance=d;best=u;}
             }
             return best;
@@ -2065,6 +2134,7 @@ namespace AshLan
             }
             else attackRangeUntil=0;
             DrawCombatHud(area,team,self,IndicatorHint==null?selected:null,minimap,blocked);
+            DrawWorldPings(area,blocked);
             if(minimap.width>0)DrawMinimap(minimap,team,self);
         }
 
@@ -2138,9 +2208,13 @@ namespace AshLan
             DestroyOwned(rangeDial131);
 #endif
             DisposeCommandFeedback();
+            DestroyOwned(pingGlyphs);
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();
             foreach(var actor in actors.Values)actor.red?.Dispose();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            DisposeIdle257();
+#endif
             ResetRed();
             impacts.Dispose();
             skills.Dispose();

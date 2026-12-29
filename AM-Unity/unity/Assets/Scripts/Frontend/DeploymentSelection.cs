@@ -602,7 +602,11 @@ namespace AshLan
                 server=DeckInput(input,server,200,"room-server");
                 GUI.Label(new Rect(input.x,input.yMax+9,w-28,21),"房间号",depFine);
                 var roomCode=new Rect(input.x,input.yMax+34,w-28,31);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                code=DeckInput(roomCode,code,RoomInputLimit257E,"room-code");
+#else
                 code=DeckInput(roomCode,code,6,"room-code");
+#endif
                 if(code.Length==0 && GUI.GetNameOfFocusedControl()!="room-code")
                     GUI.Label(new Rect(roomCode.x+8,roomCode.y,w-43,31),"创建房间时可留空",depFine);
                 GUI.Label(new Rect(input.x,y+block-42,w-28,28),"使用下方按钮创建或加入房间。",depFine);
@@ -656,8 +660,13 @@ namespace AshLan
                 float half=(alt.width-3)*.5f;
                 var left=new Rect(alt.x,y,half,h);
                 var right=new Rect(alt.x+half+3,y,half,h);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(TrialButton(left,"theresis","特雷西斯"))OpenContracts35(false);
+                if(TrialButton(right,"duke234","血魔大君"))OpenContracts35(true);
+#else
                 if(TrialButton(left,"theresis","特雷西斯")){options.scrim=null;LaunchDeployment(true);}
                 if(TrialButton(right,"duke234","血魔大君")){options.scrim=null;LaunchDeployment(true,dukeTrial:true);}
+#endif
                 string action=options.scrim?.Length==10?"单机 5v5 演习":options.training?"开始训练":options.draft?"开始禁选":"开始演习";
                 if(PrtsButton(start,action,true)){options.hexMode=false;LaunchDeployment(false);}
             }

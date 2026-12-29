@@ -634,6 +634,16 @@ function ashSkillState28(u,now) {
         if(Number.isFinite(u.nearl167?.rWait) && u.nearl167.rWait>0)
             delay[2]=Math.max(raw(2),u.nearl167.rWait);
         break;
+    case 'mon3tr':
+        s=u.mon3tr170;
+        if(s){
+            const switching=Math.max(0,(s.transitionUntil188||0)-now);
+            if(s.mode==='medical' && s.body)again(1,switching);
+            if(s.mode==='meltdown')saved(1,s.eCharges,s.eRecharge,Math.max(raw(1),switching));
+            if(switching>1e-7)for(let i=0;i<3;i++)
+                delay[i]=Math.max(switching,delay[i]===-1?raw(i):delay[i]);
+        }
+        break;
     case 'wang':
         s=u.wang167;
         if(s){saved(0,s.black,s.blackNext,raw(0));saved(1,s.white,s.whiteNext,raw(1));}
@@ -680,7 +690,7 @@ function ashLocalUnit(u,units,side,now) {
         // The public lineup already contains the selected spells. Forward them only for the opening cards.
         summons:units==null && battle?.t===0 ? u.summons : undefined,
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, ownerId:u.kind==="spawn234" || u.kind==="amber234"?u.ownerId:undefined, anim:u.anim, role:u.role, camp:u.camp,
-        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner,
+        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
         level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
         chess23:u.chess23, color167:u.color167, trainingDummy176:u.trainingDummy176, nearlSun167:u.nearlSun167,

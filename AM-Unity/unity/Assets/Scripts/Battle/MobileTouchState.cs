@@ -47,6 +47,7 @@ namespace AshLan
         public Rect Shop=>Mini.yMax+78<Pad.y-16*scale
             ?new Rect(Mini.x,Mini.yMax+21,62,46):new Rect(Zoom.x,Follow.yMax+6,62,46);
         public Rect Menu=>new Rect(Safe.xMax-56,Safe.y+6,50,36);
+        public Rect Signal=>new Rect(Safe.xMax-54,Safe.y+52,46,46);
         public Rect Expand=>new Rect(Menu.x-68,Menu.y,62,36);
         public Rect Score=>new Rect(Safe.center.x-80,Menu.y,160,33);
         public bool PanelButton(Vector2 p)=>Shop.Contains(p) || Menu.Contains(p) ||
@@ -109,7 +110,8 @@ namespace AshLan
             Mathf.Min(area.xMax-14,safe.xMax),Mathf.Min(area.yMax-12,safe.yMax));
     }
 
-    internal enum MobileAction { None, Aim, Cast, Cancel, Attack, Minimap, Field, Zoom, Follow, Learn, Summon, Recall, Restore }
+    internal enum MobileAction { None, Aim, Cast, Cancel, Attack, Minimap, Field, Zoom, Follow, Learn, Summon, Recall, Restore,
+        MapHold, PingWheel, PingRelease }
 
     // Android can lose focus without a pause (e.g. the keyboard), or pause
     // before focus changes. Resume controls only once both have cleared.
@@ -144,6 +146,13 @@ namespace AshLan
     {
         const float DragThreshold=10,AimRange=52;
         int moveId=-1,skillId=-1,attackId=-1,mapId=-1,panId=-1;
+        const float MapHoldTime=.3f;
+        float holdStart;
+        bool mapDrag,mapWheel;
+        public bool FromSignal {get;private set;}
+        public Vector2 MapTarget {get;private set;}
+        public bool HoldingMap=>mapId>=0 && !mapDrag && !mapWheel;
+        public float MapProgress(float now)=>Mathf.Clamp01((now-holdStart)/MapHoldTime);
         Vector2 panStart,panLast;
         public Vector2 PanDelta {get;private set;}
         public bool Panning {get;private set;}
@@ -343,16 +352,37 @@ namespace AshLan
             return MobileAction.None;
         }
 
-        MobileAction ReadButtons(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,bool learn,int skillCount,bool allowPan)
+        MobileAction TrackMap(MobileBattleLayout layout,BattleTouch touch,float now)
+        {
+            bool released=touch.phase==TouchPhase.Ended;
+            if(released)mapId=-1;
+            Point=touch.point;
+            if(!mapWheel && !mapDrag)
+            {
+                if(FromSignal && (layout.Signal.Contains(Point) || !layout.Safe.Contains(Point) || layout.Dock.Contains(Point)))
+                    holdStart=float.PositiveInfinity;
+                else if(float.IsPositiveInfinity(holdStart) || (Point-MapTarget).sqrMagnitude>DragThreshold*DragThreshold)
+                {
+                    // Once a minimap drag starts, stopping mid-pan must never arm a ping.
+                    if(!FromSignal)mapDrag=true;
+                    else {MapTarget=Point;holdStart=now;}
+                }
+                else if(now-holdStart>=MapHoldTime)mapWheel=true;
+            }
+            if(mapWheel)return released?MobileAction.PingRelease:MobileAction.PingWheel;
+            if(FromSignal)return released?MobileAction.None:MobileAction.MapHold;
+            if(!mapDrag && !released)return MobileAction.MapHold;
+            Point=new Vector2(Mathf.Clamp(Point.x,layout.Mini.x,layout.Mini.xMax),
+                Mathf.Clamp(Point.y,layout.Mini.y,layout.Mini.yMax));
+            return MobileAction.Minimap;
+        }
+
+        MobileAction ReadButtons(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,bool learn,int skillCount,bool allowPan,
+            bool allowPings,float now)
         {
             int map=Find(touches,count,mapId);
-            if(map>=0 && touches[map].phase!=TouchPhase.Canceled && touches[map].phase!=TouchPhase.Ended)
-            {
-                var p=touches[map].point;
-                Point=new Vector2(Mathf.Clamp(p.x,layout.Mini.x,layout.Mini.xMax),
-                    Mathf.Clamp(p.y,layout.Mini.y,layout.Mini.yMax));
-                return MobileAction.Minimap;
-            }
+            if(map>=0 && touches[map].phase!=TouchPhase.Canceled &&
+                !(mapDrag && touches[map].phase==TouchPhase.Ended))return TrackMap(layout,touches[map],now);
             mapId=-1;
             int held=Find(touches,count,attackId);
             AttackStarted=false;
@@ -383,10 +413,15 @@ namespace AshLan
                     layout.StickZone(p))continue;
                 if(layout.Zoom.Contains(p))return MobileAction.Zoom;
                 if(layout.Follow.Contains(p))return MobileAction.Follow;
-                if(layout.Mini.Contains(p))
+                bool signal=allowPings && layout.Signal.Contains(p);
+                if(signal || layout.Mini.Contains(p))
                 {
-                    mapId=touch.id;Point=p;ReleaseAttack();
-                    return MobileAction.Minimap;
+                    mapId=touch.id;MapTarget=Point=p;ReleaseAttack();
+                    FromSignal=signal;
+                    mapDrag=!allowPings;
+                    mapWheel=false;
+                    holdStart=signal?float.PositiveInfinity:now;
+                    return mapDrag?MobileAction.Minimap:MobileAction.MapHold;
                 }
                 if(extended)
                 {
@@ -460,7 +495,7 @@ namespace AshLan
             return CanCast(layout)?MobileAction.Cast:MobileAction.Cancel;
         }
 
-        public MobileAction Read(MobileBattleLayout layout,BattleTouch[] touches,int count,bool aimed,int skillCount=3,bool extended=false,bool learn=false,float? sampleTime=null,bool allowPan=false)
+        public MobileAction Read(MobileBattleLayout layout,BattleTouch[] touches,int count,bool aimed,int skillCount=3,bool extended=false,bool learn=false,float? sampleTime=null,bool allowPan=false,bool allowPings=false)
         {
             QuickTap=false;
             float now=sampleTime??Time.unscaledTime;
@@ -485,7 +520,7 @@ namespace AshLan
             if(press!=MobileAction.None)return press;
 
             bool tracking=panId>=0;
-            var action=ReadButtons(layout,touches,count,extended,learn,skillCount,allowPan && !aimed);
+            var action=ReadButtons(layout,touches,count,extended,learn,skillCount,allowPan && !aimed,allowPings && !aimed,now);
             if(action!=MobileAction.None)DropPan();
             else if(tracking)return TrackPan(touches,count);
             return action;

@@ -311,6 +311,17 @@ namespace AshLan
             }
             yield return new WaitForSecondsRealtime(5);
             for(int i=1;i<=3;i++)PairCheck(!battlefield.PairHasPing(i,Target((i-2)*.4f)),"expired ping");
+            // Check world clicks as well as the minimap on both room clients.
+            var me=Array.Find(localView.units,u=>u.id==LocalId);
+            PairCheck(me!=null,"missing spawn operator");
+            foreach(var offset in new[]{Vector2.zero,new Vector2(2.5f,0),new Vector2(0,2.5f)})
+            {
+                var world=new Vector2(me.x,me.z)+offset;
+                var screen=battlefield.GroundScreen(area,world.x,world.y);
+                PairCheck(battlefield.TryGroundPoint(area,screen,out var hit) &&
+                    Vector2.Distance(world,new Vector2(hit.x,hit.z))<.05f,"spawn ground pick "+world);
+            }
+            PairTrace("PAIR_GROUND_PASS points=3 role="+(host?"desktop":"touch"));
             PairTrace("PAIR_MAP_PASS role="+(host?"desktop":"touch"));
             if(host)yield return new WaitForSecondsRealtime(2);
         }

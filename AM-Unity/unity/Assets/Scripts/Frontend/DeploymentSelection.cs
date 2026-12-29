@@ -194,6 +194,7 @@ namespace AshLan
         }
         readonly List<ProfileLine> profileLines = new List<ProfileLine>(16);
         ContentEntry profileEntry;
+        bool profileRulesP0;
         string profileKeys;
         Font profileFont;
         float profileWidth, profileHeight;
@@ -209,8 +210,9 @@ namespace AshLan
         // entry's layout, including the selected key scheme and wrapping width.
         float MeasureProfile(ContentEntry hero, float width, string keys, Font font)
         {
-            if (measuredSkill==profileSkill && measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
+            if (profileRulesP0==OperatorRulesP0 && measuredSkill==profileSkill && measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
                 return profileHeight;
+            profileRulesP0=OperatorRulesP0;
             measuredSkill=profileSkill;
             measuredSection=profileSection;
             profileLines.Clear();

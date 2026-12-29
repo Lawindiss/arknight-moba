@@ -108,10 +108,10 @@ namespace AshLan
                 if(squared>(double)source.r*source.r)continue;
                 if(cover==null)
                 {
-                    foreach(var brush in brushes)if(InsideBrush(brush,unit.x,unit.z)){cover=brush;break;}
+                    foreach(var brush in brushes)if(InsidePlayableBrush(brush,unit.x,unit.z)){cover=brush;break;}
                     if(cover==null)return true;
                 }
-                if(InsideBrush(cover,source.x,source.z) || source.detectR>0 && squared<=(double)source.detectR*source.detectR)return true;
+                if(InsidePlayableBrush(cover,source.x,source.z) || source.detectR>0 && squared<=(double)source.detectR*source.detectR)return true;
             }
             return false;
         }

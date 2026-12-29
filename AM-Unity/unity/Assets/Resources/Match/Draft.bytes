@@ -8,8 +8,9 @@ const createDraft149s=function createDraft149s(options={}) {
  const banTheresisFeedback201=rawPool149x.includes('theresis')&&(Array.isArray(options.heroes)||!!options.heroes?.theresis)&&!options.heroes?.theresis?.disabled&&!options.heroes?.theresis?.previewOnly&&options.heroes?.theresis?.implemented!==false;
  const pool=pickPoolFeedback201.slice();if(banTheresisFeedback201&&!pool.includes('theresis'))pool.push('theresis');if(rawPool149x.includes('duke234')&&!options.heroes?.duke234?.disabled&&!options.heroes?.duke234?.previewOnly&&options.heroes?.duke234?.implemented!==false&&!pool.includes('duke234'))pool.push('duke234');/* FEEDBACK201_UI_BAN_POOL_END */
  const teamSize=options.teamSize===1?1:5,fillAI=options.fillAI!==false;
- const laneRules163=teamSize===5,laneHeroes163=AI_POOL167.lanes;
- function chooseLane163(seat,hero){return AI_POOL167.draftRole(seat,seats,hero);}
+ const draftPool=teamSize===5&&options.balanceP0?AI_POOL_P0:AI_POOL167;
+ const laneRules163=teamSize===5,laneHeroes163=draftPool.lanes;
+ function chooseLane163(seat,hero){return draftPool.draftRole(seat,seats,hero);}
  function setLane163(id,lane){
   const seat=seats.find(s=>s.id===id);if(!laneRules163||!seat||seat.bot||seat.hero)return false;
   if(lane!=='auto'&&!Object.hasOwn(laneHeroes163,lane))return false;
@@ -37,7 +38,7 @@ const createDraft149s=function createDraft149s(options={}) {
    const raw=humans[i],bot=!raw||raw.bot===true,id=raw?.id||'bot'+team+i;
    if(typeof id!=='string'||!id||ids.has(id))throw Error('座位凭据无效');
    ids.add(id);
-   seats.push({id,team,index:i,bot,lane163:AI_POOL167.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,dukeTrialUnlocked:!bot&&(raw?.dukeTrialUnlocked===true||options.heroes?.duke234?.trialUnlocked===true),theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
+   seats.push({id,team,index:i,bot,lane163:draftPool.roles.includes(raw?.lane163)?raw.lane163:null,name:String(raw?.name||(bot?'AI':'博士')),hero:null,preferredHero:pool.includes(raw?.hero)?raw.hero:null,dukeTrialUnlocked:!bot&&(raw?.dukeTrialUnlocked===true||options.heroes?.duke234?.trialUnlocked===true),theresisTrialUnlocked:raw?.theresisTrialUnlocked===true||options.heroes?.theresis?.trialUnlocked===true,summons:validSummons(raw?.summons)?raw.summons.slice():(i===1?['flash','smite']:['flash','heal']),confirmed:bot});
   }
  }
  if((options.seats||[]).some(s=>s.team!=='A'&&s.team!=='E'))throw Error('请选择蓝方或红方阵营');
@@ -73,8 +74,8 @@ const createDraft149s=function createDraft149s(options={}) {
   /* FEEDBACK201_UI_AUTO_BAN_BEGIN */const free=available().filter(h=>turn.kind!=='ban'||pickPoolFeedback201.includes(h));/* FEEDBACK201_UI_AUTO_BAN_END */
   if(turn.kind==='ban'){const protectedHeroes=seats.filter(s=>s.team===turn.team&&!s.bot).map(s=>s.preferredHero),candidates=free.filter(h=>!protectedHeroes.includes(h));const choices=candidates.length?candidates:free;return choices[Math.floor(random()*choices.length)];}
   const seat=seats.find(s=>s.id===turn.seatId);if(!seat.bot&&free.includes(seat.preferredHero))return seat.preferredHero;
-  const role=laneRules163?(seat.lane163=seat.lane163||chooseLane163(seat,seat.preferredHero)):teamSize===1?'duel':AI_POOL167.roles[seat.index];
-  const choices=AI_POOL167.pool(pool,role,free);return choices[Math.floor(random()*choices.length)];
+  const role=laneRules163?(seat.lane163=seat.lane163||chooseLane163(seat,seat.preferredHero)):teamSize===1?'duel':draftPool.roles[seat.index];
+  const choices=draftPool.pool(pool,role,free);return choices[Math.floor(random()*choices.length)];
  }
  function completeIfReady(){if(phase==='confirm'&&seats.every(s=>s.confirmed)){phase='complete';deadline=0;revision++;}}
  function snapshot(now=clock){

@@ -20,6 +20,18 @@ namespace AshLan
         internal bool SmokeReady(string key)=>sheets.TryGetValue(key,out var sheet) && sheet!=null &&
             (sheet.prefab!=null || sheet.frames!=null && sheet.frames[sheet.rows[1]*sheet.columns]!=null);
         internal Rect SmokePlate(string id)=>hudPlates.Find(p=>p.actor.unit.id==id).bounds;
+        internal bool SmokeAttackPose(string id)=>actors.TryGetValue(id,out var actor) &&
+            actor.pose.row==2 && actor.sheet!=null && actor.lastDrawnRow==actor.sheet.rows[2] && actor.image.sprite;
+        internal bool SmokeWalkPose(string id)=>actors.TryGetValue(id,out var actor) &&
+            actor.pose.row==1 && actor.sheet!=null && actor.lastDrawnRow==actor.sheet.rows[1] && actor.image.sprite;
+
+        internal bool SmokeScoreClear()
+        {
+            if(ScoreBounds.width<=0 || !occupiedHud.Contains(ScoreBounds))return false;
+            foreach(var rect in occupiedHud)
+                if(rect!=ScoreBounds && rect.Overlaps(ScoreBounds))return false;
+            return true;
+        }
 
         internal Vector2 SmokeTorso(Rect area,string id)=>ActorPoint(area,actors[id],.52f);
 
@@ -217,7 +229,11 @@ namespace AshLan
                 soakActive = soakDrain = true;
                 options.map = "sanctuary-forest-185";
                 options.team = "A";
-                options.hero = "ulpian";
+                var launchArgs=Environment.GetCommandLineArgs();
+                bool probeAttack=Array.IndexOf(launchArgs,"-basicAttackSmoke")>=0;
+                bool rangedProbe=Array.IndexOf(launchArgs,"-rangedAttack")>=0;
+                bool walkProbe=Array.IndexOf(launchArgs,"-walkAttackSmoke")>=0;
+                options.hero = rangedProbe && (probeAttack || walkProbe)?"exusiai":probeAttack?"chen":"ulpian";
                 options.training = true;
                 options.record = false;
                 localMatch = new EmbeddedMatch();
@@ -242,6 +258,76 @@ namespace AshLan
                 ApplyLiveFrame(localMatch.Step(0));
                 ConfigureBattleCamera();
                 var screen=DesktopBattleArea(out _);
+                if(probeAttack)
+                {
+                    // Walk, press A and immediately reverse. Exercise the real
+                    // input, VM, event projection and rendered release frames.
+                    Unit Player()=>Array.Find(localView.units,u=>u.id==LocalId);
+                    Order(new BattleOrder{type="training176",action="dummyAdd",x=rangedProbe?13:6,z=1});
+                    ApplyLiveFrame(localMatch.Step(10));
+                    ApplyBattlePress(1,new Point{x=8,z=0},null);
+                    ApplyLiveFrame(localMatch.Step(1));
+                    var target=Array.Find(localView.units,u=>u.trainingDummy176);
+                    if(target==null || Player().x<=0){FailSmoke("walking attack setup");yield break;}
+                    yield return new WaitForSecondsRealtime(.8f);
+                    var at=Player().x;
+                    AttackNearestInRange(screen,battlefield.SmokeTorso(screen,target.id));
+                    ApplyBattlePress(1,new Point{x=-7,z=0},null);
+                    int probeSwing=0;
+                    bool launched=false,flight=false,hit=false,turned=false;
+                    for(int tick=0;tick<18;tick++)
+                    {
+                        ApplyLiveFrame(localMatch.Step(1));
+                        var me=Player();
+                        var motion=me.attack188;
+                        if(motion==null || motion.target!=target.id || probeSwing!=0 && motion.id!=probeSwing ||
+                            motion.phase=="cancelled" || !launched && Mathf.Abs(me.x-at)>.01f)
+                        {FailSmoke("lost or interrupted walking A at "+tick);yield break;}
+                        probeSwing=motion.id;
+                        bool release=!launched && motion.phase=="recovery";
+                        if(release)
+                        {
+                            int ms=Mathf.RoundToInt((motion.launchAt-motion.startedAt)*1000);
+                            if(ms!=100 || ms!=(tick+1)*50)
+                            {FailSmoke("wrong release for "+options.hero+" at "+ms+" ms, tick "+tick);yield break;}
+                            if(!battlefield.SmokeAttackPose(me.id))
+                            {FailSmoke("missing planted release "+options.hero);yield break;}
+                            Debug.Log("WINDUP_PASS "+options.hero+" ms="+ms);
+                        }
+                        if(launched && localView.time<motion.launchAt+.149f)
+                        {
+                            if(Mathf.Abs(me.x-at)>.01f || !battlefield.SmokeAttackPose(me.id))
+                            {FailSmoke("lost planted follow-through "+options.hero);yield break;}
+                        }
+                        else if(launched && !turned)
+                        {
+                            if(me.x>=at-.01f){FailSmoke("late turn after release");yield break;}
+                            if(!battlefield.SmokeWalkPose(me.id))
+                            {FailSmoke("first turn kept attack pose "+options.hero);yield break;}
+                            turned=true;
+                        }
+                        launched|=release;
+                        bool airborne=Array.Exists(localView.flyingProjectiles195??Array.Empty<WorldEffect>(),
+                            shot=>shot.owner==me.id && shot.slot<0 && shot.kind=="homing");
+                        bool travelling=airborne && !release;
+                        bool contact=Array.Exists(localView.events??Array.Empty<CombatEvent>(),e=>e.type=="hit" && e.to==target.id && e.from==me.id && e.n>0);
+                        string stage=contact && !hit?"contact":release?"launch":travelling && !flight?"flight":
+                            tick==0?"windup":hit && turned?"recovery":null;
+                        flight|=travelling;
+                        hit|=contact;
+                        if(stage==null)continue;
+                        yield return new WaitForEndOfFrame();
+                        SaveFrontFrame(folder,options.hero+"-"+stage);
+                        if(stage=="recovery")break;
+                        // Exclude PNG encoding time from the next pose sample.
+                        yield return null;
+                    }
+                    if(!launched || !turned || !hit || flight!=rangedProbe)
+                    {FailSmoke("walking A launch, turn, flight or damage");yield break;}
+                    Debug.Log("BASIC_ATTACK_PASS "+options.hero+" swing="+probeSwing+" flight="+flight);
+                    Application.Quit(0);
+                    yield break;
+                }
                 if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sundialSmoke")>=0)
                 {
                     if(!activeMap.Tideworks || activeMap.halfX!=165.6f){FailSmoke("live district");yield break;}
@@ -288,7 +374,7 @@ namespace AshLan
                     Application.Quit(0);
                     yield break;
                 }
-                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-walkAttackSmoke")>=0)
+                if(walkProbe)
                 {
                     touchLayoutSmoke=true;
                     var pad=TouchLayout(screen);
@@ -311,25 +397,51 @@ namespace AshLan
                     attackReadyAt=0;
                     int countShots=0,lastSwing=-1;
                     float stopped=0;
-                    bool watching=false,lifted=false;
+                    bool watching=false,lifted=false,released=false;
                     for(int tick=0;tick<120;tick++)
                     {
                         var walk=Walker();
                         var swingNow=walk.attack188;
                         bool winding=swingNow?.phase=="windup";
                         bool turn=false;
-                        if(winding && swingNow.id!=lastSwing)
+                        // Turn and lift while the firing pose is still visible.
+                        bool firstFrame=(winding || swingNow?.phase=="recovery") && swingNow.id!=lastSwing;
+                        if(firstFrame)
                         {
                             if(watching){FailSmoke("no movement after launch");yield break;}
+                            int ms=Mathf.RoundToInt((swingNow.launchAt-swingNow.startedAt)*1000);
+                            if(ms!=100 || !winding)
+                            {FailSmoke("touch windup "+ms+" phase="+swingNow.phase);yield break;}
                             stopped=walk.x;lastSwing=swingNow.id;countShots++;watching=true;
                             if(countShots==2){axis=-axis;turn=true;}
                             if(countShots==3)lifted=true;
                         }
-                        if(watching && !winding && walk.basicAttackCd199>.01f &&
-                            (lifted || (walk.x-stopped)*Mathf.Sign(axis.x)>.05f))
+                        if(watching && !released)
                         {
-                            Debug.Log("WALK_ATTACK swing="+countShots+" from="+stopped+" to="+walk.x);
-                            watching=false;
+                            if(swingNow?.id!=lastSwing || Mathf.Abs(walk.x-stopped)>.02f ||
+                                (!winding && swingNow.phase!="recovery"))
+                            {FailSmoke("touch moved before release or lost the attack");yield break;}
+                            released=!winding;
+                            if(released && !battlefield.SmokeAttackPose(walk.id))
+                            {FailSmoke("missing stick release pose "+options.hero);yield break;}
+                        }
+                        else if(watching && localView.time<swingNow.launchAt+.149f)
+                        {
+                            if(Mathf.Abs(walk.x-stopped)>.02f || !battlefield.SmokeAttackPose(walk.id))
+                            {FailSmoke("stick cut off follow-through "+options.hero);yield break;}
+                        }
+                        else if(watching)
+                        {
+                            // First free tick respects the latest turn or lift.
+                            float delta=walk.x-stopped;
+                            if(walk.basicAttackCd199<=.01f ||
+                                (lifted ? Mathf.Abs(delta)>.02f : delta*Mathf.Sign(axis.x)<=.05f))
+                            {FailSmoke("wrong first touch step after release "+countShots);yield break;}
+                            if(lifted ? !battlefield.SmokeAttackPose(walk.id) : !battlefield.SmokeWalkPose(walk.id))
+                            {FailSmoke("stick release and first step out of sync "+options.hero);yield break;}
+                            Debug.Log("WALK_ATTACK swing="+countShots+" from="+stopped+" to="+walk.x+
+                                " followThroughMs="+Mathf.RoundToInt((localView.time-swingNow.launchAt)*1000));
+                            watching=released=false;
                             if(lifted)
                             {
                                 ApplyLiveFrame(localMatch.Step(5));
@@ -338,6 +450,7 @@ namespace AshLan
                             }
                             yield return new WaitForEndOfFrame();
                             SaveFrontFrame(folder,"mobile-walk-"+countShots);
+                            if(!battlefield.SmokeScoreClear()){FailSmoke("score hid combat feedback");yield break;}
                         }
                         // Keep the same thumb down and patrol inside melee range.
                         if(!watching && !winding && (axis.x>0?walk.x>=5.5f:walk.x<=2))
@@ -346,7 +459,7 @@ namespace AshLan
                         if(!lifted && mobileTouches.Move.x*axis.x<=0){FailSmoke("stick reset");yield break;}
                     }
                     if(countShots!=3 || watching){FailSmoke("walk attack swings "+countShots);yield break;}
-                    Debug.Log("WALK_ATTACK_PASS held attack, forward, reverse on windup, lift without drift");
+                    Debug.Log("WALK_ATTACK_PASS "+options.hero+" held attack, forward, reverse, lift without drift");
                     Application.Quit(0);
                     yield break;
                 }
@@ -507,6 +620,34 @@ namespace AshLan
                         ownPlate!=battlefield.SmokePlate(LocalId)){FailSmoke("unstable health plate");yield break;}
                     Debug.Log("MOBILE_PLATE_PASS stable on lock and unlock");
                     Finger(new BattleTouch(1,TouchPhase.Ended,stick.point));
+                    // Exercise the entire row. The rightmost enemy's plate
+                    // would otherwise sit under the leftmost portrait.
+                    Unit Opponent(string key,float x,float z)=>new Unit{id="portrait-"+key,team="E",kind="hero",
+                        hero=key,level=6,hp=760,maxHp=900,alive=true,x=player.x+x,z=player.z+z};
+                    localView.units=new[]{player,Opponent("saria",8,-6),Opponent("ulpian",-8,-7),
+                        Opponent("schwarz",-9,4),Opponent("eyja",3,11),Opponent("chen",14,5)};
+                    localView.time+=.2f;
+                    battlefield.Sync(localView,options.team,LocalId);
+                    for(int warm=0;warm<20;warm++)yield return null;
+                    for(int i=0;i<Battlefield.PortraitTargets.Capacity;i++)
+                    {
+                        var at=layout.Portrait(i).center;
+                        Finger(new BattleTouch(9,TouchPhase.Began,at));
+                        Finger(new BattleTouch(9,TouchPhase.Ended,at));
+                        if(battlefield.PortraitLock!=localView.units[i+1].id || mobileTouches.Panning ||
+                            mobileTouches.Attacking || mobileTouches.CapturingSkill)
+                        {FailSmoke("portrait tap "+i);yield break;}
+                    }
+                    yield return new WaitForEndOfFrame();
+                    SaveFrontFrame(folder,"mobile-portraits");
+                    foreach(var u in localView.units)
+                    {
+                        var plate=battlefield.SmokePlate(u.id);
+                        for(int i=0;i<Battlefield.PortraitTargets.Capacity;i++)
+                            if(plate.width<=0 || plate.Overlaps(layout.Portrait(i)))
+                            {FailSmoke("portrait covers plate "+u.id);yield break;}
+                    }
+                    Debug.Log("MOBILE_PORTRAIT_HUD_PASS five targets, tap identity and plate clearance");
                     player.range=oldRange;
                     localView.units=oldUnits;
                     bool colorOk=true;
@@ -745,10 +886,14 @@ namespace AshLan
                 float stopX=self.x;
                 if(stopX<4 || self.basicAttackCd199>1e-8f || pointerDrag!=PointerDrag.None)
                 { FailSmoke("A did not wait for cooldown and stop dragging"); yield break; }
-                ApplyLiveFrame(localMatch.Step(2));
+                ApplyLiveFrame(localMatch.Step(1));
                 self=Array.Find(localView.units,u=>u.id=="local");
                 if(Mathf.Abs(self.x-stopX)>.01f || self.attack188?.phase!="windup" || pendingCursorAttack)
                 { FailSmoke("ready A did not stop and swing"); yield break; }
+                ApplyLiveFrame(localMatch.Step(1));
+                self=Array.Find(localView.units,u=>u.id=="local");
+                if(self.attack188?.phase!="recovery" || Mathf.Abs(self.x-stopX)>.01f)
+                { FailSmoke("buffered A did not launch after 100 ms"); yield break; }
                 Debug.Log("BUFFERED_ATTACK_PASS stopX="+stopX);
                 int shots=1;
                 int swing=self.attack188.id;

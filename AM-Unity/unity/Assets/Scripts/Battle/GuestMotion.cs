@@ -8,6 +8,7 @@ namespace AshLan
     {
         public string id;
         public int ack;
+        public int brush34;
         public float speed,step;
         public bool moving;
     }
@@ -48,6 +49,8 @@ namespace AshLan
         Vector2 authority,goal,displayed;
         Input drive;
         float speed,receivedAt,lead=.035f;
+        int pendingSwing;
+        float swingSentAt;
         bool measured;
         public bool Active { get; private set; }
         public Vector2 Direction { get; private set; }
@@ -57,6 +60,7 @@ namespace AshLan
         public void Reset()
         {
             pending.Clear();
+            pendingSwing=0;
             speed=0;
             Active=measured=false;
             lead=.035f;
@@ -67,15 +71,22 @@ namespace AshLan
         {
             if(order.type!="move" && order.type!="moveTo")
             {
-                if(order.type=="attack" || order.type=="skill" || order.type=="recall" || order.type=="summon")
+                if(order.type=="attack" || order.type=="wardAttackP0" || order.type=="skill" ||
+                    order.type=="recall" || order.type=="summon")
                 {
                     pending.Clear();
+                    pendingSwing=order.type=="attack" && order.action=="cursorAttack"?sequence:0;
+                    swingSentAt=now;
                     Active=false;
                     Direction=default;
                 }
                 return;
             }
             if(speed<=0 || now-receivedAt>stale || sequence<=0)return;
+            // The stick packet immediately following A is for after launch.
+            // Don't briefly walk on a pre-attack snapshot and snap back when
+            // the host confirms windup. Only visual prediction is suspended.
+            if(pendingSwing>0 && now-swingSentAt<stale)return;
             var point=new Vector2(order.x,order.z);
             bool click=order.type=="moveTo";
             if(!click)point=point.sqrMagnitude>.0025f?point.normalized:Vector2.zero;
@@ -90,6 +101,7 @@ namespace AshLan
 
         public void Confirm(GuestMotionState state,Unit unit,Unit previous,float span,float now)
         {
+            if(state.ack>=pendingSwing)pendingSwing=0;
             var next=new Vector2(unit.x,unit.z);
             var travel=next-authority;
             if(previous==null || !previous.alive || previous.spawnVersion163!=unit.spawnVersion163 ||
@@ -236,6 +248,7 @@ namespace AshLan
                 foreach(var state in view.guestMotion)
                 {
                     if(state.id!=id)continue;
+                    if(view.balanceP0)view.brush34=state.brush34;
                     foreach(var u in view.units)
                         if(u.id==id && u.alive && u.kind=="hero")
                         {
@@ -265,8 +278,12 @@ namespace AshLan
             followedActor.path=default;
             followedActor.root.transform.position=followPoint=new Vector3(at.x,Height(at.x,at.y),at.y);
             if(CameraLocked && !Overview)FrameCamera();
-            if(followedActor.sheet==null || followedActor.pose.row>1)return;
             var delta=guestMotion.Direction;
+            if(followedActor.sheet==null)return;
+            if(followedActor.pose.row==2 && delta.sqrMagnitude>.000001f &&
+                followedActor.motion.BeginPredictedStep(followedActor.unit))
+                followedActor.pose=new OperatorMotion.Pose(1,0);
+            if(followedActor.pose.row>1)return;
             if(Mathf.Abs(delta.x)>.12f*Mathf.Abs(delta.y))followedActor.image.flipX=delta.x<0;
         }
     }

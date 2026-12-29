@@ -246,8 +246,17 @@ test('marks follow confirmed visible targets and leave both team projections wit
         const tag=marks().find(v=>v.id===enemy.id);
         assert(tag&&tag.n===(id==='lee'?3:1)&&tag.remaining>0,id);
         Object.assign(enemy,{x:118,z:134});
+        // With a short windup a melee counterattack can already have landed.
+        // That attack grants temporary vision even outside normal sight.
+        const reveal=(enemy.revealed?.A||0)-m.t;
+        if(reveal>0){
+            assert(m.visible('A',enemy) && marks().some(v=>v.id===enemy.id),id+' combat reveal');
+            ticks(m,Math.floor(reveal/.05)+1);
+        }
         assert.equal(m.visible('A',enemy),false);
         assert(!marks().some(v=>v.id===enemy.id),id+' concealed mark');
+        Object.assign(enemy,{x:3,z:3});
+        assert(marks().some(v=>v.id===enemy.id),id+' still marked on return');
     }
 });
 

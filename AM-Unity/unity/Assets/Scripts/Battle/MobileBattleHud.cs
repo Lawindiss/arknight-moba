@@ -197,7 +197,7 @@ namespace AshLan
                     BattleLabel(new Rect(x+140,y,52,row/2+1),"Lv."+u.level,dockValue,color);
                     BattleLabel(new Rect(x+140,y+row/2-1,52,row/2),u.alive?"存活":"阵亡",dockValue,u.alive?DockMint:BattleRed);
                     BattleLabel(new Rect(x+191,y,120,row),$"{u.kills}  /  {u.deaths}  /  {u.assists}",dockBadge,color);
-                    BattleLabel(new Rect(x+312,y,69,row),ScoreTotalGold(u).ToString(),dockBadge,BattleGold);
+                    ScoreWorth35(new Rect(x+312,y,69,row),u);
                     for(int i=0;i<6;i++)
                     {
                         var tile=new Rect(items+i*30+(30-size)/2,y+(row-size)/2,size,size);

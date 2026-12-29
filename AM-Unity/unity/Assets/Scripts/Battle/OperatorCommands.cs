@@ -136,11 +136,12 @@ namespace AshLan
             }
         }
 
+        internal const float BeastRadius209=6;
         internal static bool Spotted(Snapshot frame,Unit me,Unit target)
         {
             if(frame?.trioSummons209!=null)foreach(var beast in frame.trioSummons209)
                 if(beast!=null && beast.owner==me.id && !beast.returning &&
-                    DistanceSquared(beast,target.x,target.z)<=36.0001f)return true;
+                    DistanceSquared(beast,target.x,target.z)<=BeastRadius209*BeastRadius209+.0001f)return true;
             return false;
         }
 
@@ -294,6 +295,13 @@ namespace AshLan
             ResetCursorAttack();
             suppressLeftFrame=Time.frameCount;
             bool deployed=PetDeployed(me);
+            // A different ready slot commits the first tap before opening its own recall window.
+            if(pendingPetSkill>=0 && (pendingPetSkill!=index || Time.unscaledTime>petTapUntil))
+            {
+                if(me.alive && CastCooldown(me,"skill",pendingPetSkill)<=0)
+                    SendPetSkill(me,pendingPetSkill,"tap",me.x,me.z);
+                else pendingPetSkill=-1;
+            }
             if(deployed && (pendingPetSkill!=index || Time.unscaledTime>petTapUntil))
             {
                 pendingPetSkill=index;

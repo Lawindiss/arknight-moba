@@ -109,7 +109,13 @@ namespace AshLan
 
         bool DuelOrder(BattleOrder order)
         {
-            pendingCursorAttack = false;
+            if (order.type == "moveTo") SteerCursorAttack();
+            else
+            {
+                if (order.action == "cursorAttack") order.resumeMove |= resumeBufferedMove;
+                resumeBufferedMove = pendingCursorAttack = false;
+                queuedTouchTarget = null;
+            }
             previewMode = PreviewAim.None;
             duelAimedSlot = -1;
             var stick = mobileTouches.Move;
@@ -121,7 +127,10 @@ namespace AshLan
             }
             bool accepted = rulesDuel.Submit(order);
             if (accepted && steering)
+            {
+                RecordAttackStick(stick, rulesDuel.HasAuthority);
                 rulesDuel.Submit(new BattleOrder { type = "move", x = stick.x, z = stick.y });
+            }
             notice = accepted ? "" : "当前无法执行该指令";
             return accepted;
         }
@@ -442,8 +451,12 @@ namespace AshLan
                 guide = duelAutoRange;
                 direction = battlefield.GroundScreen(area, (float)me.X, (float)me.Z);
             }
-            battlefield.Overlay(area, me.Team, me.Id, me.ChaseTarget, false, DesktopDuelClick, guide,
-                groundOnly: DuelAiming || e.button == 1, blocked: blocked, minimap: mini, touchAim: direction);
+            string focus = TouchInterface ? (mobileTouches.Attacking ? touchFocus : queuedTouchTarget ??
+                battlefield.LockedEnemy(battlefield.AttackSource(me.Id),battlefield.PortraitLock)?.id ?? attackLock) : null;
+            if (TouchInterface && e.type==EventType.Repaint) PrepareTouchPortraits(TrainingLayout(area,true),me.Alive && !DuelAiming);
+            battlefield.Overlay(area, me.Team, me.Id, focus ?? me.ChaseTarget, false, DesktopDuelClick, guide,
+                groundOnly: DuelAiming || e.button == 1, blocked: blocked, minimap: mini, touchAim: direction,
+                touchControls: TouchInterface, attackStick: ShowAttackGuide ? mobileTouches.AttackDrag : (Vector2?)null);
             DrawDuelHotbar(area);
             if (TouchInterface) DrawDuelTouchControls(area);
         }

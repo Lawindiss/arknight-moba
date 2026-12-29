@@ -1,0 +1,1418 @@
+{
+  "scope": "Local minion navigation with captured poses and initial bodies, no full-match counterfactual. Stationary time is measured from the restored snapshot and does not include earlier elapsed wait.",
+  "assumptions": [
+    "The alert omitted navigation state and the ignore list. Timers start fresh.",
+    "Ignore uses the original target-free condition by excluding the visible hero already in sense (only seat5 for #0). Acquire does not assume exclusions.",
+    "March uses the same blockers without target selection. Solo removes all blockers. FreeAll advances nearby minion decisions as well, with a fixed hero.",
+    "The two #19 rows describe the same soldier and event captured by both monitors."
+  ],
+  "digests": {
+    "after-6": {
+      "core": "05ad4a02699d",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "after-7": {
+      "core": "ffe5a631f802",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "after-8": {
+      "core": "614b527540de",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    }
+  },
+  "versions": {
+    "after-6": {
+      "localTrials": 48,
+      "errors": 0
+    },
+    "after-7": {
+      "localTrials": 48,
+      "errors": 0
+    },
+    "after-8": {
+      "localTrials": 48,
+      "errors": 0
+    }
+  },
+  "comparison": [
+    {
+      "source": "ai-after-6/alerts/0-stall-m4725-45442.json",
+      "hz": 40,
+      "unit": "m4725",
+      "alert": "stall",
+      "after-6": {
+        "action": "ignore",
+        "index": 5,
+        "end": 5,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000247,
+        "hero": 12.239953,
+        "final": [
+          74.355323,
+          -138.621547
+        ]
+      },
+      "after-7": {
+        "action": "ignore",
+        "index": 5,
+        "end": 5,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000247,
+        "hero": 12.239953,
+        "final": [
+          74.355323,
+          -138.621547
+        ]
+      },
+      "after-8": {
+        "action": "ignore",
+        "index": 5,
+        "end": 6,
+        "atGoal": true,
+        "elapsed": 8.6,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": 0.000247,
+        "hero": 5.704633,
+        "final": [
+          81.058612,
+          -137.828129
+        ]
+      },
+      "allMinionsActive": {
+        "action": "freeAll",
+        "index": 5,
+        "end": 6,
+        "atGoal": true,
+        "elapsed": 8.6,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": null,
+        "hero": 5.704633,
+        "final": [
+          81.058612,
+          -137.828129
+        ]
+      },
+      "allMinionsActiveAttempts": [
+        [
+          4.525,
+          true,
+          51,
+          5.434161989403279
+        ]
+      ],
+      "acquireWithoutIgnore": {
+        "action": "acquire",
+        "index": 5,
+        "end": 5,
+        "atGoal": false,
+        "elapsed": 0.025,
+        "peak": 0.025,
+        "first": null,
+        "target": "seat5",
+        "back": 0,
+        "clear": 0.000247,
+        "hero": 12.239953,
+        "final": [
+          74.355323,
+          -138.621547
+        ]
+      },
+      "originalPathLength": 25.13813953853901,
+      "originalSegments": 22,
+      "originalEstimate": 5.434161989403279,
+      "merged": {
+        "count": 6,
+        "distance": 23.527263926271594,
+        "checks": 64,
+        "bound": 4.356424814874413,
+        "expanded": 51
+      }
+    },
+    {
+      "source": "ai-after-6/alerts/0-stall-m4725-45442.json",
+      "hz": 20,
+      "unit": "m4725",
+      "alert": "stall",
+      "after-6": {
+        "action": "ignore",
+        "index": 5,
+        "end": 5,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000247,
+        "hero": 12.239953,
+        "final": [
+          74.355323,
+          -138.621547
+        ]
+      },
+      "after-7": {
+        "action": "ignore",
+        "index": 5,
+        "end": 5,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000247,
+        "hero": 12.239953,
+        "final": [
+          74.355323,
+          -138.621547
+        ]
+      },
+      "after-8": {
+        "action": "ignore",
+        "index": 5,
+        "end": 6,
+        "atGoal": true,
+        "elapsed": 8.65,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 1,
+        "clear": 0.000247,
+        "hero": 5.460372,
+        "final": [
+          81.274411,
+          -137.713697
+        ]
+      },
+      "allMinionsActive": {
+        "action": "freeAll",
+        "index": 5,
+        "end": 6,
+        "atGoal": true,
+        "elapsed": 8.65,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 1,
+        "clear": null,
+        "hero": 5.460372,
+        "final": [
+          81.274411,
+          -137.713697
+        ]
+      },
+      "allMinionsActiveAttempts": [
+        [
+          4.55,
+          true,
+          51,
+          5.434161989403279
+        ]
+      ],
+      "acquireWithoutIgnore": {
+        "action": "acquire",
+        "index": 5,
+        "end": 5,
+        "atGoal": false,
+        "elapsed": 0.05,
+        "peak": 0.05,
+        "first": null,
+        "target": "seat5",
+        "back": 0,
+        "clear": 0.000247,
+        "hero": 12.239953,
+        "final": [
+          74.355323,
+          -138.621547
+        ]
+      },
+      "originalPathLength": 25.13813953853901,
+      "originalSegments": 22,
+      "originalEstimate": 5.434161989403279,
+      "merged": {
+        "count": 6,
+        "distance": 23.527263926271594,
+        "checks": 64,
+        "bound": 4.356424814874413,
+        "expanded": 51
+      }
+    },
+    {
+      "source": "extra-after-6/alerts/19-stall-m3093-50267.json",
+      "hz": 40,
+      "unit": "m3093",
+      "alert": "stall",
+      "after-6": {
+        "action": "ignore",
+        "index": 12,
+        "end": 12,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000545,
+        "hero": 19.754273,
+        "final": [
+          -4.746529,
+          113.145572
+        ]
+      },
+      "after-7": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.25,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": 0.000545,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "after-8": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.25,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": 0.000545,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "allMinionsActive": {
+        "action": "freeAll",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 6,
+        "peak": 5.3,
+        "first": 5.325,
+        "target": null,
+        "back": 1,
+        "clear": null,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "allMinionsActiveAttempts": [
+        [
+          4.525,
+          false,
+          0,
+          null
+        ],
+        [
+          5.275,
+          true,
+          6,
+          0.9610713038574301
+        ]
+      ],
+      "acquireWithoutIgnore": {
+        "action": "acquire",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.25,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": 0.000545,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "originalPathLength": 4.414213562373095,
+      "originalSegments": 4,
+      "originalEstimate": 0.9610713038574301,
+      "merged": null
+    },
+    {
+      "source": "extra-after-6/alerts/19-loop-m3093-50260.json",
+      "hz": 40,
+      "unit": "m3093",
+      "alert": "loop",
+      "after-6": {
+        "action": "ignore",
+        "index": 12,
+        "end": 12,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000545,
+        "hero": 19.754273,
+        "final": [
+          -4.746529,
+          113.145572
+        ]
+      },
+      "after-7": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.25,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": 0.000545,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "after-8": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.25,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": 0.000545,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "allMinionsActive": {
+        "action": "freeAll",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 6,
+        "peak": 5.3,
+        "first": 5.325,
+        "target": null,
+        "back": 1,
+        "clear": null,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "allMinionsActiveAttempts": [
+        [
+          4.525,
+          false,
+          0,
+          null
+        ],
+        [
+          5.275,
+          true,
+          6,
+          0.9610713038574301
+        ]
+      ],
+      "acquireWithoutIgnore": {
+        "action": "acquire",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.25,
+        "peak": 4.55,
+        "first": 4.575,
+        "target": null,
+        "back": 1,
+        "clear": 0.000545,
+        "hero": 18.976005,
+        "final": [
+          -5.683705,
+          109.480998
+        ]
+      },
+      "originalPathLength": 4.414213562373095,
+      "originalSegments": 4,
+      "originalEstimate": 0.9610713038574301,
+      "merged": null
+    },
+    {
+      "source": "extra-after-6/alerts/19-stall-m3093-50267.json",
+      "hz": 20,
+      "unit": "m3093",
+      "alert": "stall",
+      "after-6": {
+        "action": "ignore",
+        "index": 12,
+        "end": 12,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000009,
+        "hero": 19.747946,
+        "final": [
+          -4.723833,
+          113.170282
+        ]
+      },
+      "after-7": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": 0.000009,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "after-8": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": 0.000009,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "allMinionsActive": {
+        "action": "freeAll",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": null,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "allMinionsActiveAttempts": [
+        [
+          4.55,
+          true,
+          6,
+          0.9610713038574301
+        ]
+      ],
+      "acquireWithoutIgnore": {
+        "action": "acquire",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": 0.000009,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "originalPathLength": 4.414213562373095,
+      "originalSegments": 4,
+      "originalEstimate": 0.9610713038574301,
+      "merged": null
+    },
+    {
+      "source": "extra-after-6/alerts/19-loop-m3093-50260.json",
+      "hz": 20,
+      "unit": "m3093",
+      "alert": "loop",
+      "after-6": {
+        "action": "ignore",
+        "index": 12,
+        "end": 12,
+        "atGoal": false,
+        "elapsed": 16,
+        "peak": 16,
+        "first": null,
+        "target": null,
+        "back": 0,
+        "clear": 0.000009,
+        "hero": 19.747946,
+        "final": [
+          -4.723833,
+          113.170282
+        ]
+      },
+      "after-7": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": 0.000009,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "after-8": {
+        "action": "ignore",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": 0.000009,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "allMinionsActive": {
+        "action": "freeAll",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": null,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "allMinionsActiveAttempts": [
+        [
+          4.55,
+          true,
+          6,
+          0.9610713038574301
+        ]
+      ],
+      "acquireWithoutIgnore": {
+        "action": "acquire",
+        "index": 12,
+        "end": 13,
+        "atGoal": true,
+        "elapsed": 5.35,
+        "peak": 4.55,
+        "first": 4.6,
+        "target": null,
+        "back": 0.977871,
+        "clear": 0.000009,
+        "hero": 18.790693,
+        "final": [
+          -5.517235,
+          109.397239
+        ]
+      },
+      "originalPathLength": 4.414213562373095,
+      "originalSegments": 4,
+      "originalEstimate": 0.9610713038574301,
+      "merged": null
+    }
+  ],
+  "alarms": [
+    {
+      "id": 0,
+      "map": "sanctuary-forest-185",
+      "seed": 42205,
+      "digests": {
+        "core": "05ad4a02699d",
+        "draft": "20f9f566b38d",
+        "studio": "4bb216aec5e3",
+        "bridge": "f09a3525df18",
+        "spring": "f34a72fa033d",
+        "config": "05204828929e"
+      },
+      "lateStalls": [
+        [
+          "m4725",
+          "A",
+          "top",
+          1128.025,
+          74.208,
+          -138.622,
+          14.1
+        ]
+      ],
+      "loops": [],
+      "unit": {
+        "id": "m4725",
+        "kind": "minion",
+        "role": "melee",
+        "team": "A",
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "hp": 857.6,
+        "alive": true,
+        "lane": "top",
+        "speed": 5.8,
+        "range": 4,
+        "stun": 0,
+        "root23": 0,
+        "routeIndex": 5,
+        "bodyRadius189": 1.7,
+        "walkUsed24": 0.14499999999999535
+      },
+      "goal": [
+        79.886475,
+        -136.273275
+      ],
+      "tick": 45442,
+      "t": 1136.04999999975,
+      "neighbors": [
+        {
+          "id": "towerA10",
+          "kind": "tower",
+          "team": "A",
+          "x": 60.6096,
+          "z": -132.48,
+          "hp": 453,
+          "alive": true,
+          "lane": "top",
+          "range": 20,
+          "stun": 0,
+          "root23": 0
+        },
+        {
+          "id": "seat5",
+          "kind": "hero",
+          "team": "E",
+          "x": 86.08905499483117,
+          "z": -135.13787396329985,
+          "hp": 1053,
+          "alive": true,
+          "target": "m4728",
+          "lane": "top",
+          "speed": 13.975,
+          "range": 8,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 17,
+          "walkUsed24": 0.349375
+        },
+        {
+          "id": "c4603",
+          "kind": "minion",
+          "role": "costVagrant",
+          "team": "A",
+          "x": 77.5346583382077,
+          "z": -140.2014452862236,
+          "hp": 1059,
+          "alive": true,
+          "target": "seat5",
+          "lane": "top",
+          "laneTarget170": "seat5",
+          "speed": 5.8,
+          "range": 10,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 5,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.14499999999999827
+        },
+        {
+          "id": "c4604",
+          "kind": "minion",
+          "role": "costStar",
+          "team": "A",
+          "x": 75.95211953440807,
+          "z": -135.44807122426533,
+          "hp": 1145,
+          "alive": true,
+          "target": "seat5",
+          "lane": "top",
+          "laneTarget170": "seat5",
+          "speed": 5.51,
+          "range": 13,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 5,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.13775
+        },
+        {
+          "id": "m4727",
+          "kind": "minion",
+          "role": "ranged",
+          "team": "A",
+          "x": 79.04252499921736,
+          "z": -143.52492936337342,
+          "hp": 857.6,
+          "alive": true,
+          "target": "seat5",
+          "lane": "top",
+          "laneTarget170": "seat5",
+          "speed": 5.8,
+          "range": 11,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 5,
+          "bodyRadius189": 1.7,
+          "walkUsed24": 0.14499999999999907
+        },
+        {
+          "id": "m4728",
+          "kind": "minion",
+          "role": "siege",
+          "team": "A",
+          "x": 82.7748744954824,
+          "z": -132.98318320339695,
+          "hp": 503.96000000000004,
+          "alive": true,
+          "target": "seat5",
+          "lane": "top",
+          "laneTarget170": "seat5",
+          "speed": 5.8,
+          "range": 4,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 6,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.14499999999999472
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "map": "summoners-rift-14-1",
+      "seed": 42207,
+      "digests": {
+        "core": "05ad4a02699d",
+        "draft": "20f9f566b38d",
+        "studio": "4bb216aec5e3",
+        "bridge": "f09a3525df18",
+        "spring": "f34a72fa033d",
+        "config": "05204828929e"
+      },
+      "lateStalls": [
+        [
+          "m3093",
+          "A",
+          "bot",
+          1248.65,
+          -4.944,
+          113.27,
+          17.375
+        ]
+      ],
+      "loops": [
+        [
+          "m3093",
+          "A",
+          "bot",
+          "ranged",
+          12,
+          1256.5,
+          -4.747,
+          113.146,
+          4.127,
+          0.363
+        ]
+      ],
+      "unit": {
+        "id": "m3093",
+        "kind": "minion",
+        "role": "ranged",
+        "team": "A",
+        "x": -4.74652883556316,
+        "z": 113.1455715621329,
+        "hp": 902.4000000000001,
+        "alive": true,
+        "lane": "bot",
+        "speed": 5.8,
+        "range": 11,
+        "stun": 0,
+        "root23": 0,
+        "routeIndex": 12,
+        "bodyRadius189": 1.7,
+        "walkUsed24": 0.14499999999999996
+      },
+      "goal": [
+        -4.2752862,
+        108.34747475
+      ],
+      "tick": 50267,
+      "t": 1256.675000000189,
+      "neighbors": [
+        {
+          "id": "towerE1",
+          "kind": "tower",
+          "team": "E",
+          "x": 13.90852,
+          "z": 111.96976,
+          "hp": 1702,
+          "alive": true,
+          "lane": "bot",
+          "range": 20,
+          "stun": 0,
+          "root23": 0
+        },
+        {
+          "id": "seat8",
+          "kind": "hero",
+          "team": "E",
+          "x": 12.069814566451875,
+          "z": 102.78015285622949,
+          "hp": 1757.7335000000062,
+          "alive": true,
+          "target": "c3035",
+          "lane": "bot",
+          "speed": 13.828503184713377,
+          "range": 14.5,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 12,
+          "walkUsed24": 0.317269944267516
+        },
+        {
+          "id": "c2815",
+          "kind": "minion",
+          "role": "costStar",
+          "team": "A",
+          "x": 1.2236404675954318,
+          "z": 109.13460126434259,
+          "hp": 1971,
+          "alive": true,
+          "target": "towerE1",
+          "lane": "bot",
+          "laneTarget170": "towerE1",
+          "speed": 5.51,
+          "range": 13,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.13774999999999932
+        },
+        {
+          "id": "c2940",
+          "kind": "minion",
+          "role": "costLamb",
+          "team": "A",
+          "x": -2.0824013864378816,
+          "z": 110.79848890160869,
+          "hp": 1448,
+          "alive": true,
+          "target": "seat8",
+          "lane": "bot",
+          "laneTarget170": "seat8",
+          "speed": 6.09,
+          "range": 4,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.15224999999999905
+        },
+        {
+          "id": "c2941",
+          "kind": "minion",
+          "role": "costVagrant",
+          "team": "A",
+          "x": -1.8352168512513631,
+          "z": 115.25768962952114,
+          "hp": 1203,
+          "alive": true,
+          "target": "towerE1",
+          "lane": "bot",
+          "laneTarget170": "towerE1",
+          "speed": 5.8,
+          "range": 10,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.1449999999999993
+        },
+        {
+          "id": "c2942",
+          "kind": "minion",
+          "role": "costStar",
+          "team": "A",
+          "x": 1.0043341419510752,
+          "z": 112.88520375773554,
+          "hp": 123,
+          "alive": true,
+          "target": "towerE1",
+          "lane": "bot",
+          "laneTarget170": "towerE1",
+          "speed": 5.51,
+          "range": 13,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.1377499999999995
+        },
+        {
+          "id": "c3034",
+          "kind": "minion",
+          "role": "costVagrant",
+          "team": "A",
+          "x": 5.883924395292857,
+          "z": 106.00477871489359,
+          "hp": 476,
+          "alive": true,
+          "target": "towerE1",
+          "lane": "bot",
+          "laneTarget170": "towerE1",
+          "speed": 5.8,
+          "range": 10,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.14499999999999935
+        },
+        {
+          "id": "c3035",
+          "kind": "minion",
+          "role": "costStar",
+          "team": "A",
+          "x": 6.475997126703117,
+          "z": 101.44534611803357,
+          "hp": 2512,
+          "alive": true,
+          "target": "towerE1",
+          "lane": "bot",
+          "laneTarget170": "towerE1",
+          "speed": 5.51,
+          "range": 13,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.13775
+        },
+        {
+          "id": "m3091",
+          "kind": "minion",
+          "role": "melee",
+          "team": "A",
+          "x": 3.496614673010113,
+          "z": 103.37567313010783,
+          "hp": 902.4000000000001,
+          "alive": true,
+          "target": "seat8",
+          "lane": "bot",
+          "laneTarget170": "seat8",
+          "speed": 5.8,
+          "range": 4,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.7,
+          "walkUsed24": 0.1449999999999979
+        },
+        {
+          "id": "m3092",
+          "kind": "minion",
+          "role": "melee",
+          "team": "A",
+          "x": 0.9152749597177328,
+          "z": 105.59053345256183,
+          "hp": 902.4000000000001,
+          "alive": true,
+          "target": "seat8",
+          "lane": "bot",
+          "laneTarget170": "seat8",
+          "speed": 5.8,
+          "range": 4,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.7,
+          "walkUsed24": 0.1449999999999948
+        },
+        {
+          "id": "m3094",
+          "kind": "minion",
+          "role": "siege",
+          "team": "A",
+          "x": -2.2973774016999657,
+          "z": 107.10310428946786,
+          "hp": 1895.0400000000002,
+          "alive": true,
+          "target": "seat8",
+          "lane": "bot",
+          "laneTarget170": "seat8",
+          "speed": 5.8,
+          "range": 4,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 13,
+          "bodyRadius189": 1.85,
+          "walkUsed24": 0.145
+        },
+        {
+          "id": "m3166",
+          "kind": "minion",
+          "role": "ranged",
+          "team": "E",
+          "x": 16.6714839952734,
+          "z": 107.5569657937327,
+          "hp": 824.4000000000001,
+          "alive": true,
+          "target": "c3034",
+          "lane": "bot",
+          "laneTarget170": "c3034",
+          "speed": 5.8,
+          "range": 11,
+          "stun": 0,
+          "root23": 0,
+          "routeIndex": 2,
+          "bodyRadius189": 1.7,
+          "walkUsed24": 0.145
+        }
+      ]
+    }
+  ],
+  "repeat": {
+    "core": "ffe5a631f802",
+    "tick": 45442,
+    "unit": "m4725",
+    "ignored": [
+      "seat5"
+    ],
+    "neighborCount": 30,
+    "alignedSamples": 32,
+    "trace": [
+      {
+        "t": 1128.2499999997217,
+        "x": 74.35529597415206,
+        "z": -138.62176608013218,
+        "d": 6.123166827198957,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1128.4999999997226,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1128.7499999997235,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1128.9999999997244,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1129.2499999997253,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1129.4999999997262,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1129.7499999997272,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1129.999999999728,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1130.249999999729,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1130.4999999997299,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1130.7499999997308,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1130.9999999997317,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1131.2499999997326,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1131.4999999997335,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1131.7499999997344,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1131.9999999997353,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1132.2499999997362,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1132.4999999997372,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1132.749999999738,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1132.999999999739,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1133.2499999997399,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1133.4999999997408,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1133.7499999997417,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1133.9999999997426,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1134.2499999997435,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1134.4999999997444,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1134.7499999997453,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1134.9999999997463,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1135.2499999997472,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1135.499999999748,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1135.749999999749,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      },
+      {
+        "t": 1135.99999999975,
+        "x": 74.35532286547793,
+        "z": -138.62154709029483,
+        "d": 6.1233874619475115,
+        "hp": 857.6,
+        "cd": 0
+      }
+    ]
+  }
+}

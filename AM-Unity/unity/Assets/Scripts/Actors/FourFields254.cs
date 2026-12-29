@@ -138,6 +138,13 @@ namespace AshLan
                 if(fog20!=null)
                 {
                     float age=Mathf.Clamp(now-mist.opened,0,5);
+                    // Keep the authored curls grounded and phase them off the public
+                    // mist serial. No enemy or owner is queried to draw this layer.
+                    float flow=Mathf.SmoothStep(0,1,age/.31f);
+                    if(smokeRim)
+                        pool.Draw(p,Quaternion.AngleAxis(-26*age,Vector3.up)*Horizontal,
+                            Vector2.one*(mist.r*(1.68f+.32f*flow)),new Vector4(21,0,0,0),
+                            new Color(1,1,1,.28f*flow),smokeRim,fixedOrder:-16989);
                     fog20.Draw("crosly_skill_03_range",mist.serial,p,Horizontal,Vector3.one*(mist.r/3f),
                         age+.001f,age,1);
                     continue;
@@ -164,7 +171,18 @@ namespace AshLan
                         }
                         break;
                     case "hellagur":
-                        if(state.activeE>elapsed)FourDisc("hellagur-crescent",p,6.6f,now*3,-16998);
+                        if(state.activeE>elapsed)
+                        {
+                            if(native19.ContainsKey(u.hero))
+                            {
+                                // E holds the stance for one second. Avoid adding the
+                                // ultimate windup when only the guard is active.
+                                float remaining=state.activeE-elapsed;
+                                FourDisc("hellagur-crescent",p,6.08f,now*2.15f,-16998,
+                                    .77f*Mathf.Clamp01(remaining*8));
+                            }
+                            else FourDisc("hellagur-crescent",p,6.6f,now*3,-16998);
+                        }
                         break;
                     case "chongyue":
                         if(state.activeE>elapsed || state.empower)FourDisc("chongyue-seal",p,6,now*2,-16998);

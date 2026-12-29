@@ -130,7 +130,8 @@ namespace AshLan
             if(touchWindup && !winding && me?.alive==true)movement.RefreshHeldDirection();
             touchWindup=winding;
             var action=mobileTouches.Read(layout,samples,count,aiming!=null,HasCommand(me?.hero)?4:3,true,me?.points>0,
-                allowPan:me?.alive==true,allowPings:true);
+                allowPan:me?.alive==true,allowPings:true,wardPreviewP0:AimingWardP0,
+                portraits:me?.alive==true?battlefield.Portraits:null);
             ApplyTouchPan(area);
             if(HandleTouchPing(action,area,layout,false))return;
             if(action==MobileAction.Minimap || action==MobileAction.Zoom || action==MobileAction.Follow)
@@ -158,8 +159,8 @@ namespace AshLan
         bool touchChargeRelease;
         void DispatchMobileAction(Rect area,Unit me,MobileAction action,bool held)
         {
-            if(action!=MobileAction.None)queuedTouchTarget=null;
-            else RetryTouchAttack(me);
+            if(action==MobileAction.None)RetryTouchAttack(me);
+            else if(action!=MobileAction.Attack || mobileTouches.AttackStarted)queuedTouchTarget=null;
             if(held && !mobileTouches.CapturingSkill && (action==MobileAction.Cast || action==MobileAction.None) &&
                 me?.hero=="viviana" && aiming=="skill" && slot==2 && Time.unscaledTime-aimedAt>=.45f)
                 touchChargeRelease=true;
@@ -169,6 +170,7 @@ namespace AshLan
             // fallback. A miss must not clear a lock or interrupt steering.
             if(action==MobileAction.Field && aiming==null)
             {
+                if(TryWardPressP0(area,mobileTouches.Point,false))return;
                 var ally=battlefield.PickHealTarget(area,mobileTouches.Point,me,false);
                 if(ally!=null){ResetTouchAttack(true);AttackTarget(ally);return;}
                 var pointed=battlefield.PickTarget(area,mobileTouches.Point,options.team,false,false);
@@ -313,6 +315,13 @@ namespace AshLan
             var me=InputCaster();
             if(me?.alive==false)return;
             DrawTouchPad(layout,mobileTouches,true);
+            DrawTouchPortraits(me);
+            if(!mobileTouches.AttackAiming)
+            {
+                bool queued=queuedTouchTarget!=null;
+                var button=queued && queuedTouchKind==1?layout.LastHit:queued && queuedTouchKind==2?layout.Tower:layout.Attack;
+                battlefield.DrawTouchAttackClock(button,me,queued);
+            }
             DrawTouchSpells(layout,me);
             int count=HasCommand(me?.hero)?4:3;
             for(int i=0;i<count;i++)
@@ -384,7 +393,6 @@ namespace AshLan
             float s=attack.width/88;
             DrawMark(SkySquare(hub-Vector2.up*9*s,attack.width*.41f),Mark.Battle,state.Attacking?Ivory:BattleGold);
             SkyText(new Rect(hub.x-30,hub.y+11*s,60,18),"普攻",attack.width<64?10:13,Ivory,shadow:true);
-            if(!extended)return;
             if(state.Attacking && state.AttackAiming)
             {
                 var color=state.AttackCancel?BattleRed:Battlefield.AimBlue;
@@ -397,6 +405,7 @@ namespace AshLan
                 TouchDisc(MobileBattleLayout.Centered(tip,23),color,true);
                 Glass(MobileBattleLayout.Centered(tip,14),Color.white,9);
             }
+            if(!extended)return;
             TouchDisc(layout.LastHit,edge,state.Attacking && state.AttackKind==1);
             TouchDisc(layout.Tower,edge,state.Attacking && state.AttackKind==2);
             BattleLabel(layout.LastHit,"补兵",dockBadge,Color.white);

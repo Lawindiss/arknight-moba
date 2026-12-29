@@ -155,7 +155,7 @@ namespace AshLan
                 GUI.Label(new Rect(x+14,top,92,row),action,controlButton);
                 GUI.Label(new Rect(x+111,top,w-124,row),detail,controlHelp);
             }
-            Hint(0,"移动与普攻","按住普攻连打，拖动选敌，松手锁定。拖回中心可解锁。");
+            Hint(0,"移动与普攻","按住普攻连打，拖动选敌。点头像优先攻击，再点或丢失视野解锁。");
             Hint(1,"瞄准施法","轻点智能选敌，拖动手动瞄准。松手释放，拖到取消区可取消。");
             Hint(2,"升级与购买","点技能图标上的 + 学习或升级。点金币打开商店，购物时对局继续。");
             GUI.Label(new Rect(x,bottom-44,w-205,36),"从大厅右上角的「操作」可再次查看。",controlHelp);

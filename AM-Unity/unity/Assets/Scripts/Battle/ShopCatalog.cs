@@ -45,7 +45,11 @@ namespace AshLan
         internal const int RowHeight=98;
         int category;
         string[] recommended;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        internal static readonly string[] Categories={"全部","推荐","攻击","防御","技艺","移动","辅助","基础","打野/药"};
+#else
         internal static readonly string[] Categories={"全部","推荐","攻击","防御","技艺","移动","辅助","基础","其他"};
+#endif
 
         internal void Filter(int index,string[] build)
         {
@@ -106,6 +110,10 @@ namespace AshLan
                 var entry=item.entry;
                 if(!InCategory(entry))continue;
                 if(term.Length==0 || entry.id.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0 ||
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    (entry.category=="打野" && (term=="打野" || term=="打野装" || term=="打野刀" || term=="惩戒" || term=="野刀")) ||
+                    (entry.category=="消耗" && (term=="药水" || term=="消耗")) ||
+#endif
                     (entry.name!=null && entry.name.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0))matches.Add(item);
             }
             if(category==1 && recommended!=null)
@@ -195,11 +203,18 @@ namespace AshLan
 
         string ShopStatus(Unit me)
         {
+            if(localView?.balanceP0==true && me.gear30?.jungleP0>=20 && me.items?.Length>=5 &&
+               Array.Exists(me.items,id=>id=="arena_1101" || id=="arena_1102" || id=="arena_1103"))
+                return "惩戒已升级，可手动换下打野装";
             if(!autoEquipWanted)return "已关闭，需手动购买";
             if(!me.autoEquip171)return "正在同步自动购买…";
             var shop=me.autoShop;
             if(shop?.inside!=true)return "出生或回到泉水后按出装购买";
             if(shop.done)return "出装已完成";
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(room==null && nativeRoom==null && shop.blocked && !string.IsNullOrEmpty(shop.next))
+                return "已手动出售，下次回泉恢复自动购买";
+#endif
             if(shop.blocked)return "暂时无法合成，请检查装备栏和出装";
             if(string.IsNullOrEmpty(shop.next))return "正在检查出装…";
             double factor=ShopFactor(me);
@@ -225,7 +240,7 @@ namespace AshLan
         void UseShopItem(ShopCatalog.Item item,int index,Unit me)
         {
             if(item==null || item.use==ShopCatalog.Use.Passive)return;
-            if(PcItems30)
+            if(PcItems30 || localView?.balanceP0==true && item.use!=ShopCatalog.Use.Instant)
             {
                 aiming=null;
                 var reason=EquipmentState30.Block(me,index,item.entry);
@@ -245,6 +260,28 @@ namespace AshLan
         readonly List<string> shopDraft=new List<string>(6);
         bool draftEdited;
         int buildSlot=-1, bagSlot=-1, shopCategory;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // The extra starter is only a shelf recommendation, never a seventh saved slot.
+        string[] source257E,smite257E;
+        string[] RecommendShop257E(Unit me,string[] plan)
+        {
+            if(localMatch==null || nativeRoom!=null || room!=null)return plan;
+            if(plan.Length==0 && frontCatalog?.heroes!=null)
+                foreach(var h in frontCatalog.heroes)
+                    if(h.id==me.hero && h.build?.Length>0){plan=h.build;break;}
+            var spells=me.summons?.Length==2?me.summons:options?.summons;
+            if(spells==null || Array.IndexOf(spells,"smite")<0 || shopCatalog.Find("arena_1103")==null ||
+                Array.IndexOf(plan,"arena_1103")>=0)return plan;
+            if(!ReferenceEquals(source257E,plan))
+            {
+                source257E=plan;
+                smite257E=new string[plan.Length+1];
+                smite257E[0]="arena_1103";
+                Array.Copy(plan,0,smite257E,1,plan.Length);
+            }
+            return smite257E;
+        }
+#endif
         string bagSelection,previewItem,editorHint,descriptionItem;
         Vector2 descriptionScroll;
         readonly GUIContent descriptionText=new GUIContent();
@@ -268,7 +305,7 @@ namespace AshLan
         {
             if(room?.trainingShop==true)shopCatalog.EnsureTraining(BattleCatalog.items);
             else shopCatalog.Ensure(BattleCatalog.items);
-            if(PcItems30)shopCatalog.IndexHeld30(frontRules);
+            if(PcItems30 || localView?.balanceP0==true)shopCatalog.IndexHeld30(frontRules);
         }
 
         void ShopMessage(string message)
@@ -601,10 +638,24 @@ namespace AshLan
 
         void RequestShopPurchase(ContentEntry e,Unit me,int cost,bool blocked)
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(blocked)
+            {
+                var q=frontRules==null?null:TrainingQuote(e.id,me.items);
+                ShopMessage(q?.Conflict==true?"与已购装备互斥或限购":"装备栏已满，需腾出位置或合成");
+                return;
+            }
+#else
             if(blocked)return;
+#endif
             if(PcItems30 && room?.trainingShop!=true)
             {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                string reason=EquipmentState30.PurchaseBlock(frontRules,e.id,
+                    room==null && nativeRoom==null && me.summons?.Length==2?me.summons:options?.summons,me);
+#else
                 string reason=EquipmentState30.PurchaseBlock(frontRules,e.id,options?.summons,me);
+#endif
                 if(reason!=null){ShopMessage(reason);return;}
             }
             if(me.gold>=cost)Order(new BattleOrder{type="buy",id=e.id});
@@ -721,6 +772,9 @@ namespace AshLan
             if(!training)SyncPlan(me,recommended);
 #endif
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(!training)recommended=RecommendShop257E(me,recommended);
+#endif
             prtsStore=!TouchInterface && width>=750 && height>=420;
             if(prtsStore)
             {

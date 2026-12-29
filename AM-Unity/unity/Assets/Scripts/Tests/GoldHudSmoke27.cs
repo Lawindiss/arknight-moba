@@ -7,8 +7,38 @@ namespace AshLan
     // The same JSON binder and receipt queue used by the Windows player.
     public static class GoldHudSmoke27
     {
+        static void CheckBountyCaptions()
+        {
+            const string json=@"{""roster"":[{""bounty1953"":{""base"":300,""bonus"":183,""total"":483,""display"":150}},{}],
+                ""units"":[],""events"":[{""type"":""heroKill36"",""audioSlot"":-1,""killerKind"":""hero"",
+                ""bounty1953"":{""base"":300,""bonus"":183,""total"":483}}]}";
+            var local=new LocalSnapshotDecoder().Decode("{\"sequence\":1,\"frame\":"+json+"}");
+            foreach(var frame in new[]{local,NetworkProjection.Native(json)})
+            {
+                if(frame?.roster?.Length!=2 || frame.events?.Length!=1 ||
+                    frame.roster[0].bounty1953.Score("1234")!="1234\n+150 赏金" ||
+                    frame.roster[1].bounty1953.Score("1234")!="1234")
+                    throw new InvalidOperationException("Public bounty on the scoreboard");
+                var hit=frame.events[0];
+                if(Bounty35.Reward(hit)!=183)throw new InvalidOperationException("Actual bonus on the kill notice");
+                hit.execution170=true;
+                if(Bounty35.Reward(hit)!=0)throw new InvalidOperationException("Execution with a bonus");
+                hit.execution170=false;
+                hit.bounty1953.total=300;
+                if(Bounty35.Reward(hit)!=0)throw new InvalidOperationException("Inconsistent kill receipt");
+                var row=frame.roster[0].bounty1953;
+                foreach(int displayed in new[]{0,149,200})
+                {
+                    row.display=displayed;
+                    if(row.Score("1234")!="1234")throw new InvalidOperationException("Invalid bounty on the scoreboard");
+                }
+            }
+            Debug.Log("BOUNTY_HUD_PASS local and guest, public 150, paid 183, execution and invalid receipts");
+        }
+
         public static void Run()
         {
+            CheckBountyCaptions();
             var g=new GoldPayouts27();
             int checks=0;
             void Expect(string expected)

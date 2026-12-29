@@ -14,8 +14,44 @@ namespace AshLan
             return units.Length == 8 && !Array.Exists(units, u => u.Kind == "minion" && u.Team != player.Team);
         }
 
+        void VerifyLostMinion()
+        {
+            // The first blue minion dies to the wave at tick 472. Start a
+            // ranged A one tick earlier so the target dies before the 100 ms release.
+            foreach (bool refund in new[] { false, true })
+            {
+                using var match = DuelMatch.WithLanes(frontRules, new DuelSeat("local","chen"),
+                    new DuelSeat("guest","eyja"), 123, new SummonerSpells("flash","heal"), new SummonerSpells("flash","heal"));
+                var log = match.StartInputRecording();
+                void Send(long tick, DuelInput input, bool expected)
+                {
+                    while (match.ElapsedTicks < tick) match.Step();
+                    input.Tick = tick;
+                    input.Player = "guest";
+                    input.Accepted = match.ApplyInput(input);
+                    RequireDuel(input.Accepted == expected, "lost minion at " + tick);
+                    log.Append(input);
+                }
+                var march = new DuelInput { Type = "moveTo", X = 5, Z = 5 };
+                Send(110,march,true);
+                Send(141,march,true);
+                Send(471,new DuelInput { Type = "cursorAttack", Target = "m1", RefundLostTarget = refund },true);
+                var guest = Array.Find(match.TrainingView("E").Units, u => u.Id=="guest");
+                RequireDuel(Math.Abs(guest.AttackLaunch-guest.AttackStart-.1)<1e-7, "ranged windup duration");
+                Send(478,new DuelInput { Type = "cursorAttack", Target = "m2", RefundLostTarget = refund },refund);
+                for (int i=0; i<30; i++) match.Step();
+                string config = DuelConfigDigest();
+                string json = log.Finish(match,Application.version,config);
+                using var view = DuelRecording.Open(frontRules,json,Application.version,config);
+                view.Advance((int)view.Duration);
+                RequireDuel(view.Verified, "lost minion replay");
+            }
+            Debug.Log("DUEL_ATTACK_PASS 100 ms, lost minion, retarget and recording");
+        }
+
         IEnumerable VerifyLaneDuel()
         {
+            VerifyLostMinion();
             OpenDuelSetup();
             RequireDuel(!duelHasLanes, "changed default training mode");
             duelHasLanes = true;
@@ -81,11 +117,11 @@ namespace AshLan
                 RequireDuel(host.ReceivedOrders == 2 && Array.Exists(guest.State.Lane.Units, u => u.Id == "m1") &&
                     guest.Submit(new BattleOrder { type = "attack", target = "m1" }), "visible red target");
                 foreach (var f in AwaitDuel(guest, () => host.ReceivedOrders == 3, "ranged attack")) yield return f;
-                host.Advance(6);
-                foreach (var f in AwaitDuel(guest, () => guest.State.Tick == 385, "red projectile")) yield return f;
+                host.Advance(2);
+                foreach (var f in AwaitDuel(guest, () => guest.State.Tick == 381, "red projectile")) yield return f;
                 RequireDuel(Array.Exists(guest.State.Projectiles, p => p.From == guest.PlayerId && p.To == "m1"),
                     "missing ranged minion shot");
-                host.Advance(103);
+                host.Advance(107);
                 foreach (var f in AwaitDuel(guest, () => guest.State.Tick == 488, "first kill XP")) yield return f;
                 int before = guest.Self.Gold;
                 RequireDuel(guest.Self.Xp > 0 && guest.Self.Cs == 0 &&

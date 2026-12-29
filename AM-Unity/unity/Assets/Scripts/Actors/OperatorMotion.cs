@@ -68,7 +68,7 @@ namespace AshLan
 
     // Times are in match seconds. Network latency, pause and replay speed do not
     // change the point in a clip corresponding to an authoritative snapshot.
-    public sealed class OperatorMotion
+    public sealed partial class OperatorMotion
     {
         public struct Pose
         {
@@ -76,10 +76,31 @@ namespace AshLan
             public float normalized;
             readonly float speed,limit;
             readonly bool loop;
+            readonly float point,age,recovery,hold,accent;
             public Pose(int row,float normalized,float speed=0,float limit=1,bool loop=false)
-            { this.row=row;this.normalized=normalized;this.speed=speed;this.limit=limit;this.loop=loop; }
+            {
+                this=default;
+                this.row=row;this.normalized=normalized;this.speed=speed;this.limit=limit;
+                this.loop=loop;
+            }
+            internal Pose(float point,float age,float recovery,float hold,float accent)
+            {
+                this=default;
+                row=2;this.point=point;this.age=age;this.recovery=recovery;
+                this.hold=hold;this.accent=accent;
+                normalized=ReleasePhase(age);
+            }
+            float ReleasePhase(float time)
+            {
+                // Carry the barrel kick or blade sweep across the planted
+                // frames. A short burst here used to skip most recoil keys.
+                float left=1-Mathf.InverseLerp(hold,recovery,time);
+                float early=Mathf.Clamp01((time-hold)/Mathf.Min(.12f,recovery*.45f));
+                return 1-(1-point)*left*left*(1-accent*early*(2-early));
+            }
             public float At(float elapsed)
             {
+                if(recovery>0)return ReleasePhase(age+Mathf.Max(0,elapsed));
                 float phase=normalized+Mathf.Max(0,elapsed)*speed;
                 return loop?Mathf.Repeat(phase,1):Mathf.Min(limit,phase);
             }
@@ -89,7 +110,7 @@ namespace AshLan
         float lastTime=float.NegativeInfinity,actionStart,actionDuration,locomotionStart,deathTime;
         bool alive,eventWindup,stunned;
         float stunStart;
-        int aimedAttack;
+        int aimedAttack,contactAttack;
         bool attackLeft;
 
         // A client can join mid-swing or skip the opening event. Use only
@@ -116,12 +137,38 @@ namespace AshLan
         float hitTime=float.NegativeInfinity;
         float texasCancel=float.NegativeInfinity;
         const float HitSeconds=.16f;
+        const float TickTolerance=.001f;
         public float HitIntensity(float time) => alive?Mathf.Clamp01(1-(time-hitTime)/HitSeconds):0;
+
+        // A LAN guest can start walking between two snapshots. Remember the
+        // interrupted swing so a stop or late hit cannot replay its recovery.
+        internal bool BeginPredictedStep(Unit unit)
+        {
+            if(unit.attack188?.phase=="recovery")interruptedAttack=unit.attack188.id;
+            else if(unit.hero=="kaltsit" && actionRow==2){actionRow=-1;eventWindup=false;}
+            else return false;
+            return true;
+        }
+
+        static Pose Windup(Unit unit,AttackMotion188 swing,float point,float now)
+        {
+            // These two Attack_Loop clips fire on key zero. Their draw is at
+            // the end of the loop. Hold the last drawn key until confirmation.
+            bool draw=point<1f/24 && (unit.hero=="typhon" || unit.hero=="schwarz");
+            float start=draw?2f/3:0,limit=draw?1:point;
+            float t=Mathf.InverseLerp(swing.startedAt,swing.launchAt,now);
+            return new Pose(2,Mathf.Lerp(start,limit,t),
+                (limit-start)/Mathf.Max(.001f,swing.launchAt-swing.startedAt),limit);
+        }
 
         public void Reset()
         {
             texasCancel=float.NegativeInfinity;
-            lastTime=hitTime=float.NegativeInfinity;aimedAttack=lastEvent=interruptedAttack=0;actionRow=lastLocomotion=-1;alive=eventWindup=stunned=false;
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            Reset257();
+#endif
+            lastTime=hitTime=float.NegativeInfinity;aimedAttack=contactAttack=lastEvent=interruptedAttack=0;actionRow=lastLocomotion=-1;alive=eventWindup=stunned=false;
         }
 
         public Pose Sample(Unit unit,CombatEvent[] events,float now,float[] durations,float attackPoint,
@@ -131,8 +178,10 @@ namespace AshLan
             bool first=float.IsNegativeInfinity(lastTime),revived=!first && !alive && unit.alive;
             if(!unit.alive && (first || alive))
                 deathTime=first?now-durations[6]:now;
-            if(revived){aimedAttack=0;actionRow=lastLocomotion=-1;hitTime=float.NegativeInfinity;eventWindup=false;interruptedAttack=0;}
+            if(revived){aimedAttack=contactAttack=0;actionRow=lastLocomotion=-1;hitTime=float.NegativeInfinity;eventWindup=false;interruptedAttack=0;}
             alive=unit.alive;
+            var attack=unit.attack188;
+            float point=attackPoint>0 && attackPoint<1?attackPoint:.35f;
             // A new actor or a replay seek still reads all visible events.
             int firstEvent=lastEvent>=prefixSequence?prefixCount:0;
             for(int i=firstEvent;events!=null && i<events.Length;i++)
@@ -143,6 +192,23 @@ namespace AshLan
                 if(!alive && e.to==unit.id && e.type=="heroKill36"){deathTime=e.time;continue;}
                 if(alive && e.to==unit.id && e.type=="hit" && e.n>0 && (!revived || e.time>lastTime))hitTime=e.time;
                 if(e.from!=unit.id || !alive || revived && e.time<=lastTime)continue;
+                // A later projectile impact must not rewind the shooter's recoil.
+                if(e.type=="hit" && e.attackLaunched188 && e.attack188Id>0 && (e.n>0 || e.absorbed171>0) &&
+                    e.attack188Id==attack?.id && Mathf.Abs(e.time-attack.launchAt)<TickTolerance)
+                    contactAttack=e.attack188Id;
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(tuned257) {
+                    MotionEvent257(unit,e);
+                    if(unit.hero=="nearl2" && e.type=="operator167" && e.action=="rArrival")
+                    {
+                        // Use the landing/recovery portion at arrival, never while only the warning is visible.
+                        actionRow=5;actionDuration=.76f;actionStart=e.time-.27f;
+                        eventWindup=false;lastLocomotion=-1;
+                        continue;
+                    }
+                }
+#endif
                 if(unit.hero=="texas2" && e.type=="texas193" && e.phase=="cancel" && e.slot==0)
                     texasCancel=e.time;
                 int slot=e.type=="skill"?e.slot:SkillEventRouter.SpecialCastSlot(e);
@@ -154,6 +220,21 @@ namespace AshLan
                     // rigs, and Talulah uses the same swing as her charged Q.
                     actionRow=slot!=3?3+slot:unit.hero=="talulah"?3:7;
                     actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(tuned257 && unit.hero=="schwarz" && slot==1)actionDuration=Mathf.Max(.43f,actionDuration);
+#endif
+                }
+                else if(unit.hero=="kaltsit" && e.type=="kaltsit201" && e.action=="healStart" && e.windup>0)
+                {
+                    // This basic heals an ally and has its own cancellable clock.
+                    actionRow=2;actionStart=e.time;actionDuration=e.windup/point;
+                    eventWindup=true;
+                }
+                else if(unit.hero=="kaltsit" && e.type=="kaltsit201" && e.action=="healHit")
+                {
+                    actionRow=2;eventWindup=false;
+                    actionDuration=.20f/(1-point);
+                    actionStart=e.time-point*actionDuration;
                 }
                 else if(e.type=="attack" && e.attack188Id==0)
                 {
@@ -177,22 +258,52 @@ namespace AshLan
             lastTime=now;
             if(alive && unit.stun>0 && !stunned)stunStart=now;
             stunned=alive && unit.stun>0;
-            if(!alive){actionRow=-1;return Once(6,now-deathTime,durations[6]);}
+            if(!alive){actionRow=-1;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(tuned257)Reset257();
+#endif
+                return Once(6,now-deathTime,durations[6]);}
 
             // An interrupted cast may still be in a seek frame's event window.
             var logos=unit.logos195;
             if(unit.hero=="logos" && logos?.life>0 && actionRow>=3 && !logos.Active(actionRow-3))actionRow=-1;
-            var attack=unit.attack188;
             // Explicit pursuit can advance a hero while the snapshot still says
             // idle and carries the previous attack's recovery. Never replace a
             // fresh windup, an active cast or a timed skill with inferred steps.
             bool protectedAction=(attack?.phase=="windup" && now<attack.endAt) ||
                 ((eventWindup || actionRow>=3) && now-actionStart<actionDuration);
-            bool walking=unit.anim=="move" || (travelling && unit.anim=="idle" && !protectedAction);
-            if((walking || unit.stun>0) && attack!=null)interruptedAttack=attack.id;
+            bool walking=unit.anim=="move" || (travelling && !protectedAction &&
+                (unit.anim=="idle" || attack?.phase=="recovery"));
+            bool activeAttack=attack!=null && attack.id!=interruptedAttack &&
+                (attack.phase=="windup" || attack.phase=="recovery") && now>=attack.startedAt && now<attack.endAt;
+            // A queued direction can already set the move flag on the launch
+            // snapshot. Preserve that planted contact, never a moving recovery.
+            bool planted=activeAttack && (attack.phase=="windup" ||
+                (!travelling && now<=attack.launchAt+TickTolerance));
+            bool skillAfterAttack=activeAttack && actionRow>=3 && actionStart>=attack.startedAt;
+            if(attack!=null && (stunned || skillAfterAttack || (walking && !planted)))interruptedAttack=attack.id;
             var cast=unit.hero=="chen"?unit.chen152?.cast:unit.hero=="swire2"?unit.swire158?.cast:unit.duo149y?.cast;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Loading two cartridges does not immobilise Bagpipe. Let locomotion
+            // drive her feet. Stopping resumes the remaining segment of the same cast.
+            if(tuned257 && walking && unit.hero=="bagpipe" && cast!=null && cast.slot==0)cast=null;
+            if(tuned257 && !stunned && cast!=null && cast.slot>=0 && cast.slot<3 && cast.remaining>0 && cast.duration>0 &&
+               ((unit.hero=="chen" && cast.slot<2) || (unit.hero=="swire2" && cast.slot==0) ||
+                ((unit.hero=="schwarz" || unit.hero=="bagpipe") && cast.slot==1)))
+            {
+                // The skill front is authoritative. Do not squeeze the entire attack + recovery
+                // onto the two windup samples. Keep the same continuous phase across release.
+                float tail=unit.hero=="bagpipe"?.18f:unit.hero=="schwarz"?.19f:cast.slot==0?.21f:.23f;
+                int recovery4=3+cast.slot;
+                actionRow=recovery4;eventWindup=false;lastLocomotion=-1;
+                actionStart=now-Mathf.Max(0,cast.duration-cast.remaining);
+                actionDuration=cast.duration+tail;
+                return Once(recovery4,now-actionStart,actionDuration);
+            }
+#endif
             if(cast!=null && cast.slot>=0 && cast.slot<3 && cast.remaining>0 && cast.duration>0)
             {
+                if(activeAttack && attack.phase=="recovery")interruptedAttack=attack.id;
                 actionRow=-1;lastLocomotion=-1;
                 return Once(3+cast.slot,cast.duration-cast.remaining,cast.duration);
             }
@@ -207,32 +318,63 @@ namespace AshLan
             bool cancelledQ=texas?.slot==0 && texasCancel>=texas.startedAt && now<texas.until;
             if(!cancelledQ && texas!=null && texas.slot>=0 && texas.slot<3 && now>=texas.startedAt && now<texas.until)
             {
+                if(activeAttack && attack.startedAt<=texas.startedAt)interruptedAttack=attack.id;
                 actionRow=lastLocomotion=-1;
                 return Once(3+texas.slot,now-texas.startedAt,texas.until-texas.startedAt);
             }
 
-            if(attack!=null && (attack.phase=="windup" || attack.phase=="recovery") &&
-               attack.id!=interruptedAttack && now>=attack.startedAt && now<attack.endAt &&
-               (actionRow<0 || actionStart<attack.startedAt))
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(tuned257 && !walking && Pose257(unit,now,out Pose frame257))
+            {lastLocomotion=-1;return frame257;}
+#endif
+            if(activeAttack && attack.id!=interruptedAttack && (actionRow<0 || actionStart<attack.startedAt))
             {
-                float point=attackPoint>0 && attackPoint<1?attackPoint:.35f;
-                lastLocomotion=-1;
-                if(now<attack.launchAt)
-                    return new Pose(2,point*Mathf.InverseLerp(attack.startedAt,attack.launchAt,now),
-                        point/Mathf.Max(.001f,attack.launchAt-attack.startedAt),point);
-                return new Pose(2,Mathf.Lerp(point,1,Mathf.InverseLerp(attack.launchAt,attack.endAt,now)),
-                    (1-point)/Mathf.Max(.001f,attack.endAt-attack.launchAt));
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                // Apply the solo contact markers without bypassing release and locomotion.
+                if(tuned257 && unit.hero=="mudrock")point=.455f;
+                if(tuned257 && unit.hero=="ceobe" && unit.power4>0 && attack.launchAt<=attack.startedAt+.001f)
+                    point=.375f;
+#endif
+                if(attack.phase=="windup" || now<attack.launchAt)
+                {
+                    lastLocomotion=-1;
+                    return Windup(unit,attack,point,now);
+                }
+                // The attack interval can be much longer than the action.
+                // Keep older snapshots without a duration on their own clock.
+                float recovery=attack.endAt-attack.launchAt;
+                if(unit.attackDuration153<=0)
+                {
+                    lastLocomotion=-1;
+                    return new Pose(2,Mathf.Lerp(point,1,Mathf.InverseLerp(attack.launchAt,attack.endAt,now)),
+                        (1-point)/Mathf.Max(.001f,recovery));
+                }
+                float windup=attack.launchAt-attack.startedAt;
+                bool quick=windup<=.15f+TickTolerance && !string.IsNullOrEmpty(unit.hero) &&
+                    (string.IsNullOrEmpty(unit.kind) || unit.kind=="hero");
+                recovery=Mathf.Min(recovery,Mathf.Clamp(unit.attackDuration153-windup,quick ? .15f : .09f,.52f));
+                float age=now-attack.launchAt;
+                if(age<recovery)
+                {
+                    lastLocomotion=-1;
+                    bool rifle=unit.hero=="exusiai" || unit.hero=="ray";
+                    bool contact=attack.id>0 && attack.id==contactAttack;
+                    float pause=contact ? Mathf.Min(quick ? .016f : .032f,.16f*recovery) : 0;
+                    if(rifle)pause=.012f;
+                    float accent=quick ? (rifle ? .10f : .16f) : 0;
+                    return new Pose(point,age,recovery,pause,accent);
+                }
             }
-            // A commanded Mon3tr can chase while attacking. Let the short
-            // cast pose start before resuming the follow gait.
+            // Mon3tr has its own cast window while chasing.
             if(walking && !(unit.role=="kaltsit-mon3tr" && actionRow>=3 && now-actionStart<.32f))
             {actionRow=-1;eventWindup=false;}
             if(actionRow>=0 && now-actionStart<actionDuration)
             {
                 lastLocomotion=-1;
                 if(eventWindup)
-                    return new Pose(2,Mathf.Min(attackPoint,(now-actionStart)/Mathf.Max(.01f,actionDuration)),
-                        1/Mathf.Max(.01f,actionDuration),attackPoint);
+                    return new Pose(2,Mathf.Min(point,(now-actionStart)/Mathf.Max(.01f,actionDuration)),
+                        1/Mathf.Max(.01f,actionDuration),point);
                 return Once(actionRow,now-actionStart,actionDuration);
             }
             bool legacyAttack=!cancelledQ && unit.anim=="attack" && (attack==null || attack.id==0);

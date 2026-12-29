@@ -27,6 +27,164 @@ test('embedded and LAN builds load the same core',()=>{
     assert.equal(asset('Match/Core.bytes'),fs.readFileSync(path.join(root,'game/lan-core.cjs'),'utf8'));
 });
 
+// Exercise the exact order sequence from LocalPlay and MobileAttacks. A walk
+// in the preceding tick and a turn before the next tick are both important.
+function walkingAttack(remote,hero='chen'){
+    const g=engine(true),dt=remote ? .025 : .05;
+    const seats=[{id:'local',team:'A',hero},{id:'guest',team:'E',hero}];
+    const options={map:'prts-duel149h',team:'A',hero,seats};
+    if(remote)g.ashBeginRoom(options);else g.ashBeginSolo87(options);
+    const match=vm.runInContext('battle',g);
+    const me=match.players.find(p=>p.id===(remote?'guest':'local'));
+    const enemy=match.players.find(p=>p.team!==me.team);
+    match.t=20;match.wave=1e9;
+    Object.assign(me,{x:0,z:0,cd:0});
+    Object.assign(enemy,{x:3,z:0});
+    let sequence=0;
+    const send=order=>remote?g.ashRemoteOrder({player:me.id,order,sequence:++sequence}):g.ashOrder(order);
+    const step=(count=1)=>{for(let i=0;i<count;i++)g.ashLocalTick();};
+    const fire=(resumeMove=true)=>send({type:'attack',action:'cursorAttack',resumeMove,
+        target:enemy.id,p:{x:enemy.x,z:enemy.z}});
+    const move=(x,stick=false)=>send({type:stick?'move':'moveTo',x,z:0});
+    return {match,me,enemy,step,fire,move,dt,send};
+}
+
+for(const remote of [false,true]){
+    const mode=remote?'40 Hz guest':'20 Hz solo';
+    test(mode+' starts A on the walking frame, then takes the last turn exactly once',()=>{
+        for(const stick of [false,true]){
+            const {match,me,enemy,step,fire,move,dt}=walkingAttack(remote,stick?'exusiai':'chen');
+            assert.equal(move(stick?1:8,stick),'ok');
+            step();
+            const x=me.x,started=match.t,hp=enemy.hp;
+            assert.ok(x>0);
+            assert.equal(fire(),'ok');
+            assert.equal(me.attack188?.phase,'windup');
+            assert.equal(me.attack188.startedAt,started);
+            assert.equal(move(stick?1:6,stick),'ok');
+            assert.equal(move(stick?-1:-2,stick),'ok');
+            assert.equal(fire(),'rejected','duplicate intent during windup');
+            for(let n=0;n<.5/dt && me.attack188.phase==='windup';n++){
+                step();
+                assert.equal(me.x,x,'moved before release');
+            }
+            assert.equal(me.attack188.phase,'recovery');
+            assert.equal(Math.round((me.attack188.launchAt-started)*1000),100);
+            assert.equal(fire(),'rejected','recovery cannot be skipped');
+            for(let n=1;n<Math.round(.15/dt);n++){
+                step();
+                assert.equal(me.x,x,'feet slipped during follow-through');
+                assert.equal(me.anim,'attack');
+            }
+            step();
+            assert.equal(Math.round((match.t-started)*1000),250);
+            assert.ok(me.x<x && me.anim==='move','missed the first step after follow-through');
+            if(stick)move(0,true);
+            step(Math.ceil((me.atkCd+.25)/dt));
+            assert.ok(enemy.hp<hp);
+            assert.equal(match.events.filter(e=>e.from===me.id && e.type==='attackWindup188').length,1);
+            assert.ok(!me.autoAttackChase200 && !me.pendingAutoAttack199 && !me.explicitAttack194);
+        }
+    });
+    test(mode+' locked attack holds contact then releases the buffered turn',()=>{
+        const {match,me,enemy,step,move,dt,send}=walkingAttack(remote);
+        // Use a clock far from zero to catch one-tick float drift.
+        match.t=130.35;
+        assert.equal(send({type:'attack',target:enemy.id,p:{x:enemy.x,z:enemy.z}}),'ok');
+        if(!me.attack188)step();
+        const swing=me.attack188, x=me.x;
+        assert.equal(swing.phase,'windup');
+        assert.equal(move(-8),'ok');
+        for(let i=0;i<Math.round(.1/dt);i++){
+            assert.equal(swing.phase,'windup');
+            step();
+            assert.equal(me.x,x);
+        }
+        assert.equal(swing.phase,'recovery');
+        assert.ok(Math.abs(swing.launchAt-swing.startedAt-.1)<1e-7);
+        step(Math.round(.15/dt)-1);
+        assert.equal(me.x,x);
+        step();
+        assert.ok(me.x<x);
+        assert.ok(!me.basicOrder && !me.autoAttackChase200);
+        assert.ok(me.cd>0);
+    });
+    test(mode+' steering during recoil replaces the buffered direction or stops it',()=>{
+        for(const direction of [-1,0]){
+            const {me,step,fire,move,dt,match}=walkingAttack(remote,'exusiai');
+            assert.equal(fire(),'ok');
+            move(1,true);
+            step(Math.round(.15/dt));
+            assert.equal(me.attack188.phase,'recovery');
+            assert.equal(me.x,0);
+            const end=me.attack188.endAt;
+            assert.equal(move(direction,true),'ok');
+            step(Math.round(.10/dt)-1);
+            assert.equal(me.x,0);
+            step();
+            assert.equal(Math.sign(me.x),direction);
+            assert.equal(me.attack188.endAt,end);
+            assert.equal(match.events.filter(e=>e.from===me.id && e.type==='attack').length,1);
+        }
+    });
+    test(mode+' resumes the requested path, stops on tap and respects stick release',()=>{
+        for(const input of ['resume','stop','lift']){
+            const {me,step,fire,move,dt}=walkingAttack(remote);
+            const stick=input==='lift';
+            move(stick?1:7,stick);step();
+            const at=me.x;
+            assert.equal(fire(input!=='stop'),'ok');
+            if(stick){move(1,true);move(0,true);}
+            step(Math.ceil(.45/dt));
+            if(input==='resume')assert.ok(me.x>at+.5);
+            else assert.equal(me.x,at);
+            assert.ok(!me.autoAttackChase200 && !me.pendingAutoAttack199 && !me.target);
+        }
+    });
+    test(mode+' refunds an unfired A on target death, never a control interruption',()=>{
+        for(const stunned of [false,true]){
+            const {match,me,enemy,step,fire,move,dt}=walkingAttack(remote);
+            step();
+            assert.equal(fire(),'ok');
+            move(-5);
+            if(stunned)me.stun=.8;
+            else Object.assign(enemy,{hp:0,alive:false,respawn:10});
+            step(Math.ceil(.35/dt));
+            assert.equal(me.attack188.phase,'cancelled');
+            assert.ok(!match.events.some(e=>e.from===me.id && e.attackLaunched188));
+            if(stunned){assert.ok(me.cd>0);assert.equal(me.x,0);}
+            else {assert.equal(me.cd,0);assert.ok(me.x<0);}
+        }
+    });
+}
+
+test('weapon windups scale with attack speed and training can override and restore them',()=>{
+    const g=engine(true);
+    g.ashBeginSolo87({map:forest,hero:'chen',team:'A',training:true});
+    const m=vm.runInContext('battle',g);
+    for(const [hero,ms] of Object.entries({chen:100,eyja:100,wisdel:100,mudrock:100,
+        exusiai:100,ray:100,skadi:150,theresis:150,crownslayer:100})){
+        const actor={hero,atkCd:1/m.c.heroes[hero].base.as};
+        const timing=m.attackTiming194(actor);
+        assert.equal(Math.ceil((timing.windupSeconds-1e-8)/.025)*25,ms,hero);
+        assert.equal(timing.protectSeconds,timing.windupSeconds);
+        assert.ok(m.attackTiming194({...actor,atkCd:.4}).windupSeconds<=.05,hero+' at 2.5 attacks/s');
+        const fast=m.attackTiming194({...actor,atkCd:1/3});
+        assert.ok(fast.windupSeconds>=.025 && fast.windupSeconds<=.05 && fast.windupSeconds<timing.windupSeconds,hero);
+    }
+    const me=m.players.find(p=>p.id==='local');
+    const tune=(op,windupMs,protectMs)=>g.ashOrder({type:'training176',action:'attackTiming194',
+        hero:me.hero,op,windupMs,protectMs});
+    assert.equal(tune('set',225,80),'ok');
+    assert.equal(m.attackTiming194(me).windupSeconds,.225);
+    assert.equal(m.attackTiming194(me).protectSeconds,.08);
+    assert.equal(tune('set',0,40),'ok');
+    assert.equal(m.attackTiming194(me).windupSeconds,.1);
+    assert.equal(m.attackTiming194(me).protectSeconds,.04);
+    assert.equal(tune('reset'),'ok');
+    assert.equal(m.attackTiming194(me).protectSeconds,.1);
+});
+
 test('only the explicit PC solo entry grants short recovery and a secondary melee hit',()=>{
     const g=engine();
     const attack=(solo,dt)=>{

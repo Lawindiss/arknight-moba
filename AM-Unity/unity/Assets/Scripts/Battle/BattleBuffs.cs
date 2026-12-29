@@ -141,26 +141,59 @@ namespace AshLan
             return hovered>=0;
         }
 
+        // In game (including replays), trust the frame. Before deployment use
+        // the selected mode so a room and a local match show the same kit.
+        bool OperatorRulesP0 => localView!=null?localView.balanceP0:
+            playingReplay==null && !options.training && !options.trial && !options.dukeTrial && !options.hexMode &&
+            (options.map=="summoners-rift-14-1" || options.map=="sanctuary-forest-185" && options.grandSanctuary);
+
         string SkillDescription123(ContentEntry hero,int slot)
         {
             string text=hero.skillDescriptions[slot];
+            if(string.IsNullOrEmpty(text))return text;
+            bool standard=OperatorRulesP0;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if(string.IsNullOrEmpty(text) || TouchInterface || playingReplay!=null || room!=null || nativeRoom!=null || connected || !string.IsNullOrEmpty(token))return text;
+            if(!standard && (TouchInterface || playingReplay!=null || room!=null || nativeRoom!=null || connected || !string.IsNullOrEmpty(token)))return text;
+#else
+            if(!standard)return text;
+#endif
             if(hero.id=="dionysus" && slot==0)
                 return text.Replace("距离14","距离16").Replace("长14","长16").Replace("长度14","长度16");
             if(hero.id=="eyja" && slot==2)
                 return "一段 · 淘气包直冲18，沿途造成120/190/260（+85%术强）术伤，眩晕0.75/0.9/1.05秒。停驻5秒，可受击并主动攻击。"
                       +"\n二段 · 存活时可免费骑乘5秒，移速和减伤+25/30/35%（真实伤害除外），仅可移动。火山在半径16内自动攻击10轮，每轮至多4个目标，各受42/58/74（+32%术强）术伤。"
-                      +"\n每轮重选 · 干员＞兵线＞大小龙＞野怪＞召唤物，同类就近，不锁建筑。";
+                      +"\n每轮重选 · 干员＞兵线＞大小龙＞野怪＞召唤物，同类就近，不锁建筑。"
+                      +(standard?"冷却50/47.5/45秒，法力110。":"");
             if(hero.id=="qiubai" && slot==1)
                 return text.Replace("直接命中消耗旧印记并刷新承影。","仅承影位移命中消耗自己的落英印记并刷新承影。普攻和其他技能保留印记。");
             if(hero.id=="nearl2")
             {
                 if(slot==0)return text.Replace("70/100/130/160/190","80/110/140/170/200").Replace("9/8.5/8/7.5/7秒","8.5/8/7.5/7/6.5秒");
                 if(slot==1)return text.Replace("100/140/180/220/260","110/150/190/230/270").Replace("22/21/20/19/18秒","20/19/18/17/16秒");
-                if(slot==2)return text.Replace("全图选择","施放时从战绩面板选择").Replace("25%最大生命护盾","28%最大生命护盾").Replace("120/105/90秒","110/95/80秒");
+                if(slot==2)
+                {
+                    text=text.Replace("全图选择","施放时从战绩面板选择").Replace("120/105/90秒","110/95/80秒");
+                    if(!standard)return text.Replace("25%最大生命护盾","28%最大生命护盾");
+                    return hero.nearlShieldP0>0?text.Replace("25%最大生命护盾",Mathf.RoundToInt(100*hero.nearlShieldP0)+"%最大生命护盾"):text;
+                }
             }
-#endif
+            if(!standard)return text;
+            if(hero.id=="typhon" && slot==2)
+                return text.Replace("每发主目标至少眩晕0.4秒","重弹按强化普攻结算。主目标基础眩晕0.4秒，受韧性影响，建筑免控");
+            if(hero.id=="silence2" && slot==0)
+                return text.Replace("需要普攻指令，空A不恢复、移动时不普攻。","站定自动治疗受伤友方干员（含自身），普攻可指定目标，移动时暂停。");
+            if(hero.id=="viviana")
+                return text.Replace("10/15/20/25/30+7%","12/18/24/30/36+8%")
+                    .Replace("60/85/110/135/160+35%","70/100/130/160/190+40%")
+                    .Replace("20/24/28/32/36+50%","24/29/34/39/44+58%")
+                    .Replace("200/300/400+80%","230/345/460+90%");
+            if(hero.id=="crownslayer")
+                return text.Replace("24/28/32/36/40＋35%","28/33/38/43/48＋40%")
+                    .Replace("70/100/130/160/190＋80%","80/115/150/185/220＋90%")
+                    .Replace("15/20/25/30/35＋15%","18/23/28/33/38＋16%")
+                    .Replace("80/85/90/95/100%攻击力＋65%","85/90/95/100/105%攻击力＋73%")
+                    .Replace("200/350/500＋125%","230/400/570＋140%")
+                    .Replace("20/40/60/80/100＋75/85/95/105/115%攻击力＋35%","23/46/69/92/115＋80/90/100/110/120%攻击力＋40%");
             return text;
         }
 
@@ -179,6 +212,8 @@ namespace AshLan
             {
                 title=info.name;
                 body=info.detail.Replace("{v}",buff.value.ToString("0.#"));
+                if(OperatorRulesP0 && buff.key=="bossSami")body="施加的常规控制时间增加 15%，受到的常规控制时间缩短 20%。";
+                if(OperatorRulesP0 && buff.key=="tenacity23")body="受到的常规控制时间缩短 20%，不影响击飞、强制位移或施法自锁。";
             }
             else return;
             if(buff.stacks>0)title+="  ×"+buff.stacks;

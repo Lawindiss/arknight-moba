@@ -34,7 +34,7 @@ namespace AshLan
             try
             {
                 foreach (bool remote in new[] { false, true })
-                foreach (string scenario in new[] { "turn", "release", "hold", "overlap" })
+                foreach (string scenario in new[] { "turn", "release", "hold", "cursor", "overlap" })
                 {
                     bool overlap = scenario == "overlap";
                     var player = new MatchOptions { team = "A", hero = overlap ? "wisdel" : "chen", training = true };
@@ -71,7 +71,7 @@ namespace AshLan
                         guest.Ready();
                         Wait(() => host.Seats.Length == 2 && host.CanStart);
                         hostOptions.seats = host.Seats;
-                        engine.Begin(hostOptions);
+                        engine.BeginRoom(hostOptions);
                         host.StartMatch();
                         Wait(() => guest.Playing);
                     }
@@ -118,12 +118,18 @@ namespace AshLan
                         Probe("u.x=p.x;u.z=p.z;u.home={x:u.x,z:u.z};");
                         Step(0);
                         Submit(AutoAttack);
-                        Step(6);
+                        // At zero distance the projectile is live for exactly
+                        // its release tick. Observe the actual swing at 20/40 Hz.
+                        for(int tick=0;tick<16;tick++)
+                        {
+                            Step(1);
+                            if(Me().attack188?.phase=="recovery")break;
+                        }
                         Expect("u.x===p.x&&u.z===p.z&&battle.ewProjectiles195.some(q=>q.alive&&q.actor===p.id&&q.toID===u.id)&&!hits().length",
                             "shot at zero distance");
                         Probe("Object.assign(u,battle.nav.resolve(30,30));u.home={x:u.x,z:u.z};");
                         Expect("!battle.visible('A',u)", "target must leave team vision");
-                        Step(43);
+                        Step((remote?88:44)-1);
                         Expect("!hits().length", "impact before flight time");
                         Step(1);
                         Expect("hits()[0]?.n===92&&battle.events.filter(e=>e.type==='ew195'&&e.from===p.id&&e.action==='hit'&&e.target===u.id).length===1",
@@ -141,27 +147,55 @@ namespace AshLan
                         Step(1);
                         movement.AfterTick();
                         float start = Me().x;
-                        Submit(AutoAttack);
-                        Expect("p.pendingAutoAttack199?.target===u.id", "missing queued attack");
-                        if (scenario == "turn") Stick(-1, .05f);
+                        if(scenario=="cursor")
+                        {
+                            var dummy=Array.Find(localView.units,u=>u.trainingDummy176);
+                            Check(dummy!=null,"missing target for walking A");
+                            Submit(()=>AttackTarget(dummy,true));
+                            Stick(-1,.05f);
+                            Expect("p.attack188?.phase==='windup' && p.attack188.cursorShot && !p.pendingAutoAttack199",
+                                "ready walking A must start before the turn");
+                            for(int tick=0;tick<16;tick++)
+                            {
+                                Step(1);
+                                movement.AfterTick();
+                                Check(Mathf.Abs(Me().x-start)<.01f,"moved before release");
+                                if(Me().attack188?.phase=="recovery")break;
+                            }
+                            Expect("hits().length===1 && !p.autoAttackChase200 && Math.abs(p.attack188.launchAt-p.attack188.startedAt-.1)<1e-7",
+                                "one hit at 100 ms before turning");
+                            Step(remote?5:2);
+                            Check(Mathf.Abs(Me().x-start)<.01f,"retreat cut off follow-through");
+                            Step(1);
+                            Check(Me().x<start-.01f,"retreat missed the first free tick");
+                            Stick(0,.4f);
+                            Step(8);
+                            Expect("hits().length===1 && hits()[0].n===88 && !p.pendingAutoAttack199","walking damage");
+                        }
                         else
                         {
-                            Stick(1, .11f);
-                            Stick(0, .12f);
-                            Expect("p.pendingAutoAttack199?.target===u.id", "repeat or release cancelled attack");
-                            if (scenario == "release") Stick(1, .13f);
+                            Submit(AutoAttack);
+                            Expect("p.pendingAutoAttack199?.target===u.id", "missing queued attack");
+                            if (scenario == "turn") Stick(-1, .05f);
+                            else
+                            {
+                                Stick(1, .11f);
+                                Stick(0, .12f);
+                                Expect("p.pendingAutoAttack199?.target===u.id", "repeat or release cancelled attack");
+                                if (scenario == "release") Stick(1, .13f);
+                            }
+                            Step(1);
+                            if (scenario == "hold")
+                                Expect("p.attack188?.phase==='windup'", "release must keep buffered attack");
+                            else
+                            {
+                                Expect("!p.pendingAutoAttack199&&!p.autoAttackChase200&&!p.basicOrder&&!p.attack188", "fresh movement");
+                                Check((Me().x - start) * (scenario == "turn" ? -1 : 1) > 0, "movement direction");
+                            }
+                            Step(10);
+                            Expect(scenario == "hold" ? "hits().length===1&&hits()[0].n===88" :
+                                "!hits().length&&!battle.events.some(e=>e.type==='attackWindup188'&&e.from===p.id)", "damage");
                         }
-                        Step(1);
-                        if (scenario == "hold")
-                            Expect("p.attack188?.phase==='windup'", "release must keep buffered attack");
-                        else
-                        {
-                            Expect("!p.pendingAutoAttack199&&!p.autoAttackChase200&&!p.basicOrder&&!p.attack188", "fresh movement");
-                            Check((Me().x - start) * (scenario == "turn" ? -1 : 1) > 0, "movement direction");
-                        }
-                        Step(10);
-                        Expect(scenario == "hold" ? "hits().length===1&&hits()[0].n===88" :
-                            "!hits().length&&!battle.events.some(e=>e.type==='attackWindup188'&&e.from===p.id)", "damage");
                     }
                     string events = Probe("return JSON.stringify(hits().map(e=>[e.id,Math.round(e.time*20),e.n]));");
                     Debug.Log($"COMBAT_PARITY route={(remote ? "tcp" : "local")} case={scenario} hits={events}");

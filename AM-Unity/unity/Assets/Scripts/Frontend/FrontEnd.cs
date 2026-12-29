@@ -101,6 +101,27 @@ namespace AshLan
                 }).ToArray(),
                 heroes = heroIds.Select(id => {
                     var h = rules.GetHero(id);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    // UNITY-FEEDBACK-257E/E-A. GetHero returns a copy, never mutate the shared catalog.
+                    if (!(h["recommendedBuild149m"] is JArray preset257E) || preset257E.Count==0)
+                    {
+                        string peer257E=null;
+                        switch(id)
+                        {
+                            case "jian": peer257E="chen"; break;
+                            case "talulah": peer257E="surtr"; break;
+                            case "kaltsit": peer257E="mon3tr"; break;
+                            case "qiubai": peer257E="chen"; break;
+                            case "hellagur": peer257E="chen"; break;
+                            case "chongyue": peer257E="chen"; break;
+                            case "crownslayer": peer257E="mlynar"; break;
+                        }
+                        if (peer257E!=null && rules.HeroIds.Contains(peer257E) &&
+                            rules.GetHero(peer257E)["recommendedBuild149m"] is JArray plan257E &&
+                            plan257E.Count==6 && plan257E.Values<string>().All(it=>it!=null && names.ContainsKey(it)))
+                            h["recommendedBuild149m"]=plan257E.DeepClone();
+                    }
+#endif
                     string role = cards.TryGetValue(id, out var card) ? (string)card["role"] : null;
                     var build = ((h["recommendedBuild149m"] ?? (id=="theresis" ? rules.GetHero("chen")["recommendedBuild149m"] : null)) as JArray
                         ?? new JArray()).Values<string>().ToArray();
@@ -119,6 +140,7 @@ namespace AshLan
                         };
                     }
                     var entry = Card(h);
+                    if(id=="nearl2")entry.nearlShieldP0=(float?)h["mechanics167"]?["r"]?["shield"]??0;
                     entry.art = id;
                     if (h["extraSkill202"] is JObject extra)
                     {

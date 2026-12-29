@@ -51,7 +51,8 @@ namespace AshLan
         public Rect Shop=>Mini.yMax+78<Pad.y-16*scale
             ?new Rect(Mini.x,Mini.yMax+21,62,46):new Rect(Zoom.x,Follow.yMax+6,62,46);
         public Rect Menu=>new Rect(Safe.xMax-56,Safe.y+6,50,36);
-        public Rect Signal=>new Rect(Safe.xMax-54,Safe.y+52,46,46);
+        public static Rect SignalButton(Rect safe)=>new Rect(safe.xMax-54,safe.y+52,46,46);
+        public Rect Signal=>SignalButton(Safe);
         public Rect Expand=>new Rect(Menu.x-68,Menu.y,62,36);
         public Rect Score=>new Rect(Safe.center.x-80,Menu.y,160,33);
         public bool PanelButton(Vector2 p)=>Shop.Contains(p) || Reinforce.Contains(p) || Menu.Contains(p) ||
@@ -87,6 +88,16 @@ namespace AshLan
         {
             var r=Skill(slot);
             return Centered(r.center+new Vector2(-30,-27)*scale,28*scale);
+        }
+
+        public Rect Portrait(int slot)
+        {
+            float size=46*scale;
+            // Above the skill arc, leaving room on the right for signals.
+            // The compact duel viewport has no score or menu in this row.
+            float y=Mathf.Min(Dock.y-283*scale,Mathf.Max(Safe.y+49+size*.5f,Dock.y-312*scale));
+            float right=y-size*.5f<Safe.y+43 && Dock.width==0?153:86;
+            return Centered(new Vector2(Safe.xMax-right-slot*53*scale,y),size);
         }
 
         public bool StickZone(Vector2 p)
@@ -150,6 +161,8 @@ namespace AshLan
     {
         const float DragThreshold=10,AimRange=52;
         int moveId=-1,skillId=-1,attackId=-1,mapId=-1,panId=-1;
+        int portraitId=-1;
+        public string PressedPortrait {get;private set;}
         const float MapHoldTime=.3f;
         float holdStart;
         bool mapDrag,mapWheel;
@@ -161,7 +174,7 @@ namespace AshLan
         public Vector2 PanDelta {get;private set;}
         public bool Panning {get;private set;}
         Vector2 attackOrigin;
-        float lastStickSample,lastSkillSample,skillPressedAt;
+        float lastStickSample,lastSkillSample,lastAttackSample,skillPressedAt;
         const float QuickTapWindow=.22f;
         public bool QuickAim=>CapturingSkill && !dragged && Time.unscaledTime-skillPressedAt<=QuickTapWindow;
         public bool QuickTap {get;private set;}
@@ -186,6 +199,8 @@ namespace AshLan
         bool dragged,waitForRelease;
         public Vector2 Move {get;private set;}
         public Vector2 Point {get;private set;}
+        bool wardPressP0;
+        internal Vector2? FieldPreviewP0=>wardPressP0 && panId>=0?panStart:(Vector2?)null;
         public Vector2 Delta {get;private set;}
         public int Slot {get;private set;}
         public bool Dragging=>skillId>=0 && dragged;
@@ -199,6 +214,7 @@ namespace AshLan
         public void Reset(bool wait=false)
         {
             moveId=mapId=-1;
+            DropPortrait();
             DropPan();
             DropSkill();
             ReleaseAttack();NewStick=false;
@@ -236,7 +252,7 @@ namespace AshLan
         // A real lift, cancellation, reused id or empty input wins immediately.
         bool ButtonTransition(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,int skillCount)
         {
-            bool active=Attacking;
+            bool active=Attacking || portraitId>=0;
             for(int i=0;i<count;i++)
             {
                 var t=touches[i];
@@ -336,8 +352,28 @@ namespace AshLan
         void DropPan()
         {
             panId=-1;
+            wardPressP0=false;
             Panning=false;
             PanDelta=Vector2.zero;
+        }
+
+        // Placement consumes only the field finger. The other thumb can keep
+        // moving. Drag to inspect the projected position, release to commit.
+        MobileAction TrackWardP0(MobileBattleLayout layout,BattleTouch[] touches,int count)
+        {
+            int i=Find(touches,count,panId);
+            if(i<0 || touches[i].phase==TouchPhase.Canceled)
+            {
+                DropPan();
+                return MobileAction.Cancel;
+            }
+            panStart=touches[i].point;
+            if(touches[i].phase!=TouchPhase.Ended)return MobileAction.None;
+            Point=panStart;
+            DropPan();
+            return !layout.Safe.Contains(Point) || MobileBattleLayout.Inside(layout.Cancel,Point) ||
+                layout.Mini.Contains(Point) || layout.Dock.Contains(Point)
+                ?MobileAction.Cancel:MobileAction.Field;
         }
 
         // Wait for release to distinguish an enemy tap from a camera drag.
@@ -385,8 +421,41 @@ namespace AshLan
             return MobileAction.Minimap;
         }
 
+        void DropPortrait()
+        {
+            portraitId=-1;
+            PressedPortrait=null;
+        }
+
+        // This finger is independent of the joystick and a held attack. A
+        // disappearing enemy must not transfer the tap to its replacement.
+        void TrackPortrait(MobileBattleLayout layout,BattleTouch[] touches,int count,Battlefield.PortraitTargets targets)
+        {
+            if(targets==null){DropPortrait();return;}
+            if(portraitId>=0)
+            {
+                int index=Find(touches,count,portraitId);
+                if(index>=0 && touches[index].phase!=TouchPhase.Canceled && targets.Hit(layout,touches[index].point)==PressedPortrait)
+                {
+                    if(touches[index].phase!=TouchPhase.Ended)return;
+                    targets.Toggle(PressedPortrait);
+                }
+                DropPortrait();
+            }
+            for(int i=0;i<count;i++)
+            {
+                var t=touches[i];
+                if(t.phase!=TouchPhase.Began || !layout.Safe.Contains(t.point))continue;
+                var enemy=targets.Hit(layout,t.point);
+                if(enemy==null)continue;
+                portraitId=t.id;
+                PressedPortrait=enemy;
+                break;
+            }
+        }
+
         MobileAction ReadButtons(MobileBattleLayout layout,BattleTouch[] touches,int count,bool extended,bool learn,int skillCount,bool allowPan,
-            bool allowPings,float now)
+            bool allowPings,float now,bool attackGestures,Battlefield.PortraitTargets portraits)
         {
             int map=Find(touches,count,mapId);
             if(map>=0 && touches[map].phase!=TouchPhase.Canceled &&
@@ -394,12 +463,19 @@ namespace AshLan
             mapId=-1;
             int held=Find(touches,count,attackId);
             AttackStarted=false;
+            // A joystick update can arrive without the other thumb for one
+            // frame. Keep its capture but never shoot from a missing sample.
+            if(attackGestures && held<0 && Attacking && now-lastAttackSample<SampleGrace &&
+                count==1 && (touches[0].id==portraitId && portraitId!=attackId ||
+                touches[0].id==moveId && (touches[0].phase==TouchPhase.Moved || touches[0].phase==TouchPhase.Stationary)))
+                return MobileAction.None;
             if(held<0 || touches[held].phase==TouchPhase.Canceled)ReleaseAttack();
             else
             {
+                lastAttackSample=now;
                 var t=touches[held];
                 AttackDrag=t.point-attackOrigin;
-                if(extended && AttackKind==0)
+                if(attackGestures && AttackKind==0)
                 {
                     AttackAiming|=AttackDrag.sqrMagnitude>=12*12;
                     AttackCancel=!layout.Safe.Contains(t.point) || layout.Cancel.Contains(t.point) ||
@@ -419,6 +495,7 @@ namespace AshLan
                 var p=touch.point;
                 if(touch.phase!=TouchPhase.Began || !layout.Safe.Contains(p) || layout.Dock.Contains(p) ||
                     layout.StickZone(p))continue;
+                if(touch.id==portraitId || portraits?.Hit(layout,p)!=null)continue;
                 if(layout.Zoom.Contains(p))return MobileAction.Zoom;
                 if(layout.Follow.Contains(p))return MobileAction.Follow;
                 bool signal=allowPings && layout.Signal.Contains(p);
@@ -450,10 +527,10 @@ namespace AshLan
                     ReleaseAttack();
                     AttackStarted=true;
                     AttackKind=button;
-                    attackId=touch.id;attackOrigin=p;
+                    attackId=touch.id;attackOrigin=p;lastAttackSample=now;
                     next=MobileAction.Attack;continue;
                 }
-                if(extended && (Attacking || AttackReleased))continue;
+                if(attackGestures && (Attacking || AttackReleased))continue;
                 if(allowPan)
                 {
                     if(panId<0){panId=touch.id;panStart=panLast=p;}
@@ -462,7 +539,7 @@ namespace AshLan
                 if(next==MobileAction.None){next=MobileAction.Field;Point=p;}
             }
             if(next==MobileAction.Field)ReleaseAttack();
-            return next==MobileAction.None && (Attacking || AttackReleased) && extended?MobileAction.Attack:next;
+            return next==MobileAction.None && (Attacking || AttackReleased) && attackGestures?MobileAction.Attack:next;
         }
 
         MobileAction TrackSkill(MobileBattleLayout layout,BattleTouch[] touches,int count,float now)
@@ -503,7 +580,7 @@ namespace AshLan
             return CanCast(layout)?MobileAction.Cast:MobileAction.Cancel;
         }
 
-        public MobileAction Read(MobileBattleLayout layout,BattleTouch[] touches,int count,bool aimed,int skillCount=3,bool extended=false,bool learn=false,float? sampleTime=null,bool allowPan=false,bool allowPings=false)
+        public MobileAction Read(MobileBattleLayout layout,BattleTouch[] touches,int count,bool aimed,int skillCount=3,bool extended=false,bool learn=false,float? sampleTime=null,bool allowPan=false,bool allowPings=false,bool attackGestures=false,bool wardPreviewP0=false,Battlefield.PortraitTargets portraits=null)
         {
             QuickTap=false;
             float now=sampleTime??Time.unscaledTime;
@@ -514,12 +591,17 @@ namespace AshLan
                 // require the other thumb to lift first.
                 return ReadSkillPress(layout,touches,count,skillCount,extended,learn,now);
             }
+            if(aimed || CapturingSkill || Attacking && AttackAiming)portraits=null;
+            TrackPortrait(layout,touches,count,portraits);
             ReadStick(layout,touches,count,extended,now,skillCount);
-            if(aimed || skillId>=0 || !allowPan || panId>=0 && Find(touches,count,panId)<0)DropPan();
+            wardPreviewP0&=aimed && allowPan;
+            if((aimed && !wardPreviewP0) || wardPressP0!=wardPreviewP0 || skillId>=0 || !allowPan ||
+                !wardPreviewP0 && panId>=0 && Find(touches,count,panId)<0)DropPan();
             if(aimed)
                 for(int i=0;i<count;i++)
                     if(touches[i].phase==TouchPhase.Began && MobileBattleLayout.Inside(layout.Cancel,touches[i].point))
                     {
+                        DropPan();
                         DropSkill();
                         return MobileAction.Cancel;
                     }
@@ -528,8 +610,16 @@ namespace AshLan
             if(press!=MobileAction.None)return press;
 
             bool tracking=panId>=0;
-            var action=ReadButtons(layout,touches,count,extended,learn,skillCount,allowPan && !aimed,allowPings && !aimed,now);
+            // Practice has the main attack button but no last-hit, tower or utility buttons.
+            var action=ReadButtons(layout,touches,count,extended,learn,skillCount,allowPan && (!aimed || wardPreviewP0),allowPings && !aimed,now,extended || attackGestures,portraits);
             if(action!=MobileAction.None)DropPan();
+            else if(wardPreviewP0 && panId>=0)
+            {
+                wardPressP0=true;
+                // Find intentionally ignores Began so a recycled finger ID
+                // cannot finish an older gesture. ReadButtons captured it now.
+                return tracking?TrackWardP0(layout,touches,count):MobileAction.None;
+            }
             else if(tracking)return TrackPan(touches,count);
             return action;
         }

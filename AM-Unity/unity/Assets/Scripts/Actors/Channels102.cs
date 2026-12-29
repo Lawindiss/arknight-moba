@@ -103,6 +103,9 @@ namespace AshLan
                         new Vector4(5,.12f+age*.81f,0,1.86f),ink,fixedOrder:-39);
                     return;
                 }
+                if(!ElementWater(at,radius,age,f.end-f.start-age,friendly))
+                {
+                Undertow257(at,radius,age,f.end-f.start-age,friendly);
                 float turn=age*2.6f, pulse=Mathf.Repeat(age,1.5f)/1.5f;
                 float surge=Mathf.SmoothStep(0,1,Mathf.Clamp01((pulse-.73f)*3.71f));
                 pool.Draw(at,Horizontal,Vector2.one*(2.26f*radius),
@@ -119,9 +122,12 @@ namespace AshLan
                     pool.Draw(at,rot,Vector2.one*(radius*(2.30f-1.5f*phase)),
                         new Vector4(4,.39f,1.21f,turn),new Color(.36f,.86f,1,.61f*fade),fixedOrder:-38);
                 }
+                }
             }
             if(f.windup || caster?.hero!="gladiia" || !caster.alive || caster.kind!="hero" || caster.team!=f.team)return;
             var feet=Ground(new Vector2(caster.x,caster.z));
+            if(element!=null && inkSolo124 && FxQuality257D.Level>0 && OnScreen(feet,6))
+                SourceWaveE(8,feet+up124*1.18f,11,age*1.41f,.68f,-26);
             if(OnScreen(feet,3))
                 pool.Draw(feet,Horizontal,Vector2.one*5.4f,new Vector4(8,.28f,0,-age*3.5f),
                     new Color(.43f,.82f,1,.48f),fixedOrder:-37);

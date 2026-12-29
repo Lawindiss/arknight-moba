@@ -1,10 +1,9 @@
-#if UNITY_STANDALONE_WIN
 using UnityEngine;
 
 namespace AshLan
 {
     public partial class Unit { public bool healing128; }
-#if !UNITY_EDITOR
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
     public sealed partial class Battlefield
     {
         internal Unit Patient128(Rect area,Vector2 cursor,Unit me)
@@ -46,4 +45,3 @@ namespace AshLan
     }
 #endif
 }
-#endif

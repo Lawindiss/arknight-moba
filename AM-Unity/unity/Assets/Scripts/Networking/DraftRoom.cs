@@ -100,7 +100,11 @@ namespace AshLan
             BeginLocal();
             if(localView!=null && nativeRoom?.Host==true)
             {
-                string custom=activeMap.GrandSanctuary?JsonUtility.ToJson(new Config{map=activeMap}):
+                // The host has the live walkable brush anchors. Send that
+                // same geometry on both initial join and reconnect.
+                bool deployedMap=activeMap.GrandSanctuary ||
+                    localView.balanceP0 && activeMap.id=="summoners-rift-14-1";
+                string custom=deployedMap?JsonUtility.ToJson(new Config{map=activeMap}):
                     options.map.StartsWith("custom-")?JsonUtility.ToJson(new Config{map=localMatch.Map(options.map)}):null;
                 nativeRoom.StartMatch(custom);nativeRoom.Publish(localMatch);
                 foreach(var player in nativeRoom.Seats)

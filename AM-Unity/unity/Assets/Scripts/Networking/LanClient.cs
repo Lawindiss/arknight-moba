@@ -497,6 +497,11 @@ namespace AshLan
             }
             if (exitClosedFrame == Time.frameCount && Event.current.type != EventType.Layout &&
                 Event.current.type != EventType.Repaint) return;
+#if UNITY_STANDALONE_WIN
+            if(selecting35){Canvas35(DrawContracts35);return;}
+            if(finale257!=null && DrawCrystal257())return;
+            if(report35!=null && !details35 && ink35!=null){Canvas35(DrawResult35);return;}
+#endif
             if (frontTransition || (rulesTraining == null && room == null && localView == null &&
                 nativeRoom == null && draftView == null && rawMap == null && !library && playingReplay == null))
             {
@@ -523,6 +528,9 @@ namespace AshLan
             var pane=onField || touchScore ? new Rect(0,0,width,height) : BattlePanelBounds(width,height);
             if((battlefield?.ChoosingMapPing==true || pingInputFrame==Time.frameCount) &&
                 Event.current.type==EventType.MouseDown)Event.current.Use();
+#if UNITY_STANDALONE_WIN
+            if(onField && localView.contract35!=null)DrawWarnings35(pane);
+#endif
             var prior=GUI.matrix;
             GUI.matrix=prior*Matrix4x4.Translate(new Vector3(pane.x,pane.y,0));
 #if UNITY_STANDALONE_WIN
@@ -542,6 +550,9 @@ namespace AshLan
             }
             if(onField || rulesTraining!=null)battlefield?.DrawMapPingWheel();
             GUI.matrix=prior;
+#if UNITY_STANDALONE_WIN
+            if(details35)BackToReport35(width,height);
+#endif
         }
 
         void OnApplicationQuit(){FinishRecording();}

@@ -42,8 +42,19 @@ namespace AshLan
             var tip=Ground(point)+up124*2.6f;
             float size=Mathf.Min(k.qBright?1.15f:.94f,axis.magnitude*.37f);
             var p=tip-x*(1.5f*size);
-            var accent=k.qBright?Gold:Aqua;
+            var accent=k.qBright?Gold:Sky;
             var d=high124;
+            var flight=library.Flight("logos");
+            var img=SkillLibrary.Resolve(flight);
+            if(img)
+            {
+                float phase=Mathf.Repeat((snapshot.time-shot.start)/flight.duration,1);
+                pool.Draw(tip-x*size,rot,flight.span*size,new Vector4(0,(int)(phase*16),.065f,0),
+                    new Color(1,1,1,.96f),img);
+                d.Band(p-x*(2.7f*size),tip,y*.098f,accent,0,.89f);
+                d.Star(tip,x*.48f,y*.52f,Ice,.92f);
+                return true;
+            }
             d.Light(p-x*(3*size),p,y*.45f,Sea,.5f);
             d.Band(p-x*(3.4f*size),p,y*.13f,accent,0,.85f);
             Quill124(p,x*size,y*size,accent,1,true);
@@ -65,7 +76,8 @@ namespace AshLan
                 var a=feet+side*1.55f+y*(2.46f+.26f*Mathf.Sin(t*4.21f+sign));
                 var v=side*(.72f+.26f*lift)+y*(.43f+.31f*lift);
                 var w=y*.85f-side*.73f;
-                Quill124(a+v*.94f,v*.84f,w*.7f,accent,lift,true);
+                if(!haveScripts)Quill124(a+v*.94f,v*.84f,w*.7f,accent,lift,true);
+                else d.Star(a+v*.86f,v*.31f,w*.43f,k.qBright?Gold:Ice,lift);
                 if(k.qBright || Evolved124(k.caster,0))
                 {
                     d.Gem(a+side*.98f-y*.74f,side*.71f+y*.24f,y*.11f,accent,lift*.86f);
@@ -91,7 +103,7 @@ namespace AshLan
             float charge=Mathf.Repeat(t*2,1);
             float flash=1-Mathf.SmoothStep(0,1,charge*2.82f);
             float wide=Mathf.Clamp01(span/6f);
-            if(span>1.25f)
+            if(span>1.25f && (!haveScripts || !linkTrail))
             {
                 a+=v*Mathf.Min(1.6f,.27f*span);
                 delta=b-a;
@@ -126,7 +138,25 @@ namespace AshLan
             }
             var x=right124;
             var y=up124;
-            float radius=1.55f+flash*.19f;
+            if(haveScripts && linkTrail)
+            {
+                float r=Mathf.SmoothStep(0,1,t/2.5f);
+                // Drive the native trail and the lock pulse from the exact same
+                // projected endpoints, including a change in terrain height.
+                var normal=Vector3.Cross(camera.transform.forward,delta);
+                if(normal.sqrMagnitude>.00001f)
+                {
+                    var face=Quaternion.LookRotation(Vector3.Cross(delta,normal),normal);
+                    var tint=k.caster.team==team?new Color(.69f,.77f,1):new Color(1,.49f,.54f);
+                    pool.Draw((a+b)*.5f,face,new Vector2(delta.magnitude,1.38f+.37f*r),
+                        new Vector4(11,Mathf.Repeat(t*2,1),0,0),tint,linkTrail);
+                    d.Light(a,b,w*(.25f+r*.23f),Sky,.21f+flash*.26f);
+                    d.Band(a,b,w*(.048f+.044f*r),Ice,.81f);
+                }
+                var dot=Vector3.Lerp(a,b,k.eBright?1-charge:charge);
+                d.Star(dot,v*.59f,w*.37f,k.eBright?Gold:Ice,.94f);
+            }
+            float radius=1.35f+flash*.19f;
             for(int j=0;j<4;j++)
             {
                 float angle=Tau124*j/4+t*1.31f;

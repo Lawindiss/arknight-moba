@@ -139,6 +139,12 @@ namespace AshLan
                 if(owner==null || owner.hero!=e.hero || owner.kind!="hero" || Visible(e.to)==null ||
                     !hit && owner.attack188?.id==e.attack188Id && owner.attack188.phase=="cancelled")continue;
                 var start=new Vector2(owner.x,owner.z);
+                // The shooter may already be retreating when a room snapshot
+                // arrives. Anchor a launched shot at its actual public muzzle.
+                if(!hit && !heal && w.Ranged && !string.IsNullOrEmpty(e.projectile195Id))
+                    foreach(var shot in snapshot.flyingProjectiles195??Array.Empty<WorldEffect>())
+                        if(shot.id==e.projectile195Id && shot.owner==e.from && shot.hero==e.hero)
+                        {start=new Vector2(shot.ox,shot.oz);break;}
                 var target=Visible(e.to);
                 var axis=(heal?new Vector2(target.x,target.z):new Vector2(e.x,e.z))-start;
                 if(axis.sqrMagnitude<.01f)axis=owner.face<0?Vector2.left:Vector2.right;
@@ -198,6 +204,15 @@ namespace AshLan
                 if(t<0 || t>=1)continue;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 if(s.dawn){DrawDawn123(s,now-e.time);continue;}
+                if(Own4(e))continue;
+            if(inkSolo124 && WeaponE(s,t,now-e.time))continue;
+                if(inkSolo124 && !s.contact && e.hero=="talulah" && DrawBlade257D(s,t,now))continue;
+                if(inkSolo124 && !s.contact && e.hero=="skadi" && DrawTideEdge257D(s,t,now))continue;
+                if(inkSolo124 && IsVolley257(e.hero))
+                {
+                    if(!s.contact)Muzzle257(s,now-e.time);
+                    continue;
+                }
 #endif
                 var end=s.start+s.axis;
                 // The sprite stands along camera up. World up alone projects
@@ -218,7 +233,16 @@ namespace AshLan
                     if(e.hero=="theresis")tint.a*=.7f;
 #endif
                     var rot=s.contact?camera.transform.rotation:Billboard(s.axis);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(inkSolo124 && FxQuality257D.Level>=1 && s.contact)
+                    {
+                        pool.Draw(at,rot,clip.span*scale,Cell257(t,true),new Color(1,1,1,tint.a),tex);
+                        continue;
+                    }
                     int cell=Mathf.Min(15,(int)(16*t));
+#else
+                    int cell=Mathf.Min(15,(int)(16*t));
+#endif
                     pool.Draw(at,rot,clip.span*scale,new Vector4(0,cell,.064f,0),
                         new Color(1,1,1,tint.a),tex);
                     continue;

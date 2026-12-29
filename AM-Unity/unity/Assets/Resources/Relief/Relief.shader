@@ -9,6 +9,8 @@ Shader "Ash/Diffused terrain" {
         _CourtField ("Camp inlays and canopy contact", 2D) = "black" {}
         _ArcadeLight ("Lantern light",2D) = "black" {}
         _Vision ("Visibility overlay", 2D) = "black" {}
+        [HideInInspector] _CoverMapP0 ("Walkable cover and tower joints", 2D) = "black" {}
+        [HideInInspector] _CoverP0 ("Cover overlay mode", Float) = 0
         _Extent ("Half extents", Vector) = (128,128,0,0)
         _FogEnabled ("Runtime team fog", Float) = 0
         [HideInInspector] _SkyLight ("Ground lighting", Float) = 0
@@ -27,6 +29,8 @@ Shader "Ash/Diffused terrain" {
             #include "../../CityLandmarks/ReedLane.cginc"
             #include "../../CityLandmarks/Horizon.cginc"
             sampler2D _MainTex, _Vision, _GardenMask, _Courses, _CourtField;
+            sampler2D _CoverMapP0;
+            half _CoverP0;
             float4 _Extent;
             sampler2D _District;
             half _Tideworks;
@@ -486,6 +490,19 @@ Shader "Ash/Diffused terrain" {
                     half3 light=lerp(half3(.755,.84,.951),half3(1.094,1.056,1.016),i.color.a);
                     c=c*light+half3(.042,.026,.005)*i.color.a;
                 }
+                #if !defined(_SUNLIT_CANAL)
+                // Terrain and flowerbeds sample the same world-space mask as
+                // the minimap. The existing team fog composites over both.
+                UNITY_BRANCH if(_CoverP0>.5)
+                {
+                    fixed4 cover=tex2D(_CoverMapP0,i.fogUV);
+                    if(_CoverP0>1.5)
+                    {
+                        if(cover.a>.35 && cover.r>=cover.g)clip(-1);
+                    }
+                    else c=lerp(c,cover.rgb,cover.a);
+                }
+                #endif
                 fixed4 fog = tex2D(_Vision,i.fogUV);
                 return fixed4(lerp(c,fog.rgb,fog.a*_FogEnabled),1);
             }

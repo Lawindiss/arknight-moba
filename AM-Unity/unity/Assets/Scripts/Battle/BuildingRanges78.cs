@@ -22,14 +22,38 @@ namespace AshLan
 
         // The public frame is the only source of building coordinates and live ranges.
         internal bool BuildingRing78(Unit u,Unit me,bool hover,Vector3 point,out Color color)
+            =>BuildingRingState78(current,u,me,ShowAllBuildingRanges78,hover,point,out color,out _);
+
+        // Both renderers use this frame alone for P0. A projectile can outlive
+        // a range exit or retarget, and can be slowed or cleared in flight.
+        internal static bool BuildingRingState78(Snapshot view,Unit u,Unit me,bool showAll,
+            bool hover,Vector3 point,out Color color,out float incomingAge)
         {
             color=default;
+            incomingAge=-1f;
             if(u==null || me==null || !u.alive || !(u.hp>0) || !(u.range>0) ||
                 float.IsInfinity(u.range) || (u.kind!="tower" && u.kind!="base"))return false;
+            bool hostile=u.team!=me.team;
+            if(hostile && view?.balanceP0==true && me.alive && !string.IsNullOrEmpty(me.id) &&
+                !string.IsNullOrEmpty(u.id) && view.flyingProjectiles195!=null)
+            {
+                foreach(var shot in view.flyingProjectiles195)
+                {
+                    if(shot==null || shot.kind!="homing" || shot.owner!=u.id || shot.team!=u.team ||
+                        shot.to!=me.id || !(shot.launchAt>=0 && shot.launchAt<=view.time))continue;
+                    float age=view.time-shot.launchAt;
+                    if(incomingAge<0 || age<incomingAge)incomingAge=age;
+                }
+            }
+            if(incomingAge>=0)
+            {
+                color=new Color32(255,38,70,255);
+                return true;
+            }
             float dx=u.x-me.x,dz=u.z-me.z,d2=dx*dx+dz*dz;
             float px=u.x-point.x,pz=u.z-point.z,near=u.range+13f;
-            if(!ShowAllBuildingRanges78 && d2>=near*near && !(hover && px*px+pz*pz<25f))return false;
-            bool hostile=u.team!=me.team,threat=hostile && d2<=u.range*u.range;
+            if(!showAll && d2>=near*near && !(hover && px*px+pz*pz<25f))return false;
+            bool threat=hostile && d2<=u.range*u.range;
             if(u.kind=="base")
             {
                 color=u.team=="A"?new Color32(102,212,255,255):new Color32(255,114,92,255);
@@ -93,7 +117,7 @@ namespace AshLan
                 else Debug.LogWarning("Tower range shader unavailable, using solid outlines.");
             }
             if(rangeDial131==null)return false;
-            TrackTowerShots131(me);
+            if(!current.balanceP0)TrackTowerShots131(me);
             var start=GUIUtility.GUIToScreenPoint(Vector2.zero);
             var scale=GUIUtility.GUIToScreenPoint(Vector2.one)-start;
             if(scale.x<=0 || scale.y<=0)return false;
@@ -106,7 +130,7 @@ namespace AshLan
                     (Screen.height-start.y)/scale.y,-start.y/scale.y);
                 foreach(var u in current.units)
                 {
-                    if(!BuildingRing78(u,me,hover,point,out _))continue;
+                    if(!BuildingRingState78(current,u,me,ShowAllBuildingRanges78,hover,point,out _,out float age))continue;
                     var center=GroundScreen(area,u.x,u.z);
                     float margin=(u.range+3f)*pixels+12f;
                     if(center.x<area.xMin-margin || center.x>area.xMax+margin ||
@@ -115,13 +139,17 @@ namespace AshLan
                     float length=Mathf.Sqrt(x*x+z*z);
                     bool hostile=u.team!=me.team;
                     bool entered=hostile && x*x+z*z<=u.range*u.range;
-                    float age=personalShots131.TryGetValue(u.id,out float at)?current.time-at:100f;
-                    bool locked=entered && age>=0 && age<1.2f;
+                    bool incoming=age>=0,locked=incoming;
+                    if(!current.balanceP0)
+                    {
+                        age=personalShots131.TryGetValue(u.id,out float at)?current.time-at:100f;
+                        locked=entered && age>=0 && age<1.2f;
+                    }
                     float pulse=locked?Mathf.Clamp01(1-age/.46f):0;
                     float dx=point.x-u.x,dz=point.z-u.z;
                     bool marked=hover && dx*dx+dz*dz<25f;
-                    float emphasis=marked?1f:Mathf.Clamp01(1f-Mathf.Abs(length-u.range)/12f);
-                    float opacity=hostile?(entered?1f:.87f):.58f;
+                    float emphasis=marked||incoming?1f:Mathf.Clamp01(1f-Mathf.Abs(length-u.range)/12f);
+                    float opacity=hostile?(entered||incoming?1f:.87f):.58f;
                     if(u.kind=="base")opacity*=.85f;
                     if(marked)opacity=Mathf.Max(.92f,opacity);
                     float size=u.range*pixels*scale.x;

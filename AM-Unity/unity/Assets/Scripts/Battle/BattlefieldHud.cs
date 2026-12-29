@@ -26,7 +26,7 @@ namespace AshLan
 
         struct DamageBurst
         {
-            public float damage, absorbed, last;
+            public float damage, absorbed, last, angle;
             public int bucket, id;
             public string weaponHero;
 #if UNITY_STANDALONE_WIN
@@ -57,6 +57,7 @@ namespace AshLan
 
         readonly List<HudPlate> hudPlates=new List<HudPlate>(96);
         readonly List<Rect> occupiedHud=new List<Rect>(96);
+        internal Rect ScoreBounds;
         readonly Dictionary<string,DamageBurst> hudHits=new Dictionary<string,DamageBurst>();
         readonly Dictionary<string,string> hudOperatorNames=new Dictionary<string,string>();
         readonly int[] hudNumberKeys=new int[256];
@@ -158,6 +159,12 @@ namespace AshLan
             bool hasEmote=false;
 #endif
             if(minimap.width>0)occupiedHud.Add(new Rect(minimap.x,minimap.y,minimap.width,minimap.height+(ShowClocks?17:0)));
+            // On a short, wide display a hit above a stacked hero plate can
+            // rise into the timer. Reserve the same header the client draws.
+            if(ScoreBounds.width>0)occupiedHud.Add(ScoreBounds);
+            if(portraits?.HudLayout is MobileBattleLayout controls)
+                for(int i=0;i<PortraitTargets.Capacity;i++)
+                    if(portraits[i]!=null)occupiedHud.Add(controls.Portrait(i));
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(FrameReadout.width>0)occupiedHud.Add(FrameReadout);
             if(BannerArea29.width>0)occupiedHud.Add(BannerArea29);
@@ -207,6 +214,9 @@ namespace AshLan
                 bool tracking=u.leash170?.engaged==true || u.leash170?.returning==true;
                 bool engaged=a.neutral!=null && (u.hp<u.maxHp || tracking);
                 string name=hero?HudHeroName(u):a.neutral!=null && (epic || target || hovered || engaged)?NeutralMotion.DisplayName(u):null;
+                if(current?.balanceP0==true && u.team!=team && (u.kind=="tower" || u.kind=="base"))
+                    name=u.structureLockP0==0?"可进攻":u.structureLockP0==1?"先破前塔":
+                        u.structureLockP0==2?"先打通一路":"先破门牙";
                 if(u.leash170?.returning==true)name="脱战回营";
                 bool health=name!=null && a.neutral!=null;
                 int level=hero?u.level:u.level163;
@@ -343,13 +353,34 @@ namespace AshLan
         }
 #endif
 
+        // Capture the contact direction once. Turning or walking after a
+        // confirmed hit must not rotate its sparks on subsequent frames.
+        float ContactAngle(CombatEvent hit)
+        {
+            float fallback=(hit.id%2==0?.72f:-.72f)+(hit.id%5-2)*.09f;
+            if(!hit.BasicContactP0 || string.IsNullOrEmpty(hit.from) ||
+                !seen.Contains(hit.from) || !actors.TryGetValue(hit.from,out var actor))return fallback;
+            var weapon=Weapon.For(hit.hero);
+            if(weapon.shape==0)return fallback;
+            float x=actor.unit.x,z=actor.unit.z;
+            if(weapon.Ranged && current?.flyingProjectiles195!=null && hit.time-current.time<=.125f)
+                foreach(var shot in current.flyingProjectiles195)
+                    if(shot.owner==hit.from && shot.to==hit.to && shot.hero==hit.hero &&
+                        shot.slot<0 && shot.kind=="homing")
+                    {x=shot.x;z=shot.z;break;}
+            var axis=Quaternion.Inverse(viewAngle)*new Vector3(hit.x-x,0,hit.z-z);
+            if(axis.sqrMagnitude<.01f)return fallback;
+            return Mathf.Atan2(axis.y,axis.x)+(weapon.Ranged?0:(hit.attack188Id&1)==0?.56f:-.56f);
+        }
+
         void RefreshDamageBursts(string self)
         {
             if(!hudHitsDirty && hudHitsOwner==self)return;
             hudHitsDirty=false;hudHitsOwner=self;
             hudHits.Clear();
-            foreach(var hit in hits)
+            foreach(var entry in hits)
             {
+                var hit=entry.hit;
                 bool outgoing=!string.IsNullOrEmpty(self) && hit.from==self;
                 bool personal=outgoing || hit.to==self;
                 if(!personal && hit.n<=0)continue;
@@ -369,11 +400,11 @@ namespace AshLan
                 burst.personal=personal;
                 burst.outgoing=outgoing;
                 burst.critical|=hit.critical1517 || hit.critical160;
-                burst.basic|=hit.audioSlot<0 || hit.attackLaunched188;
+                burst.basic|=hit.BasicContactP0;
                 if(hit.time>=burst.last)
                 {
-                    burst.id=hit.id;burst.last=hit.time;
-                    burst.weaponHero=hit.audioSlot<0 || hit.attackLaunched188?hit.hero:null;
+                    burst.id=hit.id;burst.last=hit.time;burst.angle=entry.angle;
+                    burst.weaponHero=hit.BasicContactP0?hit.hero:null;
                     burst.arts=hit.damageType160=="arts";
 #if UNITY_STANDALONE_WIN
                     burst.impactSource=hit.from;
@@ -429,7 +460,8 @@ namespace AshLan
             {
                 var hit=pair.Value;
                 if(!hit.personal || !seen.Contains(pair.Key) || !actors.TryGetValue(pair.Key,out var a))continue;
-                float t=(now-hit.last)/(hit.critical?.34f:.265f);
+                float duration=hit.outgoing && hit.weaponHero!=null?(hit.critical?.29f:.205f):(hit.critical?.34f:.265f);
+                float t=(now-hit.last)/duration;
                 if(t<0 || t>=1)continue;
                 float height=BodyHeight(a);
                 var point=a.root.transform.position+camera.transform.up*(height*.48f);
@@ -451,6 +483,14 @@ namespace AshLan
                     switch(caster.unit.hero)
                     {
                         #if !UNITY_EDITOR
+                        case "typhon":case "mudrock":case "gdglow":
+                            if(offlinePresentation257 && hit.absorbed<=0)
+                            {
+                                tint=caster.unit.hero=="typhon"?new Color(.78f,.58f,1f,.48f):
+                                     caster.unit.hero=="mudrock"?new Color(1f,.67f,.31f,.53f):new Color(1f,.76f,.93f,.44f);
+                                size*=.46f;
+                            }
+                            break;
                         case "eyja":
                             if(!hit.basic && hit.absorbed<=0 && hit.impactSlot46==2 && caster.unit.spring125!=null)
                                 continue;
@@ -470,9 +510,12 @@ namespace AshLan
                     }
                 }
 #endif
-                float angle=(hit.id%2==0?.72f:-.72f)+(hit.id%5-2)*.09f;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(hit.outgoing && !hit.critical && hit.absorbed<=0 && hit.damage>0 && skills.DrewContact4(hit.id))continue;
+#endif
+                if(ReduceFlashes)tint.a*=.55f;
                 impacts.Draw(point,camera.transform.rotation,Vector2.one*size,
-                    new Vector4(15,t,angle,hit.critical?1:0),tint,fixedOrder:BattleEffectPool.ImpactOrder+1);
+                    new Vector4(15,t,hit.angle,hit.critical?1:0),tint,fixedOrder:BattleEffectPool.ImpactOrder+1);
                 if(++count>=10)break;
             }
             foreach(var e in shieldBreaks)
@@ -690,13 +733,26 @@ namespace AshLan
                 HudLabel(outline,plate.name,heroNameStyle,HudNameShadow);
             }
             HudLabel(name,plate.name,heroNameStyle,Color.white);
+            if(u.typhonShotsP0>0)
+            {
+                // Only the visible shooter projects this state. Never consult a hidden target.
+                var rounds=new Rect(frame.xMax+2*scale,frame.y,48*scale,frame.height);
+                bool firing=u.attack188?.phase=="windup";
+                HudRect(rounds,firing?HudGold:HudFrame);
+                HudLabel(rounds,"重弹 "+HudNumber(u.typhonShotsP0),heroLevelStyle,firing?HudFrame:HudGold);
+            }
 
             HudRect(frame,HudFrame);
             bool own=plate.priority==0;
             if(own)
             {
                 HudRect(new Rect(frame.x,frame.y,frame.width,.65f*scale),HudGold);
-                HudRect(new Rect(frame.x,frame.yMax-.65f*scale,frame.width,.65f*scale),HudGold);
+                // Keep the local attack clock visible after the range circle
+                // fades. Reuse the bottom trim without covering either meter.
+                float progress=AttackProgress(u,lastAnimatedElapsed);
+                if(progress<1 && u.attack188!=null && !u.Rider125)
+                    HudRect(new Rect(health.x,frame.yMax-1.5f*scale,health.width*progress,1.5f*scale),HudGold);
+                else HudRect(new Rect(frame.x,frame.yMax-.65f*scale,frame.width,.65f*scale),HudGold);
             }
             if(plate.level>0)
             {

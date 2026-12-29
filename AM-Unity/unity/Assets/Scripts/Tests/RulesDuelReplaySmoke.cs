@@ -57,14 +57,14 @@ namespace AshLan
                 ticks += duelPlayback.Duration;
                 if (drawnDuel.Lane == null)
                 {
-                    foreach (var f in SeekTestReplay(519)) yield return f;
+                    foreach (var f in SeekTestReplay(DuelKillTick)) yield return f;
                     RequireDuel(duelPlayback.View("A").Units[0].Kills == 1, "missing lethal attack");
                     duelPerspective = "E";
                     SyncDuelPlayback(true);
                     RequireDuel(Array.Exists(drawnDuel.Units, u => u.Id == remote && !u.Alive), "missing red death");
-                    foreach (var f in SeekTestReplay(798)) yield return f;
+                    foreach (var f in SeekTestReplay(DuelRespawnTick)) yield return f;
                     RequireDuel(drawnDuel.Units.Length == 1 && drawnDuel.Units[0].Alive, "red respawn and vision");
-                    foreach (var f in SeekTestReplay(241)) yield return f;
+                    foreach (var f in SeekTestReplay(DuelShotTick)) yield return f;
                     RequireDuel(drawnDuel.Projectiles.Length == 1, "rewind lost a projectile");
                     if (hosted) foreach (var f in CaptureDuel("07-replay-red")) yield return f;
                     duelDeaths++;

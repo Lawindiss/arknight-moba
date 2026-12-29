@@ -1,0 +1,231 @@
+[
+  {
+    "id": 4,
+    "unit": "c2195",
+    "hz": 40,
+    "game": "92115f652cc778ee3470df109dd5c6ab4b68bcaefd09a8691d3ee719c7660adc",
+    "trace": "0ff4d244a63f389938b8f4c29856478653b5b54186dab2144d51a4197e8a8920",
+    "first": 38556,
+    "last": 39760,
+    "frames": 1205,
+    "stats": {
+      "walk": 187.7315,
+      "net": 0.1595,
+      "maxDisplacement": 0.1595,
+      "start": [
+        -103.2118874388011,
+        116.14244593842014
+      ],
+      "end": [
+        -103.1218203610299,
+        116.01080942562162
+      ],
+      "firstHp": 782,
+      "lastHp": 152,
+      "positions": 2,
+      "enemy": [
+        -100.95387430930145,
+        119.09476148967711
+      ],
+      "damage": [
+        [
+          38580,
+          63
+        ],
+        [
+          38709,
+          63
+        ],
+        [
+          38838,
+          63
+        ],
+        [
+          38967,
+          63
+        ],
+        [
+          39096,
+          63
+        ],
+        [
+          39225,
+          63
+        ],
+        [
+          39354,
+          63
+        ],
+        [
+          39483,
+          63
+        ],
+        [
+          39612,
+          63
+        ],
+        [
+          39741,
+          63
+        ]
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "unit": "c3548",
+    "hz": 40,
+    "game": "0c2abd1693740487b5f225480845171efaafb8252cbd7c154e6a622ae261a551",
+    "trace": "43c326ed0dc5b76aedb16c082b43871aa29be2d2127ba7494cd7c4ab8b4f576c",
+    "first": 49641,
+    "last": 50175,
+    "frames": 535,
+    "stats": {
+      "walk": 0.207817,
+      "net": 0.177061,
+      "maxDisplacement": 0.177061,
+      "start": [
+        99.98160340284281,
+        -27.34912087636951
+      ],
+      "end": [
+        99.91488880384426,
+        -27.185109419522963
+      ],
+      "firstHp": 993,
+      "lastHp": 993
+    }
+  },
+  {
+    "id": 22,
+    "unit": "m3596",
+    "hz": 20,
+    "game": "ec25e88bdded3c25f1f2868f3fd9250ee430dd221a2df33ebd00bfeb409fb41e",
+    "trace": "3ac08c575f06101e6490e4148b4015f8dc51873f583823fd68b179fa34e08bcc",
+    "first": 29633,
+    "last": 30460,
+    "frames": 828,
+    "stats": {
+      "sample": [
+        {
+          "id": "m3596",
+          "ticks": 225,
+          "blocked": 225,
+          "arrival": 203,
+          "local": 22,
+          "gate": 0,
+          "firstTarget": {
+            "t": 1493,
+            "id": "seat1"
+          }
+        },
+        {
+          "id": "c3670",
+          "ticks": 225,
+          "blocked": 225,
+          "arrival": 203,
+          "local": 0,
+          "gate": 22,
+          "firstTarget": {
+            "t": 1493,
+            "id": "seat1"
+          }
+        },
+        {
+          "id": "c3671",
+          "ticks": 225,
+          "blocked": 225,
+          "arrival": 225,
+          "local": 0,
+          "gate": 0,
+          "firstTarget": {
+            "t": 1493,
+            "id": "seat1"
+          }
+        },
+        {
+          "id": "m3719",
+          "ticks": 180,
+          "blocked": 180,
+          "arrival": 180,
+          "local": 0,
+          "gate": 0,
+          "firstTarget": {
+            "t": 1493,
+            "id": "seat1"
+          }
+        },
+        {
+          "id": "m3720",
+          "ticks": 210,
+          "blocked": 210,
+          "arrival": 210,
+          "local": 0,
+          "gate": 0,
+          "firstTarget": {
+            "t": 1494.6,
+            "id": "c3731"
+          }
+        },
+        {
+          "id": "m3721",
+          "ticks": 295,
+          "blocked": 295,
+          "arrival": 295,
+          "local": 0,
+          "gate": 0,
+          "firstTarget": {
+            "t": 1496.75,
+            "id": "seat1"
+          }
+        },
+        {
+          "id": "m3722",
+          "ticks": 169,
+          "blocked": 169,
+          "arrival": 169,
+          "local": 0,
+          "gate": 0,
+          "firstTarget": {
+            "t": 1494.3,
+            "id": "c3731"
+          }
+        }
+      ],
+      "blocked": 1529,
+      "arrival": 1485,
+      "local": 22,
+      "gate": 22
+    }
+  },
+  {
+    "id": 23,
+    "unit": "m4149",
+    "hz": 20,
+    "game": "bc392af97fadb57245233821ddfc79cf9116d7209aa1e1942f1934833274ff99",
+    "trace": "188000e5c989be9f34da1f99e78d8f83e1a133f937a0851200cb8cb6d9a7e475",
+    "first": 31690,
+    "last": 31955,
+    "frames": 266,
+    "stats": {
+      "walk": 9.826252,
+      "net": 2.506862,
+      "maxDisplacement": 2.525445,
+      "start": [
+        -18.402971753889226,
+        114.44116202978671
+      ],
+      "end": [
+        -18.036282081821813,
+        111.9612636181377
+      ],
+      "firstHp": 2245.36,
+      "lastHp": 2245.36,
+      "window": [
+        6.09246,
+        0.646147
+      ],
+      "ticksMoving": 32
+    }
+  }
+]

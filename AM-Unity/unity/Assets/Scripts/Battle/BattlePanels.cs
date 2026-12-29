@@ -228,6 +228,17 @@ namespace AshLan
                 FinishBattleExit(ExitDestination.Deployment);
         }
 
+        // Both scoreboards use the public, rounded roster amount. A kill
+        // announcement uses the amount paid in the event, which can differ.
+        GUIStyle bountyCaption35;
+        void ScoreWorth35(Rect rect,Unit u)
+        {
+            var style=dockBadge;
+            if(u.bounty1953.Shown>0)
+                style=rect.height>=32 ? dockValue : (bountyCaption35??=TerminalText(10,Color.white,true,TextAnchor.MiddleCenter));
+            BattleLabel(rect,u.bounty1953.Score(ScoreTotalGold(u).ToString()),style,BattleGold);
+        }
+
         int ScoreTotalGold(Unit row)
         {
             int total=Mathf.FloorToInt(row.gold);
@@ -256,6 +267,45 @@ namespace AshLan
             return null;
         }
 #endif
+        // Read only the current public roster frame, including on replay seeks.
+        // Enemy world entities may be absent under fog. Never extrapolate with a local clock.
+        GUIStyle scoreRespawn257E;
+        readonly string[] scoreSeconds257E=new string[100];
+
+        string ScoreViewTeam257E()
+        {
+            if(playingReplay!=null)return replayTeam;
+            var id257E=LocalId;
+            if(!string.IsNullOrEmpty(id257E) && localView?.roster!=null)
+                foreach(var member in localView.roster)
+                    if(member!=null && member.id==id257E)return member.team;
+            return options.team;
+        }
+
+        static int ScoreRespawnSeconds257E(Unit u,string viewer)
+        {
+            if(u==null || u.alive || !(u.respawn>0) || u.respawn>=int.MaxValue)return 0;
+            if(!(viewer=="A" && u.team=="E" || viewer=="E" && u.team=="A"))return 0;
+            return Mathf.CeilToInt(u.respawn);
+        }
+
+        void DrawRespawn257E(Rect portrait,Unit u,Color tint)
+        {
+            if(u==null || u.alive || localView==null || !string.IsNullOrEmpty(localView.winner))return;
+            int sec=ScoreRespawnSeconds257E(u,ScoreViewTeam257E());
+            if(sec<=0)return;
+            string text=sec<scoreSeconds257E.Length ? (scoreSeconds257E[sec]??=sec.ToString()) : sec.ToString();
+            int size=Mathf.Clamp(Mathf.FloorToInt(portrait.width*(text.Length>2 ? .42f : .59f)),10,27);
+            if(scoreRespawn257E==null)scoreRespawn257E=TerminalText(size,Color.white,true,TextAnchor.MiddleCenter);
+            else if(scoreRespawn257E.fontSize!=size)scoreRespawn257E.fontSize=size;
+            DeployFill(portrait,new Color32(6,11,17,192));
+            DeployFill(new Rect(portrait.x+portrait.width*.25f,portrait.yMax-2,portrait.width*.5f,1.5f),tint);
+            var shadow=portrait;
+            shadow.y+=1;
+            BattleLabel(shadow,text,scoreRespawn257E,Color.black);
+            BattleLabel(portrait,text,scoreRespawn257E,Color.white);
+        }
+
         void DrawScoreboard(float width,float height)
         {
             PrepareDock();
@@ -322,13 +372,14 @@ namespace AshLan
                         float portrait=Mathf.Min(40,row-5);
                         var face=new Rect(9,y+(row-portrait)/2,portrait,portrait);
                         DrawKillPortrait(face,u.hero,self?BattleGold:tint);
+                        DrawRespawn257E(face,u,tint);
                         float x=face.xMax+8;
                         BattleLabel(new Rect(x,y,w*.205f-x,row),BattleHero(u.hero)?.name??u.hero,dockName,color);
                         BattleLabel(Column(.205f,.27f,row),"Lv."+u.level,dockValue,BattleDim);
                         BattleLabel(Column(.27f,.46f,row),$"{u.kills}  /  {u.deaths}  /  {u.assists}",battleCenter,color);
                         BattleLabel(Column(.46f,.54f,row),u.cs.ToString(),dockBadge,color);
                         BattleLabel(Column(.54f,.63f,row),((int)u.gold).ToString(),dockBadge,color);
-                        BattleLabel(Column(.63f,.74f,row),ScoreTotalGold(u).ToString(),dockBadge,BattleGold);
+                        ScoreWorth35(Column(.63f,.74f,row),u);
                         float step=Mathf.Min(w*.26f/6,Mathf.Min(38,row-1));
                         for(int i=0;i<6;i++)
                         {

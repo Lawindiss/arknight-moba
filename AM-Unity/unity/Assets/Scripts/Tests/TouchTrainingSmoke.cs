@@ -15,6 +15,68 @@ namespace AshLan
             return true;
         }
 
+        void CheckPracticeAttacks()
+        {
+            touchLayoutSmoke = true;
+            try
+            {
+                cancelMovement = false;
+                mobileTouches.Reset();
+                var panel = TrainingPanel;
+                var area = new Rect(0,62,panel.width,panel.height-62);
+                var layout = TrainingLayout(area,false);
+                void Frame(params BattleTouch[] samples)
+                {
+                    ApplyTrainingTouches(area,false,samples,samples.Length);
+                    ReadTrainingMotion(Vector2.zero);
+                }
+                void Step()
+                {
+                    rulesTraining.Step();
+                    if (movement.AfterTick()) rulesTraining.Move(PreviewSeat,0,0);
+                    SyncRulesTraining();
+                }
+                var tap = new BattleTouch(7,TouchPhase.Began,layout.Attack.center);
+                var hold = new BattleTouch(7,TouchPhase.Stationary,tap.point);
+                var lift = new BattleTouch(7,TouchPhase.Ended,tap.point);
+                Frame(tap); Frame(lift);
+                RequireDuel(trainingState.AttackPhase=="windup","practice tap");
+                int first = trainingState.AttackId;
+                PreviewOrder("dummyRemove");
+                for(int i=0;i<8;i++) Step();
+                RequireDuel(trainingState.AttackCooldown==0 && trainingState.DamageDealt==0,"practice lost target");
+                PreviewOrder("dummyAdd");
+                var right = new BattleTouch(3,TouchPhase.Began,layout.Pad.center+Vector2.right*34);
+                var left = new BattleTouch(3,TouchPhase.Moved,layout.Pad.center-Vector2.right*34);
+                Frame(right,tap);
+                attackReadyAt=0;
+                Frame(new BattleTouch(3,TouchPhase.Stationary,right.point),hold);
+                var source=battlefield.AttackSource(PreviewSeat);
+                RequireDuel(source.attack188?.id==first+1 && source.attack188.phase=="windup" &&
+                    source.attack188.launchAt>source.attack188.startedAt,"practice projected windup");
+                Frame(hold,left);
+                double at = trainingState.HeroX;
+                Step();
+                RequireDuel(trainingState.AttackPhase=="windup" && trainingState.DamageDealt==0 &&
+                    trainingState.HeroX==at,"practice early release");
+                Step();
+                RequireDuel(trainingState.AttackPhase=="recovery" && trainingState.DamageDealt>0 &&
+                    trainingState.HeroX==at,"practice protected hit");
+                Step(); Step();
+                RequireDuel(trainingState.HeroX==at,"practice feet slipped during follow-through");
+                Step();
+                RequireDuel(trainingState.HeroX<at,"practice first step");
+                Frame(new BattleTouch(3,TouchPhase.Ended,left.point),hold);
+                for(int i=0;i<40 && trainingState.AttackId==first+1;i++){Step(); Frame(hold);}
+                RequireDuel(trainingState.AttackId==first+2,"practice hold failed");
+                Frame(lift);
+                for(int i=0;i<40;i++){Step(); Frame();}
+                RequireDuel(trainingState.AttackId==first+2 && trainingState.AttackPhase=="idle","practice release repeated");
+                Debug.Log("PRACTICE_ATTACK_PASS tap, lost target, windup, reverse, hold and release");
+            }
+            finally { ResetTouchAttack(); mobileTouches.Reset(); touchLayoutSmoke = false; }
+        }
+
         IEnumerable CheckTouchDuel()
         {
             touchLayoutSmoke = true;
@@ -101,6 +163,18 @@ namespace AshLan
                 DuelSummon(0);
                 Touch(new BattleTouch(5,TouchPhase.Began,layout.Cancel.center));
                 RequireDuel(!DuelAiming && rulesDuel.Loadout.SummonCooldowns[0]==0, "cancel flash");
+                DuelMeet();
+                rulesDuel.Advance(245);
+                SyncRulesDuel();
+                Touch(new BattleTouch(6,TouchPhase.Began,layout.Attack.center));
+                Touch(new BattleTouch(6,TouchPhase.Ended,layout.Attack.center));
+                RequireDuel(rulesDuel.Self.AttackPhase=="windup" && rulesDuel.Self.ChaseTarget==null, "touch duel A");
+                rulesDuel.Advance(1);
+                SyncRulesDuel();
+                Touch(new BattleTouch(8,TouchPhase.Began,layout.Attack.center));
+                DuelSwitch();
+                RequireDuel(!mobileTouches.Attacking && attackLock==null && queuedTouchTarget==null &&
+                    float.IsNegativeInfinity(lastTouchShot), "attack crossed seats");
                 OpenDuelSetup();
                 Debug.Log("CSHARP_TOUCH_PASS items=47 pages=3 icons=47 component=200 upgrade=400 refund=420 move, aim, cancel, background, cast, switch");
             }

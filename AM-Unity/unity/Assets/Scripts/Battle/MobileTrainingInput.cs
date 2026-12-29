@@ -19,6 +19,7 @@ namespace AshLan
 
         void InterruptTrainingControls()
         {
+            ResetTouchAttack();
             previousClockTime = ClockTime();
             previewMode = PreviewAim.None;
             duelAimedSlot = -1;
@@ -49,6 +50,7 @@ namespace AshLan
                 battlefield?.CancelMapPing();
                 EndTouchPan();
                 mobileTouches.Reset(count > 0);
+                ResetTouchAttack();
                 return;
             }
             if (mobileTouches.CapturingSkill && (!duel || !previewAim || duelSkillSlot != mobileTouches.Slot))
@@ -56,7 +58,14 @@ namespace AshLan
             var layout = TrainingLayout(area,duel);
             int skillCount = duel && DuelSkills != null ? 3 : 0;
             bool held=mobileTouches.CapturingSkill;
-            var action=mobileTouches.Read(layout,samples,count,duel ? DuelAiming : previewAim,skillCount,allowPan:true,allowPings:true);
+            var me=battlefield.AttackSource(duel ? rulesDuel.PlayerId : PreviewSeat);
+            var action=mobileTouches.Read(layout,samples,count,duel ? DuelAiming : previewAim,skillCount,
+                allowPan:true,allowPings:true,attackGestures:true,
+                portraits:duel && me?.alive==true ? battlefield.Portraits : null);
+            if (attackLock != null && battlefield.LockedEnemy(me,attackLock) == null) ClearAttackLock();
+            if (action != MobileAction.Attack && action != MobileAction.None) ResetTouchAttack();
+            if (action == MobileAction.Attack && mobileTouches.AttackStarted) queuedTouchTarget = null;
+            if (action == MobileAction.None && !previewAim && (!duel || !DuelAiming)) RetryTouchAttack(me);
             ApplyTouchPan(area);
             if(HandleTouchPing(action,area,layout,true))return;
             if(lookingAtMap && (mobileTouches.NewStick || action==MobileAction.Attack || action==MobileAction.Aim))
@@ -78,9 +87,8 @@ namespace AshLan
                 case MobileAction.Attack:
                     previewMode = PreviewAim.None;
                     duelAimedSlot = -1;
-                    if (duel) DuelAttack();
-                    else if (trainingState.DummyId != null) PreviewOrder("attack");
-                    else notice = "先放置一个假人";
+                    if (!duel && trainingState.DummyId == null) { ResetTouchAttack(); notice = "先放置一个假人"; }
+                    else ReadTouchAttack(me);
                     break;
                 case MobileAction.Minimap:case MobileAction.Zoom:case MobileAction.Follow:
                     TouchMapAction(action,layout);
@@ -102,14 +110,22 @@ namespace AshLan
                 battlefield.MobileAimPointer(area,rulesDuel.PlayerId,duelShapes[duelSkillSlot],mobileTouches.Delta,out point);
         }
 
+        void DrawTrainingPad(MobileBattleLayout layout,string self)
+        {
+            DrawTouchPad(layout,mobileTouches);
+            if (!mobileTouches.AttackAiming)
+                battlefield.DrawTouchAttackClock(layout.Attack,battlefield.AttackSource(self),queuedTouchTarget != null);
+        }
+
         void DrawTouchDummyTraining(Rect area)
         {
             battlefield.Overlay(area,"A",PreviewSeat,trainingState.DummyId,false,PreviewClick,
-                groundOnly:previewMode == PreviewAim.Dummy,touchControls:true);
+                groundOnly:previewMode == PreviewAim.Dummy,touchControls:true,
+                attackStick:ShowAttackGuide ? mobileTouches.AttackDrag : (Vector2?)null);
             if (Event.current.type != EventType.Repaint) return;
             var layout = TrainingLayout(area,false);
             if(!previewAim)DrawTouchPing(layout);
-            DrawTouchPad(layout,mobileTouches);
+            DrawTrainingPad(layout,PreviewSeat);
             if (previewAim) DrawTouchCancel(layout,mobileTouches);
         }
 
@@ -117,7 +133,8 @@ namespace AshLan
         {
             if (Event.current.type != EventType.Repaint) return;
             var layout = TrainingLayout(area,true);
-            DrawTouchPad(layout,mobileTouches);
+            DrawTrainingPad(layout,rulesDuel.PlayerId);
+            DrawTouchPortraits(battlefield.AttackSource(rulesDuel.PlayerId));
             var skills = DuelSkills;
             if (skills != null)
             {

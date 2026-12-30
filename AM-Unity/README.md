@@ -132,7 +132,20 @@ Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。�
 | `native/unity-match`、`.local/unity-match` | 插件构建工具、桥接源码和 Android 校验记录。Windows 校验记录随本机构建生成 |
 | `tools/tests/fixtures` | 旧版回放兼容性测试样例 |
 
-修改对局数据后，用 **LAN → Sync AM-main battle data** 同步，检查并一起提交 `game` 与 `unity/Assets/Resources/Match` 的变化。这里的菜单读取 `AM-Unity/game`。单独编辑生成的 Core、Config、Draft、Studio 四个 .bytes 文件可能会被覆盖。
+### 同步对局数据
+
+下表的 `game/` 指 [AM-Unity/game](game/)。[同步脚本](unity/Assets/Editor/Build/MatchResources.cs) 将结果写入 [Assets/Resources/Match](unity/Assets/Resources/Match/)。这个目录同时存放地图输入和生成文件。
+
+| 要修改的内容 | 编辑的源文件 | 同步生成的文件 |
+| --- | --- | --- |
+| 对局内核 | `game/lan-core.cjs` | `Core.bytes` |
+| 规则配置、地图布局与塔体轮廓 | `game/lan-config.json` 和 Match 目录下的 `TwinMoon.json`、`LaneTowers.json`、`TowerFootprints254.json` 中对应的文件 | `Config.bytes` |
+| 禁选逻辑 | `game/lan-server.cjs` 中的禁选代码 | `Draft.bytes` |
+| 地图工作室逻辑 | `game/lan-server.cjs` 中的地图工作室代码 | `Studio.bytes` |
+
+1. 修改对应源文件。直接编辑上述 `.bytes` 文件的改动可能在下次同步时被覆盖。
+2. 在 Unity 中执行 **LAN → Sync AM-main battle data**。
+3. 查看 Git 差异，核对受影响的输出，再一起提交源文件和实际变化的生成文件。例如只调整干员基础生命值时，重点检查 `lan-config.json` 和 `Config.bytes`。
 
 ## 导入验证
 
@@ -149,6 +162,14 @@ Get-Content .\verify.log | Select-String '_PASS|Exiting batchmode|error CS|Excep
 - 在 Unity 内移动或重命名资源，随资源一起提交对应的 `.meta`。保留 `Packages/packages-lock.json`。
 - Windows DLL 及其本机构建记录由还原脚本生成，无需提交。随工程提供 Android ARM64 插件及校验记录。
 - 在干净检出且尚未还原 Windows DLL 的工作区运行仓库顶层的 `npm run check`。该检查也会扫描 Git 忽略的 DLL。日常 Unity 开发可单独使用一个 Git 工作树。
+
+### 新增 C# 脚本的命名建议
+
+- 文件名用大驼峰命名，写清对象和职责。例如处理触屏战斗输入用 `MobileBattleInput.cs`，处理干员动作播放用 `OperatorMotion.cs`。
+- 版本记录留在 Git 里。新增脚本尽量避免把发布批次写进文件名。能区分玩法的数字可以保留，例如 `5v5`。
+- 为已有模块补充烟测时，沿用“模块名 + Smoke”的写法，例如 [OperatorMotion.cs](unity/Assets/Scripts/Actors/OperatorMotion.cs) 对应 [OperatorMotionSmoke.cs](unity/Assets/Editor/Tests/OperatorMotionSmoke.cs)。
+
+现有脚本可保留原名。确需改名时，先搜索旧文件名和路径，特别留意 [工具测试](tools/tests/) 中直接读取脚本的地方，再按上面的资源移动方式处理。
 
 ## 何时换方案
 

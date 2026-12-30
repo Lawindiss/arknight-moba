@@ -230,6 +230,20 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 | 构建与对局资源同步 | | `Assets/Editor/Build/` |
 | 烟测与验收入口 | `Assets/Scripts/Tests/` | `Assets/Editor/Tests/` |
 
+### 按现象找脚本和测试
+
+先记下平台、对局模式和复现步骤。联机问题还要注明发生在房主端还是客机端。下表列出排查起点，最后一列是可参考的测试。
+
+| 现象 | 先看哪里 | 相关测试 |
+| --- | --- | --- |
+| 手机点按或拖动无响应 | [触屏输入](Assets/Scripts/Battle/MobileBattleInput.cs) | [MobileBattleInputSmoke](Assets/Scripts/Tests/MobileBattleInputSmoke.cs) |
+| 技能瞄准时范围显示异常 | [技能指示器](Assets/Scripts/Battle/SkillIndicators.cs) | [SkillIndicatorSmoke](Assets/Scripts/Tests/SkillIndicatorSmoke.cs) |
+| 干员移动时动作异常 | [干员动作](Assets/Scripts/Actors/OperatorMotion.cs) | [OperatorMotionSmoke](Assets/Editor/Tests/OperatorMotionSmoke.cs) |
+| 只在客机上看到移动跳变 | [客机移动表现](Assets/Scripts/Battle/GuestMotion.cs) | [GuestMotionSmoke](Assets/Scripts/Tests/GuestMotionSmoke.cs) |
+| 录像写入失败 | [录像分块写入](Assets/Scripts/Replay/ReplayChunkWriter.cs) | [ReplayWriterSmoke](Assets/Scripts/Tests/ReplayWriterSmoke.cs) |
+
+如果瞄准范围显示正常，但实际命中结果不对，请按模式排查。普通对局先查 [对局逻辑](../game/lan-core.cjs)，C# 训练和单挑模式先查 [AshRules/Sim](Assets/AshRules/Sim)。
+
 ## 源码与资源
 
 - `Assets/Editor/Build/MatchResources.cs` 在编辑器和构建时，在同一仓库中从 `game/lan-core.cjs`、`game/lan-config.json`、`game/lan-server.cjs` 提取对局内核、配置、禁选和地图校验代码。修改这三处后可以通过菜单 `LAN > Sync AM-main battle data` 同步。独立复制整个 Unity 工程时，`Assets/Resources/Match` 中的四份基线资源随工程保留，可脱离网页仓库打开和构建。运行时使用随包资源。

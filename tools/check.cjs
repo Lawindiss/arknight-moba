@@ -8,6 +8,8 @@ const root = path.resolve(__dirname, '..');
 // Diagnostics and package output are ignored by Git and are never source input.
 // Keep checking all authored code/assets while allowing local report attachments.
 const ignoredDirs = new Set(['.git', '.local', 'node_modules', 'dist', 'coverage', 'reports', 'build', '__pycache__']);
+const launcherBuildDirs = new Set(['launcher/bin', 'launcher/obj', 'launcher/tests/bin', 'launcher/tests/obj']
+  .map(directory => path.resolve(root, directory)));
 const textExtensions = new Set(['.cjs', '.js', '.json', '.html', '.md', '.txt', '.svg', '.atlas', '.ps1', '.cs', '.java', '.py', '.xml', '.yml', '.yaml', '.properties', '.gradle']);
 const credentialPatterns = [
   /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/,
@@ -18,9 +20,10 @@ const credentialPatterns = [
 ];
 function filesIn(folder) {
   return fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
-    if (entry.isSymbolicLink()) throw Error('Unreviewed symbolic link: ' + path.relative(root, path.join(folder, entry.name)));
-    if (entry.isDirectory()) return ignoredDirs.has(entry.name) ? [] : filesIn(path.join(folder, entry.name));
-    return entry.isFile() ? [path.join(folder, entry.name)] : [];
+    const file = path.join(folder, entry.name);
+    if (entry.isSymbolicLink()) throw Error('Unreviewed symbolic link: ' + path.relative(root, file));
+    if (entry.isDirectory()) return ignoredDirs.has(entry.name) || launcherBuildDirs.has(file) ? [] : filesIn(file);
+    return entry.isFile() ? [file] : [];
   });
 }
 function check() {

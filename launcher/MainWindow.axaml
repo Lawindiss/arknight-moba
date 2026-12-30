@@ -1,0 +1,135 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AshLauncher.MainWindow"
+        Title="灰烬交汇 · 游戏启动器"
+        Width="1140" Height="790" MinWidth="880" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="#111317" Foreground="#F2F3F4"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Window.Styles>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="#ADB1BA" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#1A1D23" />
+            <Setter Property="BorderBrush" Value="#30343C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Padding" Value="14,8" />
+        </Style>
+        <Style Selector="Button.action">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="MinHeight" Value="42" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#F3CC54" />
+            <Setter Property="BorderBrush" Value="#F3CC54" />
+            <Setter Property="Foreground" Value="#191509" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFE28B" />
+            <Setter Property="Foreground" Value="#191509" />
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="28,22" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Border Background="#F3CC54" Width="4" Height="24" CornerRadius="2" />
+                <TextBlock Text="灰烬交汇" FontSize="23" FontWeight="Bold" />
+                <TextBlock Text="游戏启动器" Classes="muted" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="RefreshButton" Click="RefreshClick">检查发行版</Button>
+                <Button Click="OpenReleasesClick">GitHub Releases ↗</Button>
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,320" ColumnSpacing="14" Height="352">
+                    <Border Classes="card" ClipToBounds="True">
+                        <Image Source="avares://AshLauncher/Assets/cover.png"
+                               Stretch="UniformToFill" AutomationProperties.Name="灰烬交汇游戏封面" />
+                    </Border>
+                    <Border Grid.Column="1" Classes="card" Padding="20">
+                        <StackPanel Spacing="14" VerticalAlignment="Center">
+                            <TextBlock Text="Windows 客户端" FontSize="21" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                <TextBlock Text="最新发行版" Classes="muted" />
+                                <TextBlock Grid.Column="1" Text="本机已安装" Classes="muted" />
+                                <TextBlock x:Name="LatestVersion" Grid.Row="1" Text="—" FontSize="17"
+                                           TextWrapping="Wrap" />
+                                <TextBlock x:Name="LocalVersion" Grid.Row="1" Grid.Column="1" Text="未安装"
+                                           FontSize="17" TextWrapping="Wrap" />
+                            </Grid>
+                            <TextBlock x:Name="PackageInfo" Classes="muted" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Spacing="8">
+                                <Button x:Name="DownloadButton" Classes="action primary" Click="DownloadClick"
+                                        IsEnabled="False">下载游戏</Button>
+                                <Button x:Name="PlayButton" Classes="action" Click="PlayClick"
+                                        IsEnabled="False">启动游戏</Button>
+                            </StackPanel>
+                            <StackPanel x:Name="TransferPanel" IsVisible="False" Spacing="7">
+                                <ProgressBar x:Name="TransferProgress" Height="5" Maximum="100"
+                                             AutomationProperties.Name="下载与安装进度" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock x:Name="TransferDetail" Classes="muted" TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                    <Button x:Name="CancelButton" Grid.Column="1" Click="CancelClick">取消</Button>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Classes="card" Padding="18,14">
+                    <StackPanel Spacing="9">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <TextBlock Text="发行说明" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock x:Name="PublishedAt" Grid.Column="1" Classes="muted" />
+                        </Grid>
+                        <ScrollViewer MaxHeight="102" HorizontalScrollBarVisibility="Disabled">
+                            <TextBlock x:Name="ReleaseNotes" Text="检查发行版后显示更新内容。" TextWrapping="Wrap"
+                                       Foreground="#D2D5DB" LineHeight="21" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <Expander x:Name="AccessSettings" Header="私有仓库访问" HorizontalAlignment="Stretch">
+                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+                        <TextBlock Grid.ColumnSpan="3" Text="可以复用本机 Git 的 GitHub 登录，或填写具有此仓库 Contents 读取权限的令牌。"
+                                   Classes="muted" TextWrapping="Wrap" />
+                        <TextBox x:Name="TokenInput" Grid.Row="1" PasswordChar="●" Watermark="GitHub 访问令牌"
+                                 AutomationProperties.Name="GitHub 访问令牌" />
+                        <Button x:Name="ApplyTokenButton" Grid.Row="1" Grid.Column="1"
+                                Click="ApplyTokenClick">应用并检查</Button>
+                        <Button x:Name="UseGitButton" Grid.Row="1" Grid.Column="2"
+                                Click="UseGitClick">使用本机 Git 登录</Button>
+                    </Grid>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" BorderBrush="#30343C" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                <TextBlock x:Name="InstallPathLabel" Text="安装位置" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock x:Name="InstallPathText" Grid.Column="1" Classes="muted"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           AutomationProperties.LabeledBy="{Binding #InstallPathLabel}" />
+                <Button x:Name="DefaultFolderButton" Grid.Column="2" Click="DefaultFolderClick"
+                        IsVisible="False">恢复默认</Button>
+                <Button x:Name="ChangeFolderButton" Grid.Column="3" Click="ChangeFolderClick">更改位置…</Button>
+                <Button Grid.Column="4" Click="OpenFolderClick">打开目录</Button>
+                <SelectableTextBlock x:Name="StatusText" Grid.Row="1" Grid.ColumnSpan="5"
+                                     Foreground="#C3C6CD" FontSize="13"
+                                     TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

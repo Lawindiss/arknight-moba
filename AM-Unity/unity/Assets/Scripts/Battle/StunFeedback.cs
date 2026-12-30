@@ -1,5 +1,4 @@
 #if UNITY_STANDALONE_WIN
-using System.Globalization;
 using UnityEngine;
 
 namespace AshLan
@@ -21,18 +20,18 @@ namespace AshLan
         // time freezes with replay pause, and reset/seek never resurrects a marker.
         struct StunOrbit
         {
-            public float start, duration;
+            public float start;
+            public bool active;
 
             public void Sample(Unit u, float now, bool ended)
             {
-                if (ended || !StunFeedback.Eligible(u) || !StunFeedback.HasTime(u)) { duration = 0; return; }
-                if (duration <= 0) start = now;
-                duration = Mathf.Max(duration, u.stun);
+                if (ended || !StunFeedback.Eligible(u) || !StunFeedback.HasTime(u)) { active = false; return; }
+                if (!active) start = now;
+                active = true;
             }
         }
 
         Texture2D stunGlyphs;
-        static readonly string[] stunTimes = new string[101];
         static readonly Rect stunRingUV = new Rect(0, 0, .75f, 1);
         static readonly Rect stunStarUV = new Rect(.75f, 0, .25f, 1);
 
@@ -78,10 +77,8 @@ namespace AshLan
             return tex;
         }
 
-        // Reserve only the timer. The orbit follows the head, even if a crowded
-        // nameplate was moved up by PlaceHeroHud. Never push small bars off-screen.
-        const float StunTimerHeight = 18;
-        static bool ShowStun(Actor actor) => actor.orbit.duration > 0 && actor.root.activeSelf;
+        // Keep the orbit on the head without moving or resizing the normal nameplate.
+        static bool ShowStun(Actor actor) => actor.orbit.active && actor.root.activeSelf;
 
         void DrawStunOrbit(HudPlate plate, float scale)
         {
@@ -111,26 +108,6 @@ namespace AshLan
                 }
                 GUI.DrawTextureWithTexCoords(new Rect(x-size*.5f,y-size*.5f,size,size),stunGlyphs,stunStarUV);
             }
-        }
-
-        void DrawStunTimer(HudPlate plate, float scale)
-        {
-            float left = Mathf.Max(.001f,plate.actor.unit.stun - Mathf.Min(lastAnimatedElapsed,.15f));
-            int tenths = Mathf.Clamp(Mathf.CeilToInt(left*10-.0001f),1,1000);
-            string label = tenths < stunTimes.Length ? stunTimes[tenths] : null;
-            if (label == null)
-            {
-                label = (tenths*.1f).ToString("0.0",CultureInfo.InvariantCulture)+"s";
-                if (tenths < stunTimes.Length) stunTimes[tenths] = label;
-            }
-            float y = plate.bounds.y + (plate.selected ? 0 : 6)*scale;
-            var panel = new Rect(plate.bounds.center.x-34*scale,y,68*scale,17.5f*scale);
-            var gold = new Color32(255,195,55,255);
-            HudRect(panel,new Color32(22,20,22,244));
-            HudRect(new Rect(panel.x,y,2*scale,panel.height),gold);
-            HudRect(new Rect(panel.x,panel.yMax-1.25f*scale,panel.width*Mathf.Clamp01(left/plate.actor.orbit.duration),1.25f*scale),gold);
-            HudLabel(new Rect(panel.x+4*scale,y,27*scale,16*scale),"眩晕",heroNameStyle,new Color32(255,211,102,255));
-            HudLabel(new Rect(panel.x+30*scale,y,37*scale,16*scale),label,heroNameStyle,HudText);
         }
     }
 }

@@ -42,3 +42,7 @@ reports/
 # Local IDE configuration
 .idea/
 .vscode/
+/launcher/bin/
+/launcher/obj/
+/launcher/tests/bin/
+/launcher/tests/obj/

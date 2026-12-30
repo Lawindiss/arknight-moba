@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
     private CancellationTokenSource? _operation;
     private bool _closeAfterOperation;
     private bool _choosingLocation;
+    private bool _useDownloadedGame;
 
     public MainWindow()
     {
@@ -34,7 +35,24 @@ public sealed partial class MainWindow : Window
         _locations = new InstallLocations(Path.Combine(local, "AshLauncher"), _releases);
         ReadInstalled();
         UpdateButtons();
-        Opened += async (_, _) => await RefreshAsync();
+        if (_installed is { AssetId: 0 } localGame)
+        {
+            LatestVersion.Text = "未检查";
+            PackageInfo.Text = "本地游戏 · 可离线启动";
+            ReleaseNotes.Text = PortableClient.ReadNotes(localGame) ??
+                "已检测到同目录的游戏。可直接启动，或点击上方按钮检查发行版。";
+            SetStatus("离线就绪。也可以直接运行同目录的 AshLAN.exe。");
+        }
+        else if (File.Exists(Path.Combine(AppContext.BaseDirectory, GameInstaller.GameExecutable)) ||
+                 Directory.Exists(Path.Combine(AppContext.BaseDirectory, "AshLAN_Data")))
+        {
+            ReleaseNotes.Text = "请将整个游戏压缩包解压到新文件夹，保留 AshLAN.exe、UnityPlayer.dll 和 AshLAN_Data。";
+            SetStatus(_installed is null ? "同目录游戏文件不完整，请重新解压。" : "同目录文件不完整，当前使用之前安装的游戏。", true);
+        }
+        else
+        {
+            Opened += async (_, _) => await RefreshAsync();
+        }
         Closing += OnClosing;
     }
 
@@ -65,7 +83,9 @@ public sealed partial class MainWindow : Window
         PublishedAt.Text = "";
         PackageInfo.Text = "";
         ToolTip.SetTip(PackageInfo, null);
-        ReleaseNotes.Text = "等待发行版信息。";
+        ReleaseNotes.Text = _installed is { AssetId: 0 } portable
+            ? PortableClient.ReadNotes(portable) ?? "本地游戏可离线启动。"
+            : "等待发行版信息。";
 
         var release = await _releases.GetLatestAsync(_token, cancellation);
         _latest = release;
@@ -111,7 +131,8 @@ public sealed partial class MainWindow : Window
             });
             _installedAtTarget = _installed = await Task.Run(() => target.InstallAsync(release, _token, progress, cancellation),
                 cancellation);
-            SetStatus($"{_installed.Tag} 安装完成，可以启动游戏。");
+            _useDownloadedGame = true;
+            SetStatus($"{_installed.Tag} 安装完成，可以启动游戏。原文件夹保持不变。");
         });
     }
 
@@ -134,11 +155,7 @@ public sealed partial class MainWindow : Window
 
         RunShellAction(() =>
         {
-            using var process = Process.Start(new ProcessStartInfo(installed.Executable)
-            {
-                WorkingDirectory = Path.GetDirectoryName(installed.Executable)!,
-                UseShellExecute = false
-            });
+            using var process = Process.Start(PortableClient.StartInfo(installed));
             SetStatus($"已启动 {installed.Tag}。");
         });
     }
@@ -200,7 +217,7 @@ public sealed partial class MainWindow : Window
     private void OpenFolderClick(object? sender, Avalonia.Interactivity.RoutedEventArgs args) =>
         RunShellAction(() =>
         {
-            var folder = _locations.Target.ReadInstalled() is { } installed
+            var folder = _installed is { } installed
                 ? Path.GetDirectoryName(installed.Executable)!
                 : _locations.Target.Root;
             Directory.CreateDirectory(folder);
@@ -247,7 +264,10 @@ public sealed partial class MainWindow : Window
     private void UpdateButtons()
     {
         var busy = _operation is not null;
-        var hasNewAsset = _latest?.Asset is { } asset &&
+        var localCurrent = _installed is { AssetId: 0 } portable && _latest is { } available &&
+            Version.TryParse(portable.Tag.TrimStart('v', 'V'), out var current) &&
+            Version.TryParse(available.Tag.TrimStart('v', 'V'), out var remote) && remote <= current;
+        var hasNewAsset = !localCurrent && _latest?.Asset is { } asset &&
             (_installedAtTarget?.AssetId != asset.Id || _installedAtTarget?.Tag != _latest.Tag);
         LocalVersion.Text = _installed?.Tag ?? "未安装";
         ToolTip.SetTip(LocalVersion, _installed?.Executable);
@@ -269,7 +289,13 @@ public sealed partial class MainWindow : Window
         UseGitButton.IsEnabled = !busy;
     }
 
-    private void ReadInstalled() => (_installedAtTarget, _installed) = _locations.ReadInstalled();
+    private void ReadInstalled()
+    {
+        var (atTarget, managed) = _locations.ReadInstalled();
+        _installedAtTarget = atTarget;
+        _installed = _useDownloadedGame && managed != null
+            ? managed : PortableClient.Find(AppContext.BaseDirectory) ?? managed;
+    }
 
     private void OnClosing(object? sender, WindowClosingEventArgs args)
     {

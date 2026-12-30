@@ -6,7 +6,7 @@
 
 ## 启动
 
-Windows Unity 客户端可以使用 [Avalonia 游戏启动器](launcher/README.md)下载仓库 GitHub Releases 中的完整游戏包并启动。
+Windows Unity 完整包可通过同目录的 [Avalonia 游戏启动器](launcher/README.md) 离线启动，也可直接运行 `AshLAN.exe`。独立启动器可从 GitHub Releases 下载完整游戏包。
 
 准备 Node.js 22 LTS 和 Git；CI 也使用 Node.js 22。维护者本机的 Node.js 24 曾在处理大型特效运行时数据时异常退出，因此构建与回归优先使用已验证的 22.x。在仓库目录执行：
 

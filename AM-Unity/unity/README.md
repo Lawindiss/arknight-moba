@@ -230,16 +230,28 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 | 构建与对局资源同步 | | `Assets/Editor/Build/` |
 | 烟测与验收入口 | `Assets/Scripts/Tests/` | `Assets/Editor/Tests/` |
 
+### Battle 子目录
+
+在 [Assets/Scripts/Battle](Assets/Scripts/Battle) 下按主要职责找脚本。同一个 `partial` 类可跨目录实现，追踪调用时可按方法名搜索。
+
+| 需要排查的功能 | 目录 |
+| --- | --- |
+| 开局、对局推进、退出与移动 | [Match](Assets/Scripts/Battle/Match) 管理对局流程和原生桥接，[Movement](Assets/Scripts/Battle/Movement) 处理移动、客机预测和指令反馈 |
+| 操作、施法与界面 | [Touch](Assets/Scripts/Battle/Touch) 处理触屏操作，[Skills](Assets/Scripts/Battle/Skills) 处理技能瞄准和施法，[HUD](Assets/Scripts/Battle/HUD) 显示局内信息 |
+| 镜头、场景与音效 | [CameraAndMap](Assets/Scripts/Battle/CameraAndMap) 管理镜头和小地图，[Environment](Assets/Scripts/Battle/Environment) 负责战场与建筑，[UnitVisuals](Assets/Scripts/Battle/UnitVisuals) 负责单位表现，[Audio](Assets/Scripts/Battle/Audio) 管理音效和媒体资源 |
+| 装备及玩法 | [Shop](Assets/Scripts/Battle/Shop) 管理商店与配装，[Training](Assets/Scripts/Battle/Training) 包含训练、兵线和单挑，[Hex](Assets/Scripts/Battle/Hex) 处理海克斯，[Trials](Assets/Scripts/Battle/Trials) 处理试炼与合约 |
+| 水晶破碎与终场字幕 | [CrystalFinale](Assets/Scripts/Battle/CrystalFinale) 负责终场镜头、绘制、音效与跳过操作 |
+
 ### 按现象找脚本和测试
 
 先记下平台、对局模式和复现步骤。联机问题还要注明发生在房主端还是客机端。下表列出排查起点，最后一列是可参考的测试。
 
 | 现象 | 先看哪里 | 相关测试 |
 | --- | --- | --- |
-| 手机点按或拖动无响应 | [触屏输入](Assets/Scripts/Battle/MobileBattleInput.cs) | [MobileBattleInputSmoke](Assets/Scripts/Tests/MobileBattleInputSmoke.cs) |
-| 技能瞄准时范围显示异常 | [技能指示器](Assets/Scripts/Battle/SkillIndicators.cs) | [SkillIndicatorSmoke](Assets/Scripts/Tests/SkillIndicatorSmoke.cs) |
+| 手机点按或拖动无响应 | [触屏输入](Assets/Scripts/Battle/Touch/MobileBattleInput.cs) | [MobileBattleInputSmoke](Assets/Scripts/Tests/MobileBattleInputSmoke.cs) |
+| 技能瞄准时范围显示异常 | [技能指示器](Assets/Scripts/Battle/Skills/SkillIndicators.cs) | [SkillIndicatorSmoke](Assets/Scripts/Tests/SkillIndicatorSmoke.cs) |
 | 干员移动时动作异常 | [干员动作](Assets/Scripts/Actors/OperatorMotion.cs) | [OperatorMotionSmoke](Assets/Editor/Tests/OperatorMotionSmoke.cs) |
-| 只在客机上看到移动跳变 | [客机移动表现](Assets/Scripts/Battle/GuestMotion.cs) | [GuestMotionSmoke](Assets/Scripts/Tests/GuestMotionSmoke.cs) |
+| 只在客机上看到移动跳变 | [客机移动表现](Assets/Scripts/Battle/Movement/GuestMotion.cs) | [GuestMotionSmoke](Assets/Scripts/Tests/GuestMotionSmoke.cs) |
 | 录像写入失败 | [录像分块写入](Assets/Scripts/Replay/ReplayChunkWriter.cs) | [ReplayWriterSmoke](Assets/Scripts/Tests/ReplayWriterSmoke.cs) |
 
 如果瞄准范围显示正常，但实际命中结果不对，请按模式排查。普通对局先查 [对局逻辑](../game/lan-core.cjs)，C# 训练和单挑模式先查 [AshRules/Sim](Assets/AshRules/Sim)。
@@ -247,9 +259,9 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 ## 源码与资源
 
 - `Assets/Editor/Build/MatchResources.cs` 在编辑器和构建时，在同一仓库中从 `game/lan-core.cjs`、`game/lan-config.json`、`game/lan-server.cjs` 提取对局内核、配置、禁选和地图校验代码。修改这三处后可以通过菜单 `LAN > Sync AM-main battle data` 同步。独立复制整个 Unity 工程时，`Assets/Resources/Match` 中的四份基线资源随工程保留，可脱离网页仓库打开和构建。运行时使用随包资源。
-- `Assets/Resources/LocalMatch.js.txt` 是对局、录像、地图和禁选的入口。`Assets/Scripts/Battle/EmbeddedMatch.cs` 与 `native/unity-match/bridge.c` 负责 V8 调用。原生引擎取自 [PuerTS Unity v3.0.5](https://github.com/Tencent/puerts/releases/tag/Unity_v3.0.5)，对应许可证随包放在 StreamingAssets。
-- `Assets/Scripts/Battle/Battlefield.cs`、`BattleMedia.cs` 和 `LocalPlay.cs` 分别负责战场显示、音频及输入。42 名默认可选干员、试炼解锁和装备可见性均由配置派生。
-- `Assets/Scripts/Battle/BattleDock.cs` 绘制底部半透明战斗栏。地图使用完整相机视口，战场点击会避开底栏。普通技能图标按 `Assets/Resources/SkillIcons/<干员 ID>_<槽位>.png` 存放，槽位从 0 开始。网页技能绑定更新后，可在仓库根目录运行 `node tools/export-unity-skill-icons.cjs` 同步干员技能、回城、回复和医疗探机图标。召唤师技能沿用 `FrontEnd` 下的图标。
+- `Assets/Resources/LocalMatch.js.txt` 是对局、录像、地图和禁选的入口。`Assets/Scripts/Battle/Match/EmbeddedMatch.cs` 与 `native/unity-match/bridge.c` 负责 V8 调用。原生引擎取自 [PuerTS Unity v3.0.5](https://github.com/Tencent/puerts/releases/tag/Unity_v3.0.5)，对应许可证随包放在 StreamingAssets。
+- `Assets/Scripts/Battle/` 下的 `Environment/Battlefield.cs`、`Audio/BattleMedia.cs` 和 `Match/LocalPlay.cs` 分别负责战场显示、媒体资源及对局推进与输入。42 名默认可选干员、试炼解锁和装备可见性均由配置派生。
+- `Assets/Scripts/Battle/HUD/BattleDock.cs` 绘制底部半透明战斗栏。地图使用完整相机视口，战场点击会避开底栏。普通技能图标按 `Assets/Resources/SkillIcons/<干员 ID>_<槽位>.png` 存放，槽位从 0 开始。网页技能绑定更新后，可在仓库根目录运行 `node tools/export-unity-skill-icons.cjs` 同步干员技能、回城、回复和医疗探机图标。召唤师技能沿用 `FrontEnd` 下的图标。
 - 本工程的 `Assets/Resources/Actors` 包含 60 张动作图集，涵盖干员、形态和召唤物。原完整仓库使用 `tools/export-unity-visuals.cjs` 解析网页资源绑定，`tools/bake-unity-actors.cjs` 采样动作。`tools/bake-unity-maps.cjs` 将三张地图的静态地表、场景装饰和双方建筑从当前场景烘焙为贴图。这些开发工具使用本机 Edge 和项目的 Playwright，成品只加载导出的 Unity 资源。
 - 角色动作每段采样 24 帧。每行动作单独记录骨骼原点和相对尺寸，普攻按对局前摇、出手和后摇时间对齐。缺少独立施法姿势时复用该干员的其他技能或普攻。陈的第三技能在原骨骼隐藏角色的区间衔接挥击和收势。缺少受击动作时短暂着色。
 - 从仓库根目录运行 `node tools/bake-unity-actors.cjs --actor=chen` 可重烘单个角色，省略参数会重烘全部图集。随后在 Unity 运行 **LAN → Refresh operator sprite tracks from atlases**，会按图集重置各预制体的精灵轨道，保留其他曲线和动画事件。Windows 客户端的 `-sanctuaryMotionSmoke` 参数可在圣堂训练中验证 Q 动作和命中。

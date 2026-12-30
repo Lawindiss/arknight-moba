@@ -12,7 +12,7 @@ const list=(s,name)=>Array.from(s.split(name+'={')[1].split('\n};')[0].matchAll(
 test('Windows solo contract hooks match the release core, both trials and ordinary rooms',()=>{
     let core=read('game/lan-core.cjs');
     assert.equal(core===asset('Match/Core.bytes'),true);
-    const src=battle('TrialCore35'),anchors=list(src,'Anchors'),changes=list(src,'Changes');
+    const src=battle('Trials/TrialCore35'),anchors=list(src,'Anchors'),changes=list(src,'Changes');
     assert.equal(anchors.length,19);
     assert.equal(anchors.length,changes.length);
     for(let i=0;i<anchors.length;i++){
@@ -21,7 +21,7 @@ test('Windows solo contract hooks match the release core, both trials and ordina
         core=core.replace(key,()=>changes[i]);
     }
     const game=new Function('module',[core,asset('Match/Draft.bytes'),asset('Match/Studio.bytes'),
-        asset('LocalMatch.js.txt'),literal(battle('SpringRules125')),literal(battle('FormationVisual257E')),
+        asset('LocalMatch.js.txt'),literal(battle('Skills/SpringRules125')),literal(battle('UnitVisuals/FormationVisual257E')),
         literal(src),'return {ashCatalog,ashBeginRoom,ashBeginContract35,ashStep,ashDeltaStep,match:()=>battle}'].join('\n;\n'))({exports:{}});
     game.ashCatalog(JSON.parse(asset('Match/Config.bytes')));
     for(const dukeTrial of [false,true])for(const digits of ['000000000000','333233333333']){

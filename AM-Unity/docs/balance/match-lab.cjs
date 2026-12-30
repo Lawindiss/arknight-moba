@@ -12,7 +12,10 @@ const read = file => pinned
   : fs.readFileSync(path.join(root, file), 'utf8');
 const asset = name => read('unity/Assets/Resources/' + name);
 const source = ['Match/Core.bytes','Match/Draft.bytes','Match/Studio.bytes','LocalMatch.js.txt'].map(asset);
-const spring = read('unity/Assets/Scripts/Battle/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/);
+// 历史提交和早期冻结目录沿用整理前的路径，当前工程优先读取 Skills。
+const springFile = 'unity/Assets/Scripts/Battle/Skills/SpringRules125.cs';
+const legacySpring = pinned || (process.env.ASH_BALANCE_ROOT && !fs.existsSync(path.join(root, springFile)));
+const spring = read(legacySpring ? 'unity/Assets/Scripts/Battle/SpringRules125.cs' : springFile).match(/Source=@"([\s\S]*?)"; } }/);
 assert.ok(spring, '检查 EmbeddedMatch 的实际加载顺序及 SpringRules125');
 source.push(spring[1].replaceAll('""','"'));
 assert.equal(source[0] === read('game/lan-core.cjs'), true, '源文件与 Unity 内核不同，请先核对资源版本');
@@ -53,4 +56,4 @@ function runtime(seed=42205,experiment=null) {
   }
   return {begin,config};
 }
-module.exports = {runtime,digests,forest,arena,scrim,flip,roles,totalXp,read};
+module.exports = {runtime,digests,forest,arena,scrim,flip,roles,totalXp,read,springSource:spring[1]};

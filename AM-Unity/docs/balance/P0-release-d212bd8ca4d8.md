@@ -7,7 +7,7 @@
 ## 出包前先核对
 
 - 采集快照时工作树包含未提交修改。只从 `9a6a7e3` 构建会漏掉本轮修复。出包请核对干员脚本、对应 `.meta` 和内置资源。
-- 采集时 Unity 有 6 组未跟踪的 C# 和 `.meta`。运行时包括 [ArenaCoverP0](../../unity/Assets/Scripts/Battle/ArenaCoverP0.cs)、[WardInteractionP0](../../unity/Assets/Scripts/Battle/WardInteractionP0.cs) 和并行开发的 `MobilePortraits`。另 3 组为 `ArenaCoverP0Smoke`、`P0BalanceRegression`、`WardInteractionP0Smoke`。还有 5 个新增 Node 用例。
+- 采集时 Unity 有 6 组未跟踪的 C# 和 `.meta`。运行时包括 [ArenaCoverP0](../../unity/Assets/Scripts/Battle/Environment/ArenaCoverP0.cs)、[WardInteractionP0](../../unity/Assets/Scripts/Battle/CameraAndMap/WardInteractionP0.cs) 和并行开发的 `MobilePortraits`。另 3 组为 `ArenaCoverP0Smoke`、`P0BalanceRegression`、`WardInteractionP0Smoke`。还有 5 个新增 Node 用例。
 - [MatchResources](../../unity/Assets/Editor/Build/MatchResources.cs) 会在编辑器加载及构建前同步资源，手工替换 `Core.bytes` 可能被覆盖。房主与客机一起更新，重新建房。P0 独立补丁不含其他人并行开发的普攻时序、头像选敌和客机运动，不要在当前工程上重复应用。
 - [文件与 SHA-256 清单](p0-snapshot/files.csv)包含 81 项，停止时复核均与采集结果一致。其中 47 项为本轮 P0 涉及的源码、资源与测试文件。`untracked_at_capture` 表示采集时的 Git 状态。清单用于核对关键文件，不包含完整仓库。
 

@@ -200,6 +200,21 @@ function crystalExit(m, team, lane, count, extra = false) {
  }
 }
 
+// Evaluate at impact. Only a living attacking wave inside this building's own
+// range disables protection. Summoned bosses also use kind=minion for pathing.
+function hasPushingWave2510(units,building){
+ const side=building.team==='A'?'E':'A';
+ const reach=building.range+1e-8, limit=reach*reach;
+ for(let i=0;i<units.length;i++){
+  const u=units[i];
+  if(u.kind!=='minion'||u.team!==side||!u.alive||!(u.hp>0)||!u.lane||
+     u.boss23||u.chess23||u.dummy||u.trainingDummy176)continue;
+  const dx=u.x-building.x,dz=u.z-building.z;
+  if(dx*dx+dz*dz<=limit)return true;
+ }
+ return false;
+}
+
 class Match{
  constructor(config,seats,options={}){widenFountains165(config.map);upgradeFountains166(config.map);this.squads166=validSquads166(config.squads166);validateRoster(config,seats);config=trialHeroBasesR1(config);this.fillAI=options.fillAI!==false;this.c={...config,balance149k:Balance149k.normalize(config.balance149k,config.heroes)};this.balance=config.balance||{};this.tickNo=0;this.map=config.map;this.teamSize149h=teamSize149h(config);this.t=0;this.units=[];this.players=[];this.events=[];this.seq=0;this.eventSeq=0;this.pending13=this.pending149k();this.wave=7;this.result=null;this.nav=new Navigator(config.solids||[],this.map.halfX||84,this.map.duel149h);this.nav.setArena160?.(this.map);
   for(const team of ['A','E']){const teamSeats=seats.filter(p=>p.team===team),usedHeroes=new Set(teamSeats.map(p=>p.hero));const base=team==='A'?this.map.allyBase:this.map.enemyBase;
@@ -224,7 +239,11 @@ class Match{
   if(u.kind==='hero'&&p.kind==='hero'&&u.items.includes('resilientscale')){u.scales=u.scales||SYSTEMS.scaleState();SYSTEMS.scaleHit(u.scales,this.t,slot===null&&this.baseRange149k(p)<=9&&dist(p,u)<=10);}
   if(!fixed)n*=1+SYSTEMS.scaleValues(p.scales).damage;if(!trueDmg&&p.kind==='hero'&&(u.kind==='camp'||u.kind==='crab'))n*=1+JUNGLE6.bonus(p.items);if(!trueDmg){if(!magic&&this.skadiHunter210(p))n*=this.c.heroes.skadi.mechanics210.passive.physical;if(this.skadiGuard210(u))n*=this.c.heroes.skadi.mechanics210.q.incoming;}let dmg=n*(trueDmg?1:100/(100+Math.max(0,this.equipmentResist160(p,u,magic)*(magic?1:this.schwarzPenFactor149m(p))*(p.kind==='tower'&&!magic?.7:1)*(p.items?.includes(magic?'relic_emperor':'relic_photo')&&!['tower','base'].includes(u.kind)?.85:1))));
   if(!trueDmg)dmg*=1-Math.min(.65,SYSTEMS.reduction(u.buffs?.guard?.t>0?.30:0,u.scales)+(this.silenceAura1512?.(u).reduction||0)+(this.mudrockReduction1512?.(p,u)||0)+(this.amiyaReduction1512?.(u,magic)||0)+(this.nearlReduction167?.(u)||0));/* v169: building skill damage uses the single shared 0.55 modifier. */if(!fixed&&u.buffs?.calciumVuln)dmg*=1.25;if(!fixed&&u.buffs?.mark)dmg*=1.25;
-  dmg=this.itemIncoming160(p,u,dmg,trueDmg);dmg=Math.max(0,Math.round(dmg));if(dmg>0)this.applyShieldFang1511?.(p,u);/* HIT_ABSORBED171_VALUE */let absorbed171=this.fountainPulseTarget199===u.id?0:this.skadiAbsorb210(u,dmg);dmg-=absorbed171;/* THERESIS_SHIELD_ABSORB */const theresisAbsorbed=this.fountainPulseTarget199===u.id?0:this.theresisAbsorb?.(p,u,dmg)||0;dmg-=theresisAbsorbed;absorbed171+=theresisAbsorbed;const talulahAbsorbed202=this.fountainPulseTarget199===u.id?0:this.talulahAbsorb202?.(p,u,dmg)||0;dmg-=talulahAbsorbed202;absorbed171+=talulahAbsorbed202;const vivianaAbsorbed196=this.fountainPulseTarget199===u.id?0:this.vivianaAbsorb196?.(p,u,dmg)||0;dmg-=vivianaAbsorbed196;absorbed171+=vivianaAbsorbed196;if(u.hero==="chongyue"&&this.fountainPulseTarget199!==u.id){const absorbed250=this.opAbsorb250(u,dmg);absorbed171+=absorbed250;dmg-=absorbed250;}if(u.shield>0&&this.fountainPulseTarget199!==u.id){const absorbed=Math.min(dmg,u.shield);absorbed171+=absorbed;u.shield-=absorbed;dmg-=absorbed;}dmg=Math.max(0,Math.round(dmg));if(this.dukeProtect234(u,dmg))return;const preHp11=u.hp;u.hp=Math.max(0,u.hp-dmg);this.opDamage250(p,u,preHp11-u.hp,absorbed171,trueDmg);this.trainingObserve176?.(p,u,Math.max(0,preHp11-u.hp),absorbed171,magic,trueDmg);u.lastHit=this.t;if(u.hp<=0&&!this.surtrForceDeath170&&this.fountainPulseTarget199!==u.id)this.silenceLethal1512?.(u);if(u.hp<=0&&u.hero==='swire2'&&this.fountainPulseTarget199!==u.id)this.swireLethal158?.(u);/* SURTR170: one authoritative lethal interception before death settlement. */if(u.hp<=0&&this.fountainPulseTarget199!==u.id)this.surtrLethal170(u,p);
+  dmg=this.itemIncoming160(p,u,dmg,trueDmg);
+  // Apply once, after the existing gates, skill coefficient and resistance.
+  if((u.kind==='tower'||u.kind==='base')&&!hasPushingWave2510(this.units,u))
+   dmg*=(100-(this.c.structures154?.noWaveReductionPct??85))/100;
+  dmg=Math.max(0,Math.round(dmg));if(dmg>0)this.applyShieldFang1511?.(p,u);/* HIT_ABSORBED171_VALUE */let absorbed171=this.fountainPulseTarget199===u.id?0:this.skadiAbsorb210(u,dmg);dmg-=absorbed171;/* THERESIS_SHIELD_ABSORB */const theresisAbsorbed=this.fountainPulseTarget199===u.id?0:this.theresisAbsorb?.(p,u,dmg)||0;dmg-=theresisAbsorbed;absorbed171+=theresisAbsorbed;const talulahAbsorbed202=this.fountainPulseTarget199===u.id?0:this.talulahAbsorb202?.(p,u,dmg)||0;dmg-=talulahAbsorbed202;absorbed171+=talulahAbsorbed202;const vivianaAbsorbed196=this.fountainPulseTarget199===u.id?0:this.vivianaAbsorb196?.(p,u,dmg)||0;dmg-=vivianaAbsorbed196;absorbed171+=vivianaAbsorbed196;if(u.hero==="chongyue"&&this.fountainPulseTarget199!==u.id){const absorbed250=this.opAbsorb250(u,dmg);absorbed171+=absorbed250;dmg-=absorbed250;}if(u.shield>0&&this.fountainPulseTarget199!==u.id){const absorbed=Math.min(dmg,u.shield);absorbed171+=absorbed;u.shield-=absorbed;dmg-=absorbed;}dmg=Math.max(0,Math.round(dmg));if(this.dukeProtect234(u,dmg))return;const preHp11=u.hp;u.hp=Math.max(0,u.hp-dmg);this.opDamage250(p,u,preHp11-u.hp,absorbed171,trueDmg);this.trainingObserve176?.(p,u,Math.max(0,preHp11-u.hp),absorbed171,magic,trueDmg);u.lastHit=this.t;if(u.hp<=0&&!this.surtrForceDeath170&&this.fountainPulseTarget199!==u.id)this.silenceLethal1512?.(u);if(u.hp<=0&&u.hero==='swire2'&&this.fountainPulseTarget199!==u.id)this.swireLethal158?.(u);/* SURTR170: one authoritative lethal interception before death settlement. */if(u.hp<=0&&this.fountainPulseTarget199!==u.id)this.surtrLethal170(u,p);
   if(u.hp<=0&&!this.surtrForceDeath170&&this.fountainPulseTarget199!==u.id)this.tryTimeEnd159F?.(u);if(u.hp<=0&&!this.surtrForceDeath170&&this.fountainPulseTarget199!==u.id)this.itemLethal160?.(u);
   if(u.kind==='hero'&&u.hero==='ulpian'&&dmg>0&&u.hp>0&&this.t-(u.ulpianLastHeal11??-Infinity)>=ULPIAN_PASSIVE11.interval-1e-8){u.ulpianLastHeal11=this.t;const n=this.heal(u,ULPIAN_PASSIVE11.amount(u.maxHp,preHp11));if(n>0)this.emit({type:'passiveHeal',from:u.id,to:u.id,n:Math.round(n),x:u.x,z:u.z});}
   this.hexLethal206?.(p,u);/* HEX206_LETHAL */if(u.team==='N')u.target=p.id;

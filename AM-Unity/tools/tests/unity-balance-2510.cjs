@@ -163,4 +163,75 @@ for (const kind of ['duel','5v5','duke']) {
         assert.equal(tower.cd>0,offset<=0);
     }
 }
+
+// A front tower still fully protects the crystal. Once the normal gate opens,
+// count actual lane units at the moment of impact, independently per building.
+assert.equal(config.structures154.noWaveReductionPct,85);
+assert.deepEqual(config.structures154, require('../../game/lan-config.json').structures154);
+assert.match(config.structureDescription154,/85%/);
+const guardRoles = new Set();
+let guardCases = 0;
+for (const side of ['A','E']) {
+    const {m,p,v}=duel('chen',4,'exusiai');
+    const attacker = p.team===side ? p : v, defender=attacker===p?v:p;
+    const tower=m.units.find(u=>u.kind==='tower' && u.team!==side);
+    const base=m.units.find(u=>u.kind==='base' && u.team!==side);
+    m.spawnWave();
+    for (const tier of [50,100,200,500]) m.deployCost147(side,tier);
+    m.departHarvester171(side,{lane:m.map.lanes[0].id,count:1,grantId:'guard-test',buyer:attacker.id,queuedAt:m.t});
+    const waves=m.units.filter(u=>u.kind==='minion' && u.team===side);
+    const ally=m.units.find(u=>u.kind==='minion' && u.team!==side);
+    const nearPoint=(a,b,delta=0)=>Object.assign(a,{x:b.x+b.range+delta,z:b.z});
+    for (const w of waves) Object.assign(w,{x:-90,z:90});
+    function hit(target,magic=false,pure=true,slot=null){
+        const hp=target.hp=target.maxHp;
+        m.damage(attacker,target,1000,magic,pure,slot,true);
+        guardCases++;
+        return hp-target.hp;
+    }
+    const [first,other]=waves;
+    nearPoint(first,base);
+    assert.equal(hit(base),0,'front tower cannot be bypassed with minions');
+    assert.equal(hit(tower),150,'support is local to each building');
+    for (const b of [tower,base]) {
+        if (b===base) {tower.alive=false;tower.hp=0;}
+        nearPoint(attacker,b,-2);
+        nearPoint(defender,b,-1);
+        nearPoint(ally,b,-1);
+        nearPoint(first,b,.001);
+        assert.equal(hit(b),150,'only attacking lane units count');
+        assert.equal(hit(b,false,true,1),83,'skill multiplier, guard, then rounding');
+        for (const magic of [false,true]) {
+            const guarded=hit(b,magic,false);
+            nearPoint(first,b,0);
+            const normal=hit(b,magic,false);
+            assert(normal>0 && Math.abs(guarded-.15*normal)<1);
+            nearPoint(first,b,.001);
+        }
+        for (const unit of waves) {
+            guardRoles.add(unit.role);
+            nearPoint(unit,b);
+            assert.equal(hit(b),1000,unit.role+' exactly in range');
+            nearPoint(unit,b,.001);
+            assert.equal(hit(b),150,unit.role+' outside');
+        }
+        nearPoint(first,b,-.01);nearPoint(other,b,-1);
+        first.alive=false;
+        assert.equal(hit(b),1000,'one survivor is enough');
+        other.hp=0;
+        assert.equal(hit(b),150,'dead or zero HP waves no longer qualify');
+        other.hp=other.maxHp;nearPoint(other,b,.1);
+        first.alive=true;
+        for (const flags of [{kind:'summon'},{kind:'theresisClone'},{team:'N'},{boss23:true},{dummy:true},{trainingDummy176:true},{kind:'camp'}]){
+            const before={...first};
+            Object.assign(first,flags);
+            assert.equal(hit(b),150,JSON.stringify(flags));
+            for(const key of Object.keys(flags))first[key]=before[key];
+        }
+        assert.equal(hit(b,true,true,0),550,'no additional guard with a wave');
+        nearPoint(first,b,.001);
+    }
+}
+assert.deepEqual([...guardRoles].sort(),['melee','ranged','siege',...Object.keys(roles),'costHarvester'].sort());
+console.log('LANE_GUARD_PASS sides=2 roles='+guardRoles.size+' hits='+guardCases);
 console.log('UNITY 2.5.10 PASS: Zuo Le Q/E/R, towers, all 21 wave tiers, paid units, harvester and Blood Court.');

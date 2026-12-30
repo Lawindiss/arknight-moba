@@ -81,15 +81,15 @@ function checkE() {
     };
     check(0,2,0,168,0);
     cast(1);
-    check(0,1,5,140,3); // 18 blood + 10 without amber; 20 haste
-    check(4,1,4.8,140.84,3);
+    check(0,1,6,140,3); // 18 blood + 10 without amber; R1 ordinary play has 0 innate haste
+    check(4,1,5.8,140.84,3);
     cast(1);
-    check(4,0,4.6,113.68,6);
+    check(4,0,5.6,113.68,6);
     cast(1,undefined,'rejected');
-    check(0,0,4.6,113.68,6);
-    check(91,0,.05,132.79,6);
-    check(1,1,5,133,6);
-    check(100,2,0,154);
+    check(0,0,5.6,113.68,6);
+    check(111,0,.05,136.99,6);
+    check(1,1,6,137.2,6);
+    check(120,2,0,162.4);
     check(80,2,0,168,0);
     return {bloodCap:[100,168],regenPerSecond:4.2,eCharges:[2,1,0,1,2],eSpawns:6};
 }
@@ -119,7 +119,7 @@ function checkQ() {
         hp=dummy.hp;
         if (i===4) close(dummy.stun,1.2);
     }
-    assert.deepEqual(damage,[36,44,52,60,68,76,84,92,100,108]);
+    assert.deepEqual(damage,[33,40,47,54,61,69,76,83,90,98]);
     assert.equal(unit(frame(10),target.id).hp,hp,'Damage persisted after the fog ended');
     return {qDamage:damage,qStuns:[.35,1.2]};
 }

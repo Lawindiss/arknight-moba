@@ -100,7 +100,7 @@ namespace AshLan
             foreach(var u in view.units??Array.Empty<Unit>()){
                 if(u?.kind!="hero"||!u.alive||!Study4(u.hero))continue;
                 Ask4(u.hero);
-                if(u.hero=="mudrock" || u.pulse4>0 || u.power4>0)running4=true;
+                if(u.hero=="mudrock" || u.nearlLight258 || u.pulse4>0 || u.power4>0)running4=true;
             }
             if(time4==view.time){running4|=stories4.Count>0;return;}
             Defer4(view);time4=view.time;
@@ -197,11 +197,12 @@ namespace AshLan
             }
             foreach(var unit in snapshot.units??Array.Empty<Unit>()){
                 if(!room4||unit?.kind!="hero" || !unit.alive || !Ready4(unit.hero))continue;
-                if(unit.hero!="mudrock" && unit.power4<=elapsed && unit.pulse4<=elapsed)continue;
+                if(unit.hero!="mudrock" && !unit.nearlLight258 && unit.power4<=elapsed && unit.pulse4<=elapsed)continue;
                 var p=Place124(unit);
                 if(!OnScreen(p,10))continue;
                 int before=cards4;
                 if(unit.hero=="mudrock" && unit.mudrock1512?.maxShields>0)Armor4(p,unit,now);
+                else if(unit.hero=="nearl2" && unit.nearlLight258)SunAura258(unit,now);
                 else if(unit.hero=="ascln")ShadeAura4(p,now,unit.power4,unit.pulse4);
                 else if(unit.hero=="dusk")WashAura4(p,now,unit.power4);
                 else if(unit.hero=="gdglow")OrbitGlow4(p,unit,now);

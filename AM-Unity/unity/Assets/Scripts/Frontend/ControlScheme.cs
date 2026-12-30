@@ -258,8 +258,7 @@ namespace AshLan
         }
 
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        // Match the offline global picker. The scoreboard confirms the current
-        // roster ID through RosterOrder52; never aim at a hidden unit's position.
+        // Keep the roster-only command on PC. Never aim at a hidden position.
         bool OpenNearlTargets123D()
         {
             if(TouchInterface || localMatch==null || room!=null || nativeRoom!=null ||
@@ -284,10 +283,7 @@ namespace AshLan
                 ShowBattleTip(reason);
                 return true;
             }
-            if(!score)SwitchPanel(BattlePanel.Score);
-            choosingNearlTarget=true;
-            ShowBattleTip("选择敌方干员施放逐夜烁光");
-            suppressLeftFrame=Time.frameCount;
+            BeginNearl258(me);
             return true;
         }
 #endif
@@ -301,6 +297,9 @@ namespace AshLan
                 cooldownTipUntil=Time.unscaledTime+.72f;
                 return;
             }
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(action=="skill" && index==2 && ChoosingNearl258){CloseNearl258();return;}
+#endif
             if(!Aim(action,index))return;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(action=="skill" && index==2 && OpenNearlTargets123D())return;

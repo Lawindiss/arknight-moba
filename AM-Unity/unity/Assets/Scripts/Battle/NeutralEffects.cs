@@ -6,6 +6,10 @@ namespace AshLan
 {
     [Serializable] public sealed class NeutralShot163
     {
+#if UNITY_STANDALONE_WIN
+        public float speed,traveled,range;
+        public string id;
+#endif
         public string owner, element;
         public float x, z, dx, dz;
     }
@@ -14,6 +18,9 @@ namespace AshLan
     {
         public string owner, role;
         public float x, z, r, at, end;
+#if UNITY_STANDALONE_WIN
+        public bool intercepted258;
+#endif
         public bool hit;
     }
 
@@ -33,6 +40,11 @@ namespace AshLan
 
     [Serializable] public sealed class NeutralCast170
     {
+#if UNITY_STANDALONE_WIN
+        public bool epic258;
+        public string skill258;
+        public string[] marked258;
+#endif
         public int seq;
         public string role, action, animation, shape;
         public float started, end, duration, hit, x, z, dx, dz, tx, tz, range, width, radius, angle;
@@ -135,6 +147,9 @@ namespace AshLan
             foreach(var u in snapshot.units ?? Array.Empty<Unit>())
             {
                 var cast=u.nativeCast170;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(cast?.epic258==true && epicFx258!=null && offlinePresentation257)continue;
+#endif
                 if(u.alive && cast!=null && cast.seq>0 && snapshot.time>=cast.started && snapshot.time<cast.started+cast.hit)
                     NeutralWarning(area,cast,snapshot.time);
             }
@@ -145,6 +160,9 @@ namespace AshLan
             }
             foreach(var shot in jungle.shots ?? Array.Empty<NeutralShot163>())
             {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(offlinePresentation257 && epicFx258!=null && shot.speed>0 && shot.id!=null)continue;
+#endif
                 var head=ScreenPoint(area,shot.x,3.2f,shot.z);
                 var tail=ScreenPoint(area,shot.x-1.85f*shot.dx,3.2f,shot.z-1.85f*shot.dz);
                 var tint=NeutralColor(shot.element);

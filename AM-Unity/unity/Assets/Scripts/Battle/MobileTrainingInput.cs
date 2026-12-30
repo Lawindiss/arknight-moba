@@ -32,7 +32,7 @@ namespace AshLan
         MobileBattleLayout TrainingLayout(Rect area, bool duel)
         {
             var dock = duel && rulesDuel.Loadout != null ? DuelHotbar(area) : new Rect(0,area.yMax,area.width,0);
-            return new MobileBattleLayout(area,dock,duel ? DuelMini(area) : default);
+            return new MobileBattleLayout(area,dock,duel ? DuelMini(area) : default,false,SavedTouchButtons);
         }
 
         void ReadTrainingTouches(bool duel)

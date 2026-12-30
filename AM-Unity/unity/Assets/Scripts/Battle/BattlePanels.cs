@@ -100,6 +100,8 @@ namespace AshLan
             return clicked;
         }
 
+        string ScoreOperatorName(string hero) => BattleHero(hero)?.name ?? hero ?? "";
+        bool PcBattle53 => !TouchInterface && localView!=null && localMatch!=null && room==null && nativeRoom==null;
         ContentEntry BattleHero(string hero)
         {
             foreach(var entry in BattleCatalog.heroes)
@@ -174,7 +176,7 @@ namespace AshLan
         // Full-screen panels retain a top navigation bar.
         void DrawBattleHeader(float width,float height,Unit me,ContentEntry hero)
         {
-            DeployFill(new Rect(0,0,width,height),BattlePaper);
+            DeployFill(new Rect(0,0,width,height),store?ShopNight:BattlePaper);
             DeployFill(new Rect(0,0,width,34),BattleBand);
             SkyRule(new Rect(0,32,width,4),DockLine);
             DeployFill(new Rect(0,0,3,34),options.team=="A"?BattleBlue:BattleRed);
@@ -188,7 +190,7 @@ namespace AshLan
                     float meter=Mathf.Max(0,left-356);
                     DrawVitals(146,4,meter,me.hp,me.maxHp,HealthFill,ref hpCaption);
                     DrawVitals(146,18,meter,me.mp,me.maxMp,ManaFill,ref mpCaption);
-                    BattleLabel(new Rect(left-156,0,95,34),goldCaption.Get((int)me.gold,""," 金币"),battleCenter,BattleGold);
+                    BattleLabel(new Rect(left-156,0,95,34),goldCaption.Get((int)me.gold,""," 源石锭"),battleCenter,BattleGold);
                 }
                 BattleLabel(new Rect(left-65,0,62,34),clockText,battleCenter,Color.white);
             }
@@ -340,7 +342,7 @@ namespace AshLan
                     BattleLabel(new Rect(12,y,w*.26f,heading),TeamName(team)+"    "+kills+" 击杀",battleText,tint);
                     BattleLabel(Column(.27f,.46f,heading),"击杀 / 阵亡 / 助攻",dockBadge,BattleWhite);
                     BattleLabel(Column(.46f,.54f,heading),"补刀",dockBadge,BattleWhite);
-                    BattleLabel(Column(.54f,.63f,heading),"金币",dockBadge,BattleWhite);
+                    BattleLabel(Column(.54f,.63f,heading),"源石锭",dockBadge,BattleWhite);
                     BattleLabel(Column(.63f,.74f,heading),"总经济",dockBadge,BattleWhite);
                     BattleLabel(Column(.74f,1,heading),"携带装备",dockBadge,BattleWhite);
                     y+=heading;

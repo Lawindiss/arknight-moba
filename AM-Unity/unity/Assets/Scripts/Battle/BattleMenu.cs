@@ -64,6 +64,11 @@ namespace AshLan
         {
             PrepareDock();
             DeploymentStyles();
+            if(TouchInterface && buttonDraft!=null)
+            {
+                DrawButtonEdit(screen,MobileSafe(screen));
+                return;
+            }
             var layout=new BattleMenuLayout(MobileSafe(screen),options.training);
             var r=layout.bounds;
             var x=r.x+20;
@@ -121,7 +126,7 @@ namespace AshLan
                 const int row=3;
                 if(DeployButton(layout.Cell(row,0,4),"放置假人"))Aim("training176",0);
                 if(DeployButton(layout.Cell(row,1,4),"升至 18 级"))Order(new BattleOrder{type="training176",action="level",value=18});
-                if(DeployButton(layout.Cell(row,2,4),"+3000 金币"))Order(new BattleOrder{type="training176",action="gold",op="add",value=3000});
+                if(DeployButton(layout.Cell(row,2,4),"+3000 源石锭"))Order(new BattleOrder{type="training176",action="gold",op="add",value=3000});
                 if(DeployButton(layout.Cell(row,3,4),"回复状态"))Order(new BattleOrder{type="training176",action="restore"});
             }
             SkyRule(new Rect(x,r.yMax-77,r.width-40,7),DockLine);
@@ -130,6 +135,9 @@ namespace AshLan
                 RequestBattleExit();
                 return;
             }
+            if(TouchInterface && DeployButton(new Rect(layout.leave.xMax+10,layout.leave.y,
+                layout.resume.x-layout.leave.xMax-20,layout.leave.height),"自定义按键"))
+                BeginButtonEdit();
             if(SkyCommand(layout.resume,options.training?"继续训练":"继续对局"))SwitchPanel(BattlePanel.None);
         }
     }

@@ -104,7 +104,7 @@ namespace AshLan
                 if(item!=null)
                 {
                     SkyText(new Rect(x,y,w,23),item.name,13,Ivory,LeftText);
-                    SkyText(new Rect(x,y,w,23),item.cost+" 金币",12,Gilt,RightText);
+                    SkyText(new Rect(x,y,w,23),item.cost+" 源石锭",12,Gilt,RightText);
                     var desc=new Rect(x,y+26,w,left.yMax-y-33);
                     DrawLoadoutDescription(desc,item.desc??"");
                 }
@@ -157,11 +157,16 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(!TouchInterface && Ready86())
             {
-                if(DeployButton(new Rect(footer.x+201,footer.y,171,footer.height),"装备 / 配装"))
+                float available258=footer.width-405;
+                float plans258=Mathf.Min(171,available258*.58f);
+                if(DeployButton(new Rect(footer.x+201,footer.y,plans258,footer.height),plans258<110?"配装":"装备 / 配装"))
                 {
                     InitPrts();
                     if(!Open86())notice="无法读取本机配装，请检查存档目录";
                 }
+                float news258=Mathf.Min(130,available258-plans258-6);
+                if(news258>=48 && DeployButton(new Rect(footer.x+207+plans258,footer.y,news258,footer.height),news258<90?"公告":"版本公告"))
+                    OpenBalanceBulletin258();
             }
             else
 #endif

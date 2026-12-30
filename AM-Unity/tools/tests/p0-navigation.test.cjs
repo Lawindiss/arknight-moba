@@ -1188,7 +1188,7 @@ test('a brush-edge collision stops reversing without revealing an enemy or cross
     }
     if(e.alive){
      e.cd=Math.max(0,e.cd-dt);m.minionTick170(e,dt);
-     assert.equal(e.target,p.id);if(i===1)assert.equal(p.hp,530);
+     assert.equal(e.target,p.id);if(i===1)assert.equal(p.hp,534);
     }
     const visible=e.alive&&m.visible(p.team,e);
     m.minionTick170(p,dt);m.separateMinions189(dt);

@@ -74,7 +74,7 @@ namespace AshLan
             public void Add(int gain)
             {
                 amount+=gain;
-                label=(shared?"兵线补偿 +":"+")+amount.ToString(CultureInfo.InvariantCulture)+" 龙门币";
+                label=(shared?"兵线补偿 +":"+")+amount.ToString(CultureInfo.InvariantCulture)+" 源石锭";
             }
         }
 

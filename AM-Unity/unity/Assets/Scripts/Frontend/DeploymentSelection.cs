@@ -208,12 +208,15 @@ namespace AshLan
 
         // The catalog replaces hero entries on reload. Cache only the current
         // entry's layout, including the selected key scheme and wrapping width.
+        bool profileSolo258;
         float MeasureProfile(ContentEntry hero, float width, string keys, Font font)
         {
-            if (profileRulesP0==OperatorRulesP0 && measuredSkill==profileSkill && measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
+            bool solo=SoloProfile258;
+            if (profileSolo258==solo && profileRulesP0==OperatorRulesP0 && measuredSkill==profileSkill && measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
                 return profileHeight;
             profileRulesP0=OperatorRulesP0;
             measuredSkill=profileSkill;
+            profileSolo258=solo;
             measuredSection=profileSection;
             profileLines.Clear();
             float y = 0;
@@ -229,7 +232,13 @@ namespace AshLan
             if (profileSection==2 && hero.recommended?.Length > 0)
             { Label("推荐装备", true); Label(string.Join(" · ", hero.recommended)); }
             if (profileSection==1 && hero.talents?.Length > 0)
-            { Label("天赋", true); foreach (string talent in hero.talents) Label(talent); }
+            {
+                Label("天赋", true);
+                foreach (string talent in hero.talents) Label(NearlText258(hero,talent));
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(SoloProfile258 && Guide259.ExtraTalent(hero.id) is string extraRule)Label(extraRule);
+#endif
+            }
             for (int i = 0; profileSection==0 && i < (hero.skills?.Length ?? 0); i++)
             {
                 if(i!=Mathf.Clamp(profileSkill,0,hero.skills.Length-1))continue;

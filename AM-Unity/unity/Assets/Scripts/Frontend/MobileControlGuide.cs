@@ -21,6 +21,7 @@ namespace AshLan
 
         void ResetTouchLesson()
         {
+            EndButtonEdit();
             showKeyboardSettings = false;
             lessonTouch.Reset();
             lessonSlot = -1;
@@ -132,6 +133,7 @@ namespace AshLan
             var area = new Rect(0,0,width,height);
             var safe = MobileSafe(area);
             CityBackdrop(area);
+            if(buttonDraft!=null){DrawButtonEdit(area,safe);return;}
             float w = Mathf.Min(806,safe.width-44);
             float h = Mathf.Min(422,safe.height-24);
             float x = Mathf.Floor(safe.center.x-w/2), y = Mathf.Floor(safe.center.y-h/2);
@@ -139,6 +141,7 @@ namespace AshLan
             GUI.Label(new Rect(x+26,y-3,170,19),"TOUCH CONTROLS",controlMark);
             GUI.Label(new Rect(x,y+13,225,39),"触屏操作",controlTitle);
 
+            bool customize=DeployButton(new Rect(x+w-323,y+10,118,38),"自定义按键",true);
             bool keyboard = DeployButton(new Rect(x+w-197,y+10,110,38),"键鼠设置");
             bool back = DeployButton(new Rect(x+w-80,y+10,80,38),"返回");
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
@@ -157,7 +160,7 @@ namespace AshLan
             }
             Hint(0,"移动与普攻","按住普攻连打，拖动选敌。点头像优先攻击，再点或丢失视野解锁。");
             Hint(1,"瞄准施法","轻点智能选敌，拖动手动瞄准。松手释放，拖到取消区可取消。");
-            Hint(2,"升级与购买","点技能图标上的 + 学习或升级。点金币打开商店，购物时对局继续。");
+            Hint(2,"升级与购买","点技能图标上的 + 学习或升级。点源石锭打开商店，购物时对局继续。");
             GUI.Label(new Rect(x,bottom-44,w-205,36),"从大厅右上角的「操作」可再次查看。",controlHelp);
             bool done = SkyCommand(new Rect(x+w-192,bottom-46,192,46),"完成练习");
             if (back)
@@ -165,6 +168,12 @@ namespace AshLan
                 changingControls = false;
                 ResetTouchLesson();
                 if (NeedsControlSetup) ReturnToTerminal();
+            }
+            else if(customize)
+            {
+                lessonTouch.Reset();
+                lessonSlot=-1;
+                BeginButtonEdit();
             }
             else if (keyboard) { ResetTouchLesson(); showKeyboardSettings = true; }
             else if (done) AcceptTouchLesson();

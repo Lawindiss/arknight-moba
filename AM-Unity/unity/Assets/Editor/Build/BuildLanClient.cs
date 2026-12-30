@@ -117,7 +117,7 @@ public static class BuildLanClient
         {
             MatchResources.Sync();
             PlayerSettings.enableFrameTimingStats=true;
-            PlayerSettings.bundleVersion="2.5.8-unity.mig"+PreviewNumber;
+            PlayerSettings.bundleVersion="2.5.10-unity.mig"+PreviewNumber;
             var folder=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-versionedPlaytest")>=0
                 ? "Builds/Windows-Playtest-"+PreviewNumber : "Builds/Windows-Playtest";
             // Only the isolated Windows preview can use a caller-provided, empty build directory.
@@ -147,7 +147,7 @@ public static class BuildLanClient
         foreach(string conflicting in new[]{"-ashRevision", "-isolatedPlaytest", "-versionedPlaytest"})
             if(System.Array.IndexOf(args,conflicting)>=0)
                 throw new System.ArgumentException("Unexpected preview option "+conflicting);
-        const string version="2.5.8";
+        const string version="2.5.10";
         const string folder="Builds/Windows-Offline-"+version;
         if(System.IO.Directory.Exists(folder))
             throw new System.IO.IOException("Output already exists: "+folder);

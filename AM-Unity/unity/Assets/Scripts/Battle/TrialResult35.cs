@@ -53,6 +53,9 @@ namespace AshLan
         float reveal35;
         void ResetReport35()
         {
+#if !UNITY_EDITOR
+            ResetMatch259();
+#endif
             if(ink35!=null)Destroy(ink35);ink35=null;
             report35=null;full35=details35=artError35=false;format35=0;
             saved35=status35=null;writing35=null;reveal35=0;

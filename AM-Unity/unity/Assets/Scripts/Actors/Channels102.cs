@@ -44,7 +44,7 @@ namespace AshLan
                 if(f==null || !(Mathf.Abs(f.x)<512 && Mathf.Abs(f.z)<512))continue;
                 var center=new Vector2(f.x,f.z);
                 var caster=string.IsNullOrEmpty(f.owner)?null:Visible(f.owner);
-                if(f.dawn){if(!inkSolo124 || !ready124)Dawn123(f,caster,now);continue;}
+                if(f.dawn){Dawn123(f,caster,now);continue;}
                 if(f.glow){Glow105(f,caster,now);continue;}
                 if(f.fire)
                 {

@@ -72,6 +72,7 @@ namespace AshLan
             CancelPointerDrag();
             panelFinger=-1;
             if(TouchInterface){EndTouchPan();mobileTouches.Reset(Input.touchCount>0);ResetTouchAttack();}
+            if(dockMenu && buttonDraft!=null)EndButtonEdit();
             dockMenu=panel==BattlePanel.Menu && !dockMenu;
             if(dockMenu)
             {
@@ -86,10 +87,23 @@ namespace AshLan
             monitorRefresh=0;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             CloseBook127();
+            if(ChoosingNearl258)aiming=null;
 #endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             choosingNearlTarget=false;
 #endif
+            if(store)
+            {
+                merchantLine=null;
+                showShopFilters=editingBuild=detailsOnly=false;
+                CloseRecipe();
+                shopCatalog.choosingStat=false;
+                if(Array.IndexOf(foldedQuality,true)>=0)
+                {
+                    Array.Clear(foldedQuality,0,foldedQuality.Length);
+                    storeScroll=Vector2.zero;
+                }
+            }
             store=panel==BattlePanel.Store && !store;
             score=panel==BattlePanel.Score && !score;
             tactics=panel==BattlePanel.Tactics && !tactics;
@@ -107,6 +121,9 @@ namespace AshLan
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(escape && page127!=null){Back127();return;}
 #endif
+            if(store && escape && !editingBuild && !shopCatalog.choosingStat && recipePage?.history.Count>0){BackRecipe();return;}
+            if(store && escape && shopCatalog.choosingStat){shopCatalog.choosingStat=false;return;}
+            if(dockMenu && buttonDraft!=null)return;
             if(escape){aiming=null;SwitchPanel(BattlePanel.None);return;}
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(tactics && practiceUi27?.editing==true)return;
@@ -261,6 +278,9 @@ namespace AshLan
             trialAttempt29=options.trial?view?.trialMatch29:null;
             trialResult29=null;
             ResetReport35();
+#if !UNITY_EDITOR
+            ResetMatch259();
+#endif
 #endif
             scheduledBattle=room==null && (nativeRoom==null || nativeRoom.Host) && localMatch.CanSchedule;
             afterScheduledStep=null;
@@ -414,6 +434,9 @@ namespace AshLan
             localMatch?.Dispose(); localMatch = null; localView = null;
             RestorePracticeSelection();
             ResetBattlePanels();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            ResetNearl258();
+#endif
             aiming = null; selected = null; notice = "";
             arena.Clear();
         }
@@ -459,7 +482,14 @@ namespace AshLan
             RecordTrial29(view);
             if(lastHit257)
             {
-                CaptureReport35(view);
+                if(options.trial)CaptureReport35(view);
+#if !UNITY_EDITOR
+                if(report35==null && room==null && nativeRoom==null && playingReplay==null)
+                {
+                    try{CaptureMatch259(view);}
+                    catch(Exception e){Debug.LogWarning("PC259 retaining standard scoreboard: "+e.Message);ResetMatch259();}
+                }
+#endif
                 battlefield?.CancelMapPing();
                 StartCrystal257(view);
             }
@@ -646,6 +676,9 @@ namespace AshLan
                     CollectLiveFrame();
                     if(!string.IsNullOrEmpty(localView.winner))return;
                 }
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                ObserveNearl258();
+#endif
                 if (!BlockBattleInput) ReadBattleControls(localTicks);
                 if(localTicks)AdvanceLiveMatch();
             }
@@ -685,6 +718,16 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             bool defeated257E=DefeatedSeat257E(InputCaster());
             if(defeated257E)ClearDeathInput257E();
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(ChoosingNearl258)
+            {
+                ReadBattleCamera(true);
+                if(movement.Read(Vector2.zero,Time.unscaledTime,localTicks,true))Order(new BattleOrder{type="move"});
+                ReadNearl258(dockMenu || MonitorOpen || cancelMovement,Input.GetKeyDown);
+                cancelMovement=false;
+                return;
+            }
 #endif
             if(emoteOpen && Input.GetKeyDown(KeyCode.Escape)){emoteOpen=false;return;}
             if(!dockMenu && !MonitorOpen && ReadHexKeys())
@@ -749,6 +792,9 @@ namespace AshLan
             bool learn=Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             ReadCastKey(KeyCode.Q,0,learn);
             ReadOperatorKeys(InputCaster(),learn);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(ChoosingNearl258)return;
+#endif
             ReadCastKey(MouseScheme?KeyCode.D:KeyCode.F,0,summon:true);
             ReadCastKey(MouseScheme?KeyCode.F:KeyCode.G,1,summon:true);
             if (Input.GetKeyDown(MouseScheme ? KeyCode.B : KeyCode.T) || (!MouseScheme && Input.GetKeyDown(KeyCode.Y)))
@@ -1358,6 +1404,7 @@ namespace AshLan
             var dock=BattleDock(area);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             dockPointer127=Event.current.mousePosition;
+            NearlMouse258(dock,me);
 #endif
             bool hexUI=!TouchInterface && localView.hexMode && me?.hex254!=null;
             if(hexUI && (hexPanel || Event.current.isMouse && HexTop(area).Contains(Event.current.mousePosition)))
@@ -1407,7 +1454,11 @@ namespace AshLan
             if(!TouchInterface && Event.current.type==EventType.MouseDown && mini.Contains(Event.current.mousePosition))
             {if (Event.current.button <= 1) DesktopMinimapClick(battlefield.MinimapPoint(mini,Event.current.mousePosition));Event.current.Use();}
             DropCoolingAim();
-            var guide=aiming=="skill"?VisibleSkillGuide(hero,slot,me,options.team):aiming==HexCast?HexGuide():null;
+            bool worldAim=aiming!=null;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(ChoosingNearl258)worldAim=false;
+#endif
+            var guide=worldAim && aiming=="skill"?VisibleSkillGuide(hero,slot,me,options.team):aiming==HexCast?HexGuide():null;
             bool draggingAttack=TouchInterface && mobileTouches.Attacking && mobileTouches.AttackAiming;
             string cursorFocus=pendingCursorAttack?bufferedCursorTarget:cursorHeld && cursorSteering?heldCursorTarget:null;
             string priority=TouchInterface?battlefield.LockedEnemy(me,battlefield.PortraitLock)?.id:null;
@@ -1424,7 +1475,7 @@ namespace AshLan
                 else battlefield.ScoreBounds=DesktopScoreStrip(area);
             }
             battlefield.Overlay(area,options.team,LocalId,mobileTouches.Attacking?touchFocus:locked??selected,
-                aiming!=null,DesktopBattleClick,guide,DesktopPointerGroundOnly(),dock,mini,touchAim,aiming=="skill"?slot:-1,
+                worldAim,DesktopBattleClick,guide,DesktopPointerGroundOnly(),dock,mini,touchAim,worldAim && aiming=="skill"?slot:-1,
                 TouchInterface && CancellingTouch(area)?null:AimedSummoner,TouchInterface,
                 TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,suggested,lostTarget,
                 AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null);
@@ -1440,7 +1491,7 @@ namespace AshLan
 #endif
             if(me!=null && Event.current.type==EventType.Repaint)
                 battlefield.DrawBuildingRanges78(area,me,dock,mini,!TouchInterface);
-            battlefield.DrawCommandFeedback(area,mini,aiming!=null,locked);
+            battlefield.DrawCommandFeedback(area,mini,worldAim,locked);
             DrawMapTools(mini);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             dockHover127=null;
@@ -1464,6 +1515,7 @@ namespace AshLan
             }
             if(localView!=null)DrawEliminations(MobileSafe(area));
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(localView!=null && !hexPanel && !emoteOpen && !dockMenu)DrawNearl258(dock,me);
             if(dockHover127!=null && !hexPanel && !emoteOpen && aiming==null)Hover127(dockHover127,width,height,true);
 #endif
         }
@@ -1519,7 +1571,7 @@ namespace AshLan
             }
             if(m.type=="skillMismatch")
             {
-                notice="有玩家使用旧版技能，请全员更新至 2.5.8 同步版";
+                notice="有玩家使用旧版技能，请全员更新至 2.5.10 同步版";
                 return;
             }
             if(m.type=="welcome" || m.type=="lobby")

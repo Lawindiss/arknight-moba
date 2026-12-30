@@ -166,7 +166,7 @@ namespace AshLan
             var axis=new Vector2(e.x,e.z)-start;
             if(axis.sqrMagnitude<.01f)axis=owner.face<0?Vector2.left:Vector2.right;
             float flight=Mathf.Clamp(e.flight40>0?e.flight40:axis.magnitude/55f,.08f,.32f);
-            float duration=inkSolo124 && ready124?.58f:flight+.145f;
+            float duration=flight+.145f;
             if(snapshot.time-e.time>=duration)return;
             if(strikes.Count==32)strikes.RemoveAt(0);
             strikes.Add(new Strike{launch=e,start=start,axis=axis,dawn=true,miss=miss,duration=duration});
@@ -176,7 +176,6 @@ namespace AshLan
         // in local blade space. Keep that bright edge on the confirmed path.
         void DrawDawn123(Strike s,float age)
         {
-            if(inkSolo124 && ready124){DawnSweep124(s,age);return;}
             float flight=s.duration-.145f;
             float travel=Mathf.Clamp01(age/flight);
             float alpha=(viewer==s.launch.from?1f:.78f)*(1-Mathf.SmoothStep(0,1,(age-flight)/.145f));

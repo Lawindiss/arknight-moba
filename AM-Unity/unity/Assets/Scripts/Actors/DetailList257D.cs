@@ -76,10 +76,6 @@ namespace AshLan
                 case "logos_1_hit":
                 case "logos_2_cast":
                 case "logos_2_hit":
-                case "mlynar_0_cast":
-                case "mlynar_0_hit":
-                case "mlynar_1_hit":
-                case "mlynar_2_hit":
                 case "mon3tr_0_cast":
                 case "mon3tr_0_hit":
                 case "mon3tr_1_cast":
@@ -222,8 +218,6 @@ namespace AshLan
                 case "jian_2_cast":
                 case "logos_1_cast":
                 case "logos_2_hit":
-                case "mlynar_1_cast":
-                case "mlynar_1_hit":
                 case "mon3tr_1_hit":
                 case "mon3tr_2_cast":
                 case "mon3tr_2_hit":

@@ -11,7 +11,8 @@ namespace AshLan
         {
             Operators, Loadout, Trial, Target, Replay, Workshop,
             Battle, Squad, Brand, Advance, Adjust, Check, Wedge,
-            Back, Sound, Mute, Help, Gear, Eye, Home, Copy, Close, Edit, Chevron, Count
+            Back, Sound, Mute, Help, Gear, Eye, Home, Copy, Close, Edit, Chevron, Credit,
+            Triangle, Diamond, Pentagon, Hexagon, Heptagon, Count
         }
 
         readonly Texture2D[] marks=new Texture2D[(int)Mark.Count];
@@ -105,6 +106,31 @@ namespace AshLan
                         Path(false,1,7,12,1,23,7,12,13);
                         Path(false,1,12,4,10.4f,12,15,20,10.4f,23,12,12,18);
                         Path(false,1,17,4,15.4f,12,20,20,15.4f,23,17,12,23);
+                        break;
+                    case Mark.Triangle:
+                    case Mark.Diamond:
+                    case Mark.Pentagon:
+                    case Mark.Hexagon:
+                    case Mark.Heptagon:
+                        int sides=3+(int)mark-(int)Mark.Triangle;
+                        float cy=sides==3?14:12;
+                        var points=new float[2*sides];
+                        foreach(float radius in new[]{11.8f,8.6f,5.8f})
+                        {
+                            for(int i=0;i<sides;i++)
+                            {
+                                float angle=2*Mathf.PI*i/sides;
+                                points[2*i]=12+radius*Mathf.Sin(angle);
+                                points[2*i+1]=cy-radius*Mathf.Cos(angle);
+                            }
+                            Path(radius==8.6f,points);
+                        }
+                        break;
+                    case Mark.Credit:
+                        Path(false,12,1,23,21,1,21);
+                        Path(true,12,5,19.5f,19,4.5f,19);
+                        Path(false,12,8,17,17,7,17);
+                        Dot(12,14,1.3f,true);
                         break;
                     case Mark.Trial:
                         Path(false,6,2,18,2,18,9,16,13,13.4f,15,13.4f,19,18,20,18,22,6,22,6,20,10.6f,19,10.6f,15,8,13,6,9);

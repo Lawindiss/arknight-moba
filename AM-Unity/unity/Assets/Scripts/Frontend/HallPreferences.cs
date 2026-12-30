@@ -149,7 +149,7 @@ namespace AshLan
                             "跟随角色","自由镜头",FreeCamera))SelectCameraMode(!FreeCamera);
                     }
                     if(SettingButton(Row(3),TouchInterface?"操作教学":"完整键位",
-                        TouchInterface?"练习移动和施法，也可进入键鼠设置":"技能   "+SkillKeys+"     携带技能   "+SummonKeys,"查看操作"))ShowControls();
+                        TouchInterface?"自定义按键位置和大小，练习移动与施法":"技能   "+SkillKeys+"     携带技能   "+SummonKeys,"查看操作"))ShowControls();
                     break;
                 case SettingsTab.Display:
                     if(SettingChoice(Row(0),"战斗特效","精简模式保留弹道、范围与锁定提示",

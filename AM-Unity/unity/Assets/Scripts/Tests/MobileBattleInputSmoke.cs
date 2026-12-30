@@ -64,6 +64,41 @@ namespace AshLan
                     live.Learn(2),live.Utility(0),live.Utility(1),live.Mini,live.Shop,live.Menu,live.Cancel})
                     Check(live.SpellAt(other.center,slots,true,true,out _)<0,"skill stole neighbouring control");
             }
+            var custom=new TouchButtons();
+            custom.keys[1].offset=new Vector2(-10,-6);
+            custom.keys[1].percent=500;
+            custom.keys[5].offset=new Vector2(-72,0);
+            custom.keys[5].percent=80;
+            var restored=TouchButtons.Parse(JsonUtility.ToJson(custom));
+            Check(restored!=null && restored.keys[1].Size==125,"saved button size limit");
+            var draft=restored.Copy();
+            draft.keys[1].percent=10;
+            Check(draft.keys[1].Size==75 && restored.keys[1].Size==125,"draft leaked into live settings");
+            var edited=new MobileBattleLayout(safe,live.Dock,mini,true,restored);
+            Check(Mathf.Approximately(edited.Attack.width,live.Attack.width*1.25f) &&
+                edited.Attack.center!=live.Attack.center && edited.Tower==live.Tower &&
+                edited.Skill(2)==live.Skill(2) && edited.Shop==live.Shop,"independent button anchors");
+            Check(edited.SpellAt(edited.Skill(0).center,4,true,true,out var isSummon)==0 &&
+                !isSummon && edited.SpellAt(live.Skill(0).center,4,true,true,out _)!=0,"custom skill hit box");
+            Check(!TouchButtons.Blocked(edited,5,default),"legal skill move rejected");
+            draft.keys[5].offset=(live.Tower.center-live.Skill(0).center)/live.UnitScale;
+            Check(TouchButtons.Blocked(new MobileBattleLayout(safe,live.Dock,mini,true,draft),5,default),
+                "overlapping skill accepted");
+            draft.keys[0].offset=new Vector2(-10000,10000);
+            var clamped=new MobileBattleLayout(safe,live.Dock,mini,true,draft);
+            Check(clamped.Pad.xMin>=safe.xMin-.01f && clamped.Pad.yMax<=safe.yMax+.01f,"unsafe joystick");
+            var stick=new MobileTouchState();
+            stick.Read(clamped,new[]{new BattleTouch(2,TouchPhase.Began,clamped.Pad.center)},1,false);
+            stick.Read(clamped,new[]{new BattleTouch(2,TouchPhase.Moved,clamped.Pad.center+Vector2.right*60)},1,false);
+            Check(stick.Steering && Mathf.Abs(stick.Move.y)<.001f,"bottom joystick jumped toward dock");
+            var bottom=new Vector2(area.center.x,area.yMax);
+            Check(LanClient.EdgeDirection(area,LanClient.CameraCursor(area,bottom))==Vector2.down &&
+                LanClient.EdgeDirection(area,area.center)==Vector2.zero,"camera scroll direction");
+            Check(area.Contains(LanClient.CameraCursor(area,bottom)) &&
+                LanClient.CameraCursor(area,bottom).y>area.yMax-1 &&
+                !area.Contains(LanClient.CameraCursor(area,bottom+Vector2.up)) &&
+                LanClient.CameraCursor(area,area.center)==area.center,"camera bottom pixel");
+            Check(area.Contains(LanClient.CameraCursor(area,bottom+Vector2.up*12,12)),"training bottom edge");
             var extra=live.Skill(3).center;
             Check(live.SpellAt(extra,3,true,true,out _)<0,"invisible fourth slot took a world tap");
             foreach(var direction in new[]{Vector2.left,Vector2.up,Vector2.right,Vector2.down})

@@ -467,7 +467,7 @@ test('Typhon R cannot stun towers, preserves damage, ordinary ratios and early p
     assert.equal(hit(m,p,t,300,1),110);
     t.hp=t.maxHp;
   }
-  assert.deepEqual([t.range,t.ad,t.atkCd,t.maxHp],[20,204,1.2,3750]);
+  assert.deepEqual([t.range,t.ad,t.atkCd,t.maxHp],[21,204,1.2,5625]);
   m.wave=1e6;
   Object.assign(p,{level:6,skillLv:[2,2,1]});
   m.stats(p);p.hp=p.maxHp;p.mp=p.maxMp;

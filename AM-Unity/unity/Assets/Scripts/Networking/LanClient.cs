@@ -86,6 +86,9 @@ namespace AshLan
             cam.backgroundColor = new Color(.06f,.09f,.11f);
             if(cam.GetComponent<AudioListener>()==null)cam.gameObject.AddComponent<AudioListener>();
             media=new BattleMedia(gameObject);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            LoadMedals();
+#endif
             StartCoroutine(LoadFrontEnd());
 #if UNITY_STANDALONE_WIN
             StartCoroutine(media.WarmEquipment132());
@@ -500,6 +503,9 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(selecting35){Canvas35(DrawContracts35);return;}
             if(finale257!=null && DrawCrystal257())return;
+#if !UNITY_EDITOR
+            if(ActiveMatch259 && !result259.legacy){ShowMatch259();return;}
+#endif
             if(report35!=null && !details35 && ink35!=null){Canvas35(DrawResult35);return;}
 #endif
             if (frontTransition || (rulesTraining == null && room == null && localView == null &&
@@ -552,15 +558,27 @@ namespace AshLan
             GUI.matrix=prior;
 #if UNITY_STANDALONE_WIN
             if(details35)BackToReport35(width,height);
+#if !UNITY_EDITOR
+            else if(ActiveMatch259 && result259.legacy &&
+                    Key35(new Rect(14,height-48,158,37),"返回评分",dark35,paper35,16,UiCue.Back))
+                result259.legacy=false;
+#endif
 #endif
         }
 
         void OnApplicationQuit(){FinishRecording();}
         void OnDestroy()
         {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if (medalSheet != null) Destroy(medalSheet);
+#if !UNITY_EDITOR
+            ResetMatch259();
+#endif
+#endif
             if(horizontalFade!=null)Destroy(horizontalFade);
             if(verticalFade!=null)Destroy(verticalFade);
             DisposeUiSounds19A();
+            if(marketLight!=null)Destroy(marketLight);
             ReleaseMarks();
             if(room!=null)ResetSession();else CloseLocal();
         }

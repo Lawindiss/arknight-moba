@@ -4,13 +4,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const {read,digests} = require('./match-lab.cjs');
+const {read,digests,springSource} = require('./match-lab.cjs');
 const resource = f => read('unity/Assets/Resources/' + f);
 const core = resource('Match/Core.bytes');
 const catalog = JSON.parse(resource('Match/Config.bytes'));
 const cards = JSON.parse(resource('FrontEnd/Roster.json')).heroes;
-const src = read('unity/Assets/Scripts/Battle/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/);
-assert(src, 'SpringRules125.Source missing');
 assert.equal(core, read('game/lan-core.cjs'), 'Sync Core.bytes before comparing');
 const source = JSON.parse(read('game/lan-config.json'));
 for (const key of ['heroes','items']) assert.deepEqual(catalog[key],source[key], 'Check sync of ' + key);
@@ -42,7 +40,7 @@ function build(variant) {
     const math = Object.create(Math);
     math.random = () => (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
     const code = [rules, resource('Match/Draft.bytes'),resource('Match/Studio.bytes'),resource('LocalMatch.js.txt'),
-        src[1].replaceAll('""','"'), 'return {ashCatalog,ashOrder,ashBeginRoom,ashBeginSolo87,match:()=>battle,AI_POOL167,SYSTEMS,api:module.exports}'];
+        springSource.replaceAll('""','"'), 'return {ashCatalog,ashOrder,ashBeginRoom,ashBeginSolo87,match:()=>battle,AI_POOL167,SYSTEMS,api:module.exports}'];
     const g = new Function('module','Math',code.join('\n;\n'))({exports:{}},math);
     g.defaultIds = JSON.parse(g.ashCatalog(config)).heroes.map(h => h.id);
     g.ids = g.api.Match.theresisTrialRules.humanPool(config.heroes,[{theresisTrialUnlocked:true,dukeTrialUnlocked:true}]);

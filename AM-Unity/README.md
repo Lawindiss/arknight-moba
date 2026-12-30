@@ -56,7 +56,7 @@ Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。�
 | 技能特效 | [Resources/SkillFX](unity/Assets/Resources/SkillFX) | [chen_0_cast.png](unity/Assets/Resources/SkillFX/chen_0_cast.png) 用于施放，[chen_0_hit.png](unity/Assets/Resources/SkillFX/chen_0_hit.png) 用于命中。图集索引见 `index.json`，表现参数见 `styles.json`。薇薇安娜单独使用 [VivianaFX](unity/Assets/Resources/VivianaFX) |
 | 动作与特效播放 | [Scripts/Actors](unity/Assets/Scripts/Actors) | `OperatorMotion.cs` 决定动作与时机，`SkillEventRouter.cs` 分发技能事件，`SkillPresentation.cs` 处理画面表现 |
 | 战斗音效 | [BattleAudio.json](unity/Assets/Resources/BattleAudio.json) → [Audio](unity/Assets/Resources/Audio) | 按角色 ID 和施放、命中等事件查找音效路径，对应的文件扩展名为 `.wav` |
-| 小兵、召唤物与野怪 | [Units](unity/Assets/Resources/Units) · [Neutrals](unity/Assets/Resources/Neutrals) | 前者包含小兵、无人机等，后者包含野怪和首领。单位外观的选择逻辑见 [FieldUnitArt.cs](unity/Assets/Scripts/Battle/FieldUnitArt.cs) |
+| 小兵、召唤物与野怪 | [Units](unity/Assets/Resources/Units) · [Neutrals](unity/Assets/Resources/Neutrals) | 前者包含小兵、无人机等，后者包含野怪和首领。单位外观的选择逻辑见 [FieldUnitArt.cs](unity/Assets/Scripts/Battle/UnitVisuals/FieldUnitArt.cs) |
 
 **改角色数值或技能效果**时，普通对局先查 [game/lan-config.json](game/lan-config.json) 的 `heroes.chen.base`、`heroes.chen.talents` 和 `heroes.chen.skills`。例如初始生命值对应 `heroes.chen.base.hp`。实际技能结算还要看 [game/lan-core.cjs](game/lan-core.cjs)。改完按下文的同步步骤更新战斗数据。C# 训练模式有单独的技能实现，例如 [DuelChen.cs](unity/Assets/AshRules/Sim/DuelChen.cs)。
 
@@ -114,10 +114,10 @@ Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。�
 | 功能 | 代码或资源入口 |
 | --- | --- |
 | 登录、编成、操作设置 | [Scripts/Frontend](unity/Assets/Scripts/Frontend) 中的 `FrontEnd.cs`、`RosterBrowser.cs`、`ControlScheme.cs`。编成排序和职业文案在 [FrontEnd/Roster.json](unity/Assets/Resources/FrontEnd/Roster.json) |
-| 战场画面、战斗栏、商店 | [Scripts/Battle](unity/Assets/Scripts/Battle) 中的 `Battlefield.cs`、`BattleDock.cs`、`ShopCatalog.cs`。装备配置见 `game/lan-config.json` 的 `items` |
-| 镜头、移动、技能瞄准和触屏 | [Scripts/Battle](unity/Assets/Scripts/Battle) 中的 `BattleCamera.cs`、`MovementInput.cs`、`SmartCast.cs`、`MobileBattleInput.cs` 和 `MobileBattleHud.cs` |
+| 战场画面、战斗栏、商店 | [Battlefield.cs](unity/Assets/Scripts/Battle/Environment/Battlefield.cs)、[BattleDock.cs](unity/Assets/Scripts/Battle/HUD/BattleDock.cs)、[ShopCatalog.cs](unity/Assets/Scripts/Battle/Shop/ShopCatalog.cs)。装备配置见 `game/lan-config.json` 的 `items` |
+| 镜头、移动、技能瞄准和触屏 | [BattleCamera.cs](unity/Assets/Scripts/Battle/CameraAndMap/BattleCamera.cs)、[MovementInput.cs](unity/Assets/Scripts/Battle/Movement/MovementInput.cs)、[SmartCast.cs](unity/Assets/Scripts/Battle/Skills/SmartCast.cs)、[MobileBattleInput.cs](unity/Assets/Scripts/Battle/Touch/MobileBattleInput.cs) 和 [MobileBattleHud.cs](unity/Assets/Scripts/Battle/Touch/MobileBattleHud.cs) |
 | 地形、小地图、地图工作室 | [Scripts/Maps](unity/Assets/Scripts/Maps) 中的 `ArenaRelief.cs`、`TacticalMap.cs` 和 `MapWorkshop.cs` |
-| 普通对局与原生桥接 | [EmbeddedMatch.cs](unity/Assets/Scripts/Battle/EmbeddedMatch.cs) 通过 [原生桥](native/unity-match/bridge.c) 调用 [LocalMatch.js.txt](unity/Assets/Resources/LocalMatch.js.txt)。Windows 和 Android 插件在 [Plugins](unity/Assets/Plugins) |
+| 普通对局与原生桥接 | [EmbeddedMatch.cs](unity/Assets/Scripts/Battle/Match/EmbeddedMatch.cs) 通过 [原生桥](native/unity-match/bridge.c) 调用 [LocalMatch.js.txt](unity/Assets/Resources/LocalMatch.js.txt)。Windows 和 Android 插件在 [Plugins](unity/Assets/Plugins) |
 | C# 训练、1v1、三路兵线 | [AshRules/Sim](unity/Assets/AshRules/Sim) 中的 `TrainingMatch.cs`、`DuelMatch.cs` 和 `LaneMatch.cs`。读取规则配置见 [RuleCatalog.cs](unity/Assets/AshRules/Content/RuleCatalog.cs) |
 | 大厅、禁选、直连与回放 | [Scripts/Networking](unity/Assets/Scripts/Networking) 中的 `LanClient.cs`、`DraftRoom.cs` 和 `NativeRoom.cs`。录像读写在 [Scripts/Replay](unity/Assets/Scripts/Replay) |
 | 数据同步、打包与测试 | [MatchResources.cs](unity/Assets/Editor/Build/MatchResources.cs) 同步对局资源，[BuildLanClient.cs](unity/Assets/Editor/Build/BuildLanClient.cs) 提供构建入口。测试分布在 [Editor/Tests](unity/Assets/Editor/Tests) 和 [Scripts/Tests](unity/Assets/Scripts/Tests) |

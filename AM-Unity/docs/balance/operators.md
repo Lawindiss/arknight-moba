@@ -9,11 +9,11 @@
 ## 1. 实际生效的规则与样本
 
 - [整表](operator-roster.csv)包含 44 名可进入普通 5v5 的干员，每名 1、6、11、18 级各一行。默认池 42 名，特雷西斯和血魔大君需要各自试炼解锁。阿米娅仅本地训练试用，温蒂没有普通对局规则。禁用、可选与 AI 池各有入口，见 [前端名单](../../unity/Assets/Scripts/Frontend/FrontEnd.cs#L79)、[开局与试炼](../../unity/Assets/Resources/LocalMatch.js.txt#L437)、[选人校验](../../game/lan-core.cjs#L6403)。
-- [EmbeddedMatch](../../unity/Assets/Scripts/Battle/EmbeddedMatch.cs#L95) 按顺序载入 Core、Draft、Studio、LocalMatch 和 [SpringRules125](../../unity/Assets/Scripts/Battle/SpringRules125.cs#L243)。[基础属性](../../game/lan-core.cjs#L180)取自 `heroes[id].base` 及可选调试覆盖。旧 `balance.heroes` 仅有 10 条，10 条的攻击力都与对应 base 不同。例如乌尔比安旧表 1250 生命、34 甲，实际 1450 生命、0 甲。
+- [EmbeddedMatch](../../unity/Assets/Scripts/Battle/Match/EmbeddedMatch.cs#L95) 按顺序载入 Core、Draft、Studio、LocalMatch 和 [SpringRules125](../../unity/Assets/Scripts/Battle/Skills/SpringRules125.cs#L243)。[基础属性](../../game/lan-core.cjs#L180)取自 `heroes[id].base` 及可选调试覆盖。旧 `balance.heroes` 仅有 10 条，10 条的攻击力都与对应 base 不同。例如乌尔比安旧表 1250 生命、34 甲，实际 1450 生命、0 甲。
 - [Unity 开局覆盖](../../unity/Assets/Resources/LocalMatch.js.txt#L428)会改耀骑士临光的技能表。SpringRules 还会改酒神、淬羽赫默、薇薇安娜、弑君者及艾雅法拉等。酒神生命 760 → 820、第一技能距离 14 → 16。弑君者生命 1080 → 1160、攻击力 78 → 84。PC 单机另有部分近战溅射和动作时长差异，结果需与联机分列。
 - [复算脚本](operator-audit.cjs)使用 10 个非 AI 席位，固定随机种子 79527，以联机房主 40 Hz 为主。首帧部署后将时钟置于 30 秒，延后兵线，排除泉水移速和常规发育。按升级所需经验调用升级、学习，以大招、第一技能、第二技能、属性强化为优先顺序。四档加点依次为 1/0/0/0、3/2/1/0、5/4/2/0、5/5/3/5。加点顺序用于复现同一条件，实战可改。
 - 预算为 650、3500、8500、18000 金，统一调用推荐配装和真实购买逻辑。预算用于比较同一购买力，不推算几分钟到该等级。按每个阶段独立开局，未模拟多次回城、叠层装备、野怪增益或玩家操作。CSV 中“已花”和“买入 ID”用于排除手持余钱差异。AD 表示攻击力，AP 表示源石技艺强度。
-- 文中按普通三技能的键盘移动方案书写。Q、E、R 对应技能槽 0、1、2。[鼠标移动方案](../../unity/Assets/Scripts/Battle/OperatorCommands.cs#L401)对应 Q、W、E。四技能干员以技能名为准。
+- 文中按普通三技能的键盘移动方案书写。Q、E、R 对应技能槽 0、1、2。[鼠标移动方案](../../unity/Assets/Scripts/Battle/Skills/OperatorCommands.cs#L401)对应 Q、W、E。四技能干员以技能名为准。
 
 ### 默认 42 名的分布
 
@@ -35,12 +35,12 @@
 |问题与实测|修改建议|通过条件|
 |---|---|---|
 |[阿斯卡伦第二技能](../../game/lan-core.cjs#L316)直接写眩晕。给陈 0%、30%、50% 韧性，初始眩晕都为 1 秒。[陈 Q](../../game/lan-core.cjs#L1762)经统一接口得到 0.70、0.49、0.35 秒。|普通眩晕、定身、沉默统一走 [control23](../../game/lan-core.cjs#L2883)，登记来源。逐项梳理直接赋值，强制位移、击飞、复活停滞和施法自锁单列。|阿斯卡伦对应 1、0.70、0.50 秒。测 0% 至 60% 韧性、免控、净化、同类刷新及史诗增益，实际解除误差不超过 1 个逻辑帧。|
-|[耀骑士临光 R](../../game/lan-core.cjs#L3503)把盾写死为 25%。局内配置是 28%，[Windows 单机提示](../../unity/Assets/Scripts/Battle/BattleBuffs.cs#L144)也写 28%。6 级 1630 生命，单机和联机均只得到 407.5 盾。|先把当前有效值 25% 写入统一配置，落地、预览和提示都读它。若尝试 28%，独立设为数值实验。|按 25% 与 28% 分别得到 407.5 与 456.4。取消施法不给盾。两端相同。|
+|[耀骑士临光 R](../../game/lan-core.cjs#L3503)把盾写死为 25%。局内配置是 28%，[Windows 单机提示](../../unity/Assets/Scripts/Battle/HUD/BattleBuffs.cs#L144)也写 28%。6 级 1630 生命，单机和联机均只得到 407.5 盾。|先把当前有效值 25% 写入统一配置，落地、预览和提示都读它。若尝试 28%，独立设为数值实验。|按 25% 与 28% 分别得到 407.5 与 456.4。取消施法不给盾。两端相同。|
 |[屏障](../../game/lan-core.cjs#L298)直接覆盖普通盾。一级陈原有 400 盾，再施放后只剩 257.4。|同类盾按剩余时间各自衰减，取当前最大值生效。避免叠加放大和弱盾刷新强盾。英雄专属盾与仅吸收法术的盾保留既定顺序。|400 盾剩 4 秒时加 257.4 盾 5 秒，无受击则前 4 秒为 400，余 1 秒为 257.4。不复制已吸收的盾量。|
 |赫拉格在房主开局、首次 tick 前 `as` 和 `atkCd` 为 NaN。第一个 0.025 秒后恢复 0.76 和约 1.316 秒。[初始生命截断](../../game/lan-core.cjs#L3238)先于[缺血攻速](../../game/lan-core.cjs#L9745)。|初始化缺省生命时使用 `Number.isFinite` 判断，保留合法零血。首次派生属性前补齐 HP。|44 人在构造、首帧、升级、死亡、复活时的数值均有限。保留损失 60% 生命时最高 +45% 攻速。|
 |[AI 分路表](../../game/lan-core.cjs#L2)未显式列锏、塔露拉、凯尔希。快速补位默认首选中路，BP 还受空位影响。[网页服表](../../game/lan-server.cjs#L1)也缺少新版分路。|提议锏上路 / 打野、塔露拉上路、凯尔希辅助。职业描述、可打分路与首选顺序分开维护。试炼干员不进 AI 池。|普通 42 人都有显式分路。固定席位、补位、BP 选择与换边分别测。若兼容网页服，应从同一张表生成。|
 
-**说明与结算也要一起回归。** [前端](../../unity/Assets/Scripts/Frontend/FrontEnd.cs#L105)从静态配置建立卡片，局内还有运行时覆盖。艾雅法拉 R 已改为冲锋与骑乘，[说明替换函数](../../unity/Assets/Scripts/Battle/BattleBuffs.cs#L144)在联机、触控等情形会返回原文。以实战参数生成简述，同时核对编成页、战斗提示、冷却读数和瞄准形状。此处为代码路径审计，尚未在安卓真机逐屏验收。
+**说明与结算也要一起回归。** [前端](../../unity/Assets/Scripts/Frontend/FrontEnd.cs#L105)从静态配置建立卡片，局内还有运行时覆盖。艾雅法拉 R 已改为冲锋与骑乘，[说明替换函数](../../unity/Assets/Scripts/Battle/HUD/BattleBuffs.cs#L144)在联机、触控等情形会返回原文。以实战参数生成简述，同时核对编成页、战斗提示、冷却读数和瞄准形状。此处为代码路径审计，尚未在安卓真机逐屏验收。
 
 ## 3. 试炼解锁和普通 5v5 的参数分离
 
@@ -111,7 +111,7 @@ C 使前排投入防御装的收益更明显。11 级后排的关键问题是第
 
 ## 5. 携带技能与反制
 
-[现有规则](../../game/lan-core.cjs#L291)与[瞄准提示](../../unity/Assets/Scripts/Battle/SummonerIndicators.cs#L14)共同决定实际体验。下列调整属于待验方案，与上面 A/B/C 独立。
+[现有规则](../../game/lan-core.cjs#L291)与[瞄准提示](../../unity/Assets/Scripts/Battle/Skills/SummonerIndicators.cs#L14)共同决定实际体验。下列调整属于待验方案，与上面 A/B/C 独立。
 
 |携带技能|当前基础效果|建议与验收|
 |---|---|---|

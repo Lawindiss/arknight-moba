@@ -10,7 +10,7 @@ const read = name => fs.readFileSync(path.join(__dirname,'../..',name),'utf8').r
 const local = name => read('unity/Assets/Resources/'+name);
 const client = name => read('unity/Assets/Scripts/'+name);
 const config = JSON.parse(local('Match/Config.bytes'));
-const spring = client('Battle/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
+const spring = client('Battle/Skills/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
 const host = read('game/lan-server.cjs');
 const draft = host.slice(host.indexOf('const createDraft149s=function'),host.indexOf('/* DRAFT_PREVIEW149X server */'))
     .replaceAll("require('./lan-core.cjs').TheresisTrial",'module.exports.TheresisTrial');
@@ -291,7 +291,7 @@ test('an invalid explicit Ignite or Exhaust target never spends cooldown or redi
 });
 test('P0 tooltip replacements track the runtime kit and the HUD uses the effective range',()=>{
     const {m}=open('eyja',{allies:['dionysus','silence2','crownslayer','viviana']});
-    const ui=client('Battle/BattleBuffs.cs');
+    const ui=client('Battle/HUD/BattleBuffs.cs');
     for(const key of ['silence2','viviana','crownslayer']){
         const before=config.heroes[key],after=m.c.heroes[key];
         const section=ui.split('if(hero.id=="'+key+'"')[1].split(';')[0];
@@ -303,9 +303,9 @@ test('P0 tooltip replacements track the runtime kit and the HUD uses the effecti
     }
     assert.equal(m.c.heroes.eyja.skills[2].range,18);assert.equal(m.c.heroes.dionysus.skills[0].range,16);
     assert(ui.includes('淘气包直冲18')&&ui.includes('距离16')&&ui.includes('hero.nearlShieldP0'));
-    assert(client('Battle/Battlefield.cs').includes('me.attackReachP0>0?me.attackReachP0'));
-    assert(client('Battle/BattlefieldHud.cs').includes('hit.BasicContactP0'));
-    assert(client('Battle/MobileAttacks.cs').includes('AttackReach(me)'));
+    assert(client('Battle/Environment/Battlefield.cs').includes('me.attackReachP0>0?me.attackReachP0'));
+    assert(client('Battle/HUD/BattlefieldHud.cs').includes('hit.BasicContactP0'));
+    assert(client('Battle/Touch/MobileAttacks.cs').includes('AttackReach(me)'));
 });
 test('stun/root/silence clear on time, Skadi is immune and Nearl can self-cleanse while silenced',()=>{
     for(const solo of [true,false]){
@@ -420,6 +420,6 @@ test('Ray pursues to 8.5 and reaches 12.5 only inside the active sandbeast detec
         assert(m.events.some(e=>e.from===p.id&&e.to===u.id&&e.type==='hit'));
         assert(m.skill(p,0,{x:0,z:0}));assert(!row().rayMarkedReachP0);
     }
-    assert(client('Battle/Battlefield.cs').includes('OperatorTargeting.Spotted(current,me,target)'));
-    assert(client('Battle/MobileAttacks.cs').includes('AttackReach(me,u)'));
+    assert(client('Battle/Environment/Battlefield.cs').includes('OperatorTargeting.Spotted(current,me,target)'));
+    assert(client('Battle/Touch/MobileAttacks.cs').includes('AttackReach(me,u)'));
 });

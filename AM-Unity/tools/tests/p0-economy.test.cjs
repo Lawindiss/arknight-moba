@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,'../../',file),'utf8');
 const resource=f=>read('unity/Assets/Resources/'+f);
-const spring=read('unity/Assets/Scripts/Battle/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
+const spring=read('unity/Assets/Scripts/Battle/Skills/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
 const code=[read('game/lan-core.cjs'),resource('Match/Draft.bytes'),resource('Match/Studio.bytes'),
   resource('LocalMatch.js.txt'),spring].join('\n;\n');
 const api=new Function('module',code+'\n;return {ashCatalog,ashBeginRoom,ashBeginSolo87,ashLocalTick,ashRemoteOrder,ashUnitySeatView,ashReconnect,ashDisconnect,ashInvalidateTeamView,current:()=>battle};')({exports:{}});

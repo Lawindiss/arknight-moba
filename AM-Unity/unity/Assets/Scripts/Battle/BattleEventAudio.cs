@@ -186,6 +186,8 @@ namespace AshLan
             if(limit>0 && duration<clip.length-offset)channel.SetScheduledEndTime(voice.endDsp);
             throttles[key]=e.time;
             activeCues.Add(voice);
+            if (name==StunKey) lastStunTone=clock;
+            else if (hero=="duke234" && name=="stun") lastCourtStun=clock;
 #if UNITY_EDITOR
             Played++;
             LastClip=row.path;

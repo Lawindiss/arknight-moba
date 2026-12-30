@@ -69,7 +69,7 @@ namespace AshLan
         public float cost, at;
         public string[] bought;
     }
-    [Serializable] public class ShieldEquipment { public float magicShield; }
+    [Serializable] public class ShieldEquipment { public float magicShield, stasis; }
     [Serializable] public class BeaconTimer53 { public float remaining; }
     [Serializable] public class BeaconState53
     {

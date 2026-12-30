@@ -228,6 +228,9 @@ namespace AshLan
                 // Reserve the chevron even when unselected. Target changes must
                 // never resize a hero plate or change its placement order.
                 float plateHeight=hero?HeroNameHeight+HeroBarHeight+10:tracking?26:name!=null?22:5;
+#if UNITY_STANDALONE_WIN
+                if(hero && ShowStun(a))plateHeight+=StunTimerHeight;
+#endif
                 if(LeashWarning(u.leash170))
                 {
                     width=Mathf.Max(width,110);
@@ -247,6 +250,9 @@ namespace AshLan
             {
                 var plate=hudPlates[i];
                 if(!plate.actor.unit.alive)continue;
+#if UNITY_STANDALONE_WIN
+                if(ShowStun(plate.actor))DrawStunOrbit(plate,scale);
+#endif
                 var rect=new Rect(plate.anchor.x-plate.width*.5f,plate.anchor.y-plate.height-5*scale,plate.width,plate.height);
                 bool placed=plate.hero?PlaceHeroHud(area,rect,scale,plate.actor,out plate.bounds):
                     plate.showHealth?FindHudSpace(area,rect,scale,occupiedHud,out plate.bounds):
@@ -803,6 +809,13 @@ namespace AshLan
 
         void DrawPlate(HudPlate plate,float scale)
         {
+#if UNITY_STANDALONE_WIN
+            if(plate.hero && ShowStun(plate.actor))
+            {
+                DrawStunTimer(plate,scale);
+                plate.bounds.yMin+=StunTimerHeight*scale;
+            }
+#endif
             if(plate.hero){DrawHeroPlate(plate,scale);return;}
             var rect=plate.bounds;
             if(plate.selected)DrawSelection(rect,new Vector2(rect.center.x,rect.y-5*scale),scale);

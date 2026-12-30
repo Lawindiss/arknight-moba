@@ -759,6 +759,9 @@ namespace AshLan
             if(observer28!=null)EndObservation28("");
             StopDraftSound21B();SaveSoundSettings();DisposeUiSounds19A();
             if(room!=null)ResetSession();else CloseLocal();
+#if UNITY_STANDALONE_WIN
+            media?.ReleaseStunTone();
+#endif
         }
     }
 }

@@ -101,6 +101,7 @@ namespace AshLan
             foreach(var row in table.heroes.Concat(table.items).Concat(table.summons))assets[row.id]=row;
 #if UNITY_STANDALONE_WIN
             foreach(var row in table.items)equipmentIds132.Add(row.id);
+            PrepareStunTone();
 #endif
             audio=JsonUtility.FromJson<BattleAudioTable>(Resources.Load<TextAsset>("BattleAudio").text);
             profiles=audio.heroes.ToDictionary(row=>row.id);
@@ -241,6 +242,7 @@ namespace AshLan
             #if UNITY_STANDALONE_WIN
             ClearBattleCues();
             closedTides.Clear();
+            ResetStunTone();
             hammerUntil91.Clear();
             swings91.Clear();
             RefreshItems(null);
@@ -447,6 +449,7 @@ namespace AshLan
             }
             ExpireEliminations();
             #if UNITY_STANDALONE_WIN
+            ObserveStuns(snapshot);
             if(BattleLevel<=0)return;
             if(items)TickSwings91();
             SyncTideWindows(snapshot);

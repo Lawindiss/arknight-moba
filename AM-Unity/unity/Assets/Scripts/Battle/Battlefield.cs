@@ -75,6 +75,9 @@ namespace AshLan
             public GameObject standing,ruin;
             public bool hudStacked;
             public float healthBeforeHit,healthLostAt=float.NegativeInfinity;
+#if UNITY_STANDALONE_WIN
+            public StunOrbit orbit;
+#endif
             public Color baseColor;
             public int lastDrawnRow=-1;
             public int lastDrawnFrame=-1;
@@ -183,6 +186,9 @@ namespace AshLan
         internal Battlefield(Camera camera,MapData map,Texture2D floor,ArenaArt prepared,bool webRoom=false)
         {
             this.camera=camera;artMap=map.id;
+#if UNITY_STANDALONE_WIN
+            stunGlyphs=MakeStunGlyphs();
+#endif
             brushes=map.brushes??Array.Empty<Brush>();
             campSites=map.camps??Array.Empty<CampSite>();
             pitSites=map.objectives??Array.Empty<CampSite>();
@@ -769,6 +775,9 @@ namespace AshLan
                 actor.path=default;actor.stride=default;actor.blendDuration=0;
                 actor.troopDeathAt=actor.heroDeathAt=float.NegativeInfinity;
                 actor.healthLostAt=float.NegativeInfinity;
+#if UNITY_STANDALONE_WIN
+                actor.orbit=default;
+#endif
                 actor.observedLivingHero=false;
             }
         }
@@ -1138,6 +1147,9 @@ namespace AshLan
                 }
 #endif
                 a.unit=u;
+#if UNITY_STANDALONE_WIN
+                a.orbit.Sample(u,view.time,!string.IsNullOrEmpty(view.winner));
+#endif
                 if(a.standing!=null)
                 {
                     // Authoritative life state also handles replay seeking and rematches.
@@ -2244,6 +2256,9 @@ namespace AshLan
             DestroyOwned(rangeDial131);
 #endif
             DisposeCommandFeedback();
+#if UNITY_STANDALONE_WIN
+            DestroyOwned(stunGlyphs);
+#endif
             DestroyOwned(pingGlyphs);
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();

@@ -1,12 +1,22 @@
 # 灰烬交汇 MOBA
 
-用于当前游戏版本开发与联机调试的私有协作仓库。运行所需的网页、Node.js 服务端和资源放在 `game/`，不依赖作者电脑上的绝对路径。
+这个私有协作仓库包含 Unity 客户端、Windows 启动器和网页版。按你要做的事选择入口。
 
-当前协作基线为 **v1.9.7（2026-11-01）**，`game/` 与本次已交付 PC／Android 安装包使用的游戏文件逐字节一致，包含薇薇安娜、赏金机制、维什戴尔／逻各斯重做和两端资源优化。发行文件哈希见 [1.9.7 清单](docs/releases/1.9.7.json)，交接与验收边界见 [1.9.7 同步说明](docs/releases/1.9.7.md)。主要变化见 [CHANGELOG.md](CHANGELOG.md)。
+| 任务 | 从哪里开始 |
+| --- | --- |
+| 开发或调试 Unity 客户端 | 首次运行先按 [Unity 工程说明](AM-Unity/README.md#第一次打开) 还原依赖，再用 Unity Hub 打开 `AM-Unity/unity/`。 |
+| 安装或启动 Windows 客户端 | 参阅 [Avalonia 游戏启动器说明](launcher/README.md)，从 GitHub Releases 下载完整游戏包。 |
+| 开发或调试网页版 | 在仓库根目录执行 `npm start`，详见下方的[启动说明](#启动)。 |
+
+**修改对局数据前先确认目录。** Unity 从 `AM-Unity/game/` 同步对局数据。根目录的 `game/` 供网页版使用，修改后不会自动更新 Unity 客户端。
+
+## 网页版
+
+运行所需的网页、Node.js 服务端和资源放在 `game/`，不依赖作者电脑上的绝对路径。
+
+网页版的协作基线为 **v1.9.7（2026-11-01）**，`game/` 与本次已交付 PC／Android 安装包使用的游戏文件逐字节一致，包含薇薇安娜、赏金机制、维什戴尔／逻各斯重做和两端资源优化。发行文件哈希见 [1.9.7 清单](docs/releases/1.9.7.json)，交接与验收边界见 [1.9.7 同步说明](docs/releases/1.9.7.md)。主要变化见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 启动
-
-Windows Unity 客户端可以使用 [Avalonia 游戏启动器](launcher/README.md)下载仓库 GitHub Releases 中的完整游戏包并启动。
 
 准备 Node.js 22 LTS 和 Git；CI 也使用 Node.js 22。维护者本机的 Node.js 24 曾在处理大型特效运行时数据时异常退出，因此构建与回归优先使用已验证的 22.x。在仓库目录执行：
 

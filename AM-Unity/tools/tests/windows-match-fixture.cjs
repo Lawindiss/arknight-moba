@@ -14,7 +14,7 @@ assert(core.equals(read('game/lan-core.cjs')), 'LAN and Unity rule copies differ
 assert.deepEqual(config.heroes, JSON.parse(read('game/lan-config.json')).heroes);
 
 // The dual-platform client loads the core directly before applying trial hooks.
-const trial = battleScript('TrialCore35');
+const trial = battleScript('Trials/TrialCore35');
 const unquote = s => s.slice(2, -1).replaceAll('""', '"');
 function source(cs) {
     // Match the Windows player constant concatenation at the Q threshold.
@@ -46,7 +46,7 @@ load(prepared, 'Core.bytes');
 for (const file of ['Match/Draft.bytes', 'Match/Studio.bytes', 'LocalMatch.js.txt']) {
     load(resource(file).toString(), file);
 }
-for (const name of ['SpringRules125', 'FormationVisual257E', 'EpicCombat258', 'NearlCast258', 'TrialCore35']) {
+for (const name of ['Skills/SpringRules125', 'UnitVisuals/FormationVisual257E', 'Skills/EpicCombat258', 'Skills/NearlCast258', 'Trials/TrialCore35']) {
     load(source(battleScript(name)), name + '.cs');
 }
 game.ashCatalog(config);

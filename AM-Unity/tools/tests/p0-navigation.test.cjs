@@ -4,7 +4,7 @@ const resources=path.resolve(__dirname,'../../unity/Assets/Resources');
 const read=f=>fs.readFileSync(path.join(resources,f),'utf8');
 const gameSrc=fs.readFileSync(path.join(resources,'../../../game/lan-core.cjs'),'utf8');
 const bridge=read('LocalMatch.js.txt');
-const spring=read('../Scripts/Battle/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
+const spring=read('../Scripts/Battle/Skills/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
 const forest='sanctuary-forest-185',arena='summoners-rift-14-1';
 const heroes=['chen','gladiia','ceobe','exusiai','saria','ulpian','texas2','logos','schwarz','haruka'];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

@@ -14,7 +14,7 @@ function engine(unity=false){
     for(const file of ['Match/Core.bytes','Match/Draft.bytes','Match/Studio.bytes','LocalMatch.js.txt'])
         vm.runInContext(asset(file),g,{filename:file});
     if(unity){
-        const source=fs.readFileSync(path.join(root,'unity/Assets/Scripts/Battle/SpringRules125.cs'),'utf8');
+        const source=fs.readFileSync(path.join(root,'unity/Assets/Scripts/Battle/Skills/SpringRules125.cs'),'utf8');
         const literal=source.match(/Source=@"([\s\S]*?)"; } }/);
         assert.ok(literal,'missing Unity skill script');
         vm.runInContext(literal[1].replaceAll('""','"'),g,{filename:'SpringRules125.cs'});

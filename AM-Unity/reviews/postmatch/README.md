@@ -28,8 +28,8 @@
 
 ## 接入与复验
 
-- [SpringRules125.cs](../../unity/Assets/Scripts/Battle/SpringRules125.cs) 在符合条件的 Windows 本地单机局内按席位累计统计，仅向终局帧附加可选的 `post257`。训练、房间和非本地视角不生成评分。
-- [LocalSnapshotDecoder.cs](../../unity/Assets/Scripts/Battle/LocalSnapshotDecoder.cs) 增加可选的报告结构。后续接入界面时，先核对 `schema == 1`、胜方和席位，再从公开阵容读取装备。缺少报告或字段不匹配时保留原结算。负的 `score10` 表示未评级，其余值除以 10 显示。
+- [SpringRules125.cs](../../unity/Assets/Scripts/Battle/Skills/SpringRules125.cs) 在符合条件的 Windows 本地单机局内按席位累计统计，仅向终局帧附加可选的 `post257`。训练、房间和非本地视角不生成评分。
+- [LocalSnapshotDecoder.cs](../../unity/Assets/Scripts/Battle/Match/LocalSnapshotDecoder.cs) 增加可选的报告结构。后续接入界面时，先核对 `schema == 1`、胜方和席位，再从公开阵容读取装备。缺少报告或字段不匹配时保留原结算。负的 `score10` 表示未评级，其余值除以 10 显示。
 - [examples.js](examples.js) 保存原始模拟统计，[score.js](score.js) 在页面打开时重新计算。修改公式时须同步 Windows 脚本中的同名函数。
 - 在仓库根目录使用 Node.js 22 运行以下检查。它会核对公式一致性、统计与资源引用、分数、称号、双方交换、短局和异常数据。检查不会写入游戏。
 

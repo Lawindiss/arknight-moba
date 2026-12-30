@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const read=name=>fs.readFileSync(path.resolve(__dirname,'../..',name),'utf8');
 const asset=name=>read('unity/Assets/Resources/'+name);
-const spring=read('unity/Assets/Scripts/Battle/SpringRules125.cs')
+const spring=read('unity/Assets/Scripts/Battle/Skills/SpringRules125.cs')
   .match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
 const source=[read('game/lan-core.cjs'),asset('Match/Draft.bytes'),asset('Match/Studio.bytes'),
   asset('LocalMatch.js.txt'),spring].join('\n;\n');

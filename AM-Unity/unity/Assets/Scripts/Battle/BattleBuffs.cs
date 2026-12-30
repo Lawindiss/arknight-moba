@@ -141,24 +141,49 @@ namespace AshLan
             return hovered>=0;
         }
 
+        bool SoloProfile258 {
+            get {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                return playingReplay==null && room==null && nativeRoom==null && !connected && string.IsNullOrEmpty(token);
+#else
+                return false;
+#endif
+            }
+        }
+        string NearlText258(ContentEntry hero,string text)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(SoloProfile258)text=Guide259.Talent(hero.id,text);
+            if(hero.id=="nearl2" && SoloProfile258 && !string.IsNullOrEmpty(text))
+                return text.Replace("永久获得10攻击力","永久获得"+SpringRules125.NearlReward258+"点攻击力")
+                    .Replace("Q学习后通过击杀累积40点，","学会Q后，击败敌人积蓄灿焰。\n满40点时，")
+                    .Replace("；40点永久","。\n满40点时，永久")
+                    .Replace("；整局一次，进度与奖励阵亡保留。","。\n每局一次，阵亡保留进度与加成。")
+                    .Replace("造成70/","造成\n70/")
+                    .Replace("和原版S1发光武器","并点亮灿焰长刃").Replace("及原版S1发光武器表现","并点亮灿焰长刃");
+#endif
+            return text;
+        }
+
         string SkillDescription123(ContentEntry hero,int slot)
         {
             string text=hero.skillDescriptions[slot];
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if(playingReplay!=null || room!=null || nativeRoom!=null || connected || !string.IsNullOrEmpty(token))return text;
+            if(!SoloProfile258)return text;
+            text=Guide259.Skill(hero.id,slot,text);
             if(hero.id=="dionysus" && slot==0)
                 return text.Replace("距离14","距离16").Replace("长14","长16").Replace("长度14","长度16");
             if(hero.id=="eyja" && slot==2)
-                return "一段 · 淘气包直冲18，沿途造成120/190/260（+85%术强）术伤，眩晕0.75/0.9/1.05秒。停驻5秒，可受击并主动攻击。"
-                      +"\n二段 · 存活时可免费骑乘5秒，移速和减伤+25/30/35%（真实伤害除外），仅可移动。火山在半径16内自动攻击10轮，每轮至多4个目标，各受42/58/74（+32%术强）术伤。"
-                      +"\n每轮重选 · 干员＞兵线＞大小龙＞野怪＞召唤物，同类就近，不锁建筑。";
+                return "一段 · 淘气包向前冲刺 18 单位，撞墙停止。首次施放会结束「点燃」，沿途造成120/190/260（+85% 技能强度 S）术伤，眩晕0.75/0.9/1.05秒。停驻5秒，可受击并主动攻击。"
+                      +"\n二段 · 淘气包存活时可免费骑乘 5 秒，再次结束「点燃」，移速和减伤+25/30/35%（真实伤害除外），仅可移动。火山在半径16内自动攻击10轮，每轮至多4个目标，各受42/58/74（+32% 技能强度 S）术伤。"
+                      +"\n每轮重选 · 干员＞兵线＞大小龙＞野怪＞召唤物，同类就近，不锁建筑。技能强度 S 为等级基础攻击力（含被动及自身团队增益）＋55% 源石技艺强度，不计装备攻击力。";
             if(hero.id=="qiubai" && slot==1)
                 return text.Replace("直接命中消耗旧印记并刷新承影。","仅承影位移命中消耗自己的落英印记并刷新承影。普攻和其他技能保留印记。");
             if(hero.id=="nearl2")
             {
-                if(slot==0)return text.Replace("70/100/130/160/190","80/110/140/170/200").Replace("9/8.5/8/7.5/7秒","8.5/8/7.5/7/6.5秒");
+                if(slot==0)return NearlText258(hero,text).Replace("70/100/130/160/190","80/110/140/170/200").Replace("9/8.5/8/7.5/7秒","8.5/8/7.5/7/6.5秒");
                 if(slot==1)return text.Replace("100/140/180/220/260","110/150/190/230/270").Replace("22/21/20/19/18秒","20/19/18/17/16秒");
-                if(slot==2)return text.Replace("全图选择","施放时从战绩面板选择").Replace("25%最大生命护盾","28%最大生命护盾").Replace("120/105/90秒","110/95/80秒");
+                if(slot==2)return text.Replace("全图选择","从传送面板选择").Replace("，使用原版S2攻击动作与音效","").Replace("25%最大生命护盾","28%最大生命护盾").Replace("120/105/90秒","110/95/80秒");
             }
 #endif
             return text;

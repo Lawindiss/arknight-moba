@@ -160,7 +160,7 @@ namespace AshLan
             if(b==null)return null; // Older compact hosts do not carry this field. Ask the host.
             if(b.pending?.remaining>0)return "信标传送中";
             if(b.cooldown>0)return "信标冷却中";
-            if(b.charges<=0)return "升级 R 获得信标";
+            if(b.charges<=0)return "升级「使命必达！」获得信标";
             if(me.stun>0)return "受控中";
             return null;
         }
@@ -173,7 +173,7 @@ namespace AshLan
             if(b==null)return key+plain;
             string state=b.pending?.remaining>0?"传送中 "+Mathf.CeilToInt(b.pending.remaining)+" 秒":
                 b.cooldown>0?"冷却 "+Mathf.CeilToInt(b.cooldown)+" 秒":
-                b.charges>0?"部署信标":"升级 R 获得信标";
+                b.charges>0?"部署信标":"升级「使命必达！」获得信标";
             return key+state+"    "+b.charges+"/3";
         }
         void BeginBeacon53(Unit me)

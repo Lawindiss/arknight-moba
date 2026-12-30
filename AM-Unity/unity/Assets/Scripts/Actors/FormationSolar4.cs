@@ -11,8 +11,64 @@ using Cue=AshLan.SkillEventRouter.Cue;
 
 namespace AshLan
 {
+    public sealed partial class Battlefield
+    {
+        // Draw4 runs before BlendActor and DrawPose. Sample the same cursors by
+        // value, including the distance-driven walk, without advancing either.
+        internal bool NearlAnchor258(Unit u,out Vector3 feet,out Vector3 guard,out Vector3 tip,out int order)
+        {
+            feet=guard=tip=default;order=0;
+            if(!offlinePresentation257 || u.id==null || u.hexMirror206 || !actors.TryGetValue(u.id,out var a)
+                || a.art!="nearl2" || a.unit?.nearlLight258!=true || !a.root || !a.root.activeSelf
+                || !a.image || !a.image.enabled || !a.unit.alive)return false;
+            var path=a.path;
+            feet=a.blendDuration>0?path.Sample(lastAnimatedElapsed+firstFrame):a.root.transform.position;
+            string key=ActionKey257(a);
+            if(key==null || !idles257.TryGetValue(key,out var clip) || clip==null || a.idle257==null)return true;
+            var stride=a.stride;
+            float phase=a.pose.row==1 && a.walkDistance>0 ? stride.Sample(feet,a.walkDistance,true) :
+                a.pose.At(Mathf.Min(lastAnimatedElapsed,.15f));
+            int frame=Mathf.Clamp(Mathf.FloorToInt(phase*clip.frames),0,clip.frames-1);
+            // The first four vertices in these five tracks are the lit weapon
+            // quad in Idle local space, two at the pommel and two at the tip.
+            int first=clip.poses[frame]+2;
+            float scale=clip.unit*a.baseScale.x*.5f;
+            float side=a.image.flipX?-scale:scale;
+            Vector3 Edge(int j)=>new Vector3(
+                (unchecked((short)Short257(clip.bytes,j))+unchecked((short)Short257(clip.bytes,j+4)))*side,
+                (unchecked((short)Short257(clip.bytes,j+2))+unchecked((short)Short257(clip.bytes,j+6)))*scale,0);
+            var pommel=feet+viewAngle*Edge(first);
+            tip=feet+viewAngle*Edge(first+8);
+            guard=Vector3.Lerp(pommel,tip,.625f);
+            order=a.sortOrder;
+            return true;
+        }
+    }
     internal sealed partial class SkillPresentation
     {
+        void SunAura258(Unit u,float now)
+        {
+            if(bladeField257D==null || !bladeField257D.NearlAnchor258(u,out var feet,out var guard,out var tip,out int order))return;
+            // nearl2_skill_01_buff. Anchor the existing strip to the actor, not
+            // the cast origin. Crossfade neighbouring cells including 15 -> 0.
+            var p=feet+up124*1.98f;
+            float f=Repeat(now/1.45f,1f)*16f;
+            int cell=FloorToInt(f);
+            float t=rich4 && cards4+8<budget4 ? f-cell : 0f;
+            Film4(119,p,9.2f,9.2f,cell/16f,1.45f*(1f-t),Veil4);
+            if(t>0)Film4(119,p,9.2f,9.2f,((cell+1)&15)/16f,1.45f*t,Veil4);
+            if(order==0 || !room4)return;
+            var axis=tip-guard;
+            float length=axis.magnitude,angle=Bearing3(axis);
+            float pulse=.5f+.5f*Cos(Tau4*now/1.45f);
+            // Keep the opaque weapon and grip clear. Warm spill sits behind
+            // the actual blade. Only the glass glint passes over its edge.
+            Place4(2,guard+axis*.40f,1.96f*length,.62f*length,angle,Hue4(0xffae29,.42f+.14f*pulse),order-2);
+            if(!rich4)return;
+            Place4(2,guard,.84f*length,.84f*length,0,Hue4(0xff9a24,.45f),order-2);
+            float r=Repeat(now/1.45f+.25f,1f);
+            Place4(159,guard+axis*r,1.44f,1.12f,angle,Hue4(0xffffcc,.93f*Sin(r*PI)),order+1);
+        }
         void DawnDust4(Vector3 p,float r,float t,float a)
         {
             float k=Fade4(t,.056f,.41f)*a;
@@ -118,7 +174,7 @@ namespace AshLan
             if(e.type!="skill")return;
             if(slot==0){
                 Film4(118,o+d*1.49f,10.47f,9.6f,t,k*1.34f,Air4-3,angle);
-                Film4(119,o,7.3f,7.27f,t,k,Veil4);
+                if(Visible(e.from)?.nearlLight258!=true)Film4(119,o,7.3f,7.27f,t,k,Veil4);
                 // The blade opens into the actual quarter-sector at the first contact.
                 float sweep=Ease4(t*4.35f),extent=.22f+1.35f*sweep;
                 float theta=w-.785f+.5f*extent,r=3.51f+4.62f*sweep;

@@ -656,6 +656,10 @@ namespace AshLan
                 hint=FreeCamera && FollowF128(hero?.id,MouseScheme)?"F2 切换镜头    按住 F1 跟随    "+KeyWord(LayoutKeys(hero.id,false)[1])+(hero.id=="talulah"?" 开盾或反击":" 施放第二技能")+MapPingHint(hero.id):
                     FreeCamera?"F2 切换镜头    边缘或中键拖动平移    空格跟随"+MapPingHint(hero?.id):
                     "F2 切换镜头    左键拖动小地图查看"+MapPingHint(hero?.id);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            nearlHintTop258=dock.y;
+            if(ChoosingNearl258)return;
+#endif
             if(hint==null && aiming=="skill" && RosterAim52(me))
                 hint=LearnMask123(me)!=0?"逐夜烁光    选择敌方头像传送    Esc 取消":
                     "逐夜烁光    左键指向施放    Tab 战绩点选敌方头像    Esc 取消";
@@ -663,7 +667,11 @@ namespace AshLan
             #if !UNITY_EDITOR
             if(hint==null && aiming==null && me?.healing128==true)hint="进取之心    站定自动治疗    ·    点选受伤友方指定目标";
 #endif
-            if(hint==null && !TouchInterface && aiming==null && me?.NearlWait52>0)
+            if(hint==null && !TouchInterface && aiming==null && me?.NearlWait52>0
+#if !UNITY_EDITOR
+                && !nearlSelf258.Active(localView.time)
+#endif
+                )
                 hint=nearlClock52.Get(Mathf.CeilToInt(me.NearlWait52),"逐夜烁光预警    "," 秒后落地    受到敌方攻击将中断");
 #endif
             if(hint==null && aiming==null && Time.unscaledTime<cooldownTipUntil)hint=cooldownTip;
@@ -686,6 +694,9 @@ namespace AshLan
                 Glass(recallButton,DockMint,TouchInterface?100:4,2);
                 var bar=new Rect(dock.center.x-112,dock.y-34,224,28);
                 if(bar.Overlaps(buffs))bar.y=buffs.y-bar.height-4;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                nearlHintTop258=bar.y;
+#endif
                 Glass(bar,DockInk);
                 float progress=1-Mathf.Clamp01(me.recall.t/5f);
                 var fill=new Rect(bar.x+4,bar.yMax-6,(bar.width-8)*progress,3);
@@ -710,6 +721,9 @@ namespace AshLan
             float width=Mathf.Min(dock.width,Mathf.Ceil(dockHint.CalcSize(dockTip).x)+25);
             var bubble=new Rect(dock.center.x-width/2,dock.y-29,width,23);
             if(bubble.Overlaps(buffs))bubble.y=buffs.y-bubble.height-4;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            nearlHintTop258=bubble.y;
+#endif
             Glass(bubble,DockInk);
             BattleLabel(bubble,hint,dockHint,aiming!=null?BattleGold:Color.white);
         }

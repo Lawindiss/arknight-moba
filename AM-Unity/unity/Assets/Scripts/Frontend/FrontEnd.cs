@@ -191,6 +191,9 @@ namespace AshLan
                 options.map = "sanctuary-forest-185";
                 options.summons = new[] { "flash", "ignite" };
             }
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(ShowBalanceBulletin258(width,height))return;
+#endif
             GUI.enabled = !busy;
             DrawSelection(width, height);
             GUI.enabled = true;

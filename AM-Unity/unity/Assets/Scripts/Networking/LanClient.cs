@@ -71,6 +71,9 @@ namespace AshLan
             if(cam.GetComponent<AudioListener>()==null)cam.gameObject.AddComponent<AudioListener>();
             media=new BattleMedia(gameObject);
             ReadSoundSettings();
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            LoadMedals();
+#endif
             StartCoroutine(LoadFrontEnd());
 #if UNITY_STANDALONE_WIN
             StartCoroutine(media.WarmEquipment132());
@@ -666,6 +669,9 @@ namespace AshLan
                 return;
             }
             if(report35!=null && !details35 && ink35!=null){Canvas35(DrawResult35);stallTrace?.EndGui();return;}
+#if !UNITY_EDITOR
+            if(ActiveMatch259 && !result259.legacy){ShowMatch259();stallTrace?.EndGui();return;}
+#endif
 #endif
             bool battleUi=localMatch!=null || nativeRoom!=null || room!=null;
             bool onField=localView!=null && playingReplay==null && rulesTraining==null && battleUi &&
@@ -732,11 +738,27 @@ namespace AshLan
             GUILayout.EndArea();
 #if UNITY_STANDALONE_WIN
             if(details35)BackToReport35(width,height);
+#if !UNITY_EDITOR
+            else if(ActiveMatch259 && result259.legacy &&
+                    Key35(new Rect(14,height-48,158,37),"返回评分",dark35,paper35,16,UiCue.Back))
+                result259.legacy=false;
+#endif
             if(stallTrace!=null)stallTrace.EndGui();
 #endif
         }
 
         void OnApplicationQuit(){SaveSoundSettings();FinishRecording();PcPreferences64.Flush();}
-        void OnDestroy() { if(observer28!=null)EndObservation28("");StopDraftSound21B();SaveSoundSettings();DisposeUiSounds19A();if(room!=null)ResetSession();else CloseLocal(); }
+        void OnDestroy()
+        {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if (medalSheet != null) Destroy(medalSheet);
+#if !UNITY_EDITOR
+            ResetMatch259();
+#endif
+#endif
+            if(observer28!=null)EndObservation28("");
+            StopDraftSound21B();SaveSoundSettings();DisposeUiSounds19A();
+            if(room!=null)ResetSession();else CloseLocal();
+        }
     }
 }

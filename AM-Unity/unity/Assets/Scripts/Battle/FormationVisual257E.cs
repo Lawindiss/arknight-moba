@@ -18,7 +18,7 @@ namespace AshLan
     }
     [System.Serializable] public sealed class Coin4 { public float x,z,dx,dz,speed,remaining; public string id,owner,team; public bool armed; }
     public partial class Snapshot { public Coin4[] coins4,gifts4; }
-    public partial class Unit { public float pulse4,power4; }
+    public partial class Unit { public float pulse4,power4; public bool nearlLight258; }
 #if !UNITY_EDITOR
     internal static class FormationVisual257E
     {
@@ -29,6 +29,8 @@ namespace AshLan
    const row=local(u,units,side,now);
    if(row && units && u?.kind==='hero' && u.visible!==false && battle?.[ashContact87]){
       if(u.alive)switch(u.hero){
+       // Only expose the permanent bit for an already visible operator, never her charge or target.
+       case 'nearl2':if(u.nearl167?.unlocked===true && !u.hexMirror206)row.nearlLight258=true;break;
        case 'ascln':row.power4=u.buffs?.ascln2?.t||0;row.pulse4=u.buffs?.ascln1?.t||0;break;
        case 'mudrock':if(u.mudrock1512){
          const v=u.mudrock1512;

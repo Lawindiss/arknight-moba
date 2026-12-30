@@ -2,6 +2,15 @@
 
 **Unity Hub 打开 `AM-Unity/unity`。** 本目录自带 Unity 客户端所需的对局输入、地图素材和构建脚本。编辑器只读取 `AM-Unity` 下的数据。修改仓库顶层的网页版不会自动更新客户端。
 
+## 2.5.9 · Windows 单机
+
+本版使用 Unity 2022.3.62f3c1。调用 `BuildLanClient.OfflineWindows` 后，在 `unity/Builds/Windows-Offline-2.5.9` 查看 Windows 成品。正式打包和上版对比从主仓库的 Windows 流程执行。
+
+- 首次进入会显示这一版的平衡调整，可在编成页的「版本公告」回看自 2.5.6 起的记录。修改说明要先同步 `unity/balance` 的版本清单，再冻结源码。
+- 小兵从己方水晶出发。更新了大小龙的招式、精简击杀播报、耀骑士临光满层效果和玛恩纳特效。两名可选首领与试炼对手使用各自的基础属性。
+- 常规对局结束后可查看评分及数据对比，试炼保留专属战报与保存。调整适用范围详见本版平衡榜。
+- 规则回归可运行 `node tools/tests/crystal-wave.cjs`、`node tools/tests/unity-balance-r1.cjs` 和 `node tools/tests/unity-balance-r2.cjs`。
+
 ## 2.5.8 · Windows 单机
 
 在出战页进入特雷西斯或血魔大君的试炼，调整合约或粘贴对应行动码。0 分保留原难度。结算可以切换详细战绩，并将横版、竖版或 4K 战报保存到系统图片目录下的「灰烬交汇/危机合约」。提丰同一施法者对同一目标的连续眩晕增加 1.5 秒保护间隔。

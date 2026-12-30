@@ -30,6 +30,9 @@ namespace AshLan
             public OperatorArt prefab; public Clip[] clips; public bool hasHit,hasStun; public int columns;
             public float span,bodyWidth,bodyHeight;
             public string[] names;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            public EpicSet258 epic258;
+#endif
             public Texture2D neutralAtlas;
             public Texture2D atlas;
             public Vector2[] pivots;
@@ -55,6 +58,8 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             public IdleBody257 idle257;
             public bool idleSkip257;
+            public float bank258,epicAt258;
+            public bool epicLeft258;
 #endif
             public SpriteRenderer shadow;
             public string art;
@@ -435,6 +440,13 @@ namespace AshLan
                 sheets[key]=sheet;return sheet;
             }
             if(sheet.sourceDurations==null){sheets[key]=null;return null;}
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(neutral && AttachEpic258(key,sheet.clips,sheet))
+            {
+                sheets[key]=sheet;
+                return sheet;
+            }
+#endif
             var tex=Resources.Load<Texture2D>(path);
             if(tex==null){sheets[key]=null;return null;}
             int rows=compactSheet && info.rows>0?info.rows:8;
@@ -746,6 +758,9 @@ namespace AshLan
             mapPortraits.Clear();
             mapPings.Clear();
             CancelMapPing();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            ResetEpicFx258();
+#endif
             ClearCommandFeedback();
             foreach(var actor in actors.Values)
             {
@@ -1114,6 +1129,14 @@ namespace AshLan
 #endif
                 if(u.hexKnight206 && u.alive && a.unit!=null && u.anim=="idle" && Mathf.Abs(u.x-a.unit.x)>.02f)
                     a.image.flipX=u.x<a.unit.x;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(a.sheet?.epic258!=null)
+                {
+                    a.epicLeft258=EpicFacing258(a,u);
+                    if(u.alive && u.nativeCast170==null && a.unit?.nativeCast170?.epic258==true &&
+                        a.unit.nativeCast170.end>view.time+.002f)a.neutral.Reset(view.time);
+                }
+#endif
                 a.unit=u;
                 if(a.standing!=null)
                 {
@@ -1172,6 +1195,9 @@ namespace AshLan
                     a.stride.ActionFacing(facing);
                 }
                 bool left=u.hexKnight206?a.image.flipX:hero?a.stride.Left:u.face<0;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(a.sheet?.epic258!=null)left=a.epicLeft258;
+#endif
                 if(a.image.flipX!=left)
                 {
                     a.image.flipX=left;
@@ -1225,6 +1251,9 @@ namespace AshLan
             SyncCompanions(view,previousTime,span);
 #endif
             SyncLeashes(view,me);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            SyncEpicFx258(view);
+#endif
 #if UNITY_STANDALONE_WIN
             if(spireMaterial)spireMaterial.SetFloat(SpireClock,view.time);
 #endif
@@ -1287,6 +1316,9 @@ namespace AshLan
             AnimateWatchmen(current.time+poseElapsed);
 #endif
             skills.Animate(poseElapsed);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(epicCount258>0)PaintEpicFx258(current.time+poseElapsed);
+#endif
             if(followedActor!=null && followedActor.blendDuration>0)
             {
                 BlendActor(followedActor,elapsed+firstFrame);
@@ -1321,6 +1353,9 @@ namespace AshLan
             }
             int row=sheet.rows[actor.pose.row];
             float phase=actor.pose.At(elapsed);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(sheet.epic258!=null)phase=EpicPhase258(actor,phase,current.time+elapsed);
+#endif
             if(actor.walkDistance>0)
             {
                 bool walking=actor.pose.row==1;
@@ -1352,7 +1387,7 @@ namespace AshLan
                     clip.SampleAnimation(actor.root,sheet.columns>0?SpriteSampleTime(clip,sample):sample*clip.length);
                 }
             }
-            else if(differentFrame)
+            else if(differentFrame && sheet.frames!=null)
             {
                 actor.image.sprite=sheet.Frame(row,frame);
             }
@@ -1430,7 +1465,8 @@ namespace AshLan
             }
             if(!actor.drawnColor.Equals(tint))actor.image.color=actor.drawnColor=tint;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if(actor.unit.kind=="hero"||actor.idle257!=null)ShowIdle257(actor,row,phase,tint);
+            if(sheet.epic258!=null)ShowEpic258(actor,phase,tint,current.time+elapsed);
+            else if(actor.unit.kind=="hero"||actor.idle257!=null)ShowIdle257(actor,row,phase,tint);
 #endif
         }
 
@@ -2214,6 +2250,8 @@ namespace AshLan
             foreach(var actor in actors.Values)actor.red?.Dispose();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             DisposeIdle257();
+            ReleaseEpics258();
+            ReleaseEpicFx258();
 #endif
             ResetRed();
             impacts.Dispose();

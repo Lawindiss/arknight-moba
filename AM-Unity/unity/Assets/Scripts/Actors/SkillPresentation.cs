@@ -247,7 +247,6 @@ namespace AshLan
                     length=cue.hit?(haveScripts?(cue.slot==0?.39f:cue.slot==1?.44f:.52f):.295f)
                                   :(cue.slot==2?.82f:.51f);
                 }
-                if(cue.hero=="mlynar" && cue.slot==2 && ready124)length=.54f;
             }
 #endif
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -998,7 +997,7 @@ namespace AshLan
             float opacity=cue.hit && bursts.Count>10 && viewer!=null && cue.from!=viewer &&
                 cue.to!=viewer && style.family!="heal"?Mathf.Lerp(1,.44f,(bursts.Count-10)/14f):1;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if(inkSolo124 && pigment124)
+            if(inkSolo124 && pigment124 && cue.hero!="mlynar")
             {
                 opacity=Contact257(opacity);
                 if(ElementBurst(b,at,age,opacity))return;

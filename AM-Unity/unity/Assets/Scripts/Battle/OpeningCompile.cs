@@ -10,34 +10,34 @@ namespace AshLan
     {
         static readonly int[] Bounds =
         {
-            67250, 67558, 67568, 67730, 88873, 92788, 110002, 111397, 117741, 119150,
-            123994, 124702, 136621, 138287, 140939, 142307, 145497, 145583, 145599, 145755,
-            147577, 147761, 153165, 153346, 161013, 161155, 161512, 163140, 164624, 165033,
-            175805, 179091, 182666, 182896, 184004, 184123, 184725, 185258, 192858, 195333,
-            195343, 198361, 207509, 208110, 208120, 208857, 213340, 213549, 216559, 216701,
-            217585, 217702, 223603, 224763, 227083, 227276, 239707, 242025, 252010, 253645,
-            257330, 257625, 263489, 264918, 269038, 269395, 281215, 284446, 284456, 284881,
-            288500, 288680, 291535, 291604, 291617, 291686, 291696, 291804, 292132, 292692,
-            296627, 297091, 297201, 297387, 301830, 302210, 304568, 304756, 309249, 309330,
-            309442, 311254, 318690, 321850, 321860, 322766, 334054, 335820, 335830, 336121,
-            347758, 349889, 349899, 350198, 356281, 356630, 377627, 378205, 406678, 411639,
-            411649, 411764, 415639, 416255, 416265, 416521, 427953, 430574, 443370, 443935,
-            445169, 445343, 473909, 473986, 488117, 491084, 491099, 491829, 503663, 504302,
-            504596, 504776, 509184, 509312, 526526, 526570, 527046, 527183, 534079, 534676,
-            540718, 541499, 553622, 555510, 567757, 568384, 570984, 571070, 586508, 586750,
-            587022, 588658, 592785, 593026, 596674, 596725, 602472, 603776, 604236, 604330,
-            614419, 615052, 643285, 644576, 644586, 644870, 679770, 680141, 682497, 683254,
-            691499, 691916, 697942, 698097, 704568, 704806, 728056, 729434, 738904, 740098,
-            758447, 759154, 772895, 773826, 780048, 780324, 784825, 785396, 786663, 788145,
-            794646, 795373, 813557, 815388, 830966, 831531, 837112, 838251, 842111, 842744,
-            875106, 875817, 887837, 888314, 902919, 903415, 924943, 925920, 937760, 937872,
-            952749, 955270, 967887, 967992, 986472, 986677, 995962, 996289, 1001387, 1004764,
-            1027744, 1027862, 1041021, 1041165, 1052200, 1052539, 1083318, 1084012, 1106631, 1106788,
-            1115073, 1115240, 1143768, 1144067,
+            71560, 71868, 71878, 72040, 93183, 97098, 114311, 115706, 122050, 123459,
+            128303, 129011, 140930, 142596, 145248, 146616, 149806, 149892, 149908, 150064,
+            151886, 152070, 157474, 157655, 165322, 165464, 165821, 167449, 168933, 169342,
+            180114, 183400, 186975, 187205, 188313, 188432, 189034, 189567, 197167, 199642,
+            199652, 202670, 211818, 212419, 212429, 213166, 217649, 217858, 220868, 221010,
+            221894, 222011, 227912, 229072, 231392, 231585, 244016, 246334, 256319, 257954,
+            261639, 261934, 267798, 269227, 273347, 273704, 285524, 288755, 288765, 289190,
+            292809, 292989, 295844, 295913, 295926, 295995, 296005, 296113, 296441, 297001,
+            300936, 301400, 301510, 301696, 306139, 306519, 308877, 309065, 313558, 313639,
+            313751, 315563, 322999, 326159, 326169, 327075, 338363, 340129, 340139, 340430,
+            352067, 354198, 354208, 354507, 360590, 360939, 381936, 382514, 411116, 416077,
+            416087, 416202, 420077, 420693, 420703, 420959, 432391, 435012, 447808, 448373,
+            449607, 449781, 478347, 478424, 492555, 495522, 495537, 496267, 508101, 508740,
+            509034, 509214, 513622, 513750, 530964, 531008, 531484, 531621, 538517, 539114,
+            545156, 545937, 558060, 559948, 572066, 572693, 575293, 575379, 590817, 591059,
+            591331, 592967, 597094, 597335, 600983, 601034, 606966, 608270, 608730, 608824,
+            618913, 619546, 647779, 649070, 649080, 649364, 684264, 684635, 686991, 687748,
+            695993, 696410, 702436, 702591, 709062, 709300, 732584, 733962, 743432, 744626,
+            762975, 763682, 777423, 778354, 784576, 784852, 789353, 789924, 791191, 792673,
+            799174, 799901, 818085, 819916, 835494, 836059, 841640, 842779, 846639, 847272,
+            879634, 880345, 892365, 892842, 907447, 907943, 929471, 930448, 942288, 942400,
+            957277, 959798, 972415, 972520, 991000, 991205, 1000490, 1000817, 1005915, 1009292,
+            1032272, 1032390, 1045549, 1045693, 1056728, 1057067, 1088056, 1088750, 1111369, 1111526,
+            1119811, 1119978, 1148506, 1148805,
         };
 
-        const string SourceSha = "543093FEBF54C839338A2EAA9DC37BF5CA2A3025185BAEDB0C2B407FA99B088E";
-        const string GroupedSha = "F8403AC5A9E8320D56B5A44A4D79F035031701747299D2C09B7796085A67DF9B";
+        const string SourceSha = "70B93C980394BE0C9EA70CF8106DFA95B318EA238B896E6936612939257F73A5";
+        const string GroupedSha = "409537BD2BE9A6AE12308D49BE1B80EE2D3CB1F3639CDF7ED450F97178804B7E";
 
         static string Digest(SHA256 sha, byte[] bytes) =>
             BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
@@ -46,9 +46,9 @@ namespace AshLan
         // guarded by the solo match symbol. In particular, only E can spend
         // a petal mark in solo play. The original E hit/timeout logic remains.
         // Check grouping before additions, then verify the entire result.
-        const int RecoveryAt87=211524, ContactAt87=358733;
-        const string PlainSha87="FC43DE7107175FDBC0AB28C179A9F6E5B2789D84EAAF13AF8517F60831813499";
-        const string GroupedSha87="3CD0FAA526AFB6B3DCE3AC2EFEDAE3D1DE04BA88E6DF216327269E3B4A38EEDE";
+        const int RecoveryAt87=215833, ContactAt87=363042;
+        const string PlainSha87="58910BE4815135D9C6625A9B33EA3BEF69BEABAE3674A35897D3039ADC40DEB4";
+        const string GroupedSha87="22FA686FC4E41BA8372D5F16CB3426594A30E24D134F5D17202D29538EFE6E48";
         static readonly byte[] Recovery87=System.Text.Encoding.ASCII.GetBytes(
             "this[ashContact87]?baseDuration159*.72:");
         static readonly byte[] Contact87=System.Text.Encoding.ASCII.GetBytes(
@@ -56,11 +56,13 @@ namespace AshLan
 
         // Preserve the full AI chain (including retreat and equipment). Trial hooks only
         // dispatch to the Windows solo planner installed by SpringRules125 on its own rival.
-        static readonly int[] SoloOffsets={ 46979, RecoveryAt87, ContactAt87, 478292, 729503, 740138, 885760, 906466, 1104478, 1105682, 1117693 };
+        static readonly int[] SoloOffsets={ 51289, RecoveryAt87, ContactAt87, 476308, 482730, 734031, 744666, 890288, 910994, 1109216, 1110420, 1122431 };
         static readonly byte[][] SoloHooks={
             System.Text.Encoding.ASCII.GetBytes("if(this.trialAI257&&this.trialAI257.act(p,dt))return;"), // Trial decisions after shopping and learning
             Recovery87,
             Contact87,
+            // Apply Q reward only at the existing offline stat stage.
+            System.Text.Encoding.ASCII.GetBytes("this[ashContact87]?spec(this,p).q.reward:"),
             System.Text.Encoding.ASCII.GetBytes("this[ashContact87]?p.maxHp*spec(this,p).r.shield:"),
             System.Text.Encoding.ASCII.GetBytes("!this.trialAI257?.owns(p)&&"), // Regent spell sequence
             System.Text.Encoding.ASCII.GetBytes("!this.trialAI257?.owns(p)&&"), // Trial chest override
@@ -74,7 +76,7 @@ namespace AshLan
         internal static byte[] Prepare87(byte[] original,bool eager,out bool ready)
         {
             ready=false;
-            if(original==null || original.Length!=1149521)return original;
+            if(original==null || original.Length!=1154259)return original;
             using(var sha=SHA256.Create())
             {
                 int reserve=0;
@@ -116,7 +118,7 @@ namespace AshLan
 
         static byte[] Prepare(byte[] original,int reserve)
         {
-            if (original == null || original.Length != 1149521) return original;
+            if (original == null || original.Length != 1154259) return original;
             using (var sha = SHA256.Create())
             {
                 if (Digest(sha, original) != SourceSha) return original;

@@ -147,6 +147,8 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                     if(soloReady87)Call(null,SpringRules125.Source);
                     if(soloReady87)Call(null,FormationVisual257E.Source);
+                    if(soloReady87)Call(null,EpicCombat258.Source);
+                    if(soloReady87)Call(null,NearlProjection258.Source);
                     if(contractsReady35)Call(null,TrialCore35.Source);
 #endif
                     Catalog=JsonUtility.FromJson<MatchCatalog>(CallUtf8("ashCatalog",config,config.Length));

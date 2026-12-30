@@ -161,18 +161,29 @@ namespace AshLan
             DeployFill(new Rect(edge,top-9,50,2),PrtsCyan);
             GUI.Label(new Rect(edge+62,0,113,40),"干员编成",depTitle);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            // Reserve the alias/back area even at 4:3 or narrow window widths.
+            float start258=edge+146;
+            float room258=w-(narrow?129:Mathf.Min(285,w*.39f)+137)-152;
             if(width>=760 && height>=420 && Ready86() && !TouchInterface)
             {
-                if(PrtsButton(new Rect(edge+164,7,106,28),"装备 / 配装"))
+                float plans258=Mathf.Clamp((room258-6)*.53f,68,106);
+                if(PrtsButton(new Rect(start258,7,plans258,28),plans258<93?"配装":"装备 / 配装"))
                 {
                     GUI.FocusControl(null);
                     if(!Open86())notice="暂未读取到完整的本机配装目录";
                     return;
                 }
+                start258+=plans258+6;room258-=plans258+6;
             }
-            else
-#endif
+            if(room258>=45 && PrtsButton(new Rect(start258,7,Mathf.Min(room258,100),28),
+                room258<71?"公告":"版本公告"))
+            {
+                OpenBalanceBulletin258();
+                return;
+            }
+#else
             if(width>=780)GUI.Label(new Rect(edge+164,3,137,40),"//   OPERATOR SELECTION",prSub);
+#endif
             float buttons=narrow?w:Mathf.Min(285,w*.39f);
             float x=narrow?edge:width-edge-buttons,step=buttons/3,by=narrow?39:7;
             var back=new Rect(narrow?width-edge-129:x-137,6,129,29);
@@ -408,10 +419,13 @@ namespace AshLan
 
         // The catalog replaces hero entries on reload. Cache only the current
         // entry's layout, including the selected key scheme and wrapping width.
+        bool profileSolo258;
         float MeasureProfile(ContentEntry hero, float width, string keys, Font font)
         {
-            if (measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
+            bool solo=SoloProfile258;
+            if (profileSolo258==solo && measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
                 return profileHeight;
+            profileSolo258=solo;
             measuredSection=profileSection;
             profileLines.Clear();
             float y = 0;
@@ -428,7 +442,13 @@ namespace AshLan
             if (profileSection==2 && hero.recommended?.Length > 0)
             { Label("推荐装备", true); Label(string.Join(" · ", hero.recommended)); }
             if (profileSection==1 && hero.talents?.Length > 0)
-            { Label("天赋", true); foreach (string talent in hero.talents) Label(talent); }
+            {
+                Label("天赋", true);
+                foreach (string talent in hero.talents) Label(NearlText258(hero,talent));
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(SoloProfile258 && Guide259.ExtraTalent(hero.id) is string extraRule)Label(extraRule);
+#endif
+            }
             for(int pos=0;profileSection==0 && pos<FourthSkill.Count(hero.id);pos++)
             {
                 int i=FourthSkill.DisplaySlot(hero.id,pos);
@@ -442,7 +462,14 @@ namespace AshLan
                     icon=guardProfileIcons[i];
                 }
                 Label(key+"   "+DisplaySkillName(hero,i)+(extra && hero.id=="talulah"?"  · 自动成长":""),true,icon);
-                if(extra)Label(hero.fourthDescription);
+                if(extra)
+                {
+                    var tip=hero.fourthDescription;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    if(SoloProfile258)tip=Guide259.Skill(hero.id,i,tip);
+#endif
+                    Label(tip);
+                }
                 else if(i<(hero.skillDescriptions?.Length??0))Label(SkillDescription123(hero,i));
             }
             profileEntry = hero;

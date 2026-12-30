@@ -194,7 +194,11 @@ namespace AshLan
 
         Unit RosterPicker52()
         {
-            if(!score || aiming==null || pcBlurred || nativeRoom?.Reconnecting==true ||
+            if((!score
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                && !ChoosingNearl258
+#endif
+                ) || aiming==null || pcBlurred || nativeRoom?.Reconnecting==true ||
                 playingReplay!=null || localView?.roster==null || !string.IsNullOrEmpty(localView.winner))return null;
             var me=InputCaster();
             if(!RosterAim52(me))return null;

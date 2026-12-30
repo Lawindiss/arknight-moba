@@ -38,7 +38,6 @@ namespace AshLan
         {
             if(hero=="logos")LoadScripts();
             if(hero=="eyja")PrepareStreams125();
-            if(hero=="mlynar"){PrepareDawn124();return;}
             if(pigment124 || (hero!=null && hero!="logos" && !IsVolley257(hero) && hero!="eyja" && hero!="talulah" && hero!="skadi"))return;
             pigment124=Strokes124.Palette();
             low124=new Strokes124("Ink | range planes");
@@ -58,7 +57,7 @@ namespace AshLan
             low124=high124=null;
             if(pigment124)Battlefield.DestroyOwned(pigment124);
             pigment124=null;
-            DisposeDawn124();ReleaseStreams125();ReleaseScripts();triedScripts=false;
+            ReleaseStreams125();ReleaseScripts();triedScripts=false;
         }
         void SyncInk124(bool local)
         {
@@ -148,7 +147,6 @@ namespace AshLan
                     k.caster==null || e.life!=k.life)decay124.RemoveAt(i);
             }
             hasInk124|=seals124.Count>0 || decay124.Count>0;
-            SyncDawn124(now);
             SyncSpring125(now);
         }
         static float SealTime124(CombatEvent e)=>e.type=="logos195evolve"?.65f:e.burst?.32f:.24f;
@@ -167,7 +165,6 @@ namespace AshLan
         void FlushInk124(float now,float elapsed)
         {
             if(!inkSolo124)return;
-            DrawDawnState124(now);
             if(!pigment124)return;
             if(springActive125)DrawSpring125(now);
             DrawVolley257(now);
@@ -232,7 +229,6 @@ namespace AshLan
         {
             var c=b.cue;
             if(c.hero=="eyja" && c.slot==2 && (Visible(c.from)?.spring125!=null||springActive125))return true;
-            if(c.hero=="mlynar" && c.slot==2 && snapshot.solo102?.enabled==true)return DawnContact124(b,age);
             if(c.hero!="logos" || (uint)c.slot>2)return false;
             PrepareInk124(c.hero);
             float t=Mathf.Clamp01(age/b.length);

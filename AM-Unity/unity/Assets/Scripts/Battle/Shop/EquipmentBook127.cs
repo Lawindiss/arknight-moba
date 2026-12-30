@@ -61,10 +61,13 @@ namespace AshLan
                 var d=new Page{id=id,name=(string)item["name"],category=(string)item["category"]+"   /   "+(string)item["tier160"],
                     hidden=(bool?)item["hidden160"]==true,cost=(int?)item["cost"]??0};
                 string desc=(string)item["desc"]??(string)fx?["text"]??"";
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                desc=Guide259.Item(id,desc);
+#endif
                 // The live quote consumes 2420 only, despite the older descriptions.
                 if(id=="arena_2420")desc=desc.Replace("耗尽，可继续合成","耗尽。当前配方只抵扣未使用的雕像");
                 if(id=="arena_2421")desc=desc.Substring(0,desc.IndexOf('。')+1)+"凝滞次数已耗尽。当前配方不再抵扣此物品。";
-                d.price=d.hidden?"仅供查看":d.cost+" 龙门币";
+                d.price=d.hidden?"仅供查看":d.cost+" 源石锭";
                 int cut=desc.StartsWith("+",StringComparison.Ordinal)?desc.IndexOf('。'):-1;
                 d.stats=cut<0?"":desc.Substring(0,cut+1);
                 d.effect=cut<0?desc:desc.Substring(cut+1);

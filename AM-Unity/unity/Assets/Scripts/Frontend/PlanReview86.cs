@@ -14,14 +14,6 @@ namespace AshLan
         const string Name86="ash-loadout-name-86",Search86="ash-loadout-search-86";
 
         // Format the currency for the editor without mutating the battle shop.
-        readonly System.Collections.Generic.Dictionary<string,string> prices86=new System.Collections.Generic.Dictionary<string,string>();
-        string Price86(string price)
-        {
-            if(!prices86.TryGetValue(price,out var text))prices86[price]=text=price.Replace(" 金币"," 龙门币");
-            return text;
-        }
-
-
         // Only an eligible local player or a separately rooted QA instance may save plans.
         string planPath86,planLastRoot86;
         bool planReady86;
@@ -47,6 +39,8 @@ namespace AshLan
             if(!Ready86())return false;
             frontPlan86=FrontPlan86.Open(PlayerPlans59.Root(),frontRules,frontCatalog,options.hero);
             if(frontPlan86==null)return false;
+            CloseRecipe();
+            frontPlan86.shop.BindRecipes(recipes);
             query86="";filter86=0;heroScroll86=itemScroll86=Vector2.zero;
             return true;
         }
@@ -96,6 +90,12 @@ namespace AshLan
             var e=Event.current;
             bool escape=e.type==EventType.KeyDown && e.keyCode==KeyCode.Escape;
             if(escape && !string.IsNullOrEmpty(Input.compositionString))escape=false;
+            if(recipePage!=null && recipePage.shop==plan.shop)
+            {
+                if(escape){e.Use();BackRecipe();return;}
+                if(DrawRecipePage(plan.shop,width,height))return;
+            }
+            if(escape && plan.shop.choosingStat){e.Use();plan.shop.choosingStat=false;return;}
             float w=Mathf.Min(1080,width-edge*2),x=(width-w)*.5f;
             float right=x+w-306,mid=x+142,mw=right-mid-10,top=54,h=height-top-44;
             PrtsGround(width,height);
@@ -131,34 +131,38 @@ namespace AshLan
             GUI.Label(new Rect(mid+9,top,47,36),"装备",depWhite);
             query86=Edit86(new Rect(mid+51,top+6,mw-96,25),Search86,query86,48);
             if(PrtsButton(new Rect(mid+mw-40,top+6,33,25),"清空")){query86="";GUI.FocusControl(null);}
-            var tabs=ShopCatalog.Categories;
-            float step=(mw-12)/tabs.Length;
-            for(int i=0;i<tabs.Length;i++)
-                if(PrtsButton(new Rect(mid+6+i*step,top+37,step-1,23),tabs[i],false))filter86=i;
-            DeployFill(new Rect(mid+6+filter86*step,top+59,step-1,2),PrtsCyan);
+            DrawShopFilters(plan.shop,ref filter86,new Rect(mid+6,top+37,mw-12,54));
             plan.shop.Filter(filter86,plan.systemItems);
             if(plan.shop.Search(query86))itemScroll86=Vector2.zero;
             var found=plan.shop.matches;
-            float itemH=h-73,rowW=mw-33;
-            itemScroll86=GUI.BeginScrollView(new Rect(mid+6,top+67,mw-12,itemH),itemScroll86,
-                new Rect(0,0,rowW,found.Count*38),false,false);
-            for(int i=0;i<found.Count;i++)
+            float itemH=h-102,rowW=mw-33;
+            if(!DrawStatMenu(plan.shop,new Rect(mid+6,top+96,mw-12,itemH)))
             {
-                float y=i*38;
-                if(y+38<itemScroll86.y || y>itemScroll86.y+itemH)continue;
-                var item=found[i];
-                var r=new Rect(0,y,rowW,36);
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none))
-                {UiSound(UiCue.Select);plan.Place(item.entry.id);GUI.FocusControl(null);}
-                if(e.type!=EventType.Repaint)continue;
-                DeployFill(r,r.Contains(e.mousePosition)?ShopButtonGrey:PrtsGrey);
-                var icon=media?.VisibleIcon(item.entry.id);
-                if(icon!=null)GUI.DrawTexture(new Rect(3,y+3,30,30),icon,ScaleMode.ScaleToFit);
-                GUI.Label(new Rect(42,y,rowW-113,36),item.entry.name,prName);
-                GUI.Label(new Rect(rowW-69,y,66,36),Price86(item.price),prAccent);
+                itemScroll86=GUI.BeginScrollView(new Rect(mid+6,top+96,mw-12,itemH),itemScroll86,
+                    new Rect(0,0,rowW,found.Count*38),false,false);
+                for(int i=0;i<found.Count;i++)
+                {
+                    float y=i*38;
+                    if(y+38<itemScroll86.y || y>itemScroll86.y+itemH)continue;
+                    var item=found[i];
+                    var r=new Rect(0,y,rowW-52,36);
+                    if(PrtsButton(new Rect(rowW-50,y,50,36),"合成树"))OpenRecipe(plan.shop,item.entry.id);
+                    if(GUI.Button(r,GUIContent.none,GUIStyle.none))
+                    {UiSound(UiCue.Select);plan.Place(item.entry.id);GUI.FocusControl(null);}
+                    if(e.type!=EventType.Repaint)continue;
+                    DeployFill(r,r.Contains(e.mousePosition)?ShopButtonGrey:PrtsGrey);
+                    var icon=media?.VisibleIcon(item.entry.id);
+                    if(icon!=null)GUI.DrawTexture(new Rect(3,y+3,30,30),icon,ScaleMode.ScaleToFit);
+                    DrawQualityBar(new Rect(2,y+2,32,32),item.entry.cost);
+                    GUI.Label(new Rect(40,y,r.width-96,36),item.entry.name,prName);
+                    GUI.Label(new Rect(r.width-56,y,54,36),item.price,prAccent);
+                }
+                GUI.EndScrollView();
+                if(found.Count==0 && RecipeButton(new Rect(mid+10,top+99,mw-20,34),"没有匹配装备，点此重置筛选"))
+                {
+                    query86="";filter86=0;plan.shop.SetStat(0);plan.shop.Refine(0,false,0);
+                }
             }
-            GUI.EndScrollView();
-            if(found.Count==0)GUI.Label(new Rect(mid+12,top+68,mw-24,30),"没有符合条件的装备",prThin);
 
             float a=right+9;
             GUI.Label(new Rect(a,top,146,31),plan.hero.name,depWhite);
@@ -181,10 +185,10 @@ namespace AshLan
                 GUI.Label(new Rect(a+6,r.y,22,r.height),"0"+(i+1),prSub);
                 if(entry==null)continue;
                 GUI.Label(new Rect(a+30,r.y,179,r.height),entry.entry.name,prName);
-                GUI.Label(new Rect(a+218,r.y,68,r.height),Price86(entry.price),prAccent);
+                GUI.Label(new Rect(a+218,r.y,68,r.height),entry.price,prAccent);
             }
             float b=top+h-115;
-            GUI.Label(new Rect(a,b,288,23),"标价合计   "+plan.Price+" 龙门币    /    不含合成抵扣",prAccent);
+            GUI.Label(new Rect(a,b,288,23),"标价合计   "+plan.Price+" 源石锭    /    不含合成抵扣",prAccent);
             int pick=plan.selected;
             bool writable=!plan.shelf.locked;
             if(Action86(new Rect(a,b+24,70,24),"前移",pick>0))plan.Move(-1);

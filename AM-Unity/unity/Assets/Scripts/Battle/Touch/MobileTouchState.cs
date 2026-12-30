@@ -8,22 +8,37 @@ namespace AshLan
     {
         public readonly Rect Safe,Dock,Mini,Pad,Attack,Cancel,LastHit,Tower,Zoom,Follow,Reinforce;
         readonly float scale;
+        readonly Vector2 arc;
+        readonly TouchButtons custom;
+        readonly float shopLimit;
+        internal float UnitScale=>scale;
         public static Rect Centered(Vector2 p,float size)=>new Rect(p.x-size*.5f,p.y-size*.5f,size,size);
         public static Rect ZoomButton(Rect mini)=>mini.width<=0?default:new Rect(mini.xMax+5,mini.y,33,33);
         public static bool Inside(Rect button,Vector2 p)=>button.width>0 &&
             (button.center-p).sqrMagnitude<=button.width*button.width*.25f;
 
-        public MobileBattleLayout(Rect safe,Rect dock,Rect mini,bool hasReinforcements=false)
+        public MobileBattleLayout(Rect safe,Rect dock,Rect mini,bool hasReinforcements=false,TouchButtons buttons=null)
         {
             Safe=safe;Dock=dock;Mini=mini;
             scale=Mathf.Min(1,Mathf.Min(safe.width/760f,(dock.y-safe.y)/309f));
             float s=scale;
             var at=new Vector2(safe.xMax-76*s,dock.y-52*s);
+            arc=at;
+            custom=buttons;
+            shopLimit=dock.y-157*s;
             Attack=Centered(at,88*s);
             LastHit=Centered(at+new Vector2(-83,12)*s,49*s);
             Tower=Centered(at+new Vector2(12,-82)*s,49*s);
             Cancel=Centered(at+new Vector2(-145,-204)*s,54*s);
             Pad=Centered(new Vector2(safe.x+108*s,dock.y-74*s),134*s);
+            if(buttons!=null)
+            {
+                Pad=buttons.Apply(0,Pad,safe,dock,s);
+                Attack=buttons.Apply(1,Attack,safe,dock,s);
+                LastHit=buttons.Apply(2,LastHit,safe,dock,s);
+                Tower=buttons.Apply(3,Tower,safe,dock,s);
+                Cancel=buttons.Apply(4,Cancel,safe,dock,s);
+            }
             Zoom=ZoomButton(mini);
             Follow=mini.width<=0?default:new Rect(Zoom.x,Zoom.yMax+5,33,33);
             Reinforce=default;
@@ -40,15 +55,30 @@ namespace AshLan
         {
             var d=slot==0?new Vector2(-152,-29):slot==1?new Vector2(-106,-111):
                 slot==3?new Vector2(-202,-106):new Vector2(-13,-160);
-            return Centered(Attack.center+d*scale,(slot==2?66:61)*scale);
+            return Place(5+slot,Centered(arc+d*scale,(slot==2?66:61)*scale));
+        }
+
+        Rect Place(int index,Rect button)=>custom==null?button:custom.Apply(index,button,Safe,Dock,scale);
+
+        internal Rect Button(int index)
+        {
+            switch(index)
+            {
+                case 0:return Pad;
+                case 1:return Attack;
+                case 2:return LastHit;
+                case 3:return Tower;
+                case 4:return Cancel;
+                default:return index<9?Skill(index-5):index<11?Summon(index-9):Utility(index-11);
+            }
         }
 
         // Only the stick and thumb arc use this baseline. The open area
         // between them stays available for world taps.
         public static Rect BattleAnchor(Rect safe)=>new Rect(safe.center.x,safe.yMax-62,0,0);
-        public Rect Summon(int slot)=>Centered(Attack.center+new Vector2(-188+61*slot,66)*scale,52*scale);
-        public Rect Utility(int slot)=>Centered(Attack.center+new Vector2(-293+49*slot,69)*scale,41*scale);
-        public Rect Shop=>Mini.yMax+78<Pad.y-16*scale
+        public Rect Summon(int slot)=>Place(9+slot,Centered(arc+new Vector2(-188+61*slot,66)*scale,52*scale));
+        public Rect Utility(int slot)=>Place(11+slot,Centered(arc+new Vector2(-293+49*slot,69)*scale,41*scale));
+        public Rect Shop=>Mini.yMax+78<shopLimit
             ?new Rect(Mini.x,Mini.yMax+21,62,46):new Rect(Zoom.x,Follow.yMax+6,62,46);
         public Rect Menu=>new Rect(Safe.xMax-56,Safe.y+6,50,36);
         public static Rect SignalButton(Rect safe)=>new Rect(safe.xMax-54,safe.y+52,46,46);
@@ -87,7 +117,8 @@ namespace AshLan
         public Rect Learn(int slot)
         {
             var r=Skill(slot);
-            return Centered(r.center+new Vector2(-30,-27)*scale,28*scale);
+            float s=r.width/(slot==2?66:61);
+            return Centered(r.center+new Vector2(-30,-27)*s,28*s);
         }
 
         public Rect Portrait(int slot)
@@ -298,8 +329,8 @@ namespace AshLan
             {
                 var center=touches[index].point-offset.normalized*limit;
                 float r=layout.Pad.width*.5f;
-                StickCenter=new Vector2(Mathf.Clamp(center.x,layout.Safe.x+r,layout.Pad.xMax),
-                    Mathf.Clamp(center.y,layout.Pad.y,layout.Dock.y-r));
+                StickCenter=new Vector2(Mathf.Clamp(center.x,layout.Safe.x+r,Mathf.Min(layout.Pad.xMax,layout.Safe.xMax-r)),
+                    Mathf.Clamp(center.y,layout.Pad.y,Mathf.Max(layout.Pad.center.y,layout.Dock.y-r)));
                 offset=touches[index].point-StickCenter;
             }
             float magnitude=offset.magnitude;

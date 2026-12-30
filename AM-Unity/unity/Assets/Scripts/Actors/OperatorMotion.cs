@@ -175,6 +175,11 @@ namespace AshLan
             bool hasHitClip=false,bool hasStunClip=false,bool travelling=false,int prefixCount=0,int prefixSequence=0)
         {
             if(now<lastTime)Reset();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            // Skill_1_Loop places OnAttack at 28/60 s in a 1.5 s clip. The simulation
+            // still owns launchAt/endAt. Only realign the pose at that instant.
+            if(tuned257 && unit.nearlLight258 && unit.hero=="nearl2")attackPoint=28f/90f;
+#endif
             bool first=float.IsNegativeInfinity(lastTime),revived=!first && !alive && unit.alive;
             if(!unit.alive && (first || alive))
                 deathTime=first?now-durations[6]:now;
@@ -221,6 +226,9 @@ namespace AshLan
                     actionRow=slot!=3?3+slot:unit.hero=="talulah"?3:7;
                     actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    // Let the empowered Q thrust reach its authored contact at the 0.20 s hit.
+                    if(tuned257 && unit.nearlLight258 && unit.hero=="nearl2" && slot==0)actionDuration=.20f/(28f/90f);
+                    // Tactical shift is instantaneous. Its short arsenal clip never creates a duo cast.
                     if(tuned257 && unit.hero=="schwarz" && slot==1)actionDuration=Mathf.Max(.43f,actionDuration);
 #endif
                 }
@@ -396,8 +404,12 @@ namespace AshLan
                 locomotionStart=first?0:now;
                 lastLocomotion=row;
             }
-            float phase=(now-locomotionStart)/Mathf.Max(.01f,durations[row]);
-            return new Pose(row,row==2?Mathf.Clamp01(phase):Mathf.Repeat(phase,1),1/Mathf.Max(.01f,durations[row]),1,row!=2);
+            float period=durations[row];
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(row==0 && tuned257 && unit.nearlLight258 && unit.hero=="nearl2")period=1f;
+#endif
+            float phase=(now-locomotionStart)/Mathf.Max(.01f,period);
+            return new Pose(row,row==2?Mathf.Clamp01(phase):Mathf.Repeat(phase,1),1/Mathf.Max(.01f,period),1,row!=2);
         }
 
         static Pose Once(int row,float elapsed,float duration)

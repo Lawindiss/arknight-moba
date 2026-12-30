@@ -31,7 +31,13 @@ namespace AshLan
         {
             if(manifest!=null)return;
             manifest=JsonUtility.FromJson<Manifest>(Resources.Load<TextAsset>("Hex254/catalog").text);
-            foreach(var c in manifest.cards)index.Add(c.id,c);
+            foreach(var c in manifest.cards)
+            {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                Guide259.Refine(c);
+#endif
+                index.Add(c.id,c);
+            }
             foreach(var t in manifest.tiers){Art(t.frame);Art(t.badge);Art(t.tv);}
         }
         internal static Texture2D Art(string name)

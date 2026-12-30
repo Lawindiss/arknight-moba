@@ -6,7 +6,7 @@ namespace AshLan
     {
         static readonly string[] ArenaTitles={"自由选人","禁选对战","单挑对决","自由训练"};
         static readonly string[] ArenaTags={"5v5","5v5  ·  BP","1v1","训练场"};
-        static readonly string[] ArenaNotes={"选好干员，AI 补位","双方轮流禁用与选取","机关直道，一路对决","调整等级、金币与冷却"};
+        static readonly string[] ArenaNotes={"选好干员，AI 补位","双方轮流禁用与选取","机关直道，一路对决","调整等级、源石锭与冷却"};
         static readonly string[] PracticeTitles={"自由训练","专项练习","干员试炼"};
         static readonly string[] PracticeNotes={"使用当前阵容练习技能和出装","陈与艾雅法拉的技能练习","挑战对手，解锁更多干员"};
 

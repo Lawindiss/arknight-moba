@@ -37,6 +37,9 @@ namespace AshLan
             public CombatEvent hit;
             public string title;
             public bool ally,personal;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            internal LanClient.MedalCaption medal;
+#endif
         }
 
         internal readonly List<Announcement> eliminations=new List<Announcement>(4);
@@ -113,6 +116,13 @@ namespace AshLan
         {
             battlefield.BannerArea29=battlefield.FeedArea29=default;
             if(TouchInterface || media==null || media.eliminations.Count==0)return;
+            if (medalSheet != null && !TouchInterface)
+            {
+                var placement = PlaceMedals(area);
+                battlefield.BannerArea29 = placement.banner;
+                battlefield.FeedArea29 = placement.feed;
+                return;
+            }
             int rows=0;
             bool banner=false;
             foreach(var entry in media.eliminations)
@@ -130,6 +140,9 @@ namespace AshLan
         void DrawEliminations(Rect area)
         {
             if(Event.current.type!=EventType.Repaint || media==null || media.eliminations.Count==0)return;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if (medalSheet != null && !TouchInterface) { DrawMedals(area); return; }
+#endif
             if(killTitle==null)
             {
                 killTitle=TerminalText(16,Color.white,true,TextAnchor.MiddleCenter);

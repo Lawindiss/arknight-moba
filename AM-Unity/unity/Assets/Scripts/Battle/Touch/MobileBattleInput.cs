@@ -83,7 +83,7 @@ namespace AshLan
         MobileBattleLayout TouchLayout(Rect area)
         {
             var safe=MobileSafe(area);
-            return new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),BattleMini(area),localView?.cost!=null);
+            return new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),BattleMini(area),localView?.cost!=null,SavedTouchButtons);
         }
 
         bool ReadBattleTouches()

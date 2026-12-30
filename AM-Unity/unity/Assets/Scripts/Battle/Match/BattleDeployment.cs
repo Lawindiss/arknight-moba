@@ -216,6 +216,15 @@ namespace AshLan
             }
             // Resolve the metadata while the loading screen is still up.
             // Loading a prefab alone leaves parsing and skill setup until reveal.
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            var epicWarmup=battlefield.PrepareEpics258();
+            while(epicWarmup.MoveNext())
+            {
+                if(Time.realtimeSinceStartupAsDouble-sliceStart<.003)continue;
+                yield return null;
+                sliceStart=Time.realtimeSinceStartupAsDouble;
+            }
+#endif
             foreach(var hero in heroes)
             {
                 battlefield.PrepareHeroArt(hero);

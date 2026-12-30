@@ -97,6 +97,9 @@ namespace AshLan
             Vector2 cursor;
             if(training)area=TrainingPointerArea(out cursor);
             else area=DesktopBattleArea(out cursor);
+            // Unity reports y=0 on the last pixel. In top-left coordinates this
+            // is yMax, excluded by Rect.Contains. Keep clicks and aiming unchanged.
+            cursor=CameraCursor(area,cursor,training?12:0);
             var mini=training?DuelMini(area):BattleMini(area);
             bool canPan=training ? !DuelAiming && (rulesDuel==null || !DuelHotbar(area).Contains(cursor))
                 : !dockMenu && aiming==null && WorldInput(area,cursor);
@@ -105,6 +108,14 @@ namespace AshLan
                 Input.GetMouseButton(2),(training || MouseScheme || !FourSkills(InputCaster()?.hero)) &&
                 (Input.GetKeyDown(KeyCode.Space) || Input.GetKey(KeyCode.Space)),
                 canPan,Time.unscaledDeltaTime);
+        }
+
+        internal static Vector2 CameraCursor(Rect area,Vector2 cursor,float bottomInset=0)
+        {
+            // The training viewport leaves a 12-unit margin below the field.
+            if(cursor.y>=area.yMax && cursor.y<=area.yMax+bottomInset)
+                cursor.y=area.yMax-.01f;
+            return cursor;
         }
 
         void UpdateCameraGesture(Rect area,Rect mini,Vector2 cursor,bool left,bool middleDown,
@@ -151,16 +162,22 @@ namespace AshLan
                 battlefield.PanCamera(new Vector2(-delta.x/area.width,delta.y/area.height));
                 return;
             }
+            var pan=EdgeDirection(area,cursor);
+            if(pan==Vector2.zero)return;
+            pan=pan.normalized*(.95f*Mathf.Min(elapsed,.05f));
+            pan.x*=area.height/area.width;
+            battlefield.PanCamera(pan);
+        }
+
+        internal static Vector2 EdgeDirection(Rect area,Vector2 cursor)
+        {
             const float edge=10;
             var pan=Vector2.zero;
             if(cursor.x-area.xMin<edge)pan.x=-1;
             else if(area.xMax-cursor.x<edge)pan.x=1;
             if(cursor.y-area.yMin<edge)pan.y=1;
             else if(area.yMax-cursor.y<edge)pan.y=-1;
-            if(pan==Vector2.zero)return;
-            pan=pan.normalized*(.95f*Mathf.Min(elapsed,.05f));
-            pan.x*=area.height/area.width;
-            battlefield.PanCamera(pan);
+            return pan;
         }
     }
 }

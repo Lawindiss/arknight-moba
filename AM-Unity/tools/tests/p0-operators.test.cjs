@@ -104,11 +104,11 @@ test('ordinary rank-up controls, explicit sources, cap, immunity, cleanse and fi
         }
     }
     for(const solo of [false,true]){
-        // Stay near the aim line, outside the damage cone, isolating E from the first-hit talent.
+        // A near miss outside the damage cone must not stun or use the shared stun lock.
         const isolated=duel('typhon',{solo,defense:[3111]});
         isolated.u.x=2;isolated.u.z=3;
         isolated.order({type:'skill',i:1,p:{x:15,z:0}});
-        close(isolated.u.stun,.35*.7);
+        close(isolated.u.stun||0,0);
         const {m,p,u,dt,step}=duel('typhon',{solo,defense:[3111,3053]});
         const ctrl=(k,n,mode)=>m.control23(u,k,n,p,mode);
         u.itemStats160.tenacity=.99;
@@ -329,9 +329,9 @@ test('stun/root/silence clear on time, Skadi is immune and Nearl can self-cleans
 });
 test('dedicated shields, shield reduction and stunned recipients preserve ordinary layer semantics',()=>{
     const t=duel('theresis');
-    t.skill(1,t.p);close(t.p.theresis.shield.value,796.25);
+    t.skill(1,t.p);close(t.p.theresis.shield.value,570.5);
     t.m.shield23(t.p,t.p,400,4);t.m.damage(t.u,t.p,100,false,true,0);
-    close(t.p.theresis.shield.value,696.25);close(t.p.shield,400);
+    close(t.p.theresis.shield.value,470.5);close(t.p.shield,400);
     for(const item of ['arena_6695','shieldfang1511']){
         const {m,p,u,step}=duel('chen');
         u.items=[item];m.stats(u);

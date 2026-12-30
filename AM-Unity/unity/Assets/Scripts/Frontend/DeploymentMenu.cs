@@ -178,7 +178,7 @@ namespace AshLan
                 GUI.Label(new Rect(13,107,w-26,22),"作战模式",depFine);
                 DrawModes(new Rect(13,131,w-23,33),false);
                 string help=options.hexMode?"5v5 单机演习，开局和每三分钟选择一次强化。":options.draft?"双方轮流禁用与选取干员，最后确认携带技能。":
-                    options.training?"在战术面板调整等级、金币和冷却，练习技能与连招。":"手动选择出战干员，其余席位由 AI 补齐。";
+                    options.training?"在战术面板调整等级、源石锭和冷却，练习技能与连招。":"手动选择出战干员，其余席位由 AI 补齐。";
                 GUI.Label(new Rect(14,169,w-28,h-291),help,depText);
                 var picked=new Rect(13,h-119,w-26,65);
                 OperatorBanner(picked,RosterHero(options.hero),"当前出战");

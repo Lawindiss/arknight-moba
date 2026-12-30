@@ -91,7 +91,8 @@ test('jungle walls keep a ten-unit gap to adjacent ruins and the river bank',()=
 test('both first waves route around standing towers on all three lanes',()=>{
     const {battle,map}=begin(.05,true);
     assert.equal(api.ashOrder({type:'training176',action:'controls',ai:false,minions:true,jungle:false}),'ok');
-    for(let i=0;i<400;i++)api.ashLocalTick();
+    // Crystal departures add the segment from the base to the old lane origin.
+    for(let i=0;i<520;i++)api.ashLocalTick();
     for(const team of ['A','E'])for(const {id} of map.lanes){
         const wave=battle.units.filter(u=>u.kind==='minion' && u.team===team && u.lane===id);
         assert.ok(wave.length>=3,team+' '+id+' missing wave');

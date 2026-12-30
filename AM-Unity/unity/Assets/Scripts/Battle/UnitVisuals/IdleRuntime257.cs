@@ -125,6 +125,10 @@ namespace AshLan
             }
             switch(id)
             {
+                case "nearl2":
+                    Attach("nearl2-s1-idle",1f);Attach("nearl2-s1-loop",1.5f);
+                    Attach("nearl2-s1-move",1f);Attach("nearl2-s1-cast",1.5f);
+                    Attach("nearl2-s1-sun",1.5f);break;
                 case "typhon":
                     Attach("typhon-aa",2.4f);Attach("typhon-q",.666667f);
                     Attach("typhon-e",2.4f);Attach("typhon-r",4.8f);
@@ -141,6 +145,14 @@ namespace AshLan
         static string ActionKey257(Actor a)
         {
             int row=a.pose.row;
+            if(a.unit.nearlLight258 && a.art=="nearl2")
+            {
+                if(row==0)return "nearl2-s1-idle";
+                if(row==1)return "nearl2-s1-move";
+                if(row==2||row==3)return "nearl2-s1-loop";
+                if(row==4)return "nearl2-s1-sun";
+                if(row==5)return "nearl2-s1-cast";
+            }
             if(row<2||row>5)return null;
             switch(a.art)
             {
@@ -163,6 +175,7 @@ namespace AshLan
             public readonly MaterialPropertyBlock properties=new MaterialPropertyBlock();
             public Color tint=Color.white;
             public int last=-1,shape=-1,order=int.MinValue;
+            public bool carrying258;
             bool flip;
             public IdleBody257(Actor a,IdleClip257 asset)
             {
@@ -197,18 +210,43 @@ namespace AshLan
         }
         // A shared set of scratch buffers, also used when clipping changes topology.
         // Common case: just the packed positions change. UVs and indices stay resident.
-        void SampleIdle257(IdleBody257 body,int frame)
+        void SampleIdle257(IdleBody257 body,int frame,int next=-1,float mix=0,int[] group=null)
         {
-            if(body.last==frame)return;
+            if(next<0 && body.last==frame)return;
             var clip=body.clip;var b=clip.bytes;
             int p=clip.poses[frame],shape=Short257(b,p),off=clip.layout[shape];
             int n=Short257(b,off),indices=Short257(b,off+2);p+=2;off+=4;
             var pos=positions257;
             pos.Clear();
-            for(int i=0;i<n;++i,p+=4)
-                pos.Add(new Vector3(unchecked((short)(b[p]|b[p+1]<<8))*clip.unit,unchecked((short)(b[p+2]|b[p+3]<<8))*clip.unit,0));
+            // An authored attachment swap must never interpolate unrelated vertices.
+            int q=next<0?-1:clip.poses[next];
+            if(q>=0 && group[Short257(b,q)]==group[shape])
+            {
+                q+=2;
+                for(int i=0;i<n;++i,p+=4,q+=4)
+                {
+                    int x=unchecked((short)Short257(b,p)),y=unchecked((short)Short257(b,p+2));
+                    float dx=unchecked((short)Short257(b,q))-x,dy=unchecked((short)Short257(b,q+2))-y;
+                    pos.Add(new Vector3((x+dx*mix)*clip.unit,(y+dy*mix)*clip.unit,0));
+                }
+            }
+            else
+            {
+                // Changed attachment or color. Stay within one source frame.
+                for(int i=0;i<n;++i,p+=4)
+                    pos.Add(new Vector3(unchecked((short)(b[p]|b[p+1]<<8))*clip.unit,unchecked((short)(b[p+2]|b[p+3]<<8))*clip.unit,0));
+            }
             var mesh=body.mesh;
             if(shape==body.shape)mesh.SetVertices(pos,0,n,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+            else if(group!=null && body.shape>=0 && group[shape]==group[body.shape])
+            {
+                mesh.SetVertices(pos,0,n,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+                tint257.Clear();
+                for(int i=0;i<n;++i,off+=8)
+                    tint257.Add(new Color32(b[off+4],b[off+5],b[off+6],b[off+7]));
+                mesh.SetColors(tint257);
+                body.shape=shape;
+            }
             else
             {
                 uv257.Clear();tint257.Clear();index257.Clear();
@@ -256,14 +294,20 @@ namespace AshLan
             body.Switch(selected,action==null?1f:(reference>0?reference:1f)/a.drawnScale);
             int frame=Mathf.Clamp(Mathf.FloorToInt(phase*body.clip.frames),0,body.clip.frames-1);
             SampleIdle257(body,frame);
-            if(body.order!=a.sortOrder)body.draw.sortingOrder=body.order=a.sortOrder;
+            bool carry=action=="nearl2-s1-move";
+            int order=carry?a.sortOrder-1:a.sortOrder;
+            if(body.order!=order)body.draw.sortingOrder=body.order=order;
             body.Face(a.image.flipX);
             if(!body.tint.Equals(tint))
             {
                 body.tint=tint;body.properties.SetColor(TintKey257,tint);
                 body.draw.SetPropertyBlock(body.properties);
             }
-            if(!body.draw.enabled){a.image.forceRenderingOff=true;body.draw.enabled=true;}
+            if(!body.draw.enabled || body.carrying258!=carry)
+            {
+                // Move keeps its original sprite. The accompanying mesh is only a weapon.
+                body.carrying258=carry;a.image.forceRenderingOff=!carry;body.draw.enabled=true;
+            }
         }
         void DisposeIdle257()
         {

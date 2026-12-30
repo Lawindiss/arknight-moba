@@ -36,11 +36,17 @@ namespace AshLan
         {
             if(rules==null)return null;
             var it=rules.GetItem(id);
-            if((bool?)it["needsSmite"]==true && spells?.Length==2 && Array.IndexOf(spells,"smite")<0)
+            return PurchaseRequirement((bool?)it["needsSmite"]==true,(bool?)it["quest160"]==true,
+                (int?)it["effects160"]?["support"]>0,spells,me);
+        }
+
+        internal static string PurchaseRequirement(bool needsSmite,bool quest,bool support,string[] spells,Unit me)
+        {
+            if(needsSmite && spells?.Length==2 && Array.IndexOf(spells,"smite")<0)
                 return "携带惩戒后才能购买";
-            if((bool?)it["quest160"]==true)
+            if(quest)
                 return me.items!=null && Array.IndexOf(me.items,"arena_3867")>=0?null:"需要先获得至宝指环";
-            if(me.gear30?.questDone==true && (int?)it["effects160"]?["support"]>0)return "本局辅助任务已完成";
+            if(me.gear30?.questDone==true && support)return "本局辅助任务已完成";
             return null;
         }
 

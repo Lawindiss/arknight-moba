@@ -12,6 +12,7 @@ namespace AshLan
     public sealed partial class LanClient
     {
         RuleCatalog frontRules;
+        EquipmentRecipes recipes;
         [NonSerialized] byte[] matchSettings;
         MatchCatalog frontCatalog;
         MatchCatalog BattleCatalog => localMatch?.Catalog ?? frontCatalog;
@@ -64,11 +65,11 @@ namespace AshLan
                 var rules = RuleCatalog.Parse(json);
                 byte[] settings = null;
 #endif
-                return (rules, ProjectCatalog(rules, unlocked, dukeUnlocked, JObject.Parse(rosterJson)), settings);
+                return (rules, ProjectCatalog(rules, unlocked, dukeUnlocked, JObject.Parse(rosterJson)), settings, new EquipmentRecipes(rules));
             });
             while (!read.IsCompleted) yield return null;
             if (read.IsFaulted) { loadFailure = read.Exception.GetBaseException().Message; yield break; }
-            (frontRules, frontCatalog, matchSettings) = read.Result;
+            (frontRules, frontCatalog, matchSettings, recipes) = read.Result;
 
             loadStage = "部署资源准备完毕";
             loadFraction = 1;
@@ -216,6 +217,9 @@ namespace AshLan
                 LoadSelection();
             }
             if (NeedsControlSetup) SaveControls("ark");
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(ShowBalanceBulletin258(width,height))return;
+#endif
             GUI.enabled = !busy;
             DrawSelection(width, height);
             GUI.enabled = true;

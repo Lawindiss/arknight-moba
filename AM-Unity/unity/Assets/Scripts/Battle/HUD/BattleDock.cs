@@ -469,6 +469,10 @@ namespace AshLan
                 string keys=FourSkills(me?.hero)?(MouseScheme?"Q/W/E/R":"Q/空格/E/R"):(MouseScheme?"Q/W/E":"Q/E/R");
                 hint=(MouseScheme?"右键移动    左键普攻    A 索敌    ":"WASD 或右键移动    左键普攻    ")+keys+(CastOnRelease?" 松键施放":" 瞄准    左键确认")+"    Ctrl + 技能键升级";
             }
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            nearlHintTop258=dock.y;
+            if(ChoosingNearl258)return;
+#endif
             if(dockMenu && !TouchInterface && hint==null)
                 hint=FreeCamera?"F2 切换镜头    边缘或中键拖动平移    长按中键或 C 标记":
                     "F2 切换镜头    左键拖动小地图查看    长按中键或 C 标记";
@@ -504,6 +508,9 @@ namespace AshLan
                 Glass(recallButton,DockMint,TouchInterface?100:4,2);
                 var bar=new Rect(dock.center.x-112,dock.y-34,224,28);
                 if(bar.Overlaps(buffs))bar.y=buffs.y-bar.height-4;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                nearlHintTop258=bar.y;
+#endif
                 Glass(bar,DockInk);
                 float progress=1-Mathf.Clamp01(me.recall.t/5f);
                 var fill=new Rect(bar.x+4,bar.yMax-6,(bar.width-8)*progress,3);
@@ -539,6 +546,9 @@ namespace AshLan
             bool stack=width+span>dock.width;
             var bubble=new Rect(dock.center.x-(width+(stack?0:span))*.5f,dock.y-29,width,23);
             if(bubble.Overlaps(buffs))bubble.y=buffs.y-bubble.height-4;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            nearlHintTop258=bubble.y;
+#endif
             Glass(bubble,DockInk);
             BattleLabel(bubble,hint,dockHint,aiming!=null?BattleGold:Color.white);
             if(price!=null)

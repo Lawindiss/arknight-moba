@@ -126,9 +126,9 @@ const BRUSH9={
 // Q coefficients are total attack multipliers; extra segments do not repeat healing.
 const ZUOLE_Q11={
  maxCharges:2,
- strike(hp,maxHp){const f=hp/Math.max(1,maxHp);return f<.5?{hits:3,mul:3}:f<.8?{hits:2,mul:2.2}:{hits:1,mul:1.4};},
+ strike(hp,maxHp){const f=hp/Math.max(1,maxHp);return f<.5?{hits:3,mul:2.6}:f<.8?{hits:2,mul:2}:{hits:1,mul:1.3};},
  recharge(base,rank,haste){return base*(1-.05*(Math.max(1,rank)-1))*100/(100+Math.max(0,haste||0));},
- description:'最多储存 2 次。释放后重置普攻计时，强化下一次攻击：命中前生命 ≥80% / 50%～80% / <50% 时分别斩击 1 / 2 / 3 段，总伤害为 140% / 220% / 300% 攻击力（物理）。命中回复 60% 攻击力的生命，仅结算一次。强化待命期间重复按 Q 不消耗充能或法力。'
+ description:'最多储存 2 次。释放后重置普攻计时，强化下一次攻击：命中前生命 ≥80% / 50%～80% / <50% 时分别斩击 1 / 2 / 3 段，总伤害为 130% / 200% / 260% 攻击力（物理）。命中回复 60% 攻击力的生命，仅结算一次。强化待命期间重复按 Q 不消耗充能或法力。'
 };
 // MOBA adaptation: triggered after non-lethal HP damage, using pre-hit HP for the threshold.
 const ULPIAN_PASSIVE11={
@@ -204,7 +204,7 @@ class Match{
  constructor(config,seats,options={}){widenFountains165(config.map);upgradeFountains166(config.map);this.squads166=validSquads166(config.squads166);validateRoster(config,seats);config=trialHeroBasesR1(config);this.fillAI=options.fillAI!==false;this.c={...config,balance149k:Balance149k.normalize(config.balance149k,config.heroes)};this.balance=config.balance||{};this.tickNo=0;this.map=config.map;this.teamSize149h=teamSize149h(config);this.t=0;this.units=[];this.players=[];this.events=[];this.seq=0;this.eventSeq=0;this.pending13=this.pending149k();this.wave=7;this.result=null;this.nav=new Navigator(config.solids||[],this.map.halfX||84,this.map.duel149h);this.nav.setArena160?.(this.map);
   for(const team of ['A','E']){const teamSeats=seats.filter(p=>p.team===team),usedHeroes=new Set(teamSeats.map(p=>p.hero));const base=team==='A'?this.map.allyBase:this.map.enemyBase;
    this.add({id:'base'+team,kind:'base',team,x:base.x,z:base.z,maxHp:this.balance.coreHp||6800,hp:this.balance.coreHp||6800,armor:60,mr:60,range:0,ad:0});
-   (team==='A'?this.map.towersA:this.map.towersE).forEach((d,i)=>this.add({id:'tower'+team+i,kind:'tower',team,x:d.x,z:d.z,inner:!!d.inner,maxHp:Math.round((d.hp||(d.inner?3000:2400))*1.25),armor:d.armor||50,mr:d.mr||50,ad:d.ad||(d.inner?234:204),range:d.range||19,cd:0,atkCd:1.05,lane:d.lane}));
+   (team==='A'?this.map.towersA:this.map.towersE).forEach((d,i)=>this.add({id:'tower'+team+i,kind:'tower',team,x:d.x,z:d.z,inner:!!d.inner,maxHp:Math.round(Math.round((d.hp||(d.inner?3000:2400))*1.25)*1.5),armor:d.armor||50,mr:d.mr||50,ad:d.ad||(d.inner?234:204),range:(d.range||19)+1,cd:0,atkCd:1.05,lane:d.lane}));
    for(let i=0;i<(this.fillAI?this.teamSize149h:teamSeats.length);i++){const seat=teamSeats[i],hero=seat?.hero||(()=>{return AI_POOL167.quick(config.heroes,usedHeroes,i,teamSeats,this.teamSize149h);})();if(!hero)throw Error('可用干员不足，无法补齐 AI');usedHeroes.add(hero);const p=this.add({id:seat?.id||'bot'+team+i,kind:'hero',team,hero,name:seat?.name||'AI · '+config.heroes[hero].name,/* DRAFT149S core */bot:!seat||seat.bot===true,connected:!!seat&&seat.bot!==true,...this.fountainSpawn165(team,i),level:1,xp:0,gold:this.balance.startGold||650,kills:0,deaths:0,cs:0,items:[],skillLv:[0,0,0],passiveLv:0,points:1,skillCd:[0,0,0],zlQCharges:2,sumCd:[0,0],healCd:0,buffs:{},input:{x:0,z:0},aiRole167:this.teamSize149h===1?'mid':AI_POOL167.plannedRoles(config.heroes,teamSeats,this.teamSize149h)[i],lane:this.teamSize149h===1?(this.map.lanes[0]?.id||'mid'):['top','jungle','mid','bot','bot'][i],routeIndex:1,cd:0,atkCd:1,range:config.heroes[hero].range,summons:seat?.summons||(i===1?['flash','smite']:['flash','heal']),aiThink:0});this.stats(p);p.hp=p.maxHp;p.mp=p.maxMp;this.players.push(p);}
   }
   for(const [i,c] of this.map.camps.entries()){const defs={red:[1870,53,32,32,90],blue:[1700,44,28,28,85],wolf:[935,34,20,20,45],raptor:[1148,37,15,20,60],golem:[2040,49,55,25,100],gromp:[1488,44,22,40,70]},d=defs[c.kind];this.add({id:'camp'+i,kind:'camp',camp:c.kind,campGroup149g:c.group??c.campId??c.id??('camp'+i),team:'N',x:c.x,z:c.z,home:{x:c.x,z:c.z},maxHp:d[0],ad:d[1],armor:d[2],mr:d[3],gold:d[4],range:c.kind==='blue'?10:4,atkCd:1.5,cd:0,speed:7,respawn:0});}
@@ -360,10 +360,10 @@ class Match{
    const exit=crystalExit(this,team,lane,4);
    for(let j=0;j<4;j++){
     const role=j<2?'melee':j===2?'ranged':'siege';
-    this.add(DukeTrial234.lane(this.c,{id:'m'+ ++this.seq,kind:'minion',role,team,...exit(j),
+    this.add(stockBase2510(DukeTrial234.lane(this.c,{id:'m'+ ++this.seq,kind:'minion',role,team,...exit(j),
      maxHp:growth147.hp*(role==='siege'?2.1:1),ad:growth147.ad*(role==='siege'?1.5:1),
      armor:growth147.armor+(role==='siege'?18:0),mr:growth147.mr,range:role==='ranged'?11:4,
-     atkCd:1.15,cd:0,speed:JUNGLE6.minionSpeed,gold:role==='siege'?60:role==='ranged'?20:24,firstWave93:fwv93}));
+     atkCd:1.15,cd:0,speed:JUNGLE6.minionSpeed,gold:role==='siege'?60:role==='ranged'?20:24,firstWave93:fwv93})));
    }
   }
   if(scheduled149p)this.flushCostPending149p(fwv93);
@@ -402,7 +402,7 @@ class Match{
     if(p.scales){if(!p.items.includes('resilientscale'))p.scales=SYSTEMS.scaleState();else SYSTEMS.scaleTick(p.scales,this.t);}
     if(p.anchor){p.anchorT-=dt;if(p.anchorT<=0){p.anchor=null;p.skillCd[2]=ZUOLE_Q11.recharge(this.c.heroes[p.hero].skills[2].cd,p.skillLv[2],p.haste);}}
     if(p.buffs.saria2){for(const q of this.friends(p,reach(16)))this.heal(q,p.ad*.35*dt,p,'ability',2);for(const u of this.enemies(p,reach(16))){u.slow=.2;if(u.buffs)u.buffs.calciumVuln={t:.2};this.recordHeroDebuff170(p,u,.2,1);}}
-    if(p.buffs.zuole2){const b=p.buffs.zuole2;b.elapsed+=dt;while(b.index<7&&b.elapsed>=.15+b.index*.12){const index=b.index++,weight=index===6?2:1;this.emit({type:'skillPulse',from:p.id,hero:'zuole',slot:2,index,x:b.aim.x,z:b.aim.z});this.cone(p,b.aim,reach(9),Math.PI*2/3,b.ad*3.5/8*weight,false,2);for(const u of this.enemies(p,reach(13)).filter(u=>u.kind==='hero'))this.damage(p,u,b.ad/8*weight,false,false,2);}}
+    if(p.buffs.zuole2){const b=p.buffs.zuole2;b.elapsed+=dt;while(b.index<7&&b.elapsed>=.15+b.index*.12){const index=b.index++,weight=index===6?2:1;this.emit({type:'skillPulse',from:p.id,hero:'zuole',slot:2,index,x:b.aim.x,z:b.aim.z});this.cone(p,b.aim,reach(9),Math.PI*2/3,b.ad*3.7/8*weight,false,2);for(const u of this.enemies(p,reach(13)).filter(u=>u.kind==='hero'))this.damage(p,u,b.ad*1.05/8*weight,false,false,2);}}
     if(p.buffs.hsguma2){p.fieldTick=(p.fieldTick||0)-dt;if(p.fieldTick<=0){p.fieldTick=.5;this.area(p,p,reach(8),p.ad*.4,false,2);}}
     if(p.buffs.logos1){const beam=p.buffs.logos1;let u=this.units.find(u=>u.id===beam.target);if(!this.logosTarget169(p,u,reach(26))||dist(p,u)>=reach(26)){u=this.enemies(p,reach(24)).filter(v=>this.logosTarget169(p,v,reach(24))).sort((a,b)=>dist(p,a)-dist(p,b)||String(a.id).localeCompare(String(b.id)))[0];beam.target=u?.id;}p.beamTick=(p.beamTick||0)-dt;if(u&&p.beamTick<=0){p.beamTick=.4;this.damage(p,u,this.artsPower160(p)*.45,true,false,1);}}
     /* Surtr170 Twilight has no periodic HP drain. */
@@ -734,7 +734,24 @@ install23(Match,Navigator);
  };
 })();
 
-function laneGrowth147(time){const tier=Math.min(20,Math.max(0,Math.floor(time/90)));return {tier,hp:320*(1+.14*tier),ad:32*(1+.09*tier),armor:10+2.5*tier,mr:10+2.5*tier};}
+// Keep the original tier curve, including rounding. Change only the tier-zero intercept.
+const LANE2510={hp:288,ad:28,hpAnchor:320,adAnchor:32};
+function laneGrowth147(time){
+ const tier=Math.min(20,Math.max(0,Math.floor(time/90)));
+ return {tier,hp:LANE2510.hpAnchor*(1+.14*tier),ad:LANE2510.adAnchor*(1+.09*tier),armor:10+2.5*tier,mr:10+2.5*tier};
+}
+function stockBase2510(u){
+ const siege=u.role==='siege',hp=siege?2.1:1,ad=siege?1.5:1,v=LANE2510;
+ // Blood Court rounds after applying its own stat modifiers. Preserve each old integer step.
+ if(u.dukeWave234){
+  u.maxHp+=Math.round(v.hp*hp*1.10)-Math.round(v.hpAnchor*hp*1.10);
+  u.ad+=Math.round(v.ad*ad*1.08)-Math.round(v.adAnchor*ad*1.08);
+ }else{
+  u.maxHp+=(v.hp-v.hpAnchor)*hp;
+  u.ad+=(v.ad-v.adAnchor)*ad;
+ }
+ return u;
+}
 
 /* v51 新约能天使：基础攻击力 110，Q 6 发（每发回 5% 最大生命），E 可偷取敌方 */
 (function(){
@@ -795,7 +812,10 @@ function installCost(Match){
  const pool=m=>m.pool100||(m.pool100={A:cfg(m).start,E:cfg(m).start});
  function worth(m,p){return (p.gold||0)+(p.items||[]).reduce((n,id)=>n+(m.c.items?.find(x=>x.id===id)?.cost||0),0);}
  P.costTiers100=function(){return TIERS.map(t=>({...t,mix:t.mix.map(x=>x.slice())}));};
- P.costStats147=function(role,time=this.t){const R=ROLE[role];if(!R)return null;const b=laneGrowth147(time);return {name:R.name,maxHp:Math.round(b.hp*R.hp),ad:Math.round(Math.round(32*R.ad)*(1+.09*b.tier)),armor:b.armor+R.ar,mr:b.mr+R.mr,speed:JUNGLE6.minionSpeed*R.sp,atkCd:R.cd,range:R.rg,gold:R.gold,xp:R.xp,ranged:!!R.ranged};};
+ P.costStats147=function(role,time=this.t){const R=ROLE[role];if(!R)return null;const b=laneGrowth147(time),v=LANE2510;
+  const hpStep=Math.round(b.hp*R.hp)-Math.round(v.hpAnchor*R.hp),oldAD=Math.round(v.adAnchor*R.ad);
+  const adStep=Math.round(oldAD*(1+.09*b.tier))-oldAD;
+  return {name:R.name,maxHp:Math.round(v.hp*R.hp)+hpStep,ad:Math.round(v.ad*R.ad)+adStep,armor:b.armor+R.ar,mr:b.mr+R.mr,speed:JUNGLE6.minionSpeed*R.sp,atkCd:R.cd,range:R.rg,gold:R.gold,xp:R.xp,ranged:!!R.ranged};};
  P.costRate100=function(team){const c=cfg(this),g={A:0,E:0};for(const p of this.players)g[p.team]+=worth(this,p);return (this.t>=c.lateAt?c.lateRate:c.rate)*(g[team]<g[team==='A'?'E':'A']*c.catchupRatio?c.catchupMul:1);};
  P.costPublic100=function(){const p=pool(this),c=cfg(this),pending=this.costPending149p||{},nextWaveIn=this.devFreezeWave101?null:Math.max(0,Math.round(this.wave*1000)/1000);return {pending:{A:pending.A?{...pending.A}:null,E:pending.E?{...pending.E}:null},nextWaveIn,nextWaveAt:nextWaveIn===null?null:Math.round((this.t+nextWaveIn)*1000)/1000,A:Math.floor(p.A+1e-7),E:Math.floor(p.E+1e-7),max:c.max,rate:this.costRate100('A'),rateE:this.costRate100('E'),readyA:this.costReady147?.A||0,readyE:this.costReady147?.E||0,unlocks:Object.fromEntries(TIERS.map(t=>[t.cost,t.unlockAt])),deployCooldown:c.deployCooldown,eliteCooldown:c.eliteCooldown};};
  // Only operators and explicitly owned combat summons can earn last-hit deployment points.
@@ -1805,7 +1825,7 @@ installAttackMovement153(Match);
 function installZuoleE154(Match){
  const P=Match.prototype,O={};for(const k of ['stats','attack','tick','damage'])O[k]=P[k];
  const is=p=>p?.hero==='zuole',active=p=>is(p)&&p.alive&&p.buffs?.zuole1?.t>0,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
- P.stats=function(p){const r=O.stats.call(this,p);if(is(p)){p.zuoleEActive154=active(p);if(p.zuoleEActive154)p.ad*=2.4;}return r;};
+ P.stats=function(p){const r=O.stats.call(this,p);if(is(p)){p.zuoleEActive154=active(p);if(p.zuoleEActive154)p.ad*=2.2;}return r;};
  P.startZuoleE154=function(p){
   p.hp*=.5;p.buffs.zuole1={t:8,duration:8,slot:1};
   // shield23 owns the ordinary shield and applies the E shield setting exactly once.
@@ -3955,7 +3975,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
 (function installReinforcement171(Match){
  'use strict';
  const P=Match.prototype,O={};for(const k of ['intent','costPublic100','deployCost147','spawnWave','minionTick170','attack','damage','tick','snapshot'])O[k]=P[k];
- const DEFAULT={reward:300,price:350,window:30,maxPerBoss:1,lifetime:90,hp:2600,ad:180,armor:70,mr:35,hpGrowth:.14,adGrowth:.09,armorGrowth:2.5,mrGrowth:2.5,growthInterval:90,maxGrowthTier:20,speed:4.93,range:4,attackInterval:2.2,hitDelay:.6,attackDuration:1.2,firstTowerMultiplier:1.8,gold:150,xp:200};
+ const DEFAULT={reward:300,price:350,window:30,maxPerBoss:1,lifetime:90,hp:2340,ad:158,hpGrowthBase:2600,adGrowthBase:180,armor:70,mr:35,hpGrowth:.14,adGrowth:.09,armorGrowth:2.5,mrGrowth:2.5,growthInterval:90,maxGrowthTier:20,speed:4.93,range:4,attackInterval:2.2,hitDelay:.6,attackDuration:1.2,firstTowerMultiplier:1.8,gold:150,xp:200};
  const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),validTeam=t=>t==='A'||t==='E',is=u=>u?.harvester171===true,copy=x=>JSON.parse(JSON.stringify(x));
  function cfg(m){if(m.harvesterCfg171)return m.harvesterCfg171;const v={...DEFAULT,...m.c.harvester171};for(const k of Object.keys(DEFAULT))if(!Number.isFinite(v[k])||v[k]<0)v[k]=DEFAULT[k];v.price=Math.max(1,Math.round(v.price));v.reward=Math.round(v.reward);v.window=Math.max(.1,v.window);v.lifetime=Math.max(.1,v.lifetime);v.maxPerBoss=Math.max(1,Math.min(8,Math.round(v.maxPerBoss)));v.growthInterval=Math.max(1,v.growthInterval);v.maxGrowthTier=Math.max(0,Math.round(v.maxGrowthTier));v.attackInterval=Math.max(.1,v.attackInterval);v.hitDelay=Math.min(v.attackInterval,Math.max(0,v.hitDelay));v.attackDuration=Math.max(v.hitDelay,v.attackDuration);return m.harvesterCfg171=v;}
  function state(m){return m.harvesterState171||(m.harvesterState171={sequence:0,teams:{A:{grantId:null,until:0,limit:0,purchased:0},E:{grantId:null,until:0,limit:0,purchased:0}},pending:{A:[],E:[]}});}
@@ -3987,7 +4007,8 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
  // always use the human-only method above and cannot opt into bot authority.
  P.buyHarvesterAi171=function(p,lane,grantId){return purchase(this,p,lane,grantId,true);};
  P.intent=function(id,c){if(c?.type==='buyHarvester')return this.buyHarvester171(id,c.lane,c.grantId);return O.intent.call(this,id,c);};
- P.harvesterStats171=function(time=this.t){const v=cfg(this),tier=Math.min(v.maxGrowthTier,Math.max(0,Math.floor(time/v.growthInterval)));return {maxHp:Math.round(v.hp*(1+v.hpGrowth*tier)),ad:Math.round(v.ad*(1+v.adGrowth*tier)),armor:v.armor+v.armorGrowth*tier,mr:v.mr+v.mrGrowth*tier,speed:v.speed,range:v.range,atkCd:v.attackInterval,gold:v.gold,xp:v.xp,growthTier171:tier};};
+ P.harvesterStats171=function(time=this.t){const v=cfg(this),tier=Math.min(v.maxGrowthTier,Math.max(0,Math.floor(time/v.growthInterval)));const hpAnchor=v.hpGrowthBase??v.hp,adAnchor=v.adGrowthBase??v.ad;
+  return {maxHp:v.hp+Math.round(hpAnchor*(1+v.hpGrowth*tier))-hpAnchor,ad:v.ad+Math.round(adAnchor*(1+v.adGrowth*tier))-adAnchor,armor:v.armor+v.armorGrowth*tier,mr:v.mr+v.mrGrowth*tier,speed:v.speed,range:v.range,atkCd:v.attackInterval,gold:v.gold,xp:v.xp,growthTier171:tier};};
  P.departHarvester171=function(team,order,firstWave93=false){
   const lane=this.map.lanes.find(l=>l.id===order.lane);if(!lane||this.result)return false;
   const v=cfg(this),exit=crystalExit(this,team,lane,order.count,true),ids=[];

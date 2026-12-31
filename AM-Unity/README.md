@@ -153,7 +153,7 @@ Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。�
 
 | 功能 | 代码或资源入口 |
 | --- | --- |
-| 登录、编成、操作设置 | [Scripts/Frontend](unity/Assets/Scripts/Frontend) 中的 `FrontEnd.cs`、`RosterBrowser.cs`、`ControlScheme.cs`。编成排序和职业文案在 [FrontEnd/Roster.json](unity/Assets/Resources/FrontEnd/Roster.json) |
+| 登录、编成、操作设置 | [Scripts/Frontend](unity/Assets/Scripts/Frontend) 中的 [FrontEnd.cs](unity/Assets/Scripts/Frontend/Startup/FrontEnd.cs)、[RosterBrowser.cs](unity/Assets/Scripts/Frontend/Operators/RosterBrowser.cs)、[ControlScheme.cs](unity/Assets/Scripts/Frontend/Settings/ControlScheme.cs)。编成排序和职业文案在 [FrontEnd/Roster.json](unity/Assets/Resources/FrontEnd/Roster.json) |
 | 战场画面、战斗栏、商店 | [Battlefield.cs](unity/Assets/Scripts/Battle/Environment/Battlefield.cs)、[BattleDock.cs](unity/Assets/Scripts/Battle/HUD/BattleDock.cs)、[ShopCatalog.cs](unity/Assets/Scripts/Battle/Shop/ShopCatalog.cs)。装备配置见 `game/lan-config.json` 的 `items` |
 | 镜头、移动、技能瞄准和触屏 | [BattleCamera.cs](unity/Assets/Scripts/Battle/CameraAndMap/BattleCamera.cs)、[MovementInput.cs](unity/Assets/Scripts/Battle/Movement/MovementInput.cs)、[SmartCast.cs](unity/Assets/Scripts/Battle/Skills/SmartCast.cs)、[MobileBattleInput.cs](unity/Assets/Scripts/Battle/Touch/MobileBattleInput.cs) 和 [MobileBattleHud.cs](unity/Assets/Scripts/Battle/Touch/MobileBattleHud.cs) |
 | 地形、小地图、地图工作室 | [Scripts/Maps](unity/Assets/Scripts/Maps) 中的 `ArenaRelief.cs`、`TacticalMap.cs` 和 `MapWorkshop.cs` |

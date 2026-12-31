@@ -203,13 +203,29 @@ Get-Content .\verify.log | Select-String '_PASS|Exiting batchmode|error CS|Excep
 - Windows DLL 及其本机构建记录由还原脚本生成，无需提交。随工程提供 Android ARM64 插件及校验记录。
 - 在干净检出且尚未还原 Windows DLL 的工作区运行仓库顶层的 `npm run check`。该检查也会扫描 Git 忽略的 DLL。日常 Unity 开发可单独使用一个 Git 工作树。
 
-### 新增 C# 脚本的命名建议
+### Unity C# 命名规范
 
-- 文件名用大驼峰命名，写清对象和职责。例如处理触屏战斗输入用 `MobileBattleInput.cs`，处理干员动作播放用 `OperatorMotion.cs`。
-- 版本记录留在 Git 里。新增脚本尽量避免把发布批次写进文件名。能区分玩法的数字可以保留，例如 `5v5`。
+新建脚本或新增成员时按下表命名。大驼峰（`PascalCase`）的首字母大写，小驼峰（`camelCase`）的首字母小写。两者从第二个单词起都将词首字母大写。
+
+| 对象 | 写法 | 示例 |
+| --- | --- | --- |
+| 脚本目录、文件名 | 大驼峰，写清对象和职责 | `Networking/Rooms/RoomMonitor.cs` |
+| 类、结构体、枚举和枚举成员 | 大驼峰 | `LanClient`、`HallPage`、`Home` |
+| 方法 | 大驼峰，优先用动词开头 | `DrawHall`、`SaveProfile` |
+| 公共属性、公共字段和常量 | 大驼峰 | `PlayerName`、`MaxPlayers` |
+| 接口 | `I` 加大驼峰 | `IRoomClient` |
+| 私有字段、局部变量和参数 | 小驼峰 | `playerName`、`roomCode`、`isReady` |
+
+- 新名称不加下划线。参数和字段同名时，可用 `this.playerName = playerName;` 区分。
+- 发布批次留在 Git 历史里。表示玩法的数字可以保留，例如 `5v5`。
+- 挂到游戏对象上的 `MonoBehaviour` 主脚本与类同名。`partial` 分文件按职责命名，例如 [LanClient.cs](unity/Assets/Scripts/Networking/Client/LanClient.cs) 定义组件，[Hall.cs](unity/Assets/Scripts/Frontend/Hall/Hall.cs) 实现大厅界面。
 - 为已有模块补充烟测时，沿用“模块名 + Smoke”的写法，例如 [OperatorMotion.cs](unity/Assets/Scripts/Actors/Motion/OperatorMotion.cs) 对应 [OperatorMotionSmoke.cs](unity/Assets/Editor/Tests/Actors/OperatorMotionSmoke.cs)。
 
-现有脚本可保留原名。确需改名时，先搜索旧文件名和路径，特别留意 [工具测试](tools/tests/) 中直接读取脚本的地方，再按上面的资源移动方式处理。
+**修改已有名称时先检查兼容性。** 保留 Unity 回调（如 `Awake`）、平台宏（如 `UNITY_STANDALONE_WIN`）和原生插件入口的约定名称。网络消息、JSON 和存档字段按原有格式读写。
+
+例如，将 Unity 序列化字段 `player_name` 改成 `playerName`，可在新字段上加 `[FormerlySerializedAs("player_name")]` 保留旧值，并检查相关场景和预制体。
+
+现有脚本可保留原名。确需改名时，先搜索旧文件名和路径，特别留意 [工具测试](tools/tests/) 中直接读取脚本的地方。文件与对应的 `.meta` 一起改名，保留 GUID，并同步更新引用和文档。
 
 ## 何时换方案
 

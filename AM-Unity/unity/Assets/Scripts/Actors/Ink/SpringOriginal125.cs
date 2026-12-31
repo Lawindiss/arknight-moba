@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
 using System;
 using System.IO;
 using UnityEngine;
@@ -23,10 +23,10 @@ namespace AshLan
             {
                 for(int i=0;i<streams125.Length;i++)
                 {
-                    string file=Path.Combine(Application.streamingAssetsPath,"Spring125","native_"+nativeFiles125[i]+".png");
+                    string file=FxAssets.PathFor("Spring125","native_"+nativeFiles125[i]+".png");
                     var t=streams125[i]=new Texture2D(2,2,TextureFormat.RGBA32,false)
                     {name="Spring | "+nativeFiles125[i],filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
-                    if(!ImageConversion.LoadImage(t,File.ReadAllBytes(file),true)||t.width!=6*nativeSizes125[i]||t.height!=4*nativeSizes125[i])
+                    if(!ImageConversion.LoadImage(t,FxAssets.Bytes(file),true)||t.width!=6*nativeSizes125[i]||t.height!=4*nativeSizes125[i])
                         throw new InvalidDataException(file);
                 }
                 ready125=true;

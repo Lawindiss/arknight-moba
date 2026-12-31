@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,7 +20,7 @@ namespace AshLan
         string key;
         int last=-1,limit;
         internal bool started;
-        readonly string folder=Path.Combine(Application.streamingAssetsPath,"Facet257D");
+        readonly string folder=FxAssets.PathFor("Facet257D","");
         public void Register(SkillLibrary lib,string hero,int level)
         {
             if(level<2 || string.IsNullOrEmpty(hero) || !seen.Add(hero) ||
@@ -28,7 +28,7 @@ namespace AshLan
             if(limit==0)
             {
                 int vram=SystemInfo.graphicsMemorySize;
-                limit=(vram>0 && vram<3000)?10:level==2?20:32;
+                limit=Application.isMobilePlatform?8:(vram>0 && vram<3000)?10:level==2?20:32;
             }
             // Prioritize casts ahead of contacts; the original clip remains available.
             for(int h=0;h<2;h++)
@@ -78,7 +78,7 @@ namespace AshLan
         {
             try
             {
-                using(var f=File.OpenRead(path))
+                using(var f=FxAssets.Open(path))
                 {
                     int n=f.ReadByte();
                     if(n!=3 && n!=4)return null;

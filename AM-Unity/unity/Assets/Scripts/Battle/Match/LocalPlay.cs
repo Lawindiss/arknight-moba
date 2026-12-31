@@ -302,7 +302,7 @@ namespace AshLan
                 if(recording!=null)localMatch.ArchiveStep=WriteReplayPart;
             }
             media.Reset();
-            battlefield.Sync(localView,options.team,LocalId);
+            SyncCombatView(localView);
             ConfigureBattleCamera();
             PrepareMatchAssets();
             tickDebt = 0;
@@ -469,6 +469,21 @@ namespace AshLan
             UpdateEnemyHover();
         }
 
+        void SyncCombatView(Snapshot view)
+        {
+            bool live=playingReplay==null;
+            battlefield.SyncProjected57(view,options.team,LocalId,null,live,live && room==null && nativeRoom==null);
+        }
+
+        void PlayCombatAudio(Snapshot view)
+        {
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
+            media.Play(view,LocalId,playingReplay==null,battlefield.TerrainVisible);
+#else
+            media.Play(view,LocalId);
+#endif
+        }
+
         void ApplyLiveFrame(Snapshot view,int steps=1,bool publish=true)
         {
 #if UNITY_STANDALONE_WIN
@@ -477,9 +492,9 @@ namespace AshLan
             if(!scheduledBattle && nativeRoom?.Host==true && (publish || !string.IsNullOrEmpty(view.winner)))
                 nativeRoom.Publish(localMatch);
             localView=view;
-            battlefield.SyncProjected57(view,options.team,LocalId,null,room==null && nativeRoom==null && playingReplay==null);
+            SyncCombatView(view);
+            PlayCombatAudio(view);
 #if UNITY_STANDALONE_WIN
-            media.Play(view,LocalId,room==null && nativeRoom==null && playingReplay==null,battlefield.TerrainVisible);
             RecordTrial29(view);
             if(lastHit257)
             {
@@ -494,8 +509,6 @@ namespace AshLan
                 battlefield?.CancelMapPing();
                 StartCrystal257(view);
             }
-#else
-            media.Play(view,LocalId);
 #endif
             CheckShopPlan59();
             if(!scheduledBattle && recording!=null)WriteReplayPart(steps);
@@ -659,8 +672,8 @@ namespace AshLan
             {
                 bool initial=battlefield==null;
                 if(initial){activeMap=webMap;OpenBattlefield(webMap);}
-                localView=snapshot;battlefield.Sync(localView,options.team,LocalId);
-                if(initial)BeginGuestView();else media.Play(localView,LocalId);
+                localView=snapshot;SyncCombatView(localView);
+                if(initial)BeginGuestView();else PlayCombatAudio(localView);
             }
             if(room==null && draftView!=null && Time.unscaledTime>=draftRefresh)
             { draftRefresh=Time.unscaledTime+.3f;AdvanceDraft(); }
@@ -1639,8 +1652,8 @@ namespace AshLan
                 bool initial=localView==null;
                 localView=m.decoded??NetworkProjection.Native(m.view);
                 battlefield.ConfirmGuestMotion(localView,LocalId,nativeRoom.PingMs);
-                battlefield.Sync(localView,options.team,LocalId);
-                if(initial)BeginGuestView();else media.Play(localView,LocalId);
+                SyncCombatView(localView);
+                if(initial)BeginGuestView();else PlayCombatAudio(localView);
                 tickDebt=0;
             }
         }

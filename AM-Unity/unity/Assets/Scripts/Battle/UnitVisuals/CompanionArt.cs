@@ -43,7 +43,7 @@ namespace AshLan
             public Unit next;
             public int row,eventId;
             public float start,rate;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             public bool tokenLeft46;
             public float attackDx46;
             public bool Left46(OperatorMotion.Pose pose,float elapsed) =>
@@ -139,7 +139,7 @@ namespace AshLan
         // which would make a cosmetic projection targetable or reveal a hidden mimic.
         readonly Dictionary<string,Actor> companions=new Dictionary<string,Actor>();
         readonly HashSet<string> companionIds=new HashSet<string>();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         // maglaser209 Attack, 24 cells of 160px. Last opaque pixel at the centre
         // nozzle in each frame, measured offline at alpha > 128. No CPU texture reads.
         static readonly byte[] laserEdge51={75,72,68,64,71,82,80,77,78,78,77,78,78,78,77,78,82,85,84,82,80,78,77,76};
@@ -209,7 +209,7 @@ namespace AshLan
                 a.root.transform.rotation=viewAngle;
                 a.image.sortingOrder=5000-Mathf.RoundToInt(v.z*10);
                 var track=a.companion;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(kind=="drone")track.tokenLeft46=v.face<0;
                 else
 #endif
@@ -225,7 +225,7 @@ namespace AshLan
                     else if((e.action=="magLaser" || e.action=="magBomb") && e.actor==v.id && a.sheet.names[2]=="Attack")
                     {
                         // These events describe contact, not the beginning of the wind-up.
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                         // The contact carries its own direction. A token often keeps its idle face.
                         track.attackDx46=e.tx-e.x;
 #endif
@@ -235,7 +235,7 @@ namespace AshLan
                     track.eventId=e.id;
                 }
                 a.pose=track.Sample(a.sheet,frame.time);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(kind=="drone")a.image.flipX=track.Left46(a.pose,0);
 #endif
                 DrawPose(a,0);
@@ -250,7 +250,7 @@ namespace AshLan
             foreach(var a in companions.Values)
             {
                 if(a.blendDuration>0)BlendActor(a,elapsed+firstFrame);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(a.unit.kind=="drone")
                 {
                     bool left=a.companion.Left46(a.pose,poseElapsed);

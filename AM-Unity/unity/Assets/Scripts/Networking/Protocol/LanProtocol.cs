@@ -66,9 +66,7 @@ namespace AshLan
     [Serializable] public class Logos
     {
         public bool[] canEvolve;
-#if UNITY_STANDALONE_WIN
         public bool[] evolved;
-#endif
         public bool Qactive,Eactive,Ractive;
         public string ETarget;
         public float Eremaining,Rremaining;
@@ -146,7 +144,7 @@ namespace AshLan
         public Viviana viviana196;
         public bool alive,inner;
     }
-    [Serializable] public partial class CombatEvent { public float originX,originZ,flight40; public bool empowered,teleport; public bool northSwing,northRage,northStrong; public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
+    [Serializable] public partial class CombatEvent { public float originX,originZ,flight40; public bool empowered,teleport; public bool northSwing,northRage,northStrong; public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id,stacks; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
     public partial class CombatEvent
     {
         // slot/audioSlot select art and audio. The signed settlement slot is

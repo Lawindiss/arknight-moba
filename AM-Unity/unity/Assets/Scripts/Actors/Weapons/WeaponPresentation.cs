@@ -83,7 +83,7 @@ namespace AshLan
             public Weapon weapon;
             public float duration;
             public bool contact;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             public bool dawn,miss;
 #endif
             public SkillLibrary.Clip clip;
@@ -98,7 +98,7 @@ namespace AshLan
             {
                 var s=strikes[i];
                 var e=s.launch;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(s.dawn)
                 {
                     var caster=Visible(e.from);
@@ -113,12 +113,12 @@ namespace AshLan
             foreach(var e in snapshot.events??Array.Empty<CombatEvent>())
             {
                 if(e==null || e.id<=lastLaunch || e.time>snapshot.time)continue;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(FourOperator(e.hero))continue;
 #endif
                 // The selected projectile owns its launch and impact, not a second weapon atlas.
                 if(snapshot.hexMode && !string.IsNullOrEmpty(e.hexProjectile206))continue;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(snapshot.solo102?.enabled==true && e.type=="attack" && e.hero=="mlynar" && e.slot==2)
                 {
                     // Silent rows are damage destinations, not additional swings.
@@ -155,7 +155,7 @@ namespace AshLan
             }
         }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
         void LaunchDawn123(CombatEvent e)
         {
             var owner=Visible(e.from);
@@ -203,7 +203,7 @@ namespace AshLan
                 float t=(now-e.time)/s.duration;
                 if(t<0 || t>=1)continue;
                 if(e.hero=="ines"){DrawInesStrike(s,t);continue;}
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(s.dawn){DrawDawn123(s,now-e.time);continue;}
                 if(Own4(e))continue;
             if(inkSolo124 && WeaponE(s,t,now-e.time))continue;
@@ -228,13 +228,13 @@ namespace AshLan
                 {
                     if(!OnScreen(at,clip.span*.5f))continue;
                     float scale=s.contact?1:w.Ranged?.72f:Mathf.Clamp(s.axis.magnitude/5.25f,.64f,1.48f);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                     if(e.hero=="theresis" && !s.contact)scale=Mathf.Max(.9f,scale);
 #else
                     if(e.hero=="theresis")tint.a*=.7f;
 #endif
                     var rot=s.contact?camera.transform.rotation:Billboard(s.axis);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     if(inkSolo124 && FxQuality257D.Level>=1 && s.contact)
                     {
                         pool.Draw(at,rot,clip.span*scale,Cell257(t,true),new Color(1,1,1,tint.a),tex);

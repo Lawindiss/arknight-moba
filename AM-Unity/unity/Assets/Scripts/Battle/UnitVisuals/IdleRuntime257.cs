@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,7 +9,7 @@ namespace AshLan
     {
         // Pose samples from the authored tracks. No secondary clock,
         // image crossfade or change to the sprite used for interaction / shadows.
-        internal bool offlinePresentation257;
+        internal bool livePresentation257;
         readonly Dictionary<string,IdleClip257> idles257=new Dictionary<string,IdleClip257>(24);
         readonly List<Vector3> positions257=new List<Vector3>(1900);
         readonly List<Vector2> uv257=new List<Vector2>(1900);
@@ -29,9 +29,9 @@ namespace AshLan
             static void Require(bool valid){if(!valid)throw new InvalidDataException("idle pose data");}
             public void Read(string file,float duration,Material basis,IdleClip257 shared=null)
             {
-                var info=new FileInfo(file);
+                using var info=FxAssets.Open(file);
                 Require(info.Length>32&&info.Length<=16*1024*1024);
-                using var reader=new BinaryReader(File.OpenRead(file));
+                using var reader=new BinaryReader(info);
                 Require(reader.ReadInt32()==0x33425349);
                 frames=reader.ReadInt32();int count=reader.ReadInt32();
                 int png=reader.ReadInt32();float length=reader.ReadSingle();
@@ -81,8 +81,7 @@ namespace AshLan
             if(sheet==null||sheet.clips==null||sheet.clips[0].name!="Idle"||string.IsNullOrEmpty(id)||id.Length>32)return null;
             if(idles257.TryGetValue(id,out var found))return found;
             foreach(char c in id)if(!(c>='a'&&c<='z'||c>='0'&&c<='9'))return null;
-            var file=Path.Combine(Application.streamingAssetsPath,"Idle257",id+".bin");
-            if(File.Exists(file))
+            var file=FxAssets.PathFor("Idle257",id+".bin");
             {
                 var clip=new IdleClip257();
                 try
@@ -98,6 +97,7 @@ namespace AshLan
                         found=clip;
                     }
                 }
+                catch(FileNotFoundException){clip.Release();}
                 catch(Exception ex)
                 {
                     clip.Release();
@@ -113,14 +113,14 @@ namespace AshLan
         {
             void Attach(string key,float seconds)
             {
-                var file=Path.Combine(Application.streamingAssetsPath,"Idle257",key+".bin");
-                if(!File.Exists(file))return;
+                var file=FxAssets.PathFor("Idle257",key+".bin");
                 var track=new IdleClip257();
                 try
                 {
                     track.Read(file,seconds,null,shared);
                     idles257.Add(key,track);
                 }
+                catch(FileNotFoundException){}
                 catch(Exception ex){Debug.LogWarning("Action fallback "+key+": "+ex.Message);}
             }
             switch(id)
@@ -268,7 +268,7 @@ namespace AshLan
         {
             var body=a.idle257;
             string action=ActionKey257(a);
-            if(!offlinePresentation257 || (action==null && (row!=0 || a.pose.row!=0)) || !a.unit.alive || a.unit.kind!="hero" ||
+            if(!livePresentation257 || (action==null && (row!=0 || a.pose.row!=0)) || !a.unit.alive || a.unit.kind!="hero" ||
                 !a.image.enabled || a.unit.hero!=a.art || a.unit.hexMirror206 || !a.root.activeSelf)
             {
                 if(body!=null&&body.draw.enabled){body.draw.enabled=false;a.image.forceRenderingOff=false;}

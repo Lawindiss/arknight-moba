@@ -1033,6 +1033,7 @@ function ashLocalView(view,side) {
         roster:ashLocalRows(view.roster),
         events:(view.events||[]).map(e=>ashLocalEvent27(e,side)),
         fieldHints2510:true,
+        solo102:ashFields102(view),
         balanceP0:view.balanceP0 || undefined,
         ...unityOrdnance(view),trioSummons209:view.trioSummons209,
         dukeCompletion234:battle?.dukeCompletion234,
@@ -1214,8 +1215,6 @@ function ashDeltaSnapshot(view,full,shareTeam,side) {
     if (share) next.shared={team:shareTeam,text:complete ? compose(complete) : plain};
     // Shared bytes never include the local player's private settlement.
     let local=frame.lateIncome29 ? plain.slice(0,-1)+',"lateIncome29":'+JSON.stringify(frame.lateIncome29)+'}' : plain;
-    const effects=ashFields102(view);
-    if(effects)local=local.slice(0,-1)+',"solo102":'+JSON.stringify(effects)+'}';
     // Seed the normal room with the host's already filtered snapshot, never its private projection.
     if (!frame.hexMode && !practiceView27)hexTeams254.set(side,{view});
     const header=JSON.stringify(wire), start=header.indexOf('"frame":null');
@@ -1426,10 +1425,10 @@ function ashPracticeLocal27(view,frame){
     frame.practice27=report;
     return frame;
 }
-// Only for the new desktop solo renderer. Consume the perspective snapshot,
-// never mutable combat objects or the public roster. Omit from seat broadcasts.
+// The same filtered view feeds the host and guest. Never project an unseen caster.
 function ashFields102(view) {
-    if (!battle?.[ashContact87] || view.winner || !battle.players.some(ashHasField102)) return;
+    if (view.winner || !view.units?.length ||
+        (!view.gladiiaZones171?.length && !view.units.some(u=>u && u.visible!==false && ashHasField102(u)))) return;
     let fields;
     for (const u of view.units) {
         if (u?.hero==='mlynar') {
@@ -1449,7 +1448,7 @@ function ashFields102(view) {
         if (!r?.origin || !r.dir) continue;
         const row={fire:true,owner:u.id,team:u.team,x:r.origin.x,z:r.origin.z,
             dx:r.dir.x,dz:r.dir.z,width:r.width,length:r.length,
-            hx:battle.map.halfX||battle.map.half,hz:battle.map.halfZ||battle.map.half};
+            hx:battle?.map?.halfX||battle?.map?.half,hz:battle?.map?.halfZ||battle?.map?.half};
         if (a.channel) { row.start=r.start; row.end=r.end; }
         else {
             if (!r.active?.length) continue;
@@ -1477,8 +1476,6 @@ function ashStep(count) {
     for (let i=0;i<count && !battle.result;i++) ashLocalTick();
     const view=battle.snapshot(perspective);
     const projected=ashPracticeLocal27(view,ashSeatFrame254(view,perspective,'local'));
-    const effects=ashFields102(view);
-    if(effects)projected.solo102=effects;
     return JSON.stringify(projected);
 }
 // The 40 Hz worker publishes on selected steps. A subscription from the

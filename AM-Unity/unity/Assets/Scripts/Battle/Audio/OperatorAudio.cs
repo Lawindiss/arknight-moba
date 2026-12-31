@@ -218,14 +218,14 @@ namespace AshLan
         readonly List<OperatorVoice> courtVoices=new List<OperatorVoice>(12);
         readonly Dictionary<string,float> courtTimes=new Dictionary<string,float>();
 
-        #if UNITY_STANDALONE_WIN
+        #if UNITY_STANDALONE_WIN || UNITY_ANDROID
         double lastCourtQDsp=double.NegativeInfinity;
         #endif
 
         void RetireCourt(bool all)
         {
             if(all) courtTimes.Clear();
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(all)lastCourtQDsp=double.NegativeInfinity;
             #endif
             double now=AudioSettings.dspTime;
@@ -264,7 +264,7 @@ namespace AshLan
             float range=birth?Distance(e.tx,e.tz):Distance(e.x,e.z);
             if(e.action=="q")range=Mathf.Min(range,Distance(e.tx,e.tz));
             if(range>55 || (courtTimes.TryGetValue(e.action,out float last) && e.time-last<(birth?.15f:.06f)))return;
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // On catch-up, distinct event times may schedule both Q layers in one audio block.
             // Keep the simulation guard above and also honor the original 60 ms playback gap.
             double now=AudioSettings.dspTime;
@@ -276,7 +276,7 @@ namespace AshLan
             var tail=release!=null && courtClips.TryGetValue(release,out var end)?Clip(end.path):null;
             if(!clip || release!=null && !tail)return;
             courtTimes[e.action]=e.time;
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(e.action=="q")lastCourtQDsp=now;
             #endif
             void PlayCue(AudioClip cue,float level,float wait)

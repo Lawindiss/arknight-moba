@@ -6,7 +6,7 @@ using Style = AshLan.SkillLibrary.Style;
 
 namespace AshLan
 {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
     // Local eSlash carries aim in radians even when navigation stops the step.
 #endif
 
@@ -53,7 +53,7 @@ namespace AshLan
 
         public SkillPresentation(Transform parent,Camera camera,Func<float,float,float> height)
         {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             autumnParent=parent;
 #endif
             pool=new BattleEffectPool(parent,"Skill effect",overlay:true);
@@ -65,17 +65,17 @@ namespace AshLan
 
         public void PrepareOpening(string hero,SkillLibrary.OpeningData early=null)
         {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             PrepareTrio32(hero);
             PrepareFour(hero,true);
             // Native phases participate in the local loadout's asynchronous batch.
             if(hero=="theresis")PrepareRegent();
 #endif
             library.PrepareOpening(hero,early);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             PrepareInk124(hero);
 #endif
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // Compile the cast dispatch and populate the deduplication table before combat.
             // This private presentation sample never enters the world, audio or replay streams.
             if(snapshot==null && !routerReady && AutumnEffects.PrimeEnabled)
@@ -101,13 +101,13 @@ namespace AshLan
                 library.Prepare("amiyaGuard");
                 library.Prepare("amiyaMedic");
             }
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             PrepareInk124(hero);
 #endif
             if(hero=="logos" && !linkTrail)linkTrail=Resources.Load<Texture2D>("SkillLinks/trail_65");
             if(hero=="eyja")PrepareEyja();
             if(hero=="ulpian" && !returnIcon)returnIcon=Resources.Load<Texture2D>("SkillIcons/ulpian_2");
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             PrepareTrio32(hero);
             PrepareFour(hero,prime);
             if(hero=="ulpian")PrepareUlpian();
@@ -115,7 +115,7 @@ namespace AshLan
 #endif
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         bool tideReady,routerReady;
         // Exercise the variable length chain once under deployment. The film
         // strip renderer shares the same pool with regular attacks. Reset it
@@ -155,7 +155,7 @@ namespace AshLan
                 style=new Style(),
                 cue=new Cue { hit=true, evt=new CombatEvent{type="hit"}, target=new Vector2(center.x,center.z) }
             };
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             pool.Reserve(20);
 #if !UNITY_EDITOR
             Warm117();
@@ -176,7 +176,7 @@ namespace AshLan
 #endif
         }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
         bool Finished81(Cue cue)
         {
             if(Visible(cue.from)?.alive!=true)return true;
@@ -194,7 +194,7 @@ namespace AshLan
 
         void Accept(Cue cue)
         {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             // Keep poses, audio and committed hits. Old views retain their event path.
             // Q is armed at cast. Its contact clip belongs only on the victim.
             if(snapshot.solo102?.enabled==true && !cue.hit && cue.hero=="gdglow" &&
@@ -204,7 +204,7 @@ namespace AshLan
 #endif
             if(!cue.hit && (cue.hero=="logos" || cue.hero=="saria" || cue.hero=="eyja" || cue.hero=="texas2") &&
                 !CastActive(cue,Visible(cue.from)))return;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // When typed events are present, a plain skill/hit is a combat
             // record of the same strike. Do not paint the burst twice.
             if(cue.hero=="theresis" && HandlesRegent(cue))return;
@@ -221,7 +221,7 @@ namespace AshLan
             var clip=shift?style.shift:cue.hit?style.hit:style.cast;
             // Some personal buffs and heals contain only a contact animation.
             if(!cue.hit && style.self && clip==null)clip=style.hit;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // The legacy export names the ground shockwave "cast" and the
             // caster's awakening "hit". The latter belongs to the rise itself.
             if(cue.evt?.type=="mudrock1512" && cue.evt.action=="rise")clip=style.hit;
@@ -238,7 +238,7 @@ namespace AshLan
             }
 #endif
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(snapshot.solo102?.enabled==true && cue.hero=="gdglow" && !cue.hit && cue.slot==1)
                 clip=null; // the visible owner loop draws this once below
 #endif
@@ -247,7 +247,7 @@ namespace AshLan
             if(cue.RapidCut)clip=null;
             float length=cue.RapidCut?CutDuration:Mathf.Max(cue.hit?.28f:.54f,clip?.duration??0);
             if(cue.hero=="ines" && cue.slot!=2)length=cue.hit?.27f:.36f;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(inkSolo124)
             {
                 if(IsVolley257(cue.hero))length=Duration257(cue);
@@ -265,7 +265,7 @@ namespace AshLan
                 }
             }
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(IsPulse105(cue))length=.32f;
             if(SkillEventRouter.Warning81(cue.evt))
             {
@@ -275,7 +275,7 @@ namespace AshLan
                 length=cue.evt.duration>0?Mathf.Min(limit,cue.evt.duration):limit;
             }
 #endif
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(TrioEvent32.Owns(cue))
             {
                 length=TrioEvent32.Life(cue);
@@ -286,14 +286,14 @@ namespace AshLan
 #endif
             if(snapshot.time-cue.time>=length)return;
             int capacity=MaxBursts;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             capacity=Capacity257();
 #endif
             if(bursts.Count>=capacity)
             {
                 // Preserve casts under heavy multi-hit damage.
                 int oldestHit=0;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(inkSolo124 && FxQuality257D.Level>=1)
                 {
                     for(;oldestHit<bursts.Count;oldestHit++)
@@ -339,12 +339,12 @@ namespace AshLan
                 (cue.slot!=1 || state.ETarget==cue.to));
         }
 
-        public void Sync(Snapshot view,string observer,string self=null,bool pcItems117=false)
+        public void Sync(Snapshot view,string observer,string self=null,bool liveEffects117=false)
         {
             if(!string.IsNullOrEmpty(view.winner)){Reset();return;}
             if(snapshot!=null && (view.time<snapshot.time || observer!=team))Reset();
             viewer=self;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(snapshot==null && view.solo102?.enabled==true && view.roster!=null)
                 foreach(var row in view.roster)
                     if(row?.hero=="skadi"){Band105(0);break;}
@@ -376,7 +376,7 @@ namespace AshLan
             }
             if(view.hexMode)SyncHex();
             else if(previous?.hexMode==true)ResetHex();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(previous==null && view.roster!=null)
                 foreach(var seat in view.roster)
                 {
@@ -385,8 +385,8 @@ namespace AshLan
                 }
 #endif
             team=observer;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            SyncInk124(pcItems117);
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+            SyncInk124(liveEffects117);
             Sync4(view);
             if(inkSolo124 && !elementReady && view.roster!=null && FxQuality257D.Level>0)
                 foreach(var h in view.roster)if(h?.hero=="texas2" || h?.hero=="surtr" || h?.hero=="gladiia"){WarmElement();break;}
@@ -407,8 +407,8 @@ namespace AshLan
 #endif
             SyncStrikes();
             SyncInes();
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            Receive117(pcItems117,previous);
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+            Receive117(liveEffects117,previous);
 #endif
             sustained.Clear();
             eyjaMarks.Clear();
@@ -444,7 +444,7 @@ namespace AshLan
                 if(u.hero=="saria" && u.buffs?.saria2?.t>0)sustained.Add((u,null));
                 if(u.hero=="texas2" && u.texas193?.rUntil>view.time)sustained.Add((u,null));
                 if(u.hero!="logos" || u.logos195==null)continue;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(inkSolo124)continue;
 #endif
                 // E and R are mutually exclusive. Never project a line to an
@@ -474,7 +474,7 @@ namespace AshLan
                 var b=bursts[i];
                 var owner=Visible(b.cue.from);
                 if(view.time-b.cue.time>=b.length || (owner?.hero!=b.cue.hero && !SkillEventRouter.VisibleMon3tr(b.cue.evt,owner)) ||
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     (SkillEventRouter.Warning81(b.cue.evt) && Finished81(b.cue)) ||
 #endif
                     !CastActive(b.cue,owner) ||
@@ -482,7 +482,7 @@ namespace AshLan
             }
             router.Sync(view,accept);
             SyncTraces();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             SyncUlpian(previous);
             SyncRegent();
             SyncFourFx();
@@ -493,11 +493,11 @@ namespace AshLan
         public void Animate(float elapsed)
         {
             inesContacts.Clear();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             contacts46.Clear();
 #endif
             library.Stream();
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(inkSolo124){detail257.Tick();if(snapshot!=null){PumpElement();Pump4();}}
 #endif
             if(snapshot==null)return;
@@ -505,11 +505,11 @@ namespace AshLan
             var shots=snapshot.flyingProjectiles195;
             var fields=snapshot.fields23;
             if(
-#if !UNITY_STANDALONE_WIN || UNITY_EDITOR
+#if !(UNITY_STANDALONE_WIN || UNITY_ANDROID) || UNITY_EDITOR
                 !springVisible125 &&
 #endif
                 !inesActive && strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 #if !UNITY_EDITOR
                 !hasInk124 && !running4 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
 #endif
@@ -518,7 +518,7 @@ namespace AshLan
                 !(shots?.Length>0) && !(fields?.Length>0) && !(snapshot.gdglowMarks1516?.Length>0) &&
                 hexCues.Count==0 && !(snapshot.hexFields206?.Length>0))
             {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 autumn?.End(true);
                 foreach(var bank in native19.Values)bank.End(true);
 #endif
@@ -528,7 +528,7 @@ namespace AshLan
             }
             drawing=true;
             pool.Begin();
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             BeginInk124();
             Draw4(snapshot.time+elapsed,elapsed);
 #endif
@@ -541,7 +541,7 @@ namespace AshLan
             }
             DrawStrikes(now);
             if(inesActive)DrawInesWorld(now);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             DrawUlpian(now);
             DrawRegent(now);
             DrawFourFx(now);
@@ -564,7 +564,7 @@ namespace AshLan
                 if(field.r<=0 || field.end<=now || now<field.start)continue;
                 var p=new Vector3(field.x,height(field.x,field.z),field.z);
                 if(!OnScreen(p,field.r))continue;
-                #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(Ready4("dionysus"))Stage4(field,p,now);
 #endif
             var style=library.Lookup("dionysus",field.i);
@@ -589,7 +589,7 @@ namespace AshLan
                 if(count==boundaries.Count)boundaries.Add(new SkillBoundary());
                 boundaries[count++].Draw(pool,at,mark.radius,height,mark.team,team);
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(inkSolo124){Mark257(mark,at,now,elapsed);continue;}
 #endif
                 float phase=1-Mathf.Clamp01((mark.delayRemaining-elapsed)/.65f);
@@ -615,7 +615,7 @@ namespace AshLan
             DrawEyja(elapsed);
             DrawReturns();
             DrawRecalls(now,elapsed);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             FlushInk124(now,elapsed);
 #else
             if(springVisible125)DrawSpringLite125(now);
@@ -623,7 +623,7 @@ namespace AshLan
             pool.End();
         }
 
-#if !UNITY_STANDALONE_WIN || UNITY_EDITOR
+#if !(UNITY_STANDALONE_WIN || UNITY_ANDROID) || UNITY_EDITOR
         // Reuse the existing battle effect pool instead of loading the desktop
         // effect atlases on a phone. Only present actors in the team snapshot.
         bool springVisible125;
@@ -770,7 +770,7 @@ namespace AshLan
                     {
                         if(calcium==calciumFields.Count)calciumFields.Add(new CalcificationField());
                         bool reduced=false;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                         reduced=FxQuality257D.Level<=0;
 #endif
                         float age=Mathf.Clamp(10f-u.buffs.saria2.t+elapsed,0,10);
@@ -852,7 +852,7 @@ namespace AshLan
             return rotation*Quaternion.AngleAxis(Mathf.Atan2(projected.y,projected.x)*Mathf.Rad2Deg,Vector3.forward);
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         internal Func<string,Vector3,(Vector3 point,Vector3 muzzle)?> TowerLaunch;
 #endif
         bool Projectile(WorldEffect shot,float elapsed)
@@ -865,7 +865,7 @@ namespace AshLan
             CombatEvent launch=null;
             bool hex=snapshot.hexMode && shot.id!=null && hexLaunches.TryGetValue(shot.id,out launch) &&
                 launch.from==shot.owner;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // The CourtPresenter already draws this basic attack. Keep the
             // ordinary projectile when the caster is hidden or a hex owns it.
             if(!hex && shot.hero=="duke234" && shot.slot<0 && shot.kind=="homing" &&
@@ -880,10 +880,10 @@ namespace AshLan
             bool basic=hex || weapon.Ranged && shot.kind=="homing" && shot.slot<0;
             var axis=new Vector2(shot.x-shot.ox,shot.z-shot.oz);
             bool smoothShot=basic;
-            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             smoothShot|=inkSolo124 && !hex && Ready4(shot.hero) && (shot.kind=="ceobe"||shot.kind=="schwarz");
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             bool quill=inkSolo124 && !hex && IsQuill124(shot);
             smoothShot|=quill || (inkSolo124 && !hex && shot.kind=="homing" && (shot.hero=="typhon" || shot.hero=="gdglow"));
 #endif
@@ -899,11 +899,11 @@ namespace AshLan
                         if(elapsed<blend)point=Vector2.Lerp(from,point,elapsed/blend);
                         break;
                     }
-            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(!hex && Shot4(shot,point,axis,snapshot.time+elapsed))return true;
 #endif
             var p=Ground(point)+(basic?camera.transform.up*2.52f:Vector3.up*1.68f);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(!basic && TowerLaunch!=null)
             {
                 var origin=TowerLaunch(shot.owner,p);
@@ -927,7 +927,7 @@ namespace AshLan
             }
 #endif
             if(!OnScreen(p,3))return false;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(quill)return QuillFlight124(point,axis,shot);
             if(inkSolo124 && !hex && shot.kind=="homing" && (shot.hero=="typhon" || shot.hero=="gdglow"))
                 return Flight257(shot,point,axis,snapshot.time+elapsed);
@@ -987,7 +987,7 @@ namespace AshLan
             int frame=Mathf.Clamp((int)(16*age/clip.duration),0,15);
             var rotation=clip.directional?Billboard(direction):camera.transform.rotation;
             var center=at+Vector3.up*(hit?1.87f:1.24f);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(clip.hero=="ulpian" && (clip.slot==0 || clip.slot==2))
             {
                 if(hit)DrawTideContact(clip,texture,center,frame,opacity);
@@ -995,7 +995,7 @@ namespace AshLan
                 return;
             }
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(inkSolo124 && FxQuality257D.Level>0)
             {
                 var shape=Cell257(age/clip.duration,clip.directional);
@@ -1022,7 +1022,7 @@ namespace AshLan
             if(cue.RapidCut)return;
             if(ReduceFlashes && cue.hit && style.family!="heal" &&
                 (age>.22f || !string.IsNullOrEmpty(viewer) && cue.from!=viewer && cue.to!=viewer))return;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(TrioEvent32.Owns(cue)){DrawTrio32(cue,age,b.length);return;}
 #if !UNITY_EDITOR
             if(Suppressed4(cue))return;
@@ -1054,7 +1054,7 @@ namespace AshLan
 #endif
             bool area=style.family=="area" || style.family=="summon";
             bool attached=!cue.hit && (style.self || cue.hero=="logos");
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // Do not drag a committed impact along when the caster walks away.
             if(cue.evt?.type=="mudrock1512")attached=false;
 #endif
@@ -1081,7 +1081,7 @@ namespace AshLan
                 cue.to!=viewer && style.family!="heal"?Mathf.Lerp(1,.44f,(bursts.Count-10)/14f):1;
             if(ReduceFlashes && style.family!="heal")
                 opacity*=cue.hit?.58f:cue.from==viewer?.78f:.53f;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(inkSolo124 && pigment124 && cue.hero!="mlynar")
             {
                 opacity=Contact257(opacity);
@@ -1110,14 +1110,14 @@ namespace AshLan
                 }
                 bool finisher=cue.hero=="chen" && cue.hit && cue.slot==2;
                 if(finisher)opacity*=cue.evt?.final==true?.83f:.46f;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(!DrawBand105(b,tex,attach,age))
 #endif
                     DrawClip(b.clip,tex,age,attach,cue.direction,cue.hit,opacity,custom || ReduceFlashes && !cue.hit,
                     finisher?.65f:1);
             }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(cue.evt?.type=="operator167" && cue.evt.action=="boardBorn" &&
                 snapshot.boards167?.Length>0)return;
 #endif
@@ -1129,7 +1129,7 @@ namespace AshLan
             var tint=style.tint;
             float phase=cue.slot*.93f;
             bool faint=tex!=null && b.clip.visible<260;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             // Keep the baked contact. Its sparse 9/16 active frames need the
             // existing short accent even when the atlas is already resident.
             if(snapshot.solo102?.enabled==true && cue.hit && cue.hero=="mlynar" && cue.slot==2 && tex!=null)
@@ -1161,7 +1161,7 @@ namespace AshLan
                         pool.Draw(at,Horizontal,UlpianRecast.Radius*2,new Vector4(5,t,0,phase),tint);
                         break;
                     }
-                    #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     if(cue.hero=="dionysus" && cue.evt?.type=="v23wave")
                         length=distance;
                     else
@@ -1199,12 +1199,12 @@ namespace AshLan
 
         public void Reset()
         {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             contacts46.Clear();
 #endif
             router.Reset();
             ClearTraces();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 #if !UNITY_EDITOR
             Clear117();
             ClearInk124();
@@ -1240,13 +1240,13 @@ namespace AshLan
             inesArt=null;
             foreach(var disc in inesDiscs)disc.Dispose();
             inesDiscs.Clear();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             autumn?.Dispose();
             foreach(var bank in native19.Values)bank.Dispose();
             native19.Clear();
             fog20=null;smokeRim=fistRing=null;
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             foreach(var strip in strips102)Battlefield.DestroyOwned(strip);
             strips102.Clear();
             ClearBands105();

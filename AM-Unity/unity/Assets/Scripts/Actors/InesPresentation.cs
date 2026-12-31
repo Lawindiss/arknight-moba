@@ -21,7 +21,7 @@ namespace AshLan
         {
             get
             {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(FxQuality257D.Level==0)return true;
 #endif
                 return inesSignals.Count>2 || bursts.Count+strikes.Count>3;
@@ -31,7 +31,7 @@ namespace AshLan
         {
             if(inesArt!=null)return;
             inesArt=new InesInk();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // Reserve only during load, sharing slots with all other operators.
             if(snapshot==null)pool.Reserve(32);
 #endif

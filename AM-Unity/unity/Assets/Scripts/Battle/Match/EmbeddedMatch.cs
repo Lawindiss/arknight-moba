@@ -140,8 +140,10 @@ namespace AshLan
                     CallUtf8(null,studio,studio.Length);
                     CallUtf8(null,bridge,bridge.Length);
                     Call(null,SpringRules125.Source);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     Call(null,FormationVisual257E.Source);
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                     Call(null,EpicCombat258.Source);
                     Call(null,NearlProjection258.Source);
                     if(contractsReady35)Call(null,TrialCore35.Source);

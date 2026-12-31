@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,7 +11,7 @@ namespace AshLan
 #if !UNITY_EDITOR
     internal sealed partial class SkillPresentation
     {
-        // PC offline presentation. Only accepted equipment events may spawn an effect.
+        // Live combat presentation. Only accepted equipment events may spawn an effect.
         // Colours and lifetimes are taken from installEquipmentFeedback212.
         enum Mark117 { None, Heal, Lift, Haste, Crystal, Shield, Slash, Shock, Cleanse, Bolt, Bond, Target, Field, Ward }
         readonly struct Dye117

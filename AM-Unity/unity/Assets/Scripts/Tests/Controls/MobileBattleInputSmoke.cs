@@ -463,7 +463,9 @@ namespace AshLan
                 var trial=new Snapshot{trialMatch29="test",theresisTrial=new TrialState(),units=new[]{trialHero,chest}};
                 field.Sync(trial,"A",trialHero.id);
                 Check(field.LockedEnemy(trialHero,chest.id)==null,"non-live trial chest");
-                field.SyncProjected57(trial,"A",trialHero.id,null,true);
+                field.SyncProjected57(trial,"A",trialHero.id,null,liveEffects117:true);
+                Check(field.LockedEnemy(trialHero,chest.id)==null,"room FX must not enable trial chest attacks");
+                field.SyncProjected57(trial,"A",trialHero.id,null,liveEffects117:true,offline:true);
                 Check(field.TouchAttackTarget(trialHero,0,Vector2.zero,null)==chest &&
                     field.TouchAttackTarget(trialHero,1,Vector2.zero,null)==chest &&
                     field.TouchAttackTarget(trialHero,2,Vector2.zero,null)==null,"trial chest attack buttons");

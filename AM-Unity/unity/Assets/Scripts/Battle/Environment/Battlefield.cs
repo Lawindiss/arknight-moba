@@ -56,7 +56,7 @@ namespace AshLan
             public SpriteRenderer image;
             public NorthRig north;
             public RedPose red;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             public IdleBody257 idle257;
             public bool idleSkip257;
             public float bank258,epicAt258;
@@ -76,7 +76,7 @@ namespace AshLan
             public GameObject standing,ruin;
             public bool hudStacked;
             public float healthBeforeHit,healthLostAt=float.NegativeInfinity;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             public StunOrbit orbit;
 #endif
             public Color baseColor;
@@ -149,7 +149,7 @@ namespace AshLan
         float nextFog;
         Vector2 fogOrigin;
         bool selfInBrush;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
         // The PC simulation projects enemy ground activations as a visible minion point.
         // Keep that condition for the rest of the effect, including polygon brush.
         bool GearGroundVisible119(float x,float z,WorldEffect[] sources)
@@ -209,7 +209,7 @@ namespace AshLan
         internal Battlefield(Camera camera,MapData map,Texture2D floor,ArenaArt prepared,bool webRoom=false)
         {
             this.camera=camera;artMap=map.id;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             stunGlyphs=MakeStunGlyphs();
 #endif
             brushes=map.brushes??Array.Empty<Brush>();
@@ -329,13 +329,13 @@ namespace AshLan
 #endif
             effects=new VivianaPresentation(scene.transform,camera,Height);
             skills=new SkillPresentation(scene.transform,camera,Height);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             skills.bladeField257D=this;
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             skills.ItemGroundVisible119=GearGroundVisible119;
 #endif
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             skills.laserHeight51=LaserHeight51;
 #endif
             impacts=new BattleEffectPool(scene.transform,"Hit sparks",overlay:true);
@@ -774,13 +774,13 @@ namespace AshLan
 
         void RemoveActor(Actor a)
         {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(a.red!=null)ParkRedModel(a.red);
-#if !UNITY_EDITOR
-            a.idle257?.Release();
-#endif
 #else
             a.red?.Dispose();
+#endif
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+            a.idle257?.Release();
 #endif
             a.root.SetActive(false);
             if(a.standing==null && (layout==null || a.root.transform.parent!=layout.structures))DestroyOwned(a.root);
@@ -847,7 +847,7 @@ namespace AshLan
                 actor.remote=null;actor.path=default;actor.stride=default;actor.blendDuration=0;
                 actor.troopDeathAt=actor.heroDeathAt=float.NegativeInfinity;
                 actor.healthLostAt=float.NegativeInfinity;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 actor.orbit=default;
 #endif
                 actor.observedLivingHero=false;
@@ -921,12 +921,12 @@ namespace AshLan
         internal void PrepareHeroArt(string hero)
         {
             var loaded=Load(hero);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if(offlinePresentation257)LoadIdle257(hero,loaded);
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+            if(livePresentation257)LoadIdle257(hero,loaded);
 #endif
             skills.Prepare(hero,prime:current==null);
             if(current==null && hero=="eyja"){PrepareUnitArt("Units/costLamb");PrepareRide125();}
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(current==null && hero=="duke234")PrepareMist();
             // QueueCompanions requests the atlas, but the first clone still needs its Sprite.
             if(current==null && hero=="theresis" && AutumnEffects.PrimeEnabled)PrepareUnitArt(ShadeArt);
@@ -1090,10 +1090,16 @@ namespace AshLan
 
         public void Sync(Snapshot view,string team,string self) => SyncProjected57(view,team,self,null);
 
-        internal void SyncProjected57(Snapshot view,string team,string self,string replayPerspective,bool pcItems117=false)
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        bool offlinePresentation257;
+#endif
+        internal void SyncProjected57(Snapshot view,string team,string self,string replayPerspective,bool liveEffects117=false,bool offline=false)
         {
-            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            offlinePresentation257=pcItems117;
+            #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+            livePresentation257=liveEffects117;
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            offlinePresentation257=offline;
 #endif
             bool teamChanged=lastTeam!=team;
             if(current!=null && (teamChanged || view.time<current.time))ResetPresentation();
@@ -1131,7 +1137,7 @@ namespace AshLan
             var previousUnits=current?.units;
             current=view;
             SyncArenaCoverP0(view);
-            chestPrefix123=TrialChestPrefix123(view,team,self,replayPerspective,pcItems117);
+            chestPrefix123=TrialChestPrefix123(view,team,self,replayPerspective,offline);
             selfDead=me?.kind=="hero" && !me.alive;
             UpdateDeathView();
             minimapDirty=true;
@@ -1225,7 +1231,7 @@ namespace AshLan
                 }
 #endif
                 a.unit=u;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 a.orbit.Sample(u,view.time,!string.IsNullOrEmpty(view.winner));
 #endif
                 if(a.standing!=null)
@@ -1266,11 +1272,11 @@ namespace AshLan
                 else if(a.art==PetArt)SamplePet(a,view,previousTime);
                 else if(a.art==ShadeArt)SampleShade(a,view,previousTime);
                 else if(u.Ram125)PoseRam125(a,view);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 else if(hero && (SkillPresentation.IsVolley257(u.hero) || u.hero=="chen" || u.hero=="swire2" ||
                     u.hero=="bagpipe" || u.hero=="schwarz" || u.hero=="nearl2" || u.hero=="ceobe"))
                 {
-                    a.motion.tuned257=pcItems117;
+                    a.motion.tuned257=liveEffects117;
                     a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling,skip,priorSequence);
                 }
 #endif
@@ -1280,8 +1286,8 @@ namespace AshLan
                 if(hero && a.pose.row>1)
                 {
                     bool facing=a.pose.row==2?a.motion.AttackLeft(u):u.face<0;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                    if(pcItems117 && a.motion.tuned257)facing=a.motion.Facing257(a.pose.row,facing);
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+                    if(liveEffects117 && a.motion.tuned257)facing=a.motion.Facing257(a.pose.row,facing);
 #endif
                     a.stride.ActionFacing(facing);
                 }
@@ -1292,7 +1298,7 @@ namespace AshLan
                 if(a.image.flipX!=left)
                 {
                     a.image.flipX=left;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     a.idle257?.Face(left);
 #endif
                     if(u.Rider125)DrawPose(a,0);
@@ -1324,22 +1330,22 @@ namespace AshLan
                 trial70.span=span;
                 return;
             }
-            SyncLayers70(view,team,self,me,skip,previousTime,span,pcItems117);
+            SyncLayers70(view,team,self,me,skip,previousTime,span,liveEffects117);
         }
 
-        void SyncLayers70(Snapshot view,string team,string self,Unit me,int skip,float previousTime,float span,bool pcItems117=false)
+        void SyncLayers70(Snapshot view,string team,string self,Unit me,int skip,float previousTime,float span,bool liveEffects117=false)
         {
 #endif
 #if UNITY_STANDALONE_WIN
             SyncWatchmen(view,skip);
 #endif
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // The first skill draw needs the current visible sprite and its animation phase.
             SyncCompanions(view,previousTime,span);
 #endif
-            skills.Sync(view,team,self,pcItems117);
+            skills.Sync(view,team,self,liveEffects117);
             SyncRed(view,previousTime);
-#if !UNITY_STANDALONE_WIN
+#if !UNITY_STANDALONE_WIN && !UNITY_ANDROID
             SyncCompanions(view,previousTime,span);
 #endif
             SyncLeashes(view,me);
@@ -1536,7 +1542,7 @@ namespace AshLan
             if(actor.shadow!=null && actor.shadowAlive!=actor.unit.alive)
                 actor.shadow.enabled=actor.shadowAlive=actor.unit.alive;
             actor.lastDrawnRow=row;actor.lastDrawnFrame=frame;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             var rider=actor.unit;
             if(rideFrame>=0||rider.Ram125)
             {
@@ -1597,7 +1603,9 @@ namespace AshLan
             if(!actor.drawnColor.Equals(tint))actor.image.color=actor.drawnColor=tint;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(sheet.epic258!=null)ShowEpic258(actor,phase,tint,current.time+elapsed);
-            else if(actor.unit.kind=="hero"||actor.idle257!=null)ShowIdle257(actor,row,phase,tint);
+#endif
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
+            if(actor.unit.kind=="hero"||actor.idle257!=null)ShowIdle257(actor,row,phase,tint);
 #endif
         }
 
@@ -2476,15 +2484,17 @@ namespace AshLan
             DestroyOwned(indicatorMaterial);
             DestroyOwned(rangeDial131);
             DisposeCommandFeedback();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             DestroyOwned(stunGlyphs);
 #endif
             DestroyOwned(pingGlyphs);
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();
             foreach(var actor in actors.Values)actor.red?.Dispose();
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             DisposeIdle257();
+#endif
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             ReleaseEpics258();
             ReleaseEpicFx258();
 #endif
@@ -2492,8 +2502,10 @@ namespace AshLan
             impacts.Dispose();
             skills.Dispose();
             effects.Dispose();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             DisposeRedReserve();
+#endif
+#if UNITY_STANDALONE_WIN
             DisposeSkyCourt();
             ReleaseSpires();
 #endif

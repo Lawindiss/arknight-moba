@@ -241,7 +241,7 @@ namespace AshLan
             quad.RecalculateBounds();
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         // Reserve disabled slots only. Never count these as live cues.
         public void Reserve(int count)
         {

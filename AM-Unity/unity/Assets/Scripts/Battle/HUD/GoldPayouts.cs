@@ -19,7 +19,7 @@ namespace AshLan
     {
         public bool passive;
         public string objective;
-        public int stacks,itemGold27;
+        public int itemGold27;
     }
 
     // Read the host's settlement, never a wallet delta. Events are repeated

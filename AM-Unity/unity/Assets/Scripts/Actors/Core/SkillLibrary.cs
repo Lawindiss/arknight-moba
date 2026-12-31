@@ -23,7 +23,7 @@ namespace AshLan
             {
                 get
                 {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                     if(hero=="ulpian" && (slot==0 || slot==2) && (phase=="hit" || phase=="cast"))
                         return Root+"Focus15/"+name;
 #endif
@@ -152,7 +152,7 @@ namespace AshLan
             return hero!=null && flights.TryGetValue(hero,out var clip)?clip:null;
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         internal void QueuePresentationClip(Clip clip) => pending.Enqueue(clip);
 #endif
 
@@ -161,7 +161,7 @@ namespace AshLan
             if(string.IsNullOrEmpty(hero) || !prepared.Add(hero))return;
             Load();
             if(!Application.isPlaying)return;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // Phase sheets replace both 16-frame generic rows on Windows.
             if(SkillPresentation.FourOperator(hero))return;
 #endif
@@ -170,7 +170,7 @@ namespace AshLan
             if(flights.TryGetValue(hero,out var flight))pending.Enqueue(flight);
             if(operators.TryGetValue(hero,out var list))foreach(var s in list)
             {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 // Regent casts have native phase-specific sheets on Windows.
                 if(hero!="theresis" && s?.cast!=null)pending.Enqueue(s.cast);
 #else

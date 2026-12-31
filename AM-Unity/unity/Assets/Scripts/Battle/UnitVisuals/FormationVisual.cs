@@ -1,7 +1,7 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 namespace AshLan
 {
-    // Match the approved effect quality on PC. No preview process or extra settings UI.
+    // The mobile renderer uses the same quality tiers with a smaller resident texture cache.
     internal static class FxQuality257D
     {
         static int cached=-1;
@@ -39,8 +39,7 @@ namespace AshLan
    if(row && units && side && side===u?.team && u.kind==='hero' && u.alive && u.visible!==false && armed.has(u.hero)){
       row.connected=u.connected;row.bot=u.bot;
       switch(u.hero){
-       case 'ray':if(Number.isInteger(u.trio209?.ammo))
-         row.trio209={ammo:u.trio209.ammo,qPhase:u.trio209.qPhase};break;
+       case 'ray':break; // The filtered trio209 already carries ammo, aiming, selection clocks and shots.
        case 'wisdel':if(u.ew195){
          const {reserveQuarters,reserveMaxQuarters,Ractive,Rammo}=u.ew195;
          if(Number.isInteger(reserveQuarters))row.ew195={reserveQuarters,reserveMaxQuarters,Ractive,Rammo};
@@ -52,7 +51,7 @@ namespace AshLan
        case 'exusiai':mag(row,u,'exusiai0');mag(row,u,'exusiai2');break;
       }
    }
-   if(row && units && u?.kind==='hero' && u.visible!==false && battle?.[ashContact87]){
+   if(row && units && u?.kind==='hero' && u.visible!==false){
       if(u.alive)switch(u.hero){
        // Only expose the permanent bit for an already visible operator, never her charge or target.
        case 'nearl2':if(u.nearl167?.unlocked===true && !u.hexMirror206)row.nearlLight258=true;break;
@@ -72,10 +71,14 @@ namespace AshLan
  const view4=ashLocalView;
  ashLocalView=function(view,side){
     const row=view4(view,side);
-    if(!row.winner && battle?.[ashContact87]){
+    if(!row.winner && side){
        // Already fog-filtered team snapshot. Never enumerate private match arrays.
-       if(view.swireShots158?.length)row.coins4=view.swireShots158;
-       if(view.swireTraps158?.length)row.gifts4=view.swireTraps158;
+       const coin=({id,team,x,z,dx,dz,speed,remaining,armed,owner})=>({
+           id,team,x,z,dx,dz,speed,remaining,armed,
+           owner:view.units?.some(u=>u?.id===owner && u.visible!==false)?owner:undefined
+       });
+       if(view.swireShots158?.length)row.coins4=view.swireShots158.map(coin);
+       if(view.swireTraps158?.length)row.gifts4=view.swireTraps158.map(coin);
     }
     return row;
  };

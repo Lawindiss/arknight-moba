@@ -165,7 +165,7 @@ namespace AshLan
         {
             texasCancel=float.NegativeInfinity;
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             Reset257();
 #endif
             lastTime=hitTime=float.NegativeInfinity;aimedAttack=contactAttack=lastEvent=interruptedAttack=0;actionRow=lastLocomotion=-1;alive=eventWindup=stunned=false;
@@ -175,7 +175,7 @@ namespace AshLan
             bool hasHitClip=false,bool hasStunClip=false,bool travelling=false,int prefixCount=0,int prefixSequence=0)
         {
             if(now<lastTime)Reset();
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             // Skill_1_Loop places OnAttack at 28/60 s in a 1.5 s clip. The simulation
             // still owns launchAt/endAt. Only realign the pose at that instant.
             if(tuned257 && unit.nearlLight258 && unit.hero=="nearl2")attackPoint=28f/90f;
@@ -202,7 +202,7 @@ namespace AshLan
                     e.attack188Id==attack?.id && Mathf.Abs(e.time-attack.launchAt)<TickTolerance)
                     contactAttack=e.attack188Id;
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(tuned257) {
                     MotionEvent257(unit,e);
                     if(unit.hero=="nearl2" && e.type=="operator167" && e.action=="rArrival")
@@ -225,7 +225,7 @@ namespace AshLan
                     // rigs, and Talulah uses the same swing as her charged Q.
                     actionRow=slot!=3?3+slot:unit.hero=="talulah"?3:7;
                     actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     // Let the empowered Q thrust reach its authored contact at the 0.20 s hit.
                     if(tuned257 && unit.nearlLight258 && unit.hero=="nearl2" && slot==0)actionDuration=.20f/(28f/90f);
                     // Tactical shift is instantaneous. Its short arsenal clip never creates a duo cast.
@@ -267,7 +267,7 @@ namespace AshLan
             if(alive && unit.stun>0 && !stunned)stunStart=now;
             stunned=alive && unit.stun>0;
             if(!alive){actionRow=-1;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(tuned257)Reset257();
 #endif
                 return Once(6,now-deathTime,durations[6]);}
@@ -291,7 +291,7 @@ namespace AshLan
             bool skillAfterAttack=activeAttack && actionRow>=3 && actionStart>=attack.startedAt;
             if(attack!=null && (stunned || skillAfterAttack || (walking && !planted)))interruptedAttack=attack.id;
             var cast=unit.hero=="chen"?unit.chen152?.cast:unit.hero=="swire2"?unit.swire158?.cast:unit.duo149y?.cast;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             // Loading two cartridges does not immobilise Bagpipe. Let locomotion
             // drive her feet. Stopping resumes the remaining segment of the same cast.
             if(tuned257 && walking && unit.hero=="bagpipe" && cast!=null && cast.slot==0)cast=null;
@@ -332,13 +332,13 @@ namespace AshLan
             }
 
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(tuned257 && !walking && Pose257(unit,now,out Pose frame257))
             {lastLocomotion=-1;return frame257;}
 #endif
             if(activeAttack && attack.id!=interruptedAttack && (actionRow<0 || actionStart<attack.startedAt))
             {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 // Apply the solo contact markers without bypassing release and locomotion.
                 if(tuned257 && unit.hero=="mudrock")point=.455f;
                 if(tuned257 && unit.hero=="ceobe" && unit.power4>0 && attack.launchAt<=attack.startedAt+.001f)
@@ -405,7 +405,7 @@ namespace AshLan
                 lastLocomotion=row;
             }
             float period=durations[row];
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(row==0 && tuned257 && unit.nearlLight258 && unit.hero=="nearl2")period=1f;
 #endif
             float phase=(now-locomotionStart)/Mathf.Max(.01f,period);

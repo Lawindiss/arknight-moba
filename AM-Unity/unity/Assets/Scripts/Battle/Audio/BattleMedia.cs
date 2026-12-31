@@ -6,7 +6,7 @@ using GroundSight=System.Func<float,float,AshLan.WorldEffect[],bool>;
 
 namespace AshLan
 {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
     public partial class CombatEvent { public bool equip212; }
 #endif
     [Serializable] class MediaRow { public string id,icon,voice; public string[] audio; }
@@ -73,7 +73,7 @@ namespace AshLan
             if(BattleLevel<=0)
             {
                 source.Stop();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 swings91.Clear();
 #endif
                 while(operatorVoices.Count>0)StopVoice(operatorVoices.Count-1);
@@ -87,7 +87,7 @@ namespace AshLan
                 foreach(var v in courtVoices)v.source.volume*=scale;
                 foreach(var v in loops.Values)v.volume*=scale;
             }
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             RefreshBattleCueVolume();
             if(BattleLevel<=0)RefreshItems(null);
             else if(prior>0 && prior!=BattleLevel)
@@ -101,7 +101,7 @@ namespace AshLan
             source.playOnAwake=false;
             var table=JsonUtility.FromJson<MediaTable>(Resources.Load<TextAsset>("BattleMedia").text);
             foreach(var row in table.heroes.Concat(table.items).Concat(table.summons))assets[row.id]=row;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             foreach(var row in table.items)equipmentIds132.Add(row.id);
             PrepareStunTone();
 #endif
@@ -166,7 +166,7 @@ namespace AshLan
             Queue(hero=="silence2"?"SkillIcons/drone":"SkillIcons/restore");
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         readonly HashSet<string> equipmentIds132=new HashSet<string>(StringComparer.Ordinal);
 
         // Equipment can also be opened through a recipe or a scoreboard before
@@ -203,7 +203,7 @@ namespace AshLan
         public Texture2D VisibleIcon(string key)
         {
             if(key=="patriot")return Icon(key);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(!string.IsNullOrEmpty(key) && equipmentIds132.Contains(key))return Icon(key);
 #endif
             // Only non-equipment images use the one-request-per-frame queue.
@@ -269,7 +269,7 @@ namespace AshLan
         {
             foreach(var voice in loops.Values)StopLoop(voice);
             loops.Clear();
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             wantedLoops.Clear();
             stoppedLoops.Clear();
             #endif
@@ -284,7 +284,7 @@ namespace AshLan
             source.Stop();
             lastEliminationTone=float.NegativeInfinity;eliminations.Clear();
             ResetOperatorAudio();
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             ClearBattleCues();
             closedTides.Clear();
             ResetStunTone();
@@ -293,7 +293,7 @@ namespace AshLan
             RefreshItems(null);
             #endif
             StopBattleLoops();
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             listener=null;
             units.Clear();
             #endif
@@ -310,7 +310,7 @@ namespace AshLan
             if(snapshot==null)return;
             foreach(var e in snapshot.events??Array.Empty<CombatEvent>())lastEvent=Math.Max(lastEvent,e.id);
             Play(snapshot,self);
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             ResumeTide(snapshot);
             #endif
         }
@@ -322,8 +322,8 @@ namespace AshLan
             else Prime(snapshot,self);
         }
 
-#if UNITY_STANDALONE_WIN
-        // PC offline item outcomes only. Never infer a success from a click, a hit or an item slot.
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
+        // Authoritative item outcomes only. Never infer a success from a click, a hit or an item slot.
         // Source: release 2.5.4 installEquipmentFeedback212, local types plus delayed redemption.
         static (string path,float life) EquipmentSkin(string kind)
         {
@@ -455,7 +455,7 @@ namespace AshLan
 
         public void Play(Snapshot snapshot,string self)=>Play(snapshot,self,false);
 
-        internal void Play(Snapshot snapshot,string self,bool offlineItems,GroundSight sight=null)
+        internal void Play(Snapshot snapshot,string self,bool liveItems,GroundSight sight=null)
 #else
         public void Play(Snapshot snapshot,string self)
 #endif
@@ -468,9 +468,9 @@ namespace AshLan
                 if(u!=null&&!string.IsNullOrEmpty(u.id))units[u.id]=u;
             units.TryGetValue(self??"",out listener);
             BeginOperatorFrame(snapshot);
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             RetireBattleCues(snapshot);
-            bool items=offlineItems && BattleLevel>0 && listener?.id=="local" &&
+            bool items=liveItems && BattleLevel>0 && listener!=null && listener.id==self &&
                        listener.kind=="hero" && string.IsNullOrEmpty(snapshot.winner);
             RefreshItems(items?snapshot:null,sight);
             PruneStages91(items);
@@ -483,23 +483,23 @@ namespace AshLan
                 if(e.type=="heroKill36"){RecordElimination(e,self,snapshot);continue;}
                 // Consume the packet while muted so re-enabling never replays history.
                 if(BattleLevel<=0)continue;
-                #if UNITY_STANDALONE_WIN
+                #if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(items && e.type=="equipment160"){PlayItem(snapshot,e,sight);continue;}
                 #endif
                 if(clock-e.time>.7f)continue;
                 units.TryGetValue(e.from??"",out var actor);
-                #if UNITY_STANDALONE_WIN
+                #if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(items && StageEvent91(e,actor,snapshot))continue;
                 #endif
                 if(NorthCue(e,actor))continue;
                 Route(e,actor,snapshot);
             }
             ExpireEliminations();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             ObserveStuns(snapshot);
 #endif
             if(BattleLevel<=0)return;
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(items)TickSwings91();
             SyncTideWindows(snapshot);
             #endif
@@ -521,7 +521,7 @@ namespace AshLan
             foreach(var u in roster??Array.Empty<Unit>())
             {
                 if(string.IsNullOrEmpty(u?.hero))continue;
-                #if UNITY_STANDALONE_WIN
+                #if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(stages91.TryGetValue(u.hero,out var localBank))
                     foreach(var clip in localBank.Values)paths.Add(clip.path);
                 if(eventClips.TryGetValue(u.hero,out var phaseBank))
@@ -628,7 +628,7 @@ namespace AshLan
 
         void Route(CombatEvent e,Unit actor,Snapshot snapshot)
         {
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(e.type=="duke234" && RouteBloodEvent(e,actor,snapshot))return;
             #endif
             if(e.type=="duke234"){CourtSound(e,actor,snapshot);return;}
@@ -666,7 +666,7 @@ namespace AshLan
                     RouteSkillSound(hero,bank,actor,e);
                 return;
             }
-            #if UNITY_STANDALONE_WIN
+            #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(RouteBattleEvent(e,hero,actor,snapshot))return;
             #endif
             if(hero=="jian" || hero=="texas2")

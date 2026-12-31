@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const read = name => fs.readFileSync(path.resolve(__dirname, name), 'utf8').replaceAll('\r\n', '\n');
 const battle = '../../unity/Assets/Scripts/Battle/';
 const score = read('score.js').trim();
-const rules = read(battle + 'Skills/SpringRules125.cs');
+const rules = read(battle + 'Skills/SpringRules.cs');
 assert(rules.includes(score.replaceAll('"', '""') + '\n\ninstallReport257(rate257);'),
   'Preview scoring must match the formula embedded in the Windows rules.');
 assert.match(read(battle + 'Match/LocalSnapshotDecoder.cs'), /public PostMatchReport257 post257;/);

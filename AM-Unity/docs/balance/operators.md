@@ -9,7 +9,7 @@
 ## 1. 实际生效的规则与样本
 
 - [整表](operator-roster.csv)包含 44 名可进入普通 5v5 的干员，每名 1、6、11、18 级各一行。默认池 42 名，特雷西斯和血魔大君需要各自试炼解锁。阿米娅仅本地训练试用，温蒂没有普通对局规则。禁用、可选与 AI 池各有入口，见 [前端名单](../../unity/Assets/Scripts/Frontend/Startup/FrontEnd.cs#L80)、[开局与试炼](../../unity/Assets/Resources/LocalMatch.js.txt#L437)、[选人校验](../../game/lan-core.cjs#L6403)。
-- [EmbeddedMatch](../../unity/Assets/Scripts/Battle/Match/EmbeddedMatch.cs#L95) 按顺序载入 Core、Draft、Studio、LocalMatch 和 [SpringRules125](../../unity/Assets/Scripts/Battle/Skills/SpringRules125.cs#L243)。[基础属性](../../game/lan-core.cjs#L180)取自 `heroes[id].base` 及可选调试覆盖。旧 `balance.heroes` 仅有 10 条，10 条的攻击力都与对应 base 不同。例如乌尔比安旧表 1250 生命、34 甲，实际 1450 生命、0 甲。
+- [EmbeddedMatch](../../unity/Assets/Scripts/Battle/Match/EmbeddedMatch.cs#L95) 按顺序载入 Core、Draft、Studio、LocalMatch 和 [SpringRules](../../unity/Assets/Scripts/Battle/Skills/SpringRules.cs#L243)。[基础属性](../../game/lan-core.cjs#L180)取自 `heroes[id].base` 及可选调试覆盖。旧 `balance.heroes` 仅有 10 条，10 条的攻击力都与对应 base 不同。例如乌尔比安旧表 1250 生命、34 甲，实际 1450 生命、0 甲。
 - [Unity 开局覆盖](../../unity/Assets/Resources/LocalMatch.js.txt#L428)会改耀骑士临光的技能表。SpringRules 还会改酒神、淬羽赫默、薇薇安娜、弑君者及艾雅法拉等。酒神生命 760 → 820、第一技能距离 14 → 16。弑君者生命 1080 → 1160、攻击力 78 → 84。PC 单机另有部分近战溅射和动作时长差异，结果需与联机分列。
 - [复算脚本](operator-audit.cjs)使用 10 个非 AI 席位，固定随机种子 79527，以联机房主 40 Hz 为主。首帧部署后将时钟置于 30 秒，延后兵线，排除泉水移速和常规发育。按升级所需经验调用升级、学习，以大招、第一技能、第二技能、属性强化为优先顺序。四档加点依次为 1/0/0/0、3/2/1/0、5/4/2/0、5/5/3/5。加点顺序用于复现同一条件，实战可改。
 - 预算为 650、3500、8500、18000 金，统一调用推荐配装和真实购买逻辑。预算用于比较同一购买力，不推算几分钟到该等级。按每个阶段独立开局，未模拟多次回城、叠层装备、野怪增益或玩家操作。CSV 中“已花”和“买入 ID”用于排除手持余钱差异。AD 表示攻击力，AP 表示源石技艺强度。

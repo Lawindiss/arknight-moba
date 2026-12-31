@@ -159,7 +159,7 @@ Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。�
 | 地形、小地图、地图工作室 | [Scripts/Maps](unity/Assets/Scripts/Maps) 中的 `ArenaRelief.cs`、`TacticalMap.cs` 和 `MapWorkshop.cs` |
 | 普通对局与原生桥接 | [EmbeddedMatch.cs](unity/Assets/Scripts/Battle/Match/EmbeddedMatch.cs) 通过 [原生桥](native/unity-match/bridge.c) 调用 [LocalMatch.js.txt](unity/Assets/Resources/LocalMatch.js.txt)。Windows 和 Android 插件在 [Plugins](unity/Assets/Plugins) |
 | C# 训练、1v1、三路兵线 | [AshRules/Sim](unity/Assets/AshRules/Sim) 中的 `TrainingMatch.cs`、`DuelMatch.cs` 和 `LaneMatch.cs`。读取规则配置见 [RuleCatalog.cs](unity/Assets/AshRules/Content/RuleCatalog.cs) |
-| 大厅、禁选、直连与回放 | [Scripts/Networking](unity/Assets/Scripts/Networking) 中的 `LanClient.cs`、`DraftRoom.cs` 和 `NativeRoom.cs`。录像读写在 [Scripts/Replay](unity/Assets/Scripts/Replay) |
+| 大厅、禁选、直连与回放 | [Scripts/Networking](unity/Assets/Scripts/Networking) 中的 [LanClient.cs](unity/Assets/Scripts/Networking/Client/LanClient.cs)、[DraftRoom.cs](unity/Assets/Scripts/Networking/Client/DraftRoom.cs) 和 [NativeRoom.cs](unity/Assets/Scripts/Networking/Rooms/NativeRoom.cs)。录像读写在 [Scripts/Replay](unity/Assets/Scripts/Replay) |
 | 数据同步、打包与测试 | [MatchResources.cs](unity/Assets/Editor/Build/MatchResources.cs) 同步对局资源，[BuildLanClient.cs](unity/Assets/Editor/Build/BuildLanClient.cs) 提供构建入口。测试分布在 [Editor/Tests](unity/Assets/Editor/Tests) 和 [Scripts/Tests](unity/Assets/Scripts/Tests) |
 
 ## 哪些文件需要一起保存

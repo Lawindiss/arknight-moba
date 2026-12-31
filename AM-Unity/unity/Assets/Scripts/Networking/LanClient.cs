@@ -639,6 +639,8 @@ namespace AshLan
             if(selecting35){Canvas35(DrawContracts35);stallTrace?.EndGui();return;}
 #endif
             if(webLobbyOpen28){DrawLobby28(width,height);return;}
+            if(!frontTransition && nativeRoom!=null && localView==null && draftView==null && rulesTraining==null)
+            {DrawRoomScreen(width,height);return;}
             if (frontTransition || (rulesTraining == null && room == null && localView == null &&
                 nativeRoom == null && draftView == null && rawMap == null && !library && playingReplay == null))
             {
@@ -750,6 +752,7 @@ namespace AshLan
         void OnApplicationQuit(){SaveSoundSettings();FinishRecording();PcPreferences64.Flush();}
         void OnDestroy()
         {
+            if(touchAimMaterial)Destroy(touchAimMaterial);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if (medalSheet != null) Destroy(medalSheet);
 #if !UNITY_EDITOR

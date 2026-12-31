@@ -14,6 +14,7 @@ namespace AshLan
         RuleCatalog frontRules;
         [NonSerialized] byte[] matchSettings;
         MatchCatalog frontCatalog;
+        EquipmentRecipes recipes;
         MatchCatalog BattleCatalog => localMatch?.Catalog ?? frontCatalog;
         Texture2D deploymentCity;
         float loadFraction;
@@ -23,6 +24,8 @@ namespace AshLan
         IEnumerator LoadFrontEnd()
         {
             RestoreTerminal();
+            LoadIdentity();
+            options.record=PlayerPrefs.GetInt(HallPref("record"),0)!=0;
             loadFailure = null;
             loadStage = "正在连接战术终端";
             loadFraction = 0;
@@ -58,7 +61,7 @@ namespace AshLan
                 var rules = RuleCatalog.Parse(json);
                 byte[] settings = null;
 #endif
-                return (rules, ProjectCatalog(rules, unlocked, JObject.Parse(rosterJson), dukeUnlocked), settings);
+                return (rules, ProjectCatalog(rules, unlocked, JObject.Parse(rosterJson), dukeUnlocked), settings, new EquipmentRecipes(rules));
             });
 #if UNITY_STANDALONE_WIN
             // Overlap the small, common PC icons with catalog parsing and
@@ -68,7 +71,7 @@ namespace AshLan
 #endif
             while (!read.IsCompleted) yield return null;
             if (read.IsFaulted) { loadFailure = read.Exception.GetBaseException().Message; yield break; }
-            (frontRules, frontCatalog, matchSettings) = read.Result;
+            (frontRules, frontCatalog, matchSettings, recipes) = read.Result;
 
             loadStage = "部署资源准备完毕";
             loadFraction = 1;
@@ -89,11 +92,11 @@ namespace AshLan
             var items = rules.ShopItemIds.Select(id => {
                 var item = rules.GetItem(id);
                 return new ContentEntry { id = id, name = (string)item["name"], cost = (int?)item["cost"] ?? 0,
-                    category = (string)item["category"], group = (string)item["group"], desc = (string)item["desc"],
+                    category = (string)item["category"], group = (string)item["group"], desc = ContentEntry.Currency((string)item["desc"]),
                     unique = (bool?)item["unique"] ?? false, active = (string)item["effects160"]?["active"] };
             }).ToArray();
             var names = items.ToDictionary(i => i.id, i => i.name);
-            return new MatchCatalog {
+            var catalog = new MatchCatalog {
                 items = items,
                 maps = mapIds.Select(id => {
                     var map = rules.GetMap(id)["map"];
@@ -123,19 +126,33 @@ namespace AshLan
                     }
 #endif
                     string role = cards.TryGetValue(id, out var card) ? (string)card["role"] : null;
-                    return new ContentEntry { id = id, name = (string)h["name"], role = role ?? (string)h["role"],
-                        unavailable = !selectable.Contains(id),
+                    var entry258 = new ContentEntry { id = id, name = (string)h["name"], role = role ?? (string)h["role"],
+                        unavailable = !selectable.Contains(id), art=id, search=(string)card?["search"]??id, isNew=(bool?)card?["isNew"]??false,
                         skills = h["skills"].Select(s => (string)s["name"]).ToArray(),
                         aim = h["skills"].Select(NetworkProjection.Aim).ToArray(),
-                        skillDescriptions = h["skills"].Select(s => (string)s["desc"] ?? "").ToArray(),
+                        skillDescriptions = h["skills"].Select(s => ContentEntry.Currency((string)s["desc"]) ?? "").ToArray(),
                         fourthDescription = (string)h["extraSkill202"]?["desc"],
-                        talents = (h["talents"] as JArray ?? new JArray()).Select(t => (string)t["name"] + "　" + (string)t["desc"]).ToArray(),
+                        talents = (h["talents"] as JArray ?? new JArray()).Select(t => (string)t["name"] + "　" + ContentEntry.Currency((string)t["desc"])).ToArray(),
                         build = ((h["recommendedBuild149m"] ?? (id=="theresis"?rules.GetHero("chen")["recommendedBuild149m"]:null)) as JArray
                             ?? new JArray()).Values<string>().ToArray(),
                         recommended = (h["recommendedBuild149m"] as JArray ?? new JArray()).Values<string>()
                             .Select(item => names.TryGetValue(item, out var name) ? name : item).ToArray() };
+                    if(FourthSkill.Has(id) && entry258.skills.Length==3)
+                    {
+                        entry258.skills=entry258.skills.Append((string)h["extraSkill202"]?["name"]??"第四技能").ToArray();
+                        entry258.skillDescriptions=entry258.skillDescriptions.Append(entry258.fourthDescription??"").ToArray();
+                    }
+                    return entry258;
                 }).ToArray()
             };
+            catalog.cards=catalog.heroes;
+            return catalog;
+        }
+
+        ContentEntry RosterHero(string key)
+        {
+            if(frontCatalog?.cards!=null)foreach(var item in frontCatalog.cards)if(item.id==key)return item;
+            return BattleCatalog==null?null:BattleHero(key);
         }
 
         bool EnsureLocalEngine()
@@ -164,23 +181,8 @@ namespace AshLan
 
         void DrawFrontEnd(float width, float height)
         {
-            if(frontTransition && loadingSeats?.Length>0)
-            {
-#if UNITY_STANDALONE_WIN
-                // Keep the existing progress view until the whole lineup can be drawn.
-                // This only chooses the surface. No extra waits in the deployment loop.
-                foreach(var seat in loadingSeats)
-                {
-                    if(string.IsNullOrEmpty(seat?.hero))continue;
-                    if(ArtFor(seat.hero)?.request?.isDone==false)
-                    {
-                        DrawTerminal(width,height);
-                        return;
-                    }
-                }
-#endif
-                DrawPrtsVersus(width,height);return;
-            }
+            if(frontTransition && frontCatalog!=null && options!=null && options.summons?.Length>=2)
+            { DrawMatchLoading(width,height);return; }
             if (!frontReady || frontTransition) { DrawTerminal(width, height); return; }
             if (!terminalEntered) { DrawTerminal(width, height); return; }
             if (NeedsControlSetup || ControlsOpen) { DrawControlSetup(width, height); return; }
@@ -190,6 +192,7 @@ namespace AshLan
                 options.hero = "ulpian";
                 options.map = "sanctuary-forest-185";
                 options.summons = new[] { "flash", "ignite" };
+                LoadSelection();
             }
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(ShowBalanceBulletin258(width,height))return;

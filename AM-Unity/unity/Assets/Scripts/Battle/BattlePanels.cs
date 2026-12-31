@@ -139,7 +139,7 @@ namespace AshLan
                     float meter=Mathf.Max(0,left-356);
                     DrawVitals(146,4,meter,me.hp,me.maxHp,new Color32(68,187,158,255),ref hpCaption);
                     DrawVitals(146,18,meter,me.ResourceValue,me.ResourceLimit,me.ResourceTint(new Color32(91,155,217,255)),ref mpCaption);
-                    BattleLabel(new Rect(left-156,0,95,34),goldCaption.Get((int)me.gold,"",WindowsDock?" 龙门币":" 金币"),WindowsDock && me.gold>=100000?battleKey:battleCenter,BattleGold);
+                    BattleLabel(new Rect(left-156,0,95,34),goldCaption.Get((int)me.gold,""," 源石锭"),WindowsDock && me.gold>=100000?battleKey:battleCenter,BattleGold);
                 }
                 BattleLabel(new Rect(left-65,0,62,34),clockText,battleCenter,Color.white);
             }
@@ -344,7 +344,7 @@ namespace AshLan
                     BattleLabel(new Rect(12,y,169,heading),(side==0?"蓝方":"红方")+"    "+kills+" 击杀",battleText,tint);
                     BattleLabel(new Rect(194,y,143,heading),"击杀 / 阵亡 / 助攻",battleKey,Color.white);
                     BattleLabel(new Rect(337,y,58,heading),"补刀",battleKey,Color.white);
-                    BattleLabel(new Rect(395,y,74,heading),WindowsDock?"龙门币":"金币",battleKey,Color.white);
+                    BattleLabel(new Rect(395,y,74,heading),"源石锭",battleKey,Color.white);
                     BattleLabel(new Rect(469,y,84,heading),"总经济",battleKey,Color.white);
                     BattleLabel(new Rect(570,y,110,heading),"携带装备",battleSmall,Color.white);
                     y+=heading;

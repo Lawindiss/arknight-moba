@@ -18,7 +18,7 @@ namespace AshLan
             internal Item(ContentEntry entry)
             {
                 this.entry=entry;
-                price=entry.cost.ToString(CultureInfo.InvariantCulture)+" 金币";
+                price=entry.cost.ToString(CultureInfo.InvariantCulture)+" 源石锭";
                 switch(entry.active)
                 {
                     case null: case "": use=Use.Passive;break;
@@ -45,11 +45,7 @@ namespace AshLan
         internal const int RowHeight=98;
         int category;
         string[] recommended;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        internal static readonly string[] Categories={"全部","推荐","攻击","防御","技艺","移动","辅助","基础","打野/药"};
-#else
-        internal static readonly string[] Categories={"全部","推荐","攻击","防御","技艺","移动","辅助","基础","其他"};
-#endif
+        internal static readonly string[] Categories={"全部","推荐","攻击","防御","技艺","移动","辅助","通用","打野","消耗"};
 
         internal void Filter(int index,string[] build)
         {
@@ -66,7 +62,7 @@ namespace AshLan
                 case 0:return true;
                 case 1:return Array.IndexOf(recommended??Array.Empty<string>(),e.id)>=0;
                 case 4:return e.category=="源石技艺";
-                case 8:return e.category=="打野" || e.category=="消耗";
+                case 7:return e.category=="基础";
                 default:return e.category==Categories[category];
             }
         }
@@ -80,6 +76,7 @@ namespace AshLan
         internal void Clear()
         {
             source=null;input=null;heldRules30=null;training=false;category=0;recommended=null;
+            SetStat(0);Refine(0,false,0);
             all.Clear();byId.Clear();matches.Clear();
         }
         internal void Ensure(ContentEntry[] entries) => Load(entries,false);
@@ -108,15 +105,23 @@ namespace AshLan
             foreach(var item in all)
             {
                 var entry=item.entry;
-                if(!InCategory(entry))continue;
+                if(!InCategory(entry) || ActiveOnly && item.use==Use.Passive)continue;
+                var recipe=Recipes?.Find(entry.id);
+                if(Tier!=0 && recipe?.tier!=Tiers[Tier])continue;
+                if(Stat!=0 && recipe?.Grants(Stat)!=true)continue;
                 if(term.Length==0 || entry.id.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0 ||
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                    (entry.category=="打野" && (term=="打野" || term=="打野装" || term=="打野刀" || term=="惩戒" || term=="野刀")) ||
-                    (entry.category=="消耗" && (term=="药水" || term=="消耗")) ||
-#endif
+                    entry.category==term || recipe?.tier==term ||
+                    (entry.category=="打野" && (term=="打野装" || term=="打野刀" || term=="惩戒" || term=="野刀")) ||
+                    (entry.category=="消耗" && term=="药水") ||
+                    (entry.desc!=null && entry.desc.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0) ||
                     (entry.name!=null && entry.name.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0))matches.Add(item);
             }
-            if(category==1 && recommended!=null)
+            if(SortPrice!=0)
+                matches.Sort((a,b)=>{
+                    int delta=a.entry.cost.CompareTo(b.entry.cost);
+                    return delta==0?string.CompareOrdinal(a.entry.id,b.entry.id):delta*SortPrice;
+                });
+            else if(category==1 && recommended!=null)
                 matches.Sort((a,b)=>Array.IndexOf(recommended,a.entry.id).CompareTo(Array.IndexOf(recommended,b.entry.id)));
             return true;
         }
@@ -146,8 +151,28 @@ namespace AshLan
             autoEquipWanted=room?.trainingShop!=true && PlayerPrefs.GetInt(autoEquipPrefsKey,1)!=0;
             if(room?.trainingShop==true || library || playingReplay!=null || localView?.units==null || !string.IsNullOrEmpty(localView.winner))return;
             var me=Array.Find(localView.units,u=>u.id==LocalId);
-            root59=PlayerPlans59.Root();
+            if(me!=null && media!=null && battlefield!=null)
+                StartCoroutine(PrimeShop(battlefield,me));
+            root59=room==null && nativeRoom==null ? PlayerPlans59.Root() : null;
             StartPlans59(me);
+        }
+
+        // Load the six planned items first. Stream only the opening viewport
+        // in small batches, outside both the deployment wait and the draw loop.
+        System.Collections.IEnumerator PrimeShop(Battlefield field,Unit me)
+        {
+            var plan=me.customBuild171?.Length>0?me.customBuild171:BattleHero(me.hero)?.build;
+            if(plan!=null)
+                for(int i=0;i<plan.Length && i<6;i++)media.QueueItemIcon(plan[i]);
+            var panel=BattlePanelBounds(Screen.width/InterfaceScale,Screen.height/InterfaceScale);
+            var items=BattleCatalog.items;
+            int limit=Mathf.Min(items.Length,ShopOpeningCount(panel));
+            for(int i=0;i<limit;i++)
+            {
+                if(i%4==0)yield return null;
+                if(field!=battlefield)yield break;
+                media.QueueItemIcon(items[i].id);
+            }
         }
 
         void SetAutoEquip(bool enabled)
@@ -183,6 +208,9 @@ namespace AshLan
 
         string ShopStatus(Unit me)
         {
+            if(localView?.balanceP0==true && me.gear30?.jungleP0>=20 && me.items?.Length>=5 &&
+               Array.Exists(me.items,id=>id=="arena_1101" || id=="arena_1102" || id=="arena_1103"))
+                return "惩戒已升级，可手动换下打野装";
             if(!autoEquipWanted)return "已关闭，需手动购买";
             if(!me.autoEquip171)return "正在同步自动购买…";
             var shop=me.autoShop;
@@ -199,7 +227,7 @@ namespace AshLan
             var cost=item==null?shop.cost:ShopCatalog.PurchaseCost(item.entry,
                 frontRules!=null?TrainingQuote(shop.next,me.items):null,frontRules,factor);
             int need=Mathf.CeilToInt(cost-me.gold);
-            return "下一件    "+ShopItemName(shop.next)+(need>0?"    还差 "+need+" 金币":"    等待购买");
+            return "下一件    "+ShopItemName(shop.next)+(need>0?"    还差 "+need+" 源石锭":"    等待购买");
         }
 
         GUIStyle shopName,shopSmall,shopBody,shopSearch;
@@ -217,7 +245,7 @@ namespace AshLan
         void UseShopItem(ShopCatalog.Item item,int index,Unit me)
         {
             if(item==null || item.use==ShopCatalog.Use.Passive)return;
-            if(PcItems30)
+            if(PcItems30 || localView?.balanceP0==true && item.use!=ShopCatalog.Use.Instant)
             {
                 aiming=null;
                 var reason=EquipmentState30.Block(me,index,item.entry);
@@ -259,9 +287,7 @@ namespace AshLan
             return smite257E;
         }
 #endif
-        string bagSelection,previewItem,editorHint,descriptionItem;
-        Vector2 descriptionScroll;
-        readonly GUIContent descriptionText=new GUIContent();
+        string bagSelection,previewItem,editorHint;
         float editorHintUntil;
         static readonly string[] ShopNumbers={"1","2","3","4","5","6"};
 
@@ -275,6 +301,8 @@ namespace AshLan
             draftEdited=false;
             buildSlot=bagSlot=-1;
             shopCategory=0;
+            shopCatalog.SetStat(0);shopCatalog.Refine(0,false,0);
+            CloseRecipe();
             previewItem=bagSelection=editorHint=null;
         }
 
@@ -282,7 +310,8 @@ namespace AshLan
         {
             if(room?.trainingShop==true)shopCatalog.EnsureTraining(BattleCatalog.items);
             else shopCatalog.Ensure(BattleCatalog.items);
-            if(PcItems30)shopCatalog.IndexHeld30(frontRules);
+            shopCatalog.BindRecipes(recipes);
+            if(PcItems30 || localView?.balanceP0==true)shopCatalog.IndexHeld30(frontRules);
         }
 
         void ShopMessage(string message)
@@ -413,6 +442,8 @@ namespace AshLan
             {
                 var icon=media.VisibleIcon(id);
                 if(icon)GUI.DrawTexture(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),icon,ScaleMode.ScaleToFit);
+                var entry=shopCatalog.Recipes?.Find(id);
+                if(entry!=null)DrawQualityBar(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),entry.cost);
                 if(hover)previewItem=id;
             }
             if(!numbered)return;
@@ -490,107 +521,6 @@ namespace AshLan
             BattleLabel(new Rect(x,y+161,266,21),emptyPlan && autoEquipWanted?"应用出装后可自动购买":ShopStatus(me),shopSmall,BattleGold);
         }
 
-        #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        bool gridRect127;
-#endif
-        void DrawShopBag(float x,float y,float height,Unit me)
-        {
-            var held=me.items??Array.Empty<string>();
-            if(bagSlot>=held.Length || bagSlot>=0 && held[bagSlot]!=bagSelection)bagSlot=-1;
-            DrawShopSection(new Rect(x-10,y-5,286,height-y-3));
-            BattleLabel(new Rect(x,y,110,23),"已购装备",battleText,BattleWhite);
-            var selected=bagSlot<0?null:shopCatalog.Find(held[bagSlot]);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if(ActiveBook127)
-            {
-                var chosen=selected?.entry.id??previewItem??(held.Length>0?held[0]:null);
-                if(ShopButton(new Rect(x+70,y,68,23),"详情",chosen!=null))OpenBook127(chosen);
-                if(selected==null)BattleLabel(new Rect(x+145,y,121,23),"右键装备可查合成",shopSmall,BattleDim);
-            }
-#endif
-            if(selected==null)
-            {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                if(!ActiveBook127)
-#endif
-                BattleLabel(new Rect(x+90,y,176,23),"选择装备可使用或出售",shopSmall,BattleDim);
-            }
-            else
-            {
-                if(selected.use!=ShopCatalog.Use.Passive && ShopButton(new Rect(x+142,y,60,23),
-                    selected.use==ShopCatalog.Use.Instant?"使用":"瞄准",true,true))UseShopItem(selected,bagSlot,me);
-                if(ShopButton(new Rect(x+206,y,60,23),"出售"))
-                {
-                    Order(new BattleOrder{type="sell",id=bagSelection});
-                    bagSlot=-1;
-                }
-            }
-            for(int i=0;i<6;i++)
-            {
-                var r=new Rect(x+i*45,y+29,41,41);
-                string id=i<held.Length?held[i]:null;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                if(id!=null && r.Contains(Event.current.mousePosition) && ActiveBook127 &&
-                    Event.current.type==EventType.MouseDown && Event.current.button==1)
-                {OpenBook127(id);Event.current.Use();}
-#endif
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none))
-                {
-                    bagSlot=id==null || i==bagSlot?-1:i;
-                    bagSelection=previewItem=id;
-                    buildSlot=-1;
-                }
-                ShopIcon(r,id,bagSlot==i);
-            }
-            DeployFill(new Rect(x,y+78,266,1),DockLine);
-            var item=selected??shopCatalog.Find(previewItem)??shopCatalog.Find(held.Length>0?held[0]:null);
-            if(item==null)
-            {
-                BattleLabel(new Rect(x,y+83,266,38),"将鼠标移到装备上查看属性",shopSmall,BattleDim);
-                return;
-            }
-            var entry=item.entry;
-            BattleLabel(new Rect(x,y+81,193,26),entry.name,battleText,DockMint);
-            double factor=ShopFactor(me);
-            string amount=item.price;
-            if(PcItems30 && selected!=null)
-                amount="售 "+EquipmentState30.Sale(entry.cost,factor).ToString(CultureInfo.InvariantCulture);
-            else if(factor!=1 || PcItems30 && previewItem==entry.id)
-            {
-                var quote=selected==null && frontRules!=null?TrainingQuote(entry.id,me.items):null;
-                amount=ShopCatalog.PurchaseCost(entry,quote,frontRules,factor).ToString(CultureInfo.InvariantCulture)+" 金币";
-            }
-            BattleLabel(new Rect(x+194,y+81,72,26),amount,shopName,BattleGold);
-            var details=new Rect(x,y+109,266,Mathf.Max(22,height-y-124));
-            string description=entry.desc??entry.category;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            var info127=Item127(entry.id);
-            if(info127!=null)description=(info127.active==null?"":info127.active+"\n")+info127.brief;
-#endif
-            if(PcItems30 && selected!=null && selected.use!=ShopCatalog.Use.Passive)
-            {
-                var reason=EquipmentState30.Block(me,bagSlot,entry);
-                if(reason!=null)description=reason+"  "+description;
-            }
-            if(string.IsNullOrEmpty(description))return;
-            descriptionText.text=description;
-            if(descriptionItem!=entry.id)
-            {
-                descriptionItem=entry.id;
-                descriptionScroll=Vector2.zero;
-            }
-            if(shopBody.CalcHeight(descriptionText,details.width)<=details.height)
-                BattleLabel(details,description,shopBody,BattleWhite);
-            else
-            {
-                float w=details.width-GUI.skin.verticalScrollbar.fixedWidth-4;
-                var content=new Rect(0,0,w,shopBody.CalcHeight(descriptionText,w));
-                descriptionScroll=GUI.BeginScrollView(details,descriptionScroll,content,false,true);
-                BattleLabel(content,description,shopBody,BattleWhite);
-                GUI.EndScrollView();
-            }
-        }
-
         void DrawShopSection(Rect panel)
         {
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
@@ -636,90 +566,7 @@ namespace AshLan
                 if(reason!=null){ShopMessage(reason);return;}
             }
             if(me.gold>=cost)Order(new BattleOrder{type="buy",id=e.id});
-            else ShopMessage("购买还差 "+Mathf.CeilToInt(cost-me.gold)+" 金币");
-        }
-
-        void DrawShopCard(Rect card,ShopCatalog.Item item,Unit me,bool training,bool recommended)
-        {
-            var e=item.entry;
-            var face=new Rect(card.x,card.y,card.width,card.height-23);
-            var buy=new Rect(card.x+4,face.yMax,card.width-8,20);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if(ActiveBook127 && Event.current.type==EventType.MouseDown && Event.current.button==1 &&
-                card.Contains(Event.current.mousePosition) && gridRect127)
-            {OpenBook127(e.id);Event.current.Use();return;}
-            bool lookup111=prtsStore && showLinks111 && links111.Has(e.id);
-            var help111=lookup111?LookupRect111(ref buy):default;
-            if(lookup111 && GUI.Button(help111,GUIContent.none,GUIStyle.none) && links111.Select(e.id,true))
-                UiSound(UiCue.Toggle);
-#endif
-            bool hover=face.Contains(Event.current.mousePosition);
-            if(GUI.Button(face,GUIContent.none,GUIStyle.none))
-            {
-                if(training){bagSlot=-1;previewItem=e.id;}
-                else PickEquipment(e,!(me.customBuild171?.Length>0));
-            }
-            var quote=QuoteShopCard(e,me,out int cost,out bool blocked);
-            bool available=!blocked && me.gold>=cost;
-            if(GUI.Button(buy,GUIContent.none,GUIStyle.none))RequestShopPurchase(e,me,cost,blocked);
-            if(Event.current.type!=EventType.Repaint)return;
-            if(hover || buy.Contains(Event.current.mousePosition))previewItem=e.id;
-            int position=shopDraft.IndexOf(e.id);
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-            if(prtsStore)
-            {
-                PaintPrtsShopCard(card,buy,item,quote,cost,position,recommended,hover,available,blocked);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                if(lookup111)PaintLookup111(help111,e.id);
-#endif
-                return;
-            }
-#endif
-            Glass(card,hover?BattleHover:BattleBand,5);
-            if(hover || position>=0)Glass(card,hover?DockMint:BattleBlue,5,1);
-            var icon=media.VisibleIcon(e.id);
-            if(icon)GUI.DrawTexture(new Rect(card.center.x-23,card.y+3,46,46),icon,ScaleMode.ScaleToFit);
-            if(position>=0 || recommended)
-            {
-                var tag=new Rect(card.x+1,card.y+1,17,16);
-                Glass(tag,position>=0?BattleBlue:DockInk,3);
-                BattleLabel(tag,position>=0?ShopNumbers[position]:"荐",shopName,position>=0?BattlePaper:BattleGold);
-            }
-            shopSmall.fontSize=e.name.Length*11>card.width-3?10:11;
-            BattleLabel(new Rect(card.x+1,card.y+48,card.width-2,21),e.name,shopSmall,BattleWhite);
-            shopSmall.fontSize=11;
-            Glass(buy,available && buy.Contains(Event.current.mousePosition)?BattleHover:DockInk,3);
-            string price=blocked?(quote.Conflict?"互斥":"已满"):(quote?.Cost<e.cost?"补差 ":"购买 ")+cost;
-            BattleLabel(buy,price,shopName,blocked?BattleDim:available?BattleGold:new Color32(211,184,138,255));
-        }
-
-        void DrawShopGrid(Rect view,Unit me,bool training,string[] recommended)
-        {
-            var found=shopCatalog.matches;
-            if(found.Count==0)
-            {
-                BattleLabel(view,"没有匹配的装备",battleCenter,BattleDim);
-                return;
-            }
-            float width=view.width-GUI.skin.verticalScrollbar.fixedWidth-3;
-            int columns=Mathf.Max(1,Mathf.FloorToInt(width/88));
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-            if(prtsStore)columns=Mathf.Max(1,Mathf.FloorToInt(width/102));
-#endif
-            int rows=(found.Count+columns-1)/columns;
-            float cell=width/columns;
-            storeScroll.y=ShopCatalog.Window(rows,view.height,storeScroll.y,out _,out _);
-            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            gridRect127=view.Contains(Event.current.mousePosition);
-#endif
-            storeScroll=GUI.BeginScrollView(view,storeScroll,new Rect(0,0,width,rows*ShopCatalog.RowHeight),false,true);
-            storeScroll.y=ShopCatalog.Window(rows,view.height,storeScroll.y,out int first,out int end);
-            for(int i=first*columns;i<Mathf.Min(end*columns,found.Count);i++)
-            {
-                var card=new Rect(i%columns*cell,i/columns*ShopCatalog.RowHeight,cell-5,ShopCatalog.RowHeight-5);
-                DrawShopCard(card,found[i],me,training,Array.IndexOf(recommended,found[i].entry.id)>=0);
-            }
-            GUI.EndScrollView();
+            else ShopMessage("购买还差 "+Mathf.CeilToInt(cost-me.gold)+" 源石锭");
         }
 
         void DrawStore(Unit me,float width,float height)
@@ -739,43 +586,10 @@ namespace AshLan
 #else
             if(!training)SyncPlan(me,recommended);
 #endif
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(!training)recommended=RecommendShop257E(me,recommended);
 #endif
-            prtsStore=!TouchInterface && width>=750 && height>=420;
-            if(prtsStore)
-            {
-                DrawPrtsStore(me,width,height,training,recommended);
-                return;
-            }
-#endif
-            float x=width-284;
-            float leftWidth=x-32;
-            double factor=ShopFactor(me);
-            string title=training?"训练商店":factor==1?"装备商店":
-                "商店 ×"+factor.ToString("0.##",CultureInfo.InvariantCulture);
-            BattleLabel(new Rect(12,44,94,28),title,battleText,factor==1?BattleWhite:BattleGold);
-            var search=new Rect(106,44,leftWidth-127,27);
-            if(Event.current.type==EventType.MouseDown && !search.Contains(Event.current.mousePosition))
-                GUI.FocusControl(null);
-            GUI.SetNextControlName(ShopSearchControl);
-            query=GUI.TextField(search,query,80,shopSearch);
-            RememberStoreFocus(GUI.GetNameOfFocusedControl());
-            if(query.Length==0 && !storeTextFocused)
-                BattleLabel(new Rect(search.x+9,search.y,130,search.height),"搜索装备名称",battleSmall,BattleDim);
-            if(ShopButton(new Rect(search.xMax+4,44,30,27),"×",query.Length>0))query="";
-            var tabs=ShopCatalog.Categories;
-            float tab=leftWidth/tabs.Length;
-            for(int i=0;i<tabs.Length;i++)
-                if(ShopButton(new Rect(12+tab*i,79,tab-3,25),tabs[i],true,i==shopCategory))shopCategory=i;
-            shopCatalog.Filter(shopCategory,recommended);
-            if(shopCatalog.Search(query))storeScroll=Vector2.zero;
-            DrawShopGrid(new Rect(12,112,leftWidth,height-120),me,training,recommended);
-            if(training)
-                BattleLabel(new Rect(x,49,266,48),"泉水内或阵亡时可交易，合成自动抵扣零件。",battleText,BattleDim);
-            else DrawShopPlan(x,49,me);
-            DrawShopBag(x,training?112:250,height,me);
+            DrawMarket(me,width,height,training,recommended);
         }
     }
 }

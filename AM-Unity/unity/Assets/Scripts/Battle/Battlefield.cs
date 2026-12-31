@@ -1446,6 +1446,12 @@ namespace AshLan
                 tint.g*=1-.71f*pulse;tint.b*=1-.83f*pulse;
             }
             else {tint.g*=1-.38f*hit;tint.b*=1-.48f*hit;}
+            if(actor.unit.hero=="ines" && actor.unit.alive && actor.unit.buffs?.ines1?.t>0)
+            {
+                // Reflect the empowered window without suggesting invisibility.
+                float shade=Mathf.Clamp01(actor.unit.buffs.ines1.t*4);
+                tint.r*=1-.32f*shade;tint.g*=1-.30f*shade;tint.b*=1-.14f*shade;
+            }
             if(actor==followedActor && selfInBrush && current.brush34<=0)tint.a*=.55f;
             // Only soften a foreground boss overlapping the local operator.
             // Use the idle body, since a wide attack effect is mostly transparent.
@@ -1638,6 +1644,7 @@ namespace AshLan
                 GUI.DrawTextureWithTexCoords(marker.bounds,minimapSymbols,marker.uv);
             }
             DrawCampTimers();
+            DrawWardsP0(rect,team,true);
             DrawMapPortraits();
             DrawMinimapPings(rect);
             DrawPitTimers(rect);
@@ -2142,7 +2149,8 @@ namespace AshLan
         }
         public void Overlay(Rect area,string team,string self,string selected,bool targetAll,Action<Point,Unit> command,
             AimShape guide=null,bool groundOnly=false,Rect blocked=default,Rect minimap=default,Vector2? touchAim=null,int skillSlot=-1,string summon=null,
-            bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null)
+            bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null,
+            string wardKind=null,Vector2? aimPointer=null)
         {
             var e=Event.current;
             if(e.type!=EventType.Repaint)
@@ -2158,29 +2166,34 @@ namespace AshLan
                 GUI.color=Color.white;
             }
             touchControls|=Application.isMobilePlatform;
-            bool preview=suggestion!=null || touchAim.HasValue || touchControls && summon!=null || (!touchControls && area.Contains(e.mousePosition) &&
-                !blocked.Contains(e.mousePosition) && !minimap.Contains(e.mousePosition));
+            var cursor=aimPointer??e.mousePosition;
+            bool preview=suggestion!=null || touchAim.HasValue || touchControls && summon!=null || (!touchControls && area.Contains(cursor) &&
+                !blocked.Contains(cursor) && !minimap.Contains(cursor));
             IndicatorHint=null;
             skillPrimary=null;
-            bool pulse=guide==null && !targetAll && Time.unscaledTime<skillPulseUntil;
-            if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
+            bool pulse=guide==null && !targetAll && wardKind==null && Time.unscaledTime<skillPulseUntil;
+            if(wardKind!=null && current?.fieldHints2510==true && actors.TryGetValue(self,out var scout))
+                DrawWardAimP0(area,scout.unit,wardKind,preview?touchAim??cursor:(Vector2?)null);
+            else if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
             {
-                var pointer=suggestion==null?touchAim??e.mousePosition:GroundScreen(area,suggestion.x,suggestion.z);
+                var pointer=suggestion==null?touchAim??cursor:GroundScreen(area,suggestion.x,suggestion.z);
                 if(!DrawSkillIndicator(area,aimingActor,pulse?skillPulseSlot:skillSlot,pulse?skillPulseGuide:guide,pointer,pulse,
                     pulse?pulseSummoner:summon,touchAim.HasValue,touchControls,suggestion) && !pulse && guide!=null)
                 {
+                    GuideReach(area,aimingActor,guide,pointer);
                     GUI.BeginGroup(area);
                     try { AimGuide(new Rect(Vector2.zero,area.size),aimingActor,guide,pointer-area.position); }
                     finally { GUI.EndGroup(); }
                 }
             }
-            if(guide==null && summon==null && !pulse && string.IsNullOrEmpty(current?.winner))
+            if(guide==null && summon==null && wardKind==null && !pulse && string.IsNullOrEmpty(current?.winner))
             {
                 if(attackStick.HasValue)attackRangeUntil=Time.unscaledTime+.2f;
                 DrawAttackRange(area,self);
                 if(!targetAll && attackStick.HasValue)DrawTouchAttackPointer(area,self,attackStick.Value);
             }
             else attackRangeUntil=0;
+            DrawWardsP0(area,team,false,blocked,minimap);
             DrawCombatHud(area,team,self,IndicatorHint==null?selected:null,minimap,blocked);
             DrawWorldPings(area,blocked);
             if(minimap.width>0)DrawMinimap(minimap,team,self);

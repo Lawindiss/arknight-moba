@@ -49,6 +49,7 @@ namespace AshLan
         Battlefield battlefield;
         MapData activeMap;
         NativeRoom nativeRoom;
+        string rejectedRoom;
         string hostAddress="127.0.0.1";
         string LocalId => room!=null?id:nativeRoom?.PlayerId??"local";
         readonly MatchOptions options = new MatchOptions { grandSanctuary=true };
@@ -384,6 +385,7 @@ namespace AshLan
             draftView=null;
             rawMap=null;grabbed=null;
             nativeRoom?.Dispose();nativeRoom=null;options.seats=null;
+            ResetLobby();
 #if UNITY_STANDALONE_WIN
             EndCrystal257();
 #endif
@@ -612,7 +614,11 @@ namespace AshLan
             }
             if(nativeRoom!=null)
             {
-                try{nativeRoom.Pump();}
+                try
+                {
+                    nativeRoom.Pump();
+                    if(rejectedRoom!=null){var error=rejectedRoom;rejectedRoom=null;CloseLocal();notice=error;return;}
+                }
                 catch(Exception e){CloseLocal();notice=e.Message;return;}
             }
             if(room!=null && room.phase=="playing" && webMap!=null && snapshot?.units!=null && snapshot!=localView)
@@ -1149,7 +1155,7 @@ namespace AshLan
             {
                 if(aiming==Beacon53 && PcBattle53){CommitBeacon53(enemy);return;}
                 if(aiming==HexCast){CommitHexTarget(point);return;}
-                if(aiming=="item160" && PcItems30){CommitItem30(point);return;}
+                if(aiming=="item160" && PcItems30){CommitItem30(point,enemy?.id);return;}
                 if(enemy==null && battlefield?.HeroesOnly==true &&
                     (aiming=="skill" && CurrentAim(slot)?.shape=="target" ||
                      aiming=="summon" && options.summons!=null && (uint)slot<options.summons.Length &&
@@ -1210,7 +1216,7 @@ namespace AshLan
             if(draftView!=null){DrawDraft(height);return;}
             if (localView == null)
             {
-                if (nativeRoom != null) { if(!DrawRoomHex(width,height))DrawRoom(); }
+                if(nativeRoom!=null)DrawRoomScreen(width,height);
                 else if (ControlsOpen || NeedsControlSetup) DrawControlSetup(width, height);
                 else DrawSelection(width, height);
                 return;
@@ -1256,6 +1262,8 @@ namespace AshLan
                 return;
             }
             var area=new Rect(0,0,width,height);
+            // Snapshot the GUI-space pointer before updating the camera viewport and painting auxiliary overlays.
+            var aimPointer=Event.current.mousePosition;
             var dock=BattleDock(area);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             dockPointer127=Event.current.mousePosition;
@@ -1269,10 +1277,13 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(smokeSkillPointer.HasValue)touchAim=smokeSkillPointer;
 #endif
-            if(!TouchInterface && Event.current.type==EventType.MouseDown && BuffBounds(dock,me).Contains(Event.current.mousePosition))
+            if(!TouchInterface && Event.current.type==EventType.MouseDown && BuffBounds(dock,me,AmmoHidden).Contains(Event.current.mousePosition))
                 Event.current.Use();
             var mini=BattleMini(area);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(Event.current.type==EventType.MouseDown &&
+                PressWaves(ReinforcementBounds(mini,dock),Event.current.mousePosition,Event.current.button))
+            { Event.current.Use();return; }
             if(!TouchInterface && Event.current.type==EventType.MouseDown &&
                 PressEmote(mini,me,Event.current.mousePosition,Event.current.button))
             { Event.current.Use();return; }
@@ -1309,10 +1320,12 @@ namespace AshLan
                playingReplay==null && me!=null && !battlefield.Overview)
                 battlefield.DrawBuildingRanges78(area,me,dock,mini);
 #endif
+            battlefield.HideAmmo=AmmoHidden;
+            battlefield.AmmoArea=TouchInterface?default:AmmoBounds(dock,me);
             battlefield.Overlay(area,options.team,LocalId,mobileTouches.Attacking?touchFocus:locked??selected,
                 worldAim,desktopClickHandler??=DesktopBattleClick,guide,DesktopPointerGroundOnly(),dock,mini,touchAim,worldAim && aiming=="skill"?slot:-1,
                 TouchInterface && CancellingTouch(area)?null:AimedSummoner,TouchInterface,
-                TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,PreviewSuggestion());
+                TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,PreviewSuggestion(),AimingWardP0?itemAim30.active:null,aimPointer);
             if(companion26.pressing)DrawCompanionAim26(area,me);
             battlefield.DrawCommandFeedback(area,mini,worldAim,locked);
             DrawMapTools(mini);
@@ -1330,6 +1343,7 @@ namespace AshLan
             {
                 if(practiceBounds.width>0)PracticeMini27(practiceBounds);
                 DrawFrameHud(mini,dock);
+                DrawReinforcementButton(ReinforcementBounds(mini,dock));
                 DrawEmotes(mini,me);
             }
 #endif
@@ -1373,7 +1387,14 @@ namespace AshLan
                 AdvanceDraft(new DraftChoice{player=m.player,pick=m.type=="pick"?m.hero:null,summons=m.type=="confirm"?m.summons:null});
                 return;
             }
-            if(m.type=="error"){notice=m.error;return;}
+            if(m.type=="lobby"){ReceiveSeatList();return;}
+            if(m.type=="error")
+            {
+                seatPendingUntil=0;
+                if(nativeRoom!=null && !nativeRoom.Host && nativeRoom.PlayerId==null)rejectedRoom=m.error??"入队失败";
+                else notice=m.error;
+                return;
+            }
             if(m.type=="order")
             {
                 if(!string.IsNullOrEmpty(localView?.winner))return;

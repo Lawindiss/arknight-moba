@@ -134,6 +134,7 @@ namespace AshLan
                 var w=Weapon.For(e.hero);
                 var clip=hit?library.Contact(e.hero):library.WeaponClip(e.hero);
                 float duration=clip?.duration??w.duration;
+                if(e.hero=="ines")duration=hit?.24f:Mathf.Max(.16f,e.flight40);
                 if(snapshot.time-e.time>=duration)continue;
                 var owner=Visible(e.from);
                 if(owner==null || owner.hero!=e.hero || owner.kind!="hero" || Visible(e.to)==null ||
@@ -195,6 +196,7 @@ namespace AshLan
                 var w=s.weapon;
                 float t=(now-e.time)/s.duration;
                 if(t<0 || t>=1)continue;
+                if(e.hero=="ines"){DrawInesStrike(s,t);continue;}
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 if(s.dawn){DrawDawn123(s,now-e.time);continue;}
                 if(Own4(e))continue;    

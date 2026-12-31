@@ -44,6 +44,7 @@ namespace AshLan
                 seats.Any(q=>q.id==old.id || q.hero==old.hero && (FixedTeams || q.team==old.team)) ||
                 seats.Count(q=>q.team==old.team)>=Math.Max(1,catalog.maps.First(m=>m.id==Map).teamSize))
                 return null;
+            if(RoomLeaders.Excluded(NoLeaders,old.hero))old.hero=FreeOrdinaryHero(old.team,old.id);
             old.ready=false;
             seats.Add(old);
             tickets.Add(old.id,item.ticket);
@@ -60,7 +61,7 @@ namespace AshLan
 
         internal bool SetRoomHex(bool enabled)
         {
-            if(!CanSetHex)return false;
+            if(!CanSetHex || (enabled && choice.draft))return false;
             if(enabled==HexMode)return true;
             modeRevision++;
             HexMode=choice.hexMode=enabled;
@@ -72,6 +73,12 @@ namespace AshLan
         void ApplyRoomMode(RoomMessage message)
         {
             modeRevision=message.modeRevision;
+            if(!trainingDuel && message.leaderRuleCapable)
+            {
+                RoomOptionsSupported=true;
+                NoLeaders=choice.noLeaders=message.noLeaders;
+                choice.draft=message.draftEnabled;
+            }
             if(!trainingDuel)HexMode=choice.hexMode=message.hexMode;
         }
 

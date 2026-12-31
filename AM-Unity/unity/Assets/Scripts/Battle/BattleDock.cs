@@ -88,12 +88,15 @@ namespace AshLan
             if(localView?.hexMode==true && (hexPanel || HexTop(area).Contains(point)))return false;
             var dock=BattleDock(area);
             var mini=BattleMini(area);
+            #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(ReinforcementBounds(mini,dock).Contains(point))return false;
+#endif
             if(!area.Contains(point)||dock.Contains(point) || MobileBattleLayout.ZoomButton(mini).Contains(point) || EmoteHit(mini,point))return false;
             if(point.y<dock.y && point.x>=dock.x && point.x<=dock.xMax && localView?.units!=null)
             {
                 string self=LocalId;
                 foreach(var unit in localView.units)
-                    if(unit.id==self)return !BuffBounds(dock,unit).Contains(point);
+                    if(unit.id==self)return !BuffBounds(dock,unit,AmmoHidden).Contains(point) && (AmmoHidden || !AmmoBounds(dock,unit).Contains(point));
             }
             return true;
         }
@@ -460,7 +463,7 @@ namespace AshLan
             if(!options.training)return;
             if(DockAction(Tool(count),"放置假人"))Aim("training176",0);
             if(DockAction(Tool(count+1),"升至 18 级"))Order(new BattleOrder{type="training176",action="level",value=18});
-            if(DockAction(Tool(count+2),WindowsDock?"+3000 龙门币":"+3000 金币"))Order(new BattleOrder{type="training176",action="gold",op="add",value=3000});
+            if(DockAction(Tool(count+2),"+3000 源石锭"))Order(new BattleOrder{type="training176",action="gold",op="add",value=3000});
             if(DockAction(Tool(count+3),"回复状态"))Order(new BattleOrder{type="training176",action="restore"});
         }
 
@@ -635,7 +638,7 @@ namespace AshLan
             }
 
             if(Event.current.type!=EventType.Repaint)return;
-            DrawBattleHints(dock,me,hero,recallButton,hint,BuffBounds(dock,me));
+            DrawBattleHints(dock,me,hero,recallButton,hint,BuffBounds(dock,me,AmmoHidden));
         }
 
         void DrawBattleHints(Rect dock,Unit me,ContentEntry hero,Rect recallButton,string hint,Rect buffs)
@@ -649,7 +652,11 @@ namespace AshLan
                 Glass(mode,BattleRed,4,1);
                 BattleLabel(mode,"仅敌方英雄",dockBadge,new Color32(255,201,190,255));
             }
+            Rect ammo=TouchInterface?default:DrawAmmoReadout(dock,me);
             bool buffHovered=DrawBuffStrip(buffs,me,hero,me?.recall?.t>0);
+            if(ammo.width>0)
+                buffs=buffs.width==0?ammo:Rect.MinMaxRect(Mathf.Min(buffs.x,ammo.x),Mathf.Min(buffs.y,ammo.y),
+                    Mathf.Max(buffs.xMax,ammo.xMax),Mathf.Max(buffs.yMax,ammo.yMax));
             if(!TouchInterface && new Rect(x,y,161,DockHeight).Contains(Event.current.mousePosition))
                 hint=SkillHint22(hero?.id);
             if(dockMenu && !TouchInterface && hint==null)
@@ -684,11 +691,17 @@ namespace AshLan
                 hint=Time.unscaledTime<cooldownTipUntil?cooldownTip:"信标    左键选择队友    Tab 战绩点选友方头像    Esc 取消";
             if(aiming==HexCast && hint==null)
                 hint=(battlefield?.IndicatorHint??"")+"    左键施放    右键或 Esc 取消";
+            if(aiming=="item160" && AimingWardP0 && hint==null)
+                hint=battlefield?.IndicatorHint??(TouchInterface?"选择布眼位置":"选择布眼位置    左键确认    Esc 取消");
             if(aiming=="item160" && hint==null && PcItems30)
                 hint=Time.unscaledTime<cooldownTipUntil?cooldownTip:AimMessage30();
             if(aiming!=null && hint==null)
                 hint=!TouchInterface?"左键施放    右键取消并移动    Esc 取消":
                     mobileTouches.CapturingSkill?"拖动瞄准":"点击目标";
+            if(AimedSummoner=="smite" && me?.gear30?.smiteP0>0 && !string.IsNullOrEmpty(hint) &&
+               hint!="松开取消")
+                hint+="    真伤 "+me.gear30.smiteP0+"    回复 "+me.gear30.healP0+
+                    "    打野 "+Mathf.Clamp(me.gear30.jungleP0,0,20)+"/20";
             if(me?.recall?.t>0 && me.alive && nativeRoom?.Reconnecting!=true)
             {
                 Glass(recallButton,DockMint,TouchInterface?100:4,2);

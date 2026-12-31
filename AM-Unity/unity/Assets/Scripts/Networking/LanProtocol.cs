@@ -33,7 +33,15 @@ namespace AshLan
     [Serializable] public class TeamSwitch { public bool A,E; }
     [Serializable] public class TrainingControls { public bool ai,minions,jungle; }
     [Serializable] public class TrainingView { public TrainingControls controls; }
-    [Serializable] public class TeamCost { public float A,E; public TeamSwitch aiEnabled159G; public HarvesterState harvester171; }
+    [Serializable] public class TeamCost
+    {
+        public float A,E,readyA,readyE,nextWaveIn;
+        public TeamSwitch aiEnabled159G;
+        public HarvesterState harvester171;
+        public QueuedReinforcements pending;
+    }
+    [Serializable] public class QueuedReinforcements { public ReinforcementOrder A,E; }
+    [Serializable] public class ReinforcementOrder { public int tier; }
     [Serializable] public class HarvesterState { public Grant A,E; }
     [Serializable] public class Grant { public bool available,affordable; public string grantId; }
     [Serializable] public class LogosField
@@ -57,7 +65,7 @@ namespace AshLan
     }
     [Serializable] public class AttackMotion188 { public string phase,target; public float startedAt,launchAt,endAt; public int id; }
     [Serializable] public class SkillMotionCast { public int slot; public float remaining,duration; }
-    [Serializable] public class SkillMotionState { public SkillMotionCast cast; }
+    [Serializable] public partial class SkillMotionState { public SkillMotionCast cast; }
     [Serializable] public partial class Charge { public int serial; }
     [Serializable] public partial class Viviana { public Charge rCharge; }
     [Serializable] public class SariaCharges { public int charges; }
@@ -112,9 +120,10 @@ namespace AshLan
     [Serializable] public partial class CombatEvent { public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
     [Serializable] public class TrialResult { public string winner,source,baseId,playerId; }
     [Serializable] public class TrialState { public string invalidated; public TrialResult completion; }
-    [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end; public int slot,i; public string id,team,owner,hero,kind; }
+    [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end,hp; public int slot,i; public string id,team,owner,hero,kind; }
     [Serializable] public partial class Snapshot
     {
+        public bool balanceP0,fieldHints2510;
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;
         public bool dukeCompleted234;

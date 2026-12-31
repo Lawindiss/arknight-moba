@@ -10,7 +10,7 @@ namespace AshLan
         public float x,z,radius,remaining,delayRemaining;
     }
     public partial class Snapshot { public GlowMark1516[] gdglowMarks1516; }
-    [Serializable] public sealed class MagallanState209 { public string mode; }
+    [Serializable] public sealed partial class MagallanState209 { public string mode; }
     public partial class Unit { public MagallanState209 trio209; }
 
     public partial class CombatEvent
@@ -362,7 +362,8 @@ namespace AshLan
                 {
                     bool path=e.type=="theresisQ" || e.type=="texas193" || e.type=="jian193";
                     if(path && e.fromPoint!=null)origin=new Vector2(e.fromPoint.x,e.fromPoint.z);
-                    else if(e.ox!=0 || e.oz!=0 || e.op250!=null && e.op250.Length>0)origin=new Vector2(e.ox,e.oz);
+                    // Centre of the map is a valid launch point. The owner has already moved on E/R.
+                    else if(e.type=="inesCast149" || e.ox!=0 || e.oz!=0 || e.op250!=null && e.op250.Length>0)origin=new Vector2(e.ox,e.oz);
                     if(path && e.toPoint!=null)target=new Vector2(e.toPoint.x,e.toPoint.z);
                 }
                 var direction=new Vector2(e.dirX,e.dirZ);

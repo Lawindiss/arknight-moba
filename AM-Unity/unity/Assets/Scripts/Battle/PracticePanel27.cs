@@ -196,7 +196,7 @@ namespace AshLan
             {
                 var cost=localView.cost;
                 float funds=ui.team=="A"?cost?.A??0:cost?.E??0;
-                Label(0,0,6,$"本人  Lv.{me.level}      龙门币  {me.gold:0}      {(ui.team=="A"?"蓝方":"红方")}费用  {funds:0} / {p.limits.teamCost}      可撤销  {p.undo}");
+                Label(0,0,6,$"本人  Lv.{me.level}      源石锭  {me.gold:0}      {(ui.team=="A"?"蓝方":"红方")}费用  {funds:0} / {p.limits.teamCost}      可撤销  {p.undo}");
                 PracticeField27(Cell(1,0,2),"等级",ref ui.level,2);
                 void Level(string value)=>PracticeSubmit27(PracticeCommand27.Amount("level",null,value,null,18));
                 if(TacticButton(Cell(1,2),"−1"))Level((me.level-1).ToString());
@@ -205,7 +205,7 @@ namespace AshLan
                 if(TacticButton(Cell(1,5),"18 级"))Level("18");
                 void Wallet(int row,string action,ref string text,string team,int limit)
                 {
-                    PracticeField27(Cell(row,0,2),action=="gold"?"龙门币":"费用",ref text,7);
+                    PracticeField27(Cell(row,0,2),action=="gold"?"源石锭":"费用",ref text,7);
                     string op=null;
                     if(TacticButton(Cell(row,2),"增加"))op="add";
                     if(TacticButton(Cell(row,3),"扣除"))op="subtract";
@@ -313,7 +313,7 @@ namespace AshLan
         {
             if(practiceUi27?.mini!=true || localView.practice27?.enabled!=true || !PracticeReady27 || dockMenu || largeMini)return default;
             var frame=battlefield.FrameReadout;
-            float y=Mathf.Max(mini.yMax+22,frame.yMax+4);
+            float y=Mathf.Max(Mathf.Max(mini.yMax+22,frame.yMax+4),ReinforcementBounds(mini,dock).yMax+4);
             var panel=new Rect(mini.x,y,192,63);
             return panel.yMax+8<=dock.y?panel:default;
         }

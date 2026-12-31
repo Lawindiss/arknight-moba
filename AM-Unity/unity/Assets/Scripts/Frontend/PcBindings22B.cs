@@ -240,8 +240,12 @@ namespace AshLan
         bool ToggleTactics53(bool overlay,bool escape,bool panelButton,System.Func<KeyCode,bool> pressed)
         {
             if(overlay || escape || panelButton || pcBlurred || cancelMovement || store || score || storeTextFocused ||
-               hexPanel || !PcBattle53 || !pressed(KeyCode.K) || !Plain53() ||
-               !FreeKey53(InputCaster(),'K'))return false;
+               hexPanel || !PcBattle53 || !Plain53())return false;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(localView?.cost!=null && pressed(KeyCode.L) && WaveShortcut)
+            {ToggleWaves();return true;}
+#endif
+            if(!pressed(KeyCode.K) || !FreeKey53(InputCaster(),'K'))return false;
             SwitchPanel(BattlePanel.Tactics);
             return true;
         }

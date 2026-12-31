@@ -5,15 +5,110 @@ namespace AshLan
 {
     public sealed partial class LanClient
     {
-        // Presentation labels from installCost in the frozen 2.5.4 rules.
-        // Affordability is informational. The existing order path checks cooldown,
-        // unlock time, pending waves, unit cap and team balance.
-        static readonly (int cost,string price,string name,string tag)[] TacticalWaves={
-            (50,"50","海嗣兵线","神经损伤"),
-            (100,"100","风情街兵线","混合推进"),
-            (200,"200","泥岩巨像兵线","重装攻坚"),
-            (500,"500","家族暗影灭迹人兵线","精英突击")
+        // The four reinforcement tiers are defined in installCost (lan-core.cjs).
+        static readonly (int price, int unlock, string name, string effect, string details)[] Reinforcements = {
+            (50, 0, "海嗣", "神经损伤", "每路 4 名 · 冷却 45 秒"),
+            (100, 0, "风情街", "混合推进", "每路 4 名 · 冷却 45 秒"),
+            (200, 360, "泥岩巨像", "重装攻坚", "每路 2 名 · 冷却 45 秒"),
+            (500, 600, "家族暗影灭迹人", "精英突击", "每路 3 名 · 冷却 90 秒")
         };
+        static readonly string[] wavePrices=System.Array.ConvertAll(Reinforcements,v=>v.price.ToString());
+        static readonly string FirstTierGoal=" / "+Reinforcements[0].price+" 费";
+        readonly struct ReinforcementState
+        {
+            public readonly int pool,queued,cooldown,departure;
+            public readonly bool paused;
+            public readonly float time;
+            public bool Ready=>!paused && queued==0 && cooldown==0;
+            public bool CanBuy(int i)=>Ready && time>=Reinforcements[i].unlock && pool>=Reinforcements[i].price;
+
+            public ReinforcementState(Snapshot view,bool blue)
+            {
+                var cost=view.cost;
+                time=view.time;
+                pool=(int)(blue?cost.A:cost.E);
+                queued=(blue?cost.pending?.A:cost.pending?.E)?.tier??0;
+                cooldown=Mathf.Max(0,Mathf.CeilToInt((blue?cost.readyA:cost.readyE)-time));
+                departure=Mathf.CeilToInt(cost.nextWaveIn);
+                paused=view.training176?.controls?.minions==false;
+            }
+        }
+
+        NumberCaption feeAmount,feeProgress,waveSeconds,feeCooldown;
+
+        bool WaveShortcut=>FreeKey53(InputCaster(),'L');
+        Rect ReinforcementBounds(Rect mini,Rect dock)
+        {
+            if(localView?.cost==null || TouchInterface || largeMini || playingReplay!=null ||
+               battlefield==null || !string.IsNullOrEmpty(localView.winner))return default;
+            bool clocks=battlefield.HasPitClockRow;
+            float y=mini.yMax+(clocks && mini.width>=98?21:4);
+            if(ShowFrameHud)
+            {
+                Rect fps=FrameHudBounds(mini,dock,clocks);
+                if(fps.x<mini.xMax)y=Mathf.Max(y,fps.yMax+4);
+            }
+            var r=new Rect(mini.x,y,Mathf.Clamp(mini.width,112,136),40);
+            if(r.yMax>dock.y-3 && r.xMax>dock.x)return default;
+            return r;
+        }
+
+        void ToggleWaves()
+        {
+            if(practiceUi27!=null)practiceUi27.advanced=false;
+            tacticsScroll=Vector2.zero;
+            SwitchPanel(BattlePanel.Tactics);
+        }
+
+        bool PressWaves(Rect bounds,Vector2 point,int button)
+        {
+            if(bounds.width<=0 || !bounds.Contains(point))return false;
+            if(button==0)ToggleWaves();
+            return true;
+        }
+        void DrawReinforcementButton(Rect r)
+        {
+            if(r.width<=0 || Event.current.type!=EventType.Repaint)return;
+            var state=new ReinforcementState(localView,options.team=="A");
+            bool ready=state.CanBuy(0);
+            bool hover=!TouchInterface && r.Contains(Event.current.mousePosition);
+            var accent=ready?BattleGold:DockMint;
+            Glass(r,hover?BattleHover:ready?CoolSelection:DockInk,6);
+            Glass(r,accent,6,1);
+            float mid=r.center.y;
+            var title=new Rect(r.x,r.y+1,r.width,mid-r.y);
+            if(WaveShortcut)
+            {
+                title.width-=20;
+                var key=new Rect(r.xMax-26,mid-8,17,17);
+                Glass(key,accent,3);
+                BattleLabel(key,"L",dockBadge,DockInk);
+            }
+            BattleLabel(title,"购买兵线",dockBadge,ready?BattleGold:Color.white);
+            string status=state.paused?"兵线暂停":state.queued>0?
+                (state.departure>0?waveSeconds.Get(state.departure,""," 秒后出兵"):"已排队"):
+                state.cooldown>0?feeCooldown.Get(state.cooldown,"冷却 "," 秒"):
+                ready?feeAmount.Get(state.pool,"全队 "," 费"):feeProgress.Get(state.pool,"",FirstTierGoal);
+            BattleLabel(new Rect(r.x,mid-1,title.width,r.yMax-mid-1),status,dockBadge,accent);
+            if(state.Ready)
+            {
+                var track=new Rect(r.x+6,r.yMax-2,r.width-12,2);
+                DeployFill(track,DockLine);
+                track.width*=Mathf.Clamp01((float)state.pool/Reinforcements[0].price);
+                DeployFill(track,accent);
+            }
+        }
+
+        string WaveNote(ReinforcementState state,int i)
+        {
+            if(state.paused)return "训练中兵线暂停";
+            if(state.queued>0)return state.queued==Reinforcements[i].price?"已排队，随下波出发":"已有增援排队";
+            if(state.cooldown>0)return feeCooldown.Get(state.cooldown,"冷却 "," 秒");
+            if(state.time<Reinforcements[i].unlock)return Reinforcements[i].unlock==360?"6 分钟解锁":"10 分钟解锁";
+            if(!state.CanBuy(i))return tacticNeed[i].Get(Reinforcements[i].price-state.pool,"还差 "," 点费用");
+            return Reinforcements[i].details;
+        }
+
         static readonly (string title,string action)[] TacticalTraining={
             ("撤销训练操作","undo"),("清除假人","clearDummies"),("刷新冷却","cooldowns"),
             ("返回泉水","fountain"),("重置伤害统计","resetStats"),("刷新野区","respawnJungle")
@@ -23,7 +118,7 @@ namespace AshLan
         };
         GUIStyle tacticFigure,tacticText,tacticLabel;
         NumberCaption tacticBalance,tacticPoints;
-        readonly NumberCaption[] tacticNeed=new NumberCaption[TacticalWaves.Length];
+        readonly NumberCaption[] tacticNeed=new NumberCaption[Reinforcements.Length];
 
         void DrawPrtsTactics(Unit me,float width,float height)
         {
@@ -82,12 +177,15 @@ namespace AshLan
             y=74;
             if(cost!=null)
             {
-                int balance=(int)(blue?cost.A:cost.E);
+                var waveState=new ReinforcementState(localView,blue);
+                int balance=waveState.pool;
                 DeployFill(new Rect(0,y,w,142),new Color32(33,38,43,255));
                 DeployFill(new Rect(0,y,3,43),BattleGold);
                 GUI.Label(new Rect(14,y,68,43),"队伍费用",tacticText);
                 BattleLabel(new Rect(83,y,90,43),tacticBalance.Get(balance),tacticFigure,BattleGold);
-                GUI.Label(new Rect(173,y,w-385,43),"增援将在下一波兵线出发时部署",prThin);
+                GUI.Label(new Rect(173,y,w-385,43),waveState.queued>0?
+                    (waveState.departure>0?waveSeconds.Get(waveState.departure,""," 秒后出兵"):"增援已排队"):
+                    "增援将在下一波兵线出发时部署",prThin);
                 if(cost.aiEnabled159G!=null)
                 {
                     bool enabled=TeamTacticalAi(cost.aiEnabled159G);
@@ -95,24 +193,24 @@ namespace AshLan
                         SetTeamTacticalAi(!enabled);
                 }
                 float pitch=(w-14)/4;
-                for(int i=0;i<TacticalWaves.Length;i++)
+                for(int i=0;i<Reinforcements.Length;i++)
                 {
-                    var wave=TacticalWaves[i];
+                    var wave=Reinforcements[i];
                     var card=new Rect(10+i*pitch,y+46,pitch-6,86);
-                    if(GUI.Button(card,GUIContent.none,GUIStyle.none))
-                        Order(new BattleOrder{type="cost",tier=wave.cost});
+                    if(waveState.CanBuy(i) && GUI.Button(card,GUIContent.none,GUIStyle.none))
+                        Order(new BattleOrder{type="cost",tier=wave.price});
                     if(Event.current.type!=EventType.Repaint)continue;
                     bool hover=card.Contains(Event.current.mousePosition);
-                    bool enough=balance>=wave.cost;
+                    bool enough=waveState.CanBuy(i);
                     DeployFill(card,hover?BattleHover:PrtsGrey);
                     if(hover)PrtsFrame(card,PrtsCyan);
-                    BattleLabel(new Rect(card.x+10,card.y+2,65,32),wave.price,tacticFigure,enough?BattleGold:PrtsPale);
-                    BattleLabel(new Rect(card.xMax-64,card.y+8,58,20),wave.tag,prTab,ScoreMuted);
+                    BattleLabel(new Rect(card.x+10,card.y+2,65,32),wavePrices[i],tacticFigure,enough?BattleGold:PrtsPale);
+                    BattleLabel(new Rect(card.xMax-64,card.y+8,58,20),wave.effect,prTab,ScoreMuted);
                     GUI.Label(new Rect(card.x+10,card.y+34,card.width-14,20),wave.name,tacticText);
                     BattleLabel(new Rect(card.x+10,card.y+55,card.width-14,19),
-                        enough?"费用充足":tacticNeed[i].Get(wave.cost-balance,"还差 "," 点费用"),prName,enough?BattleGold:ScoreMuted);
+                        WaveNote(waveState,i),prName,enough?BattleGold:ScoreMuted);
                     DeployFill(new Rect(card.x,card.yMax-3,card.width,3),PrtsBlack);
-                    DeployFill(new Rect(card.x,card.yMax-3,card.width*Mathf.Clamp01((float)balance/wave.cost),3),BattleGold);
+                    DeployFill(new Rect(card.x,card.yMax-3,card.width*Mathf.Clamp01((float)balance/wave.price),3),BattleGold);
                 }
                 y+=149;
                 for(int i=0;i<laneCount;i++)

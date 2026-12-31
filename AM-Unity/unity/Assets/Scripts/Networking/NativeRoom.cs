@@ -17,6 +17,7 @@ namespace AshLan
         public string type,player,team,hero,map,view,error,ticket,name;
         public bool unlocked,dukeTrialUnlocked,packedSnapshots,fixedTeams,hexMode,hexCapable;
         public int modeRevision;
+        public bool leaderRuleCapable,noLeaders,draftEnabled,notReady;
         // Local handshake result only. A packet cannot opt into map reuse.
         [NonSerialized] public bool resumed;
         [NonSerialized] internal Snapshot decoded;
@@ -74,7 +75,7 @@ namespace AshLan
             readonly object gate=new object();
             bool writing,closed;
             volatile Exception writeError;
-            public bool packedSnapshots,numbered,hexCapable;
+            public bool packedSnapshots,numbered,hexCapable,leaderRuleCapable;
             public bool resumingPlay;
             public float nextRecovery;
 
@@ -367,6 +368,9 @@ namespace AshLan
                     if((choice.hero=="theresis" && !choice.unlocked) || (choice.hero=="duke234" && !choice.dukeTrialUnlocked))
                         throw new InvalidOperationException("请先通过对应首领的试炼");
                     Map=choice.map;PlayerId="local";
+                    NoLeaders=choice.noLeaders && !trainingDuel;
+                    if(RoomLeaders.Excluded(NoLeaders,choice.hero))
+                        choice.hero=FreeOrdinaryHero(choice.team,null);
                     HexMode=choice.hexMode=CanUseHex && choice.hexMode;
                     FixedTeams=choice.scrim?.Length==10 && !choice.draft && !trainingDuel;
                     listener=new TcpListener(loopbackOnly?IPAddress.Loopback:IPAddress.Any,RoomPort);
@@ -409,7 +413,7 @@ namespace AshLan
                     var peer=new Peer(joining,this);
                     joining=null;connection=null;peers.Add(peer);
                     peer.Send(new RoomMessage {type=Reconnecting?"resume":"join",name=Reconnecting?null:guestName,
-                        map=trainingDuel?TrainingProtocol:null,hexCapable=!trainingDuel,
+                        map=trainingDuel?TrainingProtocol:null,hexCapable=!trainingDuel,leaderRuleCapable=!trainingDuel,
                         packedSnapshots=true,roomProtocol=NumberedProtocol,ticket=ticket,hero=choice.hero,team=choice.team,summons=choice.summons,unlocked=choice.unlocked,dukeTrialUnlocked=choice.dukeTrialUnlocked});
                 }
             }
@@ -472,7 +476,7 @@ namespace AshLan
                 if(m.type=="welcome")
                 {
                     if(Reconnecting && (m.player!=PlayerId || m.ticket!=ticket || m.map!=Map ||
-                        Playing && !trainingDuel && m.hexMode!=HexMode))
+                        Playing && !trainingDuel && (m.hexMode!=HexMode || m.noLeaders!=NoLeaders)))
                         throw new InvalidDataException("Room continuity lost");
                     p.numbered=m.roomProtocol>=NumberedProtocol;
                     p.resumingPlay=Reconnecting && Playing && !trainingDuel && p.numbered;
@@ -514,6 +518,12 @@ namespace AshLan
                 p.packedSnapshots=m.packedSnapshots;
                 p.numbered=m.packedSnapshots && m.roomProtocol>=NumberedProtocol;
                 p.hexCapable=p.numbered && m.hexCapable;
+                p.leaderRuleCapable=p.numbered && m.leaderRuleCapable;
+                if(NoLeaders && !p.leaderRuleCapable)
+                {
+                    p.Send(new RoomMessage{type="error",error="房主禁用了领袖，请使用支持此选项的新版客户端。"});
+                    return;
+                }
                 if(HexMode && !p.hexCapable)
                 {
                     p.Send(new RoomMessage{type="error",error="此房间已启用海克斯，请使用支持海克斯的客户端。"});
@@ -529,7 +539,7 @@ namespace AshLan
                     Welcome(p);
                     if(Playing)
                     {
-                        p.Send(new RoomMessage{type="start",map=Map,hexMode=HexMode,modeRevision=modeRevision,view=customMap});
+                        p.Send(new RoomMessage{type="start",map=Map,hexMode=HexMode,noLeaders=NoLeaders,leaderRuleCapable=true,draftEnabled=choice.draft,modeRevision=modeRevision,view=customMap});
                         RefreshRecipients();
                         var match=MatchForResume?.Invoke();
                         if(match!=null)PublishRestored(match,p);
@@ -541,6 +551,13 @@ namespace AshLan
                 }
                 if(m.type!="join" || Playing || Drafting)throw new InvalidDataException();
                 int capacity=Math.Max(1,catalog.maps.First(m=>m.id==Map).teamSize);
+                if(!FixedTeams && !trainingDuel && p.leaderRuleCapable && (m.team=="A" || m.team=="E"))
+                {
+                    // Two fresh clients often arrive with the same default side and operator.
+                    if(seats.Count(s=>s.team==m.team)>=capacity)m.team=m.team=="A"?"E":"A";
+                    if(RoomLeaders.Excluded(NoLeaders,m.hero) || seats.Any(s=>s.team==m.team && s.hero==m.hero))
+                        m.hero=FreeOrdinaryHero(m.team,null);
+                }
                 if(FixedTeams && (!Scrim.HasSeat(m.team,m.hero) || seats.Any(s=>s.hero==m.hero)))
                 {
                     p.Send(new RoomMessage{type="error",error="5v5 席位不符或已被占用，请离房后选择空闲位置。"});
@@ -568,25 +585,37 @@ namespace AshLan
                 }
                 return;
             }
+            bool editSeat=!Playing && !Drafting && p.leaderRuleCapable && m.type=="seat" && m.modeRevision==modeRevision;
             bool ready=!Playing && !Drafting && m.type=="ready" && (!p.hexCapable || m.modeRevision==modeRevision);
             bool draft=Drafting && !Playing && (m.type=="pick" || m.type=="confirm");
             bool order=Playing && m.type=="order" && m.order!=null && (AllowedOrders.Contains(m.order.type) || ValidHexOrder(m.order) ||
                 CompanionInput26.ValidOrder(m.order) ||
                 (m.order.type=="emote001" && m.order.id?.Length==1 && m.order.id[0]>='0' && m.order.id[0]<='5'));
-            if(!ready && !draft && !order)return;
+            if(!ready && !editSeat && !draft && !order)return;
             if(p.numbered)
             {
                 if(m.orderSequence<=lastOrders[p.id])return;
                 lastOrders[p.id]=m.orderSequence;
             }
-            if(ready){seats.Find(s=>s.id==p.id).ready=true;Lobby();return;}
+            if(editSeat)
+            {
+                var problem=EditRoomSeat(p.id,m.team,m.hero,m.summons);
+                if(problem!=null)p.Send(new RoomMessage{type="error",error=problem});
+                return;
+            }
+            if(draft && RoomLeaders.Excluded(NoLeaders,m.hero))
+            {
+                p.Send(new RoomMessage{type="error",error=RoomLeaders.Label});
+                return;
+            }
+            if(ready){seats.Find(s=>s.id==p.id).ready=!m.notReady;Lobby();return;}
             m.player=p.id;Received?.Invoke(m);
         }
 
         void Welcome(Peer peer)
         {
             peer.Send(new RoomMessage {
-                type="welcome",player=peer.id,map=Map,ticket=tickets[peer.id],fixedTeams=FixedTeams,hexMode=HexMode,modeRevision=modeRevision,
+                type="welcome",player=peer.id,map=Map,ticket=tickets[peer.id],fixedTeams=FixedTeams,hexMode=HexMode,noLeaders=NoLeaders,leaderRuleCapable=true,draftEnabled=choice.draft,modeRevision=modeRevision,
                 roomProtocol=peer.numbered?NumberedProtocol:0,
                 orderSequence=peer.numbered?lastOrders[peer.id]:0
             });
@@ -623,8 +652,8 @@ namespace AshLan
             peers[0].Send(action);
         }
         static readonly HashSet<string> Summoners=new HashSet<string>{"flash","heal","ghost","ignite","exhaust","smite","barrier"};
-        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","skill","talulahExtra","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
-        void Lobby(){if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,hexMode=HexMode,modeRevision=modeRevision});}
+        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","wardAttackP0","skill","talulahExtra","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
+        void Lobby(){if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,hexMode=HexMode,noLeaders=NoLeaders,leaderRuleCapable=true,draftEnabled=choice.draft,modeRevision=modeRevision});}
         // Reliable UI messages never enter the simulation's numbered command stream.
         static bool ValidMapPing(int kind,float x,float z)=>kind>=1 && kind<=3 &&
             float.IsFinite(x) && float.IsFinite(z);
@@ -653,11 +682,11 @@ namespace AshLan
             if(sender!=PlayerId && seats.Find(s=>s.id==PlayerId)?.team==team)Received?.Invoke(message);
         }
         void Broadcast(RoomMessage m){foreach(var p in peers)if(!Host || p.id!=null)p.Send(m);}
-        public void Ready()=>SendAction(new RoomMessage{type="ready",modeRevision=modeRevision});
-        public bool CanStart=>Host && !Playing && seats.TrueForAll(s=>s.ready);
+        public void Ready()=>SetReady(true);
+        public bool CanStart=>Host && !Playing && seats.TrueForAll(s=>s.ready && !RoomLeaders.Excluded(NoLeaders,s.hero));
         public void DraftState(string json){if(Host){Drafting=true;lastDraft=json;Broadcast(new RoomMessage{type="draft",view=json});}}
         public void DraftChoice(RoomMessage m){if(Drafting)SendAction(m);}
-        public void StartMatch(string customGeometry=null){if(!CanStart)throw new InvalidOperationException("Waiting for players");Playing=true;customMap=customGeometry;Broadcast(new RoomMessage{type="start",map=Map,hexMode=HexMode,modeRevision=modeRevision,view=customGeometry});RefreshRecipients();}
+        public void StartMatch(string customGeometry=null){if(!CanStart)throw new InvalidOperationException("Waiting for players");Playing=true;customMap=customGeometry;Broadcast(new RoomMessage{type="start",map=Map,hexMode=HexMode,noLeaders=NoLeaders,leaderRuleCapable=true,draftEnabled=choice.draft,modeRevision=modeRevision,view=customGeometry});RefreshRecipients();}
         public void Order(BattleOrder order){if(Playing)SendAction(new RoomMessage{type="order",order=order});}
         public void Publish(EmbeddedMatch match)
         {

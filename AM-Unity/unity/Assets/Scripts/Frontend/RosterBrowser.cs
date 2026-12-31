@@ -7,23 +7,101 @@ namespace AshLan
     public sealed partial class LanClient
     {
         const string RosterSearch = "deployment-operator-search";
-        static readonly string[] RosterRoles = { "全部", "先锋", "近卫", "重装", "狙击", "术师", "医疗", "辅助", "特种" };
-        static readonly Color RosterInk = new Color32(25,33,43,255);
-        static readonly Color RosterGold = new Color32(255,218,54,255);
-        static readonly Color RosterBlue = new Color32(35,81,231,255);
-        static readonly Color RosterSteel = new Color32(200,209,218,255);
-        static readonly Color RosterMuted = new Color32(92,105,119,255);
-
-        readonly List<ContentEntry> rosterMatches = new List<ContentEntry>(40);
+        static readonly string[] RosterRoles = { "全部", "战士", "重装", "狙击", "术师", "辅助", "特种", "先锋", "打野" };
+        readonly List<ContentEntry> rosterMatches = new List<ContentEntry>(48);
         ContentEntry[] rosterSource;
-        int rosterRole, appliedRole;
+        int rosterRole, appliedRole, rosterPage;
+        bool rosterNew, onlyAvailable, onlyFavorites;
+        bool[] blockedCards=Array.Empty<bool>();
+        string favoritePrefsKey="ash.roster.favorites";
+        HashSet<string> favorites;
+        HashSet<string> Favorites
+        {
+            get
+            {
+                if(favorites==null)
+                {
+                    favorites=new HashSet<string>(PlayerPrefs.GetString(favoritePrefsKey,"").Split(','));
+                    favorites.Remove("");
+                }
+                return favorites;
+            }
+        }
+
+        void ToggleFavorite(string id)
+        {
+            if(!Favorites.Remove(id))Favorites.Add(id);
+            PlayerPrefs.SetString(favoritePrefsKey,string.Join(",",Favorites));
+            PlayerPrefs.Save();
+            if(onlyFavorites)rosterSource=null;
+        }
+        float nextRosterWheel;
         string rosterQuery = "", appliedQuery;
-        GUIStyle rosterName, rosterSelected, rosterTag, rosterEdit, rosterHint, rosterThumb;
+        GUIStyle rosterName, rosterChosenName, rosterSelected, rosterTag, rosterEdit, rosterHint;
+        readonly Dictionary<string,string> shortRoles=new Dictionary<string,string>();
+        bool trackingRosterSwipe;
+        Vector2 rosterSwipeStart;
         int rosterSearchControl;
+        string inspectedHero;
+        string SelectedCard => draftView!=null?draftFocus:editingSeat?editHero:options.hero;
+        string ProfileId => inspectedHero??SelectedCard;
+
+        string CardBlock(ContentEntry hero)
+        {
+            if(draftView!=null)return IsDraftEligible(hero)?null:"不可选";
+            if(editingSeat && RoomLeaders.Excluded(nativeRoom?.NoLeaders??createWithoutLeaders,hero.id))return "本房禁用";
+
+            if(hero.unavailable)return hero.id=="theresis"||hero.id=="duke234"?"试炼解锁":"仅预览";
+            if(editingSeat)return EditConflict(hero.id)==null?null:"已占用";
+            return null;
+        }
+
+        // Looking at an operator in the collection does not change the
+        // deployment. Both the full portrait and the dossier use this label.
+        string ProfileStatus(ContentEntry hero)
+        {
+            if(draftView!=null)
+            {
+                if(draftView.phase=="confirm" || draftView.phase=="complete")return "已锁定";
+                return CardBlock(hero)??(draftView.phase=="ban"?"预选禁用":"预选干员");
+            }
+            if(editingSeat)return CardBlock(hero)??"席位预选";
+            if(hero.id=="amiya" && hero.unavailable)return "仅供预览";
+            if(hero.id=="weedy")return "仅供预览";
+            return CardBlock(hero)??(hero.id==options.hero?"当前出战":"档案预览");
+        }
+
+        void InspectCard(ContentEntry hero)
+        {
+            dossierScroll=Vector2.zero;
+            profileSection=profileSkill=profileForm=0;
+            notice="";
+            inspectedHero=hero.id;
+            if(CardBlock(hero)==null)PreviewSelection(hero.id);
+            else StopDraftVoice25B();
+            if(draftView!=null)draftFocus=hero.id;
+            else if(!BrowsingCollection && CardBlock(hero)==null)
+            {
+                if(editingSeat)editHero=hero.id;
+                else
+                {
+                    if(options.hero!=hero.id)options.scrim=null;
+                    options.hero=hero.id;
+                }
+            }
+            GUI.FocusControl(null);
+        }
 
         void ResetRosterBrowser()
         {
-            rosterRole = 0;starsOnly=false;rosterSource=null;
+            StopDraftVoice25B();
+            inspectedHero=null;
+            profileSection=profileSkill=profileForm=0;
+            dossierScroll=Vector2.zero;
+            rosterSource=null;
+            rosterRole = rosterPage = 0;
+            trackingRosterSwipe = false;
+            rosterNew = onlyAvailable = onlyFavorites = false;
             rosterQuery = "";
             selectScroll = Vector2.zero;
             // May also be called from a coroutine outside OnGUI.
@@ -32,26 +110,61 @@ namespace AshLan
             rosterSearchControl=0;
         }
 
-        // The 2.5.4 profession table assigns exactly one group per card.
-        static bool RosterHasRole(string role, int group) =>
-            group==0 || (group>0 && group<RosterRoles.Length && role==RosterRoles[group]);
+        // Roles are authored descriptions. Hybrid operators should appear in
+        // each applicable group, including both spellings of the caster role.
+        static bool RosterHasRole(string role, int group)
+        {
+            if(group == 0) return true;
+            if(string.IsNullOrEmpty(role)) return false;
+            switch(RosterRoles[group])
+            {
+                case "重装": return role.Contains("重装") || role.Contains("坦克");
+                case "狙击": return role.Contains("狙击") || role.Contains("射手");
+                case "战士": return role.Contains("战士") || role.Contains("近卫");
+                case "术师": return role.Contains("术师") || role.Contains("术士") ||
+                                   role.Contains("法师") || role.StartsWith("源石技艺 ·",StringComparison.Ordinal);
+                case "特种": return role.Contains("特种") || role.Contains("刺客");
+                default: return role.Contains(RosterRoles[group]);
+            }
+        }
 
         void FilterRoster(ContentEntry[] entries)
         {
-            if(rosterSource == entries && appliedQuery == rosterQuery && appliedRole == rosterRole) return;
+            // A ban, pick or seat change can alter availability without replacing the catalogue.
+            bool changed=false;
+            if(onlyAvailable)
+            {
+                if(blockedCards.Length!=entries.Length)blockedCards=new bool[entries.Length];
+                for(int n=0;n<entries.Length;n++)
+                {
+                    bool blocked=CardBlock(entries[n])!=null;
+                    if(blocked!=blockedCards[n])changed=true;
+                    blockedCards[n]=blocked;
+                }
+            }
+            if(rosterSource==entries && appliedQuery==rosterQuery && appliedRole==rosterRole)
+            {
+                if(!changed)return;
+            }
+            else rosterPage=0;
             rosterSource = entries;
             appliedRole = rosterRole;
             appliedQuery = rosterQuery;
-            string term = rosterQuery.Trim();
+            string term = rosterQuery.Trim().Replace(" ","").Replace("　","");
             rosterMatches.Clear();
             foreach(var hero in entries)
             {
-                if(starsOnly && !Starred(hero.id))continue;
-                if(!RosterHasRole(hero.role, rosterRole)) continue;
+                if(rosterNew && !hero.isNew || onlyFavorites && !Favorites.Contains(hero.id) ||
+                    onlyAvailable && CardBlock(hero)!=null)continue;
+                if(editingSeat && FixedEdit && !Scrim.HasSeat(editTeam,hero.id))continue;
+                if(!RosterHasRole(hero.role, rosterRole) && !RosterHasRole(hero.search,rosterRole))continue;
                 if(term.Length != 0 && (hero.name ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0 &&
                    (hero.id ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0 &&
-                   (hero.role ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0) continue;
-                rosterMatches.Add(hero);
+                   (hero.role ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0 &&
+                   (hero.search ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if(term.Length!=0 && (string.Equals(hero.name,term,StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(hero.id,term,StringComparison.OrdinalIgnoreCase)))rosterMatches.Insert(0,hero);
+                else rosterMatches.Add(hero);
             }
             selectScroll = Vector2.zero;
         }
@@ -67,23 +180,35 @@ namespace AshLan
                 return style;
             }
             rosterName = Centered(12,Color.white,true);
-            rosterSelected = Centered(12,RosterInk,true);
+            rosterChosenName = Centered(12,Ink,true);
+            rosterSelected = Centered(12,Signal,true);
             rosterTag = Centered(10,Color.white,true);
-            rosterEdit = DeployStyle(12,RosterInk);
+            rosterEdit = DeployStyle(12,Body);
             rosterEdit.wordWrap = false;
-            rosterEdit.focused.textColor = rosterEdit.hover.textColor = rosterEdit.active.textColor = RosterInk;
-            rosterHint = DeployStyle(11,RosterMuted);
+            rosterEdit.padding = new RectOffset(8,4,0,0);
+            rosterEdit.focused.textColor = rosterEdit.hover.textColor = rosterEdit.active.textColor = Body;
+            rosterHint = DeployStyle(11,Muted);
             rosterHint.wordWrap = false;
-            rosterThumb = new GUIStyle(GUIStyle.none);
         }
 
         void DrawRosterFilters(Rect area)
         {
-            float searchWidth = Mathf.Clamp(area.width*.18f, 64, 156);
-            float allowance=area.width<435?0:56;
-            var search = new Rect(area.xMax-searchWidth-(allowance>0?30:0),area.y,searchWidth,area.height);
+            float searchWidth = Mathf.Clamp(area.width*.25f, 94, 172);
+            var search = new Rect(area.xMax-searchWidth,area.y,searchWidth,area.height);
             var e = Event.current;
+            if(GUI.enabled && e.type==EventType.KeyDown && (e.control || e.command) && e.keyCode==KeyCode.F)
+            {
+                GUI.FocusControl(RosterSearch);
+                e.Use();
+            }
             bool focused=GUI.GetNameOfFocusedControl()==RosterSearch;
+            if(focused && e.type==EventType.KeyDown && (e.keyCode==KeyCode.Return || e.keyCode==KeyCode.KeypadEnter) &&
+                string.IsNullOrEmpty(Input.compositionString))
+            {
+                FilterRoster(frontCatalog.cards);
+                if(rosterMatches.Count>0 && rosterQuery.Trim().Length>0)InspectCard(rosterMatches[0]);
+                e.Use();
+            }
             if(focused && e.type==EventType.KeyDown && e.keyCode==KeyCode.Escape)
             {
                 rosterQuery="";
@@ -93,39 +218,53 @@ namespace AshLan
             if(focused && e.type==EventType.MouseDown && !search.Contains(e.mousePosition))
                 GUI.FocusControl(null);
 
-            float tabWidth=(area.width-searchWidth-6-allowance)/RosterRoles.Length;
-            int tabSize=tabWidth<31?9:10;
+            float tabWidth=(area.width-searchWidth-6)/RosterRoles.Length;
+            int tabSize=tabWidth<31?10:12;
             rosterName.fontSize=rosterSelected.fontSize=tabSize;
-            DeployFill(new Rect(area.x,area.y,area.width-searchWidth-6-allowance,area.height),RosterInk);
+            Glass(new Rect(area.x,area.y,area.width-searchWidth-6,area.height),Card,3);
             for(int i=0;i<RosterRoles.Length;i++)
             {
                 var tab = new Rect(area.x+i*tabWidth, area.y,tabWidth,area.height);
-                if(GUI.Button(tab,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Toggle);rosterRole=i;}
+                if(GUI.Button(tab,GUIContent.none,GUIStyle.none))
+                {
+                    rosterRole=i==rosterRole?0:i;
+                    if(i==0) { rosterQuery="";rosterNew=onlyAvailable=onlyFavorites=false;rosterSource=null; }
+                }
                 if(e.type!=EventType.Repaint)continue;
-                if(rosterRole==i){DeployFill(tab,Card);DeployFill(new Rect(tab.x,tab.yMax-2,tab.width,2),PrtsCyan);}
-                else if(tab.Contains(e.mousePosition))DeployFill(tab,RosterBlue);
+                if(rosterRole==i)
+                {
+                    Glass(tab,WarmSelection,3);
+                    DeployFill(new Rect(tab.x+5,tab.yMax-2,tab.width-10,2),Signal);
+                }
+                else if(!TouchInterface && tab.Contains(e.mousePosition))Glass(tab,Line,3);
                 GUI.Label(tab,RosterRoles[i],rosterRole==i?rosterSelected:rosterName);
             }
-            if(allowance>0)
+            Glass(search,Ink,3);
+            Glass(search,focused?DockMint:Line,3,1);
+            bool magnify=searchWidth>=122 && rosterQuery.Length==0 && !focused;
+            if(magnify)
             {
-                var star=new Rect(search.x-26,area.y,22,area.height);
-                if(GUI.Button(star,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Toggle);starsOnly=!starsOnly;rosterSource=null;}
-                if(e.type==EventType.Repaint)Star(star,starsOnly);
+                var center=new Vector2(search.x+12,search.center.y-1);
+                Glass(new Rect(center.x-5,center.y-5,10,10),Muted,6,1.4f);
+                TerminalLine(center+new Vector2(4,4),center+new Vector2(8,8),1.6f,Muted);
             }
-            DeployFill(search,Color.white);
-            DeployFill(new Rect(search.x,search.yMax-2,search.width,2),focused?RosterBlue:RosterSteel);
-            var input = new Rect(search.x+6,search.y,search.width-27,search.height-2);
+            // The placeholder and its magnifier are also part of the input.
+            var input=search;
+            if(rosterQuery.Length>0)input.width-=24;
             GUI.SetNextControlName(RosterSearch);
             rosterQuery=GUI.TextField(input,rosterQuery,30,rosterEdit);
             rosterSearchControl=GUI.GetNameOfFocusedControl()==RosterSearch?GUIUtility.keyboardControl:0;
             if(rosterQuery.Length==0)
             {
                 if(!focused && e.type==EventType.Repaint)
-                    GUI.Label(input,"搜索干员",rosterHint);
+                {
+                    input.xMin+=magnify?25:8;
+                    GUI.Label(input,searchWidth>=122?"姓名 / 拼音 / 职业":"搜索干员",rosterHint);
+                }
             }
             else
             {
-                var clear = new Rect(search.xMax-21,search.y,21,search.height);
+                var clear = new Rect(search.xMax-24,search.y,24,search.height);
                 if(GUI.Button(clear,GUIContent.none,GUIStyle.none))
                 {
                     rosterQuery="";
@@ -135,124 +274,190 @@ namespace AshLan
             }
         }
 
-        void DrawRosterBrowser(Rect area, MatchCatalog catalog)
+        void DrawRosterBrowser(Rect area, MatchCatalog catalog,bool gallery=false)
         {
             PrepareRosterStyles();
-            float bar=area.height<175?21:23;
+            float bar=30;
             DrawRosterFilters(new Rect(area.x,area.y,area.width,bar));
-            FilterRoster(catalog.heroes);
-            if(area.width>=435 && Event.current.type==EventType.Repaint)
-                GUI.Label(new Rect(area.xMax-30,area.y,30,bar),rosterMatches.Count+"/"+catalog.heroes.Length,prTag);
-            var view=new Rect(area.x,area.y+bar+6,area.width-10,Mathf.Max(1,area.height-bar-6));
+            FilterRoster(catalog.cards??catalog.heroes);
+            var view=new Rect(area.x,area.y+bar+6,area.width,Mathf.Max(1,area.height-bar-6));
+            // The collection has larger portrait cards. Draft and quick play
+            // keep a dense grid to minimize paging during a timed turn.
+            float gap=view.width>=620?7:5;
+            bool tall=(view.height-34)>.59f*view.width;
+            // At the minimum width a draft has two team rails. Six columns
+            // keep six-character names readable without shrinking a label to 8px.
+            int columns=gallery || tall || view.width<466?6:8;
+            int pageSize=gallery?18:24;
+            int pages=Mathf.Max(1,(rosterMatches.Count+pageSize-1)/pageSize);
+            var pager=new Rect(view.x,view.yMax-28,view.width,28);
+            view.height-=34;
+            DrawRosterPager(pager,view,pages);
             if(rosterMatches.Count==0)
             {
-                DeployFill(view,Color.white);
+                Glass(view,Card,4);
                 var reset=new Rect(view.center.x-54,view.center.y+2,108,24);
-                GUI.Label(new Rect(view.x,reset.y-28,view.width,25),"没有匹配的干员",rosterSelected);
-                if(GUI.Button(reset,GUIContent.none,GUIStyle.none)){UiSound(UiCue.Danger);ResetRosterBrowser();}
-                DeployFill(reset,RosterInk);
+                string empty=onlyFavorites && Favorites.Count==0?"还没有收藏，在干员档案上点击「收藏」":"没有匹配的干员";
+                GUI.Label(new Rect(view.x,reset.y-28,view.width,25),empty,rosterSelected);
+                if(GUI.Button(reset,GUIContent.none,GUIStyle.none))ResetRosterBrowser();
+                Glass(reset,CoolSelection,3);
                 GUI.Label(reset,"清空筛选",rosterName);
                 return;
             }
 
-            const float gap=5;
-            int columns=Mathf.Clamp(Mathf.FloorToInt((view.width+gap)/80),2,8);
+            int first=rosterPage*pageSize, end=Mathf.Min(first+pageSize,rosterMatches.Count);
+            // Keep the full page stable, give smaller result sets room to show
+            // faces and roles instead of leaving half the panel empty.
+            int count=end-first;
+            bool few=count<=4;
+            int rows=few?1:Mathf.Max(2,Mathf.CeilToInt((float)count/columns));
+            int minimum=few?Mathf.Max(3,Mathf.CeilToInt(view.width/170)):Mathf.Max(5,Mathf.CeilToInt(view.width/116));
+            columns=Mathf.Min(columns,Mathf.Max(minimum,Mathf.CeilToInt((float)count/rows)));
             float step=(view.width+gap)/columns;
-            float rows=Mathf.Max(1,Mathf.Round((view.height+gap)/step));
-            float stride=Mathf.Clamp((view.height+gap)/rows,Mathf.Max(62,step*.78f),step*1.24f);
-            float total=((rosterMatches.Count+columns-1)/columns)*stride-gap;
-            float max=Mathf.Max(0,total-view.height);
-            DeployScroll(view,max,ref selectScroll,1);
-            selectScroll.y=Mathf.Clamp(selectScroll.y,0,max);
-            if(max>0.1f)
-            {
-                var track=new Rect(view.xMax+1,view.y,9,view.height);
-                float thumb=Mathf.Min(track.height,Mathf.Max(18,track.height*track.height/total));
-                rosterThumb.fixedHeight=thumb;
-                selectScroll.y=GUI.VerticalSlider(track,selectScroll.y,0,max,GUIStyle.none,rosterThumb);
-                DeployFill(new Rect(track.x+4,track.y,2,view.height),RosterSteel);
-                DeployFill(new Rect(track.x+2,track.y+(track.height-thumb)*selectScroll.y/max,5,thumb),RosterInk);
-            }
-            selectScroll=GUI.BeginScrollView(view,selectScroll,new Rect(0,0,view.width,total),false,false,GUIStyle.none,GUIStyle.none);
-            for(int i=0;i<rosterMatches.Count;i++)
+            float stride=Mathf.Min(step*1.55f,(view.height+gap)/rows);
+            for(int i=first;i<end;i++)
             {
                 var hero=rosterMatches[i];
-                var r=new Rect(i%columns*step,i/columns*stride,step-gap,stride-gap);
-                // Register all controls in stable order even while dragging the list.
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none))
+                int pos=i-first;
+                var r=new Rect(view.x+pos%columns*step,view.y+pos/columns*stride,step-gap,stride-gap);
+                if(GUI.Button(r,GUIContent.none,GUIStyle.none))InspectCard(hero);
+                if(Event.current.type==EventType.Repaint)DrawRosterPortrait(r,hero);
+            }
+        }
+
+        void DrawRosterPager(Rect bar,Rect view,int pages)
+        {
+            var e=Event.current;
+            int delta=0;
+            if(TouchInterface && GUI.enabled && e.button==0)
+            {
+                if(e.type==EventType.MouseDown)
                 {
-                    if(hero.unavailable)
-                        notice=hero.id=="theresis"?"通关特雷西斯试炼后可部署":hero.id=="duke234"?"通关血魔大君试炼后可部署":"该干员未开放普通选人";
-                    else
+                    trackingRosterSwipe=pages>1 && view.Contains(e.mousePosition);
+                    rosterSwipeStart=e.mousePosition;
+                }
+                else if(trackingRosterSwipe && e.type==EventType.MouseUp)
+                {
+                    trackingRosterSwipe=false;
+                    var drag=e.mousePosition-rosterSwipeStart;
+                    if(Mathf.Abs(drag.x)>=36 && Mathf.Abs(drag.x)>Mathf.Abs(drag.y))
                     {
-                        UiSound(UiCue.Select);
-                        options.hero=hero.id;
-                        dossierScroll=Vector2.zero;
-                        notice="";
+                        // A horizontal swipe must not select the card under the release.
+                        GUIUtility.hotControl=0;
+                        if(Input.touchCount<2)delta=drag.x<0?1:-1;
+                        e.Use();
                     }
                 }
-                if(Event.current.type!=EventType.Repaint || !DeploymentRowVisible(r,selectScroll.y,view.height))continue;
-                DrawRosterPortrait(r,hero);
             }
-            GUI.EndScrollView();
+            if(GUI.enabled && pages>1 && e.type==EventType.ScrollWheel && view.Contains(e.mousePosition))
+            {
+                if(Time.unscaledTime>=nextRosterWheel && Mathf.Abs(e.delta.y)>.01f)
+                {
+                    delta=e.delta.y>0?1:-1;
+                    nextRosterWheel=Time.unscaledTime+.18f;
+                }
+                e.Use();
+            }
+            if(GUI.enabled && e.type==EventType.KeyDown && GUI.GetNameOfFocusedControl()!=RosterSearch &&
+                (e.keyCode==KeyCode.PageDown || e.keyCode==KeyCode.PageUp))
+            { delta=e.keyCode==KeyCode.PageDown?1:-1; e.Use(); }
+
+            bool Chip(Rect r,string label,bool active,bool disabled=false)
+            {
+                bool clicked=GUI.Button(r,GUIContent.none,GUIStyle.none);
+                if(Event.current.type==EventType.Repaint)
+                {
+                    bool over=!TouchInterface && !disabled && r.Contains(Event.current.mousePosition);
+                    Glass(r,active?WarmSelection:over?Line:disabled?Ink:Paper,3);
+                    if(active)Glass(r,Signal,3,1);
+                    var style=active?terminalCenter:disabled?depTab:depButton;
+                    GUI.Label(r,label,style);
+                }
+                return clicked && !disabled;
+            }
+            float button=Mathf.Min(85,(bar.width-106)/5);
+            if(Chip(new Rect(bar.x,bar.y,button,bar.height),"新干员",rosterNew))
+            { rosterNew=!rosterNew; rosterSource=null;onlyFavorites=false;rosterQuery="";rosterRole=0; }
+            if(Chip(new Rect(bar.x+button+4,bar.y,button,bar.height),"仅看可选",onlyAvailable))
+            { onlyAvailable=!onlyAvailable; rosterSource=null; }
+            if(Chip(new Rect(bar.x+2*button+8,bar.y,button,bar.height),"我的收藏",onlyFavorites))
+            { onlyFavorites=!onlyFavorites; rosterSource=null; rosterNew=false; rosterQuery=""; rosterRole=0; }
+            if(Chip(new Rect(bar.xMax-2*button-54,bar.y,button,bar.height),"上一页",false,rosterPage<=0))delta=-1;
+            if(Chip(new Rect(bar.xMax-button,bar.y,button,bar.height),"下一页",false,rosterPage+1>=pages))delta=1;
+            rosterPage=Mathf.Clamp(rosterPage+delta,0,pages-1);
+            if(e.type!=EventType.Repaint)return;
+            GUI.Label(new Rect(bar.xMax-button-54,bar.y,54,bar.height),(rosterPage+1)+" / "+pages,depButton);
+            GUI.Label(new Rect(bar.x+3*button+9,bar.y,bar.width-5*button-63,bar.height),rosterMatches.Count+" 名",depTab);
+        }
+
+        string CardRole(string role,float width)
+        {
+            return string.IsNullOrEmpty(role) || role.Length*10+2<=width?role:Profession(role);
+        }
+
+        // Roster.role contains the profession followed by specializations.
+        // Keep these descriptions intact on full dossiers and search results.
+        string Profession(string role)
+        {
+            if(string.IsNullOrEmpty(role))return "";
+            if(shortRoles.TryGetValue(role,out var brief))return brief;
+            int end=role.IndexOf(" · ",StringComparison.Ordinal);
+            if(end<0)end=role.IndexOf(" / ",StringComparison.Ordinal);
+            return shortRoles[role]=end>0?role.Substring(0,end):role;
         }
 
         void DrawRosterPortrait(Rect card, ContentEntry hero)
         {
-            bool chosen=hero.id==options.hero;
-            bool hover=!hero.unavailable && card.Contains(Event.current.mousePosition);
-            DeployFill(card,chosen?PrtsCyan:PrtsPale);
+            string block=CardBlock(hero);
+            bool chosen=hero.id==SelectedCard && block==null;
+            bool hover=SkyOver(card);
+            bool focused=hero.id==(draftView!=null?draftFocus:ProfileId) && !chosen;
+            bool highlight=chosen || hover || focused;
+            bool role=card.height>=116 && card.width>=96 && !string.IsNullOrEmpty(hero.role);
+            float h=role?35:card.height<65?17:21;
+            var caption=new Rect(card.x,card.yMax-h,card.width,h);
+            var image=new Rect(card.x,card.y,card.width,Mathf.Min(card.height,card.height-h+9));
+            bool pending=chosen && draftView!=null;
+            var frame=pending && draftView.phase=="ban"?BattleRed:chosen?Signal:focused?Frost:Body;
+            Glass(card,chosen?WarmSelection:HeaderBlue,3);
             var portrait=media?.Icon(hero.id);
-            if(Application.isMobilePlatform)
+            if(portrait!=null)GUI.DrawTexture(image,portrait,ScaleMode.ScaleAndCrop,true,0,Color.white,0,3);
+            if(block!=null)DeployFill(image,new Color32(6,15,25,(byte)(draftView!=null?161:73)));
+            // The name overlays a soft shade so wide tiles retain the face.
+            float shade=Mathf.Min(card.height,h+23);
+            Fade(new Rect(card.x,card.yMax-shade,card.width,shade),new Color32(4,10,19,255),true);
+            if(chosen)DeployFill(caption,frame);
+            else if(focused)DeployFill(caption,CoolSelection);
+            if(highlight)Glass(card,frame,3,chosen?2.2f:1.4f);
+            if(block!=null)
             {
-                if(portrait!=null)GUI.DrawTexture(card,portrait,ScaleMode.ScaleAndCrop);
-                PrtsShade(new Rect(card.x,card.y+card.height*.43f,card.width,card.height*.57f),PrtsBlack);
-                DeployFill(new Rect(card.x,card.yMax-11,card.width,11),PrtsBlack);
+                var mark=new Rect(image.x+1,image.y+1,Mathf.Min(image.width-2,block.Length*10+8),16);
+                Glass(mark,block=="已禁用"?LobbyRed:Ink,2);
+                GUI.Label(mark,block,rosterTag);
             }
-            else
+            else if(chosen || focused)
             {
-                // Native square portraits need the entire face. Keep both
-                // captions in their own strip, outside the picture.
-                var photo=new Rect(card.x,card.y,card.width,card.height-16);
-                if(portrait!=null)GUI.DrawTexture(photo,portrait,ScaleMode.ScaleToFit);
-                DeployFill(new Rect(card.x,photo.yMax,card.width,16),PrtsBlack);
+                var mark=new Rect(image.xMax-17,image.y,17,16);
+                Glass(mark,frame,2);
+                DrawMark(InsetBox(mark,2),pending?Mark.Target:focused?Mark.Eye:Mark.Check,Ink);
             }
-            var number=new Rect(card.x,card.y,14,10);
-            DeployFill(number,PrtsBlack);
-            GUI.Label(number,RosterOrdinal(hero.id).ToString("00"),prTiny);
-            if(hero.unavailable)
+            if(Favorites.Contains(hero.id))
             {
-                var mark=new Rect(card.xMax-49,card.y,49,11);
-                DeployFill(mark,PrtsBlack);
-                var prev=GUI.color;GUI.color=Signal;
-                GUI.Label(mark,hero.id=="theresis"||hero.id=="duke234"?"通关试炼解锁":"暂未开放",prTiny);
-                GUI.color=prev;
+                var flag=new Rect(card.x+2,caption.y-17,17,16);
+                Glass(flag,Ink,3);
+                GUI.Label(flag,"★",terminalCenter);
             }
-            if(chosen)
+            var style=chosen?rosterChosenName:rosterName;
+            int previousSize=style.fontSize;
+            style.fontSize=Mathf.Clamp(Mathf.FloorToInt((card.width-3)/Mathf.Max(1,hero.name.Length)),9,role?14:12);
+            if(role)caption.height=20;
+            GUI.Label(caption,hero.name,style);
+            if(role)
             {
-                DeployFill(new Rect(card.xMax-15,card.y,15,15),PrtsCyan);
-                var center=new Vector2(card.xMax-8,card.y+8);
-                // IMGUI scroll groups clip transformed lines in parent coordinates.
-                for(int j=0;j<4;j++)DeployFill(new Rect(center.x-4+j,center.y-1+j,1.7f,1.7f),Ink);
-                for(int j=0;j<6;j++)DeployFill(new Rect(center.x-1+j,center.y+2-j,1.7f,1.7f),Ink);
+                style.fontSize=10;
+                GUI.Label(new Rect(card.x+2,caption.yMax-1,card.width-4,15),CardRole(hero.role,card.width-4),style);
             }
-            var style=chosen?prAccent:prName;
-            if(!Application.isMobilePlatform)
-            {
-                float tag=card.width-hero.name.Length*8>=27?23:0;
-                style.fontSize=Mathf.Clamp(Mathf.FloorToInt((card.width-7-tag)/hero.name.Length),8,10);
-                GUI.Label(new Rect(card.x+4,card.yMax-16,card.width-6-tag,16),hero.name,style);
-                style.fontSize=chosen?10:11;
-                if(tag>0)GUI.Label(new Rect(card.xMax-tag,card.yMax-16,tag,16),hero.role,prThin);
-            }
-            else
-            {
-                style.fontSize=Mathf.Clamp(Mathf.FloorToInt((card.width-6)/hero.name.Length),8,10);
-                GUI.Label(new Rect(card.x+4,card.yMax-27,card.width-6,16),hero.name,style);
-                style.fontSize=chosen?10:11;
-                GUI.Label(new Rect(card.x+4,card.yMax-13,card.width-7,13),hero.role,prThin);
-            }
-            if(chosen||hover)PrtsFrame(card,PrtsCyan,chosen?1.8f:1);
+            style.fontSize=previousSize;
         }
     }
 }

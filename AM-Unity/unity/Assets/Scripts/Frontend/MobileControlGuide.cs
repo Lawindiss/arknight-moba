@@ -101,7 +101,11 @@ namespace AshLan
                 Glass(button, selected ? ControlAccent : DockEdge, 100, 1);
                 BattleLabel(button, SkillKeys[i].ToString(), dockTime, selected ? ControlInk : Color.white);
             }
-            if (lessonSlot >= 0) DrawTouchCancel(layout, lessonTouch);
+            if (lessonSlot >= 0)
+            {
+                DrawAimHandle(layout.Skill(lessonSlot),layout,lessonTouch);
+                DrawTouchCancel(layout, lessonTouch);
+            }
             var at = LessonOrigin(layout);
             var direction = lessonSlot >= 0 ? lessonTouch.CanCast(layout) ? lessonTouch.Delta : Vector2.zero :
                 fresh ? lessonAim : Vector2.zero;
@@ -165,7 +169,7 @@ namespace AshLan
             }
             Hint(0,"移动与普攻","按住普攻连打，拖动选敌，松手锁定。拖回中心可解锁。");
             Hint(1,"瞄准施法","轻点智能选敌，拖动手动瞄准。松手释放，拖到取消区可取消。");
-            Hint(2,"升级与购买","点技能图标上的 + 学习或升级。点金币打开商店，购物时对局继续。");
+            Hint(2,"升级与购买","点技能图标上的 + 学习或升级。点源石锭打开商店，购物时对局继续。");
             GUI.Label(new Rect(x,bottom-44,w-205,36),"编成页的「操作设置」可再次打开此页。",controlHelp);
             bool done = Button(new Rect(x+w-192,bottom-46,192,46), NeedsControlSetup ? "进入编成                 →" : "返回编成                 →", true);
             if (back)

@@ -99,6 +99,7 @@ namespace AshLan
             Vector2 cursor;
             if(training)area=TrainingPointerArea(out cursor);
             else area=DesktopBattleArea(out cursor);
+            cursor=CameraCursor(area,cursor,training?12:0);
             var mini=training?DuelMini(area):BattleMini(area);
             bool canPan=training ? !DuelAiming && (rulesDuel==null || !DuelHotbar(area).Contains(cursor))
                 : !dockMenu && aiming==null && WorldInput(area,cursor);
@@ -107,6 +108,14 @@ namespace AshLan
             UpdateCameraGesture(area,mini,cursor,Input.GetMouseButton(0),Input.GetMouseButtonDown(2),
                 Input.GetMouseButton(2),Input.GetKeyDown(follow) || Input.GetKey(follow),
                 canPan,Time.unscaledDeltaTime);
+        }
+
+        internal static Vector2 CameraCursor(Rect area,Vector2 cursor,float bottomInset=0)
+        {
+            // The training viewport leaves a 12-unit margin below the field.
+            if(cursor.y>=area.yMax && cursor.y<=area.yMax+bottomInset)
+                cursor.y=area.yMax-.01f;
+            return cursor;
         }
 
         void UpdateCameraGesture(Rect area,Rect mini,Vector2 cursor,bool left,bool middleDown,

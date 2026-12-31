@@ -26,7 +26,7 @@ namespace AshLan
         static bool DraftContains(string[] entries,string key) => entries!=null && Array.IndexOf(entries,key)>=0;
         bool IsDraftEligible(ContentEntry entry)
         {
-            if(entry==null || DraftContains(draftView.systemBans149x,entry.id))return false;
+            if(entry==null || RoomLeaders.Excluded(nativeRoom?.NoLeaders==true,entry.id) || DraftContains(draftView.systemBans149x,entry.id))return false;
             if(draftView.available!=null)return DraftContains(draftView.available,entry.id);
             return draftView.phase=="ban" || !entry.unavailable;
         }
@@ -167,7 +167,7 @@ namespace AshLan
             if(!DraftAudible25B || battlefield!=null || localView!=null)yield break;
             if(cue==null)
             {
-                if(ticket!=voiceGeneration21B || draftView==null || draftView.id!=voiceDraft21B)yield break;
+                if(ticket!=voiceGeneration21B || !CurrentSelectionSound)yield break;
             }
             else if(ticket!=cueGeneration25B || (draftView==null && cue!="finish" && cue!="cancel"))yield break;
             var wave=load.Result;
@@ -195,7 +195,8 @@ namespace AshLan
         {
             SyncDraftCues25B();
             if(voicePick21B==null && pendingLock21B==null)return;
-            if(!DraftAudible25B || draftView==null || draftView.id!=voiceDraft21B){StopDraftVoice25B();return;}
+            if(!DraftAudible25B || !CurrentSelectionSound){StopDraftVoice25B();return;}
+            if(voiceDraft21B==HallVoiceToken)return;
             if(draftSpeaker21B && draftSpeaker21B.clip)
             {
                 if(draftSpeaker21B.isPlaying)draftSpeaker21B.volume=DraftVoiceLevel25B;
@@ -377,7 +378,7 @@ namespace AshLan
                 {
                     bool banned=DraftContains(draftView.bans?.A,entry.id)||DraftContains(draftView.bans?.E,entry.id);
                     DeployFill(tile,new Color(.02f,.05f,.09f,.74f));
-                    GUI.Label(tile,banned?"禁用":entry.unavailable?"锁定":"已选",prTab);
+                    GUI.Label(tile,RoomLeaders.Excluded(nativeRoom?.NoLeaders==true,entry.id)?"房间禁用":banned?"禁用":entry.unavailable?"锁定":"已选",prTab);
                 }
             }
             GUI.EndScrollView();
@@ -475,7 +476,7 @@ namespace AshLan
             {
                 bool prior=GUI.enabled;
                 GUI.enabled=prior&&mineNow;
-                DrawDeploySupport(new Rect(x,height-100,center,53));
+                DrawDeploySupport(new Rect(x,height-100,center,53),options.summons);
                 GUI.enabled=prior;
             }
             else DraftGrid(new Rect(x,y+head+5,center,height-y-head-51),tone);

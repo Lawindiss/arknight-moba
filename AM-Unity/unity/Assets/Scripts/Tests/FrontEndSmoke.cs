@@ -140,6 +140,16 @@ namespace AshLan
             if (NeedsControlSetup || SavedControls != "ark") { FailSmoke("control scheme persistence"); yield break; }
             yield return null;
             yield return new WaitForEndOfFrame();
+#if UNITY_STANDALONE_WIN
+            // Capture first launch without acknowledging the notice for the player.
+            if(balanceShown258)
+            {
+                SaveFrontFrame(folder,"02-version-notice");
+                balanceShown258=false;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+            }
+#endif
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-migrationSmoke")>=0)
             {
                 var art=RequestPrts(options.hero);
@@ -162,7 +172,7 @@ namespace AshLan
             if (SavedControls != "lol" || ControlsOpen) { FailSmoke("touch lesson lost key choice"); yield break; }
             SaveControls("ark");
             Debug.Log("TOUCH_LESSON_PASS move, aim, release, cancel and saved preferences");
-            deploymentSetup=true;
+            Navigate(HallPage.Rules);
             yield return null;
             yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder,"05-options");
@@ -176,12 +186,12 @@ namespace AshLan
                 Application.Quit(0);
                 yield break;
             }
-            webSetup=true;
+            Navigate(HallPage.Squad);
             yield return null;
             yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder,"06-online");
             ReturnToTerminal();
-            if(terminalEntered || webSetup || deploymentSetup){FailSmoke("title return");yield break;}
+            if(terminalEntered || webSetup || hallPage!=HallPage.Home){FailSmoke("title return");yield break;}
             terminalRemember=false;
             EnterTerminal();
             if(PlayerPrefs.HasKey(terminalKey)){FailSmoke("quick entry not cleared");yield break;}

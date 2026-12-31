@@ -114,7 +114,7 @@ namespace AshLan
                 if(priceDue111!=due || priceFull111!=list || blocked!=blocked111)
                 {
                     priceDue111=due;priceFull111=list;blocked111=blocked;
-                    priceText111=due<list?"补差 "+due+"   抵扣 "+(list-due):"标价 "+list+" 龙门币";
+                    priceText111=due<list?"补差 "+due+"   抵扣 "+(list-due):"标价 "+list+" 源石锭";
                     if(blocked)priceText111+="  ·  受限";
                 }
                 BattleLabel(new Rect(x+36,y+19,col-36,17),

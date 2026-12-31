@@ -99,7 +99,7 @@ namespace AshLan
                     BattleLabel(new Rect(w*.198f,y,w*.088f,heading),"等级 / 状态",prTab,ScoreMuted);
                     BattleLabel(new Rect(w*.29f,y,w*.17f,heading),"击杀   /   阵亡   /   助攻",prTab,ScoreMuted);
                     BattleLabel(new Rect(w*.46f,y,w*.066f,heading),"补刀",prTab,ScoreMuted);
-                    BattleLabel(new Rect(w*.526f,y,w*.088f,heading),"龙门币",prTab,ScoreMuted);
+                    BattleLabel(new Rect(w*.526f,y,w*.088f,heading),"源石锭",prTab,ScoreMuted);
                     BattleLabel(new Rect(w*.614f,y,w*.09f,heading),"总经济",prTab,BattleGold);
                     BattleLabel(new Rect(w*.71f,y,w*.28f,heading),"携带装备",prTab,ScoreMuted);
                     y+=heading;

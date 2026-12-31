@@ -18,7 +18,7 @@ namespace AshLan
     [Serializable] class NamedClip { public string id,path; }
     [Serializable] class BattleAudioTable { public SoundProfile[] heroes; public NamedClip[] mlynar,jian,texas2,duke234; public string shieldPulse,medicalHeal,minionReward,monsterReward; }
     [Serializable] public class TimedAudioBuff { public float t; }
-    [Serializable] public partial class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue; }
+    [Serializable] public partial class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue,ines1; }
     [Serializable] public sealed class StatusBuff
     {
         public string key;
@@ -194,6 +194,14 @@ namespace AshLan
             Adopt();
         }
 #endif
+
+        public void QueueItemIcon(string key)
+        {
+            var path=IconPath(key);
+            if(string.IsNullOrEmpty(path) || icons.ContainsKey(path))return;
+            foreach(var pending in loadingIcons)if(pending.path==path)return;
+            loadingIcons.Add(new LoadingIcon{path=path,request=Resources.LoadAsync<Texture2D>(path)});
+        }
 
         public Texture2D VisibleIcon(string key)
         {

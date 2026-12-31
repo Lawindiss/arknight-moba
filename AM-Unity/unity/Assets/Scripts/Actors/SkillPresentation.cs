@@ -63,6 +63,7 @@ namespace AshLan
 
         public void PrepareOpening(string hero,SkillLibrary.OpeningData early=null)
         {
+            if(hero=="ines")PrepareInes();
 #if UNITY_STANDALONE_WIN
             PrepareTrio32(hero);
             PrepareFour(hero,true);
@@ -91,6 +92,7 @@ namespace AshLan
 
         public void Prepare(string hero,bool prime=false)
         {
+            if(hero=="ines")PrepareInes();
             library.Prepare(hero);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             PrepareInk124(hero);
@@ -231,6 +233,7 @@ namespace AshLan
                 clip=null; // the visible owner loop draws this once below
 #endif
             float length=Mathf.Max(cue.hit?.28f:.54f,clip?.duration??0);
+            if(cue.hero=="ines" && cue.slot!=2)length=cue.hit?.27f:.36f;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(inkSolo124)
             {
@@ -385,6 +388,7 @@ namespace AshLan
             }
 #endif
             SyncStrikes();
+            SyncInes();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             Receive117(pcItems117,previous);
 #endif
@@ -398,6 +402,8 @@ namespace AshLan
             foreach(var u in view.units??Array.Empty<Unit>())
             {
                 if(u==null || !u.alive)continue;
+                if((u.kind=="sentry" && u.role=="inesSentry") || (u.hero=="ines" && u.buffs?.ines1?.t>0))
+                    inesAnchors.Add(u);
                 if(u.eyjaSummon149f && u.kind=="summon" && (uint)u.eyjaSlot159F<2 && u.expires149f>view.time)
                 {
                     // A visible companion may be the only visible member of
@@ -466,6 +472,7 @@ namespace AshLan
 
         public void Animate(float elapsed)
         {
+            inesContacts.Clear();
 #if UNITY_STANDALONE_WIN
             contacts46.Clear();
 #endif
@@ -476,7 +483,7 @@ namespace AshLan
             if(snapshot==null)return;
             var shots=snapshot.flyingProjectiles195;
             var fields=snapshot.fields23;
-            if(strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
+            if(!inesActive && strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
 #if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
                 !hasInk124 && !running4 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
@@ -508,6 +515,7 @@ namespace AshLan
                 if(age>=0 && age<b.length)Play(b,age);
             }
             DrawStrikes(now);
+            if(inesActive)DrawInesWorld(now);
 #if UNITY_STANDALONE_WIN
             DrawUlpian(now);
             DrawRegent(now);
@@ -938,6 +946,7 @@ namespace AshLan
         void Play(Burst b,float age)
         {
             var cue=b.cue;
+            if(cue.hero=="ines" && cue.slot!=2){DrawInes(b,age);return;}
             var style=b.style;
 #if UNITY_STANDALONE_WIN
             if(TrioEvent32.Owns(cue)){DrawTrio32(cue,age,b.length);return;}
@@ -1005,6 +1014,8 @@ namespace AshLan
                 else DetailCast257(b,age,opacity);
             }
 #endif
+            if(cue.hero=="ines" && cue.slot==2 && cue.hit && tex!=null)
+                opacity*=InesReturn(b,at,age,opacity);
             bool texas=!cue.hit && cue.hero=="texas2";
             bool rain=texas && cue.slot==2 && Visible(cue.from)?.texas193?.rUntil>0;
             if(tex!=null && !rain)
@@ -1115,6 +1126,7 @@ namespace AshLan
 #endif
             ResetHex();
             strikes.Clear();
+            ResetInes();
             lastLaunch=0;
             lastShots=null;
             snapshot=null;
@@ -1132,6 +1144,10 @@ namespace AshLan
         {
             Reset();
             DisposeHex();
+            inesArt?.Dispose();
+            inesArt=null;
+            foreach(var disc in inesDiscs)disc.Dispose();
+            inesDiscs.Clear();
 #if UNITY_STANDALONE_WIN
             autumn?.Dispose();
             foreach(var bank in native19.Values)bank.Dispose();

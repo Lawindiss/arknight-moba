@@ -414,7 +414,8 @@ function ashBeginLayer92(options,standard92,entry103) {
         });
         if(players.some(p=>!seats.includes(p)))throw Error("Unavailable 5v5 seat");
     }
-    if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
+    ashCheckRoomHeroes(options,seats);
+  if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
     if(!options.trial)ashTowerHulls254(config);
     // Match constructs the offers at t=0, before the first snapshot.
     config.hex206={enabled:options.hexMode===true && !options.trial &&
@@ -422,7 +423,9 @@ function ashBeginLayer92(options,standard92,entry103) {
             entry103===ashContact87 && ashDuelHex108(options,config,seats))};
     hexTeams254.clear();
     if(entry103===ashContact87)ashSoloBalance123(config);
-    battle = new module.exports.Match(config,seats,{fillAI:!options.trial});
+    const nextBattle = new module.exports.Match(config,seats,{fillAI:!options.trial});
+  ashCheckRoomHeroes(options,nextBattle.players);
+  battle = nextBattle;
     ashObserveItems27(battle);
     previousDelta=null;
     walkGrid = ashCreateWalkGrid(battle,options.trial?battle.map.id:options.map);
@@ -731,6 +734,14 @@ function ashLocalUnit(u,units,side,now) {
     }
     if(teamShop && u.kind==='hero' && u.visible!==false) {
         if(u.healCd>0)row.healCd=u.healCd;
+      // Keep the numbers in sync with the skill implementation, including the 20-stack upgrade.
+      const actor=battle?.players?.find(p=>p.id===u.id);
+      if(actor?.summons?.includes('smite')){
+        if(!row.gear30)row.gear30={};
+        row.gear30.smiteP0=battle.itemSmiteDamage160(actor);
+        row.gear30.healP0=battle.itemSmiteHeal160(actor);
+        row.gear30.jungleP0=Math.max(0,u.equipment160?.jungle??actor.shop160?.jungle??0);
+      }
         if(u.hero==='exusiai')row.beacon1512=ashBeacon53(u);
         if(u.beaconIncoming1512)row.beaconIncoming1512={remaining:u.beaconIncoming1512.remaining};
         if(u.connected===false && !u.bot)row.blockBeacon53=true;
@@ -835,7 +846,11 @@ function ashLocalView(view,side) {
         flyingProjectiles195:ashShots(view.flyingProjectiles195), vivianaProjectiles196:view.vivianaProjectiles196,
         campTimers163:view.campTimers163,
         jungle163:jungle && {shots:jungle.shots,zones:jungle.zones,timers:jungle.timers},
-        cost:cost && {A:cost.A,E:cost.E,aiEnabled159G:cost.aiEnabled159G,harvester171:cost.harvester171},
+        fieldHints2510:true,
+    cost:cost && {A:cost.A,E:cost.E,readyA:cost.readyA,readyE:cost.readyE,
+      nextWaveIn:cost.nextWaveIn??0,pending:cost.pending && {
+        A:cost.pending.A && {tier:cost.pending.A.tier},E:cost.pending.E && {tier:cost.pending.E.tier}},
+      aiEnabled159G:cost.aiEnabled159G,harvester171:cost.harvester171},
         training176:view.training176 && {controls:view.training176.controls}, theresisTrial:view.theresisTrial,
         dukeChests234:view.dukeChests234&&{version:view.dukeChests234.version},
         trialMatch29,trialAward29,dukeCompleted234:trialAward29==='duke234'
@@ -1309,7 +1324,15 @@ function ashRemoteOrder({player,order}) {
         if(!me?.alive)return 'rejected';
         order={...order,x:me.x,z:me.z};
     }
-    if(order.type==='attack' && order.action==='cursorAttack') {
+    if(order.type==='wardAttackP0') {
+    const me=battle.players.find(p=>p.id===player && p.alive && !p.bot);
+    const ward=battle.wards160?.find(w=>w.id===order.target);
+    if(!me || !ward || ward.dead || !(ward.hp>0) || ward.end<=battle.t || ward.team===me.team ||
+       Math.hypot(ward.x-me.x,ward.z-me.z)>me.range || !battle.itemWardVisible160(me.team,ward))
+      return 'rejected';
+    order={type:'attack',p:{x:ward.x,z:ward.z}};
+  }
+  if(order.type==='attack' && order.action==='cursorAttack') {
         const me=battle.players.find(p=>p.id===player);
         if(!me || me.cd>1e-8 || me.attack188?.phase==='windup')return 'rejected';
         // A stale position must not turn an in-range attack into a chase.
@@ -1482,8 +1505,21 @@ function ashSetSoloLane110(input){
     if(current.id!==input.id || !current.remainingMs || !draft.setLane163('local',input.lane))return '';
     return JSON.stringify(draft.snapshot(now));
 }
+function ashRoomRestricted(options) {
+  return options.noLeaders===true && !options.trial && !!options.seats?.length;
+}
+function ashCheckRoomHeroes(options,roster) {
+  if(ashRoomRestricted(options) && roster.some(p=>p.hero==='theresis' || p.hero==='duke234'))
+    throw new Error('领袖角色不参与对局，请重新选择普通干员');
+}
 function ashStartDraft(options,soloLane110=false){
-    draft=createDraft149s({soloLane110,id:'unity-'+Date.now(),heroes:settings.heroes,teamSize:settings.maps17[options.map].map.teamSize,
+  // Filter before creating both the pick pool and the separate ban pool.
+  const heroes=ashRoomRestricted(options)?{...settings.heroes}:settings.heroes;
+  if(heroes!==settings.heroes) {
+    delete heroes.theresis;
+    delete heroes.duke234;
+  }
+    draft=createDraft149s({soloLane110,id:'unity-'+Date.now(),heroes,teamSize:settings.maps17[options.map].map.teamSize,
         fillAI:true,seats:options.seats?.length?options.seats:[{id:'local',name:'Player',team:options.team,
         hero:options.hero,summons:options.summons,theresisTrialUnlocked:options.unlocked,dukeTrialUnlocked:options.dukeTrialUnlocked===true}]});
     return JSON.stringify(draft.snapshot());

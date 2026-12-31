@@ -10,6 +10,12 @@ namespace AshLan
     [Serializable] public class ContentEntry
     {
         public string id, name, role, active, category, group, desc;
+        // Display text only. Swire's personal coins are a separate resource.
+        internal static string Currency(string text)=>text?.Replace("龙门币","源石锭").Replace("击杀金币","击杀源石锭");
+        [NonSerialized] public string search, art;
+        [NonSerialized] public bool isNew;
+        [NonSerialized] public ContentEntry[] forms;
+        [NonSerialized] public float nearlShieldP0;
         public bool unique;
         public string[] build;
         public int cost, teamSize;
@@ -18,13 +24,14 @@ namespace AshLan
         public string fourthDescription;
         public AimShape[] aim;
     }
-    [Serializable] public class MatchCatalog { public ContentEntry[] heroes, maps, items; }
+    [Serializable] public class MatchCatalog { public ContentEntry[] heroes, maps, items; [NonSerialized] public ContentEntry[] cards; }
     [Serializable] public class MatchOptions
     {
         public string map = "prts-duel149h", hero = "chen", team = "A";
         public string[] summons = {"flash","heal"};
         public bool training,trial,dukeTrial,dukeTrialUnlocked,unlocked,record,draft,grandSanctuary,hexMode;
         public Seat[] seats;
+        public bool noLeaders;
         public string[] scrim;
 #if UNITY_STANDALONE_WIN
         public string trialCode35;
@@ -152,6 +159,7 @@ namespace AshLan
                     if(contractsReady35)Call(null,TrialCore35.Source);
 #endif
                     Catalog=JsonUtility.FromJson<MatchCatalog>(CallUtf8("ashCatalog",config,config.Length));
+                    foreach(var item in Catalog.items)item.desc=ContentEntry.Currency(item.desc);
                     return true;
                 }
 #if UNITY_EDITOR

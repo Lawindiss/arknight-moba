@@ -81,12 +81,12 @@ namespace AshLan
             return labels;
         }
 
-        static Rect BuffBounds(Rect dock,Unit me)
+        static Rect BuffBounds(Rect dock,Unit me,bool hideAmmo=false)
         {
             int n=me?.alive==true?me.statusBuffs?.Length??0:0;
             if(n==0)return default;
             float h=BuffRow*((n+BuffColumns-1)/BuffColumns);
-            return new Rect(dock.x+6,dock.y-h,Mathf.Min(n,BuffColumns)*BuffStep-3,h-3);
+            return new Rect(dock.x+6,dock.y-h-(hideAmmo?0:AmmoBounds(dock,me).height),Mathf.Min(n,BuffColumns)*BuffStep-3,h-3);
         }
 
         static Rect BuffTile(Rect bounds,int i)

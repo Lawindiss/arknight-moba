@@ -634,6 +634,7 @@ namespace AshLan
                 return;
             }
             if(button==0 && ConfirmSuggestion(cursor))return;
+            if(button==0 && TryWardPressP0(area,cursor,true))return;
             if(!cancelledAim26 && CompanionPress26(button,area,cursor))return;
             battlefield.IssuePoint(area, cursor, options.team, aiming != null,
                 (point, unit) => ApplyBattlePress(button, point, unit), true, button == 1 || DesktopSamplesGround(),
@@ -645,6 +646,7 @@ namespace AshLan
             int button = Event.current.button;
             if ((uint)button > 1 || !ClaimDesktopPress(button, false, Time.frameCount)) return;
             if(button==0 && ConfirmSuggestion(Event.current.mousePosition))return;
+            if(button==0 && TryWardPressP0(DesktopBattleArea(out _),Event.current.mousePosition,true))return;
             if(CompanionPress26(button,DesktopBattleArea(out _),Event.current.mousePosition))return;
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(button==0 && PointPatient128(DesktopBattleArea(out _),Event.current.mousePosition,true))return;

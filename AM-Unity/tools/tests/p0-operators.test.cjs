@@ -10,7 +10,7 @@ const read = name => fs.readFileSync(path.join(__dirname,'../..',name),'utf8').r
 const local = name => read('unity/Assets/Resources/'+name);
 const client = name => read('unity/Assets/Scripts/'+name);
 const config = JSON.parse(local('Match/Config.bytes'));
-const spring = client('Battle/Skills/SpringRules125.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
+const spring = client('Battle/Skills/SpringRules.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
 const host = read('game/lan-server.cjs');
 const draft = host.slice(host.indexOf('const createDraft149s=function'),host.indexOf('/* DRAFT_PREVIEW149X server */'))
     .replaceAll("require('./lan-core.cjs').TheresisTrial",'module.exports.TheresisTrial');

@@ -10,7 +10,7 @@
 
 个人房号包含固定前缀 8、1 位游戏节点编号、5 位公网端口和 7 位随机数。房主用自己的樱花隧道完成回连验证后才能复制房号。PC 和安卓队员只连接内置列表里的国内节点，首次加入和重连均无需向普通中继查询地址。双方通过房号验证后才会发送游戏数据。无需打开「尝试 UDP 直连」。房号会透露该游戏隧道的公网端点，只发给信任的队友。
 
-打包 Windows 时执行 `BuildLanClient.TenWindows`，使用本机 .NET Framework 编译房主程序，并从房主电脑复制通过哈希校验的官方 frpc。请保留输出目录中的 `RoomRelay/AshRoomHost.exe` 和 `RoomRelay/frpc.exe`。不要把启动器账号配置、访问密钥或本机隧道 ID 放进安装包。安卓对应 `BuildLanClient.TenAndroid`。若官方调整免费游戏节点，同时更新 `AshRoomHost.cs` 和 `RoomPersonal.cs` 的节点列表。
+打包 Windows 时执行 `BuildLanClient.TenWindows`，使用本机 .NET Framework 编译房主程序，并从房主电脑复制通过哈希校验的官方 frpc。请保留输出目录中的 `RoomRelay/AshRoomHost.exe` 和 `RoomRelay/frpc.exe`。不要把启动器账号配置、访问密钥或本机隧道 ID 放进安装包。安卓对应 `BuildLanClient.TenAndroid`。若官方调整免费游戏节点，同时更新 `AshRoomHost.cs` 和 [RoomPersonal.cs](../../unity/Assets/Scripts/Networking/Transport/RoomPersonal.cs) 的节点列表。
 
 ## 旧版地址邀请脚本（新版不需要）
 

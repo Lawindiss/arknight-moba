@@ -264,6 +264,18 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 | 设置和公告 | [Settings](Assets/Scripts/Frontend/Settings) 包含偏好设置、键鼠方案、触控教学和按键编辑，[Notices](Assets/Scripts/Frontend/Notices) 包含平衡公告内容及阅读界面 |
 | 共用界面元素 | [Shared](Assets/Scripts/Frontend/Shared) 包含面板、图标、绘制工具和界面音效 |
 
+### Networking 子目录
+
+[Assets/Scripts/Networking](Assets/Scripts/Networking) 按联机流程分组。查找同一项操作时，可以从客户端入口追到房主侧的处理逻辑。
+
+| 需要排查的功能 | 目录 |
+| --- | --- |
+| 加入房间、准备与禁选 | [Client](Assets/Scripts/Networking/Client) 处理网页互通、席位操作和禁选流程 |
+| 房主处理与房间状态 | [Rooms](Assets/Scripts/Networking/Rooms) 管理连接、席位校验、房间监控和 C# 单挑会话 |
+| 消息格式与封包 | [Protocol](Assets/Scripts/Networking/Protocol) 定义对局数据结构，处理消息分帧和压缩 |
+| 客机画面与快照 | [Snapshots](Assets/Scripts/Networking/Snapshots) 负责快照队列、视图转换和增量还原 |
+| 直连与中继 | [Transport](Assets/Scripts/Networking/Transport) 处理 UDP 传输、直连和公网隧道 |
+
 ### 按现象找脚本和测试
 
 先记下平台、对局模式和复现步骤。联机问题还要注明发生在房主端还是客机端。下表列出排查起点，最后一列是可参考的测试。

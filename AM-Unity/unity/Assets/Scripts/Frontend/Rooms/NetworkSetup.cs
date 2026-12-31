@@ -172,7 +172,7 @@ namespace AshLan
             internetSetup=index==0;
             lanSetup=index==1;
             webSetup=index==2;
-            if(webSetup)
+            if(webSetup && hallDialog!=HallDialog.Network)
             {
                 options.scrim=null;
                 if(options.map.StartsWith("custom-",StringComparison.Ordinal))options.map="sanctuary-forest-185";
@@ -183,13 +183,16 @@ namespace AshLan
 
         string PastedField(Rect r,string value,string name,string placeholder,bool numbers)
         {
-            var input=new Rect(r.x,r.y,r.width-62,r.height);
+            bool terminal=hallDialog==HallDialog.Network;
+            var input=new Rect(r.x,r.y,r.width-(terminal?100:62),r.height);
             var e=Event.current;
             bool paste=GUI.enabled && e.type==EventType.KeyDown && e.keyCode==KeyCode.V &&
                 (e.control || e.command) && GUI.GetNameOfFocusedControl()==name;
             if(paste)e.Use();
-            string next=DeckInput(input,value,256,name);
-            if(DeployButton(new Rect(input.xMax+5,r.y,57,r.height),"粘贴") || paste)
+            string next=terminal?HallTextField(input,value,name):DeckInput(input,value,256,name);
+            bool clicked=terminal?HallChip(new Rect(input.xMax+8,r.y,92,r.height),"粘贴"):
+                DeployButton(new Rect(input.xMax+5,r.y,57,r.height),"粘贴");
+            if(clicked || paste)
             {
                 next=(GUIUtility.systemCopyBuffer??"").Trim();
                 if(next.Length>512){notice="邀请信息太长，请检查粘贴内容";return value;}
@@ -215,7 +218,10 @@ namespace AshLan
             }
             value=next;
             if(value.Length==0 && GUI.GetNameOfFocusedControl()!=name)
-                GUI.Label(new Rect(r.x+8,r.y,input.width-15,r.height),placeholder,depFine);
+            {
+                if(terminal)SkyText(InsetHorizontal(input,14),placeholder,19,HallGray,LeftText,false);
+                else GUI.Label(new Rect(r.x+8,r.y,input.width-15,r.height),placeholder,depFine);
+            }
             return numbers?CleanRoomCode(value):value;
         }
 

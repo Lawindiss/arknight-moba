@@ -154,7 +154,7 @@ namespace AshLan
                 case SettingsTab.Display:
                     if(SettingChoice(Row(0),"战斗特效","精简模式保留弹道、范围与锁定提示",
                         "标准","精简",LessFlash))ChooseEffects(!LessFlash);
-                    if(SettingToggle(Row(1),"大厅动态效果","大厅分隔线随时间缓慢移动",hallMotion))
+                    if(SettingToggle(Row(1),"大厅动态效果","开启大厅飘光与对战模式动态预览",hallMotion))
                     {
                         hallMotion=!hallMotion;
                         SaveHallFlag("motion",hallMotion);

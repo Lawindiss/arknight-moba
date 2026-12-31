@@ -164,7 +164,7 @@ namespace AshLan
             PrepareTerminalStyles();
             bool login=!preview && frontReady && !frontTransition;
             var screen=new Rect(0,0,width,height);
-            DrawPoster(screen,titlePortrait,true);
+            DrawPoster(screen,titlePortrait);
             var safe=MobileSafe(screen);
             float fit=Mathf.Min(safe.width/635,safe.height/423,1.6f);
             if(fit<=0)return;

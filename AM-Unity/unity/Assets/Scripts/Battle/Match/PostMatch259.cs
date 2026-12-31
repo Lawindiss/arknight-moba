@@ -388,6 +388,7 @@ namespace AshLan
         }
         void DrawMatch259()
         {
+            if(lobbyFolder!=null)PumpLobbySmokeInput();
             var d=result259;
             var ev=Event.current;
             if(ev.type==EventType.KeyDown)

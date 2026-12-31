@@ -167,6 +167,14 @@ namespace AshLan
                    string.Equals(hero.id,term,StringComparison.OrdinalIgnoreCase)))rosterMatches.Insert(0,hero);
                 else rosterMatches.Add(hero);
             }
+            // Pin only an explicitly confirmed shortlist. Searches, BP and
+            // room seat changes always retain their normal ordering.
+            if(hallRosterEdited && hallPage==HallPage.Pick && !editingSeat && draftView==null && term.Length==0)
+                for(int i=hallRoster.Count-1;i>=0;i--)
+                {
+                    var pin=RosterHero(hallRoster[i]);
+                    if(rosterMatches.Remove(pin))rosterMatches.Insert(0,pin);
+                }
             selectScroll = Vector2.zero;
         }
 
@@ -326,7 +334,9 @@ namespace AshLan
             }
         }
 
-        void DrawRosterPager(Rect bar,Rect view,int pages)
+        // The terminal's shortlist, equipment catalogue and full operator
+        // browser share swipe, scroll wheel and keyboard navigation.
+        int CardPageDelta(Rect view,int pages,string searchField)
         {
             var e=Event.current;
             int delta=0;
@@ -359,10 +369,15 @@ namespace AshLan
                 }
                 e.Use();
             }
-            if(GUI.enabled && e.type==EventType.KeyDown && GUI.GetNameOfFocusedControl()!=RosterSearch &&
+            if(GUI.enabled && e.type==EventType.KeyDown && GUI.GetNameOfFocusedControl()!=searchField &&
                 (e.keyCode==KeyCode.PageDown || e.keyCode==KeyCode.PageUp))
             { delta=e.keyCode==KeyCode.PageDown?1:-1; e.Use(); }
+            return delta;
+        }
 
+        void DrawRosterPager(Rect bar,Rect view,int pages)
+        {
+            int delta=CardPageDelta(view,pages,RosterSearch);
             bool Chip(Rect r,string label,bool active,bool disabled=false)
             {
                 bool clicked=GUI.Button(r,GUIContent.none,GUIStyle.none);
@@ -386,7 +401,7 @@ namespace AshLan
             if(Chip(new Rect(bar.xMax-2*button-54,bar.y,button,bar.height),"上一页",false,rosterPage<=0))delta=-1;
             if(Chip(new Rect(bar.xMax-button,bar.y,button,bar.height),"下一页",false,rosterPage+1>=pages))delta=1;
             rosterPage=Mathf.Clamp(rosterPage+delta,0,pages-1);
-            if(e.type!=EventType.Repaint)return;
+            if(Event.current.type!=EventType.Repaint)return;
             GUI.Label(new Rect(bar.xMax-button-54,bar.y,54,bar.height),(rosterPage+1)+" / "+pages,depButton);
             GUI.Label(new Rect(bar.x+3*button+9,bar.y,bar.width-5*button-63,bar.height),rosterMatches.Count+" 名",depTab);
         }

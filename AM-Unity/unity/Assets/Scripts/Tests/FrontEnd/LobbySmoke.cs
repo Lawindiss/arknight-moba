@@ -45,6 +45,7 @@ namespace AshLan
                 "record","motion","fixedStick","compactAim","fastPan"})
                 PlayerPrefs.DeleteKey(HallPref(field));
             PlayerPrefs.DeleteKey(autoEquipPrefsKey);
+            balanceChecked258=true; // Avoid reading or acknowledging the player’s announcement in a smoke run.
             terminalInitialized=false;
             terminalEntered=false;
             controlScheme="ark";
@@ -147,6 +148,7 @@ namespace AshLan
             }
 #endif
             if(Array.IndexOf(args,"-deviceRoomSmoke")>=0){yield return VerifyDeviceRoom();yield break;}
+            if(Array.IndexOf(args,"-terminalSmoke")>=0){yield return VerifyBattleTerminal();yield break;}
             if(Array.IndexOf(args,"-hallFlowSmoke")>=0){yield return VerifyHallBattle();yield break;}
             if(Array.IndexOf(args,"-menuToolsSmoke")>=0){yield return VerifyMenuTools();yield break;}
             if(Array.IndexOf(args,"-trainingExitSmoke")>=0){yield return VerifyTrainingExit();yield break;}
@@ -155,7 +157,8 @@ namespace AshLan
             if(Array.IndexOf(args,"-skillShowcase")>=0){yield return VerifySkillShowcase();yield break;}
             yield return LobbyShot("00-hall");
             var home=SmokeHallLayout();
-            yield return LobbyClick(home.solo);
+            yield return HallClick(home.Battle);
+            yield return HallClick(home.More);
             var screen=DesktopBattleArea(out _);
             float scale=Mathf.Min(1,screen.width/774,screen.height/457);
             float margin=MenuEdge(screen.width/scale);
@@ -267,7 +270,8 @@ namespace AshLan
             ResetRosterBrowser();
             yield return LobbyTap(edge+16,22);
             yield return LobbyTap(edge+16,22);
-            yield return LobbyClick(home.squad);
+            yield return HallClick(home.Mode(0));
+            yield return DialogClick(654,553);
             LobbyCheck(internetSetup,"pointer to online tab");
             yield return LobbyShot("05-public");
             invite="01234567";
@@ -303,7 +307,7 @@ namespace AshLan
             SaveSeat();
             LobbyCheck(options.hero=="chen" && options.team=="E" && options.summons[0]=="ignite","save config");
             yield return LobbyTap(edge+16,22);
-            yield return LobbyClick(home.solo);
+            yield return HallClick(home.More);
             yield return LobbyTap(width-edge-70,height-25);
             LobbyCheck(hallPage==HallPage.Rules,"open local rules");
             yield return LobbyShot("09-settings");
@@ -358,7 +362,11 @@ namespace AshLan
             yield return LobbyWait(()=>draftView==null && !smokePeer.Drafting && !nativeRoom.CanStart,"host BP cancel");
             smokePeer.Dispose();smokePeer=null;
             CloseLocal();
-            if(Array.IndexOf(args,"-lobbyOnly")>=0)yield break;
+            if(Array.IndexOf(args,"-lobbyOnly")>=0)
+            {
+                yield return VerifyHallRoomJoin();
+                yield break;
+            }
             yield return VerifyDuelRoom();
             yield return VerifyAmiyaPractice();
         }
@@ -367,7 +375,8 @@ namespace AshLan
         {
             yield return LobbyWait(()=>!initialSelection,"initial selection");
             options.team="A"; options.training=options.draft=options.record=false;
-            yield return LobbyClick(SmokeHallLayout().quick);
+            yield return HallClick(SmokeHallLayout().Battle);
+            yield return HallClick(SmokeHallLayout().Quick);
             LobbyCheck(frontTransition || localView!=null,"quick play");
             if(frontTransition)
             {

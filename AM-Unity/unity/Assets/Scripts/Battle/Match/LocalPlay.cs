@@ -474,7 +474,7 @@ namespace AshLan
             localView=view;
             battlefield.SyncProjected57(view,options.team,LocalId,null,room==null && nativeRoom==null && playingReplay==null);
 #if UNITY_STANDALONE_WIN
-            media.Play(view,LocalId,room==null && nativeRoom==null && playingReplay==null);
+            media.Play(view,LocalId,room==null && nativeRoom==null && playingReplay==null,battlefield.TerrainVisible);
             RecordTrial29(view);
             if(lastHit257)
             {

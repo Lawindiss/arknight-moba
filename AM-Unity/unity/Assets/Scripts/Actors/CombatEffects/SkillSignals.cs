@@ -16,6 +16,7 @@ namespace AshLan
         readonly List<Unit> liveCasts=new List<Unit>(10);
         readonly List<CombatEvent> accents=new List<CombatEvent>(32);
         int traceSequence,traceCount;
+        internal Func<float,float,WorldEffect[],bool> TerrainVisible;
         WorldEffect[] visibleSmoke;
         const int MaxAccents=36;
         const float CutDuration=.165f;
@@ -97,6 +98,7 @@ namespace AshLan
             if(!string.IsNullOrEmpty(e.to) && Visible(e.to)==null)return false;
             if((e.type=="cqbw1514" || e.type=="swire158") && caster.team!=team)
             {
+                if(TerrainVisible!=null && snapshot.vision!=null)return TerrainVisible(e.x,e.z,snapshot.vision);
                 foreach(var source in snapshot.vision??Array.Empty<WorldEffect>())
                     if(source!=null && Vector2.SqrMagnitude(new Vector2(e.x-source.x,e.z-source.z))<=source.r*source.r)
                         return true;

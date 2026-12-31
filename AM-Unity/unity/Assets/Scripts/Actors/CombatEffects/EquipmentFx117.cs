@@ -82,6 +82,7 @@ namespace AshLan
                 row.actor=null;
                 if(!Good117(e.x,e.z)) return false;
                 if(field && from.id==seat117)return true;
+                if(TerrainVisible!=null)return snapshot.vision!=null && TerrainVisible(e.x,e.z,snapshot.vision);
                 foreach(var v in snapshot.vision??Array.Empty<WorldEffect>())
                 {
                     if(v==null || !(v.r>=0 && v.r<1024))continue;

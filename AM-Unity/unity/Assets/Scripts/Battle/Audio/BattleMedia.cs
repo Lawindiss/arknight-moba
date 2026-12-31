@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using GroundSight=System.Func<float,float,AshLan.WorldEffect[],bool>;
 
 namespace AshLan
 {
@@ -375,7 +376,7 @@ namespace AshLan
         // Keep the old six-item limit independent of combat channels and their priority rules.
         readonly ItemVoice[] itemVoices=new ItemVoice[6];
 
-        bool ItemVisible(Snapshot view,CombatEvent e,bool starting)
+        bool ItemVisible(Snapshot view,CombatEvent e,bool starting,GroundSight sight)
         {
             if(string.IsNullOrEmpty(e.from) || !units.TryGetValue(e.from,out var owner) || owner.kind!="hero")return false;
             bool area=e.kind=="redemption" || e.kind=="healArea";
@@ -386,6 +387,7 @@ namespace AshLan
                 if(e.kind=="gunblade" ? target.team==owner.team : target.team!=owner.team)return false;
             }
             if(!area && e.kind!="supportWard" || area && owner==listener)return true;
+            if(sight!=null)return view.vision!=null && sight(e.x,e.z,view.vision);
             foreach(var circle in view.vision??Array.Empty<WorldEffect>())
             {
                 if(circle==null || !(circle.r>=0))continue;
@@ -395,13 +397,13 @@ namespace AshLan
             return false;
         }
 
-        void RefreshItems(Snapshot view)
+        void RefreshItems(Snapshot view,GroundSight sight=null)
         {
             double now=AudioSettings.dspTime;
             foreach(var v in itemVoices)
             {
                 if(v==null || v.outcome==null)continue;
-                if(view==null || now>=v.end || !ItemVisible(view,v.outcome,false))
+                if(view==null || now>=v.end || !ItemVisible(view,v.outcome,false,sight))
                 {
                     v.channel.Stop();
                     v.channel.clip=null;
@@ -412,12 +414,12 @@ namespace AshLan
             }
         }
 
-        void PlayItem(Snapshot view,CombatEvent e)
+        void PlayItem(Snapshot view,CombatEvent e,GroundSight sight)
         {
             if(!e.equip212 || e.silent)return;
             var skin=EquipmentSkin(e.kind);
             float age=clock-e.time;
-            if(skin.path==null || !(age>-.1f && age<.85f && age<skin.life) || !ItemVisible(view,e,true))return;
+            if(skin.path==null || !(age>-.1f && age<.85f && age<skin.life) || !ItemVisible(view,e,true,sight))return;
             bool ownCast=e.kind=="redemption" && e.from==listener.id;
             float dx=listener.x-e.x,dz=listener.z-e.z;
             float distance=Mathf.Sqrt(dx*dx+dz*dz);
@@ -447,7 +449,7 @@ namespace AshLan
 
         public void Play(Snapshot snapshot,string self)=>Play(snapshot,self,false);
 
-        internal void Play(Snapshot snapshot,string self,bool offlineItems)
+        internal void Play(Snapshot snapshot,string self,bool offlineItems,GroundSight sight=null)
 #else
         public void Play(Snapshot snapshot,string self)
 #endif
@@ -464,7 +466,7 @@ namespace AshLan
             RetireBattleCues(snapshot);
             bool items=offlineItems && BattleLevel>0 && listener?.id=="local" &&
                        listener.kind=="hero" && string.IsNullOrEmpty(snapshot.winner);
-            RefreshItems(items?snapshot:null);
+            RefreshItems(items?snapshot:null,sight);
             PruneStages91(items);
             #endif
             while(pairTimes.Count>0 && clock-pairTimes.Peek().Item4>1.5f)pairs.Remove(pairTimes.Dequeue());
@@ -476,7 +478,7 @@ namespace AshLan
                 // Consume the packet while muted so re-enabling never replays history.
                 if(BattleLevel<=0)continue;
                 #if UNITY_STANDALONE_WIN
-                if(items && e.type=="equipment160"){PlayItem(snapshot,e);continue;}
+                if(items && e.type=="equipment160"){PlayItem(snapshot,e,sight);continue;}
                 #endif
                 if(clock-e.time>.7f)continue;
                 units.TryGetValue(e.from??"",out var actor);

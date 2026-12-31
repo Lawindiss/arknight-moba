@@ -544,8 +544,8 @@ function ashBegin(options,step=.05,entry103=null) {
     }
     // The local renderer deserializes MapData only. Keep full gameplay geometry
     // on the VM for navigation, recording, remote seats and map editing.
-    const {id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}=battle.map;
-    return JSON.stringify({map:{id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}});
+    const {id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,sightWalls,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}=battle.map;
+    return JSON.stringify({map:{id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,sightWalls,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}});
 }
 // An enemy can see a star caster while its owner is in fog. Never use the
 // public roster or another frame to identify the hidden hero.

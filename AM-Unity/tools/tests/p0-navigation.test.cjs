@@ -67,6 +67,115 @@ test('arena cover is playable, immutable at source and exported at the real inte
  assert.ok(covered>18000&&blocked>6000);
 });
 
+test('terrain sight clips both teams at permanent walls, including detectors, but not tower plinths',()=>{
+ for(const [id,x,z] of [[forest,2,36],[arena,8,2]]){
+  const {m,api,deployed}=begin(id);
+  assert.deepEqual(deployed.sightWalls,m.map.sightWalls);
+  assert.equal(deployed.sightWalls.length,id===forest?36:70);
+  for(const tower of m.units.filter(u=>u.kind==='tower')){
+   const hull=api.core.Match.towerHull255(m.nav,tower);
+   assert.ok(!deployed.sightWalls.includes(hull.id));
+   assert.ok(m.visible('A',tower,[]));
+  }
+  const eye={x,z,r:26,detectR:26},target={x:x+8,z,team:'E',kind:'hero'};
+  assert.ok([eye,target].every(t=>m.nav.walkClear24(t.x,t.z)&&!api.BRUSH9.at(m.map,t)));
+  assert.ok(!m.visible('A',target,[eye]));
+  assert.ok(!m.visible('E',{...eye,team:'A'},[{...target,r:26}]));
+  assert.ok(m.visible('A',target,[eye,{x:x+9,z,r:2}]));
+  assert.ok(m.visible('A',{...target,revealed:{A:12}},[eye]));
+  const hiddenWard={...target,id:'ward160-1',kind:'supportWard',hp:3,end:100};
+  m.visionSources=()=>[eye];
+  assert.equal(m.itemWardVisible160('A',hiddenWard),false);
+ }
+});
+
+test('terrain contour follows clear lanes in both directions and survives team packets and replay',()=>{
+ for(const id of [forest,arena]){
+  const {m,api}=begin(id,false,false,true);
+  const me=m.players[0],other=m.players[5];
+  m.t=10;
+  Object.assign(me,{x:23,z:23});
+  Object.assign(other,{x:23,z:23});
+  const source=rows=>rows.find(v=>v.kind==='hero'&&v.x===23&&v.z===23);
+  const eye=source(m.visionSources('A')),radii=eye.sightRadii.slice();
+  assert.equal(radii.length,32);
+  assert.ok(radii.every(r=>Number.isInteger(r)&&r>=130&&r<=323));
+  assert.ok(radii[4]>=300 && radii[20]>=300 && Math.max(...radii)>2*Math.min(...radii));
+  if(id===forest)assert.ok(radii[29]>radii[26]+60 && radii[29]>radii[31]+60,'side path opens independently');
+  assert.deepEqual(source(m.visionSources('E')).sightRadii,radii);
+  const clear=(bearing,expected)=>{
+   const angle=bearing*Math.PI/16;
+   const target={x:23+26*Math.cos(angle),z:23+26*Math.sin(angle),kind:'minion',team:'E',alive:true};
+   assert.ok(m.nav.walkClear24(target.x,target.z));
+   assert.ok(m.visible('A',target,[{...eye,r:30,sightRadii:null}]),'fixture is unobstructed');
+   assert.equal(m.visible('A',target,[eye]),expected);
+  };
+  clear(4,true);
+  clear(20,true);
+  clear(id===forest?28:8,false);
+  me.face*=-1;
+  assert.deepEqual(source(m.visionSources('A')).sightRadii,radii);
+  for(const compact of [false,true]){
+   const view=JSON.parse(api.ashRoomView({team:'A',compact}));
+   assert.deepEqual(source(view.vision).sightRadii,radii);
+  }
+  m.captureReplay165(true);
+  m.t=11;
+  me.x=me.z=0;
+  assert.notDeepEqual(m.visionSources('A').find(v=>v.kind==='hero'&&v.x===0&&v.z===0).sightRadii,radii);
+  assert.deepEqual(eye.sightRadii,radii);
+  const meta=JSON.parse(api.ashFinishReplay());
+  api.ashOpenReplay(meta);
+  api.ashReadChunk(JSON.parse(api.ashDrainReplay()));
+  const play=JSON.parse(api.ashReplayFrame({time:10,previous:-1,team:'A'}));
+  assert.deepEqual(source(play.vision).sightRadii,radii);
+ }
+});
+
+test('sanctuary brush blocks the ground behind it, permits looking out and respects detection reach',()=>{
+ const {m,api}=begin(forest);
+ for(const sign of [-1,1]){
+  const point=k=>({x:-k*sign,z:k*sign,r:26,team:'E',kind:'hero'});
+  const eye=point(9),inside=point(16),far=point(21);
+  assert.ok(!api.BRUSH9.at(m.map,eye)&&api.BRUSH9.at(m.map,inside)&&!api.BRUSH9.at(m.map,far));
+  assert.equal(m.visible('A',inside,[eye]),false);
+  assert.equal(m.visible('A',far,[eye]),false);
+  assert.ok(m.visible('A',point(17),[inside])&&m.visible('A',far,[inside])&&m.visible('A',eye,[inside]));
+  eye.detectR=14;
+  assert.ok(m.visible('A',inside,[eye])&&!m.visible('A',far,[eye]));
+  assert.ok(m.visible('A',far,[eye,inside]));
+  assert.ok(!m.visible('A',far,[{...inside,r:6}]));
+ }
+});
+
+test('sanctuary wall hides a target from attacks, both guest views and replay until a ward sees it',()=>{
+ const lineup=['typhon',...heroes.slice(1)];
+ const {m,api}=begin(forest,false,false,true,lineup);
+ const [me,,,,,enemy]=m.players;
+ m.t=10;
+ Object.assign(me,{x:2,z:36});Object.assign(enemy,{x:10,z:36});
+ const attack=()=>api.ashRemoteOrder({player:me.id,order:{type:'attack',action:'cursorAttack',
+  target:enemy.id,p:{x:enemy.x,z:enemy.z}}});
+ const seen=view=>view.units.some(u=>u.id===enemy.id);
+ const packet=(team,compact)=>JSON.parse(api.ashRoomView({team,compact}));
+ assert.ok(distance(me,enemy)<me.range&&!m.enemies(me,me.range).includes(enemy));
+ assert.equal(attack(),'rejected');
+ for(const compact of [false,true]){
+  assert.ok(!seen(packet('A',compact)));
+  assert.ok(seen(packet('E',compact)));
+ }
+ m.captureReplay165(true);
+ m.t=11;
+ m.wards160=[{id:'ward160-1',team:'A',kind:'farWard',x:11,z:36,hp:1,r:12,end:100,owner:me.id}];
+ assert.equal(attack(),'ok');
+ for(const compact of [false,true])assert.ok(seen(packet('A',compact)));
+ const meta=JSON.parse(api.ashFinishReplay());
+ assert.deepEqual(JSON.parse(api.ashOpenReplay(meta)).map.sightWalls,m.map.sightWalls);
+ api.ashReadChunk(JSON.parse(api.ashDrainReplay()));
+ const play=(time,team)=>JSON.parse(api.ashReplayFrame({time,previous:-1,team}));
+ assert.ok(!seen(play(10,'A'))&&seen(play(10,'all'))&&seen(play(11,'A')));
+});
+
 const links=[["towerE4","sr-wall-074"],["towerE5","sr-wall-050"],["towerA4","sr-wall-016"],["towerA5","sr-wall-039"]];
 function closest(A,B){
  let best={d:Infinity};

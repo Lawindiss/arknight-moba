@@ -64,6 +64,14 @@ namespace AshLan
             renderer.sortingOrder=-28000; // After the flat floor, before targeting, units and skills.
         }
 
+        internal void SetDeckBounds(float side,float along)
+        {
+            var uv=particles.GetVector("_MapUV");
+            uv.z=side;
+            uv.w=along;
+            particles.SetVector("_MapUV",uv);
+        }
+
         internal void SetTime(float seconds)
         {
             if(seconds==lastTime)return;

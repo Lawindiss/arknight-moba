@@ -65,6 +65,7 @@ namespace AshLan
         List<UnityEngine.Object> skyOwned;
         bool skyVisible;
         byte[] deckMask;
+        const float DeckHalfWidth=29.6f,DeckHalfLength=124.2f;
 
         // Only the playable deck and its coping cast a fog silhouette.
         // Units and brush visibility are still determined by the snapshot.
@@ -76,7 +77,7 @@ namespace AshLan
                 float x=((i+.5f)*2/FogSize-1)*halfX;
                 float z=((j+.5f)*2/FogSize-1)*halfZ;
                 float side=Mathf.Abs(z-x)*.70710678f,along=Mathf.Abs(x+z)*.70710678f;
-                float beyond=Mathf.Max(side-29.6f,along-124.2f);
+                float beyond=Mathf.Max(side-DeckHalfWidth,along-DeckHalfLength);
                 deckMask[j*FogSize+i]=(byte)Mathf.RoundToInt(255f*(1-Mathf.Clamp01(beyond*.46f)));
             }
         }
@@ -178,6 +179,10 @@ namespace AshLan
             if(enabled && !skyRoom)PrepareSkyCourt();
             skyVisible=enabled;
             skyRoom.SetActive(enabled);
+            // Keep the entire bilinear footprint inside the diagonal deck.
+            // The sky beyond the coping is intentionally transparent in the mask.
+            float inset=1.41421356f*(halfX+halfZ)/FogSize;
+            atmosphere?.SetDeckBounds(enabled ? DeckHalfWidth-inset : 0,enabled ? DeckHalfLength-inset : 0);
             ordinaryGround.enabled=!showRed && !enabled;
             var horizon=scene.transform.Find("Distant water");
             if(horizon)horizon.gameObject.SetActive(ordinaryGround.enabled);

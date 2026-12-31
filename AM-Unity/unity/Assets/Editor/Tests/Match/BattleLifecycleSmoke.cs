@@ -153,7 +153,7 @@ public static class BattleLifecycleSmoke
         int size=texture.width;
         Color32[] Render(params WorldEffect[] sources)
         {
-            draw.Invoke(field,new object[]{sources});
+            draw.Invoke(field,new object[]{sources,false});
             return texture.GetPixels32();
         }
         int center=size/2*size+size/2;

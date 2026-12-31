@@ -36,6 +36,7 @@ namespace AshLan
         public CampSite[] camps,objectives,crabs;
         public float halfX, halfZ, half, laneW;
         public PathLine[] lanes, walls23, surfaces28;
+        public string[] sightWalls;
         public Brush[] brushes;
         public MapTheme theme;
     }
@@ -157,7 +158,13 @@ namespace AshLan
     }
     [Serializable] public class TrialResult { public string winner,source,baseId,playerId; }
     [Serializable] public class TrialState { public string invalidated; public TrialResult completion; }
-    [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end,launchAt; public int slot,i,hp; public string id,team,owner,hero,kind,to; }
+    [Serializable] public class WorldEffect
+    {
+        public float x,z,ox,oz,r,radius,detectR,start,end,launchAt;
+        public int slot,i,hp;
+        public string id,team,owner,hero,kind,to;
+        public int[] sightRadii;
+    }
     [Serializable] public partial class Snapshot
     {
         public bool balanceP0;

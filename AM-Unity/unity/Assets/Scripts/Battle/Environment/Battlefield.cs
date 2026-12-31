@@ -128,16 +128,19 @@ namespace AshLan
         readonly float halfX,halfZ;
 #if UNITY_ANDROID && !UNITY_EDITOR
         // Visual feathering only. The host still determines visibility.
-        const int FogSize=144;
+        const int DefaultFogSize=144;
 #else
-        const int FogSize=192;
+        const int DefaultFogSize=192;
 #endif
+        int FogSize { get; }
+        readonly TerrainVision terrainVision;
+        internal Func<float,float,WorldEffect[],bool> TerrainVisible=>skills.TerrainVisible;
         readonly Texture2D fog;
         readonly Sprite fogSprite;
         Sprite contactShadow;
-        readonly Color32[] fogPixels=new Color32[FogSize*FogSize];
-        readonly float[] fogDistanceX=new float[FogSize];
-        readonly float[] fogLight=new float[FogSize*FogSize];
+        readonly Color32[] fogPixels;
+        readonly float[] fogDistanceX;
+        readonly float[] fogLight;
         bool fogUploaded,fogClear;
         float nextFog;
         Vector2 fogOrigin;
@@ -148,6 +151,7 @@ namespace AshLan
         bool GearGroundVisible119(float x,float z,WorldEffect[] sources)
         {
             if(sources==null||sources.Length==0)return false;
+            if(terrainVision!=null)return terrainVision.Visible(x,z,sources);
             Brush hide=null;
             foreach(var brush in brushes)
                 if(brush!=null&&InsidePlayableBrush(brush,x,z)){hide=brush;break;}
@@ -330,6 +334,16 @@ namespace AshLan
             impacts=new BattleEffectPool(scene.transform,"Hit sparks",overlay:true);
             leashPool=new BattleEffectPool(scene.transform,"Camp boundary",overlay:true);
             leashHeight=Height;
+            bool terrain=map.sightWalls?.Length>0 && map.walls23!=null && hx>0 && hz>0;
+            FogSize=terrain ? DefaultFogSize*2 : DefaultFogSize;
+            if(terrain)
+            {
+                terrainVision=new TerrainVision(this,map,FogSize);
+                skills.TerrainVisible=terrainVision.Visible;
+            }
+            fogPixels=new Color32[FogSize*FogSize];
+            fogDistanceX=new float[FogSize];
+            fogLight=new float[FogSize*FogSize];
             fog=new Texture2D(FogSize,FogSize,TextureFormat.RGBA32,false);
             fog.wrapMode=TextureWrapMode.Clamp;
             if(layout!=null)
@@ -357,60 +371,108 @@ namespace AshLan
 
         // Blend the soft edges before mapping them to opacity. Nearby allied
         // sources form a continuous neck. The server still decides unit visibility.
-        void Fog(WorldEffect[] sources)
+        void Fog(WorldEffect[] sources,bool interpolate)
         {
             bool revealAll=sources==null || sources.Length==0;
             if(revealAll && fogUploaded && fogClear)return;
-            Array.Clear(fogLight,0,fogLight.Length);
-            float stepX=2*halfX/FogSize, stepZ=2*halfZ/FogSize;
+            bool full=!fogUploaded || fogClear || revealAll;
+            if(terrainVision!=null && !revealAll)terrainVision.BeginLight(sources,fogLight);
+            else Array.Clear(fogLight,0,fogLight.Length);
             foreach(var s in sources??Array.Empty<WorldEffect>())
             {
-                if(s.r<=0)continue;
-                float feather=Mathf.Min(10,s.r*.65f);
-                float outer=s.r+.65f*feather, inner=s.r-.35f*feather;
-                float outer2=outer*outer,inner2=inner*inner;
-                float cx=(s.x+halfX)/stepX-.5f,cy=(s.z+halfZ)/stepZ-.5f;
-                int x0=Mathf.Max(0,Mathf.CeilToInt(cx-outer/stepX)),x1=Mathf.Min(FogSize-1,Mathf.FloorToInt(cx+outer/stepX));
-                int y0=Mathf.Max(0,Mathf.CeilToInt(cy-outer/stepZ)),y1=Mathf.Min(FogSize-1,Mathf.FloorToInt(cy+outer/stepZ));
-                for(int x=x0;x<=x1;x++)
+                if(s==null || terrainVision!=null && (s.kind=="tower" || s.kind=="base"))continue;
+                LightEye(s,fogLight);
+            }
+            if(!revealAll)terrainVision?.ChangedRows(fogLight,full);
+            fogChanges.Clear();
+            byte opacity=terrainVision==null ? (byte)164 : (byte)188;
+            bool changed=!fogUploaded;
+            for(int z=0;z<FogSize;z++)
+            {
+                int start=z*FogSize,end=start+FogSize;
+                if(!revealAll && terrainVision!=null)terrainVision.Span(z,out start,out end);
+                for(int i=start;i<end;i++)
                 {
-                    float dx=(x-cx)*stepX;
-                    fogDistanceX[x]=dx*dx;
-                }
-                for(int y=y0;y<=y1;y++)
-                {
-                    float dy=(y-cy)*stepZ,dy2=dy*dy;
-                    int i=y*FogSize+x0;
-                    for(int x=x0;x<=x1;x++,i++)
+                    float t=revealAll || terrainVision==null ? fogLight[i] : terrainVision.Feather(i,z);
+                    byte alpha=revealAll || t>=1 ? (byte)0 : t<=0 ? opacity :
+                        (byte)(opacity*(1-t*t*(3-2*t))+.5f);
+#if UNITY_STANDALONE_WIN
+                    if(skyVisible && alpha!=0)alpha=(byte)((alpha*deckMask[i]+127)/255);
+#endif
+                    if(!fogUploaded)fogPixels[i]=terrainVision==null ? new Color32(10,17,30,alpha) : new Color32(8,13,31,alpha);
+                    else if(fogPixels[i].a!=alpha)
                     {
-                        if(fogLight[i]>=1)continue;
-                        float d2=fogDistanceX[x]+dy2;
-                        if(d2>=outer2)continue;
-                        if(d2<=inner2){fogLight[i]=1;continue;}
-                        float light=(outer-Mathf.Sqrt(d2))/feather;
-                        fogLight[i]+=light*light;
+                        if(interpolate)fogChanges.Add((i,fogPixels[i].a,alpha));
+                        else fogPixels[i].a=alpha;
+                        changed=true;
                     }
                 }
             }
-            // Most cells are fully lit or dark. Only the feather requires smoothing.
-            // Compare the final alpha bytes so subpixel changes that round away
-            // don't cause another full texture upload. RGB is constant.
-            bool changed=!fogUploaded;
-            for(int i=0;i<fogPixels.Length;i++)
-            {
-                float t=fogLight[i];
-                byte alpha=revealAll || t>=1 ? (byte)0 : t<=0 ? (byte)164 :
-                    (byte)Mathf.RoundToInt(164*(1-t*t*(3-2*t)));
-#if UNITY_STANDALONE_WIN
-                if(skyVisible && alpha!=0)alpha=(byte)((alpha*deckMask[i]+127)/255);
-#endif
-                if(!fogUploaded)fogPixels[i]=new Color32(10,17,30,alpha);
-                else if(fogPixels[i].a!=alpha){fogPixels[i].a=alpha;changed=true;}
-            }
             fogClear=revealAll;
             if(!changed)return;
-            fog.SetPixels32(fogPixels);fog.Apply(false,false);
-            fogUploaded=true;
+            if(fogChanges.Count==0)UploadFog();
+            else
+            {
+                fogFadeFrame=Time.frameCount;
+                fogFadeStart=Time.unscaledTime-Mathf.Min(.025f,Time.unscaledDeltaTime);
+                AdvanceFog(Time.unscaledTime);
+            }
+        }
+
+        void LightEye(WorldEffect s,float[] lightMap)
+        {
+            float stepX=2*halfX/FogSize, stepZ=2*halfZ/FogSize;
+            if(!(s.r>0))return;
+            float feather=Mathf.Min(10,s.r*.65f);
+            float outer=s.r+.65f*feather, inner=s.r-.35f*feather;
+            int[] contour=terrainVision!=null && s.sightRadii?.Length==32 ? s.sightRadii : null;
+            if(terrainVision!=null)
+            {
+                // Keep small road openings legible through the spatial blur.
+                feather=Mathf.Min(contour==null ? 7.8f : 4.5f,s.r*.55f);
+                outer=s.r+.5f*feather;
+                inner=outer-feather;
+                if(contour!=null)
+                {
+                    // These circles only bound the work. The visible edge
+                    // between them follows the host's terrain contour.
+                    int shortest=contour[0],longest=shortest;
+                    foreach(int radius in contour)
+                    {
+                        shortest=Math.Min(shortest,radius);
+                        longest=Math.Max(longest,radius);
+                    }
+                    outer=longest*.1f+.5f*feather;
+                    inner=Mathf.Max(0,shortest*.1f-.5f*feather);
+                }
+            }
+            float outer2=outer*outer,inner2=inner*inner,detect2=s.detectR*s.detectR;
+            float cx=(s.x+halfX)/stepX-.5f,cy=(s.z+halfZ)/stepZ-.5f;
+            int x0=Mathf.Max(0,Mathf.CeilToInt(cx-outer/stepX)),x1=Mathf.Min(FogSize-1,Mathf.FloorToInt(cx+outer/stepX));
+            int y0=Mathf.Max(0,Mathf.CeilToInt(cy-outer/stepZ)),y1=Mathf.Min(FogSize-1,Mathf.FloorToInt(cy+outer/stepZ));
+            if(x0>x1 || y0>y1)return;
+            terrainVision?.Cast(s,outer,x0,y0,x1,y1);
+            for(int x=x0;x<=x1;x++)
+            {
+                float dx=(x-cx)*stepX;
+                fogDistanceX[x]=dx*dx;
+            }
+            for(int y=y0;y<=y1;y++)
+            {
+                float dy=(y-cy)*stepZ,dy2=dy*dy;
+                int i=y*FogSize+x0;
+                for(int x=x0;x<=x1;x++,i++)
+                {
+                    if(lightMap[i]>=1)continue;
+                    float d2=fogDistanceX[x]+dy2;
+                    if(d2>=outer2 || terrainVision!=null && terrainVision.Blocked(i,d2,detect2))continue;
+                    if(d2<=inner2){lightMap[i]=1;continue;}
+                    float edge=contour==null ? outer : SightRadius(contour,(x-cx)*stepX,dy)+.5f*feather;
+                    float light=Mathf.Min(1,(edge-Mathf.Sqrt(d2))/feather);
+                    if(terrainVision!=null)lightMap[i]=Mathf.Max(lightMap[i],light);
+                    else lightMap[i]+=light*light;
+                }
+            }
         }
 
         Sheet Load(string key,bool neutral=false)
@@ -1048,8 +1110,8 @@ namespace AshLan
             foreach(var unit in view.units)if(unit.id==self){me=unit;break;}
             var origin=me==null?Vector2.zero:new Vector2(me.x,me.z);
             // Don't leave a dark frame at the destination of a recall or blink.
-            if(current==null || view.time>=nextFog || view.time<current.time || (origin-fogOrigin).sqrMagnitude>16)
-            { Fog(view.vision);fogOrigin=origin;nextFog=view.time+.15f; }
+            bool resetFog=current==null || teamChanged || view.time<current.time || view.time-current.time>.25f ||
+                fogClear!=(view.vision==null || view.vision.Length==0) || (origin-fogOrigin).sqrMagnitude>16;
             atmosphere?.SetTime(view.time);
             if(current==null || current.time!=view.time)poseReceivedAt=Time.unscaledTime;
             float previousTime=current==null?float.NegativeInfinity:current.time;
@@ -1061,10 +1123,17 @@ namespace AshLan
             UpdateDeathView();
             minimapDirty=true;
             followAlive=me!=null && me.alive && me.kind=="hero";
+            bool wasInBrush=selfInBrush;
             selfInBrush=false;
             if(followAlive && me.team==team)
                 foreach(var brush in brushes)
                     if(InsidePlayableBrush(brush,me.x,me.z)){selfInBrush=true;break;}
+            if(resetFog || view.time>=nextFog || terrainVision!=null && selfInBrush!=wasInBrush)
+            {
+                Fog(view.vision,terrainVision!=null && SmoothMovement && !resetFog);
+                fogOrigin=origin;
+                nextFog=view.time+(terrainVision==null ? .15f : TerrainFogStep-.001f);
+            }
             followPoint=me==null?Vector3.zero:new Vector3(me.x,Height(me.x,me.z),me.z);
             followedActor=null;
             readyRifle=false;
@@ -1312,6 +1381,8 @@ namespace AshLan
             if(trial70!=null)return;
 #endif
             if(current==null)return;
+            if(fogChanges.Count>0 && Time.frameCount!=fogFadeFrame)
+                AdvanceFog(Time.unscaledTime);
             if(!replayTime.HasValue)RenderGuestMotion();
             remoteClock?.Advance(Time.unscaledTime);
             // Animate only the current pose between authoritative samples. Hold on
@@ -1644,7 +1715,7 @@ namespace AshLan
                 GUI.color=Color.white;
                 GUI.DrawTexture(rect,coverTextureP0);
             }
-            GUI.color=new Color(1,1,1,.38f);
+            GUI.color=new Color(1,1,1,terrainVision==null ? .38f : .66f);
             GUI.DrawTexture(rect,fog);
             DrawCameraBounds(rect);
             if(minimapDirty || !rect.Equals(minimapBounds) || team!=minimapTeam || self!=minimapSelf)

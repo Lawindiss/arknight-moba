@@ -187,6 +187,11 @@ test('Typhon opener and heavy shot share a per-target stun window without suppre
 test('Typhon heavy shot has one effective range, visible ammo, distinct settlement and visual slots',()=>{
     for(const solo of [false,true])for(const map of [sanctuary,arena]){
         const {m,p,u,skill,row,step,frame,dt}=duel('typhon',{solo,map,distance:25.31,defense:[3111]});
+        // Aim down the unobstructed mid lane on both maps. Keep the target
+        // visible on either side of the 25.3-unit attack boundary.
+        u.x=u.z=25.31/Math.SQRT2;
+        close(Math.hypot(u.x-p.x,u.z-p.z),25.31);
+        assert(m.visible(p.team,u));
         close(row().range,16.5);close(row().attackReachP0,17.5);
         skill(2);step(dt);
         close(p.range,24.3);close(row().range,24.3);close(row().attackReachP0,25.3);
@@ -194,7 +199,8 @@ test('Typhon heavy shot has one effective range, visible ammo, distinct settleme
         assert(!p.attack188||p.attack188.phase!=='windup');
         assert.equal(m.attack(p,u),false);
         const v=m.players.find(q=>q.id==='E1');
-        v.x=u.x=25.3;v.z=1;
+        v.x=u.x=u.z=25.3/Math.SQRT2;v.z=u.z+1;
+        close(Math.hypot(u.x-p.x,u.z-p.z),25.3);
         // Prime both targets and let their shared control window expire without advancing combat.
         for(const target of [u,v]){m.damage(p,target,2,false,false,0);assert(target.stun>0);target.stun=0;}
         m.t+=1.5;

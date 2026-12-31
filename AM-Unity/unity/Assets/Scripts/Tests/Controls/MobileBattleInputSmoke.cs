@@ -201,6 +201,21 @@ namespace AshLan
             Check(Sample(.19f,Up(2,button+Vector2.one*2))==MobileAction.None && state.QuickTap,"quick tap with jitter");
             Sample(.3f,Down(2,button));
             Check(Sample(.6f,Up(2,button))==MobileAction.None && !state.QuickTap,"long press stays manual");
+            Sample(0,Down(2,button));
+            Sample(.49f,Move(2,button));
+            Check(!state.ShowingDescription,"description opened too early");
+            Sample(.51f,Move(2,button+Vector2.one*2));
+            Check(state.ShowingDescription,"stationary inspection with jitter");
+            Check(Sample(.55f,Up(2,button))==MobileAction.Cancel && !state.ShowingDescription && !state.QuickTap,
+                "inspection release must not cast");
+            Sample(0,Down(2,button));
+            Sample(.51f,Move(2,button));
+            Sample(.55f,Move(2,drag));
+            Check(!state.ShowingDescription && Sample(.6f,Up(2,drag))==MobileAction.Cast,"aim after inspection");
+            Sample(0,Down(2,button));
+            state.InspectSkill();
+            Sample(.51f,Move(2,button));
+            Check(state.ShowingDescription && Sample(.6f,Up(2,drag))==MobileAction.Cancel,"blocked skill inspection");
             Sample(.7f,Down(2,button));
             Check(Sample(.74f,Up(2,drag))==MobileAction.Cast && !state.QuickTap,"fast swipe beats smart cast");
             Sample(1,Down(7,right));

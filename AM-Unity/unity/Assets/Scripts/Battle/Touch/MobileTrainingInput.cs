@@ -43,6 +43,23 @@ namespace AshLan
             ApplyTrainingTouches(area,duel,touchSamples,count);
         }
 
+        bool pendingDuelTap;
+
+        void BeginDuelTouch()
+        {
+            int index=mobileTouches.Slot;
+            // Learning and instant skills commit on release so a hold can inspect them.
+            pendingDuelTap=DuelSkills.Ranks[index]==0 || rulesDuel.Self.Eyja!=null && index!=1;
+            if (pendingDuelTap)
+            {
+                previewMode=PreviewAim.None;
+                duelAimedSlot=-1;
+                return;
+            }
+            DuelSkill(false,index);
+            if (!previewAim) mobileTouches.InspectSkill();
+        }
+
         void ApplyTrainingTouches(Rect area, bool duel, BattleTouch[] samples, int count)
         {
             if (cancelMovement || mobileGate.Blocked || duel && (duelStore || !rulesDuel.Ready || rulesDuel.State.Ended))
@@ -53,7 +70,8 @@ namespace AshLan
                 ResetTouchAttack();
                 return;
             }
-            if (mobileTouches.CapturingSkill && (!duel || !previewAim || duelSkillSlot != mobileTouches.Slot))
+            if (mobileTouches.CapturingSkill && (!duel || DuelSkills==null ||
+                !pendingDuelTap && !mobileTouches.InspectOnly && (!previewAim || duelSkillSlot != mobileTouches.Slot)))
                 mobileTouches.DropSkill();
             var layout = TrainingLayout(area,duel);
             int skillCount = duel && DuelSkills != null ? 3 : 0;
@@ -70,10 +88,16 @@ namespace AshLan
             if(HandleTouchPing(action,area,layout,true))return;
             if(lookingAtMap && (mobileTouches.NewStick || action==MobileAction.Attack || action==MobileAction.Aim))
                 EndCameraGesture();
+            if (held && !mobileTouches.CapturingSkill && pendingDuelTap)
+            {
+                pendingDuelTap=false;
+                if (action==MobileAction.None || action==MobileAction.Cast) DuelSkill(false,mobileTouches.Slot);
+                action=MobileAction.None;
+            }
             switch (action)
             {
                 case MobileAction.Aim:
-                    DuelSkill(false,mobileTouches.Slot);
+                    BeginDuelTouch();
                     break;
                 case MobileAction.Cancel:
                     previewMode = PreviewAim.None;
@@ -100,7 +124,7 @@ namespace AshLan
             }
             if(held && !mobileTouches.CapturingSkill &&
                 mobileTouches.ReadSkillPress(layout,samples,count,skillCount,false,false,Time.unscaledTime)==MobileAction.Aim)
-                DuelSkill(false,mobileTouches.Slot);
+                BeginDuelTouch();
         }
 
         bool DuelTouchPointer(Rect area, out Vector2 point)
@@ -153,6 +177,8 @@ namespace AshLan
             DrawMapTools(layout.Mini);
             if(!DuelAiming)DrawTouchPing(layout);
             if (DuelAiming) DrawTouchCancel(layout,mobileTouches);
+            if (mobileTouches.ShowingDescription && !duelStore)
+                DrawSkillDescription(duelHero,mobileTouches.Slot,null,layout.Safe,layout.Safe.center.y+32);
         }
     }
 }

@@ -206,7 +206,10 @@ namespace AshLan
         public bool Panning {get;private set;}
         Vector2 attackOrigin;
         float lastStickSample,lastSkillSample,lastAttackSample,skillPressedAt;
-        const float QuickTapWindow=.22f;
+        const float QuickTapWindow=.22f,DescriptionDelay=.5f;
+        public bool InspectOnly {get;private set;}
+        public bool ShowingDescription=>CapturingSkill && !dragged && lastSkillSample-skillPressedAt>=DescriptionDelay;
+        public void InspectSkill() => InspectOnly=true;
         public bool QuickAim=>CapturingSkill && !dragged && Time.unscaledTime-skillPressedAt<=QuickTapWindow;
         public bool QuickTap {get;private set;}
         const float SampleGrace=.09f;
@@ -257,6 +260,7 @@ namespace AshLan
         public void DropSkill()
         {
             skillId=-1;
+            InspectOnly=false;
             QuickTap=false;
             Summoning=false;
             dragged=false;
@@ -368,6 +372,7 @@ namespace AshLan
         MobileAction BeginAim(MobileBattleLayout layout,BattleTouch touch,int slot,bool summon)
         {
             ReleaseAttack();
+            InspectOnly=false;
             skillId=touch.id;
             Slot=slot;
             Summoning=summon;
@@ -600,6 +605,12 @@ namespace AshLan
             Delta=Point-pressed;
             dragged|=Delta.sqrMagnitude>=SkillDrag*SkillDrag;
             if(touch.phase!=TouchPhase.Ended)return MobileAction.None;
+            // A stationary inspection never reaches quick, self or charged release.
+            if(InspectOnly || ShowingDescription)
+            {
+                DropSkill();
+                return MobileAction.Cancel;
+            }
             skillId=-1;
             if(!layout.Safe.Contains(Point) || layout.Dock.Contains(Point) || MobileBattleLayout.Inside(layout.Cancel,Point))
                 return MobileAction.Cancel;

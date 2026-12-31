@@ -120,7 +120,7 @@ namespace AshLan
                 ResetTouchAttack();
                 return;
             }
-            if(mobileTouches.CapturingSkill &&
+            if(mobileTouches.CapturingSkill && !mobileTouches.InspectOnly &&
                 (aiming!=(mobileTouches.Summoning?"summon":"skill") || slot!=mobileTouches.Slot || DropCoolingAim()))
                 mobileTouches.DropSkill();
             bool held=mobileTouches.CapturingSkill;
@@ -221,7 +221,7 @@ namespace AshLan
                     if(options.summons==null || mobileTouches.Slot>=options.summons.Length ||
                         !Aim("summon",mobileTouches.Slot))
                     {
-                        mobileTouches.DropSkill();
+                        mobileTouches.InspectSkill();
                         aiming=null;
                     }
                     else {ResetCursorAttack();touchSuggestion=SuggestedTarget();}
@@ -243,7 +243,8 @@ namespace AshLan
                     returnArmedAtPress=ReturnCaster(mobileTouches.Slot)!=null;
                     if(!Aim("skill",mobileTouches.Slot))
                     {
-                        mobileTouches.DropSkill();
+                        mobileTouches.InspectSkill();
+                        aiming=null;
                         returnArmedAtPress=false;
                     }
                     else

@@ -154,6 +154,12 @@ namespace AshLan
                     (attackLock==touchFocus?"已锁定    ":"松手锁定    ")+name;
             }
             DrawBattleHints(hints,me,hero,layout.Utility(0),status,buffs);
+            if(mobileTouches.ShowingDescription && !dockMenu && !store && !score && !tactics && !MonitorOpen)
+            {
+                int index=mobileTouches.Slot;
+                if(!mobileTouches.Summoning || index<(options.summons?.Length??0))
+                    DrawSkillDescription(hero,index,mobileTouches.Summoning?options.summons[index]:null,safe,safe.center.y+32);
+            }
         }
 
         // Use public scoreboard rows even for enemies outside team vision.

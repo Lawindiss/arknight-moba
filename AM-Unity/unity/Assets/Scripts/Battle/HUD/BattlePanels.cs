@@ -311,6 +311,11 @@ namespace AshLan
         void DrawScoreboard(float width,float height)
         {
             PrepareDock();
+            if(string.IsNullOrEmpty(localView.winner))
+            {
+                DrawLiveScore(new Rect(0,34,width,height-34),false);
+                return;
+            }
             var roster=localView.roster??Array.Empty<Unit>();
             const float heading=30;
             float top=string.IsNullOrEmpty(localView.winner)?43:82;

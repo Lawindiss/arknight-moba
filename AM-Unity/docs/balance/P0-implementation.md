@@ -17,7 +17,7 @@
 | 草丛与眼 | 竞技场四处错误草心移至可走区，草地遮罩和小地图标出有效范围，四处窄缝随塔拆除开放。插眼按墙边投影后的真实位置检查，缺坐标、投影后超距或不可落地均拒绝且不扣冷却，明确点脚下仍允许。普通隐形眼和财眼需有效探测，控制眼和远见眼遵循普通视野与草隔绝。可见眼显示耐久，可点选拆除 | [竞技场地表](../../unity/Assets/Scripts/Battle/Environment/ArenaCoverP0.cs)、[插眼与拆眼](../../unity/Assets/Scripts/Battle/CameraAndMap/WardInteractionP0.cs)、[几何与渲染检查](../../unity/Assets/Editor/Tests/Battlefield/ArenaCoverP0Smoke.cs) |
 | 信息边界 | 草内提示只反映自身位置及攻击暴露计时。敌方看不到插眼装备的冷却。隐蔽干员只保留计分板字段。财眼、维什戴尔残影、伊内丝影哨、Mon3tr 医疗体、追踪弹及多目标技能按阵营过滤。录像用事件发生帧的视野处理公开提示。已选眼位失去视野时取消目标。致盲、缴械等状态会阻止拆眼 | [客机状态](../../unity/Assets/Scripts/Battle/Movement/GuestMotion.cs)、[房间协议](../../unity/Assets/Scripts/Networking/Rooms/NativeRoom.cs)、[本机、房间与录像检查](../../unity/Assets/Scripts/Tests/Battlefield/WardInteractionP0Smoke.cs) |
 | 首购与经济 | 系统自动购买时，惩戒优先留 450 金买打野装。明确辅助位或辅助 AI 优先买财眼。尊重手动、自定义、关闭自动购买和已售出的装备。财眼 0.3 / 0.5 金每秒的余数进入钱包，贡品按 18 秒时钟补充，进阶继承布眼冷却。预购任务成品先买财眼，任务期间普通装备照常购买，完成后仅取得一件奖励。任务做完后卖出装备，后续出装仍能继续。拆眼只给击破者 10 金 | `starterP0`、`autoEquipNext171`、`itemUpdate160`。[经济与侦察](../../tools/tests/p0-economy.test.cjs)、[辅助装进阶](../../tools/tests/p0-support-plan.test.cjs)。房间以实际下发的出装计划为准，不跨设备同步个人存档 |
-| 干员与装备 | 统一普通控制的韧性、免疫和解除。同类盾按当前较高有效值生效，消耗同步记入重叠盾，专属盾与法术盾另算。修正赫拉格首帧、耀骑士临光落地盾、提丰重弹、莱伊侦察射程、凯尔希召唤物攻塔、携带技能及指向装备的目标检查。触屏可点选淬羽赫默 Q 的受伤友方目标，无法使用指向装备的目标不会自动换成旁边的人。修正说明、锁定、受击分类和显示 | [干员用例](../../tools/tests/p0-operators.test.cjs)、[装备目标](../../unity/Assets/Scripts/Battle/Shop/EquipmentState30.cs)、[技能预览](../../unity/Assets/Scripts/Battle/Skills/SkillFootprint.cs)。[选人入口](../../game/lan-server.cjs) 和普通对局共用分路池，覆盖 42 名普通 AI 干员 |
+| 干员与装备 | 统一普通控制的韧性、免疫和解除。同类盾按当前较高有效值生效，消耗同步记入重叠盾，专属盾与法术盾另算。修正赫拉格首帧、耀骑士临光落地盾、提丰重弹、莱伊侦察射程、凯尔希召唤物攻塔、携带技能及指向装备的目标检查。触屏可点选淬羽赫默 Q 的受伤友方目标，无法使用指向装备的目标不会自动换成旁边的人。修正说明、锁定、受击分类和显示 | [干员用例](../../tools/tests/p0-operators.test.cjs)、[装备目标](../../unity/Assets/Scripts/Battle/Shop/EquipmentState.cs)、[技能预览](../../unity/Assets/Scripts/Battle/Skills/SkillFootprint.cs)。[选人入口](../../game/lan-server.cjs) 和普通对局共用分路池，覆盖 42 名普通 AI 干员 |
 
 ## 专项前后对照
 
@@ -147,7 +147,7 @@
 
 - 普通包中曾能从可见施法者的财眼冷却读到 60 秒，精简包没有这个字段。现在公开出装保留，敌方看不到该装备冷却，友军和全知录像照常读取。名单中的不可见干员只保留身份、装备、等级、经济、战绩、复活时间、赏金等公开字段。跨队费用到账提示不再下发打野、击杀或施法地点。
 - 伊内丝 Q 和 Mon3tr 医疗体出现时，敌方仍能看见可见施法者的动作与公开命中。未探明的放置点、回传目标、医疗链和隐形残影不会出现在对应视角。歌蕾蒂娅与薇薇安娜的多目标事件逐帧裁剪。拖动录像后才探明的单位，不会补到较早的命中名单里。完整、精简、阵营录像和全知录像的对照见[视野回归](../../tools/tests/p0-navigation.test.cjs)。
-- 旧界面在干员出圈时撤销锁定高亮，塔弹仍能跟踪命中。P0 的[塔圈绘制](../../unity/Assets/Scripts/Battle/Environment/BuildingRanges78.cs)按当前帧仍在飞向本人的塔弹和核心弹提示。离圈、减速和换目标不会取消已经释放的有效弹，命中、逻各斯清弹或生命代次失效后撤销。追踪目标进入视野外时，射手一方不能通过弹道继续读取敌人的位置。对射手在雾中、来弹本身可见的场景，仅保留当前可见弹效。
+- 旧界面在干员出圈时撤销锁定高亮，塔弹仍能跟踪命中。P0 的[塔圈绘制](../../unity/Assets/Scripts/Battle/Environment/BuildingRanges.cs)按当前帧仍在飞向本人的塔弹和核心弹提示。离圈、减速和换目标不会取消已经释放的有效弹，命中、逻各斯清弹或生命代次失效后撤销。追踪目标进入视野外时，射手一方不能通过弹道继续读取敌人的位置。对射手在雾中、来弹本身可见的场景，仅保留当前可见弹效。
 - 撤退 AI 原先读的是普通选敌字段，友方兵在塔下时会漏掉建筑正在打自己的情况。现在按有效仇恨、近期实际发射和仍能命中自己的在途弹判断。仇恨、发射目标和生命代次均不作为新增公共字段。用半血、塔圈内有友兵的机器人检查，有效威胁持续后进入撤退，过期仇恨、旧热量和无效弹不会单独触发。[建筑回归](../../tools/tests/p0-buildings.test.cjs)包括两种步长、正常命中、换目标、清弹、阵营视野、增量更新和重连。
 
 ### 晚段偏离兵线的墙角
@@ -229,7 +229,7 @@
 
 本机 `.local/p0-1229/P0-only.patch` 单独保存了游戏和测试的 47 个文件差异，排除了并行任务的普攻时序、头像选敌、客机运动预测变动与本报告。已在独立目录应用并逐文件核对 SHA-256，也通过反向校验。独立补丁里的触屏选疗测试只校验下发治疗命令。集成工作区额外开启并校验并行开发的头像锁定功能。补丁按开工时工作树制作，不随 Git 分发，请勿重复应用。
 
-`Core.bytes` 与 `Draft.bytes` 由 [MatchResources](../../unity/Assets/Editor/Build/MatchResources.cs) 从本仓库的 `game` 生成。改规则以后先同步，再启动对局。检查 [match-lab.cjs](match-lab.cjs) 的六项指纹，其中 Spring 取自 [SpringRules125.cs](../../unity/Assets/Scripts/Battle/Skills/SpringRules125.cs) 实际嵌入的文本。
+`Core.bytes` 与 `Draft.bytes` 由 [MatchResources](../../unity/Assets/Editor/Build/MatchResources.cs) 从本仓库的 `game` 生成。改规则以后先同步，再启动对局。检查 [match-lab.cjs](match-lab.cjs) 的六项指纹，其中 Spring 取自 [SpringRules.cs](../../unity/Assets/Scripts/Battle/Skills/SpringRules.cs) 实际嵌入的文本。
 
 ### 复核归档与运行测试
 

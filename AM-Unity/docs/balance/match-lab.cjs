@@ -12,11 +12,16 @@ const read = file => pinned
   : fs.readFileSync(path.join(root, file), 'utf8');
 const asset = name => read('unity/Assets/Resources/' + name);
 const source = ['Match/Core.bytes','Match/Draft.bytes','Match/Studio.bytes','LocalMatch.js.txt'].map(asset);
-// 历史提交和早期冻结目录沿用整理前的路径，当前工程优先读取 Skills。
-const springFile = 'unity/Assets/Scripts/Battle/Skills/SpringRules125.cs';
-const legacySpring = pinned || (process.env.ASH_BALANCE_ROOT && !fs.existsSync(path.join(root, springFile)));
-const spring = read(legacySpring ? 'unity/Assets/Scripts/Battle/SpringRules125.cs' : springFile).match(/Source=@"([\s\S]*?)"; } }/);
-assert.ok(spring, '检查 EmbeddedMatch 的实际加载顺序及 SpringRules125');
+// 当前工作树只读新路径。外部快照还可能使用改名前的 Skills 目录或早期扁平目录。
+const battleDir = 'unity/Assets/Scripts/Battle/';
+const legacySpring = battleDir + 'SpringRules125.cs';
+let springFile = pinned ? legacySpring : battleDir + 'Skills/SpringRules.cs';
+if (!pinned && process.env.ASH_BALANCE_ROOT && !fs.existsSync(path.join(root, springFile))) {
+  const previous = battleDir + 'Skills/SpringRules125.cs';
+  springFile = fs.existsSync(path.join(root, previous)) ? previous : legacySpring;
+}
+const spring = read(springFile).match(/Source=@"([\s\S]*?)"; } }/);
+assert.ok(spring, '检查 EmbeddedMatch 的实际加载顺序及 ' + springFile);
 source.push(spring[1].replaceAll('""','"'));
 assert.equal(source[0] === read('game/lan-core.cjs'), true, '源文件与 Unity 内核不同，请先核对资源版本');
 const raw = asset('Match/Config.bytes');

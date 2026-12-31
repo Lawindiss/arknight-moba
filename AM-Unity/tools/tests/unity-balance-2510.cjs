@@ -10,7 +10,7 @@ assert.deepEqual(config.harvester171, require('../../game/lan-config.json').harv
 
 // Check that the portable changelog is exactly what the player reads.
 const board = require('../balance/2.5.10.json');
-const archive = fs.readFileSync(path.resolve(__dirname,'../../unity/Assets/Scripts/Frontend/BalanceArchive258.cs'),'utf8');
+const archive = fs.readFileSync(path.resolve(__dirname,'../../unity/Assets/Scripts/Frontend/Notices/BalanceArchive258.cs'),'utf8');
 const history = JSON.parse(archive.match(/string Payload = @"(.*)";/)[1].replaceAll('""','"'));
 assert.deepEqual(history.slice(-5).map(v=>v.version),['2.5.10','2.5.9','2.5.8','2.5.7','2.5.6']);
 const release = history.find(v=>v.version===board.version);

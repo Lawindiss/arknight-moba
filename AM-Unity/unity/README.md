@@ -224,7 +224,7 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 | 战场、对局规则适配与训练 | `Assets/Scripts/Battle/` | |
 | 地图、地形、地标与地图工作室 | `Assets/Scripts/Maps/` | `Assets/Editor/Maps/` |
 | 干员动作与技能表现 | `Assets/Scripts/Actors/` | `Assets/Editor/Actors/` |
-| 登录、大厅、选人、备战与设置 | `Assets/Scripts/Frontend/` | `InterfaceMarks.cs` 绘制单色图标。大厅优先显示 `Resources/FrontEnd/Posters/<干员 ID>`，未提供大图时使用 `FrontEnd/Portraits` 的现有立绘。 |
+| 登录、大厅、选人、备战与设置 | `Assets/Scripts/Frontend/` | [InterfaceMarks.cs](Assets/Scripts/Frontend/Shared/InterfaceMarks.cs) 绘制单色图标。大厅优先显示 `Resources/FrontEnd/Posters/<干员 ID>`，未提供大图时使用 `FrontEnd/Portraits` 的现有立绘。 |
 | 大厅、禁选与联机协议 | `Assets/Scripts/Networking/` | |
 | 对局录像 | `Assets/Scripts/Replay/` | |
 | 构建与对局资源同步 | | `Assets/Editor/Build/` |
@@ -251,6 +251,18 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 | 角色动作和武器 | [Motion](Assets/Scripts/Actors/Motion) 处理干员和中立单位的动作，[Weapons](Assets/Scripts/Actors/Weapons) 处理武器表现 |
 | 事件分发和共用特效 | [Core](Assets/Scripts/Actors/Core) 包含事件路由、技能库和特效池，[CombatEffects](Assets/Scripts/Actors/CombatEffects) 处理元素、装备和海克斯等效果 |
 | 干员技能特效 | [Formation](Assets/Scripts/Actors/Formation)、[Ink](Assets/Scripts/Actors/Ink) 和 [Volley](Assets/Scripts/Actors/Volley) 各自包含一组技能的分发和绘制逻辑，其他干员的专属效果见 [OperatorEffects](Assets/Scripts/Actors/OperatorEffects) |
+
+### Frontend 子目录
+
+[Assets/Scripts/Frontend](Assets/Scripts/Frontend) 存放界面脚本，立绘和头像仍在 [Assets/Resources/FrontEnd](Assets/Resources/FrontEnd)。
+
+| 需要排查的功能 | 目录 |
+| --- | --- |
+| 启动和大厅 | [Startup](Assets/Scripts/Frontend/Startup) 负责资源加载、登录和启动预览，[Hall](Assets/Scripts/Frontend/Hall) 负责大厅导航、快捷入口和个人资料 |
+| 选人和备战 | [Operators](Assets/Scripts/Frontend/Operators) 负责干员筛选、立绘和档案，[Loadout](Assets/Scripts/Frontend/Loadout) 负责携带技能和出装方案 |
+| 房间和开局 | [Rooms](Assets/Scripts/Frontend/Rooms) 负责连接设置、房间席位和房主监控，[Deployment](Assets/Scripts/Frontend/Deployment) 负责模式、地图、禁选和对局加载 |
+| 设置和公告 | [Settings](Assets/Scripts/Frontend/Settings) 包含偏好设置、键鼠方案、触控教学和按键编辑，[Notices](Assets/Scripts/Frontend/Notices) 包含平衡公告内容及阅读界面 |
+| 共用界面元素 | [Shared](Assets/Scripts/Frontend/Shared) 包含面板、图标、绘制工具和界面音效 |
 
 ### 按现象找脚本和测试
 

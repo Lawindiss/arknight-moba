@@ -8,7 +8,7 @@
 
 ## 1. 实际生效的规则与样本
 
-- [整表](operator-roster.csv)包含 44 名可进入普通 5v5 的干员，每名 1、6、11、18 级各一行。默认池 42 名，特雷西斯和血魔大君需要各自试炼解锁。阿米娅仅本地训练试用，温蒂没有普通对局规则。禁用、可选与 AI 池各有入口，见 [前端名单](../../unity/Assets/Scripts/Frontend/FrontEnd.cs#L79)、[开局与试炼](../../unity/Assets/Resources/LocalMatch.js.txt#L437)、[选人校验](../../game/lan-core.cjs#L6403)。
+- [整表](operator-roster.csv)包含 44 名可进入普通 5v5 的干员，每名 1、6、11、18 级各一行。默认池 42 名，特雷西斯和血魔大君需要各自试炼解锁。阿米娅仅本地训练试用，温蒂没有普通对局规则。禁用、可选与 AI 池各有入口，见 [前端名单](../../unity/Assets/Scripts/Frontend/Startup/FrontEnd.cs#L80)、[开局与试炼](../../unity/Assets/Resources/LocalMatch.js.txt#L437)、[选人校验](../../game/lan-core.cjs#L6403)。
 - [EmbeddedMatch](../../unity/Assets/Scripts/Battle/Match/EmbeddedMatch.cs#L95) 按顺序载入 Core、Draft、Studio、LocalMatch 和 [SpringRules125](../../unity/Assets/Scripts/Battle/Skills/SpringRules125.cs#L243)。[基础属性](../../game/lan-core.cjs#L180)取自 `heroes[id].base` 及可选调试覆盖。旧 `balance.heroes` 仅有 10 条，10 条的攻击力都与对应 base 不同。例如乌尔比安旧表 1250 生命、34 甲，实际 1450 生命、0 甲。
 - [Unity 开局覆盖](../../unity/Assets/Resources/LocalMatch.js.txt#L428)会改耀骑士临光的技能表。SpringRules 还会改酒神、淬羽赫默、薇薇安娜、弑君者及艾雅法拉等。酒神生命 760 → 820、第一技能距离 14 → 16。弑君者生命 1080 → 1160、攻击力 78 → 84。PC 单机另有部分近战溅射和动作时长差异，结果需与联机分列。
 - [复算脚本](operator-audit.cjs)使用 10 个非 AI 席位，固定随机种子 79527，以联机房主 40 Hz 为主。首帧部署后将时钟置于 30 秒，延后兵线，排除泉水移速和常规发育。按升级所需经验调用升级、学习，以大招、第一技能、第二技能、属性强化为优先顺序。四档加点依次为 1/0/0/0、3/2/1/0、5/4/2/0、5/5/3/5。加点顺序用于复现同一条件，实战可改。
@@ -40,7 +40,7 @@
 |赫拉格在房主开局、首次 tick 前 `as` 和 `atkCd` 为 NaN。第一个 0.025 秒后恢复 0.76 和约 1.316 秒。[初始生命截断](../../game/lan-core.cjs#L3238)先于[缺血攻速](../../game/lan-core.cjs#L9745)。|初始化缺省生命时使用 `Number.isFinite` 判断，保留合法零血。首次派生属性前补齐 HP。|44 人在构造、首帧、升级、死亡、复活时的数值均有限。保留损失 60% 生命时最高 +45% 攻速。|
 |[AI 分路表](../../game/lan-core.cjs#L2)未显式列锏、塔露拉、凯尔希。快速补位默认首选中路，BP 还受空位影响。[网页服表](../../game/lan-server.cjs#L1)也缺少新版分路。|提议锏上路 / 打野、塔露拉上路、凯尔希辅助。职业描述、可打分路与首选顺序分开维护。试炼干员不进 AI 池。|普通 42 人都有显式分路。固定席位、补位、BP 选择与换边分别测。若兼容网页服，应从同一张表生成。|
 
-**说明与结算也要一起回归。** [前端](../../unity/Assets/Scripts/Frontend/FrontEnd.cs#L105)从静态配置建立卡片，局内还有运行时覆盖。艾雅法拉 R 已改为冲锋与骑乘，[说明替换函数](../../unity/Assets/Scripts/Battle/HUD/BattleBuffs.cs#L144)在联机、触控等情形会返回原文。以实战参数生成简述，同时核对编成页、战斗提示、冷却读数和瞄准形状。此处为代码路径审计，尚未在安卓真机逐屏验收。
+**说明与结算也要一起回归。** [前端](../../unity/Assets/Scripts/Frontend/Startup/FrontEnd.cs#L103)从静态配置建立卡片，局内还有运行时覆盖。艾雅法拉 R 已改为冲锋与骑乘，[说明替换函数](../../unity/Assets/Scripts/Battle/HUD/BattleBuffs.cs#L144)在联机、触控等情形会返回原文。以实战参数生成简述，同时核对编成页、战斗提示、冷却读数和瞄准形状。此处为代码路径审计，尚未在安卓真机逐屏验收。
 
 ## 3. 试炼解锁和普通 5v5 的参数分离
 

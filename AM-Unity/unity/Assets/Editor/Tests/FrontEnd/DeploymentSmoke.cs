@@ -67,10 +67,10 @@ public static class DeploymentSmoke
             }
             Check(Resources.Load<Texture2D>("SkillFX/"+art+"_0_shift")!=null,"change effect "+art);
         }
-        foreach(var h in baseline.Select(h=>h.id).Concat(new[]{"theresis","duke234","amiya","amiyaGuard","amiyaMedic","weedy"}))
-            Check(Resources.Load<Texture2D>("FrontEnd/Portraits/"+h)!=null,"portrait "+h);
+        var portraits=baseline.Select(h=>h.id).Concat(new[]{"theresis","duke234","amiya","amiyaGuard","amiyaMedic","weedy"}).ToArray();
+        foreach(var h in portraits)Check(LanClient.LoadOperatorPortrait(h)!=null,"portrait "+h);
         Check(Resources.Load<Texture2D>("FrontEnd/WeedyIdle")!=null,"Weedy preview motion");
-        Debug.Log("DEPLOYMENT_ROSTER_PASS 43 standard, two trial operators, 3 Amiya forms, Weedy preview, 48 portraits");
+        Debug.Log($"DEPLOYMENT_ROSTER_PASS {baseline.Length} standard, two trial operators, 3 Amiya forms, Weedy preview, {portraits.Length} portraits");
     }
 
     static void VerifyTrainingInvite(MatchCatalog catalog)

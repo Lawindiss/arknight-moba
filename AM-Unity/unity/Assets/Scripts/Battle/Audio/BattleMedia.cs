@@ -125,7 +125,8 @@ namespace AshLan
             return !string.IsNullOrEmpty(key) && assets.TryGetValue(key,out var row)?row.icon:null;
         }
 
-        public Texture2D Icon(string key)=>LoadIcon(IconPath(key));
+        public Texture2D Icon(string key)=>
+            key=="patriot"?NorthAssets.Pic("avatar"):LoadIcon(IconPath(key));
 
         public Texture2D LoadIcon(string path)
         {
@@ -201,7 +202,7 @@ namespace AshLan
 
         public Texture2D VisibleIcon(string key)
         {
-            if(key=="patriot")return NorthAssets.Pic("avatar");
+            if(key=="patriot")return Icon(key);
 #if UNITY_STANDALONE_WIN
             if(!string.IsNullOrEmpty(key) && equipmentIds132.Contains(key))return Icon(key);
 #endif

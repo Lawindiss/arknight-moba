@@ -11,12 +11,15 @@ namespace AshLan
         int profileSkill,profileForm,measuredSkill;
         GUIStyle portraitRole,portraitLabel,portraitName;
 
+        // The lobby and the editor's catalogue check must use the same art source.
+        public static Texture2D LoadOperatorPortrait(string art)=>
+            art=="patriot"?NorthAssets.Pic("portrait"):Resources.Load<Texture2D>("FrontEnd/Portraits/"+art);
+
         Texture2D PortraitOf(ContentEntry hero)
         {
-            if(hero.id=="patriot")return NorthAssets.Pic("portrait");
             string art=hero.art??hero.id;
             if(!operatorPortraits.TryGetValue(art,out var texture))
-                operatorPortraits[art]=texture=Resources.Load<Texture2D>("FrontEnd/Portraits/"+art);
+                operatorPortraits[art]=texture=LoadOperatorPortrait(art);
             return texture;
         }
 

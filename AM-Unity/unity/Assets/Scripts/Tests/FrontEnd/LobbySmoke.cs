@@ -169,7 +169,8 @@ namespace AshLan
             LobbyCheck(frontCatalog.cards.Length==47 && frontCatalog.heroes.Length==46 && rosterMatches.Count==47,"roster count");
             foreach(var entry in frontCatalog.cards)
             {
-                LobbyCheck(media.Icon(entry.id)!=null && Resources.Load<Texture2D>("FrontEnd/Portraits/"+entry.id)!=null,"missing portrait "+entry.id);
+                LobbyCheck(media.Icon(entry.id)!=null,"missing avatar "+entry.id);
+                LobbyCheck(PortraitOf(entry)!=null,"missing portrait "+entry.id);
                 if(entry.id=="weedy")continue;
                 LobbyCheck(entry.skills?.Length==(HasCommand(entry.id)?4:3) && !entry.skills.Any(s=>string.IsNullOrEmpty(s) || s.StartsWith("Skill_")),"bad skill names "+entry.id);
             }
@@ -216,7 +217,9 @@ namespace AshLan
             yield return LobbyShot("01b-page-two");
             yield return LobbyTap(edge+32,height-126);
             yield return null;yield return new WaitForEndOfFrame();
-            LobbyCheck(rosterNew && rosterPage==0 && rosterMatches.Count==11,"new operators");
+            var newOperators=frontCatalog.cards.Where(card=>card.isNew).ToArray();
+            bool NewRosterReady()=>rosterNew && rosterPage==0 && rosterMatches.SequenceEqual(newOperators);
+            LobbyCheck(NewRosterReady(),"new operators");
             yield return LobbyTap(edge+grid*.5f/7,107);
             LobbyCheck(options.hero=="talulah" && RosterHero(ProfileId).skills[3]=="守护冲锋","Talulah extra");
             profileSkill=3;
@@ -230,7 +233,7 @@ namespace AshLan
             yield return LobbyTap(width-edge-35,69);
             LobbyCheck(!Favorites.Contains("talulah"),"unbookmark");
             yield return LobbyTap(edge+32,height-126);
-            yield return LobbyWait(()=>rosterNew && rosterMatches.Count==11,"back to new");
+            yield return LobbyWait(NewRosterReady,"back to new");
             yield return LobbyTap(width-edge-Mathf.Clamp(w*.225f,178,265)-55,height-25);
             LobbyCheck(trialPrompt,"trial selector");
             yield return LobbyShot("01f-trials");

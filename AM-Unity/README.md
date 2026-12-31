@@ -207,7 +207,7 @@ Get-Content .\verify.log | Select-String '_PASS|Exiting batchmode|error CS|Excep
 
 - 文件名用大驼峰命名，写清对象和职责。例如处理触屏战斗输入用 `MobileBattleInput.cs`，处理干员动作播放用 `OperatorMotion.cs`。
 - 版本记录留在 Git 里。新增脚本尽量避免把发布批次写进文件名。能区分玩法的数字可以保留，例如 `5v5`。
-- 为已有模块补充烟测时，沿用“模块名 + Smoke”的写法，例如 [OperatorMotion.cs](unity/Assets/Scripts/Actors/Motion/OperatorMotion.cs) 对应 [OperatorMotionSmoke.cs](unity/Assets/Editor/Tests/OperatorMotionSmoke.cs)。
+- 为已有模块补充烟测时，沿用“模块名 + Smoke”的写法，例如 [OperatorMotion.cs](unity/Assets/Scripts/Actors/Motion/OperatorMotion.cs) 对应 [OperatorMotionSmoke.cs](unity/Assets/Editor/Tests/Actors/OperatorMotionSmoke.cs)。
 
 现有脚本可保留原名。确需改名时，先搜索旧文件名和路径，特别留意 [工具测试](tools/tests/) 中直接读取脚本的地方，再按上面的资源移动方式处理。
 

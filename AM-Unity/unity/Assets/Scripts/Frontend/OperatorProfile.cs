@@ -13,6 +13,7 @@ namespace AshLan
 
         Texture2D PortraitOf(ContentEntry hero)
         {
+            if(hero.id=="patriot")return NorthAssets.Pic("avatar");
             string art=hero.art??hero.id;
             if(!operatorPortraits.TryGetValue(art,out var texture))
                 operatorPortraits[art]=texture=JointImage("Portraits/"+art)??media?.Icon(art);
@@ -45,7 +46,7 @@ namespace AshLan
             portraitName??=TerminalText(23,Color.white,true);
             float margin=Mathf.Clamp(r.width*.05f,8,17);
             float x=r.x+margin;
-            portraitName.fontSize=Mathf.Clamp(Mathf.FloorToInt((space-4)/Mathf.Max(1,hero.name.Length)),12,Mathf.Min(26,Mathf.RoundToInt(r.height*.26f)));
+            portraitName.fontSize=Mathf.Clamp(Mathf.FloorToInt((space-4)/Mathf.Max(1,hero.LobbyName.Length)),12,Mathf.Min(26,Mathf.RoundToInt(r.height*.26f)));
             float tagHeight=string.IsNullOrEmpty(tag)?0:17;
             float nameHeight=portraitName.fontSize*1.24f+3;
             string role=hero.role??"";
@@ -58,7 +59,7 @@ namespace AshLan
                 DeployFill(new Rect(x,top+8,12,2),Signal);
                 GUI.Label(new Rect(x+17,top,space-17,tagHeight),tag,portraitLabel);
             }
-            GUI.Label(new Rect(x-1,top+tagHeight,space+5,nameHeight),hero.name,portraitName);
+            GUI.Label(new Rect(x-1,top+tagHeight,space+5,nameHeight),hero.LobbyName,portraitName);
             GUI.Label(new Rect(x,top+tagHeight+nameHeight,space,roleHeight),role,portraitRole);
         }
 

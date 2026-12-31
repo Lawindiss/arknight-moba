@@ -54,6 +54,7 @@ namespace AshLan
         {
             public GameObject root;
             public SpriteRenderer image;
+            public NorthRig north;
             public RedPose red;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             public IdleBody257 idle257;
@@ -484,6 +485,8 @@ namespace AshLan
 
         static string Art(Unit u)
         {
+            if(u.northGuard)return "North/guard";
+            if(u.hero=="patriot" && u.kind=="hero")return "North/chieftain";
             if(u.hexKnight206)return TideKnightArt;
             var special=TrialArt(u);if(special!=null)return special;
             if(NeutralMotion.IsNeutral(u))return NeutralMotion.Key(u);
@@ -563,6 +566,7 @@ namespace AshLan
         Actor Spawn(Unit u,string team)
         {
             string art=Art(u);
+            if(art=="North/chieftain" || art=="North/guard")return SpawnNorth(u,art);
             if(PoolVisible(u))return SpawnPool(u,"Court254/Pool");
             string rig=RedRig(u);
             if(rig!=null)return SpawnRed(u,art,rig);
@@ -705,6 +709,7 @@ namespace AshLan
         void RemoveActor(Actor a)
         {
 #if UNITY_STANDALONE_WIN
+            a.north?.Dispose();
             if(a.red!=null)ParkRedModel(a.red);
 #if !UNITY_EDITOR
             a.idle257?.Release();
@@ -1172,6 +1177,7 @@ namespace AshLan
                     a.sortOrder=a.image.sortingOrder=sortOrder;
                     if(a.shadow!=null)a.shadow.sortingOrder=sortOrder-1;
                 }
+                if(a.north!=null){a.north.Sync(u,view,viewAngle,sortOrder);continue;}
                 if(a.sheet==null)continue;
                 var sheet=a.sheet;
                 if(u.kind=="minion" && !u.alive){FinishTroopDeath(a,view,previousTime);continue;}
@@ -1230,7 +1236,7 @@ namespace AshLan
             }
             foreach(var id in removed)
             {
-                RemoveActor(actors[id]);
+                if(!RetireShield(actors[id],view,team))RemoveActor(actors[id]);
                 actors.Remove(id);
             }
             FrameCamera();
@@ -1287,8 +1293,15 @@ namespace AshLan
                 float distance=dx*dx+dz*dz;
                 if(span==0 && distance==0)return;
                 float limit=Mathf.Clamp(u.speed*span*2.5f,1.5f,4);
+                // The 39 u/s rush exceeds the normal walking threshold. Only
+                // blend its confirmed, continuous segments and landing sample.
+                // Keep ordinary teleports and thin-wall skips instantaneous.
+                bool rush=u.PatriotState?.action=="dash" ||
+                    (a.unit.PatriotState?.action=="dash" && u.PatriotState?.action=="shift");
+                if(rush)limit=Mathf.Max(limit,span*39f+.26f);
+                float catchup=rush?limit+.94f:limit;
                 if(span>0 && ConfirmedMotion.HasIntermediateFrame(Time.unscaledDeltaTime,span) &&
-                    distance>.0000001f && distance<limit*limit && (target-t.position).sqrMagnitude<limit*limit)
+                    distance>.0000001f && distance<limit*limit && (target-t.position).sqrMagnitude<catchup*catchup)
                 {
                     a.path.Begin(t.position,target,span,firstFrame,player);
                     a.blendDuration=span;
@@ -1340,8 +1353,11 @@ namespace AshLan
             foreach(var a in actors.Values)
             {
                 if(a!=followedActor && a.blendDuration>0)BlendActor(a,elapsed+firstFrame);
-                if(a.sheet!=null)DrawPose(a,poseElapsed);
+                if(a.north!=null)a.north.Animate(current.time+poseElapsed);
+                else if(a.sheet!=null)DrawPose(a,poseElapsed);
             }
+            PaintDepartures(current.time+poseElapsed);
+            DrawNorthEffects(current.time+poseElapsed);
             DrawRed(current.time+poseElapsed);
             AnimateCompanions(elapsed,poseElapsed);
             DrawImpacts(current.time+poseElapsed);
@@ -1988,6 +2004,7 @@ namespace AshLan
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(a.unit?.Rider125==true)return 9.78f;
 #endif
+            if(a.north!=null)return a.north.height;
             if(a.red!=null)return a.red.height;
             if(a.sheet!=null && a.sheet.bodyHeight>0)
             {
@@ -2250,6 +2267,10 @@ namespace AshLan
 
         public void Dispose()
         {
+            foreach(var a in retiredShields)a.north?.Dispose();
+            retiredShields.Clear();
+            ReleaseNorthEffects();
+            foreach(var a in actors.Values)a.north?.Dispose();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             trial70=null;
 #endif

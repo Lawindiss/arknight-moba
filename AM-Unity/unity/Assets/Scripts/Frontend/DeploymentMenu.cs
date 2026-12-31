@@ -222,7 +222,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             OpenContracts35(duke);
 #else
-            LaunchDeployment(true,duke:duke);
+            LaunchDeployment(true,dukeTrial:duke);
 #endif
         }
 
@@ -240,7 +240,7 @@ namespace AshLan
                 return;
             }
             GUI.Label(new Rect(box.x+16,box.y+44,box.width-32,32),"用当前出战干员摧毁敌方基地，即可永久解锁对应干员。",depHeading);
-            GUI.Label(new Rect(box.x+16,back.y,450,back.height),"当前出战    "+RosterHero(options.hero)?.name+"     /     "+SpellLabel(options.summons[0])+"  +  "+SpellLabel(options.summons[1]),depHeading);
+            GUI.Label(new Rect(box.x+16,back.y,450,back.height),"当前出战    "+RosterHero(options.hero)?.LobbyName+"     /     "+SpellLabel(options.summons[0])+"  +  "+SpellLabel(options.summons[1]),depHeading);
             for(int i=0;i<2;i++)
             {
                 var hero=RosterHero(i==0?"theresis":"duke234");
@@ -251,7 +251,7 @@ namespace AshLan
                 var action=new Rect(panel.x,panel.yMax+5,panel.width,42);
                 bool enabled=GUI.enabled;
                 GUI.enabled=enabled && !excluded;
-                if(SkyCommand(action,excluded?"请先更换出战干员":"挑战"+hero.name,hero.unavailable))
+                if(SkyCommand(action,excluded?"请先更换出战干员":"挑战"+hero.LobbyName,hero.unavailable))
                 {
                     trialPrompt=false;
                     inspectedHero=null;
@@ -272,7 +272,7 @@ namespace AshLan
             var left=new Rect(r.x,r.y,secondary.x-r.x-10,r.height);
             if(collection || rules)
             {
-                string summary=collection?"当前出战   "+RosterHero(options.hero)?.name:GameSummary();
+                string summary=collection?"当前出战   "+RosterHero(options.hero)?.LobbyName:GameSummary();
                 SkyText(new Rect(left.x+5,left.y,left.width*.53f,left.height),summary,14,Ivory,LeftText);
                 var swap=new Rect(left.xMax-left.width*.45f,r.y,left.width*.45f,r.height);
                 if(DeployButton(swap,collection?(albumDetails?"查看立绘":"查看详情"):"更换玩法"))

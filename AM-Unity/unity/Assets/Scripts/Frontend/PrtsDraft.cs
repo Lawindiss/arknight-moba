@@ -295,7 +295,7 @@ namespace AshLan
                 string label=me?"我方席位":seat.bot?"AI   /   "+index:seat.name;
                 if(me && !string.IsNullOrEmpty(terminalAlias))label=terminalAlias;
                 GUI.Label(new Rect(tx,row.center.y-23,tw,13),me?"YOU  ·  "+label:label,prThin);
-                string status=hero?.name??(current?(draftView.phase=="ban"?"禁用中":"选择中"):"待选择");
+                string status=hero?.LobbyName??(current?(draftView.phase=="ban"?"禁用中":"选择中"):"待选择");
                 GUI.Label(new Rect(tx,row.center.y-10,tw,18),status,prName);
                 if(confirming && seat.summons?.Length==2)
                 {
@@ -330,7 +330,7 @@ namespace AshLan
             DeployFill(new Rect(box.x,box.y,2,box.height),tone);
             float len=box.width*.41f;
             GUI.Label(new Rect(box.x+10,box.center.y-38,len,16),"OPERATOR    /    "+entry.role,draftSub);
-            GUI.Label(new Rect(box.x+9,box.center.y-23,len,34),entry.name,draftHeading);
+            GUI.Label(new Rect(box.x+9,box.center.y-23,len,34),entry.LobbyName,draftHeading);
             GUI.Label(new Rect(box.x+10,box.center.y+10,len,20),entry.id.ToUpperInvariant(),depTag);
         }
         void DraftGrid(Rect box, Color tone)
@@ -371,8 +371,8 @@ namespace AshLan
                 if(img!=null)GUI.DrawTexture(new Rect(tile.x,tile.y,tile.width,tile.height-12),img,ScaleMode.ScaleToFit);
                 var tag=new Rect(tile.x,tile.yMax-12,tile.width,12);
                 DeployFill(tag,selected?tone:DraftBase);
-                draftName.fontSize=Mathf.Clamp(Mathf.FloorToInt(tile.width/Mathf.Max(1,entry.name.Length)),7,9);
-                GUI.Label(tag,entry.name,selected?prTag:draftName);
+                draftName.fontSize=Mathf.Clamp(Mathf.FloorToInt(tile.width/Mathf.Max(1,entry.LobbyName.Length)),7,9);
+                GUI.Label(tag,entry.LobbyName,selected?prTag:draftName);
                 if(selected || (available && tile.Contains(Event.current.mousePosition)))PrtsFrame(tile,selected?tone:Color.white,2);
                 if(!available)
                 {
@@ -487,7 +487,7 @@ namespace AshLan
             var cta=new Rect(foot.xMax-ctaW,foot.y,ctaW,40);
             string action=confirm?"确认阵容":ban?"确认禁用":"锁定干员";
             string hint=confirm?(mineNow?"选择两个不同的携带技能":"阵容已确认"):mineNow?
-                selected!=null?"已选择    /    "+selected.name:"轮到你了，点击头像预览":"等待"+side+(ban?"禁用":"选择")+"干员";
+                selected!=null?"已选择    /    "+selected.LobbyName:"轮到你了，点击头像预览":"等待"+side+(ban?"禁用":"选择")+"干员";
             if(!string.IsNullOrEmpty(notice))hint=notice;
             GUI.Label(new Rect(x+10,foot.y,center-ctaW-13,40),hint,prName);
             if(ready)

@@ -115,6 +115,7 @@ namespace AshLan
     {
         string DisplaySkillName(ContentEntry hero,int index)
         {
+            if(hero?.id=="patriot")return NorthLabel(index,InputCaster());
             if(hero?.id=="talulah")return FourthSkill.TalulahName(index);
             return index==FourthSkill.Slot?FourthSkill.Name(hero?.id):PrtsSkillName(hero,index);
         }

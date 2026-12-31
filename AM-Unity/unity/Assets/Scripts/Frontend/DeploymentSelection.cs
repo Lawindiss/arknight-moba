@@ -50,6 +50,15 @@ namespace AshLan
             return style;
         }
 
+        #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        void DrawDeploymentNews258(Rect footer,float available258,float plans258)
+        {
+            float news258=Mathf.Min(130,available258-plans258-6);
+            if(news258>=48 && DeployButton(new Rect(footer.x+207+plans258,footer.y,news258,footer.height),news258<90?"公告":"版本公告"))
+                OpenBalanceBulletin258();
+        }
+        #endif
+
         void DeploymentStyles()
         {
             PrepareTerminalStyles();

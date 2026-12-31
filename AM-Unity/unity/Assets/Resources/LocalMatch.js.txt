@@ -1509,13 +1509,14 @@ function ashRoomRestricted(options) {
   return options.noLeaders===true && !options.trial && !!options.seats?.length;
 }
 function ashCheckRoomHeroes(options,roster) {
-  if(ashRoomRestricted(options) && roster.some(p=>p.hero==='theresis' || p.hero==='duke234'))
+  if(ashRoomRestricted(options) && roster.some(p=>p.hero==='theresis' || p.hero==='duke234' || p.hero==='patriot'))
     throw new Error('领袖角色不参与对局，请重新选择普通干员');
 }
 function ashStartDraft(options,soloLane110=false){
   // Filter before creating both the pick pool and the separate ban pool.
   const heroes=ashRoomRestricted(options)?{...settings.heroes}:settings.heroes;
   if(heroes!==settings.heroes) {
+    delete heroes.patriot;
     delete heroes.theresis;
     delete heroes.duke234;
   }

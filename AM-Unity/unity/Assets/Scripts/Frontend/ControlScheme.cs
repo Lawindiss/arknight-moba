@@ -367,6 +367,7 @@ namespace AshLan
         // The initial mouse position only anchors the suggested preview.
         void BattleHotkey(string action, int index)
         {
+            if(action=="skill" && index==2 && ThrowNorthAgain())return;
             if(action=="skill" && (uint)index<2 && CompanionSkillKey26(index))return;
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(InputCaster()?.Rider125==true)
@@ -381,6 +382,7 @@ namespace AshLan
 #endif
             if(!Aim(action,index))return;
             if(!TouchInterface)UiSound(UiCue.Battle);
+            if(action=="skill" && index==2 && StartNorthThrow())return;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(action=="skill" && index==2 && OpenNearlTargets123D())return;
 #endif

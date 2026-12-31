@@ -158,11 +158,11 @@ namespace AshLan
                     onlyAvailable && CardBlock(hero)!=null)continue;
                 if(editingSeat && FixedEdit && !Scrim.HasSeat(editTeam,hero.id))continue;
                 if(!RosterHasRole(hero.role, rosterRole) && !RosterHasRole(hero.search,rosterRole))continue;
-                if(term.Length != 0 && (hero.name ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0 &&
+                if(term.Length != 0 && (hero.LobbyName ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0 &&
                    (hero.id ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0 &&
                    (hero.role ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0 &&
                    (hero.search ?? "").IndexOf(term,StringComparison.OrdinalIgnoreCase) < 0) continue;
-                if(term.Length!=0 && (string.Equals(hero.name,term,StringComparison.OrdinalIgnoreCase) ||
+                if(term.Length!=0 && (string.Equals(hero.LobbyName,term,StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(hero.id,term,StringComparison.OrdinalIgnoreCase)))rosterMatches.Insert(0,hero);
                 else rosterMatches.Add(hero);
             }
@@ -449,9 +449,9 @@ namespace AshLan
             }
             var style=chosen?rosterChosenName:rosterName;
             int previousSize=style.fontSize;
-            style.fontSize=Mathf.Clamp(Mathf.FloorToInt((card.width-3)/Mathf.Max(1,hero.name.Length)),9,role?14:12);
+            style.fontSize=Mathf.Clamp(Mathf.FloorToInt((card.width-3)/Mathf.Max(1,hero.LobbyName.Length)),9,role?14:12);
             if(role)caption.height=20;
-            GUI.Label(caption,hero.name,style);
+            GUI.Label(caption,hero.LobbyName,style);
             if(role)
             {
                 style.fontSize=10;

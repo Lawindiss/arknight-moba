@@ -32,6 +32,10 @@ namespace AshLan
             if((uint)slot>=3)return default;
             switch(me.hero)
             {
+                case "patriot":
+                    s.area=guide?.shape=="line"?SkillArea.Strip:SkillArea.Empower;
+                    s.fixedLength=guide?.shape=="line";
+                    return s;
                 case "talulah":
                     if(slot==0)s.area=SkillArea.Empower;
                     if(slot==1 && FourthSkill.ShieldSlash(me))

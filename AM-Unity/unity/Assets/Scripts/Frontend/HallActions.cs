@@ -112,12 +112,12 @@ namespace AshLan
             if(hero==null)return;
             bool hot=SkyOver(r);
             float x=r.x;
-            int font=Mathf.Min(31,Mathf.FloorToInt((r.width-45)/Mathf.Max(1,hero.name.Length)));
+            int font=Mathf.Min(31,Mathf.FloorToInt((r.width-45)/Mathf.Max(1,hero.LobbyName.Length)));
             DeployFill(new Rect(x,r.y+9,3,12),Gilt);
             SkyText(new Rect(x+10,r.y,200,29),"出战干员",12,Ivory,LeftText,shadow:true);
-            SkyText(new Rect(x-2,r.y+23,r.width,47),hero.name,font,hot?Gilt:Ivory,LeftText,shadow:true);
+            SkyText(new Rect(x-2,r.y+23,r.width,47),hero.LobbyName,font,hot?Gilt:Ivory,LeftText,shadow:true);
             SkyText(new Rect(x,r.y+69,r.width,24),hero.role,13,Body,LeftText,false,true);
-            float a=x+Mathf.Min(r.width-40,hero.name.Length*font+18);
+            float a=x+Mathf.Min(r.width-40,hero.LobbyName.Length*font+18);
             TerminalArrow(new Vector2(a+(hot?3:0),r.y+49),hot?Gilt:Ivory,5);
         }
     }

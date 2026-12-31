@@ -117,7 +117,7 @@ namespace AshLan
         public Viviana viviana196;
         public bool alive,inner;
     }
-    [Serializable] public partial class CombatEvent { public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
+    [Serializable] public partial class CombatEvent { public float originX,originZ; public bool northSwing,northRage,northStrong; public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
     [Serializable] public class TrialResult { public string winner,source,baseId,playerId; }
     [Serializable] public class TrialState { public string invalidated; public TrialResult completion; }
     [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end,hp; public int slot,i; public string id,team,owner,hero,kind; }

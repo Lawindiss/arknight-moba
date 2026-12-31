@@ -6,7 +6,7 @@ namespace AshLan
     internal static class RoomLeaders
     {
         internal const string Label="领袖角色不参与对局";
-        internal static bool Excluded(bool enabled,string hero)=>enabled && (hero=="theresis" || hero=="duke234");
+        internal static bool Excluded(bool enabled,string hero)=>enabled && (hero=="theresis" || hero=="duke234" || hero=="patriot");
     }
 
     public sealed partial class NativeRoom

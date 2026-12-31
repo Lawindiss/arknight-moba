@@ -119,7 +119,7 @@ namespace AshLan
             {
                 if(i*29+29<heroScroll86.y || i*29>heroScroll86.y+heroH)continue;
                 var hero=plan.operators[i];
-                if(PrtsButton(new Rect(0,i*29,102,27),hero.name,hero==plan.hero) && hero!=plan.hero)
+                if(PrtsButton(new Rect(0,i*29,102,27),hero.LobbyName,hero==plan.hero) && hero!=plan.hero)
                 {
                     plan.SwitchHero(hero);
                     GUI.FocusControl(null);
@@ -165,7 +165,7 @@ namespace AshLan
             }
 
             float a=right+9;
-            GUI.Label(new Rect(a,top,146,31),plan.hero.name,depWhite);
+            GUI.Label(new Rect(a,top,146,31),plan.hero.LobbyName,depWhite);
             GUI.Label(new Rect(a+148,top,140,31),"使用中   "+plan.Active,prAccent);
             for(int i=0;i<3;i++)
                 if(PrtsButton(new Rect(a+i*97,top+32,94,25),"方案 "+(i+1),i==plan.slot) && i!=plan.slot)

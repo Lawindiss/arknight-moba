@@ -107,7 +107,7 @@ namespace AshLan
                 return;
             }
             SkyText(new Rect(footer.x+6,footer.y,footer.width-214,footer.height),
-                "出战干员    "+RosterHero(options.hero)?.name+"      /      "+SpellLabel(options.summons[0])+"   +   "+SpellLabel(options.summons[1]),14,Body,LeftText);
+                "出战干员    "+RosterHero(options.hero)?.LobbyName+"      /      "+SpellLabel(options.summons[0])+"   +   "+SpellLabel(options.summons[1]),14,Body,LeftText);
             if(SkyCommand(new Rect(footer.xMax-177,footer.y,177,footer.height),"操作教学",false))ShowControls();
         }
     }

@@ -116,8 +116,10 @@ namespace AshLan
             foreach(var item in prtsCards)if(item.id==id)return item;
             return null;
         }
+        ArtEntry patriotCard2511;
         ArtEntry RequestPrts(string id)
         {
+            if(id=="patriot")return patriotCard2511??(patriotCard2511=new ArtEntry{id=id,x=50,y=27,z=100,tex=NorthAssets.Pic("portrait")});
             var row=ArtFor(id);if(row==null)return null;
             if(row.frame!=Time.frameCount)
             {
@@ -309,7 +311,7 @@ namespace AshLan
                 }
                 var roster=(frontCatalog??localMatch?.Catalog)?.heroes;
                 string name=seat.hero;
-                if(roster!=null)foreach(var op in roster)if(op.id==seat.hero){name=op.name;break;}
+                if(roster!=null)foreach(var op in roster)if(op.id==seat.hero){name=op.LobbyName;break;}
                 GUI.Label(new Rect(rect.x+6,rect.yMax-42,cw-8,17),name,prName);
                 string[] spells=mine?options.summons:seat.summons;
                 if(options.seats!=null)foreach(var option in options.seats)if(option?.id==seat.id)spells=option.summons;

@@ -38,8 +38,8 @@ namespace AshLan
             Glass(star,favorite || SkyOver(star)?Gilt:Bevel,2,1);
             SkyText(star,favorite?"★  已收藏":"☆  收藏",13,favorite?Gilt:Ivory);
             float x=page.x+18;
-            int size=Mathf.Min(27,Mathf.FloorToInt((page.width-36)/Mathf.Max(1,hero.name.Length)));
-            SkyText(new Rect(x,page.yMax-103,page.width-36,39),hero.name,size,Ivory,LeftText,shadow:true);
+            int size=Mathf.Min(27,Mathf.FloorToInt((page.width-36)/Mathf.Max(1,hero.LobbyName.Length)));
+            SkyText(new Rect(x,page.yMax-103,page.width-36,39),hero.LobbyName,size,Ivory,LeftText,shadow:true);
             DeployFill(new Rect(x,page.yMax-61,page.width-36,1),Bevel);
             SkyText(new Rect(x,page.yMax-57,page.width-36,23),hero.role,12,Body,LeftText,false,true);
             var hint=new Rect(x,page.yMax-34,page.width-36,24);

@@ -164,9 +164,7 @@ namespace AshLan
                     InitPrts();
                     if(!Open86())notice="无法读取本机配装，请检查存档目录";
                 }
-                float news258=Mathf.Min(130,available258-plans258-6);
-                if(news258>=48 && DeployButton(new Rect(footer.x+207+plans258,footer.y,news258,footer.height),news258<90?"公告":"版本公告"))
-                    OpenBalanceBulletin258();
+                DrawDeploymentNews258(footer,available258,plans258);
             }
             else
 #endif

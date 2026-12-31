@@ -30,7 +30,7 @@ namespace AshLan
             Directory.CreateDirectory(output);
             var ids=Array.ConvertAll(frontCatalog.heroes,h=>h.id);
             var names=Array.ConvertAll(frontCatalog.heroes,h=>h.name);
-            SimulationCheck(new HashSet<string>(ids).Count==45 && Array.IndexOf(ids,"duke234")>=0,
+            SimulationCheck(new HashSet<string>(ids).Count==46 && Array.IndexOf(ids,"duke234")>=0,
                 "Scale catalogue duplicates");
             var cam=new GameObject("Operator size review").AddComponent<Camera>();
             cam.enabled=false;

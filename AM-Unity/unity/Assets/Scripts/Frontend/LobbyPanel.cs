@@ -157,7 +157,7 @@ namespace AshLan
                         SpellIcon(spell,Array.IndexOf(summonerIds,member.summons[j]));
                     }
                 SkyText(new Rect(card.x+4,card.yMax-47,card.width-8,22),member?.name??"AI 补位",13,mine?Gilt:Ivory,shadow:true);
-                SkyText(new Rect(card.x+4,card.yMax-23,card.width-8,19),fixedLine?role+" · "+hero.name:hero.name,11,tint);
+                SkyText(new Rect(card.x+4,card.yMax-23,card.width-8,19),fixedLine?role+" · "+hero.LobbyName:hero.LobbyName,11,tint);
             }
         }
 
@@ -225,7 +225,7 @@ namespace AshLan
                 if(mine)name="我  ·  "+name;
                 float details=Mathf.Max(94,line.xMax-x-159);
                 GUI.Label(new Rect(x,line.center.y-20,details,21),name,sideName);
-                string label=(fixedLine?ScrimLanes[i]+"  ·  ":"")+(hero?.name??"等待选择");
+                string label=(fixedLine?ScrimLanes[i]+"  ·  ":"")+(hero?.LobbyName??"等待选择");
                 GUI.Label(new Rect(x,line.center.y,details,19),label,depFine);
                 float sx=line.xMax-146;
                 if(player?.summons?.Length==2)
@@ -262,7 +262,7 @@ namespace AshLan
             var selection=RosterHero(editHero);
             string tip=FixedEdit?"固定阵容 · "+ScrimLanes[Mathf.Max(0,Array.IndexOf(Scrim.Heroes,editHero))%5]:
                 JoinedRoom && (room!=null || !LobbyHost)?"修改后需重新准备":"确认后应用配置";
-            GUI.Label(new Rect(edge, height-53,228,53),TeamName(editTeam)+"   /   "+selection?.name,depWhite);
+            GUI.Label(new Rect(edge, height-53,228,53),TeamName(editTeam)+"   /   "+selection?.LobbyName,depWhite);
             GUI.Label(new Rect(edge+227,height-53,w-433,53),problem??tip,depTag);
             GUI.enabled=enabled && !SeatPending && LobbyCanEdit && problem==null;
             if(SkyCommand(new Rect(width-edge-194,height-46,194,39),SeatPending?"正在同步…":"确认配置"))SaveSeat();

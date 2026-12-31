@@ -219,6 +219,11 @@ namespace AshLan
             ResetReport35();
 #endif
             localView=view;
+            if (view.roster!=null && Array.Exists(view.roster,seat=>seat?.hero=="patriot"))
+            {
+                NorthAssets.Warm();
+                Battlefield.WarmNorthEffects();
+            }
             scheduledBattle=room==null && (nativeRoom==null || nativeRoom.Host) && localMatch.CanSchedule;
             afterScheduledStep=null;
             if(scheduledBattle)
@@ -647,6 +652,7 @@ namespace AshLan
                 ObserveNearl258();
 #endif
                 ReadBattleControls(localTicks);
+                NorthFollowCursor();
                 if(localTicks)AdvanceLiveMatch();
             }
             catch (Exception e) { CloseLocal(); notice = e.Message; Debug.LogException(e); }
@@ -787,7 +793,9 @@ namespace AshLan
             for(int i=0,n=FourthSkill.Count(id);i<n;i++)
             {
                 int bindingSlot=FourthSkill.DisplaySlot(id,i);
-                if(pressed(PcCode(layout[bindingSlot])))SkillKeyDown(bindingSlot,learn);
+                if(pressed(PcCode(layout[bindingSlot])) ||
+                    (bindingSlot==2 && id=="patriot" && pressed(KeyCode.R) && NorthAlias(InputCaster())))
+                    SkillKeyDown(bindingSlot,learn);
             }
         }
         void SkillKeyDown(int index,bool learn)
@@ -840,6 +848,7 @@ namespace AshLan
         static AimShape VisibleSkillGuide(ContentEntry hero,int index,Unit unit,string team)
         {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(hero?.id=="patriot")return NorthGuide(index,unit);
             if(index==0 && unit?.dioReach126==16 && hero?.id=="dionysus")return Echo126;
 #endif
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1084,7 +1093,7 @@ namespace AshLan
                 return;
             }
 #endif
-            if(order.type!="moveTo" && order.type!="move" && order.type!="emote001")
+            if(order.type!="moveTo" && order.type!="move" && order.type!="emote001" && order.type!="northAim")
             {
                 pendingCursorAttack=false;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1138,6 +1147,7 @@ namespace AshLan
 
         void ShowOrderResult(bool accepted,string type,int index)
         {
+            if(type=="northAim") return;
             if(type=="customBuild171")PlanAnswer59(index,accepted);
             // Held movement repeats every 100 ms. It must not erase the reason
             // a skill failed, or replace it with an unrelated movement warning.

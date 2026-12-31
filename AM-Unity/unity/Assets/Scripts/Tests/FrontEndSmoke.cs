@@ -157,7 +157,7 @@ namespace AshLan
                 yield return new WaitForEndOfFrame();
             }
             SaveFrontFrame(folder, "03-roster");
-            if (initialSelection || localMatch != null || frontCatalog.heroes.Length != 45)
+            if (initialSelection || localMatch != null || frontCatalog.heroes.Length != 46)
             { FailSmoke("expected native roster before engine startup"); yield break; }
             ShowControls();
             yield return null;

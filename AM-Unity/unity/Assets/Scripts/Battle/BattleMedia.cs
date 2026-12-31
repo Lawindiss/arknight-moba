@@ -70,6 +70,7 @@ namespace AshLan
             #endif
             BattleLevel=Mathf.Clamp01(level);
             source.volume=BattleLevel;
+            if(northCharge){if(BattleLevel<=0)northCharge.Stop();else if(prior>0)northCharge.volume*=BattleLevel/prior;}
             #if UNITY_STANDALONE_WIN
             // Do not rewind the event cursor or clear kill announcements on mute.
             if(BattleLevel<=0)
@@ -123,6 +124,7 @@ namespace AshLan
 
         public Texture2D Icon(string key)
         {
+            if(key=="patriot")return NorthAssets.Pic("avatar");
             var path=IconPath(key);
             if(string.IsNullOrEmpty(path))return null;
             if(!icons.TryGetValue(path,out var icon))icons[path]=icon=Resources.Load<Texture2D>(path);
@@ -205,6 +207,7 @@ namespace AshLan
 
         public Texture2D VisibleIcon(string key)
         {
+            if(key=="patriot")return NorthAssets.Pic("avatar");
 #if UNITY_STANDALONE_WIN
             if(!string.IsNullOrEmpty(key) && equipmentIds132.Contains(key))return Icon(key);
 #endif
@@ -242,6 +245,7 @@ namespace AshLan
 
         public void Reset()
         {
+            lastNorthCue.Clear();if(northCharge)northCharge.Stop();
             lastEvent=0;
             clock=-1;
             source.Stop();
@@ -453,6 +457,7 @@ namespace AshLan
                 #if UNITY_STANDALONE_WIN
                 if(items && StageEvent91(e,actor,snapshot))continue;
                 #endif
+                if(NorthCue(e,actor))continue;
                 Route(e,actor,snapshot);
             }
             ExpireEliminations();

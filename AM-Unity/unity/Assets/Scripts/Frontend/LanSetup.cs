@@ -111,7 +111,7 @@ namespace AshLan
             }
             else if(editingSeat && SeatPending && own.team==editTeam && own.hero==editHero && own.summons.SequenceEqual(editSpells))
                 EndSeatEdit();
-            if(substituted)notice=RoomLeaders.Label+"，已更换为"+RosterHero(own.hero)?.name+"，可重新选人。";
+            if(substituted)notice=RoomLeaders.Label+"，已更换为"+RosterHero(own.hero)?.LobbyName+"，可重新选人。";
         }
 
         void StartLan(bool host,bool test=false,int port=-1)
@@ -131,7 +131,7 @@ namespace AshLan
             {
                 localAddresses=test?new[]{"127.0.0.1"}:LanAddresses();
                 addressIndex=0;
-                if(options.hero!=before)notice="本房间禁用领袖，已调整为"+RosterHero(options.hero)?.name;
+                if(options.hero!=before)notice="本房间禁用领袖，已调整为"+RosterHero(options.hero)?.LobbyName;
             }
         }
 
@@ -164,7 +164,7 @@ namespace AshLan
             if(five && DeployButton(new Rect(x+2*slot,y+71,slot-6,34),"海克斯",false,options.hexMode))SelectMode(3);
             if(RuleSwitch(new Rect(x,y+118,iw,41),RoomLeaders.Label,createWithoutLeaders))
                 createWithoutLeaders=!createWithoutLeaders;
-            SkyText(new Rect(x,y+163,iw,25),createWithoutLeaders?"双队均禁用特雷西斯、血魔大君，包含禁选和 AI。":"按每名玩家的试炼解锁进度选择领袖。",12,createWithoutLeaders?Gilt:Body,LeftText);
+            SkyText(new Rect(x,y+163,iw,25),createWithoutLeaders?"双队禁用特雷西斯、血魔大君、爱国者，含禁选和 AI。":"按每名玩家的试炼解锁进度选择领袖。",12,createWithoutLeaders?Gilt:Body,LeftText);
             if(SkyCommand(new Rect(x,create.yMax-55,iw,39),five?"创建 5V5 房间":"创建 1V1 房间"))StartLan(true);
 
             x=join.x+15;iw=join.width-30;
@@ -177,7 +177,7 @@ namespace AshLan
             if(SkyCommand(new Rect(x,join.yMax-55,iw,39),"连接房主"))StartLan(false);
             if(DeployButton(new Rect(footer.x,footer.y,150,footer.height),"更换干员与技能"))BeginSeatEdit();
             SkyText(new Rect(footer.x+168,footer.y,footer.width-168,footer.height),
-                "出战   "+RosterHero(options.hero)?.name+"    /    "+SpellLabel(options.summons[0])+"    "+SpellLabel(options.summons[1]),14,Ivory,LeftText);
+                "出战   "+RosterHero(options.hero)?.LobbyName+"    /    "+SpellLabel(options.summons[0])+"    "+SpellLabel(options.summons[1]),14,Ivory,LeftText);
         }
         static string[] LanAddresses()
         {

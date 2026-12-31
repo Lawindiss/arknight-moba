@@ -142,7 +142,8 @@ namespace AshLan
                         entry258.skills=entry258.skills.Append((string)h["extraSkill202"]?["name"]??"第四技能").ToArray();
                         entry258.skillDescriptions=entry258.skillDescriptions.Append(entry258.fourthDescription??"").ToArray();
                     }
-                    return entry258;
+                    if(id=="patriot"){entry258.isNew=true;entry258.search="爱国者 aiguozhe agz patriot 领袖 重装";entry258.role="重装";entry258.unavailable=false;}
+                return entry258;
                 }).ToArray()
             };
             catalog.cards=catalog.heroes;

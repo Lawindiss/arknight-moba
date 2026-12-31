@@ -132,6 +132,7 @@ namespace AshLan
 
         Texture2D OperatorSkillIcon(ContentEntry hero,int index)
         {
+            if(hero?.id=="patriot")return NorthAssets.Skill(index,InputCaster()?.PatriotState?.destroy==true);
             if(string.IsNullOrEmpty(hero?.id))return null;
             if(iconOwner!=hero.id)
             {
@@ -305,9 +306,10 @@ namespace AshLan
             }
             int rank=extra?FourthSkill.Rank(me):me?.skillLv!=null && !support && i<me.skillLv.Length?me.skillLv[i]:0;
             bool active=aiming==action && slot==i,hover=tile.Contains(Event.current.mousePosition);
-            bool recast=!support && ((i==1 && TexasRecast(me,localView,options.team)) || (i==2 && CrownFogRecast21B(me)));
+            bool recast=!support && ((i==2 && me?.PatriotState?.channel=="throw") || (i==1 && TexasRecast(me,localView,options.team)) || (i==2 && CrownFogRecast21B(me)));
             float cd=CastCooldown(me,action,i);
             var description=SkillText(index,LayoutKeys(hero?.id,MouseScheme)[support?4+i:i],name,cd);
+            if(!support && me?.PatriotState!=null)description=NorthTip(i,me);
             ref var caption=ref skillCaptions[index];
             // Keep both names of dual-mode skills inside their tile. Input stays on the original tile and plus.
             bool stacked=WindowsDock && name.Length>8 && name.Contains(" / ");
@@ -339,11 +341,12 @@ namespace AshLan
             if(!support && i==1 && FourthSkill.ShieldSlash(me))ReturnLabel(iconRect,"反击");
             if(extra && FourthSkill.Recast(me))ReturnLabel(iconRect,"收招");
             if(!support)DrawBloodBadge(iconRect,me,i,rank,cd);
-            var key=new Rect(iconRect.x-1,iconRect.y-1,caption.key==' '?20:11,11);
+            bool bothKeys=!support && i==2 && NorthAlias(me);
+            var key=new Rect(iconRect.x-1,iconRect.y-1,bothKeys?20:caption.key==' '?20:11,11);
             if(!TouchInterface)
             {
                 DeployFill(key,active?BattleGold:rank>0||support?PrtsCyan:Color.white);
-                BattleLabel(key,caption.shortcut,prTag,Ink);
+                BattleLabel(key,bothKeys?"R/E":caption.shortcut,prTag,Ink);
             }
             if(!support && learn)
             {
@@ -574,6 +577,7 @@ namespace AshLan
             }
             bool learn=me!=null && me.points>0;
             DrawDockStatus(x,y,me,hero);
+            DrawNorthState(x,y,me);
             DeployFill(new Rect(x+163,y+9,1,38),DockLine);
             DeployFill(new Rect(x+484,y+9,1,38),DockLine);
             string hint=null;

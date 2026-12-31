@@ -652,7 +652,7 @@ namespace AshLan
             peers[0].Send(action);
         }
         static readonly HashSet<string> Summoners=new HashSet<string>{"flash","heal","ghost","ignite","exhaust","smite","barrier"};
-        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","wardAttackP0","skill","talulahExtra","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
+        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","northAim","wardAttackP0","skill","talulahExtra","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
         void Lobby(){if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,hexMode=HexMode,noLeaders=NoLeaders,leaderRuleCapable=true,draftEnabled=choice.draft,modeRevision=modeRevision});}
         // Reliable UI messages never enter the simulation's numbered command stream.
         static bool ValidMapPing(int kind,float x,float z)=>kind>=1 && kind<=3 &&

@@ -94,7 +94,7 @@ Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。�
 | 角色头像与装备图标 | [BattleMedia.json](unity/Assets/Resources/BattleMedia.json) → [Icons](unity/Assets/Resources/Icons) | 在 `heroes` 中找 `"id":"chen"`，给对应的 `icon` 路径补上 `.png` 即可定位头像。装备按 `items` 查找 |
 | 技能按钮图标 | [Resources/SkillIcons](unity/Assets/Resources/SkillIcons) | 槽位 0、1、2 依次对应 [Q 鞘击](unity/Assets/Resources/SkillIcons/chen_0.png)、[E 赤霄·拔刀](unity/Assets/Resources/SkillIcons/chen_1.png)、[R 赤霄·绝影](unity/Assets/Resources/SkillIcons/chen_2.png) |
 | 技能特效 | [Resources/SkillFX](unity/Assets/Resources/SkillFX) | [chen_0_cast.png](unity/Assets/Resources/SkillFX/chen_0_cast.png) 用于施放，[chen_0_hit.png](unity/Assets/Resources/SkillFX/chen_0_hit.png) 用于命中。图集索引见 `index.json`，表现参数见 `styles.json`。薇薇安娜单独使用 [VivianaFX](unity/Assets/Resources/VivianaFX) |
-| 动作与特效播放 | [Scripts/Actors](unity/Assets/Scripts/Actors) | `OperatorMotion.cs` 决定动作与时机，`SkillEventRouter.cs` 分发技能事件，`SkillPresentation.cs` 处理画面表现 |
+| 动作与特效播放 | [Scripts/Actors](unity/Assets/Scripts/Actors) | [OperatorMotion.cs](unity/Assets/Scripts/Actors/Motion/OperatorMotion.cs) 决定动作与时机，[SkillEventRouter.cs](unity/Assets/Scripts/Actors/Core/SkillEventRouter.cs) 分发技能事件，[SkillPresentation.cs](unity/Assets/Scripts/Actors/Core/SkillPresentation.cs) 处理画面表现 |
 | 战斗音效 | [BattleAudio.json](unity/Assets/Resources/BattleAudio.json) → [Audio](unity/Assets/Resources/Audio) | 按角色 ID 和施放、命中等事件查找音效路径，对应的文件扩展名为 `.wav` |
 | 小兵、召唤物与野怪 | [Units](unity/Assets/Resources/Units) · [Neutrals](unity/Assets/Resources/Neutrals) | 前者包含小兵、无人机等，后者包含野怪和首领。单位外观的选择逻辑见 [FieldUnitArt.cs](unity/Assets/Scripts/Battle/UnitVisuals/FieldUnitArt.cs) |
 
@@ -207,7 +207,7 @@ Get-Content .\verify.log | Select-String '_PASS|Exiting batchmode|error CS|Excep
 
 - 文件名用大驼峰命名，写清对象和职责。例如处理触屏战斗输入用 `MobileBattleInput.cs`，处理干员动作播放用 `OperatorMotion.cs`。
 - 版本记录留在 Git 里。新增脚本尽量避免把发布批次写进文件名。能区分玩法的数字可以保留，例如 `5v5`。
-- 为已有模块补充烟测时，沿用“模块名 + Smoke”的写法，例如 [OperatorMotion.cs](unity/Assets/Scripts/Actors/OperatorMotion.cs) 对应 [OperatorMotionSmoke.cs](unity/Assets/Editor/Tests/OperatorMotionSmoke.cs)。
+- 为已有模块补充烟测时，沿用“模块名 + Smoke”的写法，例如 [OperatorMotion.cs](unity/Assets/Scripts/Actors/Motion/OperatorMotion.cs) 对应 [OperatorMotionSmoke.cs](unity/Assets/Editor/Tests/OperatorMotionSmoke.cs)。
 
 现有脚本可保留原名。确需改名时，先搜索旧文件名和路径，特别留意 [工具测试](tools/tests/) 中直接读取脚本的地方，再按上面的资源移动方式处理。
 

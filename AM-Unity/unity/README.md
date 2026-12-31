@@ -242,6 +242,16 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 | 装备及玩法 | [Shop](Assets/Scripts/Battle/Shop) 管理商店与配装，[Training](Assets/Scripts/Battle/Training) 包含训练、兵线和单挑，[Hex](Assets/Scripts/Battle/Hex) 处理海克斯，[Trials](Assets/Scripts/Battle/Trials) 处理试炼与合约 |
 | 水晶破碎与终场字幕 | [CrystalFinale](Assets/Scripts/Battle/CrystalFinale) 负责终场镜头、绘制、音效与跳过操作 |
 
+### Actors 子目录
+
+在 [Assets/Scripts/Actors](Assets/Scripts/Actors) 下，先看 `SkillEventRouter.cs` 如何分发事件，再按效果查找 `SkillPresentation` 的各个 `partial` 实现。
+
+| 需要排查的功能 | 目录 |
+| --- | --- |
+| 角色动作和武器 | [Motion](Assets/Scripts/Actors/Motion) 处理干员和中立单位的动作，[Weapons](Assets/Scripts/Actors/Weapons) 处理武器表现 |
+| 事件分发和共用特效 | [Core](Assets/Scripts/Actors/Core) 包含事件路由、技能库和特效池，[CombatEffects](Assets/Scripts/Actors/CombatEffects) 处理元素、装备和海克斯等效果 |
+| 干员技能特效 | [Formation](Assets/Scripts/Actors/Formation)、[Ink](Assets/Scripts/Actors/Ink) 和 [Volley](Assets/Scripts/Actors/Volley) 各自包含一组技能的分发和绘制逻辑，其他干员的专属效果见 [OperatorEffects](Assets/Scripts/Actors/OperatorEffects) |
+
 ### 按现象找脚本和测试
 
 先记下平台、对局模式和复现步骤。联机问题还要注明发生在房主端还是客机端。下表列出排查起点，最后一列是可参考的测试。
@@ -250,7 +260,7 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 | --- | --- | --- |
 | 手机点按或拖动无响应 | [触屏输入](Assets/Scripts/Battle/Touch/MobileBattleInput.cs) | [MobileBattleInputSmoke](Assets/Scripts/Tests/MobileBattleInputSmoke.cs) |
 | 技能瞄准时范围显示异常 | [技能指示器](Assets/Scripts/Battle/Skills/SkillIndicators.cs) | [SkillIndicatorSmoke](Assets/Scripts/Tests/SkillIndicatorSmoke.cs) |
-| 干员移动时动作异常 | [干员动作](Assets/Scripts/Actors/OperatorMotion.cs) | [OperatorMotionSmoke](Assets/Editor/Tests/OperatorMotionSmoke.cs) |
+| 干员移动时动作异常 | [干员动作](Assets/Scripts/Actors/Motion/OperatorMotion.cs) | [OperatorMotionSmoke](Assets/Editor/Tests/OperatorMotionSmoke.cs) |
 | 只在客机上看到移动跳变 | [客机移动表现](Assets/Scripts/Battle/Movement/GuestMotion.cs) | [GuestMotionSmoke](Assets/Scripts/Tests/GuestMotionSmoke.cs) |
 | 录像写入失败 | [录像分块写入](Assets/Scripts/Replay/ReplayChunkWriter.cs) | [ReplayWriterSmoke](Assets/Scripts/Tests/ReplayWriterSmoke.cs) |
 

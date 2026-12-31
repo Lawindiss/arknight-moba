@@ -300,6 +300,7 @@ namespace AshLan
             shopDraft.Clear();
             draftEdited=false;
             buildSlot=bagSlot=-1;
+            merchantLine=pendingShopItem=null;
             shopCategory=0;
             shopCatalog.SetStat(0);shopCatalog.Refine(0,false,0);
             CloseRecipe();
@@ -565,7 +566,7 @@ namespace AshLan
 #endif
                 if(reason!=null){ShopMessage(reason);return;}
             }
-            if(me.gold>=cost)Order(new BattleOrder{type="buy",id=e.id});
+            if(me.gold>=cost)SubmitShopTrade(me,e.id,false);
             else ShopMessage("购买还差 "+Mathf.CeilToInt(cost-me.gold)+" 源石锭");
         }
 

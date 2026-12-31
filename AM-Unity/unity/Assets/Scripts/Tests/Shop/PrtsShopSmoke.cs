@@ -64,17 +64,24 @@ namespace AshLan
                 }
             }
             Debug.Log($"SHOP_QUALITY_PASS items={count} colors={colors.Count} counts="+string.Join(",",totals));
-            var deck=new MerchantDeck();
-            var seen=new System.Collections.Generic.HashSet<string>();
-            string previous=null;
-            for(int round=0;round<3;round++)
+            var blue=ShopPortrait("A");
+            var red=ShopPortrait("E");
+            LobbyCheck(blue!=null && blue.name=="ShopMechanist" && red!=null && red.name=="ShopMerchant"
+                && ShopPortrait("A")==blue,"shop portraits by team");
+            foreach(var pool in new[]{MerchantLines,MechanistLines})
             {
-                seen.Clear();
-                for(int i=0;i<MerchantLines.Length;i++)
+                var deck=new MerchantDeck(pool);
+                var seen=new System.Collections.Generic.HashSet<string>();
+                string previous=null;
+                for(int round=0;round<3;round++)
                 {
-                    string line=deck.Next();
-                    LobbyCheck(!string.IsNullOrEmpty(line) && seen.Add(line) && line!=previous,"merchant line repeated");
-                    previous=line;
+                    seen.Clear();
+                    for(int i=0;i<pool.Length;i++)
+                    {
+                        string line=deck.Next();
+                        LobbyCheck(!string.IsNullOrEmpty(line) && seen.Add(line) && line!=previous,"merchant line repeated");
+                        previous=line;
+                    }
                 }
             }
             var pane=BattlePanelBounds(Screen.width/InterfaceScale,Screen.height/InterfaceScale);
@@ -105,7 +112,7 @@ namespace AshLan
             LobbyCheck(merchantLine!=null && merchantLine!=firstLine && recipePage.current==selection,"dialogue tap");
             yield return new WaitForEndOfFrame();
             SaveFrontFrame(folder,"80-merchant");
-            Debug.Log($"MERCHANT_PASS lines={MerchantLines.Length} rounds=3 portrait and dialogue");
+            Debug.Log($"MERCHANT_PASS red={MerchantLines.Length} blue={MechanistLines.Length} rounds=3 portrait and dialogue");
             touchLayoutSmoke=true;
             yield return new WaitForSecondsRealtime(.3f);
             yield return new WaitForEndOfFrame();

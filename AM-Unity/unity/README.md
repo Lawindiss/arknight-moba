@@ -258,13 +258,31 @@ LOL 方案下，把鼠标移到战场并按 **A**，无需点击。每次出手�
 
 | 现象 | 先看哪里 | 相关测试 |
 | --- | --- | --- |
-| 手机点按或拖动无响应 | [触屏输入](Assets/Scripts/Battle/Touch/MobileBattleInput.cs) | [MobileBattleInputSmoke](Assets/Scripts/Tests/MobileBattleInputSmoke.cs) |
-| 技能瞄准时范围显示异常 | [技能指示器](Assets/Scripts/Battle/Skills/SkillIndicators.cs) | [SkillIndicatorSmoke](Assets/Scripts/Tests/SkillIndicatorSmoke.cs) |
-| 干员移动时动作异常 | [干员动作](Assets/Scripts/Actors/Motion/OperatorMotion.cs) | [OperatorMotionSmoke](Assets/Editor/Tests/OperatorMotionSmoke.cs) |
-| 只在客机上看到移动跳变 | [客机移动表现](Assets/Scripts/Battle/Movement/GuestMotion.cs) | [GuestMotionSmoke](Assets/Scripts/Tests/GuestMotionSmoke.cs) |
-| 录像写入失败 | [录像分块写入](Assets/Scripts/Replay/ReplayChunkWriter.cs) | [ReplayWriterSmoke](Assets/Scripts/Tests/ReplayWriterSmoke.cs) |
+| 手机点按或拖动无响应 | [触屏输入](Assets/Scripts/Battle/Touch/MobileBattleInput.cs) | [MobileBattleInputSmoke](Assets/Scripts/Tests/Controls/MobileBattleInputSmoke.cs) |
+| 技能瞄准时范围显示异常 | [技能指示器](Assets/Scripts/Battle/Skills/SkillIndicators.cs) | [SkillIndicatorSmoke](Assets/Scripts/Tests/Controls/SkillIndicatorSmoke.cs) |
+| 干员移动时动作异常 | [干员动作](Assets/Scripts/Actors/Motion/OperatorMotion.cs) | [OperatorMotionSmoke](Assets/Editor/Tests/Actors/OperatorMotionSmoke.cs) |
+| 只在客机上看到移动跳变 | [客机移动表现](Assets/Scripts/Battle/Movement/GuestMotion.cs) | [GuestMotionSmoke](Assets/Scripts/Tests/Networking/GuestMotionSmoke.cs) |
+| 录像写入失败 | [录像分块写入](Assets/Scripts/Replay/ReplayChunkWriter.cs) | [ReplayWriterSmoke](Assets/Scripts/Tests/Replay/ReplayWriterSmoke.cs) |
 
 如果瞄准范围显示正常，但实际命中结果不对，请按模式排查。普通对局先查 [对局逻辑](../game/lan-core.cjs)，C# 训练和单挑模式先查 [AshRules/Sim](Assets/AshRules/Sim)。
+
+### Tests 子目录
+
+[Scripts/Tests](Assets/Scripts/Tests) 放运行时测试，[Editor/Tests](Assets/Editor/Tests) 放编辑器测试。两个目录按功能分类。查找命令行参数和 `-executeMethod` 入口时，可以先看两边的 `Entry` 目录。
+
+| 功能 | 运行时 | 编辑器 |
+| --- | --- | --- |
+| 启动参数与回归入口 | [Entry](Assets/Scripts/Tests/Entry) | [Entry](Assets/Editor/Tests/Entry) |
+| 对局流程与模拟 | [Match](Assets/Scripts/Tests/Match) | [Match](Assets/Editor/Tests/Match) |
+| 输入、瞄准与战斗指令 | [Controls](Assets/Scripts/Tests/Controls) | [Controls](Assets/Editor/Tests/Controls) |
+| 角色动作与技能特效 | [Actors](Assets/Scripts/Tests/Actors) | [Actors](Assets/Editor/Tests/Actors) |
+| 地图、视野、音效与战斗界面 | [Battlefield](Assets/Scripts/Tests/Battlefield) | [Battlefield](Assets/Editor/Tests/Battlefield) |
+| 大厅、选人与图鉴 | [FrontEnd](Assets/Scripts/Tests/FrontEnd) | [FrontEnd](Assets/Editor/Tests/FrontEnd) |
+| 房间、联机与客机移动 | [Networking](Assets/Scripts/Tests/Networking) | [Networking](Assets/Editor/Tests/Networking) |
+| 录像写入与回放 | [Replay](Assets/Scripts/Tests/Replay) | [Replay](Assets/Editor/Tests/Replay) |
+| 商店与合成 | [Shop](Assets/Scripts/Tests/Shop) | [Shop](Assets/Editor/Tests/Shop) |
+| 海克斯 | [Hex](Assets/Scripts/Tests/Hex) | — |
+| C# 单挑规则 | [RulesDuel](Assets/Scripts/Tests/RulesDuel) | — |
 
 ## 源码与资源
 

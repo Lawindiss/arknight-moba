@@ -9,7 +9,6 @@ namespace AshLan
         // Already present on the local public event. Never derive these from current form alone.
         public bool isQ1517, isR1517, nearlR167, nearlQ167, healing1512, active, aiming;
         public int segment;
-        public float flight40;
         public string objectId;
         [Serializable] public sealed class MeleeAudio91 { public string primary; public int seq; }
         public MeleeAudio91 melee1519;

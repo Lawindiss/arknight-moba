@@ -69,7 +69,8 @@ namespace AshLan
 
         // Draw the fill, outlines and brackets in one batch in HUD coordinates.
         // Every sample on the perimeter is projected through the terrain.
-        void BeginIndicator()
+        void BeginIndicator()=>BeginIndicatorBatch(ref indicatorMaterial);
+        static void BeginIndicatorBatch(ref Material indicatorMaterial)
         {
             if(indicatorMaterial==null)
             {
@@ -173,6 +174,11 @@ namespace AshLan
             bool returning=pulse && returnPoint.HasValue && me.hero=="ulpian";
             var spec=returning?new SkillFootprint {area=SkillArea.Disk,reach=UlpianRecast.Radius,radius=UlpianRecast.Radius}:
                 spell!=null?SummonerArea(spell):SkillFootprint.For(me,slot,guide);
+            // Render-only prediction, independent of smart cast selection. Both
+            // sweeps use distance to the finite segment, including the end caps.
+            bool inesSweep=spell==null && me.hero=="ines" && (slot==0 || slot==1) &&
+                spec.area==SkillArea.None && guide!=null;
+            if(inesSweep)spec=new SkillFootprint {area=SkillArea.Capsule,reach=slot==0?18:7,radius=1.8f};
             if(spec.area==SkillArea.None || spec.reach<=0 && spec.area!=SkillArea.Self)return false;
             Vector2 origin=SkillPosition(me);
             Vector3 shown=source.root.transform.position;
@@ -245,6 +251,7 @@ namespace AshLan
                 spell==null && me.hero=="chongyue" && (slot==0 || slot==2) && end.sqrMagnitude<.000001f ||
                 spell==null && me.hero=="jian" && slot==2 && end.sqrMagnitude<.0025f ||
                 spec.NeedsTarget && target==null ||
+                inesSweep && (delta.magnitude<.15f || end.magnitude<.1f) ||
                 spec.pick==SkillLock.Trap && !SkillClear(origin+end) ||
                 spec.texas && slot!=0 && end.magnitude<.05f;
             bool capped=!pulse && !spec.fixedLength && !spec.NeedsTarget && delta.magnitude>spec.reach+.01f;
@@ -307,7 +314,12 @@ namespace AshLan
             try
             {
                 if(!pulse && spec.reach>0)
-                    Arc(from,spec.reach,Opacity(AimBlue,.38f),dashed:true);
+                {
+                    bool bearing=!tapRange && end.sqrMagnitude>.001f && spec.area!=SkillArea.Self &&
+                        spec.area!=SkillArea.Aura && spec.area!=SkillArea.Empower;
+                    Color dial=invalid?AimRed:blocked?AimAmber:healing?AimMint:DialCyan;
+                    DrawCastReach(area,from,spec.reach,bearing?dir:Vector2.zero,dial);
+                }
                 if(tapRange)
                 {
                     IndicatorHint=SummonerHelp(spell);
@@ -410,6 +422,7 @@ namespace AshLan
                     if(invalid)WarningArrow(start,finish);
                     else if(paths.Count>0 && (paths[0].blast>0 || me.hero=="lee" || paths.bloodColumn))AimArrow(start,At(paths[paths.Count/2].end));
                     else AimArrow(start,finish);
+                    if(inesSweep && !invalid)Arc(to,.38f,blocked?AimAmber:DialIce,.18f);
                 }
                 if(capped || blocked)
                 {

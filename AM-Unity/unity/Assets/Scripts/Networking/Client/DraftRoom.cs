@@ -77,7 +77,12 @@ namespace AshLan
         {
             try
             {
-                if(nativeRoom!=null)options.seats=nativeRoom.Seats;
+                if(nativeRoom!=null)
+                {
+                    if(!nativeRoom.CanStart){notice="请等待所有队员准备并确认出战阵容。";return;}
+                    options.seats=nativeRoom.Seats;
+                }
+                options.noLeaders=nativeRoom?.NoLeaders==true;
                 if(options.draft && !options.trial)
                 {
                     SetDraft(BeginSelectedDraft());return;
@@ -175,6 +180,7 @@ namespace AshLan
 
         void AdvanceDraft(DraftChoice choice=null)
         {
+            if(RoomLeaders.Excluded(nativeRoom?.NoLeaders==true,choice?.pick)){notice=RoomLeaders.Label;return;}
             if(room!=null)
             {
                 if(choice!=null && !busy)StartCoroutine(LobbyAction("draft149s",JsonUtility.ToJson(new WebPick{

@@ -87,6 +87,28 @@ try
     handler.Name = "AshLAN-v2.5.9-Windows-x64.zip";
     Check((await releases.GetLatestAsync(token, default)).Asset?.Id == 2,
         "A single legacy Windows filename must be recognized alongside APKs and launcher archives.");
+    handler.Name = "灰烬交汇_v2.5.10_Unity_PC_Windows_x64.zip";
+    Check((await releases.GetLatestAsync(token, default)).Asset?.Id == 2, "Release ZIP name.");
+    var localRoot = Path.Combine(root, "灰烬交汇 便携版");
+    string[] files = ["AshLAN.exe", "UnityPlayer.dll", "AshLAN_Data/globalgamemanagers",
+        "AshLAN_Data/resources.assets", "AshLAN_Data/Managed/Assembly-CSharp.dll",
+        "AshLAN_Data/Plugins/x86_64/ashmatch.dll"];
+    foreach (var file in files)
+    {
+        Check(PortableClient.Find(localRoot) is null, "A partial unpack must not be playable.");
+        var target = Path.Combine(localRoot, file);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.WriteAllText(target, "fixture");
+    }
+    var local = PortableClient.Find(localRoot)!;
+    Check(local.AssetId == 0 && local.Tag == "本地版" && local.Root == localRoot, "No managed receipt needed.");
+    var play = PortableClient.StartInfo(local);
+    Check(play.WorkingDirectory == localRoot && play.FileName == Path.Combine(localRoot, "AshLAN.exe") &&
+        !play.UseShellExecute && !play.Environment.ContainsKey("ARK_LAUNCHER_GITHUB_TOKEN"), "Offline launch.");
+    Check(!File.Exists(Path.Combine(localRoot, "installed.json")), "No receipt written for a portable client.");
+    File.WriteAllText(Path.Combine(localRoot, files[^1]), "");
+    Check(PortableClient.Find(localRoot) is null, "Reject empty native plug-in.");
+    Console.WriteLine("PASS: portable launch, Unicode paths, incomplete extraction and isolated environment.");
     Console.WriteLine("PASS: release selection, authenticated download, ZIP and digest validation, cancellation, activation and custom install locations.");
 }
 finally

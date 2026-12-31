@@ -37,6 +37,7 @@ namespace AshLan
         readonly List<CombatEvent> recallEnds=new List<CombatEvent>();
         readonly List<SkillBoundary> returnEdges=new List<SkillBoundary>(1);
         readonly List<SkillBoundary> auras=new List<SkillBoundary>();
+        readonly List<CalcificationField> calciumFields=new List<CalcificationField>(2);
         readonly List<SkillSector> sectors=new List<SkillSector>();
         readonly Action<Cue> accept;
         readonly Camera camera;
@@ -92,6 +93,8 @@ namespace AshLan
 
         public void Prepare(string hero,bool prime=false)
         {
+            if(hero=="ines")PrepareInes();
+            if(hero=="saria" && calciumFields.Count==0)calciumFields.Add(new CalcificationField());
             library.Prepare(hero);
             if(hero=="amiya")
             {
@@ -243,6 +246,7 @@ namespace AshLan
             // finisher on every 120ms cut hides both combatants.
             if(cue.RapidCut)clip=null;
             float length=cue.RapidCut?CutDuration:Mathf.Max(cue.hit?.28f:.54f,clip?.duration??0);
+            if(cue.hero=="ines" && cue.slot!=2)length=cue.hit?.27f:.36f;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(inkSolo124)
             {
@@ -402,6 +406,7 @@ namespace AshLan
                 if(unit.alive && (unit.Ram125 || unit.Rider125)){springVisible125=true;break;}
 #endif
             SyncStrikes();
+            SyncInes();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             Receive117(pcItems117,previous);
 #endif
@@ -415,6 +420,8 @@ namespace AshLan
             foreach(var u in view.units??Array.Empty<Unit>())
             {
                 if(u==null || !u.alive)continue;
+                if((u.kind=="sentry" && u.role=="inesSentry") || (u.hero=="ines" && u.buffs?.ines1?.t>0))
+                    inesAnchors.Add(u);
                 if(u.eyjaSummon149f && u.kind=="summon" && (uint)u.eyjaSlot159F<2 && u.expires149f>view.time)
                 {
                     // A visible companion may be the only visible member of
@@ -485,6 +492,7 @@ namespace AshLan
 
         public void Animate(float elapsed)
         {
+            inesContacts.Clear();
 #if UNITY_STANDALONE_WIN
             contacts46.Clear();
 #endif
@@ -500,7 +508,7 @@ namespace AshLan
 #if !UNITY_STANDALONE_WIN || UNITY_EDITOR
                 !springVisible125 &&
 #endif
-                strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
+                !inesActive && strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
 #if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
                 !hasInk124 && !running4 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
@@ -532,6 +540,7 @@ namespace AshLan
                 if(age>=0 && age<b.length)Play(b,age);
             }
             DrawStrikes(now);
+            if(inesActive)DrawInesWorld(now);
 #if UNITY_STANDALONE_WIN
             DrawUlpian(now);
             DrawRegent(now);
@@ -743,7 +752,7 @@ namespace AshLan
 
         void DrawSustained(float now,float elapsed)
         {
-            int circles=0,wedges=0;
+            int circles=0,wedges=0,calcium=0;
             foreach(var (u,target) in sustained)
             {
                 if(target!=null)
@@ -754,9 +763,20 @@ namespace AshLan
                 {
                     bool rain=u.hero=="texas2";
                     if(rain?now>=u.texas193.rUntil:elapsed>=u.buffs.saria2.t)continue;
-                    float r=rain?9:library.Lookup("saria",2)?.radius??0;
+                    float r=rain?9f:(library.Lookup("saria",2)?.radius??14.4f);
                     var at=new Vector3(u.x,height(u.x,u.z),u.z);
                     if(r<=0 || !OnScreen(at,r))continue;
+                    if(!rain)
+                    {
+                        if(calcium==calciumFields.Count)calciumFields.Add(new CalcificationField());
+                        bool reduced=false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                        reduced=FxQuality257D.Level<=0;
+#endif
+                        float age=Mathf.Clamp(10f-u.buffs.saria2.t+elapsed,0,10);
+                        calciumFields[calcium++].Draw(pool,camera,at,r,age,height,u.team,team,snapshot?.units,reduced);
+                        continue;
+                    }
                     if(rain)
                     {
                         // The exported sword and rain aura share one atlas.
@@ -997,6 +1017,7 @@ namespace AshLan
         void Play(Burst b,float age)
         {
             var cue=b.cue;
+            if(cue.hero=="ines" && cue.slot!=2){DrawInes(b,age);return;}
             var style=b.style;
             if(cue.RapidCut)return;
             if(ReduceFlashes && cue.hit && style.family!="heal" &&
@@ -1069,6 +1090,8 @@ namespace AshLan
                 else DetailCast257(b,age,opacity);
             }
 #endif
+            if(cue.hero=="ines" && cue.slot==2 && cue.hit && tex!=null)
+                opacity*=InesReturn(b,at,age,opacity);
             bool texas=!cue.hit && cue.hero=="texas2";
             bool rain=texas && cue.slot==2 && Visible(cue.from)?.texas193?.rUntil>0;
             if(tex!=null && !rain)
@@ -1193,6 +1216,7 @@ namespace AshLan
 #endif
             ResetHex();
             strikes.Clear();
+            ResetInes();
             lastLaunch=0;
             lastShots=null;
             snapshot=null;
@@ -1210,6 +1234,12 @@ namespace AshLan
         {
             Reset();
             DisposeHex();
+            foreach(var field in calciumFields)field.Dispose();
+            calciumFields.Clear();
+            inesArt?.Dispose();
+            inesArt=null;
+            foreach(var disc in inesDiscs)disc.Dispose();
+            inesDiscs.Clear();
 #if UNITY_STANDALONE_WIN
             autumn?.Dispose();
             foreach(var bank in native19.Values)bank.Dispose();

@@ -171,8 +171,9 @@ namespace AshLan
                         BattleLabel(rect,Math.Ceiling(skills.Cooldowns[i]).ToString("0"),battleCenter,Color.white);
                     else if (skills.Ranks[i] == 0)
                         BattleLabel(rect,skills.CanLearn[i] ? "学习" : "未学习",battleKey,skills.CanLearn[i] ? DockMint : Color.white);
-                    if (previewAim && i == duelSkillSlot) DrawAimHandle(rect);
                 }
+                if (previewAim && duelSkillSlot>=0 && duelSkillSlot<3)
+                    DrawAimHandle(layout.Skill(duelSkillSlot),layout,mobileTouches);
             }
             DrawMapTools(layout.Mini);
             if(!DuelAiming)DrawTouchPing(layout);

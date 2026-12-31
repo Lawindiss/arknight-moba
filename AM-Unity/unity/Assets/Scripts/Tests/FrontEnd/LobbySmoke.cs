@@ -163,7 +163,7 @@ namespace AshLan
             yield return LobbyClick(GalleryCard(gallery,0,4));
             LobbyCheck(hallPage==HallPage.Pick,"hall to roster");
             yield return LobbyShot("01-roster");
-            LobbyCheck(frontCatalog.cards.Length==46 && frontCatalog.heroes.Length==45 && rosterMatches.Count==46,"roster count");
+            LobbyCheck(frontCatalog.cards.Length==47 && frontCatalog.heroes.Length==46 && rosterMatches.Count==47,"roster count");
             foreach(var entry in frontCatalog.cards)
             {
                 LobbyCheck(media.Icon(entry.id)!=null && Resources.Load<Texture2D>("FrontEnd/Portraits/"+entry.id)!=null,"missing portrait "+entry.id);

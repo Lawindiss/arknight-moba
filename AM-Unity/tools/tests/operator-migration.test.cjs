@@ -39,7 +39,8 @@ test('Unity bundles, card art, audio, skins and operator atlases',()=>{
     const source=JSON.parse(read('../../../game/lan-config.json'));
     assert.deepEqual(Object.keys(cfg.heroes).sort(),Object.keys(source.heroes).sort());
     assert.deepEqual(display.heroes.map(h=>h.id).sort(),Object.keys(cfg.heroes).sort());
-    assert.equal(roster.heroes.length,42);
+    assert.equal(roster.heroes.length,43);
+    assert(roster.heroes.some(h=>h.id==='patriot'));
     assert.deepEqual(cfg.heroes.jian.skills,source.heroes.jian.skills);
     assert.deepEqual(cfg.heroes.jian.skills.map(skill=>skill.maxLevel),[5,5,3]);
     assert.equal(cfg.heroes.jian.skills[1].range,275/18.75);

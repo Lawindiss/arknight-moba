@@ -40,6 +40,9 @@ namespace AshLan
         {
             var dock=BattleDock(area);
             var mini=BattleMini(area);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(DesktopReinforcements(mini).Contains(point))return false;
+#endif
             if(localView?.hexMode==true && (hexPanel || HexTop(area).Contains(point)))return false;
             if(PcSettingsSupported && EmoteHit(mini,point))return false;
             if(dockMenu || !area.Contains(point) || dock.Contains(point) || MobileBattleLayout.ZoomButton(mini).Contains(point) ||
@@ -48,7 +51,7 @@ namespace AshLan
             {
                 string self=LocalId;
                 foreach(var unit in localView.units)
-                    if(unit.id==self)return !BuffBounds(dock,unit).Contains(point);
+                    if(unit.id==self)return !BuffBounds(dock,unit,AmmoHidden).Contains(point) && (AmmoHidden || !AmmoBounds(dock,unit).Contains(point));
             }
             return true;
         }
@@ -85,6 +88,7 @@ namespace AshLan
 
         Texture2D OperatorSkillIcon(ContentEntry hero,int index,bool immediate=false)
         {
+            if(hero?.id=="patriot")return NorthAssets.Skill(index,InputCaster()?.PatriotState?.destroy==true);
             if(string.IsNullOrEmpty(hero?.id))return null;
             if(iconOwner!=(hero.art??hero.id))
             {
@@ -265,6 +269,7 @@ namespace AshLan
                 inspected=(i,support?options.summons[i]:null);
             float cd=CastCooldown(me,action,i);
             var description=SkillText(index,support?SummonKeys[i]:OperatorKeys(me?.hero)[i],name,cd);
+            if(!support && me?.PatriotState!=null)description=NorthTip(i,me);
             ref var caption=ref skillCaptions[index];
             var border=new Rect(iconRect.x-2,iconRect.y-2,size+4,size+4);
             Glass(border,active?BattleGold:hover?DockMint:support?Brass:DockEdge,3);
@@ -277,14 +282,16 @@ namespace AshLan
             }
             else if(!support && rank==0)Glass(iconRect,new Color32(7,21,32,56),2);
             if(icon==null && cd<=0)BattleLabel(iconRect,caption.shortcut,dockTime,Color.white);
-            if(!support && i==2 && me?.spring125?.phase==2)ReturnLabel(iconRect,"骑乘");
+            if(!support && i==2 && me?.PatriotState?.channel=="throw")ReturnLabel(iconRect,"再施");
+            else if(!support && i==2 && me?.spring125?.phase==2)ReturnLabel(iconRect,"骑乘");
             else
             if(!support)SkillBadges(iconRect,me,i,SkillGuide(hero,i),cd,false);
-            var key=new Rect(iconRect.x-4,iconRect.yMax-11,caption.shortcut.Length>1?27:15,15);
+            var shortcut=!support && i==2 && NorthAlias(me)?"R/E":caption.shortcut;
+            var key=new Rect(iconRect.x-4,iconRect.yMax-11,shortcut.Length>1?27:15,15);
             if(!TouchInterface)
             {
                 Glass(key,active?BattleGold:DockInk,3);
-                BattleLabel(key,caption.shortcut,dockBadge,active?DockInk:Color.white);
+                BattleLabel(key,shortcut,dockBadge,active?DockInk:Color.white);
             }
             if(!support && learn)
             {
@@ -435,6 +442,7 @@ namespace AshLan
             DeployFill(new Rect(x+7,y,42,2),options.team=="A"?BattleBlue:BattleRed);
             bool learn=me!=null && me.points>0;
             DrawDockStatus(x,y,me,hero);
+            DrawNorthState(x,y,me);
             DeployFill(new Rect(x+163,y+9,1,38),DockLine);
             DeployFill(new Rect(x+484,y+9,1,38),DockLine);
             string hint=null;
@@ -481,7 +489,7 @@ namespace AshLan
             Glass(menu,menuHover?DockOver:DockTile,3);
             DrawUtilityIcon(new Vector2(menu.center.x,menu.y+13),Mark.Gear,menuHover?Gilt:Ivory);
             BattleLabel(new Rect(menu.x,menu.y+24,menu.width,17),"设置",dockValue,menuHover?Gilt:Body);
-            DrawBattleHints(dock,me,hero,recallButton,hint,BuffBounds(dock,me));
+            DrawBattleHints(dock,me,hero,recallButton,hint,BuffBounds(dock,me,AmmoHidden));
             if(inspected.slot>=0 && !dockMenu && !store && !score && !tactics && !MonitorOpen)
                 DrawSkillDescription(hero,inspected.slot,inspected.summon,new Rect(x,0,dock.width,dock.y),dock.y-65);
         }
@@ -497,7 +505,11 @@ namespace AshLan
                 Glass(mode,BattleRed,4,1);
                 BattleLabel(mode,"仅敌方英雄",dockBadge,BattleRed);
             }
+            Rect ammo=TouchInterface?default:DrawAmmoReadout(dock,me);
             bool buffHovered=DrawBuffStrip(buffs,me,hero,me?.recall?.t>0);
+            if(ammo.width>0)
+                buffs=buffs.width==0?ammo:Rect.MinMaxRect(Mathf.Min(buffs.x,ammo.x),Mathf.Min(buffs.y,ammo.y),
+                    Mathf.Max(buffs.xMax,ammo.xMax),Mathf.Max(buffs.yMax,ammo.yMax));
             if(!TouchInterface && new Rect(x,y,161,DockHeight).Contains(Event.current.mousePosition))
             {
                 string keys=FourSkills(me?.hero)?(MouseScheme?"Q/W/E/R":"Q/空格/E/R"):(MouseScheme?"Q/W/E":"Q/E/R");
@@ -537,6 +549,10 @@ namespace AshLan
             if(aiming!=null && hint==null)
                 hint=!TouchInterface?(releaseKey!=KeyCode.None?"松键施放    Esc 取消":"左键施放    右键取消并移动    Esc 取消"):
                     mobileTouches.CapturingSkill?"拖动瞄准":"点击目标";
+            if(AimedSummoner=="smite" && me?.gear30?.smiteP0>0 && !string.IsNullOrEmpty(hint) &&
+               hint!="松开取消")
+                hint+="    真伤 "+me.gear30.smiteP0+"    回复 "+me.gear30.healP0+
+                    "    打野 "+Mathf.Clamp(me.gear30.jungleP0,0,20)+"/20";
             if(me?.recall?.t>0 && me.alive && nativeRoom?.Reconnecting!=true)
             {
                 Glass(recallButton,DockMint,TouchInterface?100:4,2);

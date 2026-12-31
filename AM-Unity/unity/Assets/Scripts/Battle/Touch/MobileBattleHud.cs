@@ -72,7 +72,6 @@ namespace AshLan
                     Glass(r,new Color32(0,10,20,184),100);
                     BattleLabel(r,Mathf.CeilToInt(cd).ToString(),dockTime,Color.white);
                 }
-                else if(armed)DrawAimHandle(r);
             }
         }
 
@@ -143,7 +142,9 @@ namespace AshLan
             if(Event.current.type!=EventType.Repaint)return;
             if(aiming==null)DrawTouchPing(layout);
             var hints=new Rect(safe.center.x-170,safe.yMax-77,340,0);
-            var buffs=BuffBounds(new Rect(safe.x+2,safe.yMax-5,0,0),me);
+            var touchDock=new Rect(safe.x+2,safe.yMax-5,0,0);
+            var buffs=BuffBounds(touchDock,me,AmmoHidden);
+            DrawAmmoReadout(touchDock,me);
             string status=mobileTouches.Dragging && !mobileTouches.CanCast(layout)?"松开取消":null;
             if(mobileTouches.Attacking && mobileTouches.AttackAiming)
             {

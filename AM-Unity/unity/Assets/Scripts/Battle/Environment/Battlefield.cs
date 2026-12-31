@@ -54,6 +54,7 @@ namespace AshLan
         {
             public GameObject root;
             public SpriteRenderer image;
+            public NorthRig north;
             public RedPose red;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             public IdleBody257 idle257;
@@ -75,6 +76,9 @@ namespace AshLan
             public GameObject standing,ruin;
             public bool hudStacked;
             public float healthBeforeHit,healthLostAt=float.NegativeInfinity;
+#if UNITY_STANDALONE_WIN
+            public StunOrbit orbit;
+#endif
             public Color baseColor;
             public int lastDrawnRow=-1;
             public int lastDrawnFrame=-1;
@@ -205,6 +209,9 @@ namespace AshLan
         internal Battlefield(Camera camera,MapData map,Texture2D floor,ArenaArt prepared,bool webRoom=false)
         {
             this.camera=camera;artMap=map.id;
+#if UNITY_STANDALONE_WIN
+            stunGlyphs=MakeStunGlyphs();
+#endif
             brushes=map.brushes??Array.Empty<Brush>();
             campSites=map.camps??Array.Empty<CampSite>();
             pitSites=map.objectives??Array.Empty<CampSite>();
@@ -560,6 +567,8 @@ namespace AshLan
 
         static string Art(Unit u)
         {
+            if(u.northGuard)return "North/guard";
+            if(u.hero=="patriot" && u.kind=="hero")return "North/chieftain";
             if(u.hexKnight206)return TideKnightArt;
             var special=TrialArt(u);if(special!=null)return special;
             if(NeutralMotion.IsNeutral(u))return NeutralMotion.Key(u);
@@ -625,6 +634,7 @@ namespace AshLan
         Actor Spawn(Unit u,string team)
         {
             string art=Art(u);
+            if(art=="North/chieftain" || art=="North/guard")return SpawnNorth(u,art);
             if(PoolVisible(u))return SpawnPool(u,"Court254/Pool");
             string rig=RedRig(u);
             if(rig!=null)return SpawnRed(u,art,rig);
@@ -837,6 +847,9 @@ namespace AshLan
                 actor.remote=null;actor.path=default;actor.stride=default;actor.blendDuration=0;
                 actor.troopDeathAt=actor.heroDeathAt=float.NegativeInfinity;
                 actor.healthLostAt=float.NegativeInfinity;
+#if UNITY_STANDALONE_WIN
+                actor.orbit=default;
+#endif
                 actor.observedLivingHero=false;
                 actor.hudStacked=false;
             }
@@ -1212,6 +1225,9 @@ namespace AshLan
                 }
 #endif
                 a.unit=u;
+#if UNITY_STANDALONE_WIN
+                a.orbit.Sample(u,view.time,!string.IsNullOrEmpty(view.winner));
+#endif
                 if(a.standing!=null)
                 {
                     // Authoritative life state also handles replay seeking and rematches.
@@ -1234,6 +1250,7 @@ namespace AshLan
                     a.sortOrder=a.image.sortingOrder=sortOrder;
                     if(a.shadow!=null)a.shadow.sortingOrder=sortOrder-1;
                 }
+                if(a.north!=null){a.north.Sync(u,view,viewAngle,sortOrder);continue;}
                 if(a.sheet==null)continue;
                 var sheet=a.sheet;
                 if(u.kind=="minion" && !u.alive){FinishTroopDeath(a,view,previousTime);continue;}
@@ -1292,7 +1309,7 @@ namespace AshLan
             }
             foreach(var id in removed)
             {
-                RemoveActor(actors[id]);
+                if(!RetireShield(actors[id],view,team))RemoveActor(actors[id]);
                 actors.Remove(id);
             }
             portraits?.Sync(this,view,team);
@@ -1353,8 +1370,15 @@ namespace AshLan
                 float distance=dx*dx+dz*dz;
                 if(span==0 && distance==0)return;
                 float limit=Mathf.Clamp(u.speed*span*2.5f,1.5f,4);
+                // The 39 u/s rush exceeds the normal walking threshold. Only
+                // blend its confirmed, continuous segments and landing sample.
+                // Keep ordinary teleports and thin-wall skips instantaneous.
+                bool rush=u.PatriotState?.action=="dash" ||
+                    (a.unit.PatriotState?.action=="dash" && u.PatriotState?.action=="shift");
+                if(rush)limit=Mathf.Max(limit,span*39f+.26f);
+                float catchup=rush?limit+.94f:limit;
                 if(span>0 && ConfirmedMotion.HasIntermediateFrame(Time.unscaledDeltaTime,span) &&
-                    distance>.0000001f && distance<limit*limit && (target-t.position).sqrMagnitude<limit*limit)
+                    distance>.0000001f && distance<limit*limit && (target-t.position).sqrMagnitude<catchup*catchup)
                 {
                     a.path.Begin(t.position,target,span,firstFrame,player);
                     a.blendDuration=span;
@@ -1421,8 +1445,11 @@ namespace AshLan
             {
                 if(a.remote!=null)a.root.transform.position=a.remote.At(remoteClock.Cursor);
                 else if(a!=followedActor && a.blendDuration>0)BlendActor(a,elapsed+firstFrame);
-                if(a.sheet!=null)DrawPose(a,poseElapsed);
+                if(a.north!=null)a.north.Animate(current.time+poseElapsed);
+                else if(a.sheet!=null)DrawPose(a,poseElapsed);
             }
+            PaintDepartures(current.time+poseElapsed);
+            DrawNorthEffects(current.time+poseElapsed);
             DrawRed(current.time+poseElapsed);
             AnimateCompanions(elapsed,poseElapsed);
             DrawImpacts(current.time+poseElapsed);
@@ -1532,6 +1559,12 @@ namespace AshLan
                 tint.g*=1-.71f*pulse;tint.b*=1-.83f*pulse;
             }
             else {tint.g*=1-.38f*hit;tint.b*=1-.48f*hit;}
+            if(actor.unit.hero=="ines" && actor.unit.alive && actor.unit.buffs?.ines1?.t>0)
+            {
+                // Reflect the empowered window without suggesting invisibility.
+                float shade=Mathf.Clamp01(actor.unit.buffs.ines1.t*4);
+                tint.r*=1-.32f*shade;tint.g*=1-.30f*shade;tint.b*=1-.14f*shade;
+            }
             if(actor==followedActor && selfInBrush && current.brush34<=0)tint.a*=.55f;
             // Only soften a foreground boss overlapping the local operator.
             // Use the idle body, since a wide attack effect is mostly transparent.
@@ -2160,6 +2193,7 @@ namespace AshLan
         static float BodyHeight(Actor a)
         {
             if(a.unit?.Rider125==true)return 9.78f;
+            if(a.north!=null)return a.north.height;
             if(a.red!=null)return a.red.height;
             if(a.sheet!=null && a.sheet.bodyHeight>0)
             {
@@ -2322,7 +2356,7 @@ namespace AshLan
         public void Overlay(Rect area,string team,string self,string selected,bool targetAll,Action<Point,Unit> command,
             AimShape guide=null,bool groundOnly=false,Rect blocked=default,Rect minimap=default,Vector2? touchAim=null,int skillSlot=-1,string summon=null,
             bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null,bool lostTarget=false,
-            string wardKindP0=null,Vector2? wardTouchP0=null)
+            string wardKindP0=null,Vector2? wardTouchP0=null,Vector2? aimPointer=null)
         {
             touchControls|=Application.isMobilePlatform;
             var e=Event.current;
@@ -2338,8 +2372,9 @@ namespace AshLan
                 if(hasNeutralEffects)DrawNeutralEffects(area,current);
                 GUI.color=Color.white;
             }
-            bool preview=suggestion!=null || touchAim.HasValue || touchControls && summon!=null || (!touchControls && area.Contains(e.mousePosition) &&
-                !blocked.Contains(e.mousePosition) && !minimap.Contains(e.mousePosition));
+            var cursor=aimPointer??e.mousePosition;
+            bool preview=suggestion!=null || touchAim.HasValue || touchControls && summon!=null || (!touchControls && area.Contains(cursor) &&
+                !blocked.Contains(cursor) && !minimap.Contains(cursor));
             IndicatorHint=null;
             skillPrimary=null;
             bool pulse=guide==null && !targetAll && Time.unscaledTime<skillPulseUntil;
@@ -2349,10 +2384,11 @@ namespace AshLan
                 IndicatorHint=LostAim;
             else if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
             {
-                var pointer=suggestion==null?touchAim??e.mousePosition:GroundScreen(area,suggestion.x,suggestion.z);
+                var pointer=suggestion==null?touchAim??cursor:GroundScreen(area,suggestion.x,suggestion.z);
                 if(!DrawSkillIndicator(area,aimingActor,pulse?skillPulseSlot:skillSlot,pulse?skillPulseGuide:guide,pointer,pulse,
                     pulse?pulseSummoner:summon,touchAim.HasValue,touchControls,suggestion) && !pulse && guide!=null)
                 {
+                    GuideReach(area,aimingActor,guide,pointer);
                     GUI.BeginGroup(area);
                     try { AimGuide(new Rect(Vector2.zero,area.size),aimingActor,guide,pointer-area.position); }
                     finally { GUI.EndGroup(); }
@@ -2422,6 +2458,10 @@ namespace AshLan
 
         public void Dispose()
         {
+            foreach(var a in retiredShields)a.north?.Dispose();
+            retiredShields.Clear();
+            ReleaseNorthEffects();
+            foreach(var a in actors.Values)a.north?.Dispose();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             trial70=null;
 #endif
@@ -2436,6 +2476,9 @@ namespace AshLan
             DestroyOwned(indicatorMaterial);
             DestroyOwned(rangeDial131);
             DisposeCommandFeedback();
+#if UNITY_STANDALONE_WIN
+            DestroyOwned(stunGlyphs);
+#endif
             DestroyOwned(pingGlyphs);
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();

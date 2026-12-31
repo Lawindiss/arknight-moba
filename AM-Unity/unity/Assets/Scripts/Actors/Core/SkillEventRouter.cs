@@ -391,7 +391,7 @@ namespace AshLan
                 {
                     bool path=e.type=="theresisQ" || e.type=="texas193" || e.type=="jian193";
                     if(path && e.fromPoint!=null)origin=new Vector2(e.fromPoint.x,e.fromPoint.z);
-                    else if(e.ox!=0 || e.oz!=0 || e.type=="skill" &&
+                    else if(e.type=="inesCast149" || e.ox!=0 || e.oz!=0 || e.type=="skill" &&
                         (owner.hero=="mlynar" || owner.hero=="surtr" || owner.hero=="dionysus"))
                         origin=new Vector2(e.ox,e.oz);
                     if(path && e.toPoint!=null)target=new Vector2(e.toPoint.x,e.toPoint.z);

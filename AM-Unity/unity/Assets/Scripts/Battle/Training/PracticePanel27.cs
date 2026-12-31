@@ -317,7 +317,7 @@ namespace AshLan
         {
             if(practiceUi27?.mini!=true || localView.practice27?.enabled!=true || !PracticeReady27 || dockMenu || largeMini)return default;
             var frame=battlefield.FrameReadout;
-            float y=Mathf.Max(mini.yMax+22,frame.yMax+4);
+            float y=Mathf.Max(Mathf.Max(mini.yMax+22,frame.yMax+4),DesktopReinforcements(mini).yMax+4);
             var panel=new Rect(mini.x,y,192,63);
             return panel.yMax+8<=dock.y?panel:default;
         }

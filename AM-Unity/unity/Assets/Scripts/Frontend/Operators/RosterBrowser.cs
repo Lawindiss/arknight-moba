@@ -48,6 +48,7 @@ namespace AshLan
 
         string CardBlock(ContentEntry hero)
         {
+            if(RoomLeaders.Excluded(nativeRoom?.NoLeaders==true,hero.id))return RoomLeaders.Label;
             if(draftView!=null)return DraftBlock(hero.id);
             if(editingSeat && hero.id=="amiya")return "仅限本地";
             if(editingSeat && UnsupportedInRoom(hero.id) && hero.id!="weedy")return "该服缺少";
@@ -449,9 +450,9 @@ namespace AshLan
             }
             var style=chosen?rosterChosenName:rosterName;
             int previousSize=style.fontSize;
-            style.fontSize=Mathf.Clamp(Mathf.FloorToInt((card.width-3)/Mathf.Max(1,hero.name.Length)),9,role?14:12);
+            style.fontSize=Mathf.Clamp(Mathf.FloorToInt((card.width-3)/Mathf.Max(1,hero.LobbyName.Length)),9,role?14:12);
             if(role)caption.height=20;
-            GUI.Label(caption,hero.name,style);
+            GUI.Label(caption,hero.LobbyName,style);
             if(role)
             {
                 style.fontSize=10;

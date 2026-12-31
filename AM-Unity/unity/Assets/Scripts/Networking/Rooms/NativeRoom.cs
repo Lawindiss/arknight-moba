@@ -15,7 +15,7 @@ namespace AshLan
     [Serializable] public class RoomMessage
     {
         public string type,player,team,hero,map,view,error,ticket,name;
-        public bool unlocked,dukeUnlocked,packedSnapshots,fixedTeams,lobbyEdit,bpEnabled;
+        public bool unlocked,dukeUnlocked,packedSnapshots,fixedTeams,lobbyEdit,bpEnabled,leaderRuleCapable,noLeaders;
         public string draftId;
         public int revision;
         public bool springSkills125;
@@ -154,7 +154,7 @@ namespace AshLan
             readonly object gate=new object();
             bool writing,closed;
             volatile Exception writeError;
-            public bool packedSnapshots,numbered,lobbyEdit;
+            public bool packedSnapshots,numbered,lobbyEdit,leaderRuleCapable;
             internal PeerMonitor monitor;
             public bool delta,ordered,wantsDirect,started,fastStart,retryDirect;
             int round;
@@ -589,6 +589,9 @@ namespace AshLan
                 if(host)
                 {
                     Map=choice.map;PlayerId="local";
+                    NoLeaders=choice.noLeaders && !trainingDuel;
+                    if(RoomLeaders.Excluded(NoLeaders,choice.hero))
+                        choice.hero=FreeOrdinaryHero(choice.team,null);
                     TeamSize=Math.Max(1,catalog.maps.First(m=>m.id==Map).teamSize);
                     FixedTeams=choice.scrim?.Length==10 && !choice.draft && !trainingDuel;
                     var bind=loopbackOnly?IPAddress.Loopback:IPAddress.Any;
@@ -647,7 +650,7 @@ namespace AshLan
                     joining=null;connection=null;peers.Add(peer);
                     peer.Send(new RoomMessage {springSkills125=true,balanceRevision=BalanceRevision,type=Reconnecting?"resume":"join",name=Reconnecting?null:guestName,
                         map=trainingDuel?TrainingProtocol:null,
-                        monitor=!trainingDuel,lobbyEdit=!trainingDuel,retryDirect=tunnel!=null,fastStart=tunnel!=null,directOffer=direct,orderedDeltas=tunnel!=null,deltaSnapshots=!trainingDuel,udpSnapshots=udp!=null,packedSnapshots=true,roomProtocol=NumberedProtocol,ticket=ticket,hero=choice.hero,team=choice.team,summons=choice.summons,unlocked=choice.unlocked,dukeUnlocked=choice.dukeUnlocked});
+                        leaderRuleCapable=!trainingDuel,monitor=!trainingDuel,lobbyEdit=!trainingDuel,retryDirect=tunnel!=null,fastStart=tunnel!=null,directOffer=direct,orderedDeltas=tunnel!=null,deltaSnapshots=!trainingDuel,udpSnapshots=udp!=null,packedSnapshots=true,roomProtocol=NumberedProtocol,ticket=ticket,hero=choice.hero,team=choice.team,summons=choice.summons,unlocked=choice.unlocked,dukeUnlocked=choice.dukeUnlocked});
                 }
             }
             if(Time.realtimeSinceStartup-lastPing>3)
@@ -783,6 +786,7 @@ namespace AshLan
                     TeamSize=m.teamSize>0?m.teamSize:Math.Max(1,catalog.maps.FirstOrDefault(entry=>entry.id==Map)?.teamSize??1);
                     announcedLimit=m.roomLimit;
                     lobbyEdit=m.lobbyEdit;
+                    choice.noLeaders=NoLeaders=m.noLeaders;
                     bpEnabled=m.bpEnabled;
                     lobbyRevision=m.revision;
                     if(lobbyEdit && !string.IsNullOrEmpty(m.hero) && ValidSpells(m.summons))
@@ -813,6 +817,7 @@ namespace AshLan
                     seats.Clear();seats.AddRange(m.seats);
                     if(lobbyEdit)
                     {
+                        choice.noLeaders=NoLeaders=m.noLeaders;
                         bpEnabled=m.bpEnabled;
                         lobbyRevision=m.revision;
                         SyncSelection();
@@ -848,6 +853,12 @@ namespace AshLan
                 }
                 if(trainingDuel && (!m.packedSnapshots || m.team!="E" || m.hero!="eyja"))
                     throw new InvalidDataException("Expected a C# duel guest");
+                if(NoLeaders && !m.leaderRuleCapable)
+                {
+                    p.Send(new RoomMessage{type="error",error="请更新客户端以支持领袖禁用规则"});
+                    return;
+                }
+                p.leaderRuleCapable=m.leaderRuleCapable;
                 p.lobbyEdit=m.lobbyEdit && !trainingDuel;
                 p.packedSnapshots=m.packedSnapshots;
                 p.numbered=m.packedSnapshots && m.roomProtocol>=NumberedProtocol;
@@ -945,7 +956,7 @@ namespace AshLan
             peer.Send(new RoomMessage {
                 springSkills125=true,balanceRevision=BalanceRevision,retryDirect=peer.retryDirect,directOffer=direct,type="welcome",player=peer.id,map=Map,ticket=tickets[peer.id],fixedTeams=FixedTeams,
                 team=seat.team,hero=seat.hero,summons=seat.summons,revision=lobbyRevision,
-                lobbyEdit=peer.lobbyEdit,bpEnabled=BpEnabled,
+                lobbyEdit=peer.lobbyEdit,bpEnabled=BpEnabled,noLeaders=NoLeaders,
                 teamSize=TeamSize,roomLimit=RoomLimit,monitor=peer.monitor!=null,
                 udpKey=peer.udpKey,
                 deltaSnapshots=peer.delta,orderedDeltas=peer.ordered,
@@ -974,10 +985,10 @@ namespace AshLan
             peer.SendFrame(frame,false);
         }
         static readonly HashSet<string> Summoners=new HashSet<string>{"flash","heal","ghost","ignite","exhaust","smite","barrier"};
-        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","wardAttackP0","skill","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
+        static readonly HashSet<string> AllowedOrders=new HashSet<string>{"move","moveTo","attack","wardAttackP0","northAim","skill","summon","recall","heal","buy","sell","item160","learn","cost","buyHarvester","evolveLogos195","autoEquip171","customBuild171","beacon1512","amiyaShift1512","costAi159G","recallCancel"};
         void Lobby()
         {
-            if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,bpEnabled=BpEnabled,revision=lobbyRevision});
+            if(!Playing)Broadcast(new RoomMessage{type="lobby",seats=Seats,bpEnabled=BpEnabled,noLeaders=NoLeaders,revision=lobbyRevision});
         }
         void Broadcast(RoomMessage m){foreach(var p in peers)if(!Host || p.id!=null)p.Send(m);}
 

@@ -569,6 +569,7 @@ namespace AshLan
         void OnApplicationQuit(){FinishRecording();}
         void OnDestroy()
         {
+            if(touchAimMaterial)Destroy(touchAimMaterial);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if (medalSheet != null) Destroy(medalSheet);
 #if !UNITY_EDITOR
@@ -581,6 +582,9 @@ namespace AshLan
             if(marketLight!=null)Destroy(marketLight);
             ReleaseMarks();
             if(room!=null)ResetSession();else CloseLocal();
+#if UNITY_STANDALONE_WIN
+            media?.ReleaseStunTone();
+#endif
         }
     }
 }

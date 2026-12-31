@@ -19,7 +19,7 @@ namespace AshLan
     [Serializable] class NamedClip { public string id,path; }
     [Serializable] class BattleAudioTable { public SoundProfile[] heroes; public NamedClip[] mlynar,jian,texas2,duke234,viviana,theresis,amiya; public string shieldPulse,medicalHeal,minionReward,monsterReward; }
     [Serializable] public class TimedAudioBuff { public float t; }
-    [Serializable] public partial class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue; }
+    [Serializable] public partial class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue,ines1; }
     [Serializable] public sealed class StatusBuff
     {
         public string key;
@@ -67,6 +67,7 @@ namespace AshLan
             float prior=BattleLevel;
             BattleLevel=Mathf.Clamp01(level);
             source.volume=BattleLevel;
+            if(northCharge){if(BattleLevel<=0)northCharge.Stop();else if(prior>0)northCharge.volume*=BattleLevel/prior;}
             // Shared channels can outlive a volume change on desktop and mobile.
             // Keep the event cursor and announcement list intact when muted.
             if(BattleLevel<=0)
@@ -102,6 +103,7 @@ namespace AshLan
             foreach(var row in table.heroes.Concat(table.items).Concat(table.summons))assets[row.id]=row;
 #if UNITY_STANDALONE_WIN
             foreach(var row in table.items)equipmentIds132.Add(row.id);
+            PrepareStunTone();
 #endif
             audio=JsonUtility.FromJson<BattleAudioTable>(Resources.Load<TextAsset>("BattleAudio").text);
             profiles=audio.heroes.ToDictionary(row=>row.id);
@@ -199,6 +201,7 @@ namespace AshLan
 
         public Texture2D VisibleIcon(string key)
         {
+            if(key=="patriot")return NorthAssets.Pic("avatar");
 #if UNITY_STANDALONE_WIN
             if(!string.IsNullOrEmpty(key) && equipmentIds132.Contains(key))return Icon(key);
 #endif
@@ -273,6 +276,7 @@ namespace AshLan
 
         public void Reset()
         {
+            lastNorthCue.Clear();if(northCharge)northCharge.Stop();
             StopSelection();
             lastEvent=0;
             clock=-1;
@@ -282,6 +286,7 @@ namespace AshLan
             #if UNITY_STANDALONE_WIN
             ClearBattleCues();
             closedTides.Clear();
+            ResetStunTone();
             hammerUntil91.Clear();
             swings91.Clear();
             RefreshItems(null);
@@ -485,9 +490,13 @@ namespace AshLan
                 #if UNITY_STANDALONE_WIN
                 if(items && StageEvent91(e,actor,snapshot))continue;
                 #endif
+                if(NorthCue(e,actor))continue;
                 Route(e,actor,snapshot);
             }
             ExpireEliminations();
+#if UNITY_STANDALONE_WIN
+            ObserveStuns(snapshot);
+#endif
             if(BattleLevel<=0)return;
             #if UNITY_STANDALONE_WIN
             if(items)TickSwings91();

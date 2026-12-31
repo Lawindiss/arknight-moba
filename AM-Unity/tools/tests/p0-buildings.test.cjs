@@ -159,6 +159,10 @@ test('real kills immediately open the next objective, room/solo and local/networ
     destroy(solo?6:7);verify(base,3);
     assert.equal(hit(m,p,base,1e6),0);
     destroy(solo?7:6);verify(base,0);
+    assert.equal(hit(m,p,base),28); // Backdoor protection after the final tower falls.
+    m.spawnWave();
+    const wave=m.units.find(u=>u.kind==='minion' && u.team===p.team && u.lane);
+    Object.assign(wave,{x:base.x,z:base.z});
     assert.equal(hit(m,p,base),188);
     assert.ok(tower(m,2).alive&&tower(m,10).alive);
     hit(m,p,base,1e6);
@@ -463,8 +467,13 @@ test('Typhon R cannot stun towers, preserves damage, ordinary ratios and early p
   setup(m,p,t,23);
   for(const at of [15,120,240,300]){
     m.t=at;
+    assert.equal(hit(m,p,t),30);
+    assert.equal(hit(m,p,t,300,1),17);
+    const support={kind:'minion',alive:true,hp:100,lane:'mid',team:p.team,x:t.x,z:t.z};
+    m.units.push(support);
     assert.equal(hit(m,p,t),200);
     assert.equal(hit(m,p,t,300,1),110);
+    assert.equal(m.units.pop(),support);
     t.hp=t.maxHp;
   }
   assert.deepEqual([t.range,t.ad,t.atkCd,t.maxHp],[21,204,1.2,5625]);
@@ -478,7 +487,7 @@ test('Typhon R cannot stun towers, preserves damage, ordinary ratios and early p
     assert.equal(t.stun,0);
   }
   assert.equal(events.filter(e=>e.type==='hit'&&e.to===t.id).length,10);
-  assert.equal(t.maxHp-t.hp,1400);
+  assert.equal(t.maxHp-t.hp,10*21); // Each 140-damage hit is reduced by 85%.
   assert.equal(events.filter(e=>e.type==='attack'&&e.from===t.id).length,0);
 });
 

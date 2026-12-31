@@ -10,6 +10,9 @@ namespace AshLan
     [Serializable] public class ContentEntry
     {
         public string id, name, role, active, category, group, desc;
+        public string LobbyName=>id=="patriot"?"（测试）爱国者":name;
+        // Display text only. Swire's personal coins are a separate resource.
+        internal static string Currency(string text)=>text?.Replace("龙门币","源石锭").Replace("击杀金币","击杀源石锭");
         [NonSerialized] public string search, art;
         [NonSerialized] public bool isNew;
         [NonSerialized] public ContentEntry[] forms;
@@ -33,6 +36,7 @@ namespace AshLan
         public string[] summons = {"flash","heal"};
         public bool training,trial,unlocked,dukeTrial,dukeUnlocked,record,draft,grandSanctuary,hexMode;
         public Seat[] seats;
+        public bool noLeaders;
         public string[] scrim;
 #if UNITY_STANDALONE_WIN
         public string trialCode35;
@@ -142,7 +146,9 @@ namespace AshLan
                     Call(null,NearlProjection258.Source);
                     if(contractsReady35)Call(null,TrialCore35.Source);
 #endif
+                    Call(null,PatriotRules.Source);
                     Catalog=JsonUtility.FromJson<MatchCatalog>(CallUtf8("ashCatalog",config,config.Length));
+                    foreach(var item in Catalog.items)item.desc=ContentEntry.Currency(item.desc);
                     return true;
                 }
 #if UNITY_EDITOR

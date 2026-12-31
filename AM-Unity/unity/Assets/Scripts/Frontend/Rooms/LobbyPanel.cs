@@ -85,7 +85,7 @@ namespace AshLan
             string summary=MapLabel(key)+" "+size+"v"+size+"  ·  "+mode+
                 "  ·  "+(room!=null && !room.fillAI?"不补 AI":"AI 补位");
             if(connectedNow || session?.InternetCode==null)
-                summary+="  ·  真人 "+players.Length+"/"+capacity;
+                summary+=(session?.NoLeaders==true?"  ·  禁领袖":"")+"  ·  真人 "+players.Length+"/"+capacity;
             bool change=host && waiting && connectedNow && (session?.CanSwitchBp??true);
             bool direct=session!=null && !lan && waiting && connectedNow && !session.WantsDirect;
             float rulesW=change?96:0;
@@ -98,6 +98,12 @@ namespace AshLan
                 GUI.enabled=enabled && !SeatPending;
                 if(DeployButton(new Rect(edge+summaryW,63,rulesW-4,30),LobbyBP?"改为自由选人":"开启禁选 BP"))ToggleLobbyBp();
                 GUI.enabled=enabled;
+            }
+            if(session?.CanEditOptions==true && w-summaryW-rulesW-infoW>250)
+            {
+                if(DeployButton(new Rect(edge+summaryW+rulesW,63,110,30),session.NoLeaders?"允许领袖":"禁用领袖"))
+                    session.SetNoLeaders(!session.NoLeaders);
+                rulesW+=114;
             }
             string signal=connectedNow?(room!=null?"网页服务器已连接":lan?"局域网已连接":session.RouteStatus):
                 session?.Reconnecting==true?"正在重连":"正在连接";

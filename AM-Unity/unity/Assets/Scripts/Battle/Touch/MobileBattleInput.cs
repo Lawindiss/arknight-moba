@@ -293,21 +293,6 @@ namespace AshLan
             return null;
         }
 
-        void DrawAimHandle(Rect button)
-        {
-            var tint=Battlefield.AimBlue;
-            Glass(button,tint,100,2);
-            if(!mobileTouches.Dragging)return;
-            float radius=mobileTouches.DragRadius;
-            var handle=button.center+Vector2.ClampMagnitude(mobileTouches.Delta,radius);
-            var ring=MobileBattleLayout.Centered(button.center,2*radius);
-            Glass(ring,new Color(tint.r,tint.g,tint.b,.08f),60);
-            Glass(ring,tint,60,1);
-            Battlefield.Outline(button.center,handle,tint,1.5f);
-            TouchDisc(MobileBattleLayout.Centered(handle,23),tint,true);
-            Glass(MobileBattleLayout.Centered(handle,14),Color.white,9);
-        }
-
         void DrawMobileControls(Rect area,ContentEntry hero)
         {
             if(dockMenu || Event.current.type!=EventType.Repaint)return;
@@ -329,7 +314,6 @@ namespace AshLan
             {
                 var button=layout.Skill(i);
                 DrawTouchSkill(button,hero,i);
-                if(aiming=="skill" && slot==i)DrawAimHandle(button);
                 int level=OperatorRank(me,i);
                 for(int j=0;j<level;j++)
                     Glass(MobileBattleLayout.Centered(new Vector2(button.center.x+(j-(level-1)*.5f)*6,button.yMax-5),4),BattleGold,3);
@@ -350,6 +334,11 @@ namespace AshLan
                     Glass(new Rect(c.x-1,c.y-6,2,12),Gilt,1);
                 }
             }
+            // Draw after neighbours and the upgrade icons so the rim is never cut off.
+            if(aiming=="skill" && slot>=0 && slot<count)
+                DrawAimHandle(layout.Skill(slot),layout,mobileTouches);
+            else if(aiming=="summon" && slot>=0 && slot<2)
+                DrawAimHandle(layout.Summon(slot),layout,mobileTouches);
             if(aiming!=null || mobileTouches.Attacking && mobileTouches.AttackAiming)
                 DrawTouchCancel(layout,mobileTouches);
         }
@@ -416,8 +405,15 @@ namespace AshLan
         void DrawTouchCancel(MobileBattleLayout layout, MobileTouchState state)
         {
             bool cancel=state.Dragging && !state.CanCast(layout) || state.Attacking && state.AttackCancel;
-            TouchDisc(layout.Cancel,BattleRed,cancel);
-            BattleLabel(layout.Cancel,cancel?"松开\n取消":"取消",battleCenter,Color.white);
+            if(cancel)
+            {
+                Glass(layout.Cancel,new Color32(128,17,36,246),100);
+                Glass(layout.Cancel,new Color32(255,114,119,255),100,2.5f);
+                Glass(MobileBattleLayout.Centered(layout.Cancel.center,layout.Cancel.width+6),
+                    new Color32(255,74,92,183),100,1);
+            }
+            else TouchDisc(layout.Cancel,BattleRed);
+            BattleLabel(layout.Cancel,cancel?"松开\n取消":"取消",cancel?(dockBadge??battleCenter):battleCenter,Color.white);
         }
     }
 }

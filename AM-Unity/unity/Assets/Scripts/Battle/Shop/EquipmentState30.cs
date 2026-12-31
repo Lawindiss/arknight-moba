@@ -10,7 +10,7 @@ namespace AshLan
         public int refill;
         public float stasis;
         public bool questDone;
-        public int smiteP0, jungleP0;
+        public int smiteP0, healP0, jungleP0;
 
         internal static string Block(Unit me,int index,ContentEntry item)
         {
@@ -92,7 +92,7 @@ namespace AshLan
                 var row=rules.GetItem(id);
                 if((bool?)row["hidden160"]!=true)continue;
                 byId[id]=new Item(new ContentEntry{id=id,name=(string)row["name"],cost=(int?)row["cost"]??0,
-                    desc=(string)row["desc"],category=(string)row["category"],active=(string)row["effects160"]?["active"]});
+                    desc=ContentEntry.Currency((string)row["desc"]),category=(string)row["category"],active=(string)row["effects160"]?["active"]});
             }
         }
     }

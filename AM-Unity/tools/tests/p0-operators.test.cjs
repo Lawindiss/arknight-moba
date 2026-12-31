@@ -63,8 +63,8 @@ function finite(p,stage) {
     for(const key of ['hp','maxHp','ad','ap','armor','mr','as','atkCd','range','speed','haste','maxMp','mp'])
         assert(Number.isFinite(p[key]),[p.hero,stage,key,p[key]].join(' '));
 }
-test('all 44 ordinary and unlocked operators have finite stats at spawn, tick, upgrade, death and respawn',()=>{
-    assert.equal(ids.length,42);assert.equal(unlocked.length,44);
+test('all 45 ordinary and unlocked operators have finite stats at spawn, tick, upgrade, death and respawn',()=>{
+    assert.equal(ids.length,43);assert.equal(unlocked.length,45);
     const tested=new Set();
     for(const [lv,budget] of [[1,650],[6,3500],[11,8500],[18,18000]])for(let i=0;i<unlocked.length;i+=10){
         const names=unlocked.slice(i,i+10);
@@ -224,8 +224,11 @@ test('Typhon heavy shot has one effective range, visible ammo, distinct settleme
 
 test('all 42 AI choices have a route, with fixed seats, quick fill, BP and both sides covered',()=>{
     const pool=g.AI_POOL_P0;
-    assert.deepEqual(pool.eligible(config.heroes).sort(),[...ids].sort());
-    assert(ids.every(id=>pool.roles.some(role=>pool.lanes[role].includes(id))));
+    assert.equal(config.heroes.patriot.excludeFromAIPool,true);
+    const aiIds=ids.filter(id=>id!=='patriot');
+    assert.equal(aiIds.length,42);
+    assert.deepEqual(pool.eligible(config.heroes).sort(),[...aiIds].sort());
+    assert(aiIds.every(id=>pool.roles.some(role=>pool.lanes[role].includes(id))));
     assert(pool.pool(config.heroes,'jungle').includes('jian'));
     for(const [hero,role] of [['jian','top'],['talulah','top'],['kaltsit','support']]){
         assert.equal(pool.laneOf(hero),role);assert.equal(g.AI_POOL167.laneOf(hero),'mid');
@@ -238,7 +241,7 @@ test('all 42 AI choices have a route, with fixed seats, quick fill, BP and both 
             const own=m.players.filter(p=>p.team===side);
             assert.equal(own.find(p=>p.id==='local').draftRole163,lane,hero+' quick');
             assert.equal(new Set(own.map(p=>p.draftRole163)).size,5);
-            assert(own.filter(p=>p.bot).every(p=>ids.includes(p.hero)));
+            assert(own.filter(p=>p.bot).every(p=>aiIds.includes(p.hero)));
             let bp=JSON.parse(g.ashStartDraft({...opts,draft:true}));
             while(bp.turn){
                 const id=bp.turn.seatId, locked=id==='local'&&bp.turn.kind==='pick';
@@ -377,7 +380,7 @@ test('the heavy-shot status is visible on the field without projecting hidden un
     assert(!enemy.units.some(q=>q.id===p.id));
     assert(!enemy.roster.find(q=>q.id===p.id)?.typhonShotsP0);
 });
-test('all 44 operators use the projected basic attack limit against the correct target type',()=>{
+test('all 45 operators use the projected basic attack limit against the correct target type',()=>{
     for(const hero of unlocked){
         const {m,p,u,row,step}=duel(hero);
         // Kal'tsit has a healing basic attack. Mon3tr is tested separately.

@@ -495,6 +495,7 @@ function ashBegin(options,step=.05,entry103=null) {
         });
         if(players.some(p=>!seats.includes(p)))throw Error("Unavailable 5v5 seat");
     }
+    ashCheckRoomHeroes(options,seats);
     if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
     if(!options.trial)ashTowerHulls254(config);
     // Match constructs the offers at t=0, before the first snapshot.
@@ -516,7 +517,9 @@ function ashBegin(options,step=.05,entry103=null) {
          mapP0.id==='summoners-rift-14-1' && mapP0.version==='kazimierz-arena-1.6.0'));
     if(entry103===ashContact87 || kits256)ashSoloBalance123(config);
     if(entry103===ashContact87)config.pcOffline256=true;
-    battle = new module.exports.Match(config,seats,{fillAI:!options.trial});
+    const nextBattle = new module.exports.Match(config,seats,{fillAI:!options.trial});
+    ashCheckRoomHeroes(options,nextBattle.players);
+    battle = nextBattle;
     if(kits256)ashBindSpring125(battle);
     processedOrders=new Map();
     ashObserveItems27(battle);
@@ -835,6 +838,14 @@ function ashLocalUnit(u,units,side,now) {
     }
     if(teamShop && u.kind==='hero' && u.visible!==false) {
         if(u.healCd>0)row.healCd=u.healCd;
+      // Keep the numbers in sync with the skill implementation, including the 20-stack upgrade.
+      const actor=battle?.players?.find(p=>p.id===u.id);
+      if(actor?.summons?.includes('smite')){
+        if(!row.gear30)row.gear30={};
+        row.gear30.smiteP0=battle.itemSmiteDamage160(actor);
+        row.gear30.healP0=battle.itemSmiteHeal160(actor);
+        row.gear30.jungleP0=Math.max(0,u.equipment160?.jungle??actor.shop160?.jungle??0);
+      }
         if(u.hero==='exusiai')row.beacon1512=ashBeacon53(u);
         if(u.beaconIncoming1512)row.beaconIncoming1512={remaining:u.beaconIncoming1512.remaining};
         if(u.connected===false && !u.bot)row.blockBeacon53=true;
@@ -1021,6 +1032,7 @@ function ashLocalView(view,side) {
         time:view.time, winner:view.winner, units:ashLocalRows(view.units,view.units,view.winner?null:side,view.time),
         roster:ashLocalRows(view.roster),
         events:(view.events||[]).map(e=>ashLocalEvent27(e,side)),
+        fieldHints2510:true,
         balanceP0:view.balanceP0 || undefined,
         ...unityOrdnance(view),trioSummons209:view.trioSummons209,
         dukeCompletion234:battle?.dukeCompletion234,
@@ -1762,6 +1774,13 @@ function ashSetSoloLane110(input){
     if(current.id!==input.id || !current.remainingMs || !draft.setLane163('local',input.lane))return '';
     return JSON.stringify(draft.snapshot(now));
 }
+function ashRoomRestricted(options) {
+  return options.noLeaders===true && !options.trial && !!options.seats?.length;
+}
+function ashCheckRoomHeroes(options,roster) {
+  if(ashRoomRestricted(options) && roster.some(p=>p.hero==='theresis' || p.hero==='duke234' || p.hero==='patriot'))
+    throw new Error('领袖角色不参与对局，请重新选择普通干员');
+}
 function ashStartDraft(options,soloLane110=false){
     const map=settings.maps17[options.map].map;
     // BP precedes ashBegin. The sanctuary upgrade from layout 4 to 10 runs at deployment.
@@ -1770,7 +1789,13 @@ function ashStartDraft(options,soloLane110=false){
         (map.id==='sanctuary-forest-185' && map.version==='sanctuary-forest-1.8.5' &&
           (map.unityJungle===10 || options.grandSanctuary && map.unityJungle===4) ||
          map.id==='summoners-rift-14-1' && map.version==='kazimierz-arena-1.6.0');
-    draft=createDraft149s({soloLane110,balanceP0,id:'unity-'+Date.now(),heroes:settings.heroes,teamSize:map.teamSize,
+    const heroes=ashRoomRestricted(options)?{...settings.heroes}:settings.heroes;
+    if(heroes!==settings.heroes){
+        delete heroes.patriot;
+        delete heroes.theresis;
+        delete heroes.duke234;
+    }
+    draft=createDraft149s({soloLane110,balanceP0,id:'unity-'+Date.now(),heroes,teamSize:map.teamSize,
         fillAI:true,seats:options.seats?.length?options.seats:[{id:'local',name:'Player',team:options.team,
         hero:options.hero,summons:options.summons,theresisTrialUnlocked:options.unlocked,dukeTrialUnlocked:options.dukeUnlocked===true || options.dukeTrialUnlocked===true}]});
     return JSON.stringify(draft.snapshot());

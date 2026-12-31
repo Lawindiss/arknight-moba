@@ -23,7 +23,7 @@ public static class DeploymentSmoke
     static void VerifyRoster(EmbeddedMatch game)
     {
         var baseline=game.Catalog.heroes;
-        Check(baseline.Length==42 && baseline.All(h=>h.id!="weedy" && h.id!="amiya" && h.id!="theresis" && h.id!="duke234"),"default roster");
+        Check(baseline.Length==43 && baseline.Any(h=>h.id=="patriot") && baseline.All(h=>h.id!="weedy" && h.id!="amiya" && h.id!="theresis" && h.id!="duke234"),"default roster");
         var trial=new MatchOptions{hero="theresis",unlocked=true};
         game.Begin(trial);
         Check(Array.Exists(game.Step(1).units,u=>u.id=="local" && u.hero=="theresis"),"unlocked Theresis");
@@ -70,7 +70,7 @@ public static class DeploymentSmoke
         foreach(var h in baseline.Select(h=>h.id).Concat(new[]{"theresis","duke234","amiya","amiyaGuard","amiyaMedic","weedy"}))
             Check(Resources.Load<Texture2D>("FrontEnd/Portraits/"+h)!=null,"portrait "+h);
         Check(Resources.Load<Texture2D>("FrontEnd/WeedyIdle")!=null,"Weedy preview motion");
-        Debug.Log("DEPLOYMENT_ROSTER_PASS 42 standard, two trial operators, 3 Amiya forms, Weedy preview, 48 portraits");
+        Debug.Log("DEPLOYMENT_ROSTER_PASS 43 standard, two trial operators, 3 Amiya forms, Weedy preview, 48 portraits");
     }
 
     static void VerifyTrainingInvite(MatchCatalog catalog)
@@ -173,7 +173,7 @@ public static class DeploymentSmoke
         }};
         DraftView State(string json)=>JsonUtility.FromJson<DraftView>(json);
         var state=State(game.BeginDraft(options));
-        Check(state.sequence.Length==4 && state.phase=="ban" && state.available.Length==44 && state.available.Contains("duke234") && state.available.Contains("theresis"),"duel BP pool");
+        Check(state.sequence.Length==4 && state.phase=="ban" && state.available.Length==45 && state.available.Contains("duke234") && state.available.Contains("theresis"),"duel BP pool");
         string Pick(string hero,int revision)=>JsonUtility.ToJson(new PickCommand{
             draftId=state.id,revision=revision,player=state.turn.seatId,pick=hero});
         foreach(string hero in new[]{"ulpian","schwarz","chen","eyja"})

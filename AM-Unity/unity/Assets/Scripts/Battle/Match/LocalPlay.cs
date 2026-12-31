@@ -282,6 +282,11 @@ namespace AshLan
             ResetMatch259();
 #endif
 #endif
+            if (view.roster!=null && Array.Exists(view.roster,seat=>seat?.hero=="patriot"))
+            {
+                NorthAssets.Warm();
+                Battlefield.WarmNorthEffects();
+            }
             scheduledBattle=room==null && (nativeRoom==null || nativeRoom.Host) && localMatch.CanSchedule;
             afterScheduledStep=null;
             if(scheduledBattle)
@@ -676,6 +681,7 @@ namespace AshLan
                 ObserveNearl258();
 #endif
                 if (!BlockBattleInput) ReadBattleControls(localTicks);
+                NorthFollowCursor();
                 if(localTicks)AdvanceLiveMatch();
             }
             catch (Exception e) { CloseLocal(); notice = e.Message; Debug.LogException(e); }
@@ -865,6 +871,7 @@ namespace AshLan
             if(index==0 && unit?.dioReach126==16 && hero?.id=="dionysus")return Echo126;
             if(hero?.id=="eyja" && index==2 && unit?.spring125!=null)
                 return unit.spring125.phase==2?SpringSelf125:SpringLine125;
+            if(hero?.id=="patriot")return NorthGuide(index,unit);
             var context=ContextGuide(unit,index);
             if(context!=null)return context;
             if(hero?.id=="exusiai" && index==0)return ExusiaiDashGuide;
@@ -1201,7 +1208,7 @@ namespace AshLan
                 waitingCast=null;
             }
             if(order.type=="skill" && !ResolveCommand(InputCaster(),order))return;
-            if(order.type!="moveTo" && order.type!="move")
+            if(order.type!="moveTo" && order.type!="move" && order.type!="northAim")
             {
                 pendingCursorAttack=false;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1274,6 +1281,7 @@ namespace AshLan
 
         void ShowOrderResult(bool accepted,string type,int index)
         {
+            if(type=="northAim") return;
             if(type=="customBuild171")PlanAnswer59(index,accepted);
             // Held movement repeats every 100 ms. It must not erase the reason
             // a skill failed, or replace it with an unrelated movement warning.
@@ -1397,6 +1405,8 @@ namespace AshLan
                 return;
             }
             var area=new Rect(0,0,width,height);
+            // Snapshot the GUI-space pointer before updating the camera viewport and painting auxiliary overlays.
+            var aimPointer=Event.current.mousePosition;
             var dock=BattleDock(area);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             dockPointer127=Event.current.mousePosition;
@@ -1413,7 +1423,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             if(smokeSkillPointer.HasValue)touchAim=smokeSkillPointer;
 #endif
-            if(!TouchInterface && Event.current.type==EventType.MouseDown && BuffBounds(dock,me).Contains(Event.current.mousePosition))
+            if(!TouchInterface && Event.current.type==EventType.MouseDown && BuffBounds(dock,me,AmmoHidden).Contains(Event.current.mousePosition))
                 Event.current.Use();
             var mini=BattleMini(area);
 #if UNITY_STANDALONE_WIN
@@ -1470,11 +1480,13 @@ namespace AshLan
                 }
                 else battlefield.ScoreBounds=DesktopScoreStrip(area);
             }
+            battlefield.HideAmmo=AmmoHidden;
+            battlefield.AmmoArea=TouchInterface?default:AmmoBounds(dock,me);
             battlefield.Overlay(area,options.team,LocalId,mobileTouches.Attacking?touchFocus:locked??selected,
                 worldAim,DesktopBattleClick,guide,DesktopPointerGroundOnly(),dock,mini,touchAim,worldAim && aiming=="skill"?slot:-1,
                 TouchInterface && CancellingTouch(area)?null:AimedSummoner,TouchInterface,
                 TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,suggested,lostTarget,
-                AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null);
+                AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null,aimPointer);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             Rect practiceBounds=options.training?PracticeBounds27(mini,dock):default;
             if(practiceBounds.width>0)

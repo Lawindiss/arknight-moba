@@ -25,8 +25,33 @@ namespace AshLan
         // Only decorate existing filtered display snapshots. Never change the match or catalog.
         internal const string Source=@";(function visualProjection257E(){
  const local=ashLocalUnit;
+ // Only project live team ammunition. Keep target IDs, hidden rows and roster data out.
+ const armed=new Set(['ray','bagpipe','wisdel','typhon','schwarz','ceobe','exusiai']);
+ function mag(row,u,key){
+    const b=u.buffs?.[key];
+    if(b?.t>0 && b.charges>0 && b.maxCharges>0)
+       row.buffs[key]={t:b.t,charges:b.charges,maxCharges:b.maxCharges};
+ }
  ashLocalUnit=function(u,units,side,now){
    const row=local(u,units,side,now);
+   if(row && units && u?.hero==='ines' && u.alive && u.visible!==false && u.buffs?.ines1?.t>0)
+      row.buffs.ines1={t:u.buffs.ines1.t};
+   if(row && units && side && side===u?.team && u.kind==='hero' && u.alive && u.visible!==false && armed.has(u.hero)){
+      row.connected=u.connected;row.bot=u.bot;
+      switch(u.hero){
+       case 'ray':if(Number.isInteger(u.trio209?.ammo))
+         row.trio209={ammo:u.trio209.ammo,qPhase:u.trio209.qPhase};break;
+       case 'wisdel':if(u.ew195){
+         const {reserveQuarters,reserveMaxQuarters,Ractive,Rammo}=u.ew195;
+         if(Number.isInteger(reserveQuarters))row.ew195={reserveQuarters,reserveMaxQuarters,Ractive,Rammo};
+       }break;
+       case 'bagpipe':break; // duo149y is already present in the original row.
+       case 'typhon':mag(row,u,'typhon2');break;
+       case 'schwarz':mag(row,u,'schwarz2');break;
+       case 'ceobe':mag(row,u,'ceobe1');break;
+       case 'exusiai':mag(row,u,'exusiai0');mag(row,u,'exusiai2');break;
+      }
+   }
    if(row && units && u?.kind==='hero' && u.visible!==false && battle?.[ashContact87]){
       if(u.alive)switch(u.hero){
        // Only expose the permanent bit for an already visible operator, never her charge or target.

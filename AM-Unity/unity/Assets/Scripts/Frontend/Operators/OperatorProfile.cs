@@ -13,6 +13,7 @@ namespace AshLan
 
         Texture2D PortraitOf(ContentEntry hero)
         {
+            if(hero.id=="patriot")return NorthAssets.Pic("portrait");
             string art=hero.art??hero.id;
             if(!operatorPortraits.TryGetValue(art,out var texture))
                 operatorPortraits[art]=texture=Resources.Load<Texture2D>("FrontEnd/Portraits/"+art);

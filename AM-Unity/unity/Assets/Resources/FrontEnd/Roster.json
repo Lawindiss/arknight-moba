@@ -330,6 +330,17 @@
         "烽烟行刑场"
       ],
       "isNew": true
+    },
+    {
+      "id": "patriot",
+      "role": "重装",
+      "search": "爱国者 aiguozhe agz patriot 领袖 重装",
+      "skills": [
+        "破阵",
+        "切换姿态",
+        "统御号令"
+      ],
+      "isNew": true
     }
   ],
   "maps": [

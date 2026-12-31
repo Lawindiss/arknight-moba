@@ -11858,8 +11858,11 @@ function fogEntry235(m,z,u){
    return dispatch.call(this,id,c,...args);
   }
   const target=this.units.find(u=>u.id===c.target);
+  const trial=this.dukeChestState234||this.theresisTrialState;
+  const chest=target?.kind==='trialChest'&&!target.protectedObjective&&trial?.playerId===id&&
+    trial.slots.some(slot=>slot.unitId===target.id);
   if(!target?.alive||c.autoAttack199===true||target.team===p.team||target.chess23||
-     (target.team==='N'&&target.kind!=='camp'&&target.kind!=='crab')||(target.returning163&&!this.neutralLegal170(target,p))||target.kind==='support1512'||
+     (target.team==='N'&&target.kind!=='camp'&&target.kind!=='crab'&&!chest)||(target.returning163&&!this.neutralLegal170(target,p))||target.kind==='support1512'||
      p.cd>1e-8||p.attack188?.phase==='windup'||p.stun>0||p.disarm23>0||p.suppress23>0||
      p.forcedMoveUntil153>this.t||p.air149y?.until>this.t||p.duo149y?.cast?.type==='dash'||
      !this.visible(p.team,target)||Math.hypot(p.x-target.x,p.z-target.z)>this.attackReachP0(p,target))return false;

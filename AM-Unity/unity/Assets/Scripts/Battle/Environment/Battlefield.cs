@@ -1056,9 +1056,7 @@ namespace AshLan
             var previousUnits=current?.units;
             current=view;
             SyncArenaCoverP0(view);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             chestPrefix123=TrialChestPrefix123(view,team,self,replayPerspective,pcItems117);
-#endif
             selfDead=me?.kind=="hero" && !me.alive;
             UpdateDeathView();
             minimapDirty=true;
@@ -1825,7 +1823,6 @@ namespace AshLan
             return GroundPoint(ray,out point);
         }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         string chestPrefix123;
         // Only live solo frames carry the trial attempt for this seat.
         static string TrialChestPrefix123(Snapshot view,string team,string self,string replay,bool offline)
@@ -1835,16 +1832,13 @@ namespace AshLan
             return view.dukeChests234?.version==1 ? "duke-trial-chest-" :
                    view.theresisTrial!=null ? "theresis-trial-chest-" : null;
         }
-#endif
-        bool BasicEnemy123(Unit u,string team,bool heroesOnly,bool desktop)
+        bool BasicEnemy123(Unit u,string team,bool heroesOnly)
         {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            // Both callers still require a live, visible actor. Leave spells and neutral AI alone.
+            // Callers still require a live, visible actor. Leave spells and neutral AI alone.
             if(u.kind=="trialChest")
-                return desktop && !heroesOnly && team=="A" && u.team=="N" && !u.chess23 &&
+                return !heroesOnly && team=="A" && u.team=="N" && !u.chess23 &&
                        !u.protectedObjective && current!=null && chestPrefix123!=null &&
                        u.id?.StartsWith(chestPrefix123,StringComparison.Ordinal)==true;
-#endif
             return EnemyTarget(u,team,heroesOnly);
         }
 
@@ -1880,7 +1874,7 @@ namespace AshLan
             {
                 var u=actor.unit;
                 if(requiredTarget!=null && u.id!=requiredTarget)continue;
-                if(!u.alive || !CanCatchCamp(me,u) || !BasicEnemy123(u,me.team,HeroesOnly || bufferedHeroesOnly,true) ||
+                if(!u.alive || !CanCatchCamp(me,u) || !BasicEnemy123(u,me.team,HeroesOnly || bufferedHeroesOnly) ||
                     !actor.root.activeSelf || !seen.Contains(u.id))continue;
                 float dx=u.x-me.x,dz=u.z-me.z;
                 float reach=AttackReach(me,u);
@@ -2036,9 +2030,8 @@ namespace AshLan
             return u.kind=="hero" || u.role=="kaltsit-mon3tr" && u.owner==me.id?u:null;
         }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         // Both trial chests are wider than the normal humanoid capsule. Use
-        // their drawn lid and shell only for the live desktop basic-attack pick.
+        // their drawn lid and shell only for the live basic-attack pick.
         // Eligibility, fog, explicit plate priority and attack reach stay separate.
         float ChestDistance257E(Rect area,Vector2 pixel,Actor a,float prior)
         {
@@ -2057,7 +2050,6 @@ namespace AshLan
             float edge=Mathf.Max(dx,dy);
             return edge<=1 ? Mathf.Min(prior,edge*5f) : prior;
         }
-#endif
 
         internal Unit PickTarget(Rect area,Vector2 pixel,string team,bool targetAll,bool desktop)
         {
@@ -2067,15 +2059,13 @@ namespace AshLan
             {
                 var u=a.unit;
                 if(!u.alive || !seen.Contains(u.id) || !a.root.activeSelf)continue;
-                if((HeroesOnly || !targetAll) && !BasicEnemy123(u,team,HeroesOnly,desktop))continue;
+                if((HeroesOnly || !targetAll) && !BasicEnemy123(u,team,HeroesOnly))continue;
                 if(a==pointed)return u;
                 var top=ActorPoint(area,a,1);
                 if(desktop && (top.y>=area.yMax || top.y<area.yMin && ActorPoint(area,a,0).y<area.yMin))continue;
                 float d=TargetDistance(area,pixel,a,top);
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                if(desktop && !targetAll && u.kind=="trialChest" && chestPrefix123!=null)
+                if(!targetAll && u.kind=="trialChest" && chestPrefix123!=null)
                     d=ChestDistance257E(area,pixel,a,d);
-#endif
                 // Favour the hero only on overlapping bodies. A precise click
                 // on a separate minion, a health plate or a spell still wins.
                 if(!targetAll && u.kind=="hero" && d<10)d-=2.5f*(1-d*.1f);

@@ -163,6 +163,7 @@ namespace AshLan
         public bool balanceP0;
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;
+        public string trialMatch29;
         public TrialResult dukeCompletion234;
         public bool dukeCompleted234;
         public TeamCost cost;

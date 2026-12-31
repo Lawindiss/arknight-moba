@@ -458,6 +458,15 @@ namespace AshLan
                 var other=new Unit{id="enemy",team="E",hero="chen",kind="hero",alive=true,x=6,hp=500,maxHp=500};
                 var creep=new Unit{id="creep",team="E",kind="minion",role="melee",alive=true,x=3,hp=20,maxHp=500};
                 var tower=new Unit{id="tower",team="E",kind="tower",alive=true,x=8,hp=500,maxHp=500};
+                var trialHero=new Unit{id="local",team="A",hero="chen",kind="hero",alive=true,range=8,hp=500,maxHp=500};
+                var chest=new Unit{id="theresis-trial-chest-1",team="N",kind="trialChest",alive=true,x=3,hp=3000,maxHp=3000};
+                var trial=new Snapshot{trialMatch29="test",theresisTrial=new TrialState(),units=new[]{trialHero,chest}};
+                field.Sync(trial,"A",trialHero.id);
+                Check(field.LockedEnemy(trialHero,chest.id)==null,"non-live trial chest");
+                field.SyncProjected57(trial,"A",trialHero.id,null,true);
+                Check(field.TouchAttackTarget(trialHero,0,Vector2.zero,null)==chest &&
+                    field.TouchAttackTarget(trialHero,1,Vector2.zero,null)==chest &&
+                    field.TouchAttackTarget(trialHero,2,Vector2.zero,null)==null,"trial chest attack buttons");
                 var fight=new Snapshot{time=4,units=new[]{hero,creep,tower,other}};
                 client.localView=fight;
                 field.Sync(fight,"A",hero.id);

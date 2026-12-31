@@ -472,11 +472,7 @@ namespace AshLan
             if(!scheduledBattle && nativeRoom?.Host==true && (publish || !string.IsNullOrEmpty(view.winner)))
                 nativeRoom.Publish(localMatch);
             localView=view;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             battlefield.SyncProjected57(view,options.team,LocalId,null,room==null && nativeRoom==null && playingReplay==null);
-#else
-            battlefield.Sync(view,options.team,LocalId);
-#endif
 #if UNITY_STANDALONE_WIN
             media.Play(view,LocalId,room==null && nativeRoom==null && playingReplay==null);
             RecordTrial29(view);

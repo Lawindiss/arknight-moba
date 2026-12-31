@@ -282,28 +282,55 @@ namespace AshLan
                 }
                 case "thrust":
                 {
-                    if(t>.59f)break;
-                    float f=Mathf.Clamp01(1-(t-.15f)/.40f);
+                    if(t>.55f)break;
+                    // Destruction only. The forward edge reaches 15 on the
+                    // 150 ms damage tick. The final five units are the stun zone.
+                    float f=1-Mathf.SmoothStep(0,1,(t-.15f)/.40f);
                     Vector3 far=p+d*15;
-                    under.Span(p,far,4.2f,4.2f,NScale(InkN,f*.11f),NScale(RedN,f*.33f));
-                    for(int s=-1;s<=1;s+=2){
-                        under.Edge(p+x*2.10f*s,far+x*2.1f*s,.095f,NScale(InkN,.88f*f));
-                        under.Edge(p+x*2.02f*s,far+x*2.02f*s,.086f,NScale(PaleN,f));
-                        under.Span(far+x*2.1f*s,far+.83f*d,.19f,.08f,NScale(RedN,f),NScale(PaleN,f));
+                    under.Span(p,far,4.2f,4.2f,NScale(CCoal,f*.11f),NScale(CWine,f*.46f));
+                    under.Span(p+d*10,far,4.19f,4.19f,NScale(CRed,f*.05f),NScale(CRed,f*.36f));
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        var edge=x*sign;
+                        under.Edge(p+edge*2.1f,far+edge*2.1f,.14f,NScale(CBlood,f));
+                        under.Edge(p+edge*2.02f,far+edge*2.02f,.071f,NScale(CScar,f));
+                        under.Span(far+edge*2.1f,far-edge*.03f,.13f,.07f,NScale(CRed,f),NScale(CLight,f));
                     }
-                    for(int k=0;k<3;k++)NMark(p+d*(10+1.77f*k),d,.74f,f,HotN);
-                    if(t<.06f)break;
-                    Vector3 tip=NF(p+d*15*Mathf.Clamp01((t-.06f)/.09f),2.38f),start=NF(p,2.38f);
-                    above.Span(start+d*2.4f,tip,1.06f,.06f,NScale(InkN,.42f*f),NScale(RedN,f));
-                    above.Span(start+d*1.87f,tip,.41f,.12f,NScale(HotN,.6f*f),NScale(PaleN,f));
-                    above.Stamp(16,tip-d*6.5f,x*9,d*13,NScale(PaleN,f));
-                    above.Stamp(17,tip-d*5.98f,x*10,d*12,NScale(Color.white,Mathf.Clamp01(f*1.4f)));
-                    NFlare(tip,4.1f,f,RedN);
+                    for(int k=0;k<3;k++)NMark(p+d*(10+1.77f*k),d,.71f,f,CRed);
+                    float drive=Mathf.Clamp01((t-.044f)/.106f);
+                    float travel=2.1f+12.9f*drive;
+                    Vector3 tip=NF(p+d*travel,2.38f);
+                    NScreen(d,out var axis,out var side);
+                    if(drive<=0){NRedStar(tip,axis,side,1.48f,f*.72f);break;}
+                    float tail=Mathf.Clamp01((t-.16f)/.37f);
+                    Vector3 start=NF(p+d*Mathf.Lerp(2.1f,travel,tail*tail),2.38f);
+                    Vector3 ribbon=tip-start;
+                    above.Stamp(18,start+ribbon*.55f,x*(3.55f*f),ribbon*1.08f,NScale(CWine,.91f*f));
+                    above.Strip(start,tip,side,1.02f*f,.11f,NScale(CBlood,.14f*f),NScale(CRed,f));
+                    above.Strip(start,tip,side,.37f*f,.07f,NScale(CRed,.62f*f),NScale(CLight,f));
+                    above.Strip(start+.15f*ribbon,tip,side,.073f,.021f,NScale(CLight,.11f*f),NScale(CIce,f));
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        var crest=side*(sign*drive*f);
+                        above.Strip(start+.1f*ribbon+crest*.92f,tip-.19f*ribbon+crest*.26f,side,.017f,.106f,NScale(CWine,0),NScale(CScar,.95f*f));
+                        above.Facet(tip,tip-.26f*ribbon+crest*.91f,tip-.18f*ribbon+crest*.06f,NScale(CLight,f),NScale(CRed,.49f*f),NScale(CBlood,.8f*f));
+                    }
+                    above.Stamp(16,start+ribbon*.52f,x*7.6f,ribbon,NScale(CRed,.87f*f));
+                    above.Stamp(17,start+ribbon*.55f,x*6.3f,ribbon*.9f,NScale(CScar,.95f*f));
+                    NRedStar(tip,axis,side,2.23f,f);
                     break;
                 }
                 case "throw":
                     NJavelin(p,d,e.radius,t,e.n);break;
-                case "pierce":NPierce(p,d,t,e.id);break;
+                case "pierce":
+                    if(e.n<0){
+                        if(t<.24f) {
+                            var hit=NF(p,1.42f);
+                            above.Stamp(18,hit,right*3.3f,up*2.59f,NScale(CScar,1-t/.24f));
+                            above.Diamond(hit,d*1.7f,x*.14f,NScale(CLight,1-t/.24f));
+                        }
+                    }else NPierce(p,d,t,e.id);
+                    break;
                 case "guerrilla":break; // consumed by the matching basic swing, no second flash
                 case "point":case "haft":case "crash":case "bash":
                 {
@@ -312,15 +339,26 @@ namespace AshLan
                     if(t>=life)break;float f=t/life;
                     Vector3 m=NF(p,small?1.7f:2.18f);
                     float a=1-f*f;
+                    if(large || e.phase=="haft")
+                    {
+                        NScreen(d,out var shaft,out var across);
+                        float kick=1-Mathf.Clamp01(t/(large?.29f:.17f));
+                        above.Stamp(15,m,across*scale,shaft*scale,NScale(CWine,.81f*a));
+                        above.Stamp(13,m,across*(scale*.80f),shaft*scale,NScale(CScar,a));
+                        if(large)
+                        {
+                            under.Stamp(9,p,x*7.2f,d*7.9f,NScale(CBlood,.77f*a));
+                            under.Stamp(10,p,x*6.8f,d*7.5f,NScale(CRed,a));
+                            under.Arc(p,1.2f+f*3.4f,.13f,0,PiN,NScale(CScar,a));
+                        }
+                        NRedStar(m,shaft,across,large?3.5f:1.68f,kick);
+                        NSparks(m,e.id,f,large?13:5,scale*.65f,CScar);
+                        break;
+                    }
                     above.Stamp(15,m,right*scale,up*scale,NScale(HotN,.82f*a));
                     above.Stamp(13,m,right*(scale*.82f),up*(scale*1.08f),NScale(Color.white,a));
-                    if(large){
-                        above.Stamp(10,m,x*(scale*1.35f),d*(scale*1.4f),NScale(RedN,a));
-                        under.Stamp(9,p,x*(scale*1.11f),d*(scale*1.88f),NScale(InkN,a));
-                        under.Arc(p,f*6.1f,.14f,0,PiN,NScale(PaleN,a));
-                    }
                     NFlare(m,scale*.83f,Mathf.Max(0,1-f*2),RedN);
-                    NSparks(m,e.id,f,large?19:small?4:10,scale*.77f,HotN);break;
+                    NSparks(m,e.id,f,small?4:10,scale*.77f,HotN);break;
                 }
             }
         }

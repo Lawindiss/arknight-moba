@@ -143,7 +143,7 @@ const ULPIAN_PASSIVE11={
 function trialHeroBasesR1(config){
  if(config.theresisTrial?.enabled!==true&&config.dukeTrial234?.enabled!==true)return config;
  const heroes={...config.heroes};
- for(const key of ['theresis','duke234']){
+ for(const key of ['theresis','duke234','patriot']){
   const h=heroes[key];
   if(h?.trialBaseR1)heroes[key]={...h,base:{...h.base,...h.trialBaseR1}};
  }

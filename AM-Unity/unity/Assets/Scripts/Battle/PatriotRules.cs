@@ -156,31 +156,36 @@ namespace AshLan {
  // Half width in map units. The preview, charging strip and ground wake
  // in NorthEffects use the identical extent. No extra range on either end.
  const spearHalf = 3.6;
+ // Use swept travel time, not unit registration order, for same-tick pierces.
+ const spearTargets=new Set(['hero','minion','camp','crab','summon','construct','sentry','hexKnight206']);
+ const spearTarget=(m,p,u)=>spearTargets.has(u.kind)&&valid(m,p,u);
  function spearContact(b,u,until){
     const x=u.x-b.o.x,z=u.z-b.o.z,proj=x*b.d.x+z*b.d.z,cross=x*b.d.z-z*b.d.x;
     const previous=b.trace.get(u.id);
-    b.trace.set(u.id,{proj,cross});
-    if(proj>=Math.max(-.12,b.distance-.35)&&proj<=until+.0001&&Math.abs(cross)<=spearHalf+.00001)return true;
-    // Test the moving point against a moving leading edge between simulation
-    // samples. Do not draw a line across a blink or a teleport.
-    if(!previous)return false;
-    const dx=proj-previous.proj,dz=cross-previous.cross;
-    if(dx*dx+dz*dz>2.6*2.6)return false;
-    const a=previous.proj-b.distance, relative=(until-b.distance)-dx;
-    if(relative<=.00001||a<0||a>relative)return false;
-    const t=a/relative;
-    return Math.abs(previous.cross+dz*t)<=spearHalf+.00001;
+    if(previous){
+       const dx=proj-previous.proj,dz=cross-previous.cross;
+       const start=previous.proj-b.distance,relative=(until-b.distance)-dx;
+       const oldCross=previous.cross;
+       previous.proj=proj;previous.cross=cross;
+       // Skip the swept segment across a blink. The landing point can still be hit.
+       if(dx*dx+dz*dz<=2.6*2.6 && relative>.00001 && start>=0 && start<=relative){
+          const t=start/relative;
+          if(Math.abs(oldCross+dz*t)<=spearHalf+.00001)return t;
+       }
+    }else b.trace.set(u.id,{proj,cross});
+    if(proj<Math.max(-.12,b.distance-.35)||proj>until+.0001||Math.abs(cross)>spearHalf+.00001)return -1;
+    return Math.max(0,Math.min(1,(proj-b.distance)/Math.max(.00001,until-b.distance)));
  }
  function release(m,p,d){
     const s=p.north,t=ratio(m,s),reach=23+25*t,r=s.r;
     s.channel='';s.lock=m.t+.32;
     p.skillCd[2]=s.fullCD;
     const trace=new Map();
-    for(const u of m.players)if(valid(m,p,u)){
+    for(const u of m.units)if(spearTarget(m,p,u)){
        const x=u.x-p.x,z=u.z-p.z;
        trace.set(u.id,{proj:x*d.x+z*d.z,cross:x*d.z-z*d.x});
     }
-    s.spears.push({o:pos(p),d,reach,damage:p.ad*(2.1+.4*r+t*(2.1+.4*r)),distance:0,struck:new Set(),paid:false,trace});
+    s.spears.push({o:pos(p),d,reach,damage:p.ad*(2.30+.45*r)*(1+t),distance:0,struck:new Set(),heroHits:0,pending:[],paid:false,trace});
     paint(m,p,'release',d,.67);
     emit(m,p,'throw',d,{slot:2,radius:reach,n:t});
     return true;
@@ -189,16 +194,30 @@ namespace AshLan {
     const s=p.north;
     for(const b of s.spears){
        const until=Math.min(b.reach,b.distance+dt*62);
-       for(const u of m.players){
-         if(b.struck.has(u.id))continue;
-         if(!valid(m,p,u)){b.trace.delete(u.id);continue;}
-         if(!spearContact(b,u,until))continue;
-         b.struck.add(u.id);m.damage(p,u,b.damage,false,false,2);stun(m,p,u,1.2);
-         emit(m,p,'pierce',b.d,{slot:2,x:u.x,z:u.z,to:u.id});
-         if(!b.paid&&!u.alive&&u.deathCredit170?.killer===p.id){
-            p.skillCd[2]=Math.max(0,p.skillCd[2]-8);b.paid=true;emit(m,p,'refund',b.d,{slot:2});
-         }
+       const hits=b.pending;
+       hits.length=0;
+       for(const u of m.units){
+          if(b.struck.has(u.id))continue;
+          if(!spearTarget(m,p,u)){b.trace.delete(u.id);continue;}
+          const t=spearContact(b,u,until);
+          if(t>=0)hits.push({u,t});
        }
+       if(hits.length>1)hits.sort((a,c)=>a.t-c.t || b.trace.get(a.u.id).proj-b.trace.get(c.u.id).proj ||
+          (a.u.id<c.u.id?-1:a.u.id>c.u.id?1:0));
+       for(const hit of hits){
+          const u=hit.u;
+          if(b.struck.has(u.id)||!spearTarget(m,p,u))continue;
+          b.struck.add(u.id);
+          const hero=u.kind==='hero'&&!u.dummy&&!u.trainingDummy176;
+          const rate=hero?Math.max(40,100-15*b.heroHits++)*.01:1;
+          m.damage(p,u,b.damage*rate,false,false,2);
+          if(u.alive)stun(m,p,u,1.2);
+          emit(m,p,'pierce',b.d,{slot:2,n:hero?1:-1,x:u.x,z:u.z,to:u.id});
+          if(hero&&!b.paid&&!u.alive&&u.deathCredit170?.killer===p.id){
+             p.skillCd[2]=Math.max(0,p.skillCd[2]-8);b.paid=true;emit(m,p,'refund',b.d,{slot:2});
+          }
+       }
+       hits.length=0;
        b.distance=until;
     }
     if(s.spears.length)s.spears=s.spears.filter(b=>b.distance<b.reach);

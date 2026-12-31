@@ -50,7 +50,7 @@ namespace AshLan
             bool rage=me?.PatriotState?.destroy==true;
             if(slot==0)return label+(rage?"直线突刺，戟尖伤害 ×1.5 并晕眩 0.8 秒，近端伤害 ×0.7":"持续 5 秒削减周围敌人护甲并减速 16%");
             if(slot==1)return label+"冲锋可穿薄墙，撞击晕眩 0.65 秒，补充 1 次游击（上限 3），抵达后切换姿态并获得护盾";
-            return label+(rage?"按下即蓄力，鼠标瞄准，再按投出。2 秒自动投出，判定宽 7.2":"引导 0.6 秒召集 3 名盾卫，获得 2 次游击");
+            return label+(rage?"再按投出，2 秒蓄满翻倍。贯穿干员伤害 100/85/70/55/40%，兵线和野怪不递减":"引导 0.6 秒召集 3 名盾卫，获得 2 次游击");
         }
         bool NorthCursor(out Point pt)
         {

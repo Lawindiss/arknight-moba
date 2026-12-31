@@ -37,6 +37,7 @@ namespace AshLan
         readonly List<CombatEvent> recallEnds=new List<CombatEvent>();
         readonly List<SkillBoundary> returnEdges=new List<SkillBoundary>(1);
         readonly List<SkillBoundary> auras=new List<SkillBoundary>();
+        readonly List<CalcificationField> calciumFields=new List<CalcificationField>(2);
         readonly List<SkillSector> sectors=new List<SkillSector>();
         readonly Action<Cue> accept;
         readonly Camera camera;
@@ -64,6 +65,7 @@ namespace AshLan
         public void PrepareOpening(string hero,SkillLibrary.OpeningData early=null)
         {
             if(hero=="ines")PrepareInes();
+            if(hero=="saria" && calciumFields.Count==0)calciumFields.Add(new CalcificationField());
 #if UNITY_STANDALONE_WIN
             PrepareTrio32(hero);
             PrepareFour(hero,true);
@@ -93,6 +95,7 @@ namespace AshLan
         public void Prepare(string hero,bool prime=false)
         {
             if(hero=="ines")PrepareInes();
+            if(hero=="saria" && calciumFields.Count==0)calciumFields.Add(new CalcificationField());
             library.Prepare(hero);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             PrepareInk124(hero);
@@ -694,7 +697,7 @@ namespace AshLan
 
         void DrawSustained(float now,float elapsed)
         {
-            int circles=0,wedges=0;
+            int circles=0,wedges=0,calcium=0;
             foreach(var (u,target) in sustained)
             {
                 if(target!=null)
@@ -705,9 +708,20 @@ namespace AshLan
                 {
                     bool rain=u.hero=="texas2";
                     if(rain?now>=u.texas193.rUntil:elapsed>=u.buffs.saria2.t)continue;
-                    float r=rain?9:library.Lookup("saria",2)?.radius??0;
+                    float r=rain?9f:(library.Lookup("saria",2)?.radius??14.4f);
                     var at=new Vector3(u.x,height(u.x,u.z),u.z);
                     if(r<=0 || !OnScreen(at,r))continue;
+                    if(!rain)
+                    {
+                        if(calcium==calciumFields.Count)calciumFields.Add(new CalcificationField());
+                        bool reduced=false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                        reduced=FxQuality257D.Level<=0;
+#endif
+                        float age=Mathf.Clamp(10f-u.buffs.saria2.t+elapsed,0,10);
+                        calciumFields[calcium++].Draw(pool,camera,at,r,age,height,u.team,team,snapshot?.units,reduced);
+                        continue;
+                    }
                     if(rain)
                     {
                         // The exported sword and rain aura share one atlas.
@@ -1144,6 +1158,8 @@ namespace AshLan
         {
             Reset();
             DisposeHex();
+            foreach(var field in calciumFields)field.Dispose();
+            calciumFields.Clear();
             inesArt?.Dispose();
             inesArt=null;
             foreach(var disc in inesDiscs)disc.Dispose();

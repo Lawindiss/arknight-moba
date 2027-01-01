@@ -1,4 +1,5 @@
 using UnityEngine;
+using Newtonsoft.Json.Linq;
 
 namespace AshLan
 {
@@ -27,11 +28,10 @@ namespace AshLan
     {
         // Preview only. The authority resolves collisions again while advancing
         // the charge. Never query roster positions or use a hidden actor.
-        Unit ChargePreview(Unit me,Vector2 origin,Vector2 dir,ref Vector2 end)
+        Unit ChargePreview(Unit me,Vector2 origin,Vector2 dir,ref Vector2 end,float radius=SunCharge.Radius)
         {
             Unit first=null;
             float best=end.magnitude;
-            const float r=SunCharge.Radius;
             foreach(var a in actors.Values)
             {
                 if(!SkillVisible(a))continue;
@@ -40,10 +40,20 @@ namespace AshLan
                 var offset=SkillPosition(u)-origin;
                 float along=Vector2.Dot(offset,dir);
                 if(along<0)continue;
-                float span=r*r-(offset-dir*along).sqrMagnitude;
+                float side=offset.x*dir.y-offset.y*dir.x;
+                float span=radius*radius-side*side;
                 if(span<0)continue;
                 float hit=Mathf.Max(0,along-Mathf.Sqrt(span));
                 if(hit>best || hit==best && first!=null)continue;
+                // The host also checks the line between first contact and
+                // the target. Exclude intervening walls using visible map data.
+                var contact=dir*hit;
+                int steps=Mathf.CeilToInt((offset-contact).magnitude/.4f);
+                bool blocked=false;
+                for(int i=1;i<steps;i++)
+                    if(!SkillClear(origin+Vector2.Lerp(contact,offset,i/(float)steps)))
+                    {blocked=true;break;}
+                if(blocked)continue;
                 best=hit;
                 first=u;
             }
@@ -58,13 +68,24 @@ namespace AshLan
         // pressing and releasing a touch, key or mouse button.
         bool armedCharge;
         NumberCaption chargeWindow2513;
+        float chargeHintReach;
+        string chargePrompt;
+
+        JToken NearlUltimate(Unit me)=>SkillGuide(ActiveOperator(me),2)?.Parameters?.Mechanism;
 
         string ChargeHint(Unit me)
         {
             if(SunCharge.Brace(me))return "收枪中    移动可转向    暂不能普攻、施放一技能或突进";
             if(SunCharge.Moving(me))return "骑枪突进中";
             if(!SunCharge.Ready(me))return null;
-            return chargeWindow2513.Get(Mathf.CeilToInt(me.nearlRecast2513),"再次施放大招    骑枪突进    免费    "," 秒内可施放");
+            float reach=(float?)NearlUltimate(me)?["dashRange"]??SunCharge.Reach;
+            if(chargePrompt==null || chargeHintReach!=reach)
+            {
+                chargeHintReach=reach;
+                chargePrompt=$"再次施放大招    骑枪突进    最远 {reach:0.##}    免费    ";
+                chargeWindow2513=default;
+            }
+            return chargeWindow2513.Get(Mathf.CeilToInt(me.nearlRecast2513),chargePrompt," 秒内可施放");
         }
 
         void DrawChargeBadge(Rect rect,Unit me,int index)
@@ -81,7 +102,8 @@ namespace AshLan
                 ReturnLabel(rect,"二段");
                 var track=new Rect(rect.x+3,rect.yMax-5,rect.width-6,3);
                 Glass(track,DockInk,1);
-                track.width*=Mathf.Clamp01(me.nearlRecast2513/SunCharge.Window);
+                float window=(float?)NearlUltimate(me)?["recastWindow"]??SunCharge.Window;
+                track.width*=window>0?Mathf.Clamp01(me.nearlRecast2513/window):0;
                 Glass(track,BattleGold,1);
             }
         }

@@ -6,7 +6,13 @@ using UnityEngine;
 
 namespace AshLan
 {
-    [Serializable] public class AimShape {public string shape,color;public float range,radius,angle,width,mana;}
+    [Serializable] public class AimShape
+    {
+        public string shape,color;
+        public float range,radius,angle,width,mana;
+        [NonSerialized] internal SkillParameters Parameters;
+        internal AimShape Copy() => (AimShape)MemberwiseClone();
+    }
     [Serializable] public class ContentEntry
     {
         public string id, name, role, active, category, group, desc;
@@ -16,6 +22,9 @@ namespace AshLan
         [NonSerialized] public string search, art;
         [NonSerialized] public bool isNew;
         [NonSerialized] public ContentEntry[] forms;
+        [NonSerialized] internal Newtonsoft.Json.Linq.JObject SkillSource;
+        [NonSerialized] internal SkillModeText BattleText;
+        internal ContentEntry Copy() => (ContentEntry)MemberwiseClone();
         [NonSerialized] public float nearlShieldP0;
         public bool unique;
         public string[] build;
@@ -278,6 +287,7 @@ namespace AshLan
             return JsonUtility.FromJson<Snapshot>(frame);
         }
         public bool Order(string json) => Call("ashOrder", json) == "ok";
+        internal string ReadSkillProfile(string hero) => Call("ashSkillProfile",Quote(hero));
         public MapData Map(string key) => JsonUtility.FromJson<Config>(Call("ashMap",Quote(key))).map;
         public Packet WebPacket(string json) => JsonUtility.FromJson<Packet>(Call("ashNetworkPacket",json));
         public Snapshot GuestSnapshot(string json) =>

@@ -543,9 +543,12 @@ namespace AshLan
             if(hint==null && battlefield?.IndicatorHint==Battlefield.LostAim && aiming!=null)
                 hint=Battlefield.LostAim+(TouchInterface?"    ·    拖动重新瞄准":"    ·    移动鼠标重新瞄准");
             if(hint==null && aiming=="skill" && slot==2 && me?.hero=="viviana" && !(me.viviana196?.rCharge?.serial>0))
-                hint=battlefield?.IndicatorHint=="范围内无可见敌方干员"?battlefield.IndicatorHint:
-                    HoldFlame?"蓄力模式    ·    确认目标后可再次按键释放":
-                    TouchInterface?"拖动锁定    ·    按住 0.45 秒进入蓄力模式":"选择敌方干员    ·    确认时按住 Shift 进入蓄力模式";
+            {
+                string preview=battlefield?.IndicatorHint;
+                string control=HoldFlame?"蓄力模式    ·    再次按键释放":
+                    TouchInterface?"拖动锁定    ·    按住 0.45 秒蓄力":"选择敌方干员    ·    按住 Shift 蓄力";
+                hint=string.IsNullOrEmpty(preview)?control:preview+"    ·    "+control;
+            }
             if(hint==null && battlefield?.IndicatorHint!=null && (aiming==null || aiming=="skill" || aiming=="summon"))
                 hint=battlefield.IndicatorHint+(aiming==null || FistHeld?"":!TouchInterface?
                     (releaseKey!=KeyCode.None?"    ·    松键施放    Esc 取消":desktopSuggestion!=null?"    ·    移动鼠标改向    左键施放":"    ·    左键施放    Esc 取消"):

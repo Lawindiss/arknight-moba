@@ -95,7 +95,7 @@
       "label": "E",
       "name": "岩崩锤",
       "kind": "circle",
-      "desc": "短暂挥锤后，对自身周围10范围内敌人造成{{modules.damage.baseDamage}}＋125%攻击力＋20%防御力的物理伤害，并减速{{modules.control.slowRatio|percent}}，持续0.8秒。命中至少1名敌方干员或野怪时恢复3/3.5/4/4.5/5%最大生命；仅命中小兵时回复减半。若施放时碎岩为4层，消耗全部碎岩，伤害提高20%，并将减速升级为0.7秒眩晕。未命中不回血。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "短暂挥锤后，对自身周围{{entry.radius}}范围内敌人造成{{modules.damage.baseDamage}}＋125%攻击力＋20%防御力的物理伤害，并减速{{modules.control.slowRatio|percent}}，持续0.8秒。命中至少1名敌方干员或野怪时恢复3/3.5/4/4.5/5%最大生命；仅命中小兵时回复减半。若施放时碎岩为4层，消耗全部碎岩，伤害提高20%，并将减速升级为0.7秒眩晕。未命中不回血。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -110,7 +110,6 @@
         },
         "targeting": {
           "radius": 10,
-          "castRange": 10,
           "shape": "selfCircle",
           "self": true
         },
@@ -154,7 +153,8 @@
         },
         "links": {
           "cd": "cd.0",
-          "radius": "radius"
+          "radius": "radius",
+          "range": "radius"
         },
         "bind": {
           "cd": "timing.cooldowns",
@@ -174,7 +174,7 @@
       "label": "R",
       "name": "秽壤的血脉",
       "kind": "buff",
-      "desc": "蓄势2秒：无法行动、无敌，周围11范围内敌人减速{{modules.control.slowRatio|percent}}。结束后造成{{modules.damage.baseDamage}}＋90%攻击力的周身物理伤害并眩晕1/1.2/1.4秒，随后强化8/9/10秒：攻击力提高40/55/70%，防御提高35/45/55%，攻速提高30%，普攻额外击中主目标附近5范围内至多4个敌人，造成75%当前攻击力的物理伤害。起身时E立刻冷却完成。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 起身伤害的90%攻击力使用已经获得R攻击增益后的当前攻击力。",
+      "desc": "蓄势2秒：无法行动、无敌，周围{{entry.radius}}范围内敌人减速{{modules.control.slowRatio|percent}}。结束后造成{{modules.damage.baseDamage}}＋90%攻击力的周身物理伤害并眩晕1/1.2/1.4秒，随后强化8/9/10秒：攻击力提高40/55/70%，防御提高35/45/55%，攻速提高30%，普攻额外击中主目标附近{{owner.mechanics1512.r.splashRadius}}范围内至多{{owner.mechanics1512.r.splashExtraTargets}}个敌人，造成75%当前攻击力的物理伤害。起身时E立刻冷却完成。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 起身伤害的90%攻击力使用已经获得R攻击增益后的当前攻击力。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -192,7 +192,6 @@
         },
         "targeting": {
           "radius": 11,
-          "castRange": 11,
           "shape": "selfCircle",
           "self": true
         },
@@ -242,7 +241,8 @@
         },
         "links": {
           "cd": "cd.0",
-          "radius": "radius"
+          "radius": "radius",
+          "range": "radius"
         },
         "bind": {
           "cd": "timing.cooldowns",

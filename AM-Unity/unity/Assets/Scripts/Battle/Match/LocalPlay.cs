@@ -253,6 +253,7 @@ namespace AshLan
 
         void PrepareLocalField(MapData map,ArenaArt prepared=null)
         {
+            battleSkills.Clear();
             activeMap=map;
             StartRecording();
             // Authored battlefields already own their ground sprite and minimap.
@@ -444,6 +445,7 @@ namespace AshLan
                 if (duke != null) duke.unavailable = PlayerPrefs.GetInt("dukeTrial234") != 1;
             }
             localMatch?.Dispose(); localMatch = null; localView = null;
+            battleSkills.Clear();
             RestorePracticeSelection();
             ResetBattlePanels();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -893,40 +895,76 @@ namespace AshLan
             else if(!TryUlpianReturn(index))BattleHotkey("skill",index);
         }
 
-        // The legacy catalogue describes Ulpian Q as an endpoint circle.
-        // Match.line uses half of reach(4) plus reach(1) on the whole segment.
-        static readonly AimShape UlpianQGuide=new AimShape {shape="capsule",range=18,radius=2.7f};
         static AimShape SkillGuide(ContentEntry hero,int index)
         {
-            if(hero?.aim==null || (uint)index>=hero.aim.Length)return null;
-            var shape=hero.aim[index];
-            return hero.id=="ulpian" && index==0 && shape?.shape=="circle" && shape.range==UlpianQGuide.range
-                ?UlpianQGuide:shape;
+            if (hero?.aim == null || (uint)index >= hero.aim.Length) return null;
+            var guide = hero.aim[index];
+            // Older catalogue rows used a circle at Q's endpoint. Preserve their
+            // actual range, width and mana even when no rule packet is available.
+            if (hero.id == "ulpian" && index == 0 && guide?.shape == "circle")
+            {
+                guide = guide.Copy();
+                guide.shape = "capsule";
+                guide.radius = guide.width * .5f + SkillFootprint.LineAllowance;
+            }
+            return guide;
         }
 
-        // Exusiai Q is catalogued as an ammo buff, but starts with a directed dash.
-        static readonly AimShape SpringSelf125=new AimShape {shape="self"};
-        static readonly AimShape SpringLine125=new AimShape {shape="line",range=18,radius=2.1f};
-        static readonly AimShape ExusiaiDashGuide=new AimShape {shape="line",range=5,mana=40};
-        static readonly AimShape UlpianThrowGuide=new AimShape {shape="capsule",range=21.6f,radius=3.15f};
+        // Fallbacks for recordings and legacy callers without a skill profile.
+        static readonly AimShape SpringSelf125 = new AimShape {shape="self"};
+        static readonly AimShape SpringLine125 = new AimShape {shape="line",range=18,radius=2.1f};
+        static readonly AimShape ExusiaiDashGuide = new AimShape {shape="line",range=5,mana=40};
 
-        static readonly AimShape Echo126=new AimShape { shape="line", range=16, radius=1.9f };
         static AimShape VisibleSkillGuide(ContentEntry hero,int index,Unit unit,string team)
         {
-            if(index==2 && hero?.id=="typhon" && unit?.typhonShotsP0>0)return SpringSelf125;
-            if(index==0 && unit?.dioReach126==16 && hero?.id=="dionysus")return Echo126;
-            if(hero?.id=="eyja" && index==2 && unit?.spring125!=null)
-                return unit.spring125.phase==2?SpringSelf125:SpringLine125;
-            if(hero?.id=="patriot")return NorthGuide(index,unit);
-            var context=ContextGuide(unit,index);
-            if(context!=null)return context;
-            if(hero?.id=="exusiai" && index==0)return ExusiaiDashGuide;
-            if(index==2 && SunCharge.Ready(unit))return SunCharge.Guide;
-            var guide=SkillGuide(hero,index);
-            if(index!=2 || hero?.id!="ulpian" || guide?.shape!="line" ||
-                guide.range!=UlpianThrowGuide.range || !UlpianRecast.Allied(unit,team))return guide;
-            if(UlpianRecast.Ready(unit,team))return null; // The fixed anchor replaces the cursor.
-            return unit.ulpianR==1?UlpianThrowGuide:guide;
+            var guide = SkillGuide(hero,index);
+            var data = guide?.Parameters;
+            if (index == 2 && hero?.id == "typhon" && unit?.typhonShotsP0 > 0) return SpringSelf125;
+            if (hero?.id == "eyja" && index == 2 && unit?.spring125 != null)
+            {
+                if (unit.spring125.phase == 2) return SpringSelf125;
+                return guide?.shape == "line" ? guide : SpringLine125;
+            }
+            if (hero?.id == "patriot") return NorthGuide(index,unit,guide);
+            var context = ContextGuide(unit,index,guide);
+            if (context != null) return context;
+            if (hero?.id == "exusiai" && index == 0 && data == null) return ExusiaiDashGuide;
+            if (index == 2 && SunCharge.Ready(unit))
+                return data?.Variant(guide,"line",(float?)data.Mechanism?["dashRange"] ?? SunCharge.Reach,
+                    (float?)data.Mechanism?["dashContact"] ?? SunCharge.Radius) ?? SunCharge.Guide;
+            if (index == 2 && hero?.id == "ulpian" && UlpianRecast.Allied(unit,team))
+            {
+                if (UlpianRecast.Ready(unit,team)) return null;
+                if (unit.ulpianR == 1 && guide != null)
+                {
+                    float radius = guide.width * .5f + SkillFootprint.LineAllowance;
+                    if (data != null) return data.Variant(guide,"capsule",guide.range,radius);
+                    var result = guide.Copy();
+                    result.shape = "capsule";
+                    result.radius = radius;
+                    return result;
+                }
+            }
+            if (data != null && unit != null)
+            {
+                // Touch drag scales with the same per-rank/stance range drawn
+                // by the indicator. Leave ordinary point and direction orders intact.
+                if (unit.hero == "chongyue" && index == 1 && unit.op250?.empower == true && unit.op250.power > 0)
+                    return data.Variant(guide,"cone",(float?)data.Skill?["empoweredRange"] ?? guide.range);
+                if (unit.hero == "skadi" && index == 2)
+                    return data.Variant(guide,"circle",unit.skadi210?.eStages > 0 ? unit.skadi210.rRange :
+                        SkillParameters.Rank(data.Mechanism?["range"],unit,2,guide.range),guide.radius);
+                if (unit.hero == "schwarz" && index == 0 && unit.skillStock?.rActive == true)
+                    return data.Variant(guide,"line",data.AdjustRange(SkillParameters.Rank(
+                        data.Hero["mechanics149m"]?["r"]?["range"],unit,2,unit.range)),guide.radius);
+            }
+            if (hero?.id == "dionysus" && index == 0 && unit?.dioReach126 > 0 && data == null && guide != null)
+            {
+                var result = guide.Copy();
+                result.range = unit.dioReach126;
+                return result;
+            }
+            return guide;
         }
 
         Unit ReturnCaster(int index)
@@ -952,7 +990,7 @@ namespace AshLan
             if(order==null)return false;
             aiming=null;
             suppressLeftFrame=Time.frameCount;
-            battlefield?.ShowReturnPulse(order.p);
+            battlefield?.ShowReturnPulse(order.p,SkillGuide(ActiveOperator(InputCaster()),2));
             Order(order);
             return true;
         }
@@ -1373,7 +1411,7 @@ namespace AshLan
                     if(reason!=null)return CastExplanation(me,index,guide,reason);
                     if(me.stun>0)return "受控期间无法施放";
                     if(OperatorTargeting.Placement(me,index))return "请在可通行区域选择落点";
-                    if(OperatorTargeting.Locked(me,index))return OperatorTargeting.Hint(me.hero);
+                    if(OperatorTargeting.Locked(me,index))return OperatorTargeting.Hint(me.hero,guide?.Parameters);
                 }
                 if(type=="summon" && Remaining(me.sumCd,index)>0)return "召唤师技能冷却中";
                 break;
@@ -1597,7 +1635,8 @@ namespace AshLan
                 TouchInterface && CancellingTouch(area)?null:AimedSummoner,TouchInterface,
                 TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,suggested,lostTarget,
                 AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null,aimPointer,
-                !worldAim && playingReplay==null && !score && !dockMenu && CalciumState.PreviewArea(me));
+                !worldAim && playingReplay==null && !score && !dockMenu && CalciumState.PreviewArea(me),
+                me?.hero=="saria"?SkillGuide(hero,2):null);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             Rect practiceBounds=options.training?PracticeBounds27(mini,dock):default;
             if(practiceBounds.width>0)

@@ -12,7 +12,6 @@
         0.5,
         0.5
       ],
-      "eRadius": 11.5,
       "eActiveDuration": 3.45,
       "eTotalDuration": 4.05,
       "rCd": [
@@ -58,7 +57,7 @@
       "key": "KeyQ",
       "label": "Q · 暗夜回声",
       "name": "暗夜回声",
-      "desc": "最多3轮手动连段，每轮保留原来的双声波：第二波延迟0.2秒，共用该轮瞄准方向。第一轮每波造成20→60 + 40%S源石技艺伤害；第二轮保持50%伤害，第三轮也是第一轮的50%。每波积累15点神经损伤，同一英雄被本轮两波命中束缚0.6秒。每轮首波实际命中敌方干员才解锁下一轮；第三轮不再续段。延续原法力与冷却条件：成功解锁下一轮时返还本轮法力、立即清空冷却，下一轮仍需有45法力；未解锁或第三轮进入10→8秒冷却。距离14、宽度{{modules.targeting.width}}。阵亡清除未使用连段。 每轮向瞄准方向发出长14的双波，同轮起点和方向固定；横向命中容差为半宽0.9加1，不命中身后或长度14以外的敌人。",
+      "desc": "最多3轮手动连段，每轮保留原来的双声波：第二波延迟0.2秒，共用该轮瞄准方向。第一轮每波造成20→60 + 40%S源石技艺伤害；第二轮保持50%伤害，第三轮也是第一轮的50%。每波积累15点神经损伤，同一英雄被本轮两波命中束缚0.6秒。每轮首波实际命中敌方干员才解锁下一轮；第三轮不再续段。延续原法力与冷却条件：成功解锁下一轮时返还本轮法力、立即清空冷却，下一轮仍需有45法力；未解锁或第三轮进入10→8秒冷却。距离{{entry.range}}、宽度{{modules.targeting.width}}。阵亡清除未使用连段。 每轮向瞄准方向发出长{{entry.range}}的双波，同轮起点和方向固定；横向命中容差为半宽{{entry.width|half}}加{{entry.hitTolerance}}，不命中身后或长度{{entry.range}}以外的敌人。",
       "kind": "line",
       "aggro170": "direction",
       "modules": {
@@ -79,7 +78,6 @@
         "targeting": {
           "castRange": 14,
           "width": 1.8,
-          "radius": 1.8,
           "self": false,
           "hitTolerance": 1
         },
@@ -102,7 +100,8 @@
         }
       },
       "derive": {
-        "cd": "timing.cooldowns.0"
+        "cd": "timing.cooldowns.0",
+        "radius": "targeting.width"
       }
     },
     {
@@ -111,7 +110,7 @@
       "key": "KeyE",
       "label": "E · 群体性谵妄",
       "name": "群体性谵妄",
-      "desc": "在距离12内放置剧场诱饵，0.6秒预告后将半径{{modules.targeting.radius}}内敌方干员向中心诱导0.4秒，仅触发一次且遵守墙体寻路。有效区域持续3.45秒（含预告共4.05秒），每秒造成18→54 + 32%S源石技艺伤害，积累8点神经损伤并减速{{modules.control.slowRatio|percent}}；末次不足1秒按剩余持续时间结算伤害。冷却{{modules.timing.cooldowns|arrow}}秒；法力{{modules.cost.manaCost}}。诱饵不提供视野。技能到期、施法者阵亡或重新施放E时旧猫与旧区域一并清除。 末次0.45秒脉冲造成45%单次伤害，神经积累仍为8点。",
+      "desc": "在距离{{entry.range}}内放置剧场诱饵，0.6秒预告后将半径{{modules.targeting.radius}}内敌方干员向中心诱导0.4秒，仅触发一次且遵守墙体寻路。有效区域持续3.45秒（含预告共4.05秒），每秒造成18→54 + 32%S源石技艺伤害，积累8点神经损伤并减速{{modules.control.slowRatio|percent}}；末次不足1秒按剩余持续时间结算伤害。冷却{{modules.timing.cooldowns|arrow}}秒；法力{{modules.cost.manaCost}}。诱饵不提供视野。技能到期、施法者阵亡或重新施放E时旧猫与旧区域一并清除。 末次0.45秒脉冲造成45%单次伤害，神经积累仍为8点。",
       "kind": "circle",
       "aggro170": "area",
       "modules": {
@@ -158,6 +157,9 @@
       },
       "derive": {
         "cd": "timing.cooldowns.0"
+      },
+      "sharedBindings": {
+        "mechanics1511.eRadius": "targeting.radius"
       }
     },
     {

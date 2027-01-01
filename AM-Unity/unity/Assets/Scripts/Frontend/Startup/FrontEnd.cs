@@ -160,6 +160,7 @@ namespace AshLan
                     }
                     if (h["forms1512"] is JObject forms)
                         entry.forms = new[]{"caster","guard","medic"}.Select(key => Card(forms[key])).ToArray();
+                    SkillPreview.Bind(entry, h);
                     return entry;
                 }).ToArray()
             };

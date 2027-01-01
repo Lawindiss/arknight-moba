@@ -26,7 +26,7 @@
       "label": "Q",
       "name": "红桃K",
       "kind": "line",
-      "desc": "向指定方向投掷炸弹，首个敌人或落点处爆炸，造成{{modules.damage.baseDamage}}＋95%攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。出手瞬间向后退3.5距离，遇墙停止。最多储存2次，串行充能{{modules.timing.cooldowns}}秒；两次施放至少间隔0.35秒，法力{{modules.cost.manaCost}}。",
+      "desc": "向指定方向投掷炸弹，首个敌人或落点处爆炸，造成{{modules.damage.baseDamage}}＋95%攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。出手瞬间向后退{{owner.mechanics1514.q.recoil}}距离，遇墙停止。最多储存2次，串行充能{{modules.timing.cooldowns}}秒；两次施放至少间隔0.35秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "damage": {
@@ -43,7 +43,6 @@
           "castRange": 18,
           "radius": 4,
           "speed": 40,
-          "width": 2.5,
           "shape": "line"
         },
         "timing": {
@@ -71,6 +70,9 @@
         "display": {
           "anim": "Skill_1",
           "color": "#faac4b"
+        },
+        "projectile": {
+          "collisionRadius": 1.25
         }
       },
       "mechanism": {
@@ -79,13 +81,17 @@
         "values": {
           "recoil": 3.5,
           "maxCharges": 2,
-          "castInterval": 0.35,
-          "collisionRadius": 1.25
+          "castInterval": 0.35
         },
         "links": {
           "range": "range",
           "mana": "mana",
-          "radius": "radius"
+          "radius": "radius",
+          "width": {
+            "op": "scale",
+            "from": "collisionRadius",
+            "factor": 2
+          }
         },
         "bind": {
           "base": "damage.baseDamage",
@@ -95,7 +101,8 @@
           "recharge": "timing.recharge",
           "mana": "cost.manaCost",
           "stun": "control.stunDuration",
-          "speed": "targeting.speed"
+          "speed": "targeting.speed",
+          "collisionRadius": "projectile.collisionRadius"
         }
       },
       "derive": {
@@ -183,7 +190,7 @@
       "label": "R",
       "name": "D12",
       "kind": "cone",
-      "desc": "朝扇形方向投出3枚炸弹，每枚造成{{modules.damage.baseDamage}}＋75%攻击力物理伤害。飞行碰到敌人时附着1秒，再于携带者位置爆炸并眩晕{{modules.control.stunDuration}}秒；未碰到敌人则在尽头空爆，不眩晕。三枚伤害可叠加，眩晕刷新而不累加。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "朝扇形方向投出{{owner.mechanics1514.r.angles|count}}枚炸弹，每枚造成{{modules.damage.baseDamage}}＋75%攻击力物理伤害。飞行碰到敌人时附着1秒，再于携带者位置爆炸并眩晕{{modules.control.stunDuration}}秒；未碰到敌人则在尽头空爆，不眩晕。三枚伤害可叠加，眩晕刷新而不累加。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "damage": {
@@ -198,7 +205,6 @@
           "castRange": 25,
           "radius": 4.5,
           "speed": 35,
-          "angleRadians": 0.6283185307179586,
           "shape": "cone"
         },
         "control": {
@@ -217,6 +223,9 @@
         "display": {
           "anim": "Skill_3",
           "color": "#f34c47"
+        },
+        "projectile": {
+          "collisionRadius": 1.25
         }
       },
       "mechanism": {
@@ -228,15 +237,18 @@
             0,
             18
           ],
-          "attachDelay": 1,
-          "collisionRadius": 1.25
+          "attachDelay": 1
         },
         "links": {
           "cd": "cd.0",
           "cooldowns": "cd",
           "range": "range",
           "mana": "mana",
-          "radius": "radius"
+          "radius": "radius",
+          "angle": {
+            "op": "spreadRadians",
+            "from": "angles"
+          }
         },
         "bind": {
           "base": "damage.baseDamage",
@@ -246,7 +258,8 @@
           "stun": "control.stunDuration",
           "cd": "timing.cooldowns",
           "mana": "cost.manaCost",
-          "speed": "targeting.speed"
+          "speed": "targeting.speed",
+          "collisionRadius": "projectile.collisionRadius"
         }
       }
     }

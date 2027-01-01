@@ -13,7 +13,7 @@
       "name": "冲盈",
       "kind": "chongyueQ250",
       "aggro170": "direction",
-      "desc": "短突进后向前出拳，长3、宽{{modules.targeting.width}}，造成{{modules.damage.baseDamage}}＋85%额外攻击力的物理伤害。命中定身、眩晕或浮空干员返还50%充能时间，最多3秒。可储存2层，间隔4秒。强化护盾减半。",
+      "desc": "短突进后向前出拳，长{{entry.punchLength}}、宽{{modules.targeting.width}}，造成{{modules.damage.baseDamage}}＋85%额外攻击力的物理伤害。命中定身、眩晕或浮空干员返还50%充能时间，最多3秒。可储存2层，间隔4秒。强化护盾减半。",
       "modules": {
         "display": {
           "color": "#f3cf82"
@@ -71,7 +71,7 @@
       "name": "拂尘",
       "kind": "chongyueW250",
       "aggro170": "direction",
-      "desc": "向前造成{{modules.damage.baseDamage}}＋55%攻击力的物理伤害，浮空0.45秒，击落时再造成50%攻击力的物理伤害。主目标贴墙时额外眩晕0.7秒。强化半径扩大至8.05，不追加伤害。",
+      "desc": "向前造成{{modules.damage.baseDamage}}＋55%攻击力的物理伤害，浮空0.45秒，击落时再造成50%攻击力的物理伤害。主目标贴墙时额外眩晕0.7秒。强化半径扩大至{{modules.targeting.empoweredRange}}，不追加伤害。",
       "modules": {
         "display": {
           "color": "#f3cf82"
@@ -130,7 +130,7 @@
       "name": "归宗",
       "kind": "chongyueR250",
       "aggro170": "direction",
-      "desc": "不可阻挡地引导0.35秒并向落点擒抱首名干员，造成{{modules.damage.baseDamage}}＋110%额外攻击力的物理伤害，减速30/40/50%持续1秒。撞墙眩晕0.6秒。命中返还1层冲盈，空抓不消耗蓄势。",
+      "desc": "不可阻挡地引导{{modules.timing.windup}}秒并向落点擒抱首名干员，造成{{modules.damage.baseDamage}}＋110%额外攻击力的物理伤害，减速30/40/50%持续1秒。撞墙眩晕0.6秒。命中返还1层冲盈，空抓不消耗蓄势。",
       "modules": {
         "display": {
           "color": "#f3cf82"
@@ -225,7 +225,7 @@
     "name": "我无",
     "kind": "chongyueE250",
     "aggro170": "direction",
-    "desc": "4秒内移速降低10%，普攻改为90°双拳，每拳造成{{modules.damage.attackDamageRatio|percent}}攻击力的物理伤害，命中干员减速{{modules.control.slowRatio|percent}}持续1秒，每人最多叠2层止戈。再按或到期打出终结拳，造成目标已损生命6%的物理伤害，非干员减半。开招与收招共享一次强化。自动成长。",
+    "desc": "4秒内移速降低10%，普攻改为{{modules.targeting.angleDegrees}}°双拳，每拳造成{{modules.damage.attackDamageRatio|percent}}攻击力的物理伤害，命中干员减速{{modules.control.slowRatio|percent}}持续1秒，每人最多叠2层止戈。再按或到期打出终结拳，造成目标已损生命6%的物理伤害，非干员减半。开招与收招共享一次强化。自动成长。",
     "autoLevels": [
       1,
       5,

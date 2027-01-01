@@ -59,7 +59,6 @@
         "hurtRadius": 1.35,
         "windup": 0.24,
         "visionRadius": 8,
-        "deployRange": 10.5,
         "dashMaxDistance": 21,
         "dashSpeed": 26,
         "minionBlocking": false,
@@ -124,7 +123,6 @@
         },
         "targeting": {
           "castRange": 10.5,
-          "radius": 10.5,
           "shape": "circle",
           "self": false
         }
@@ -166,6 +164,12 @@
           "mana": "cost.manaCost",
           "duration": "timing.duration"
         }
+      },
+      "sharedBindings": {
+        "mechanics201.pet.deployRange": "targeting.castRange"
+      },
+      "derive": {
+        "radius": "targeting.castRange"
       }
     },
     {
@@ -175,7 +179,7 @@
       "label": "E",
       "name": "战术协同",
       "kind": "kaltsitE201",
-      "desc": "指令：战术协同。点按由M3向前方120°、半径{{modules.targeting.radius}}横扫，造成30/52/75/98/120+50%法强的物理伤害；拖拽指挥M3冲锋，沿途造成25/44/63/82/100+40%法强的物理伤害。召回指令会冲回跟随位置。冷却{{modules.timing.cooldowns}}秒，消耗{{modules.cost.manaCost}}法力。",
+      "desc": "指令：战术协同。点按由M3向前方{{modules.targeting.angleDegrees}}°、半径{{modules.targeting.radius}}横扫，造成30/52/75/98/120+50%法强的物理伤害；拖拽指挥M3冲锋，沿途造成25/44/63/82/100+40%法强的物理伤害。召回指令会冲回跟随位置。冷却{{modules.timing.cooldowns}}秒，消耗{{modules.cost.manaCost}}法力。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -190,7 +194,6 @@
           "manaCost": 45
         },
         "targeting": {
-          "castRange": 10.5,
           "radius": 4.5,
           "angleDegrees": 120,
           "shape": "circle",
@@ -202,8 +205,6 @@
         "part": "e",
         "values": {
           "name": "指令：战术协同",
-          "coneRange": 4.5,
-          "coneAngle": 120,
           "damage": [
             30,
             52,
@@ -224,11 +225,21 @@
         },
         "links": {
           "cd": "cd.0",
-          "mana": "mana"
+          "mana": "mana",
+          "radius": "coneRange",
+          "angle": "coneAngle"
         },
         "bind": {
           "cd": "timing.cooldowns",
-          "mana": "cost.manaCost"
+          "mana": "cost.manaCost",
+          "coneRange": "targeting.radius",
+          "coneAngle": "targeting.angleDegrees"
+        }
+      },
+      "derive": {
+        "range": {
+          "op": "shared",
+          "from": "mechanics201.pet.deployRange"
         }
       }
     },
@@ -292,7 +303,7 @@
       "name": "医师与Mon3tr",
       "innate": true,
       "on": true,
-      "desc": "医师：射程{{owner.mechanics201.doctor.range}}，普攻治疗友方干员或M3，回复{{owner.mechanics201.doctor.healBase}}+每级{{owner.mechanics201.doctor.healPerLevel}}+{{owner.mechanics201.doctor.healAP|percent}}法强；M3跟随时对其治疗减半，可治疗自身。M3拥有80%未拆分最大生命，普攻造成40–80+30%法强+80%额外攻击力的物理伤害，射程4.5。M3在场时凯尔希生命／双抗按40%分配，退场时为60%，切换保持生命比例。跟随且距离7内，M3承接70%敌方伤害，泉水及自耗除外；远离治疗范围后失去继承双抗。",
+      "desc": "医师：射程{{owner.mechanics201.doctor.range}}，普攻治疗友方干员或M3，回复{{owner.mechanics201.doctor.healBase}}+每级{{owner.mechanics201.doctor.healPerLevel}}+{{owner.mechanics201.doctor.healAP|percent}}法强；M3跟随时对其治疗减半，可治疗自身。M3拥有80%未拆分最大生命，普攻造成40–80+30%法强+80%额外攻击力的物理伤害，射程{{owner.mechanics201.pet.range}}。M3在场时凯尔希生命／双抗按40%分配，退场时为60%，切换保持生命比例。跟随且距离{{owner.mechanics201.doctor.followShareRange}}内，M3承接70%敌方伤害，泉水及自耗除外；远离治疗范围后失去继承双抗。",
       "modules": {
         "references": [
           "mechanics201.doctor",

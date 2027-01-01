@@ -12,7 +12,7 @@
       "label": "Q",
       "name": "细雨无声",
       "kind": "cone",
-      "desc": "向前方半径10、120°扇形横斩，起手0.22秒后造成{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，最外侧2单位内的敌人额外沉默1秒。起手阶段输入移动或攻击指令，斩击完成后朝该方向短冲刺5单位，不能穿墙。冷却{{modules.timing.cooldown}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "向前方半径{{entry.range}}、{{entry.angle}}°扇形横斩，起手0.22秒后造成{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，最外侧2单位内的敌人额外沉默1秒。起手阶段输入移动或攻击指令，斩击完成后朝该方向短冲刺{{entry.dashDistance}}单位，不能穿墙。冷却{{modules.timing.cooldown}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "display": {
@@ -59,7 +59,7 @@
       "label": "E",
       "name": "阵雨连绵",
       "kind": "line",
-      "desc": "锁定14单位内的可见敌人，突进至其身后1.8单位，沿途宽{{modules.targeting.width}}单位造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并削弱15%源石技艺抗性1.5秒。首次施放后6秒内参与击杀敌方干员，显形28单位内敌方干员4秒，并获得8秒内一次免费再施放；再施放不刷新该奖励。突进可穿墙，落点避开墙体和地图边界。冷却{{modules.timing.cooldown}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "锁定{{entry.range}}单位内的可见敌人，突进至其身后{{entry.behindDistance}}单位，沿途宽{{modules.targeting.width}}单位造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并削弱15%源石技艺抗性1.5秒。首次施放后6秒内参与击杀敌方干员，显形{{entry.revealRange}}单位内敌方干员4秒，并获得8秒内一次免费再施放；再施放不刷新该奖励。突进可穿墙，落点避开墙体和地图边界。冷却{{modules.timing.cooldown}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "display": {
@@ -108,7 +108,7 @@
       "label": "R",
       "name": "剑雨滂沱",
       "kind": "circle",
-      "desc": "向指定位置突进至多16单位，落地半径{{modules.targeting.radius}}内造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并眩晕{{modules.control.stunDuration}}秒。之后剑雨跟随自身，每秒对半径9内敌人造成30/50/70+10%源石技艺强度的源石技艺伤害，持续{{modules.timing.duration}}秒、共5轮；每名目标承受的五轮剑雨合计上限600（含技艺强度加成，减伤前计算，不含落地伤害）。突进可穿墙，落点避开墙体和地图边界；阵亡结束剑雨。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "向指定位置突进至多{{entry.range}}单位，落地半径{{modules.targeting.radius}}内造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并眩晕{{modules.control.stunDuration}}秒。之后剑雨跟随自身，每秒对半径{{entry.rainRadius}}内敌人造成30/50/70+10%源石技艺强度的源石技艺伤害，持续{{modules.timing.duration}}秒、共5轮；每名目标承受的五轮剑雨合计上限600（含技艺强度加成，减伤前计算，不含落地伤害）。突进可穿墙，落点避开墙体和地图边界；阵亡结束剑雨。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "display": {

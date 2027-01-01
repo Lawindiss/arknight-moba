@@ -39,7 +39,6 @@
           "castRange": 13.5,
           "shape": "line",
           "self": false,
-          "width": 2.4,
           "radius": 1.2,
           "speed": 34
         },
@@ -68,7 +67,14 @@
       },
       "effects": [
         "injector"
-      ]
+      ],
+      "derive": {
+        "width": {
+          "op": "scale",
+          "from": "targeting.radius",
+          "factor": 2
+        }
+      }
     },
     {
       "skillId": "sariaDispensing",
@@ -123,7 +129,7 @@
       "label": "R",
       "name": "Skill_Loop",
       "kind": "sarr",
-      "desc": "重拳　按住蓄力，可调整方向并以40%移速移动。松手后向前冲锋，穿过战斗单位，遇墙停止。蓄力1.5秒达上限，距离6至18，沿途敌人受到60/95/130（+60%攻击力）至120/190/260（+120%攻击力）的物理伤害并眩晕{{modules.control.stunDuration}}秒。\n钙质化　冲锋结束后5秒内可再次施放，无需命中或额外法力。原地引导1秒，随后10秒可自由行动，周围14.4范围友方干员每秒恢复35%攻击力的生命，敌方减速40%，受到伤害提高25%。蓄力和引导均会被硬控或沉默打断。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "重拳　按住蓄力，可调整方向并以40%移速移动。松手后向前冲锋，穿过战斗单位，遇墙停止。蓄力{{entry.chargeTime}}秒达上限，距离{{entry.minRange}}至{{entry.range}}，沿途敌人受到60/95/130（+60%攻击力）至120/190/260（+120%攻击力）的物理伤害并眩晕{{modules.control.stunDuration}}秒。\n钙质化　冲锋结束后5秒内可再次施放，无需命中或额外法力。原地引导1秒，随后10秒可自由行动，周围{{entry.auraRadius}}范围友方干员每秒恢复35%攻击力的生命，敌方减速40%，受到伤害提高25%。蓄力和引导均会被硬控或沉默打断。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "walk": 0.4,
       "modules": {
@@ -148,7 +154,6 @@
           "shape": "line",
           "self": false,
           "minRange": 6,
-          "width": 4.6,
           "radius": 2.3,
           "speed": 42,
           "auraRadius": 14.4
@@ -180,7 +185,14 @@
       "engineKeys": {
         "stunDuration": "stun"
       },
-      "castHandler": "calcification"
+      "castHandler": "calcification",
+      "derive": {
+        "width": {
+          "op": "scale",
+          "from": "targeting.radius",
+          "factor": 2
+        }
+      }
     }
   ],
   "talents": [

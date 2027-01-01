@@ -116,7 +116,7 @@
       "label": "R",
       "name": "Skill_3_Begin",
       "kind": "anchor",
-      "desc": "向前方最多 21.6 距离抛锚，造成 90 + {{modules.damage.attackDamageRatio|percent}} 当前攻击力的物理伤害（仅攻击力项随等级成长）。3 秒内再次按 R 瞬移到锚点，对半径 6.3 内敌人造成 260% 当前攻击力物理伤害；二段不额外耗蓝，随后进入冷却。冷却 32 秒，法力 {{modules.cost.manaCost}}。",
+      "desc": "向前方最多 {{entry.range}} 距离抛锚，造成 90 + {{modules.damage.attackDamageRatio|percent}} 当前攻击力的物理伤害（仅攻击力项随等级成长）。3 秒内再次按 R 瞬移到锚点，对半径 {{entry.returnRadius}} 内敌人造成 260% 当前攻击力物理伤害；二段不额外耗蓝，随后进入冷却。冷却 32 秒，法力 {{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "timing": {

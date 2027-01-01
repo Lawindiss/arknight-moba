@@ -170,7 +170,8 @@ namespace AshLan
             BattleLabel(tag,key,nearlKey258,Card258);
             BattleLabel(NearlRect258(panel,38+pad,6,71,25),"逐夜烁光",nearlTitle258,Color.white);
             DeployFill(NearlRect258(panel,110+pad,12,1,14),Edge258);
-            BattleLabel(NearlRect258(panel,120+pad,7,100,23),nearlCount258==1?"单挑":"选择敌方干员",nearlDetail258,Pale258);
+            BattleLabel(NearlRect258(panel,120+pad,7,nearlCount258==1?62:296,23),
+                NearlSelectionHint(me),nearlDetail258,Pale258);
             var cancel=NearlBack258(panel);
             var esc=new Rect(cancel.xMax-39,cancel.center.y-5.5f,17,11);
             var color=cancel.Contains(mouse)?Color.white:(Color)Pale258;
@@ -202,8 +203,10 @@ namespace AshLan
                 string text;
                 if(waiting)
                 {
-                    int tenth=Mathf.Clamp(Mathf.CeilToInt(value*10-.0001f),1,100);
-                    text=nearlTimes258[tenth]??=(tenth*.1f).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture);
+                    int tenth=Mathf.Max(1,Mathf.CeilToInt(value*10-.0001f));
+                    if(tenth<nearlTimes258.Length)
+                        text=nearlTimes258[tenth]??=(tenth*.1f).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture);
+                    else text=(tenth*.1f).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture);
                 }
                 else text=nearlNumbers258[0].Get(Mathf.CeilToInt(value));
                 BattleLabel(NearlRect258(panel,248,11,54,33),text,nearlClockText258,tone);

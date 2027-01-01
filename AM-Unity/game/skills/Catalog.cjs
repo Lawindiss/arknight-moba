@@ -491,6 +491,16 @@ function project(root, rule) {
     if (typeof rule === 'string') return lookup(root, rule);
     const input = lookup(root, rule.from);
     if (rule.op === 'degrees' && number(input)) return (input * 180) / Math.PI;
+    if (rule.op === 'scale' && number(input)) {
+        assert(number(rule.factor) && rule.factor > 0 && number(input * rule.factor), 'Invalid geometry scale');
+        return input * rule.factor;
+    }
+    if (rule.op === 'spreadRadians') {
+        assert(Array.isArray(input) && input.length > 0 && input.every(number), 'Invalid shot angles');
+        const spread = Math.max(...input) - Math.min(...input);
+        assert(spread <= 360, 'Invalid shot spread');
+        return (spread * Math.PI) / 180;
+    }
     if (rule.op === 'round' && number(input)) {
         assert(Number.isInteger(rule.digits) && rule.digits >= 0 && rule.digits <= 10, 'Invalid display precision');
         return Number(input.toFixed(rule.digits));
@@ -507,14 +517,51 @@ function project(root, rule) {
     }
     throw Error('Invalid derived value ' + rule.op);
 }
+// A shared target must already have a parent in the operator definition.
+// Only create missing leaves. This never overrides another skill's binding.
+function bindShared(shared, bindings, modules) {
+    assert(typeof bindings === 'object' && !Array.isArray(bindings), 'Invalid shared bindings');
+    for (const [target, rule] of Object.entries(bindings)) {
+        const parts = target.split('.');
+        const field = parts.pop();
+        assert(parts.length && /^[a-zA-Z]\w*$/.test(field) && !unsafe.has(field), 'Invalid shared target ' + target);
+        const parent = lookup(shared, parts.join('.'));
+        assert(parent && typeof parent === 'object' && !Array.isArray(parent) && !own(parent, field),
+            'Duplicate or invalid shared binding ' + target);
+        const value = project(modules, rule);
+        assert(number(value) || (Array.isArray(value) && value.length && value.every(number)),
+            'Invalid numeric shared binding ' + target);
+        parent[field] = value;
+    }
+}
 function render(template, owner, entry, modules, maxRank) {
     const scope = { owner, entry, modules };
     const text = template.replace(
-        /\{\{([\w.]+)(?:\|(percent|degrees|previous|multiple|percentEach|range|arrow|cooldowns|reduction|scaledPercent))?\}\}/g,
+        /\{\{([\w.]+)(?:\|(percent|degrees|previous|multiple|percentEach|range|arrow|cooldowns|reduction|scaledPercent|half|double|count|paddedRadius|rangeRanks|bonusRange|yards|round2))?\}\}/g,
         (_, ref, how) => {
             const raw = lookup(scope, ref);
             if (how === 'multiple') return raw === 2 ? '双倍' : raw + '倍';
+            if (how === 'count') {
+                assert(Array.isArray(raw), 'Expected list at ' + ref);
+                return String(raw.length);
+            }
             let values = [raw].flat();
+            if (how === 'half' || how === 'double' || how === 'yards' || how === 'round2') {
+                assert(values.every(number), 'Expected measurements at ' + ref);
+                // The original 400-yard skill has a reach of 64/3 world units.
+                values = values.map(v => how === 'round2' ? Number(v.toFixed(2)) :
+                    how === 'half' ? v / 2 : how === 'double' ? v * 2 : v * 18.75);
+            }
+            if (how === 'bonusRange' || how === 'paddedRadius') {
+                const extra = how === 'bonusRange' ? owner.range : modules.projectile?.hitPadding;
+                assert(number(extra) && number(raw), 'Invalid radius or reach at ' + ref);
+                values = [raw + extra];
+            }
+            if (how === 'rangeRanks') {
+                const step = entry.rangePerRank;
+                assert(number(step) && number(raw) && Number.isInteger(maxRank), 'Invalid range curve ' + ref);
+                values = Array.from({ length: maxRank }, (_, i) => raw + step * i);
+            }
             if (how === 'reduction') values = values.map(v => 1 - v);
             if (how === 'scaledPercent') {
                 const step = entry.ratioGrowth;
@@ -557,6 +604,25 @@ function compileOperator(definition, base, ids = new Set()) {
     assert(def.skills?.length === 3 && Array.isArray(def.talents), 'Three main slots and a talent list required');
     for (const key of ['skills', 'talents', 'key', 'forms1512', 'extraSkill202', 'extraSkills', 'desc', 'base'])
         assert(!own(def.shared, key), 'Cannot replace ' + key + ' with shared fields');
+    // Register rule tables first. Forms can bind into a main skill (Amiya),
+    // and early slots can depend on fields supplied by later ones (Kal'tsit).
+    const records = [def.skills, def.talents, def.extra ?? [], def.extra202 ? [def.extra202] : [],
+        ...Object.values(def.forms ?? {})].flat();
+    for (const { mechanism } of records) {
+        if (!mechanism) continue;
+        const { table, part, values } = mechanism;
+        assert(/^mechanics\w+$/.test(table) && ['q', 'e', 'r'].includes(part), 'Invalid skill rules');
+        assert(def.shared[table] && !own(def.shared[table], part), 'Duplicate rule ' + table + '.' + part);
+        def.shared[table][part] = values;
+    }
+    for (const record of records) {
+        if (record.sharedBindings == null) continue;
+        try {
+            bindShared(def.shared, record.sharedBindings, record.modules);
+        } catch (e) {
+            throw Error(id + '/' + (record.skillId ?? record.talentId) + ' ' + e.message, { cause: e });
+        }
+    }
     const output = { ...base };
     // A removed rules table must not silently return from a previously built file.
     for (const key of Object.keys(output))
@@ -590,6 +656,7 @@ function compileOperator(definition, base, ids = new Set()) {
                 maxRank,
                 mechanism,
                 derive,
+                sharedBindings,
                 sequenceOutput,
                 ...meta
             } = record;
@@ -621,10 +688,15 @@ function compileOperator(definition, base, ids = new Set()) {
                 const row = { ...projected, name, ...meta, ...data, desc };
                 for (const [key, path] of Object.entries(derive ?? {})) {
                     assert(!own(row, key) && !unsafe.has(key), 'Duplicate derived ' + key);
-                    row[key] = project(modules, path);
+                    if (path?.op === 'shared') {
+                        const value = lookup(def.shared, path.from);
+                        assert(number(value) || (Array.isArray(value) && value.length && value.every(number)),
+                            'Invalid shared value ' + path.from);
+                        row[key] = value;
+                    } else row[key] = project(modules, path);
                 }
                 if (mechanism) {
-                    const { table, part, values } = mechanism;
+                    const { values } = mechanism;
                     for (const [key, path] of Object.entries(mechanism.bind ?? {})) {
                         assert(!own(values, key) && !unsafe.has(key), 'Duplicate binding ' + key);
                         values[key] = lookup(modules, path);
@@ -633,9 +705,6 @@ function compileOperator(definition, base, ids = new Set()) {
                         assert(!own(values, key) && !unsafe.has(key), 'Duplicate output ' + key);
                         values[key] = project(values, rule);
                     }
-                    assert(/^mechanics\w+$/.test(table) && ['q', 'e', 'r'].includes(part), 'Invalid skill rules');
-                    assert(output[table] && !own(output[table], part), 'Duplicate rule ' + table + '.' + part);
-                    output[table][part] = values;
                     for (const [field, v] of Object.entries(values)) {
                         if (['cd', 'cooldown'].includes(field)) {
                             assert([v].flat().every(nonnegative), 'Invalid rank cooldown');

@@ -80,7 +80,7 @@
       "label": "Q",
       "name": "灿焰长刃",
       "kind": "cone",
-      "desc": "前方9距离、90°扇形，{{modules.timing.windup}}秒后造成{{modules.damage.baseDamage}}＋90%攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。学会Q后补刀小兵1点、普通野怪2点、红蓝与石像4点、史诗首领或亲自击杀干员8点；40点永久获得10攻击力及原版S1发光武器表现，整局只完成一次，阵亡保留。",
+      "desc": "前方{{modules.targeting.castRange}}距离、{{modules.targeting.angleRadians|degrees}}扇形，{{modules.timing.windup}}秒后造成{{modules.damage.baseDamage}}＋90%攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。学会Q后补刀小兵1点、普通野怪2点、红蓝与石像4点、史诗首领或亲自击杀干员8点；40点永久获得10攻击力及原版S1发光武器表现，整局只完成一次，阵亡保留。",
       "aggro170": "direction",
       "modules": {
         "damage": {
@@ -175,8 +175,7 @@
           "radius": 9.2,
           "castRange": 0,
           "shape": "selfCircle",
-          "self": true,
-          "aoe": 9.2
+          "self": true
         },
         "timing": {
           "cooldowns": [
@@ -208,7 +207,8 @@
         },
         "links": {
           "cd": "cd.0",
-          "radius": "radius"
+          "radius": "radius",
+          "aoe": "radius"
         },
         "bind": {
           "base": "damage.baseDamage",
@@ -225,7 +225,7 @@
       "label": "R",
       "name": "逐夜烁光",
       "kind": "circle",
-      "desc": "全图选择任意存活、可选中的敌方干员，无视距离和视野，预警3秒后传送到其附近。等待时可移动、普攻及施法；受到有效敌方攻击（含小兵、野怪、护盾吸收）取消并进入冷却。落地获得25%最大生命护盾，可立即移动、攻击和施法；落地起10秒内普攻额外造成目标最大生命3%的真实伤害，建筑除外，使用原版S2攻击动作与音效。目标阵亡、不可选中或无合法落点则取消。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}；3秒等待不计入冷却，成功落地或取消时才开始完整冷却。",
+      "desc": "全图选择任意存活、可选中的敌方干员，无视距离和视野，预警{{owner.mechanics167.r.delay}}秒后传送到其附近。等待时可移动、普攻及施法；受到有效敌方攻击（含小兵、野怪、护盾吸收）取消并进入冷却。落地获得25%最大生命护盾，可立即移动、攻击和施法；落地起10秒内普攻额外造成目标最大生命3%的真实伤害，建筑除外，使用原版S2攻击动作与音效。目标阵亡、不可选中或无合法落点则取消。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}；{{owner.mechanics167.r.delay}}秒等待不计入冷却，成功落地或取消时才开始完整冷却。",
       "aggro170": "targetedTeleport",
       "modules": {
         "timing": {

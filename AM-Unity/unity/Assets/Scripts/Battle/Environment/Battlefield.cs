@@ -1988,11 +1988,11 @@ namespace AshLan
         }
 
         public bool IssuePoint(Rect area,Vector2 pixel,string team,bool targetAll,Action<Point,Unit> command,bool desktop,bool groundOnly,
-            string caster=null,int skillSlot=-1)
+            string caster=null,int skillSlot=-1,AimShape guide=null)
         {
             Unit best=null;
             if(skillSlot>=0 && caster!=null && actors.TryGetValue(caster,out var source))
-                best=SkillBody(area,pixel,source.unit,skillSlot,desktop);
+                best=SkillBody(area,pixel,source.unit,skillSlot,desktop,guide);
             if(best==null && !groundOnly && !targetAll && caster!=null && actors.TryGetValue(caster,out var active))
                 best=PickHealTarget(area,pixel,active.unit,desktop);
             if(best==null && !groundOnly)best=PickTarget(area,pixel,team,targetAll,desktop);
@@ -2423,7 +2423,7 @@ namespace AshLan
                 return;
             }
             float angle=shape.angle;
-            if(angle>0 && angle<=Mathf.PI*2)angle*=Mathf.Rad2Deg;
+            if(shape.Parameters==null && angle>0 && angle<=Mathf.PI*2)angle*=Mathf.Rad2Deg;
             float arc=cone?Mathf.Clamp(angle==0?75:angle,5,360):360;
             var first=center+Quaternion.AngleAxis(-arc/2,Vector3.up)*direction*radius;
             var last=first;
@@ -2437,7 +2437,7 @@ namespace AshLan
         public void Overlay(Rect area,string team,string self,string selected,bool targetAll,Action<Point,Unit> command,
             AimShape guide=null,bool groundOnly=false,Rect blocked=default,Rect minimap=default,Vector2? touchAim=null,int skillSlot=-1,string summon=null,
             bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null,bool lostTarget=false,
-            string wardKindP0=null,Vector2? wardTouchP0=null,Vector2? aimPointer=null,bool previewCalcium=false)
+            string wardKindP0=null,Vector2? wardTouchP0=null,Vector2? aimPointer=null,bool previewCalcium=false,AimShape calciumGuide=null)
         {
             touchControls|=Application.isMobilePlatform;
             var e=Event.current;
@@ -2445,7 +2445,7 @@ namespace AshLan
             {
                 if(!touchControls && e.type==EventType.MouseDown && e.button<=1 && area.Contains(e.mousePosition) &&
                     !blocked.Contains(e.mousePosition) && !minimap.Contains(e.mousePosition) &&
-                    IssuePoint(area,e.mousePosition,team,targetAll,command,true,groundOnly,self,e.button==0?skillSlot:-1))e.Use();
+                    IssuePoint(area,e.mousePosition,team,targetAll,command,true,groundOnly,self,e.button==0?skillSlot:-1,guide))e.Use();
                 return;
             }
             if(current!=null)
@@ -2468,7 +2468,7 @@ namespace AshLan
             {
                 // R2 casts in place on key down. Display it without synthesizing
                 // an input, and never retain the pulse after it was interrupted.
-                DrawSkillIndicator(area,medic,2,null,default,true,null,false,touchControls,null);
+                DrawSkillIndicator(area,medic,2,calciumGuide,default,true,null,false,touchControls,null);
             }
             else if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
             {

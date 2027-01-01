@@ -13,7 +13,7 @@
       "name": "新月",
       "kind": "hellagurQ250",
       "aggro170": "direction",
-      "desc": "每普攻命中3次，下一次替换为双击，每击造成{{modules.damage.baseDamage}}＋55%攻击力＋自身已损生命2.5%的物理伤害。主动冲锋8单位，对长9.5、宽{{modules.targeting.width}}的路径斩击一次，命中积累1次计数。",
+      "desc": "每普攻命中3次，下一次替换为双击，每击造成{{modules.damage.baseDamage}}＋55%攻击力＋自身已损生命2.5%的物理伤害。主动冲锋{{entry.dashRange}}单位，对长{{modules.targeting.castRange}}、宽{{modules.targeting.width}}的路径斩击一次，命中积累1次计数。",
       "modules": {
         "display": {
           "color": "#efbb72"

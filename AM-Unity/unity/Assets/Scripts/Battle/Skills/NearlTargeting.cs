@@ -17,6 +17,34 @@ namespace AshLan
         bool ChoosingNearl258=>nearlCount258>0 && aiming=="skill" && slot==2 &&
             !score && !store && !tactics && playingReplay==null && PcBattle53;
 
+        float NearlWarningDuration(Unit caster)
+        {
+            // Do not swap the local player's live preview for an enemy card
+            // when a public warning outlives the original event.
+            var rules=caster?.id==LocalId?NearlUltimate(caster):
+                SkillGuide(RosterHero("nearl2"),2)?.Parameters?.Mechanism;
+            return (float?)rules?["delay"]??3f;
+        }
+
+        string nearlSelectionHint,nearlDuelHint;
+        float nearlSelectionDelay,nearlSelectionRadius;
+        string NearlSelectionHint(Unit me)
+        {
+            var rules=NearlUltimate(me);
+            float delay=(float?)rules?["delay"]??3;
+            float radius=(float?)rules?["landingRadius"]??6.5f;
+            if(nearlSelectionHint==null || delay!=nearlSelectionDelay || radius!=nearlSelectionRadius)
+            {
+                nearlSelectionDelay=delay;
+                nearlSelectionRadius=radius;
+                nearlSelectionHint=$"全图选择敌方干员    预警 {delay:0.##} 秒    落地半径 {radius:0.##}";
+                nearlDuelHint=$"预警 {delay:0.##} 秒";
+            }
+            return nearlCount258==1?nearlDuelHint:nearlSelectionHint;
+        }
+
+        // Explicit seat IDs are global. The host only uses targetRadius
+        // for a fallback point, which this picker deliberately never sends.
         void BeginNearl258(Unit me)
         {
             CancelPointerDrag();

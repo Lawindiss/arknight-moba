@@ -148,8 +148,8 @@ namespace AshLan
 
         void NSight(Vector3 p,Vector3 d,float charge,bool enemy,NorthRig rig)
         {
-            const float half=NorthAssets.SpearHalfWidth;
-            float len=23+25*charge,spin=charge*charge*3.9f+charge*3.39f;
+            float half=NorthState.SpearRadius(NorthSpear);
+            float len=NorthState.SpearRange(NorthSpear,charge),spin=charge*charge*3.9f+charge*3.39f;
             var end=p+d*len;var x=PerpN(d);
             var up=viewAngle*Vector3.up;var right=viewAngle*Vector3.right;
             float glow=.61f+.38f*charge;
@@ -279,16 +279,18 @@ namespace AshLan
             }
         }
 
+        float NorthSpearSpeed=>Mathf.Max(.1f,(float?)NorthSpear?["speed"]??62f);
         void NJavelin(Vector3 origin,Vector3 d,float range,float age,float strength)
         {
-            if(range<1)return;
-            float flight=range/62f,t=Mathf.Min(age,flight);
+            if(range<=0)return;
+            float speed=NorthSpearSpeed,half=NorthState.SpearRadius(NorthSpear);
+            float flight=range/speed,t=Mathf.Min(age,flight);
             float fade=Mathf.Clamp01(1-(age-flight)*5.4f);
             float full=14.85f+4.55f*strength;
             // Reveal from the release point. Do not grow the pole through the
             // caster's back while the tip is still in the wind-up flash.
             float length=Mathf.Min(full,5.24f+53.5f*t);
-            var x=PerpN(d);var ground=origin+d*(t*62);
+            var x=PerpN(d);var ground=origin+d*(t*speed);
             float lift=2.45f+1.24f*Mathf.Sin(Mathf.PI*t/flight);
             // Flat spear and wake share a camera-facing plane. At a steep
             // pitch their rear can dip under the lane and clip halfway through
@@ -311,11 +313,11 @@ namespace AshLan
             // A pair of outer shock crests marks the full collision width.
             float ash=Mathf.Clamp01(1-(age-flight)*2.54f);
             if(ash>0){
-                float ll=t*62;
-                under.Span(origin,ground,.14f,2*NorthAssets.SpearHalfWidth,EdgeZero(CCoal),NScale(CWine,.45f*ash));
+                float ll=t*speed;
+                under.Span(origin,ground,.14f,2*half,EdgeZero(CCoal),NScale(CWine,.45f*ash));
                 under.Span(origin,ground,.12f,.39f,EdgeZero(CBlood),NScale(CRed,ash));
                 for(int sign=-1;sign<=1;sign+=2){
-                    Vector3 edge=x*sign*NorthAssets.SpearHalfWidth;
+                    Vector3 edge=x*sign*half;
                     var front=ground+edge;
                     under.Span(origin+edge*.3f,front,.048f,.35f,EdgeZero(CWine),NScale(CRed,ash*.8f));
                     under.Span(front-d*2.56f,ground,.033f,.125f,NScale(CLight,ash),NScale(CRed,ash));

@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace AshLan
@@ -33,67 +34,76 @@ namespace AshLan
             {this.label=label;remaining=left;duration=span;}
         }
 
-        FollowUp NextCast(Unit me,int i)
+        FollowUp NextCast(Unit me,int i,AimShape guide=null)
         {
+            // Only resolve a catalogue for stages which actually display a bar.
+            // Its elapsed time still comes from the authoritative snapshot.
+            float Span(string field,float fallback)
+            {
+                var parameters=(guide??SkillGuide(ActiveOperator(me),i))?.Parameters;
+                return (float?)parameters?.Skill?[field]??(float?)parameters?.Mechanism?[field]??fallback;
+            }
             if(me?.hero=="typhon" && i==2 && me.typhonShotsP0>0)
-                return new FollowUp("结束狩猎",me.typhonRemaining,12);
+                return new FollowUp("结束狩猎",me.typhonRemaining,Span("duration",12));
             switch(me?.hero)
             {
                 case "saria" when i==2 && CalciumState.Read(me) is CalciumState fist:
-                    if(fist.phase=="ready")return new FollowUp("钙质化",fist.remaining,5);
-                    if(fist.phase=="brace")return new FollowUp(fist.charge>=.999f?"蓄满":"蓄力",fist.remaining,1.5f);
-                    if(fist.phase=="ground")return new FollowUp("引导",fist.remaining,1);
+                    if(fist.phase=="ready")return new FollowUp("钙质化",fist.remaining,Span("recastTime",5));
+                    if(fist.phase=="brace")return new FollowUp(fist.charge>=.999f?"蓄满":"蓄力",fist.remaining,Span("chargeTime",1.5f));
+                    if(fist.phase=="ground")return new FollowUp("引导",fist.remaining,Span("channel",1));
                     return default;
                 case "surtr" when i==1 && me.skillStock?.eWindow>0:
+                    return new FollowUp("二段",me.skillStock.eWindow,Span("recast",3));
                 case "mlynar" when i==1 && me.skillStock?.eWindow>0:
-                    return new FollowUp("二段",me.skillStock.eWindow,3);
+                    return new FollowUp("二段",me.skillStock.eWindow,Span("recastWindow",3));
                 case "dionysus" when i==0 && me.skillStock?.nextRound>=2:
-                    return new FollowUp(me.skillStock.nextRound==2?"二轮":"三轮");
+                    int round=me.skillStock.nextRound;
+                    return new FollowUp(round==2?"二轮":round==3?"三轮":round+"轮");
                 case "logos" when me.logos195?.Active(i)==true:
                     return new FollowUp("关闭");
                 case "jian" when i==2 && localView!=null && me.skillStock?.r>0 && me.skillStock.rEnd>localView.time:
-                    return new FollowUp("追击",me.skillStock.rEnd-localView.time,6);
+                    return new FollowUp("追击",me.skillStock.rEnd-localView.time,Span("recastWindow",6));
                 case "viviana" when i==2 && me.viviana196?.rCharge?.serial>0:
                     var windup=me.viviana196.rCharge;
                     float duration=windup.hold && !windup.releaseQueued?windup.max:windup.min;
                     return new FollowUp(windup.hold && !windup.releaseQueued?"释放":"蓄力",
                         Mathf.Max(0,duration-windup.elapsed),duration);
                 case "exusiai" when i==0 && me.skillStock?.qWindow>0:
-                    return new FollowUp("强化中",me.skillStock.qWindow,7);
+                    return new FollowUp("强化中",me.skillStock.qWindow,Span("duration",7));
                 case "exusiai" when i==2 && me.skillStock?.rActive==true:
-                    return new FollowUp("收起",me.skillStock.rWindow,12);
+                    return new FollowUp("收起",me.skillStock.rWindow,Span("duration",12));
                 case "wisdel" when i==1 && me.skillStock?.eActive==true || i==2 && me.skillStock?.rActive==true:
                 case "ceobe" when i==1 && me.skillStock?.eActive==true:
                 case "schwarz" when i==2 && me.skillStock?.rActive==true:
                     return new FollowUp("收起");
                 case "texas2" when i==1 && TexasRecast(me,localView,options.team):
-                    return new FollowUp("再施",me.texas193.eRecastUntil-localView.time,8);
+                    return new FollowUp("再施",me.texas193.eRecastUntil-localView.time,Span("recastWindow",8));
                 case "ulpian" when i==2 && UlpianRecast.Ready(me,options.team):
                     return new FollowUp("回锚");
                 case "talulah" when i==1 && me.talulah202?.wRemaining>0:
-                    return new FollowUp("反击",me.talulah202.wRemaining,4);
+                    return new FollowUp("反击",me.talulah202.wRemaining,Span("duration",4));
                 case "kaltsit" when i==3 && PetDeployed(me):
                     return new FollowUp("召回");
                 case "ray" when me.trio209!=null:
                     var s=me.trio209;
                     if(i==0 && s.qPhase=="recall")return new FollowUp("召回");
-                    if(i==0 && s.qPhase=="roll")return new FollowUp("翻滚",s.rollRemaining,2);
-                    if(i==2 && s.rPhase=="select")return new FollowUp("锁定",s.selectRemaining,10);
+                    if(i==0 && s.qPhase=="roll")return new FollowUp("翻滚",s.rollRemaining,Span("rollWindow",2));
+                    if(i==2 && s.rPhase=="select")return new FollowUp("锁定",s.selectRemaining,Span("selectDuration",10));
                     break;
                 case "skadi" when i==1 && me.skadi210?.CanContinue==true:
                     var wave=me.skadi210;
                     return new FollowUp(wave.NextStageLabel,wave.eWindowRemaining,wave.WindowDuration);
                 case "chongyue" when i==3 && me.op250?.activeE>0:
-                    return new FollowUp("收势",me.op250.activeE,4);
+                    return new FollowUp("收势",me.op250.activeE,Span("duration",4));
                 case "crownslayer" when me.op250!=null:
-                    if(i==0 && me.op250.activeQ>0)return new FollowUp("斩击",me.op250.activeQ,5);
-                    if(i==2 && me.op250.activeR>0)return new FollowUp(me.op250.canMigrate?"迁移":"引爆",me.op250.activeR,5);
+                    if(i==0 && me.op250.activeQ>0)return new FollowUp("斩击",me.op250.activeQ,Span("duration",5));
+                    if(i==2 && me.op250.activeR>0)return new FollowUp(me.op250.canMigrate?"迁移":"引爆",me.op250.activeR,Span("duration",5));
                     break;
             }
             return default;
         }
 
-        static (int count,int cap) Charges(Unit me,int i)
+        static (int count,int cap) Charges(Unit me,int i,SkillParameters parameters=null)
         {
             var stock=me?.skillStock;
             if(stock!=null)
@@ -102,15 +112,18 @@ namespace AshLan
                 if(i==1 && stock.eMax>0)return (stock.e,stock.eMax);
                 if(i==2 && stock.rMax>0)return (stock.r,stock.rMax);
             }
+            // Some hosts provide the current stock but omit the capacity.
+            int Capacity(int fallback)=>(int?)parameters?.Skill?["charges"]??fallback;
             switch(me?.hero)
             {
-                case "saria" when i==0 && me.saria1511!=null:return (me.saria1511.charges,2);
-                case "zuole" when i==0:return (me.zlQCharges,2);
-                case "cqbw" when i==0 && me.cqbw1514!=null:return (me.cqbw1514.qCharges,2);
-                case "magallan" when i==1 && me.trio209!=null:return (me.trio209.charges,3);
-                case "duke234" when i==1 && me.duke234!=null:return (me.duke234.charges,2);
+                case "saria" when i==0 && me.saria1511!=null:return (me.saria1511.charges,Capacity(2));
+                case "zuole" when i==0:return (me.zlQCharges,Capacity(2));
+                case "cqbw" when i==0 && me.cqbw1514!=null:
+                    return (me.cqbw1514.qCharges,(int?)parameters?.Mechanism?["maxCharges"]??2);
+                case "magallan" when i==1 && me.trio209!=null:return (me.trio209.charges,Capacity(3));
+                case "duke234" when i==1 && me.duke234!=null:return (me.duke234.charges,Capacity(2));
                 case "chongyue" when i==0 && me.op250!=null:
-                case "hellagur" when i==1 && me.op250!=null:return (me.op250.charges,2);
+                case "hellagur" when i==1 && me.op250!=null:return (me.op250.charges,Capacity(2));
                 default:return default;
             }
         }
@@ -125,20 +138,36 @@ namespace AshLan
             if(me.hero=="typhon" && i==2 && me.typhonShotsP0>0)return 0;
             int level=OperatorRank(me,i);
             if(level<1)return 0;
-            float price=guide?.mana??0;
-            bool follow=NextCast(me,i).label!=null && me.hero!="dionysus";
+            var parameters=guide?.Parameters;
+            var skill=parameters?.Skill;
+            var rule=parameters?.Mechanism;
+            float price=(float?)skill?["mana"]??guide?.mana??0;
+            bool follow=NextCast(me,i,guide).label!=null && me.hero!="dionysus";
             if(follow && me.hero=="exusiai")return 0;
-            float needed=follow?0:price;
+            float needed=0;
             if(!follow)
             {
-                if(me.hero=="talulah" && i==3)needed=50;
-                if(me.hero=="lee" && i==0)needed=45+5*level;
-                if(me.hero=="crownslayer")
+                needed=me.hero=="gladiia"?price:(float?)rule?["mana"]??price;
+                if(me.hero=="logos" && i==0)needed=(float?)rule?["manaPerSecond"]??price;
+                if((skill?["manaRanks"]??skill?["manaRanks250"]) is JArray ranks && ranks.Count>=level)
+                    needed=(float)ranks[level-1];
+                else if(skill==null)
                 {
-                    if(i==0)needed=25+5*level;
-                    if(i==3)needed=15+5*level;
+                    // Old catalogues have no fourth-slot fee or rank curves.
+                    if(me.hero=="talulah" && i==3)needed=50;
+                    if(me.hero=="lee" && i==0)needed=45+5*level;
+                    if(me.hero=="crownslayer" && i==0)needed=25+5*level;
+                    if(me.hero=="crownslayer" && i==3)needed=15+5*level;
+                }
+                if(me.hero=="viviana" && i!=2 && me.viviana196?.rCharge?.serial>0)
+                {
+                    var ultimate=parameters?.Hero?["mechanics196"]?["r"];
+                    needed=Mathf.Max(0,needed-((float?)ultimate?["mana"]??0)*((float?)ultimate?["cancelRefund"]??0));
                 }
             }
+            // Actualize checks the main catalogue slot before the active form
+            // or a rank-dependent skill charges its own cost.
+            if(me.hero=="amiya" && i<3)price=(float?)parameters?.Hero?["skills"]?[i]?["mana"]??price;
             if(i<3 && price>0 && me.statusBuffs!=null && me.hero!="talulah" && me.hero!="gladiia" &&
                 me.hero!="logos" && !(me.hero=="viviana" && follow))
                 foreach(var buff in me.statusBuffs)
@@ -203,12 +232,19 @@ namespace AshLan
                 case "ines" when i==2 && me.skillStock?.returnReady==false:return "范围内没有可返回的哨兵";
                 case "wisdel" when me.skillStock!=null:
                     var stock=me.skillStock;
-                    if(i==0 && stock.shadowLimit)return "已部署两个残影";
+                    if(i==0 && stock.shadowLimit)
+                    {
+                        int cap=(int?)guide?.Parameters?.Skill?["summonCap"]??2;
+                        return cap==2?"已部署两个残影":$"残影部署已达上限（{cap}）";
+                    }
                     if(i==1 && stock.rActive)return "请先结束爆裂黎明";
                     if(i==2 && !stock.rActive && stock.reserve<4)return "储备弹药不足 1 发";
                     break;
-                case "swire2" when i!=1 && me.swire158?.max>0 && me.swire158.coins<1:
-                    return "金币不足，等待下次补充";
+                case "swire2" when (i==0 || i==2) && me.swire158!=null:
+                    var rule=guide?.Parameters?.Mechanism;
+                    float price=(float?)rule?[i==0?"coinCost":"minimumCoins"]??1;
+                    if((rule!=null || me.swire158.max>0) && me.swire158.coins<price)return "金币不足，等待下次补充";
+                    break;
                 case "ray" when me.trio209!=null:
                     if(i<2 && me.trio209.qPhase=="return")return "沙地兽正在返回";
                     if(i==2 && me.trio209.aiming)return "正在瞄准";
@@ -225,10 +261,12 @@ namespace AshLan
                     break;
                 case "magallan" when i==1 && me.trio209!=null:
                     if(me.trio209.charges<=0)return "无人机补充中";
+                    int limit=(int?)guide?.Parameters?.Skill?["summonCap"]??2;
                     int count=0;
                     if(localView?.trioSummons209!=null)
                         foreach(var u in localView.trioSummons209)
-                            if(u?.kind=="drone" && u.owner==me.id && ++count>=2)return "已部署两架无人机，请先用 Q 召回";
+                            if(u?.kind=="drone" && u.owner==me.id)count++;
+                    if(count>=limit)return limit==2?"已部署两架无人机，请先用 Q 召回":$"无人机部署已达上限（{limit}）";
                     break;
             }
             if(ManaRequired(me,i,guide)>me.mp+.001f)return "法力不足";
@@ -280,7 +318,7 @@ namespace AshLan
         void SkillBadges(Rect rect,Unit me,int i,AimShape guide,float cooldown,bool touch)
         {
             if(me==null || OperatorRank(me,i)<=0)return;
-            var next=NextCast(me,i);
+            var next=NextCast(me,i,guide);
             if(waitingCast?.i==i)
                 Glass(rect,DockMint,touch?100:3,2);
             if(cooldown<=0)
@@ -312,12 +350,20 @@ namespace AshLan
                 line.width*=Mathf.Clamp01(next.remaining/next.duration);
                 Glass(line,next.remaining<.5f?BattleRed:BattleGold,1);
             }
-            var (count,cap)=Charges(me,i);
-            if(cap==0)return;
-            float x=rect.center.x-cap*3.5f-1,y=rect.y+(touch?4:1);
-            Glass(new Rect(x-1,y,cap*7+3,6),DockInk,2);
+            var (count,cap)=Charges(me,i,guide?.Parameters);
+            if(cap<=0)return;
+            float width=Mathf.Min(cap*7f,Mathf.Max(1,rect.width-6));
+            float x=rect.center.x-width*.5f-1,y=rect.y+(touch?4:1);
+            Glass(new Rect(x-1,y,width+3,6),DockInk,2);
+            // A large training capacity can exceed the available pixels.
+            float step=width/cap;
+            if(step<3)
+            {
+                Glass(new Rect(x+1,y+1,width*Mathf.Clamp01((float)count/cap),4),DockMint,1);
+                return;
+            }
             for(int n=0;n<cap;n++)
-                Glass(new Rect(x+1+n*7,y+1,5,4),n<count?DockMint:DockEdge,1);
+                Glass(new Rect(x+1+n*step,y+1,step-2,4),n<count?DockMint:DockEdge,1);
         }
 
         static readonly Color AimMana=new Color32(145,224,255,255);

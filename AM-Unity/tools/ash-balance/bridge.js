@@ -32,6 +32,22 @@ function receipt(id = '', error = '') {
     const { session, model, owner, sequence, edits, view } = link;
     return JSON.stringify({ schema, session, owner, revision: model.revision, sequence, edits, view, id, error });
 }
+function trainingView(owner, hero, model) {
+    const view = ashHero(owner, hero);
+    // Show the actual mode-adjusted text for forms, extra skills and talents.
+    // Include no snapshot, unit list or data from a different operator.
+    if (owner === 'ulpian') {
+        view.lineAllowance = reach(1);
+        view.markDistance = hero.skills[0].markDistance;
+    }
+    view.textById = {};
+    for (const row of model.rows) {
+        if (row.group === 'shared') continue;
+        const skill = AshBalanceModel.projected(hero, row.id);
+        if (skill?.desc) view.textById[row.id] = skill.desc;
+    }
+    return view;
+}
 function project(hero) {
     // Use the exact same local and Unity mode layers as ashBegin. No other
     // operator's projected row is copied back into the active match.
@@ -55,7 +71,7 @@ globalThis.ashBalanceOpen = function ({ session, definition }) {
     // Skill IDs, curves, bindings, and descriptions must match the loaded bytes.
     check(stamp(pristine) === stamp(base), '配置与游戏资源版本不同，请先同步并重新进入训练');
     const original = battle.c.heroes[owner];
-    const view = ashHero(owner, original);
+    const view = trainingView(owner, original, model);
     link = { match: battle, player, owner, model, original, session, view, sequence: 0, edits: [] };
     return receipt();
 };
@@ -83,7 +99,7 @@ globalThis.ashBalanceApply = function (request) {
         check(!p.chen152?.cast && !(p.anim === 'attack' && p.animUntil > battle.t), '正在攻击或施法，请在结束后重试');
         const edits = request.edits.map(({ ref, path, before, value }) => ({ ref, path, before, value }));
         const next = edits.length ? project(link.model.preview(edits, true)) : link.original;
-        const view = ashHero(link.owner, next);
+        const view = trainingView(link.owner, next, link.model);
         replace(next);
         link.view = view;
         link.edits = edits;

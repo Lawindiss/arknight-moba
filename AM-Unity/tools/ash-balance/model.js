@@ -40,7 +40,7 @@ const AshBalanceModel = (() => {
                     key: r.label || r.key || '',
                     src: group === 'extra202' ? source : [...source, String(i)],
                     rank: r.maxRank,
-                    refs: r.modules.references || [],
+                    refs: [...(r.modules.references || []), ...(linkedRules[r.skillId] || [])],
                     fields: [],
                 });
         }
@@ -56,6 +56,131 @@ const AshBalanceModel = (() => {
         for (const form of Object.values(hero.forms1512 || {})) list.push(...form.skills);
         return list.find((r) => (r?.skillId || r?.talentId) === id);
     }
+
+    // Old exports retain some fields for recordings and other modes. They
+    // are valid draft data, but editing them cannot tune a new training cast.
+    // Key these exceptions by the stable record, never by a translated name.
+    const draftOnly = {
+        patriotPhalanx: ['slowRatio'],
+        patriotCommand: ['radius'],
+        patriotTalentMarcher: ['recharge', 'attackDamageRatio'],
+        texas2SwordRain: ['aoe'],
+        ulpianAnchorThrow: ['aoe', 'baseDamage', 'attackDamageRatio'],
+        ulpianEmpoweredAttack: ['baseDamage', 'ad'],
+        wisdelRevenant: ['radius'],
+        eyjaLava: ['aoe', 'baseDamage'],
+        asclnShadowStep: ['width'],
+        logosDemise: ['manaCost'],
+        logosSynecdoche: ['aoe', 'radius'],
+        surtrMoltenShadow: ['baseDamage', 'abilityPowerRatio', 'attackDamageRatio', 'slowRatio'],
+        mlynarAnger: ['attackDamageRatio'],
+        mlynarSorrow: ['baseDamage', 'attackDamageRatio'],
+        mlynarGlory: ['baseDamage', 'attackDamageRatio', 'width', 'radius'],
+        mon3trOverload: ['baseDamage', 'attackDamageRatio', 'width', 'radius'],
+        mon3trReconstruction: ['baseDamage', 'attackDamageRatio'],
+        mon3trProtocol: ['baseDamage', 'attackDamageRatio', 'duration', 'width', 'radius'],
+        exusiaiSkySweep: ['castRange', 'width', 'radius', 'ad'],
+        exusiaiFirePact: ['width', 'radius', 'attackDamageRatio', 'baseDamage'],
+        exusiaiMission: ['width', 'radius', 'ad', 'baseDamage'],
+        dionysusEcho: ['castRange', 'ad'],
+        dionysusDelirium: ['width', 'ad'],
+        dionysusTheater: ['width', 'ad', 'cooldown'],
+        wangBlackStone: ['radius'],
+        schwarzReposition: ['width'],
+        silence2Initiative: ['castRange'],
+        amiyaChant: ['castRange', 'manaCost'],
+        amiyaSpiritBurst: ['castRange', 'manaCost'],
+        amiyaChimera: ['castRange', 'manaCost'],
+        amiyaCasterChant: ['castRange'],
+        amiyaCasterBurst: ['castRange'],
+        amiyaCasterChimera: ['castRange'],
+        amiyaGuardNight: ['castRange'],
+        amiyaGuardSlash: ['radius'],
+        amiyaMedicEmpathy: ['castRange'],
+        mudrockDefense: ['castRange'],
+        nearl2Landing: ['castRange', 'radius'],
+        talulahDoubleSlash: ['castRange'],
+        rayAwareness: ['radius'],
+        rayLight: ['radius'],
+        magallanModule: ['radius'],
+        magallanDrone: ['radius'],
+        magallanBloom: ['radius'],
+        leeCharm: ['radius'],
+        hellagurCrescent: ['castRange'],
+    };
+
+    // Rules that are read by the live behavior, including non-module leaves.
+    // An array suffix addresses one scalar in the trusted definition.
+    const extraDimensions = {
+        patriotPhalanx: ['modules.special.thrust.range', 'modules.special.thrust.width',
+            'modules.special.thrust.tipDistance', 'modules.special.thrust.haftDistance', 'modules.special.thrust.backReach'],
+        patriotStanceSwitch: ['modules.special.frontReach', 'modules.special.backReach', 'modules.special.maxWallThickness'],
+        patriotCommand: ['modules.special.spear.minRange', 'modules.special.spear.maxRange', 'modules.special.spear.width',
+            'modules.special.order.formationRadius', 'modules.special.order.effectRadius'],
+        texas2Drizzle: ['modules.special.edgeDistance'],
+        texas2Downpour: ['modules.movement.behindDistance'],
+        texas2SwordRain: ['modules.special.rainRadius'],
+        jianPureForce: ['modules.targeting.rangeBonus'],
+        jianSilentMockery: ['modules.movement.dashDistance', 'modules.movement.behindDistance', 'modules.special.endRadius'],
+        ulpianAnchorThrow: ['modules.special.markDistance'],
+        sariaCalcification: ['modules.targeting.minRange'],
+        typhonSight: ['modules.special.nearRange', 'modules.special.farRange'],
+        typhonTwinArrow: ['modules.special.secondaryRange'],
+        typhonHunt: ['modules.special.selectionRadius', 'modules.special.followRange'],
+        logosSynecdoche: ['mechanism.values.breakRange'],
+        surtrTwilight: ['modules.targeting.attackRange'],
+        exusiaiSkySweep: ['modules.targeting.dash'],
+        exusiaiMission: ['modules.targeting.dash', 'modules.targeting.attackRange'],
+        dionysusEcho: ['modules.targeting.hitTolerance'],
+        inesAmbush: ['modules.targeting.rangeBonus149q'],
+        inesRecall: ['modules.special.rangePerRank'],
+        schwarzFinalTactics: ['mechanism.values.range'],
+        ceobeIceAxe: ['mechanism.values.pickupRadius'],
+        harukaFeather: ['mechanism.values.allyPickRadius'],
+        swire2Generosity: ['mechanism.values.allyPickRadius'],
+        swire2Champagne: ['mechanism.values.axisSpacing', 'mechanism.values.triggerRadius', 'mechanism.values.blastRadius'],
+        cqbwSurpriseBox: ['mechanism.values.triggerRadius'],
+        duskBrush: ['mechanism.values.splashRadius'],
+        duskPainting: ['mechanism.values.rangeBonus'],
+        nearl2SunSummon: ['mechanism.values.auraRadius'],
+        nearl2Landing: ['mechanism.values.dashRange', 'mechanism.values.dashContact', 'mechanism.values.landingRadius'],
+        gladiiaWhirlpool: ['mechanism.values.targetRadius', 'mechanism.values.finalPull.catchRadius'],
+        vivianaShadowLight: ['mechanism.values.minimumRadius', 'mechanism.values.projectileRadius'],
+        talulahEscort: ['modules.special.pathRadius', 'modules.special.arrivalRadius'],
+        kaltsitFortify: ['mechanism.values.pathRadius'],
+        kaltsitTactics: ['mechanism.values.pathRadius'],
+        rayPatrol: ['modules.targeting.rangeBonus', 'modules.special.rollDistance', 'modules.special.patrolRadius'],
+        rayAwareness: ['modules.special.corpsePickRadius'],
+        magallanModule: ['modules.special.frostRadius', 'modules.special.laserRange', 'modules.special.armedRange',
+            'modules.special.armedRadius'],
+        magallanDrone: ['modules.targeting.visionRadius'],
+        magallanBloom: ['modules.special.laserSyncRange', 'modules.special.laserRadius', 'modules.special.armedRadius'],
+        leeSanctuary: ['modules.targeting.attackRange'],
+        skadiFearless: ['mechanism.values.range'],
+        skadiWave: ['mechanism.values.final.radius'],
+        qiubaiShadow: ['modules.special.sheath.width'],
+        qiubaiSnow: ['modules.special.finisher.radius'],
+        hellagurNewMoon: ['modules.special.dashRange'],
+        chongyueSweep: ['modules.targeting.empoweredRange'],
+        chongyueReturn: ['modules.special.leadDistance'],
+        crownslayerLeap: ['modules.special.interruptDistance'],
+    };
+
+    // The same shared scalar appears on each affected tab and in the shared
+    // group. All instances retain a single edit key, undo and history entry.
+    const linkedRules = {
+        amiyaChant: ['mechanics1512.qCd'],
+        amiyaSpiritBurst: ['mechanics1512.eCd'],
+        amiyaChimera: ['mechanics1512.rCd'],
+        dionysusEcho: ['modeOverrides.unity.skills.0.range'],
+        dionysusTheater: ['mechanics1511.rCd'],
+        surtrMoltenShadow: ['molten171.e'],
+        mon3trOverload: ['mechanics170.jumpRange', 'mechanics170.biteRange', 'mechanics170.overloadRange'],
+        mon3trReconstruction: ['mechanics170.auraRange', 'mechanics170.dashRange'],
+        wangBlackStone: ['mechanics167.black.contact'],
+        kaltsitFortify: ['mechanics201.pet.dashMaxDistance'],
+        kaltsitTactics: ['mechanics201.pet.dashMaxDistance'],
+    };
 
     // Explicit bounds for fields that can safely be represented as numbers.
     // Other numeric configuration is kept in the draft, not sent into a live VM.
@@ -139,21 +264,67 @@ const AshBalanceModel = (() => {
             if (name === 'physicalPerStack') limit(0, 1);
             if (name === 'interval') limit(0.02, 300);
         }
-        // Values captured on entering a mode or overridden by a separate rule
-        // must never be acknowledged as live edits to the base definition.
-        if (
-            row?.group === 'main' &&
-            ((owner === 'eyja' && row.i === 2) ||
-                (owner === 'nearl2' && /cooldown|baseDamage|shieldHpRatio/.test(name)) ||
-                (owner === 'dionysus' && row.i === 0 && name === 'castRange'))
-        )
-            live = false;
-        if ((owner === 'crownslayer' || owner === 'viviana') && group === 'damage') live = false;
+        const field = path.join('.').replace(/\.\d+$/, '');
+        const ref = row.id;
+        if (extraDimensions[ref]?.includes(field)) limit(0, 200);
+        if (field === 'modules.projectile.hitPadding' || field === 'modules.projectile.collisionRadius')
+            limit(0, 100);
+        if (ref === 'ulpianAnchorThrow' && field === 'modules.special.lineBase') limit(0, 100000);
+        if (ref === 'ulpianAnchorThrow' && field === 'modules.special.anchorRefund') limit(0, 300);
+        if (ref === 'ulpianAnchorThrow' && field === 'modules.special.lineAdRatio' ||
+            ref === 'ulpianAnchorReturn' && field === 'modules.special.returnAdRatio') limit(0, 100);
+        if (ref === 'ulpianAnchorReturn' && field === 'modules.movement.returnWindow') limit(0.02, 120);
+        if (ref === 'logosDemise' && field === 'mechanism.values.manaPerSecond') limit(0, 1000);
+        if (ref === 'cqbwClusterBomb' && field === 'mechanism.values.angles') limit(-180, 180);
+        if (ref === 'leeCharm' && field === 'modules.special.anglesRadians') limit(-Math.PI, Math.PI);
+        if (ref === 'skadiWave' && ['mechanism.values.halfAngle', 'mechanism.values.final.halfAngle'].includes(field))
+            limit(0, 180);
+        if (ref === 'mon3trOverload' && field === 'modules.special.biteAngle' ||
+            ref === 'talulahCounter' && field === 'modules.special.coneAngle' ||
+            ref === 'qiubaiSnow' && field === 'modules.special.opening.angle') limit(0, 360);
+        if (owner === 'gladiia' && field === 'mechanism.values.cooldown') limit(0, 3600);
+        if (field === 'shared.mechanics1511.rCd' || /^shared\.mechanics1512\.[qer]Cd$/.test(field))
+            limit(0, 3600);
+        if (owner === 'dionysus' && field === 'shared.modeOverrides.unity.skills.0.range') limit(0.1, 200);
+        if (/^shared\.mechanics170\.(jump|bite|overload|aura|dash)Range$/.test(field) ||
+            field === 'shared.mechanics167.black.contact' || field === 'shared.mechanics201.pet.dashMaxDistance')
+            limit(0, 200);
+        if (field === 'shared.molten171.e.base') limit(0, 100000);
+        if (field === 'shared.molten171.e.ap') limit(0, 100);
+        if (field === 'shared.molten171.e.slow') limit(0, 1);
+        if (field === 'shared.molten171.e.slowDuration') limit(0, 120);
+        if (field === 'shared.molten171.e.recast') limit(0.02, 120);
+
+        // Exclude inert placeholders, captured values and fields which only
+        // feed the unpatched export. A rank array may still have a zero entry.
+        if (draftOnly[ref]?.includes(name) ||
+            (owner === 'amiya' && field === 'modules.timing.cooldown') ||
+            (owner === 'gladiia' && field === 'modules.timing.cooldown') ||
+            (row.group === 'main' && owner === 'eyja' && row.i === 2) ||
+            (row.group === 'main' && owner === 'nearl2' && /cooldowns|baseDamage|shieldHpRatio/.test(name)) ||
+            (field === 'modules.cost.manaCost' && value === 0 && !/\.\d+$/.test(path.join('.'))) ||
+            (group === 'targeting' && value === 0 && ['castRange', 'radius'].includes(name) && path.length === 3) ||
+            ((owner === 'crownslayer' || owner === 'viviana') && group === 'damage')) live = false;
         if (!live) {
             min = Math.min(min, value);
             max = Math.max(max, value);
         }
         return { min, max, integer, live };
+    }
+
+    // Validate the compiled pair, so the user can move both endpoints together.
+    // Keep incomplete offline drafts importable while the planner is editing.
+    function checkRanges(hero) {
+        if (hero.key === 'saria') {
+            const r = projected(hero, 'sariaCalcification');
+            check(r.minRange <= r.range, '塞雷娅 R 最小射程不能大于最大射程');
+        } else if (hero.key === 'patriot') {
+            const spear = projected(hero, 'patriotCommand').spear;
+            check(spear.minRange <= spear.maxRange, '爱国者投矛最小射程不能大于最大射程');
+        } else if (hero.key === 'viviana') {
+            const r = hero.mechanics196.r;
+            check(r.minimumRadius <= r.maximumRadius, '薇薇安娜 R 最小半径不能大于最大半径');
+        }
     }
 
     function create(def, base, compile) {
@@ -195,6 +366,27 @@ const AshBalanceModel = (() => {
             for (const f of shared.fields) {
                 if (row.refs.some((r) => f.path === 'shared.' + r || f.path.startsWith('shared.' + r + '.')))
                     row.fields.push(f);
+            }
+        }
+        // Link derived consumers back to the editable source. For example,
+        // Kal'tsit's two commands read one shared pet deployment range.
+        const providers = new Map();
+        for (const row of rows) {
+            const record = read(def, row.src);
+            for (const [target, binding] of Object.entries(record.sharedBindings || {})) {
+                const from = typeof binding === 'string' ? binding : binding.from;
+                const path = 'modules.' + from;
+                providers.set(target, row.fields.filter(f =>
+                    f.ref === row.id && (f.path === path || f.path.startsWith(path + '.'))));
+            }
+        }
+        for (const row of rows) {
+            const record = read(def, row.src);
+            const refs = [...row.refs];
+            for (const op of Object.values(record.derive || {}))
+                if (op?.op === 'shared') refs.push(op.from);
+            for (const name of refs) {
+                for (const f of providers.get(name) || []) if (!row.fields.includes(f)) row.fields.push(f);
             }
         }
         // Some talents depend on a skill's bound rules table instead of shared.
@@ -242,7 +434,9 @@ const AshBalanceModel = (() => {
                 parent[f.src[f.src.length - 1]] = n;
             }
             try {
-                return compile(edited, base);
+                const hero = compile(edited, base);
+                if (requireLive) checkRanges(hero);
+                return hero;
             } catch (err) {
                 if (String(err.message).includes('Invalid tick sequence'))
                     throw Error('末段超出持续时间，请调整段数、前摇、间隔或持续时间。');

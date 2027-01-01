@@ -43,19 +43,9 @@ namespace AshLan
             public string json;
         }
 
-        [Serializable]
-        sealed class Receipt
-        {
-            public ContentEntry view = null;
-            public string error = "";
-        }
-
         internal EmbeddedMatch Match { get; }
         readonly Func<string, string, string> call;
         readonly string statePath, commandPath;
-        readonly ContentEntry hero;
-        readonly string[] descriptions;
-        readonly AimShape[] aim;
         string receipt, previous;
         double nextPoll, nextHeartbeat;
         bool disposed;
@@ -67,9 +57,6 @@ namespace AshLan
                 throw new InvalidOperationException("当前环境不支持训练联调。");
             Match = match;
             call = invoke;
-            hero = Array.Find(match.Catalog.heroes, h => h.id == owner);
-            descriptions = hero?.skillDescriptions;
-            aim = hero?.aim;
             Directory.CreateDirectory(Folder);
             statePath = Path.Combine(Folder, "Session.json");
             commandPath = Path.Combine(Folder, "Command.json");
@@ -107,12 +94,8 @@ namespace AshLan
                     previous = json;
                     var payload = JsonUtility.ToJson(new Command { json = json });
                     receipt = call("ashBalanceReceive", payload);
-                    var result = JsonUtility.FromJson<Receipt>(receipt);
-                    if (hero != null && result.view?.id == hero.id && string.IsNullOrEmpty(result.error))
-                    {
-                        hero.skillDescriptions = result.view.skillDescriptions;
-                        hero.aim = result.view.aim;
-                    }
+                    // The next local snapshot carries the new AimRevision.
+                    // Do not patch lobby cards or cache an incomplete view here.
                     nextHeartbeat = 0;
                 }
             }
@@ -134,11 +117,6 @@ namespace AshLan
         {
             if (disposed) return;
             disposed = true;
-            if (hero != null)
-            {
-                hero.skillDescriptions = descriptions;
-                hero.aim = aim;
-            }
             try { call("ashBalanceClose", "{}"); }
             catch (Exception error) { Debug.LogWarning("Ash Balance 结束联调时未能还原配置。" + error.Message); }
             try { Publish("null"); }

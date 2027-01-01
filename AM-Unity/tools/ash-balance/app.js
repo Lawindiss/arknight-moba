@@ -102,11 +102,17 @@
             : f.path.startsWith('shared.modeOverrides.')
               ? 'modeOverrides'
               : f.path.split('.')[0];
-    const label = (f) => labels[f.name] || f.name;
+    const label = (f) => {
+        if (f.name === 'width' && ['ulpianAnchorThrow', 'ulpianAnchorReturn'].includes(f.ref)) return '配置宽度';
+        if (f.name === 'width' && ['mlynarAnger', 'mlynarSorrow'].includes(f.ref)) return '路径半宽';
+        if (f.path === 'shared.molten171.e.ap') return '熔火技艺强度系数';
+        if (f.path.startsWith('shared.molten171.e.base.')) return '熔火基础伤害';
+        return labels[f.name] || f.name;
+    };
     const round = (n) => Number(n.toFixed(8));
     function unit(f) {
         const k = f.name;
-        if (k === 'angleRadians') return { suffix: '°', scale: 180 / Math.PI, step: 1 };
+        if (k === 'angleRadians' || k === 'anglesRadians') return { suffix: '°', scale: 180 / Math.PI, step: 1 };
         if (
             /Ratio$|^(physicalAd|magicAd|physicalPerStack|damageReduction|dodgeChance|enemyAttackSpeedReduction|enemyAttackReduction)$/.test(
                 k
@@ -119,7 +125,12 @@
             )
         )
             return { suffix: '秒', scale: 1, step: 0.1 };
-        if (k === 'angleDegrees') return { suffix: '°', scale: 1, step: 1 };
+        if (['angleDegrees', 'angles', 'coneAngle', 'biteAngle', 'halfAngle'].includes(k) ||
+            f.path === 'modules.special.opening.angle') return { suffix: '°', scale: 1, step: 1 };
+        if (['anchorRefund', 'returnWindow', 'recast', 'qCd', 'eCd', 'rCd'].includes(k))
+            return { suffix: '秒', scale: 1, step: 0.1 };
+        if (['shared.molten171.e.ap', 'shared.molten171.e.slow'].includes(f.path))
+            return { suffix: '%', scale: 100, step: 1 };
         if (k === 'tickCount') return { suffix: '段', scale: 1, step: 1 };
         return { suffix: '', scale: 1, step: f.integer || Number.isInteger(f.before) ? 1 : 0.01 };
     }
@@ -356,6 +367,14 @@
             return '<' + tag + '>' + value + '</' + tag + '>';
         });
     }
+    function aimSummary(slot, allowance, markDistance) {
+        if (!slot || !['ulpianAnchorThrow', 'ulpianAnchorReturn'].includes(row.id)) return '';
+        if (!Number.isFinite(slot.range) || !Number.isFinite(slot.width) || !Number.isFinite(allowance)) return '';
+        const width = round(slot.width + 2 * allowance);
+        const mark = row.id === 'ulpianAnchorThrow' && Number.isFinite(markDistance) ? '　标记全宽 <b>' + round(markDistance * 2) + '</b>' : '';
+        return '<div class="aimSummary">射程 <b>' + round(slot.range) + '</b>　判定全宽 <b>' + width + '</b>' +
+            mark + '<small>配置宽度 ' + round(slot.width) + '，每侧命中补偿 ' + round(allowance) + '</small></div>';
+    }
     function refreshRight() {
         const state = session.state,
             all = [...changes().values()],
@@ -366,7 +385,7 @@
         let error = '',
             preview;
         try {
-            preview = model().preview(all);
+            preview = model().preview(all, live.length === all.length);
         } catch (e) {
             error = e.message;
         }
@@ -379,7 +398,8 @@
         $('apply').innerHTML = icon('send') + (busy ? '等待回执…' : state && !online ? '切回训练干员' : '应用到训练');
         const original = projected(heroes[owner], row.id)?.desc;
         const after = preview && projected(preview, row.id)?.desc;
-        const actual = online && row.group === 'main' ? state.view.skillDescriptions?.[row.i] : null;
+        const actual = online ? state.view.textById?.[row.id] ??
+            (row.group === 'main' ? state.view.skillDescriptions?.[row.i] : null) : null;
         $('version').innerHTML =
             online && actual
                 ? `<button class="link" id="versionToggle">${mode === 'preview' ? '看训练值' : '看草稿'}</button>`
@@ -392,7 +412,9 @@
         const title = `<div class="skillHead">${rowIcon(row)}<div><h3>${esc(prefix(row))} ${esc(row.name)}</h3><small>${esc(row.id)}</small></div></div>`;
         if (mode === 'game' && actual) {
             $('preview').innerHTML =
-                title + tag('训练场当前说明', 'live') + `<p>${formattedText(actual, original)}</p>`;
+                title + tag('训练场当前说明', 'live') +
+                aimSummary(state.view.aim?.[row.i], state.view.lineAllowance ?? data.lineAllowance, state.view.markDistance) +
+                `<p>${formattedText(actual, original)}</p>`;
         } else if (error) {
             $('preview').innerHTML = title + `<p class="notice">${esc(error)}</p>`;
         } else if (row.group === 'shared') {
@@ -405,6 +427,7 @@
         } else {
             $('preview').innerHTML =
                 title +
+                aimSummary(preview.skills[row.i], data.lineAllowance, preview.skills[0].markDistance) +
                 `<p>${formattedText(after, original)}</p>` +
                 (any && original !== after
                     ? `<details><summary>对照原始说明</summary><p>${esc(original)}</p></details>`

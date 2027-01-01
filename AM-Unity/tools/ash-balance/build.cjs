@@ -48,7 +48,12 @@ function dataset(root) {
             { role: h.role, search: h.search, skills: h.skills },
         ])
     );
-    return { definitions, heroes, stats, roster, labels: JSON.parse(read('labels.json')) };
+    // Match.line uses reach(1) as a per-side allowance. Read the compiled
+    // rule from this checkout so a scale change also reaches offline previews.
+    const core = fs.readFileSync(path.join(root, 'game/lan-core.cjs'), 'utf8');
+    const lineAllowance = vm.runInNewContext(core + '\n;reach(1)', { module: { exports: {} } });
+    assert(Number.isFinite(lineAllowance) && lineAllowance >= 0);
+    return { definitions, heroes, stats, roster, lineAllowance, labels: JSON.parse(read('labels.json')) };
 }
 async function build(root, output, compact) {
     const data = dataset(root);

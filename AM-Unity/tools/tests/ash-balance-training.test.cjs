@@ -81,6 +81,10 @@ test('Whole roster compiles, all live fields have labels, each hero opens, appli
         const state = open(owner);
         assert.equal(state.revision, model.revision);
         assert.equal(state.view.id, owner);
+        for (const row of model.rows.filter(r => r.group !== 'shared')) {
+            assert.equal(state.view.textById[row.id], kit.projected(original, row.id).desc, row.id);
+            assert.equal(new Set(row.fields.map(f => f.k)).size, row.fields.length, row.id);
+        }
         const field = live.find((f) => f.name === 'manaCost') || live[0];
         const changed = apply(state, [edit(field, field.before + 1)]);
         assert.equal(changed.error, '', owner);
@@ -329,5 +333,147 @@ test('Offline versioned drafts round trip across operators and reject stale IDs,
         const bad = structuredClone(json);
         mutate(bad);
         assert.throws(() => kit.unpack(models, bad));
+    }
+});
+
+// AimRevision reaches the Unity owner even for heroes outside the draft list.
+// The same real skill cast must agree with the dimensions in the HUD.
+test('Ulpian Q changes actual damage, reach and contact independently from marking and restores all of them', () => {
+    const { g, begin, open, apply } = editor();
+    const m = begin('ulpian');
+    const p = m.players.find(u => u.id === 'local'), foe = m.players.find(u => u.team !== p.team);
+    const model = models.get('ulpian');
+    const field = (path, value) => edit(model.fields.get('ulpianAnchorThrow:modules.' + path), value);
+    const revision = () => JSON.parse(g.ashStep(0)).units.find(u => u.id === 'local').AimRevision;
+    const profile = () => JSON.parse(g.ashSkillProfile('ulpian')).skills[0];
+    m.t = 60;
+    m.wave = 9999;
+    for (const u of m.players) {
+        Object.assign(u, { x: 0, z: 0, level: 18, skillLv: [1,1,1], skillCd: [0,0,0] });
+        m.stats(u);
+        u.hp = u.maxHp;
+    }
+    function cast(x, z) {
+        p.mp = p.maxMp;
+        p.skillCd[0] = 0;
+        Object.assign(foe, { x, z, hp: foe.maxHp });
+        delete foe.buffs.mark;
+        assert.ok(m.skill(p, 0, { x: 24, z: 0 }));
+        m.t += 1;
+        return { damage: foe.maxHp - foe.hp, marked: !!foe.buffs.mark };
+    }
+    const initial = open('ulpian'), before = revision(), start = profile();
+    const direct = cast(5, 0);
+    assert.ok(direct.damage > 0 && direct.marked);
+    assert.deepEqual(cast(5, 3), { damage: 0, marked: false });
+    assert.equal(cast(23, 0).damage, 0);
+    const stale = apply(initial, [field('damage.baseDamage', 123)]);
+    assert.match(stale.error, /仅供试算/);
+    assert.equal(revision(), before);
+    const edits = [field('targeting.castRange', 24), field('targeting.width', 6),
+        field('special.lineBase', 200), field('special.lineAdRatio', 2)];
+    const applied = apply(initial, edits);
+    assert.equal(applied.error, '');
+    assert.notEqual(revision(), before);
+    assert.equal(profile().width, 6);
+    assert.equal(applied.view.lineAllowance, data.lineAllowance);
+    assert.equal(applied.view.aim[0].width + 2 * applied.view.lineAllowance, 7.8);
+    assert.equal(applied.view.markDistance * 2, 5.4);
+    assert.equal(profile().range, 24);
+    assert.equal(applied.view.textById.ulpianAnchorThrow, profile().desc);
+    assert.match(profile().desc, /24.*200.*200%/);
+    const side = cast(5, 3);
+    assert.ok(side.damage > direct.damage);
+    assert.equal(side.marked, false);
+    assert.equal(cast(23, 0).damage, side.damage);
+    const marked = apply(applied, [...edits, field('special.markDistance', 3.5)]);
+    assert.equal(marked.error, '');
+    assert.deepEqual(cast(5, 3), { damage: side.damage, marked: true });
+    const restored = apply(marked, []);
+    assert.equal(restored.error, '');
+    assert.equal(revision(), before);
+    assert.deepEqual(profile(), start);
+    assert.deepEqual(cast(5, 0), direct);
+    assert.equal(cast(5, 3).damage, 0);
+    g.ashBalanceClose();
+});
+
+test('Forms, companion orders, mode-specific and linked fields use the active source and one edit key', () => {
+    const { g, begin, open, apply } = editor();
+    function change(owner, row, ref, path, value) {
+        const model = models.get(owner);
+        const r = model.rows.find(item => item.id === row);
+        const f = model.fields.get(ref + ':' + path);
+        assert.ok(f?.live && r.fields.includes(f), row + ' ' + path);
+        const m = begin(owner);
+        const initial = open(owner);
+        const revision = () => JSON.parse(g.ashStep(0)).units.find(u => u.id === 'local').AimRevision;
+        const before = revision();
+        const applied = apply(initial, [edit(f, value)]);
+        assert.equal(applied.error, '');
+        assert.notEqual(revision(), before);
+        const hero = JSON.parse(g.ashSkillProfile(owner));
+        assert.equal(applied.view.textById[row], kit.projected(hero, row).desc);
+        assert.equal(applied.edits.length, 1);
+        const result = structuredClone(m.c.heroes[owner]);
+        assert.equal(apply(applied, []).error, '');
+        assert.equal(revision(), before);
+        g.ashBalanceClose();
+        return result;
+    }
+    const k = change('kaltsit', 'kaltsitTactics', 'kaltsitFortify', 'modules.targeting.castRange', 17);
+    assert.deepEqual([k.skills[0].range, k.skills[1].range, k.mechanics201.pet.deployRange], [17,17,17]);
+    const a = change('amiya', 'amiyaGuardShadow', 'amiyaGuardShadow', 'modules.targeting.width', 4.5);
+    assert.equal(a.mechanics1512.e.guard.width, 4.5);
+    assert.equal(change('amiya', 'amiyaGuardNight', '@shared', 'shared.mechanics1512.qCd.0', 6).mechanics1512.qCd[0], 6);
+    assert.equal(change('surtr', 'surtrMoltenShadow', '@shared', 'shared.molten171.e.base.0', 222).molten171.e.base[0], 222);
+    assert.equal(change('dionysus', 'dionysusEcho', '@shared', 'shared.modeOverrides.unity.skills.0.range', 21).skills[0].range, 21);
+    const w = change('cqbw', 'cqbwClusterBomb', 'cqbwClusterBomb', 'mechanism.values.angles.0', -12);
+    assert.equal(w.mechanics1514.r.angles[0], -12);
+    const t = change('talulah', 'talulahEscort', 'talulahEscort', 'modules.targeting.castRange', 18);
+    assert.equal(t.extraSkill202.range, 18);
+});
+
+test('Training accepts only the effective geometry controls, keeping legacy aliases in offline drafts', () => {
+    for (const [owner, ref, path] of [
+        ['eyja', 'eyjaLava', 'aoe'], ['ascln', 'asclnShadowStep', 'width'],
+        ['mon3tr', 'mon3trOverload', 'radius'], ['exusiai', 'exusiaiSkySweep', 'castRange'],
+        ['nearl2', 'nearl2Landing', 'radius'], ['ray', 'rayAwareness', 'radius'],
+        ['magallan', 'magallanDrone', 'radius'], ['lee', 'leeCharm', 'radius'],
+    ]) {
+        const model = models.get(owner);
+        const field = model.fields.get(ref + ':modules.targeting.' + path);
+        assert.equal(field.live, false, ref);
+        const edits = [edit(field, field.before + 1)];
+        assert.doesNotThrow(() => model.preview(edits));
+        assert.throws(() => model.preview(edits, true), /仅供试算/);
+    }
+});
+
+test('Training checks paired bounds after the entire edit set and rejects invalid requests without changing the match', () => {
+    const { g, begin, open, apply } = editor();
+    for (const [owner, ref, lo, hi, limit] of [
+        ['saria', 'sariaCalcification', 'modules.targeting.minRange', 'modules.targeting.castRange', 18],
+        ['patriot', 'patriotCommand', 'modules.special.spear.minRange', 'modules.special.spear.maxRange', 48],
+        ['viviana', 'vivianaShadowLight', 'mechanism.values.minimumRadius', 'modules.targeting.radius', 7],
+    ]) {
+        const match = begin(owner);
+        const state = open(owner), model = models.get(owner);
+        const before = match.c.heroes[owner];
+        const lower = edit(model.fields.get(ref + ':' + lo), limit + 1);
+        const upper = edit(model.fields.get(ref + ':' + hi), limit + 1);
+        assert.doesNotThrow(() => model.preview([lower])); // Offline drafts stay portable.
+        assert.throws(() => model.preview([lower], true), /不能大于/);
+        const invalid = apply(state, [lower]);
+        assert.match(invalid.error, /不能大于/);
+        assert.equal(match.c.heroes[owner], before);
+        assert.deepEqual(invalid.edits, []);
+        const valid = apply(invalid, [lower, upper]);
+        assert.equal(valid.error, '');
+        assert.equal(valid.edits.length, 2);
+        const restored = apply(valid, []);
+        assert.equal(restored.error, '');
+        assert.equal(match.c.heroes[owner], before);
+        g.ashBalanceClose();
     }
 });

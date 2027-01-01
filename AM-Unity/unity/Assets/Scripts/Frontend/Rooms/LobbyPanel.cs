@@ -26,7 +26,7 @@ namespace AshLan
                 return;
             }
             string title=lan?"局域网房间":room!=null?"网页房间":"公网房间";
-            Fade(new Rect(0,0,width,64),Ink,true,true);
+            DeployFill(new Rect(0,0,width,54),HallInk);
             DrawMark(new Rect(edge+2,11,28,28),Mark.Squad,Gilt);
             SkyText(new Rect(edge+36,0,113,53),title,18,Ivory,LeftText,shadow:true);
             bool opening=host && session?.InternetCode!=null && !session.TunnelReady;
@@ -79,7 +79,7 @@ namespace AshLan
             int size=LobbyTeamSize;
             string key=session?.Map??room?.mapId??options.map;
             var strip=new Rect(edge,61,w,34);
-            DeployFill(strip,Card);
+            DeployFill(strip,HallInk);
             string mode=LobbyBP?"禁选 BP":session?.FixedTeams==true?"固定阵容":"自由选人";
             int capacity=session?.RoomLimit??size*2;
             string summary=MapLabel(key)+" "+size+"v"+size+"  ·  "+mode+
@@ -129,8 +129,8 @@ namespace AshLan
                 DrawLobbyTeam(body,players,"E",size);
             }
             var footer=new Rect(edge,height-53,w,42);
-            Fade(new Rect(0,height-73,width,73),Ink,true);
-            SkyRule(new Rect(edge,height-66,w,3),Gilt);
+            DeployFill(new Rect(0,height-61,width,61),HallInk);
+            SkyRule(new Rect(edge,height-63,w,3),HallBlue);
             var me=Array.Find(players,s=>s.id==LocalId);
             if(!waiting || !connectedNow || me==null)
             {
@@ -180,7 +180,7 @@ namespace AshLan
             {
                 string block=StartBlock(players);
                 GUI.enabled=enabled && !SeatPending && block==null;
-                if(SkyCommand(start,block??(LobbyBP?"开始禁选":"开始对局")))StartLobbyBattle();
+                if(HallButton(start,block??(LobbyBP?"开始禁选":"开始对局"),GUI.enabled?HallOrange:Paper,Color.white,14))StartLobbyBattle();
             }
             GUI.enabled=enabled;
         }
@@ -196,8 +196,8 @@ namespace AshLan
             string host=room!=null?room.host:"local";
             float label=Mathf.Clamp(r.width*.104f,76,110);
             var banner=new Rect(r.x,r.y,label-6,r.height);
-            var tint=blue?Frost:BattleRed;
-            DeployFill(banner,Card);
+            var tint=blue?PickBlue:PickRed;
+            DeployFill(banner,HallInk);
             Fade(banner,Opacity(TeamColor(team),.75f),true,true);
             Glass(banner,Opacity(tint,.65f),1,1);
             float cx=banner.center.x;
@@ -223,6 +223,7 @@ namespace AshLan
                 if(Event.current.type!=EventType.Repaint)continue;
                 bool hover=selectable && SkyOver(card);
                 DeployFill(card,Opacity(DeepBlue,.77f));
+                DeployFill(card,HallInk);
                 var role=fixedLine?ScrimLanes[i]:"";
                 if(hero==null)
                 {
@@ -244,7 +245,7 @@ namespace AshLan
                 Glass(card,mine?Gilt:hover?Ivory:tint,1,mine?2:1);
                 string state=member==null?"可入座":member.ready?"已准备":"未准备";
                 SkyText(new Rect(card.x+6,card.y+2,card.width-12,20),state,11,member?.ready==true?ReadyGreen:Ivory,RightText,shadow:true);
-                string owner=member?.id==host?"房主":mine?"我":role;
+                string owner=member?.id==host?(mine?"我 · 房主":"房主"):mine?"我":role;
                 SkyText(new Rect(card.x+6,card.y+2,card.width-12,20),owner,11,Gilt,LeftText,shadow:true);
                 if(member?.summons?.Length==2)
                     for(int j=0;j<2;j++)
@@ -367,6 +368,7 @@ namespace AshLan
 
         void ShowLeave(bool cancel)
         {
+            if(cancel && !MayCancelDraft)return;
             cancelPrompt=cancel;
             leavePrompt=true;
             GUI.FocusControl(null);
@@ -391,11 +393,12 @@ namespace AshLan
                 leavePrompt=false;
                 return;
             }
-            GUI.enabled=!busy;
+            GUI.enabled=!busy && (!cancelPrompt || MayCancelDraft);
             if(LeaveButton(new Rect(box.x+14,box.yMax-51,164,37),cancelPrompt?"确认取消":disband?"确认解散":"确认离开"))
             {
                 leavePrompt=false;
-                if(cancelPrompt)BackToLobby();else ExitBattle();
+                if(!cancelPrompt)ExitBattle();
+                else if(MayCancelDraft)BackToLobby();
             }
             GUI.enabled=true;
         }

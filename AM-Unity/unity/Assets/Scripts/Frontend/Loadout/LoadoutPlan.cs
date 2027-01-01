@@ -20,6 +20,16 @@ namespace AshLan
         internal string name,hint;
         internal int Price {get;private set;}
         internal string[] systemItems {get;private set;}
+        internal bool Dirty
+        {
+            get
+            {
+                var saved=shelf.slots[slot];
+                if(name!=(saved?.name??("方案 "+(slot+1))) || items.Count!=(saved?.items?.Length??0))return true;
+                for(int i=0;i<items.Count;i++)if(items[i]!=saved.items[i])return true;
+                return false;
+            }
+        }
         internal bool CanSave=>!shelf.locked && items.Count>0;
         internal string Active=>shelf.locked?"只读":
             shelf.active==PlanShelf80.Recommended?(systemItems==null?"无预设":"系统推荐"):

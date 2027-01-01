@@ -33,8 +33,8 @@ namespace AshLan
             sideName??=TerminalText(12,Color.white,true);
             var screen=new Rect(0,0,width,height);
             var safe=MobileSafe(screen);
-            if(!inRoom && !editingSeat && (hallPage==HallPage.Home || hallPage==HallPage.Terminal))HallBackdrop(screen);
-            else CityBackdrop(screen);
+            if(inRoom && draftView!=null || !inRoom && PickOpen)DeployFill(screen,PickBase);
+            else HallBackdrop(screen);
             var original=GUI.matrix;
             bool enabled=GUI.enabled;
             float fit=Mathf.Min(1,safe.width/774,safe.height/457);
@@ -167,27 +167,31 @@ namespace AshLan
         {
             float w=(area.width-12)*.5f,h=area.height;
             GUI.BeginGroup(new Rect(area.x,area.y,w,h));
-            SkySurface(new Rect(0,0,w,h));
+            DeployFill(new Rect(0,0,w,h),FixedLineup?HallInk:HallPaper);
             OptionHeading(new Rect(0,0,w,34),FixedLineup?"固定阵容  ·  AI 补位":"阵营与规则","");
             if(DeckTab(new Rect(w-127,2,125,30),FixedLineup?"退出固定阵容":"5v5 固定阵容",FixedLineup))SwitchLineup();
             if(FixedLineup)DrawScrimSeats(w,h);
             else
             {
-                GUI.Label(new Rect(13,41,w-26,22),"出战阵营",depFine);
+                SkyText(new Rect(13,41,w-26,22),"出战阵营",13,HallInk,LeftText);
                 DrawTeamSwitch(new Rect(13,65,w-26,33));
-                GUI.Label(new Rect(13,107,w-26,22),"作战模式",depFine);
+                SkyText(new Rect(13,107,w-26,22),"作战模式",13,HallInk,LeftText);
                 DrawModes(new Rect(13,131,w-23,33),false);
                 string help=options.hexMode?"5v5 单机演习，开局和每三分钟选择一次强化。":options.draft?"双方轮流禁用与选取干员，最后确认携带技能。":
                     options.training?"在战术面板调整等级、源石锭和冷却，练习技能与连招。":"手动选择出战干员，其余席位由 AI 补齐。";
-                GUI.Label(new Rect(14,169,w-28,h-291),help,depText);
+                var helpRect=new Rect(14,169,w-28,h-291);
+                SkyText(helpRect,help,Mathf.Clamp((int)(helpRect.width/Mathf.Max(1,help.Length)),10,14),HallGray,LeftText,false);
                 var picked=new Rect(13,h-119,w-26,65);
                 OperatorBanner(picked,RosterHero(options.hero),"当前出战");
-                if(RuleSwitch(new Rect(12,h-49,w-24,40),"录制本地对局与房主视角",options.record))ToggleRecording();
+                var record=new Rect(12,h-49,w-24,40);
+                if(HallHit(record))ruleRecording=!ruleRecording;
+                SkyText(record,"录制本地对局与房主视角",13,HallInk,LeftText);
+                DrawSwitch(new Rect(record.xMax-64,record.y+7,62,26),ruleRecording);
             }
             GUI.EndGroup();
             var catalog=frontCatalog;
             float right=area.xMax-w;
-            SkySurface(new Rect(right,area.y,w,h));
+            HallPanel(new Rect(right,area.y,w,h),true);
             OptionHeading(new Rect(right,area.y,w,34),"作战区域","");
 #if UNITY_STANDALONE_WIN
             if(DeckTab(new Rect(right+w-180,area.y+2,176,30),"单挑外观  ·  "+DuelArt220.Title(DuelArt220.Choice)+"  ›"))
@@ -232,7 +236,7 @@ namespace AshLan
         {
             DeployFill(new Rect(0,0,width,height),new Color(0,0,0,.58f));
             var box=new Rect(width*.5f-301,height*.5f-157,602,314);
-            DeployFill(box,Card);
+            DeployFill(box,HallInk);
             OptionHeading(new Rect(box.x,box.y,box.width,41),"干员试炼","机关直道    /    1 v 1");
             var back=new Rect(box.xMax-120,box.yMax-48,105,35);
             if(DeployButton(back,"返回") || MenuEscape())
@@ -253,7 +257,7 @@ namespace AshLan
                 var action=new Rect(panel.x,panel.yMax+5,panel.width,42);
                 bool enabled=GUI.enabled;
                 GUI.enabled=enabled && !excluded;
-                if(SkyCommand(action,excluded?"请先更换出战干员":"挑战"+hero.name,hero.unavailable))
+                if(HallButton(action,excluded?"请先更换出战干员":"挑战"+hero.name,hero.unavailable?HallOrange:HallBlue,Color.white,16))
                 {
                     trialPrompt=false;
                     inspectedHero=null;
@@ -275,9 +279,9 @@ namespace AshLan
             if(collection || rules)
             {
                 string summary=collection?"当前出战   "+RosterHero(options.hero)?.name:GameSummary();
-                SkyText(new Rect(left.x+5,left.y,left.width*.53f,left.height),summary,14,Ivory,LeftText);
+                SkyText(new Rect(left.x+5,left.y,left.width*.53f,left.height),summary,14,HallInk,LeftText);
                 var swap=new Rect(left.xMax-left.width*.45f,r.y,left.width*.45f,r.height);
-                if(DeployButton(swap,collection?(albumDetails?"查看立绘":"查看详情"):"更换玩法"))
+                if(HallButton(swap,collection?(albumDetails?"查看立绘":"查看详情"):"更换玩法",HallLine,HallInk,14))
                 {
                     if(collection)albumDetails=!albumDetails;
                     else if(hallParents.Count!=0 && hallParents.Peek()==HallPage.Modes)PreviousPage();
@@ -305,6 +309,7 @@ namespace AshLan
                 if(back)
                 {
                     inspectedHero=null;
+                    pickDetails=false;
                     profileForm=profileSkill=profileSection=0;
                     dossierScroll=Vector2.zero;
                     return;
@@ -323,7 +328,13 @@ namespace AshLan
                 }
                 return;
             }
-            if(DeployButton(secondary,"干员试炼"))
+            if(rules && HallButton(secondary,"保存规则",HallInk,Color.white,14))
+            {
+                FinishRules(true);
+                PreviousPage();
+                return;
+            }
+            if(!rules && DeployButton(secondary,"干员试炼"))
             {
                 GUI.FocusControl(null);
                 media?.StopSelection();
@@ -332,12 +343,14 @@ namespace AshLan
             }
             string text=collection?"确认出战":options.draft?"开始禁选":FixedLineup?"开始演习":
                 rules?"选择干员":options.hexMode?"开始海克斯":options.training?"开始训练":"开始对战";
-            if(!SkyCommand(primary,text))return;
+            if(!HallButton(primary,text+"   ›",HallOrange,Color.white,16))return;
+            if(rules)FinishRules(true);
             if(collection)
             {
                 if(profile==null || profile.unavailable)return;
                 if(options.hero!=profile.id)options.scrim=null;
                 options.hero=profile.id;
+                previewHero=null;
                 SaveSelection();
                 PreviousPage();
             }

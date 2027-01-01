@@ -42,14 +42,14 @@ namespace AshLan
             if(portrait!=null)GUI.DrawTexture(photo,portrait,ScaleMode.ScaleAndCrop);
             float shade=Mathf.Min(photo.height*.5f,107);
             Fade(new Rect(photo.x,photo.yMax-shade,photo.width,shade),Opacity(Ink,.93f),true);
-            DeployFill(detail,hot?GiltOver:current?Gilt:Chalk);
+            DeployFill(detail,hot?Color.white:current?new Color32(203,239,250,255):HallPaper);
             float x=detail.x+13;
             if(tag!=null)
                 SkyText(new Rect(x,photo.yMax-35,photo.width-24,26),tag,14,Ivory,LeftText,shadow:true);
             if(current)
             {
                 var mark=new Rect(photo.xMax-57,photo.y,57,23);
-                SlopedFill(mark,6,Gilt);
+                SlopedFill(mark,6,HallCyan);
                 DrawMark(SkySquare(new Vector2(mark.x+16,mark.center.y),13),Mark.Check,Ink);
                 SkyText(new Rect(mark.x+25,mark.y,29,mark.height),"当前",11,Ink);
             }
@@ -57,12 +57,14 @@ namespace AshLan
             TerminalArrow(new Vector2(detail.xMax-17,detail.y+detail.height*.32f),Ink,4);
             int size=Mathf.Min(12,Mathf.FloorToInt((detail.width-21)/note.Length));
             SkyText(new Rect(x,detail.y+detail.height*.51f,detail.width-19,detail.height*.34f),note,size,Paper,LeftText,false);
-            if(hot || current)Glass(card,hot?GiltOver:Gilt,0,1.5f);
+            if(hot || current)Glass(card,HallBlue,0,2);
             return hit;
         }
 
         void SelectArena(int id)
         {
+            if(id==1)BeginRules();
+            else pickSnapshot=new RuleSnapshot(options);
             options.scrim=null;
             options.map=id==2?"prts-duel149h":"sanctuary-forest-185";
             SelectMode(id==1?1:id==3?2:id==4?3:0);
@@ -87,9 +89,10 @@ namespace AshLan
                 var hex=new Rect(side.xMax+12,footer.y,Mathf.Min(180,footer.xMax-side.xMax-355),footer.height);
                 if(DeployButton(hex,"海克斯  5v5",selected:current==4)){SelectArena(4);return;}
             }
-            else SkyText(new Rect(side.xMax+14,footer.y,footer.width-570,footer.height),"出战阵营",12,Muted,LeftText);
+            else SkyText(new Rect(side.xMax+14,footer.y,footer.width-570,footer.height),"出战阵营",12,HallInk,LeftText);
             if(DeployButton(new Rect(footer.xMax-332,footer.y,150,footer.height),"固定阵容"))
             {
+                BeginRules();
                 if(!FixedLineup)SwitchLineup();
                 Navigate(HallPage.Rules);
             }

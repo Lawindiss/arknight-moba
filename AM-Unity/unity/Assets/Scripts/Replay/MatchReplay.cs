@@ -131,14 +131,14 @@ namespace AshLan
         void DrawReplayLibrary(float width,float height)
         {
             DeploymentStyles();
-            CityBackdrop(new Rect(0,0,width,height));
+            BoardBackdrop(new Rect(0,0,width,height));
             float w=Mathf.Min(width-20,822);
             var panel=new Rect((width-w)*.5f,16,w,height-32);
-            SkySurface(panel);
+            HallPanel(panel);
             var banner=new Rect(panel.x+1,panel.y+1,w-2,47);
-            DeployFill(banner,HeaderBlue);
+            DeployFill(banner,HallInk);
             HallIcon(new Rect(panel.x+9,panel.y+4,38,38),4);
-            SkyText(new Rect(panel.x+55,panel.y,w-375,46),"对局回放   ·   "+records.Length+" 场",17,Ivory,LeftText);
+            SkyText(new Rect(panel.x+55,panel.y,w-375,46),"本机录像库   ·   "+records.Length+" 场",17,Ivory,LeftText);
             if(RuleSwitch(new Rect(panel.xMax-307,panel.y+5,160,36),"录制后续对局",options.record))ToggleRecording();
             if(DeployButton(new Rect(panel.xMax-127,panel.y+6,120,34),"返回大厅") || MenuEscape())
             {
@@ -149,10 +149,10 @@ namespace AshLan
             if(records.Length==0)
             {
                 DrawMark(SkySquare(panel.center-Vector2.up*40,64),Mark.Replay,Muted);
-                SkyText(new Rect(panel.x,panel.center.y+20,w,32),"暂无本机录像",19,Ivory);
+                SkyText(new Rect(panel.x,panel.center.y+20,w,32),options.record?"暂无本机录像":"尚未启用录像",19,HallInk);
                 SkyText(new Rect(panel.x,panel.center.y+59,w,24),options.record?
                     "录制已开启。本地对局或房主对局结束后，可在此回放。":
-                    "打开右上角的录制开关，下次对局结束后即可在此回放。",13,Muted,bold:false);
+                    "打开右上角的录制开关，下次对局结束后即可在此回放。",13,HallGray,bold:false);
                 return;
             }
             const float row=55;
@@ -167,16 +167,16 @@ namespace AshLan
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none)) {LoadReplay(records[i]);break;}
                 if(Event.current.type!=EventType.Repaint)continue;
                 bool hover=!TouchInterface && r.Contains(Event.current.mousePosition);
-                Glass(r,hover?CoolSelection:Paper,4);
-                GUI.Label(new Rect(0,r.y,54,r.height),(i+1).ToString("00"),terminalCenter);
+                DeployFill(r,hover?new Color32(191,229,241,255):HallLine);
+                SkyText(new Rect(0,r.y,54,r.height),(i+1).ToString("00"),14,HallBlue);
                 string name=Path.GetFileName(records[i]);
                 string title=name;
                 if(name.Length>=15 && DateTime.TryParseExact(name.Substring(0,15),"yyyyMMdd-HHmmss",
                     System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.AssumeUniversal,out var start))
                     title=start.ToLocalTime().ToString("yyyy-MM-dd    HH:mm:ss");
-                GUI.Label(new Rect(59,r.y+3,r.width-190,24),title,depHeading);
+                SkyText(new Rect(59,r.y+3,r.width-190,24),title,15,HallInk,LeftText);
                 string subtitle=name==title?"本机录像":"录像编号   "+name.Substring(name.LastIndexOf('-')+1);
-                GUI.Label(new Rect(59,r.y+25,r.width-190,20),subtitle,depFine);
+                SkyText(new Rect(59,r.y+25,r.width-190,20),subtitle,12,HallGray,LeftText,false);
                 var play=new Rect(r.xMax-101,r.y+8,91,r.height-16);
                 Glass(play,hover?Ink:CoolSelection,4);
                 GUI.Label(play,"播放",depActive);

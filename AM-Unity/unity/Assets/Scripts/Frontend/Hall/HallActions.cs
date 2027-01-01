@@ -22,35 +22,56 @@ namespace AshLan
             return sheet!=null?sheet:PortraitOf(hero);
         }
 
+        void BoardBackdrop(Rect screen)
+        {
+            if(Event.current.type!=EventType.Repaint)return;
+            if(boardCity==null)boardCity=Resources.Load<Texture2D>(HallArt+"Board");
+            if(boardCity!=null)GUI.DrawTexture(screen,boardCity,ScaleMode.ScaleAndCrop);
+            else DeployFill(screen,HallLine);
+        }
+
         void DrawPoster(Rect screen,Texture2D texture)
         {
             if(Event.current.type!=EventType.Repaint)return;
-            float w=screen.width,h=screen.height;
+            if(hallCity==null)hallCity=Resources.Load<Texture2D>(HallArt+"City");
+            if(hallShade==null)hallShade=Resources.Load<Texture2D>(HallArt+"Shade");
+            GUI.DrawTexture(screen,hallCity,ScaleMode.ScaleAndCrop);
             var safe=MobileSafe(screen);
-            if(safe.width<=0 || safe.height<=0)return;
-            float tilt=safe.width*.135f/safe.height;
-            float cut=safe.x+safe.width*.429f-(h-safe.yMax)*tilt;
-            float slope=h*tilt;
-            float end=cut+slope;
-            var cover=new Rect(0,0,end,h);
-            DeployFill(screen,new Color32(63,76,91,255));
-            Fade(screen,new Color32(158,173,183,192),true,true);
             if(texture!=null)
             {
-                // Keep a face near its native centre even when a very wide
-                // screen crops the top and bottom of the square portrait.
-                float aspect=end*texture.height/(h*texture.width);
-                float u=.56f*Mathf.Min(1,aspect),v=.56f*Mathf.Min(1,1/aspect);
-                float x=Mathf.Clamp(.48f-u*.5f,0,1-u);
-                float y=Mathf.Clamp(.603f-v*.596f,0,1-v);
-                GUI.DrawTextureWithTexCoords(cover,texture,new Rect(x,y,u,v));
+                bool chen=texture==titlePortrait;
+                bool compact=!chen && texture!=firstPortrait && texture!=activeCover;
+                float w=screen.width,h=screen.height;
+                float size=Mathf.Min(safe.width,safe.height*1.92f);
+                float width=size*(chen?1.32f:compact?.67f:.98f);
+                float height=width*texture.height/texture.width;
+                float center=safe.x+safe.width*.338f;
+                float x=center-width*(chen?.48f:.5f);
+                float y=h*(chen?.365f:.42f)-height*(chen?.4f:.42f);
+                if(compact)
+                {
+                    width=Mathf.Min(w*.73f,h*1.32f);
+                    height=h;
+                    x=0;y=0;
+                }
+                if(texture==firstPortrait)x-=width*.145f;
+                var poster=new Rect(x,y,width,height);
+                if(!chen && HallEffects())
+                {
+                    var uv=new Rect(0,0,1,1);
+                    if(compact)
+                    {
+                        float aspect=width*texture.height/(height*texture.width);
+                        uv.width=Mathf.Min(1,aspect);
+                        uv.height=Mathf.Min(1,1/aspect);
+                        uv.center=new Vector2(.5f,.5f);
+                    }
+                    hallSurface.SetVector("_Region",new Vector4(uv.x+.58f*uv.width,uv.xMax,0,0));
+                    HallSurface(poster,texture,uv,0);
+                }
+                else GUI.DrawTexture(poster,texture,ScaleMode.ScaleAndCrop);
             }
-            Fade(new Rect(0,h*.8f,end,h*.2f),Opacity(Ink,.43f),true);
-            SlopedFill(new Rect(cut-12,0,w-cut+12,h),slope,Opacity(Chalk,.42f));
-            SlopedFill(new Rect(cut,0,w-cut,h),slope,Graphite);
-            var line=new Vector2(slope,-h);
-            var origin=new Vector2(cut,h)+line*.64f;
-            TerminalLine(origin,origin+line*.18f,3,Gilt);
+            GUI.DrawTexture(screen,hallShade);
         }
     }
 }

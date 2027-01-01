@@ -6,9 +6,7 @@ namespace AshLan
     public sealed partial class LanClient
     {
         readonly string[] stagedSpells=new string[2];
-        int loadoutItem,loadoutSlot;
-        Vector2 loadoutScroll;
-        readonly GUIContent loadoutDescription=new GUIContent();
+        int loadoutSlot;
 
         void LoadSelection()
         {
@@ -22,19 +20,21 @@ namespace AshLan
             if(Array.Find(frontCatalog.heroes,h=>h.id==AvatarId && !h.unavailable)==null)avatarChoice="";
         }
 
-        void SaveSelection()
+        void SaveSelection(bool spells=false)
         {
-            PlayerPrefs.SetString(HallPref("hero"),options.hero);
-            PlayerPrefs.SetString(HallPref("first"),options.summons[0]);
-            PlayerPrefs.SetString(HallPref("second"),options.summons[1]);
+            if(spells)
+            {
+                PlayerPrefs.SetString(HallPref("first"),options.summons[0]);
+                PlayerPrefs.SetString(HallPref("second"),options.summons[1]);
+            }
+            else PlayerPrefs.SetString(HallPref("hero"),options.hero);
             PlayerPrefs.Save();
         }
 
         void PrepareLoadout()
         {
             Array.Copy(options.summons,stagedSpells,2);
-            loadoutItem=loadoutSlot=0;
-            loadoutScroll=Vector2.zero;
+            loadoutSlot=0;
         }
 
         void SpellIcon(Rect r,int index)
@@ -44,137 +44,122 @@ namespace AshLan
             if(icon!=null)GUI.DrawTexture(r,icon,ScaleMode.ScaleToFit);
         }
 
-        void DrawLoadoutDescription(Rect area,string description)
+        static Rect SpellPanel(Rect area)
         {
-            if(loadoutDescription.text!=description)
-            {
-                loadoutDescription.text=description;
-                loadoutScroll=Vector2.zero;
-            }
-            float height=depText.CalcHeight(loadoutDescription,area.width-9);
-            if(height<=area.height)
-            {
-                area.height=height;
-                GUI.Label(area,loadoutDescription,depText);
-                return;
-            }
-            var view=DeckScrollTrack(area,height,ref loadoutScroll,4);
-            var e=Event.current;
-            if(e.type==EventType.ScrollWheel && area.Contains(e.mousePosition) && GUI.enabled)
-            {
-                loadoutScroll.y=Mathf.Clamp(loadoutScroll.y+e.delta.y*16,0,height-view.height);
-                e.Use();
-            }
-            if(e.type!=EventType.Repaint)return;
-            GUI.BeginGroup(view);
-            GUI.Label(new Rect(0,-loadoutScroll.y,view.width,height),loadoutDescription,depText);
-            GUI.EndGroup();
+            float left=area.width*.264f,right=area.width*.282f;
+            return new Rect(area.x+left+11,area.y,area.width-left-right-22,area.height);
         }
 
         void DrawLoadout(Rect area,Rect footer)
         {
             var hero=RosterHero(options.hero);
-            float width=area.width*.38f;
-            var left=new Rect(area.x,area.y,width,area.height);
-            var right=new Rect(left.xMax+10,area.y,area.width-width-10,area.height);
-            SkySurface(left);
-            float top=Mathf.Clamp(left.height*.41f,118,191);
-            OperatorBanner(new Rect(left.x+1,left.y+1,width-2,top),hero,"出战干员");
-            var edit=new Rect(left.xMax-93,left.y+9,85,30);
-            if(DeployButton(edit,"更换干员")){Navigate(HallPage.Operators);return;}
-            float x=left.x+12,y=left.y+top+9,w=width-24;
-            SkyText(new Rect(x,y,w,25),"推荐装备",14,Gilt,LeftText);
-            SkyText(new Rect(x,y,w,25),"点击查看",11,Muted,RightText,false);
-            if(hero?.build?.Length>0)
+            var middle=SpellPanel(area);
+            var portrait=new Rect(area.x,area.y,middle.x-area.x-11,area.height);
+            var gear=new Rect(middle.xMax+11,area.y,area.xMax-middle.xMax-11,area.height);
+            HallPanel(portrait,true);
+            HallPanel(middle);
+            HallPanel(gear);
+            if(hero!=null)
             {
-                loadoutItem=Mathf.Clamp(loadoutItem,0,hero.build.Length-1);
-                float step=Mathf.Min(49,w/hero.build.Length);
-                float start=left.center.x-hero.build.Length*step*.5f;
-                for(int i=0;i<hero.build.Length;i++)
-                {
-                    var cell=new Rect(start+i*step,y+31,step-2,step-2);
-                    if(GUI.Button(cell,GUIContent.none,GUIStyle.none))loadoutItem=i;
-                    if(Event.current.type!=EventType.Repaint)continue;
-                    var icon=media.Icon(hero.build[i]);
-                    if(icon!=null)GUI.DrawTexture(InsetBox(cell,2),icon,ScaleMode.ScaleToFit);
-                    Glass(cell,i==loadoutItem?Gilt:SkyOver(cell)?Frost:Bevel,2,1);
-                }
-                y+=step+38;
-                var item=Array.Find(frontCatalog.items,i=>i.id==hero.build[loadoutItem]);
-                if(item!=null)
-                {
-                    SkyText(new Rect(x,y,w,23),item.name,13,Ivory,LeftText);
-                    SkyText(new Rect(x,y,w,23),item.cost+" 源石锭",12,Gilt,RightText);
-                    var desc=new Rect(x,y+26,w,left.yMax-y-33);
-                    DrawLoadoutDescription(desc,item.desc??"");
-                }
+                var image=HallPortrait(hero);
+                if(image!=null)GUI.DrawTexture(portrait,image,ScaleMode.ScaleAndCrop);
+                Fade(new Rect(portrait.x,portrait.yMax-139,portrait.width,139),Opacity(HallInk,.99f),true);
+                SkyText(new Rect(portrait.x+15,portrait.yMax-85,portrait.width-30,40),hero.LobbyName,
+                    Mathf.Min(25,(int)(portrait.width-30)/Mathf.Max(1,hero.LobbyName.Length)),Color.white,LeftText,shadow:true);
+                SkyText(new Rect(portrait.x+15,portrait.yMax-48,portrait.width-30,32),hero.role,13,HallCyan,LeftText,false,true);
             }
-            SkySurface(right);
-            x=right.x+18;w=right.width-36;
-            float row=Mathf.Min(64,right.height*.175f);
-            y=right.y+10;
-            SkyText(new Rect(x,y,w,22),"携带技能",15,Gilt,LeftText);
-            SkyText(new Rect(x,y,w,22),"选择槽位后更换技能",11,Muted,RightText,false);
-            y+=29;
+            if(HallButton(new Rect(portrait.xMax-101,portrait.y+10,91,34),"更换干员",HallInk,Color.white,14))
+            {Navigate(HallPage.Operators);return;}
+
+            float x=middle.x+14,w=middle.width-28,y=middle.y+9;
+            SkyText(new Rect(x,y,w,32),"携带技能",17,HallInk,LeftText);
+            SkyText(new Rect(x,y,w,32),"选中槽位后更换",12,HallGray,RightText,false);
+            y+=42;
+            float row=Mathf.Clamp(middle.height*.15f,42,69);
             string keys=TouchInterface?"12":SummonKeys;
             for(int i=0;i<2;i++)
             {
-                var cell=new Rect(x+i*(w+8)*.5f,y,(w-8)*.5f,row);
-                if(GUI.Button(cell,GUIContent.none,GUIStyle.none))loadoutSlot=i;
+                var cell=new Rect(x+i*(w+6)*.5f,y,(w-6)*.5f,row);
+                if(HallHit(cell))loadoutSlot=i;
                 bool active=i==loadoutSlot;
-                DeployFill(cell,active?WarmSelection:SkyOver(cell)?Paper:HeaderBlue);
-                DeployFill(new Rect(cell.x,cell.y,3,row),active?Gilt:Frost);
-                float size=Mathf.Min(43,row-10);
-                var icon=new Rect(cell.x+10,cell.center.y-size*.5f,size,size);
+                DeployFill(cell,active?CoolSelection:HallLine);
+                float size=Mathf.Min(43,row-12);
+                var icon=new Rect(cell.x+8,cell.center.y-size*.5f,size,size);
                 SpellIcon(icon,Array.IndexOf(summonerIds,stagedSpells[i]));
-                string slot=TouchInterface?"槽位 "+(i+1):keys[i].ToString();
-                SkyText(new Rect(icon.xMax+10,cell.y,cell.width-size-23,row),slot+"    "+SpellLabel(stagedSpells[i]),15,
-                    active?Gilt:Body,LeftText);
+                SkyText(new Rect(icon.xMax+7,cell.y,cell.width-size-16,row),keys[i]+"   "+SpellLabel(stagedSpells[i]),14,
+                    active?Color.white:HallInk,LeftText);
             }
             y+=row+13;
-            float stepY=Mathf.Min((right.yMax-y-47)*.5f,101),stepX=(w+5)*.25f;
+            float sy=Mathf.Min((middle.yMax-y-65)*.5f,120),sx=(w+6)*.25f;
             for(int i=0;i<summonerIds.Length;i++)
             {
                 var id=summonerIds[i];
-                var cell=new Rect(x+i%4*stepX,y+i/4*stepY,stepX-5,stepY-5);
-                if(GUI.Button(cell,GUIContent.none,GUIStyle.none))SetSupport(stagedSpells,id,loadoutSlot);
-                bool active=stagedSpells[loadoutSlot]==id;
-                bool taken=stagedSpells[1-loadoutSlot]==id;
-                DeployFill(cell,active?WarmSelection:SkyOver(cell)?HeaderBlue:Opacity(Ink,.54f));
-                Glass(cell,active?Gilt:taken?Frost:DockLine,2,1);
-                float size=Mathf.Min(46,cell.height-28);
-                SpellIcon(SkySquare(cell.center-Vector2.up*8,size),i);
-                SkyText(new Rect(cell.x,cell.yMax-24,cell.width,24),SupportNames[i],12,active?Gilt:Body);
-                if(taken || active)
+                var cell=new Rect(x+i%4*sx,y+i/4*sy,sx-6,sy-6);
+                if(HallHit(cell))SetSupport(stagedSpells,id,loadoutSlot);
+                bool active=stagedSpells[loadoutSlot]==id,other=stagedSpells[1-loadoutSlot]==id;
+                DeployFill(cell,active?CoolSelection:SkyOver(cell)?HallLine:new Color32(227,234,239,255));
+                if(active || other)Glass(cell,HallBlue,0,2);
+                SpellIcon(SkySquare(cell.center-Vector2.up*9,Mathf.Min(57,cell.height-31)),i);
+                SkyText(new Rect(cell.x,cell.yMax-25,cell.width,23),SupportNames[i],13,active?Color.white:HallInk);
+                if(active || other)
                 {
-                    var key=new Rect(cell.xMax-19,cell.y+1,18,18);
-                    DeployFill(key,active?Gilt:Frost);
-                    SkyText(key,keys[active?loadoutSlot:1-loadoutSlot].ToString(),11,Ink);
+                    var key=new Rect(cell.xMax-19,cell.y,19,18);
+                    DeployFill(key,HallBlue);
+                    SkyText(key,keys[active?loadoutSlot:1-loadoutSlot].ToString(),11,Color.white);
                 }
             }
-            SkyText(new Rect(x,y+stepY*2,w,42),Battlefield.SummonerHelp(stagedSpells[loadoutSlot]),12,Body,LeftText,false);
-            if(RuleSwitch(new Rect(footer.x+2,footer.y,183,footer.height),"自动出装",PlayerPrefs.GetInt(autoEquipPrefsKey,1)!=0))ToggleAutoBuy();
+            string help=Battlefield.SummonerHelp(stagedSpells[loadoutSlot]);
+            SkyText(new Rect(x,y+sy*2,w,38),help,Mathf.Clamp((int)(w/Mathf.Max(1,help.Length)),10,14),HallGray,LeftText,false);
+
+            x=gear.x+12;
+            w=gear.width-24;
+            SkyText(new Rect(x,gear.y+9,w,32),"推荐装备",17,HallInk,LeftText);
+            var build=hero?.recommended?.Length>0?hero.build:null;
+            int count=build?.Length??0;
+            float step=Mathf.Min(65,(gear.height-109)/Mathf.Max(1,count));
+            if(count==0)SkyText(new Rect(x,gear.y+55,w,36),"暂无推荐装备",14,HallGray);
+            for(int i=0;i<count;i++)
+            {
+                var item=Array.Find(frontCatalog.items,e=>e.id==build[i]);
+                if(item==null)continue;
+                var r=new Rect(x,gear.y+49+i*step,w,step-4);
+                if(HallHit(r))
+                {
+                    Navigate(HallPage.Equipment);
+                    FilterEquipment();
+                    equipmentDetail=item;
+                    return;
+                }
+                DeployFill(r,SkyOver(r)?HallLine:new Color32(227,234,239,255));
+                float icon=Mathf.Min(46,r.height-4);
+                EquipmentIcon(new Rect(x+3,r.center.y-icon*.5f,icon,icon),item);
+                SkyText(new Rect(x+icon+11,r.y,w-icon-26,r.height),item.name,
+                    Mathf.Clamp((int)((w-icon-23)/Mathf.Max(1,item.name.Length)),10,14),HallInk,LeftText);
+                TerminalArrow(new Vector2(r.xMax-10,r.center.y),HallGray,4);
+            }
+            var auto=new Rect(x,gear.yMax-53,w,40);
+            if(HallHit(auto))ToggleAutoBuy();
+            SkyText(auto,"自动出装",14,HallInk,LeftText);
+            DrawSwitch(new Rect(auto.xMax-62,auto.center.y-13,62,26),PlayerPrefs.GetInt(autoEquipPrefsKey,1)!=0);
+            bool changed=options.summons[0]!=stagedSpells[0] || options.summons[1]!=stagedSpells[1];
+            string summary=SpellLabel(stagedSpells[0])+"   /   "+SpellLabel(stagedSpells[1]);
+            SkyText(new Rect(footer.x,footer.y,246,39),summary+(changed?"    ·    未保存":""),15,HallInk,LeftText);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(!TouchInterface && Ready86())
             {
-                float available258=footer.width-405;
-                float plans258=Mathf.Min(171,available258*.58f);
-                if(DeployButton(new Rect(footer.x+201,footer.y,plans258,footer.height),plans258<110?"配装":"装备 / 配装"))
+                if(HallButton(new Rect(footer.xMax-496,footer.y,95,39),"版本公告",HallLine,HallInk,14))
+                    OpenBalanceBulletin258();
+                if(HallButton(new Rect(footer.xMax-394,footer.y,186,39),"编辑配装方案",HallInk,Color.white,15))
                 {
                     InitPrts();
                     if(!Open86())notice="无法读取本机配装，请检查存档目录";
                 }
-                float news258=Mathf.Min(130,available258-plans258-6);
-                if(news258>=48 && DeployButton(new Rect(footer.x+207+plans258,footer.y,news258,footer.height),news258<90?"公告":"版本公告"))
-                    OpenBalanceBulletin258();
             }
-            else
 #endif
-                SkyText(new Rect(footer.x+207,footer.y,footer.width-426,footer.height),"保存后将用于下次出战",12,Muted,LeftText,false);
-            if(SkyCommand(new Rect(footer.xMax-188,footer.y,188,footer.height),"保存备战"))
+            if(HallButton(new Rect(footer.xMax-195,footer.y,195,39),"保存备战    ›",HallOrange,Color.white,16))
             {
                 Array.Copy(stagedSpells,options.summons,2);
-                SaveSelection();
+                SaveSelection(true);
                 PreviousPage();
             }
         }

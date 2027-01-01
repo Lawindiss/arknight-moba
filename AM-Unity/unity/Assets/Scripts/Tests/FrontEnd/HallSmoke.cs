@@ -168,8 +168,8 @@ namespace AshLan
             void Page(HallPage expected)=>LobbyCheck(hallPage==expected,"expected "+expected+" got "+hallPage);
             Page(HallPage.Home);
             LobbyCheck(PortraitOf(RosterHero(options.hero))!=null && titlePortrait!=null && firstPortrait!=null,"deployed and title portraits");
-            LobbyCheck(ui.Battle.yMax<ui.Loadout.y && ui.Operators.yMax<ui.Comms.y &&
-                ui.Shop.xMax<ui.Comms.x && ui.Portrait(4).xMax<ui.Shop.x,"independent hall targets");
+            LobbyCheck(ui.Battle.yMax<ui.Loadout.y && ui.Operators.yMax<ui.Network.y &&
+                ui.Shop.xMax<ui.Network.x && ui.Portrait(4).xMax<ui.Shop.x,"independent hall targets");
             yield return HallClick(ui.Operator);
             Page(HallPage.Operators);
             yield return Back();
@@ -218,12 +218,13 @@ namespace AshLan
             // while keeping an explicitly chosen profile icon independent.
             var original="ulpian";
             string icon=AvatarId;
-            float gridX=edge+Mathf.Clamp(area.width*.365f,257,435)+13;
+            float gridX=edge+9;
+            float rosterWidth=area.width-Mathf.Clamp(area.width*.374f,268,450)-31;
             IEnumerator SetHallHero(int col)
             {
                 yield return HallClick(ui.Operator);
                 Page(HallPage.Operators);
-                yield return LobbyTap(gridX+(area.xMax-gridX)*(col+.5f)/6,area.y+73);
+                yield return LobbyTap(gridX+rosterWidth*(col+.5f)/4,area.y+73);
                 yield return LobbyTap(w-edge-78,h-32);
                 Page(HallPage.Home);
             }
@@ -288,11 +289,9 @@ namespace AshLan
             Page(HallPage.Operators);
             yield return LobbyShot("07-roster");
             var primary=options.hero;
-            float leftWidth=Mathf.Clamp(area.width*.365f,257,435);
-            float gridStart=edge+leftWidth+13;
-            yield return LobbyTap(gridStart+(area.xMax-gridStart)*.41f,area.y+73);
+            yield return LobbyTap(gridX+rosterWidth*.625f,area.y+73);
             LobbyCheck(ProfileId=="eyja" && options.hero==primary,"browsing changed active operator");
-            yield return LobbyTap(edge+leftWidth*.5f,area.center.y);
+            yield return LobbyTap(area.xMax-127,area.center.y);
             LobbyCheck(albumDetails,"collection detail");
             yield return LobbyShot("07b-profile");
             yield return OpenSettings();
@@ -305,10 +304,11 @@ namespace AshLan
             yield return HallClick(ui.Loadout);
             Page(HallPage.Loadout);
             yield return LobbyShot("08-loadout");
-            float left=edge+area.width*.38f+10;
-            float stepX=(area.xMax-left-31)*.25f;
-            float skillTop=area.y+52+Mathf.Min(64,area.height*.175f);
-            yield return LobbyTap(left+18+1.5f*stepX,skillTop+39);
+            var panel=SpellPanel(area);
+            float left=panel.x+14;
+            float stepX=(panel.width-22)*.25f;
+            float skillTop=area.y+64+Mathf.Clamp(panel.height*.15f,42,69);
+            yield return LobbyTap(left+1.5f*stepX,skillTop+36);
             LobbyCheck(stagedSpells[0]=="ignite" && stagedSpells[1]=="flash" &&
                 options.summons[0]=="flash","swap without committing");
             yield return OpenSettings();
@@ -316,7 +316,7 @@ namespace AshLan
             yield return Escape();
             Page(HallPage.Loadout);
             LobbyCheck(stagedSpells[0]=="ignite","loadout lost returning from settings");
-            yield return LobbyTap(edge+area.width*.38f-51,area.y+24);
+            yield return LobbyTap(panel.x-65,area.y+24);
             Page(HallPage.Operators);
             yield return Back();
             Page(HallPage.Loadout);
@@ -325,7 +325,7 @@ namespace AshLan
             Page(HallPage.Home);
             LobbyCheck(options.summons[0]=="ignite" && PlayerPrefs.GetString(HallPref("second"))=="flash","save loadout");
             yield return HallClick(ui.Loadout);
-            yield return LobbyTap(left+18+.5f*stepX,skillTop+39);
+            yield return LobbyTap(left+.5f*stepX,skillTop+36);
             yield return LobbyTap(w-edge-90,h-32);
             LobbyCheck(options.summons[0]=="flash","restore loadout");
             yield return HallClick(ui.Battle);
@@ -339,6 +339,7 @@ namespace AshLan
             yield return LobbyShot("10-practice");
             yield return Back();
             yield return HallClick(ui.Mode(0));
+            yield return HallClick(ui.Launch);
             yield return DialogClick(654,553);
             Page(HallPage.Squad);
             yield return LobbyShot("11-squad");

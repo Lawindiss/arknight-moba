@@ -112,13 +112,15 @@ namespace AshLan
         {
             if(internetSetup)
             {
-                if(!RoomTunnel.Valid(invite))return RoomCodeHint(invite,false);
-                return invite[0]=='9' && !RoomTunnel.HasRelay?RoomTunnel.MissingRelay:null;
+                string digits=CleanRoomCode(invite);
+                if(!RoomTunnel.Valid(digits))return RoomCodeHint(digits,false);
+                return digits[0]=='9' && !RoomTunnel.HasRelay?RoomTunnel.MissingRelay:null;
             }
             if(webSetup)
             {
                 if(!WebEndpoint(server,out _))return "请填写服务器地址";
-                if(!WebRoomCode(code))return RoomCodeHint(code,true);
+                string digits=CleanRoomCode(code);
+                if(!WebRoomCode(digits))return RoomCodeHint(digits,true);
                 return null;
             }
             return LanHost(lanAddress,out _)?null:"请填写房主 IP 或主机名";
@@ -134,6 +136,7 @@ namespace AshLan
             {
                 if(!WebEndpoint(server,out string url)){notice="请填写有效的服务器地址";return;}
                 server=url;
+                if(!create)code=CleanRoomCode(code);
                 creatingWeb=create;
                 options.scrim=null;
                 StartCoroutine(Enter(create));
@@ -142,7 +145,7 @@ namespace AshLan
             if(!create)
             {
                 if(!internetSetup)LanHost(lanAddress,out hostAddress);
-                OpenRoom(false,internetCode:internetSetup?invite:null);
+                OpenRoom(false,internetCode:internetSetup?CleanRoomCode(invite):null);
                 return;
             }
             bool fixedRoom=preferDomestic && RoomTunnel.CanHostDomestic;
@@ -181,7 +184,7 @@ namespace AshLan
             notice="";
         }
 
-        string PastedField(Rect r,string value,string name,string placeholder,bool numbers)
+        string PastedField(Rect r,string value,string name,string placeholder)
         {
             bool terminal=hallDialog==HallDialog.Network;
             var input=new Rect(r.x,r.y,r.width-(terminal?100:62),r.height);
@@ -222,7 +225,8 @@ namespace AshLan
                 if(terminal)SkyText(InsetHorizontal(input,14),placeholder,19,HallGray,LeftText,false);
                 else GUI.Label(new Rect(r.x+8,r.y,input.width-15,r.height),placeholder,depFine);
             }
-            return numbers?CleanRoomCode(value):value;
+            // Keep rejected input editable. Normalize only for validation and dispatch.
+            return value;
         }
 
         void DrawNetworkSetup(Rect area,Rect footer)
@@ -236,10 +240,10 @@ namespace AshLan
             var right=new Rect(area.x+step*3+10,area.y,area.width-step*3-10,33);
             if(webSetup)
             {
-                GUI.Label(new Rect(right.x,right.y,75,33),"服务器地址",depHeading);
-                server=PastedField(new Rect(right.x+79,right.y,right.width-79,33),server,"room-server","IP 或域名与端口",false);
+                SkyText(new Rect(right.x,right.y,75,33),"服务器地址",13,HallInk,LeftText);
+                server=PastedField(new Rect(right.x+79,right.y,right.width-79,33),server,"room-server","IP 或域名与端口");
             }
-            else GUI.Label(right,internetSetup?"粘贴房号、IP 或网页邀请，自动识别连接方式。":"双方连接同一局域网，加入时填写房主 IP。",depFine);
+            else SkyText(right,internetSetup?"粘贴房号、IP 或网页邀请，自动识别连接方式。":"双方连接同一局域网，加入时填写房主 IP。",12,HallGray,LeftText,false);
             float join=Mathf.Clamp(area.width*.418f,293,515);
             var left=new Rect(area.x,area.y+42,join,area.height-42);
             var host=new Rect(left.xMax+10,left.y,area.width-join-10,left.height);
@@ -270,23 +274,27 @@ namespace AshLan
             if(DeployButton(edit,"调整出战配置"))BeginSeatEdit();
         }
 
+        GUIStyle joinDescription;
+        GUIStyle JoinDescription=>joinDescription??=DeployStyle(13,HallGray);
+
         bool DrawJoinPanel(Rect area)
         {
             float x=area.x+15,y=area.y+44,w=area.width-30;
-            DeployFill(area,Card);
+            HallPanel(area);
             string field=internetSetup?"internet-code":webSetup?"room-code":"room-host";
             bool submit=GUI.enabled && GUI.GetNameOfFocusedControl()==field && Event.current.type==EventType.KeyDown &&
                 (Event.current.keyCode==KeyCode.Return || Event.current.keyCode==KeyCode.KeypadEnter);
             if(submit)Event.current.Use();
-            GUI.Label(new Rect(x,y,w,25),internetSetup?"公网房间号":webSetup?"6 位网页房间号":"房主地址",depHeading);
+            SkyText(new Rect(x,y,w,25),internetSetup?"公网房间号":webSetup?"6 位网页房间号":"房主地址",14,HallInk,LeftText);
             var input=new Rect(x,y+29,w,38);
-            if(internetSetup)invite=PastedField(input,invite,field,"粘贴房号（8 或 14 位）",true);
-            else if(webSetup)code=PastedField(input,code,field,"输入或粘贴 6 位数字",true);
-            else lanAddress=PastedField(input,lanAddress,field,"IP、主机名或 IP:端口",false);
+            if(internetSetup)invite=PastedField(input,invite,field,"粘贴房号（8 或 14 位）");
+            else if(webSetup)code=PastedField(input,code,field,"输入或粘贴 6 位数字");
+            else lanAddress=PastedField(input,lanAddress,field,"IP、主机名或 IP:端口");
             string hint=JoinHint();
             // Show recognition beside the form. Android's system input panel
             // can cover a notice near the bottom, and edits can invalidate it.
-            string review=hint!=null?"":webSetup?"请核对服务器地址":internetSetup?(invite[0]=='9'?"国内中继":invite[0]=='8'?"个人国内中继":"普通中继"):"请核对房主地址";
+            string digits=internetSetup?CleanRoomCode(invite):"";
+            string review=hint!=null?"":webSetup?"请核对服务器地址":internetSetup?(digits[0]=='9'?"国内中继":digits[0]=='8'?"个人国内中继":"普通中继"):"请核对房主地址";
             OptionHeading(new Rect(area.x,area.y,area.width,34),"加入房间",review);
             string current=internetSetup?invite:webSetup?code:lanAddress;
             if(current.Length!=0)
@@ -298,29 +306,32 @@ namespace AshLan
             var primary=new Rect(x,y+79,w,40);
             var wasEnabled=GUI.enabled;
             GUI.enabled=wasEnabled && hint==null;
-            bool join=SkyCommand(primary,busy && !creatingWeb?"正在加入…":"加入房间");
+            bool join=HallButton(primary,busy && !creatingWeb?"正在加入…":"加入房间",hint==null?HallOrange:HallLine,hint==null?Color.white:HallGray,16);
             GUI.enabled=wasEnabled;
             if(join || submit)ConnectRoom(false);
             float info=y+134;
-            DeployFill(new Rect(x,info,w,1),Line);
+            DeployFill(new Rect(x,info,w,1),HallLine);
             if(internetSetup)
             {
-                if(RuleSwitch(new Rect(x,info+4,w,37),"尝试 UDP 直连",tryDirect))tryDirect=!tryDirect;
+                var direct=new Rect(x,info+4,w,37);
+                if(HallHit(direct))tryDirect=!tryDirect;
+                SkyText(direct,"尝试 UDP 直连",14,HallInk,LeftText);
+                DrawSwitch(new Rect(direct.xMax-62,direct.y+5,62,26),tryDirect);
                 GUI.Label(new Rect(x,info+43,w,area.yMax-info-48),
-                    "双方开启后才会尝试直连，并向房友和中继分享公网 IP。仅将房间号发给可信的好友。",depText);
+                    "双方开启后才会尝试直连，并向房友和中继分享公网 IP。仅将房间号发给可信的好友。",JoinDescription);
             }
             else
             {
                 string help=webSetup?"可粘贴网页房间的完整邀请，自动填写服务器和房间号。也可分别输入两项。":
                     "请粘贴房主复制的完整地址。默认端口为 "+NativeRoom.Port+"，若地址带端口，请一并保留。";
-                GUI.Label(new Rect(x,info+7,w,area.yMax-info-17),help,depText);
+                GUI.Label(new Rect(x,info+7,w,area.yMax-info-17),help,JoinDescription);
             }
             return hint==null;
         }
 
         void DrawCreatePanel(Rect area,bool canJoin)
         {
-            DeployFill(area,Card);
+            HallPanel(area,true);
             OptionHeading(new Rect(area.x,area.y,area.width,34),"创建房间","");
             float x=area.x+14,w=area.width-28,y=area.y+42;
             GUI.Label(new Rect(x,y,w,21),"作战区域",depFine);
@@ -382,7 +393,8 @@ namespace AshLan
             GUI.Label(new Rect(x,y+34,w,Mathf.Max(17,create.y-y-36)),hint,depFine);
             // A valid invitation moves the primary emphasis to "Join" without
             // changing either target, focus or the existing submit behaviour.
-            if(SkyCommand(create,busy && creatingWeb?"正在创建…":tenSeats?"创建 10 人国内房间":internetSetup && domestic && preferDomestic?"创建国内房间":"创建房间",!canJoin))ConnectRoom(true);
+            if(HallButton(create,busy && creatingWeb?"正在创建…":tenSeats?"创建 10 人国内房间":
+                internetSetup && domestic && preferDomestic?"创建国内房间":"创建房间",canJoin?HallBlue:HallOrange,Color.white,16))ConnectRoom(true);
         }
     }
 }

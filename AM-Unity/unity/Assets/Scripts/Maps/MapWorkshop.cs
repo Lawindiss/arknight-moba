@@ -58,7 +58,7 @@ namespace AshLan
         {
             DeploymentStyles();
             PrepareBattleStyles();
-            CityBackdrop(new Rect(0,0,width,height));
+            BoardBackdrop(new Rect(0,0,width,height));
             if(discardMap)
             {
                 var box=new Rect(width*.5f-204,height*.5f-87,408,174);
@@ -75,7 +75,7 @@ namespace AshLan
             }
             const float left=150, top=52;
             float bottom=height-34;
-            Fade(new Rect(0,0,width,49),Ink,true,true);
+            DeployFill(new Rect(0,0,width,44),HallInk);
             HallIcon(new Rect(8,3,37,37),5);
             SkyText(new Rect(52,0,width-464,43),"地图工坊   ·   "+MapLabel(options.map),16,Ivory,LeftText,shadow:true);
             float x=width-402;
@@ -110,7 +110,7 @@ namespace AshLan
                     catch(Exception ex){notice=ex.Message;}
                 }
             }
-            else if(SkyCommand(save,"保存副本",true,13))
+            else if(HallButton(save,"保存副本",HallOrange,Color.white,13))
             {
                 try{
                     var entry=localMatch.RegisterMap(rawMap);
@@ -133,12 +133,13 @@ namespace AshLan
                 return;
             }
             var sidebar=new Rect(0,top,left-8,bottom-top);
-            SkySurface(sidebar);
+            HallPanel(sidebar);
             float row=(sidebar.height-10)/Layers.Length;
             for(int i=0;i<Layers.Length;i++)
             {
                 var r=new Rect(5,top+5+i*row,sidebar.width-10,row-2);
-                if(!DeckTab(r,LayerNames[i],layer==Layers[i]) || layer==Layers[i])continue;
+                bool selected=layer==Layers[i];
+                if(!HallButton(r,LayerNames[i],selected?CoolSelection:HallLine,selected?Color.white:HallInk,13) || selected)continue;
                 layer=Layers[i];
                 if(layerJson!=null)initialLayer=layerJson=localMatch.ReadLayer(layer);
                 handles=JsonUtility.FromJson<MapHandleList>(localMatch.MapHandles(layer)).rows;
@@ -147,11 +148,11 @@ namespace AshLan
                 notice="";
             }
             var panel=new Rect(left,top,width-left,bottom-top);
-            SkySurface(panel);
+            HallPanel(panel,true);
             string help=layerJson!=null?"编辑当前图层的 JSON 数组，应用并校验后可保存副本。":
                 handles.Length==0?"当前图层没有可拖动的点位，可直接编辑图层数据。":"拖动蓝色点位调整位置。保存副本后，在「对战」的「地图与规则」中选择。";
             var hint=new Rect(10,bottom+3,width-20,31);
-            GUI.Label(hint,string.IsNullOrEmpty(notice)?help:notice,depText);
+            SkyText(hint,string.IsNullOrEmpty(notice)?help:notice,12,HallInk,LeftText,false);
             if(layerJson!=null)
             {
                 DrawLayerEditor(panel);

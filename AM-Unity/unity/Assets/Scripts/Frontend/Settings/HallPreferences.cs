@@ -76,6 +76,7 @@ namespace AshLan
         void ToggleRecording()
         {
             options.record=!options.record;
+            if(ruleSnapshot!=null)ruleRecording=options.record;
             SaveHallFlag("record",options.record);
         }
 
@@ -98,32 +99,32 @@ namespace AshLan
             float list=PreferenceTab(area,0).width;
             var rail=new Rect(area.x,area.y,list,area.height);
             var body=new Rect(rail.xMax+8,area.y,area.width-list-8,area.height);
-            DeployFill(rail,Opacity(DeepBlue,.82f));
+            HallPanel(rail,true);
             for(int i=0;i<SettingsNames.Length;i++)
             {
                 var tab=PreferenceTab(area,i);
                 if(GUI.Button(tab,GUIContent.none,GUIStyle.none))settingsTab=(SettingsTab)i;
                 bool chosen=i==(int)settingsTab;
-                if(chosen)DeployFill(tab,Chalk);
+                if(chosen){DeployFill(tab,CoolSelection);DeployFill(new Rect(tab.x,tab.y,3,tab.height),HallCyan);}
                 else if(SkyOver(tab))DeployFill(tab,HeaderBlue);
-                var color=chosen?Ink:Body;
+                var color=chosen?HallCyan:Body;
                 DrawUtilityIcon(new Vector2(tab.x+26,tab.center.y),SettingsSymbols[i],color);
                 SkyText(new Rect(tab.x+49,tab.y,tab.width-60,tab.height),SettingsNames[i],15,color,LeftText,chosen);
             }
             SkyText(new Rect(rail.x,rail.yMax-36,list,30),"设置自动保存",11,Muted,bold:false);
-            SkySurface(body);
+            HallPanel(body);
             float pad=Mathf.Clamp(body.width*.04f,18,36);
             float x=body.x+pad,w=body.width-2*pad;
-            SkyText(new Rect(x,body.y+5,200,45),SettingsNames[(int)settingsTab],18,Ivory,LeftText);
-            DeployFill(new Rect(x,body.y+54,w,1),Line);
-            DeployFill(new Rect(x,body.y+53,36,3),Gilt);
+            SkyText(new Rect(x,body.y+5,200,45),SettingsNames[(int)settingsTab],18,HallInk,LeftText);
+            DeployFill(new Rect(x,body.y+54,w,1),HallLine);
+            DeployFill(new Rect(x,body.y+53,36,3),HallBlue);
 
             float step=Mathf.Clamp((body.height-72)/4,67,98);
             Rect Row(int i)=>new Rect(x,body.y+61+i*step,w,step);
             if(settingsTab==SettingsTab.Display)
             {
                 var picker=new Rect(body.xMax-pad-Mathf.Min(w-109,318),body.y+9,Mathf.Min(w-109,318),35);
-                if(picker.x-x>=177)SkyText(new Rect(picker.x-93,picker.y,86,picker.height),"对局界面",12,Body,RightText);
+                if(picker.x-x>=177)SkyText(new Rect(picker.x-93,picker.y,86,picker.height),"对局界面",12,HallGray,RightText);
                 LayoutSelector(picker,picker.width>=218);
             }
             switch(settingsTab)
@@ -132,7 +133,7 @@ namespace AshLan
                     if(SettingToggle(Row(0),"自动出装","在泉水商店按出装方案自动购买",PlayerPrefs.GetInt(autoEquipPrefsKey,1)!=0))ToggleAutoBuy();
                     if(SettingToggle(Row(1),"对局录制","保存本地对局和房主视角，回放可在大厅查看",options.record))ToggleRecording();
                     SettingLabel(Row(2),"退出对局","在退出提示中点一次确认按钮即可退出");
-                    SkyText(Row(2),"始终开启",14,ReadyGreen,RightText);
+                    SkyText(Row(2),"始终开启",14,HallBlue,RightText);
                     if(SettingButton(Row(3),"备战配置","调整携带技能，查看推荐装备","前往备战"))
                         Navigate(HallPage.Loadout);
                     break;
@@ -167,10 +168,10 @@ namespace AshLan
                         SaveHallFlag("motion",hallMotion);
                     }
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                    if(SettingChoice(Row(2),"显示模式","按 F11 切换窗口与全屏","窗口","全屏",Screen.fullScreen))
+                    if(!TouchInterface && SettingChoice(Row(2),"显示模式","按 F11 切换窗口与全屏","窗口","全屏",Screen.fullScreen))
                         ToggleFullscreen();
 #endif
-                    if(SettingButton(Row(Application.platform==RuntimePlatform.WindowsPlayer?3:2),"大厅欣赏","单独查看出战干员立绘，轻触画面返回","欣赏画面"))
+                    if(SettingButton(Row(!TouchInterface && Application.platform==RuntimePlatform.WindowsPlayer?3:2),"大厅欣赏","单独查看出战干员立绘，轻触画面返回","欣赏画面"))
                     {
                         Navigate(HallPage.Home);
                         hallHidden=true;
@@ -203,9 +204,9 @@ namespace AshLan
 
         void SettingLabel(Rect row,string title,string help)
         {
-            DeployFill(new Rect(row.x,row.yMax-1,row.width,1),DockLine);
-            SkyText(new Rect(row.x,row.center.y-23,row.width-134,24),title,15,Body,LeftText);
-            SkyText(new Rect(row.x,row.center.y+1,row.width-133,21),help,12,Muted,LeftText,false);
+            DeployFill(new Rect(row.x,row.yMax-1,row.width,1),HallLine);
+            SkyText(new Rect(row.x,row.center.y-23,row.width-134,24),title,15,HallInk,LeftText);
+            SkyText(new Rect(row.x,row.center.y+1,row.width-133,21),help,12,HallGray,LeftText,false);
         }
 
         static Rect PreferenceControl(Rect row,float w)
@@ -231,7 +232,7 @@ namespace AshLan
         bool SettingToggle(Rect row,string title,string help,bool on)
         {
             bool click=GUI.Button(row,GUIContent.none,GUIStyle.none);
-            if(SkyOver(row))Fade(row,DockTile,false,true);
+            if(SkyOver(row))Fade(row,Opacity(HallBlue,.09f),false,true);
             SettingLabel(row,title,help);
             DrawSwitch(new Rect(row.xMax-63,row.center.y-13,62,26),on);
             return click;
@@ -239,15 +240,15 @@ namespace AshLan
 
         void DrawSwitch(Rect track,bool on)
         {
-            Glass(track,on?Gilt:Ink,13);
-            Glass(new Rect(track.x+(on?38:3),track.y+3,20,20),on?Graphite:Muted,10);
-            SkyText(new Rect(track.x+(on?2:24),track.y,36,26),on?"开":"关",12,on?Graphite:Body);
+            Glass(track,on?HallBlue:HallInk,13);
+            Glass(new Rect(track.x+(on?38:3),track.y+3,20,20),on?Color.white:Muted,10);
+            SkyText(new Rect(track.x+(on?2:24),track.y,36,26),on?"开":"关",12,on?Color.white:Body);
         }
 
         void SettingLevel(Rect row,string title,string name,ref float value)
         {
             levelThumb??=new GUIStyle(GUIStyle.none){fixedWidth=18,fixedHeight=34};
-            SkyText(row,title,15,Body,LeftText);
+            SkyText(row,title,15,HallInk,LeftText);
             var slider=PreferenceControl(row,row.width*.64f);
             slider.x-=58;
             float level=GUI.HorizontalSlider(slider,value,0,1,GUIStyle.none,levelThumb);
@@ -260,11 +261,11 @@ namespace AshLan
             }
             float y=row.center.y,start=slider.x+9,w=slider.width-18;
             Glass(new Rect(start,y-2,w,4),Line,2);
-            Glass(new Rect(start,y-2,value*w,4),soundMuted?Muted:Gilt,2);
+            Glass(new Rect(start,y-2,value*w,4),soundMuted?Muted:HallBlue,2);
             var handle=new Vector2(start+w*value,y);
             Glass(SkySquare(handle,16),Ivory,8);
-            SkyText(row,Mathf.RoundToInt(100*value)+"%",14,soundMuted?Muted:Gilt,RightText);
-            DeployFill(new Rect(row.x,row.yMax-1,row.width,1),DockLine);
+            SkyText(row,Mathf.RoundToInt(100*value)+"%",14,soundMuted?Muted:HallBlue,RightText);
+            DeployFill(new Rect(row.x,row.yMax-1,row.width,1),HallLine);
         }
     }
 }

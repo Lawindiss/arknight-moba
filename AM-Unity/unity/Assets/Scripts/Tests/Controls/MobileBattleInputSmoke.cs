@@ -375,6 +375,74 @@ namespace AshLan
 
     public sealed partial class LanClient
     {
+        void VerifySpearTouch(Rect area)
+        {
+            var previous=localView;
+            var layout=TouchLayout(area);
+            var caster=new Unit{id=id,hero="patriot",kind="hero",alive=true,team="A",x=3,z=4,
+                hp=100,mp=1000,skillLv=new[]{1,1,1},north=new NorthState{destroy=true,dx=1}};
+            localView=new Snapshot{time=1,units=new[]{caster}};
+            var origin=layout.Skill(2).center;
+            var stick=layout.Pad.center;
+            void Frame(TouchPhase phase,Vector2 drag,TouchPhase move=TouchPhase.Stationary)
+            {
+                var touches=new[]{new BattleTouch(1,move,stick),new BattleTouch(2,phase,origin+drag)};
+                ApplyMobileTouches(area,layout,touches,touches.Length);
+            }
+            void Expect(string type,Vector2 dir)
+            {
+                MobileBattleInputSmoke.Check(pendingOrders.Count==1,"spear expected one "+type);
+                var order=JsonUtility.FromJson<BattleOrder>(pendingOrders.Dequeue());
+                var actual=new Vector2(order.x-caster.x,order.z-caster.z).normalized;
+                MobileBattleInputSmoke.Check(order.type==type && Vector2.Dot(actual,dir)>.9999f &&
+                    (type!="skill" || order.i==2 && order.p.x==order.x && order.p.z==order.z),"spear "+type+" heading");
+            }
+            Frame(TouchPhase.Began,Vector2.zero,TouchPhase.Began);
+            Frame(TouchPhase.Moved,Vector2.right*42);
+            Frame(TouchPhase.Ended,new Vector2(41,3));
+            Expect("skill",Vector2.right);
+            foreach(var drag in new[]{new Vector2(30,30),new Vector2(30,-30),new Vector2(-30,30),new Vector2(-30,-30)})
+            {
+                Frame(TouchPhase.Began,Vector2.zero);
+                Frame(TouchPhase.Ended,drag);
+                MobileBattleInputSmoke.Check(battlefield.MobileAimPointer(area,id,NorthGuide(2,caster),drag,out var pixel),
+                    "spear diagonal preview");
+                MobileBattleInputSmoke.Check(battlefield.TryGroundPoint(area,pixel,out var ground),"spear ground projection");
+                var preview=new Vector2(ground.x-caster.x,ground.z-caster.z).normalized;
+                MobileBattleInputSmoke.Check(Vector2.Dot(preview,new Vector2(drag.x,-drag.y).normalized)>.98f,
+                    "spear drag quadrant");
+                Expect("skill",preview);
+            }
+            caster.north.channel="throw";
+            caster.north.begin=.5f;
+            Frame(TouchPhase.Began,Vector2.zero);
+            stick+=Vector2.left*35;
+            Frame(TouchPhase.Moved,Vector2.down*38,TouchPhase.Moved);
+            Expect("northAim",Vector2.up);
+            Frame(TouchPhase.Ended,new Vector2(2,-37));
+            Expect("skill",Vector2.up);
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Ended,new Vector2(-4,3));
+            Expect("skill",Vector2.right);
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Ended,layout.Cancel.center-origin);
+            MobileBattleInputSmoke.Check(pendingOrders.Count==0 && aiming==null,"spear cancel");
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Moved,Vector2.left*30);
+            Expect("northAim",Vector2.left);
+            Frame(TouchPhase.Ended,Vector2.right*40);
+            Expect("skill",Vector2.right);
+            caster.north.channel=null;
+            origin=layout.Skill(1).center;
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Moved,Vector2.right*8);
+            MobileBattleInputSmoke.Check(!mobileTouches.SpearAim && mobileTouches.Dragging,"normal skill drag restored");
+            Frame(TouchPhase.Canceled,Vector2.zero);
+            mobileTouches.Reset();
+            localView=previous;
+            Debug.Log("SPEAR_TOUCH_PASS charge adjust release tap cancel");
+        }
+
         internal static void VerifyMobileScene()
         {
             var root=new GameObject("Mobile input verification");
@@ -406,6 +474,7 @@ namespace AshLan
                 field.Sync(view,self.team,self.id);
                 camera.aspect=area.width/area.height;
                 field.Viewport(new Rect(0,0,1,1),.13f);
+                client.VerifySpearTouch(area);
                 var direction=Vector2.right*52;
                 Check(field.MobileAimPointer(area,self.id,new AimShape{range=18},direction,out var cursor) &&
                     field.TryGroundPoint(area,cursor,out var hit) &&

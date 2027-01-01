@@ -241,7 +241,12 @@ namespace AshLan
         public bool CapturingSkill=>skillId>=0;
         public bool Summoning {get;private set;}
         public float DragRadius {get;private set;}=AimRange;
-        public Vector2 AimDelta=>Delta*(AimRange/DragRadius);
+        // A long line amplifies small thumb movements. Keep the raw point for
+        // cancel zones, but use the same steady heading for preview and cast.
+        internal bool SpearAim {get;set;}
+        Vector2 spearDelta;
+        internal Vector2 DialDelta=>SpearAim?spearDelta:Delta;
+        public Vector2 AimDelta=>DialDelta*(AimRange/DragRadius);
         public bool CanCast(MobileBattleLayout layout)=>Delta.sqrMagnitude>=SkillReturn*SkillReturn &&
             layout.Safe.Contains(Point) && !layout.Dock.Contains(Point) && !MobileBattleLayout.Inside(layout.Cancel,Point);
 
@@ -263,6 +268,8 @@ namespace AshLan
             InspectOnly=false;
             QuickTap=false;
             Summoning=false;
+            SpearAim=false;
+            spearDelta=Vector2.zero;
             dragged=false;
             Delta=Vector2.zero;
         }
@@ -376,6 +383,8 @@ namespace AshLan
             skillId=touch.id;
             Slot=slot;
             Summoning=summon;
+            SpearAim=false;
+            spearDelta=Vector2.zero;
             pressed=Point=touch.point;
             Delta=Vector2.zero;
             dragged=false;
@@ -603,7 +612,16 @@ namespace AshLan
             var touch=touches[index];
             Point=touch.point;
             Delta=Point-pressed;
-            dragged|=Delta.sqrMagnitude>=SkillDrag*SkillDrag;
+            float threshold=SpearAim?10:SkillDrag;
+            dragged|=Delta.sqrMagnitude>=threshold*threshold;
+            if(SpearAim && dragged)
+            {
+                // Ignore lift-off jitter, but accept a deliberate last-frame flick.
+                float tolerance=touch.phase==TouchPhase.Ended?5:1.5f;
+                if(Delta.sqrMagnitude>=SkillDrag*SkillDrag &&
+                    (Delta-spearDelta).sqrMagnitude>=tolerance*tolerance)
+                    spearDelta=Delta;
+            }
             if(touch.phase!=TouchPhase.Ended)return MobileAction.None;
             // A stationary inspection never reaches quick, self or charged release.
             if(InspectOnly || ShowingDescription)

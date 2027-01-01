@@ -5,6 +5,9 @@ namespace AshLan
 {
     public sealed partial class Battlefield
     {
+        internal Vector2 MobileGroundOffset(Vector2 delta,float range)=>
+            MobileTouchState.GroundOffset(delta,range,Mathf.Abs((viewAngle*Vector3.forward).y));
+
         // Project from the rendered hero's feet. Both release and preview use
         // this pixel so relief, target picking and direction correction remain
         // the same as a normal tap on that location.
@@ -15,7 +18,7 @@ namespace AshLan
             var origin=actor.root.transform.position;
             float reach=spell==null?shape?.range??0:SummonerArea(spell).reach;
             if(spell==null && actor.unit.hero=="wisdel" && shape?.shape=="area")reach=actor.unit.range;
-            var offset=MobileTouchState.GroundOffset(delta,reach,Mathf.Abs((viewAngle*Vector3.forward).y));
+            var offset=MobileGroundOffset(delta,reach);
             cursor=spell==null?ScreenPoint(area,origin.x+offset.x,0,origin.z+offset.y):
                 GroundScreen(area,actor.unit.x+offset.x,actor.unit.z+offset.y);
             return true;
@@ -181,6 +184,8 @@ namespace AshLan
             }
             if(action!=MobileAction.Attack && action!=MobileAction.None)
                 ResetTouchAttack(action==MobileAction.Recall);
+            if(held && mobileTouches.SpearAim && aiming=="skill" && slot==2 &&
+                me?.PatriotState?.destroy==true && TouchNorthThrow(area,me,action))return;
             // Self casts also wait for release so the cancel zone works for all spells.
             if(held && !mobileTouches.CapturingSkill && aiming=="summon" &&
                 (action==MobileAction.None || action==MobileAction.Cast) && SelfSummoner(AimedSummoner))
@@ -252,7 +257,9 @@ namespace AshLan
                     else
                     {
                         ResetCursorAttack();
-                        touchSuggestion=returnArmedAtPress || PetSkill(me,slot)?null:SuggestedTarget();
+                        mobileTouches.SpearAim=slot==2 && me?.PatriotState?.destroy==true;
+                        bool rethrow=mobileTouches.SpearAim && me.PatriotState.channel=="throw";
+                        touchSuggestion=rethrow || returnArmedAtPress || PetSkill(me,slot)?null:SuggestedTarget();
                     }
                     break;
                 case MobileAction.Cancel:

@@ -16,7 +16,8 @@ namespace AshLan
                 spec.area==SkillArea.Aura || spec.area==SkillArea.Empower || spec.area==SkillArea.Self ||
                 spec.pick==SkillLock.Shield || spec.pick==SkillLock.Heal)return null;
             bool smite=spell=="smite";
-            bool heroOnly=HeroesOnly || spec.pick==SkillLock.Decay || spec.pick==SkillLock.Link;
+            bool charge=spell==null && slot==2 && SunCharge2513.Ready(me);
+            bool heroOnly=HeroesOnly || charge || spec.pick==SkillLock.Decay || spec.pick==SkillLock.Link;
             float reach=spec.reach+spec.Padding+(smite ? .001f : 0);
             var origin=SkillPosition(me);
             Unit best=null;
@@ -26,6 +27,7 @@ namespace AshLan
             {
                 var u=actor.unit;
                 if(onlyId!=null && u.id!=onlyId || !SkillVisible(actor) || !EnemyTarget(u,me.team,heroOnly))continue;
+                if(charge && (u.kind!="hero" || u.hexMirror206))continue;
                 if(spell=="ignite" && !IgniteTarget(u))continue;
                 if(spec.pick==SkillLock.Fourth && !FourthSkill.CanTarget(me,u))continue;
                 float d=(SkillPosition(u)-origin).sqrMagnitude;

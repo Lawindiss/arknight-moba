@@ -121,8 +121,17 @@ namespace AshLan
     [Serializable] public class TrialResult { public string winner,source,baseId,playerId; }
     [Serializable] public class TrialState { public string invalidated; public TrialResult completion; }
     [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end,hp; public int slot,i; public string id,team,owner,hero,kind; }
+    // Private, transient confirmation. No target, damage, count or position of a victim.
+    [Serializable] public sealed class BrushHit
+    {
+        public int seq,slot;
+        public string kind;
+        public float time,x,z,dx,dz;
+        public bool area,located;
+    }
     [Serializable] public partial class Snapshot
     {
+        public BrushHit[] brushHits;
         public bool balanceP0,fieldHints2510;
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;

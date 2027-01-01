@@ -249,7 +249,19 @@ const ackFreshness199=(function installAckFreshness199(drop,random,now=()=>perfo
   (state.delta41||(state.delta41={}))[team]=record.baseline;
   return record.delta;
 }
-function broadcast(r){lobby199.capture(r);const room=publicRoom(r),roomJson199=JSON.stringify(room),snaps={};const deltaGroups001=new Map();for(const p of r.players){const stream=p.stream;if(!liveBackpressure199.canWrite(stream))continue;if(p.deltaStream147!==stream){p.delta147={};p.deltaStream147=stream;}const sendRoom199=!roomElisionEnabled199.has(stream)||roomElisionLast199.get(stream)!==roomJson199;let msg=sendRoom199?{room}:{};if(r.match){const snap=snaps[p.team]||(snaps[p.team]=r.match.snapshot(p.team));if(p.d41){p.delta147.phase=r.phase;p.delta147.tick41=r.tick41;const firstDelta=!p.delta147.delta41?.[p.team],delta=mapArt001SharedDelta(deltaGroups001,p.delta147,p.team,snap);msg={...(sendRoom199?{room}:{}),snapshot:(firstDelta||delta.resetOperator234)?snap:delta,delta:!(firstDelta||delta.resetOperator234)};}else msg.snapshot=snap;}try{if(r.match&&r.phase==='playing')msg.ack199=ackFreshness199.issue(stream);const packet='data: '+JSON.stringify(msg)+'\n\n',ok=stream.write(packet);if(sendRoom199)roomElisionLast199.set(stream,roomJson199);liveBackpressure199.wrote(stream,Buffer.byteLength(packet),ok);}catch{liveBackpressure199.drop(stream,'write-error');}}}
+// Unity event streams opt in only after validating their existing room ticket.
+// Both team snapshots and delta objects can be shared or retained for replay.
+// Replace the outgoing envelope's snapshot, never mutate either shared object.
+const unityStreams2513=new WeakSet(),sentBrush2513=new WeakSet();
+function attachBrush2513(msg,stream,match,seat){
+ if(!msg.snapshot||!unityStreams2513.has(stream))return;
+ const hits=match.brushHitsFor(seat.team,seat.id);
+ // Omitted keys in a delta persist in WebSync26E. Explicitly clear the last
+ // receipt once it expires. A replacement stream starts with a clean baseline.
+ if(hits.length||msg.delta&&sentBrush2513.has(stream))msg.snapshot={...msg.snapshot,brushHits:hits};
+ if(hits.length)sentBrush2513.add(stream);else sentBrush2513.delete(stream);
+}
+function broadcast(r){lobby199.capture(r);const room=publicRoom(r),roomJson199=JSON.stringify(room),snaps={};const deltaGroups001=new Map();for(const p of r.players){const stream=p.stream;if(!liveBackpressure199.canWrite(stream))continue;if(p.deltaStream147!==stream){p.delta147={};p.deltaStream147=stream;}const sendRoom199=!roomElisionEnabled199.has(stream)||roomElisionLast199.get(stream)!==roomJson199;let msg=sendRoom199?{room}:{};if(r.match){const snap=snaps[p.team]||(snaps[p.team]=r.match.snapshot(p.team));if(p.d41){p.delta147.phase=r.phase;p.delta147.tick41=r.tick41;const firstDelta=!p.delta147.delta41?.[p.team],delta=mapArt001SharedDelta(deltaGroups001,p.delta147,p.team,snap);msg={...(sendRoom199?{room}:{}),snapshot:(firstDelta||delta.resetOperator234)?snap:delta,delta:!(firstDelta||delta.resetOperator234)};}else msg.snapshot=snap;}try{attachBrush2513(msg,stream,r.match,p);if(r.match&&r.phase==='playing')msg.ack199=ackFreshness199.issue(stream);const packet='data: '+JSON.stringify(msg)+'\n\n',ok=stream.write(packet);if(sendRoom199)roomElisionLast199.set(stream,roomJson199);liveBackpressure199.wrote(stream,Buffer.byteLength(packet),ok);}catch{liveBackpressure199.drop(stream,'write-error');}}}
 /* LIVE_BACKPRESSURE199_END */
 /* ==== v41 增量同步 ====
  原状态：每帧全量重发（roster 1.9KB + vision 1.1KB + 29 个单位的约 50 个字段），
@@ -268,6 +280,12 @@ function unitDelta41(prev,cur){
     if(num41(a,b))continue;
     if(a&&b&&typeof a==='object'&&typeof b==='object'&&JSON.stringify(a)===JSON.stringify(b))continue;
     out[k]=b;f.push(k);
+  }
+  // State timers are sparse in full snapshots. Delta clients merge missing keys.
+  if(prev.nearlLock2513||prev.nearlRecast2513||prev.nearlDash2513){
+    for(const k of ['nearlLock2513','nearlRecast2513','nearlDash2513']){
+      if(prev[k]>0 && cur[k]===undefined){out[k]=0;f.push(k);}
+    }
   }
   if(prev.trioMarks209 && !cur.trioMarks209){out.trioMarks209=[];f.push('trioMarks209');}return {d:out,f:f};
 }
@@ -709,7 +727,7 @@ const server=http.createServer(async(req,res)=>{
  try{lastRequest13=Date.now();const url=new URL(req.url,'http://local');if(lobby199.cors(req,res,url))return;if(!(lobby199.publicMode&&url.pathname.startsWith('/api/'))&&!validOrigin(req)){json(res,403,{error:'请从同一个联机地址打开游戏'});return;}
   if(capabilityGate202(req,res,url,json))return;if(await lobby199.route(req,res,url))return;if(await replayRoute165(req,res,url))return;if(await themeRoute26(req,res,url))return;if(await studioRoute157(req,res,url))return;if(await studioRoute25(req,res,url))return;
   if(req.method==='GET'&&url.pathname==='/api/status'){json(res,200,{build:BUILD13,joinUrls,maps:Object.values(config.maps17).map(c=>({id:c.map.id,name:c.map.name,mode:c.map.mode||'standard',teamSize:c.map.teamSize===1||c.map.mode==='duel'?1:5,capacity:c.map.teamSize===1||c.map.mode==='duel'?2:10})),version:config.map.version,rooms:[...rooms.values()].map(publicRoom)});return;}
-  if(req.method==='GET'&&url.pathname==='/api/events'){const a=credential(req);if(!a){json(res,401,{error:'房间凭据失效'});return;}const {r,p}=a;p.seen=Date.now();p.draftDisconnected149s=false;if(p.stream)p.stream.end();res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','Connection':'keep-alive','X-Accel-Buffering':'no'});res.write('retry: 1500\n\n');if(url.searchParams.get('roomElide199')==='1')roomElisionEnabled199.add(res);p.stream=res;req.on('close',()=>{if(p.stream===res){p.stream=null;p.draftDisconnected149s=true;if(r.phase==='draft'){tickDraft149s(r);broadcast(r);}}});broadcast(r);return;}
+  if(req.method==='GET'&&url.pathname==='/api/events'){const a=credential(req);if(!a){json(res,401,{error:'房间凭据失效'});return;}const {r,p}=a;p.seen=Date.now();p.draftDisconnected149s=false;if(p.stream)p.stream.end();res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','Connection':'keep-alive','X-Accel-Buffering':'no'});res.write('retry: 1500\n\n');if(url.searchParams.get('roomElide199')==='1')roomElisionEnabled199.add(res);if(url.searchParams.get('unity')==='1')unityStreams2513.add(res);p.stream=res;req.on('close',()=>{if(p.stream===res){p.stream=null;p.draftDisconnected149s=true;if(r.phase==='draft'){tickDraft149s(r);broadcast(r);}}});broadcast(r);return;}
   if(req.method==='POST'&&url.pathname.startsWith('/api/')){const b=await body(req),action=url.pathname.slice(5);if(await lobby199.action(req,res,url,b,action))return;
    if(action==='create'||action==='join'){
     requirePlayable149x(b.hero);

@@ -92,30 +92,8 @@ namespace AshLan
             float w=Atan2(d.z,d.x),angle=Bearing3(d);
             float k=Fade4(t,.064f,.44f)*a;
             var o=s.a+up124*1.98f;var c=s.b+up124*1.96f;
-            if(e.type=="attack"){
-                Film4(116,o+d*1.18f,7.15f,7.15f,t,k,Air4,angle);
-                // The thrust reaches the target at +0.25s. Keep a short aftertrail
-                // across the impact, then retract toward the point, never the caster.
-                float f=Clamp01(t/.74f);
-                var stem=o+d*1.04f-up124*.71f;
-                if(f<1){
-                    float z=Clamp01(t/.52f),trail=Clamp01((t-.4f)/.34f),energy=k*(1-trail);
-                    var tip=Vector3.Lerp(stem,c,.22f+.78f*SmoothStep(0,1,z));
-                    var tail=Vector3.Lerp(stem,c,trail*trail);
-                    if(rich4 && z<.89f){
-                        var flat=Vector3.Dot(d,right124)>=0?right124:-right124;
-                        float bend=.78f*Ease4(z*1.36f);
-                        var edge=stem+flat*(3.17f-1.42f*bend)-up124*(.32f+2.81f*bend);
-                        Beam4(134,stem,edge,1.98f,0xffc75b,energy*(1-z),Air4-1,.37f);
-                    }
-                    Beam4(158,tail,tip,1.95f,0xffad30,energy,Air4-1,.17f);
-                    Beam4(52,tail,tip+d*.65f,.69f,0xffffd1,energy,Air4);
-                    if(rich4)Beam4(134,tail-up124*.27f,tip,2.19f,0xffc759,.89f*energy,Air4-2,-.31f);
-                    Place4(158,tip,3.68f,1.14f,angle,Hue4(0xffefae,energy),Air4);
-                    Place4(159,tip,2.48f,2.55f,angle,Hue4(0xffffca,energy),Air4+1);
-                }
-                return;
-            }
+            // The visible lance is sampled after DrawPose on both attack tracks.
+            if(e.type=="attack")return;
             if(e.type=="hit"){
                 Film4(slot<0?117:122,c,7.8f,7.8f,t,1.28f*k,Air4);
                 if(slot<0){
@@ -124,16 +102,12 @@ namespace AshLan
                     Place4(137,at,3.85f,4.37f,angle+24,Hue4(0xffeb96,.91f*k),Air4);
                     Place4(2,at,4.4f,4,0,Hue4(0xffc243,.44f*k),Air4-1);
                 }
-                if(slot==0){
-                    Beam4(158,o,c+d*1.68f,2.74f,0xffae32,k,Air4-2);
-                    Beam4(52,o,c+d*2.47f,1.03f,0xffffc7,k,Air4);
-                }
                 Scatter4(159,c,Rad4(angle),5.2f,4.2f,.63f,t,0xffe572,a,10,Air4,1.22f,1,e.id);
                 Shine4(c,3.28f,0xffca3b,k);
                 return;
             }
             if(e.type=="operator167"&&e.action=="rArrival"){
-                float vk=Fade4(t,.057f,.25f)*a;
+                float vk=Fade4(t,.045f,.16f)*a*.72f;
                 float rise=Ease4(t*1.56f);
                 var at=s.b;
                 Film4(127,at+up124*1.84f,15.27f,12.33f,t,k*1.36f,Veil4);
@@ -141,7 +115,7 @@ namespace AshLan
                 Beam4(12,at,head,5.75f,0xffb135,.59f*vk,Veil4);
                 Beam4(158,head,at,4.34f,0xffec98,vk,Veil4+1);
                 Beam4(52,head,at,1.79f,0xfff9dc,vk,Veil4+2);
-                float r=2.21f+4.27f*rise;
+                float r=2.21f+4.29f*rise;
                 Place4(66,at,r*2,r*2,13,Hue4(0xffd54d,k),Floor4,true);
                 Place4(165,at,r*2.4f,r*2.4f,30*t,Hue4(0xffb22d,k),Floor4+1,true);
                 for(int j=0;j<3;j++){
@@ -174,14 +148,7 @@ namespace AshLan
             }
             if(e.type!="skill")return;
             if(slot==0){
-                Film4(118,o+d*1.49f,10.47f,9.6f,t,k*1.34f,Air4-3,angle);
-                if(Visible(e.from)?.nearlLight258!=true)Film4(119,o,7.3f,7.27f,t,k,Veil4);
-                // The blade opens into the actual quarter-sector at the first contact.
-                float sweep=Ease4(t*4.35f),extent=.22f+1.35f*sweep;
-                float theta=w-.785f+.5f*extent,r=3.51f+4.62f*sweep;
-                Sweep4(134,s.a,theta,extent,r,2.37f,1.38f,1.44f,0xffc031,k,Air4-2);
-                Sweep4(133,s.a,theta,extent,r+.21f,1.55f,1.49f,1.41f,0xffffbb,k,Air4-1);
-                Sweep4(158,s.a,theta,extent,r*.63f,5.25f,.25f,.35f,0xff9e18,k*.72f,Floor4);
+                return; // SolarLance draws the thrust from the current weapon pose.
             }else if(slot==1){
                 Film4(120,p+up124*2.43f,10.56f,10.56f,t,k,Veil4);
                 Place4(159,p+up124*(2+4*Ease4(t)),4,6,0,Hue4(0xffde68,k),Veil4+3);

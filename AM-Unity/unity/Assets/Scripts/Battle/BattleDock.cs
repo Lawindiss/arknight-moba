@@ -158,6 +158,7 @@ namespace AshLan
                 BattleLabel(rect,Mathf.CeilToInt(cd).ToString(),battleCenter,Color.white);
             }
             var caster=InputCaster();
+            ChargeBadge2513(rect,caster,i);
             if(i==2 && CrownFogRecast21B(caster))ReturnLabel(rect,"再施");
             if(i==1 && FourthSkill.ShieldSlash(caster))ReturnLabel(rect,"反击");
             if(caster?.hero=="talulah" && i!=FourthSkill.Slot && (caster.skillLv==null || i>=caster.skillLv.Length || caster.skillLv[i]==0))
@@ -294,7 +295,7 @@ namespace AshLan
             }
             else
             {
-                name=DisplaySkillName(hero,i);
+                name=i==2 && SunCharge2513.Ready(me)?"骑枪突进":DisplaySkillName(hero,i);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 if(i==2 && me?.spring125!=null && me.hero=="eyja")
                 {
@@ -308,6 +309,8 @@ namespace AshLan
             int rank=extra?FourthSkill.Rank(me):me?.skillLv!=null && !support && i<me.skillLv.Length?me.skillLv[i]:0;
             bool active=aiming==action && slot==i,hover=tile.Contains(Event.current.mousePosition);
             bool recast=!support && ((i==2 && me?.PatriotState?.channel=="throw") || (i==1 && TexasRecast(me,localView,options.team)) || (i==2 && CrownFogRecast21B(me)));
+            bool lance=!support && i==2 && SunCharge2513.Ready(me);
+            if(lance)recast=true;
             float cd=CastCooldown(me,action,i);
             var description=SkillText(index,LayoutKeys(hero?.id,MouseScheme)[support?4+i:i],name,cd);
             if(!support && me?.PatriotState!=null)description=NorthTip(i,me);
@@ -338,7 +341,8 @@ namespace AshLan
             if(!support && i==2 && me?.spring125?.phase==2)ReturnLabel(iconRect,"骑乘");
             else
 #endif
-            if(recast)ReturnLabel(iconRect,"再施");
+            if(recast && !lance)ReturnLabel(iconRect,"再施");
+            if(!support)ChargeBadge2513(iconRect,me,i);
             if(!support && i==1 && FourthSkill.ShieldSlash(me))ReturnLabel(iconRect,"反击");
             if(extra && FourthSkill.Recast(me))ReturnLabel(iconRect,"收招");
             if(!support)DrawBloodBadge(iconRect,me,i,rank,cd);
@@ -378,6 +382,8 @@ namespace AshLan
                 for(int p=0;p<bars;p++)
                     DeployFill(new Rect(tile.x+3+p*pitch,barY,pitch-1,2),p<rank?PrtsCyan:DockEdge);
             }
+            if(hover && !support && SunCharge2513.Blocked(me,i))return ChargeHint2513(me);
+            if(hover && lance)return ChargeHint2513(me)+"    遇墙或首名敌方干员停止";
 #if UNITY_STANDALONE_WIN
             if(hover && !support && !TouchInterface && me?.skill28!=null)
             {
@@ -672,6 +678,8 @@ namespace AshLan
             nearlHintTop258=dock.y;
             if(ChoosingNearl258)return;
 #endif
+            if(hint==null && aiming==null && playingReplay==null && SunCharge2513.Active(me))
+                hint=ChargeHint2513(me);
             if(hint==null && aiming=="skill" && RosterAim52(me))
                 hint=LearnMask123(me)!=0?"逐夜烁光    选择敌方头像传送    Esc 取消":
                     "逐夜烁光    左键指向施放    Tab 战绩点选敌方头像    Esc 取消";

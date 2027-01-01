@@ -116,7 +116,7 @@ namespace AshLan
             return false;
         }
 
-        static bool InsideBrush(Brush brush,double x,double z)
+        internal static bool InsideBrush(Brush brush,double x,double z)
         {
             var points=brush.points28;
             if(points!=null && points.Length>0)

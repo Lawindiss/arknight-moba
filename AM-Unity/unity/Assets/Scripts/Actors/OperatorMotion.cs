@@ -162,18 +162,16 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 if(tuned257) {
                     MotionEvent257(unit,e);
-                    if(unit.hero=="nearl2" && e.type=="operator167" && e.action=="rArrival")
-                    {
-                        // Use the landing/recovery portion at arrival, never while only the warning is visible.
-                        actionRow=5;actionDuration=.76f;actionStart=e.time-.27f;
-                        eventWindup=false;lastLocomotion=-1;
-                        continue;
-                    }
                 }
 #endif
                 if(unit.hero=="texas2" && e.type=="texas193" && e.phase=="cancel" && e.slot==0)
                     texasCancel=e.time;
                 int slot=e.type=="skill"?e.slot:SkillEventRouter.SpecialCastSlot(e);
+#if UNITY_STANDALONE_WIN
+                // The pose of Nearl's interruptible R follows the team's countdown.
+                // Queuing the old full attack clip here would cover a walk or a cancel.
+                if(unit.hero=="nearl2" && !unit.hexMirror206 && slot==2 && (e.type=="skill" || e.type=="operator167"))continue;
+#endif
                 // The fourth active has a dedicated atlas row for these two operators.
                 if(e.type=="skill" && e.slot==3 && (unit.hero=="chongyue" || unit.hero=="crownslayer"))
                 {
@@ -182,7 +180,10 @@ namespace AshLan
                 else if((uint)slot<3 && (e.type=="skill" || string.IsNullOrEmpty(e.hero) || e.hero==unit.hero))
                 {
                     if(unit.hero=="logos" && e.life>0 && unit.logos195?.life>0 && e.life!=unit.logos195.life)continue;
-                    actionRow=3+slot;actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
+                    actionRow=3+slot;actionStart=e.time;actionDuration=durations[actionRow];
+                    // The atlas first reaches full extension at frame 8 of 24.
+                    if(unit.hero=="nearl2" && slot==0)actionDuration=.20f/(8f/24f);
+                    eventWindup=false;
                     // A fresh accepted cast always supersedes a previous gesture. A short
                     // presentation lead keeps an immediate move/auto from erasing the lift.
                     // AnimationClip sampling is normalized so no order or hit is delayed.

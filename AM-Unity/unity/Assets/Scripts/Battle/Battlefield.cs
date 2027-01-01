@@ -82,6 +82,10 @@ namespace AshLan
             public Color baseColor;
             public int lastDrawnRow=-1;
             public int lastDrawnFrame=-1;
+            public int solarFace;
+            public float solarCast;
+            public SpriteRenderer airBody;
+            public Transform liftedRig;
             public float drawnScale=float.NaN;
             public Color drawnColor;
             public int sortOrder=int.MinValue;
@@ -306,7 +310,7 @@ namespace AshLan
             }
 #endif
             effects=new VivianaPresentation(scene.transform,camera,Height);
-            skills=new SkillPresentation(scene.transform,camera,Height);
+            skills=new SkillPresentation(scene.transform,camera,Height,brushes);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             skills.bladeField257D=this;
 #endif
@@ -747,6 +751,7 @@ namespace AshLan
 
         public void ResetPresentation()
         {
+            ResetLances();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             trial70=null;
 #endif
@@ -1030,6 +1035,7 @@ namespace AshLan
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             offlinePresentation257=pcItems117;
 #endif
+            radiantActors.Clear();
             bool teamChanged=lastTeam!=team;
             if(current!=null && (teamChanged || view.time<current.time))ResetPresentation();
             lastTeam=team;
@@ -1204,6 +1210,13 @@ namespace AshLan
                 }
 #endif
                 else a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling,skip,priorSequence);
+                a.solarCast=0;
+                bool solar=hero && a.art=="nearl2" && !u.hexMirror206 && u.alive;
+                if(solar)
+                {
+                    radiantActors.Add(a);
+                    Daybreak.ReadPose(a,view);
+                }
                 DrawPose(a,0);
                 if(hero && a.pose.row==2)a.motion.RecoverAim(u,view.units);
                 if(hero && a.pose.row>1)
@@ -1212,6 +1225,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                     if(pcItems117 && a.motion.tuned257)facing=a.motion.Facing257(a.pose.row,facing);
 #endif
+                    if(solar && a.solarFace!=0)facing=a.solarFace<0;
                     a.stride.ActionFacing(facing);
                 }
                 bool left=u.hexKnight206?a.image.flipX:hero?a.stride.Left:u.face<0;
@@ -1243,6 +1257,7 @@ namespace AshLan
             }
             FrameCamera();
             effects.Sync(view,team);
+            DrawLances(view,0);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(trial70!=null)
             {
@@ -1371,6 +1386,7 @@ namespace AshLan
                 if(a.north!=null)a.north.Animate(current.time+poseElapsed);
                 else if(a.sheet!=null)DrawPose(a,poseElapsed);
             }
+            DrawLances(current,poseElapsed);
             PaintDepartures(current.time+poseElapsed);
             DrawNorthEffects(current.time+poseElapsed);
             skills.DrawSpells(current.time+poseElapsed,this);
@@ -1396,7 +1412,7 @@ namespace AshLan
                 return;
             }
             int row=sheet.rows[actor.pose.row];
-            float phase=actor.pose.At(elapsed);
+            float phase=actor.solarCast>0 ? Daybreak.ChannelPhase(actor.solarCast-elapsed) : actor.pose.At(elapsed);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(sheet.epic258!=null)phase=EpicPhase258(actor,phase,current.time+elapsed);
 #endif
@@ -1530,11 +1546,14 @@ namespace AshLan
                 float tone=tint.grayscale*.68f;
                 tint=Color.Lerp(tint,new Color(tone,tone,tone,tint.a),phase);
             }
+            if(actor.liftedRig!=null || actor.airBody!=null && actor.airBody.enabled)
+                Daybreak.GroundBody(actor);
             if(!actor.drawnColor.Equals(tint))actor.image.color=actor.drawnColor=tint;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(sheet.epic258!=null)ShowEpic258(actor,phase,tint,current.time+elapsed);
             else if(actor.unit.kind=="hero"||actor.idle257!=null)ShowIdle257(actor,row,phase,tint);
 #endif
+            if(actor.solarCast>0)Daybreak.LiftBody(actor,actor.solarCast-elapsed,camera.transform.up);
         }
 
         internal Vector2 MinimapGround(Rect rect,Vector2 pixel)=>new Vector2(
@@ -2337,6 +2356,7 @@ namespace AshLan
 #endif
             ResetRed();
             impacts.Dispose();
+            DisposeLances();
             skills.Dispose();
             effects.Dispose();
 #if UNITY_STANDALONE_WIN

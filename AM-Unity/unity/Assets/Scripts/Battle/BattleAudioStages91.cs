@@ -276,6 +276,8 @@ namespace AshLan
                     if(a=="qHit" && s==0)Stage91(u,e,"imp_goldspear_s");
                     if(a=="sunBorn" && s==1)Stage91(u,e,"skill_goldspearset");
                     if(a=="rArrival" && s==2)Stage91(u,e,"skill_goldspearboost",origin:true);
+                    if(a=="rCharge" && e.slot==2){Stage91(u,e,"atk_goldspear_h",scale:.88f,origin:true);return true;}
+                    if(a=="rChargeEnd" && e.slot==2){Stage91(u,e,"imp_goldspear_s",scale:.68f,origin:true);return true;}
                     break;
             }
             return false;

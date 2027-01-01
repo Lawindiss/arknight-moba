@@ -179,7 +179,8 @@ namespace AshLan
         }
 
         bool RosterAim52(Unit me) => PcBattle53 &&
-            ((aiming=="skill" && slot==2 && me?.hero=="nearl2") || (aiming==Beacon53 && me?.hero=="exusiai"));
+            ((aiming=="skill" && slot==2 && me?.hero=="nearl2" && !SunCharge2513.Ready(me)) ||
+             (aiming==Beacon53 && me?.hero=="exusiai"));
 
         Unit BeaconRow53(Unit me,string id)
         {

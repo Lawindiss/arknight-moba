@@ -857,6 +857,7 @@ namespace AshLan
 #endif
             if(hero?.id=="talulah" && index==1)return FourthSkill.ShieldSlash(unit)?TalulahSlash:TalulahGuard;
             if(hero?.id=="exusiai" && index==0)return ExusiaiDashGuide;
+            if(index==2 && SunCharge2513.Ready(unit))return SunCharge2513.Guide;
             var guide=SkillGuide(hero,index);
             if(index!=2 || hero?.id!="ulpian" || guide?.shape!="line" ||
                 guide.range!=UlpianThrowGuide.range || !UlpianRecast.Allied(unit,team))return guide;
@@ -1004,8 +1005,12 @@ namespace AshLan
             if(me==null || index<0)return 0;
             if(action=="summon")return Remaining(me.sumCd,index);
             if(action!="skill")return 0;
+            // The recast is free. Never rewrite the running first-cast cooldown.
+            if(index==2 && SunCharge2513.Ready(me))return 0;
+            if(SunCharge2513.Blocked(me,index))
+                return Math.Max(Remaining(me.skillCd,index),Math.Max(me.nearlLock2513,me.nearlDash2513));
 #if UNITY_STANDALONE_WIN
-            if(!TouchInterface && index==2 && me.hero=="nearl2")
+            if(index==2 && me.hero=="nearl2")
                 return Math.Max(me.NearlWait52,Remaining(me.skillCd,index));
             if(!TouchInterface && me.skill28!=null && me.skill28.TryDelay(index,out float delay))return delay;
 #endif
@@ -1036,6 +1041,13 @@ namespace AshLan
                 cooldownTipUntil=Time.unscaledTime+1;
                 return false;
             }
+            if(action=="skill" && SunCharge2513.Blocked(me,index))
+            {
+                aiming=null;
+                cooldownTip=ChargeHint2513(me);
+                cooldownTipUntil=Time.unscaledTime+Math.Max(me.nearlLock2513,me.nearlDash2513);
+                return false;
+            }
             float cd=CastCooldown(me,action,index);
             if(cd>0)
             {
@@ -1063,18 +1075,30 @@ namespace AshLan
             else
 #endif
                 CancelPointerDrag();
+            armedCharge2513=action=="skill" && index==2 && SunCharge2513.Ready(me);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(armedCharge2513)nearlCount258=0;
+#endif
             dockMenu=false;aiming=action;slot=index;store=false;
             return true;
         }
 
         bool DropCoolingAim()
         {
-            if((aiming!="skill" && aiming!="summon") || CastCooldown(InputCaster(),aiming,slot)<=0)return false;
+            if(aiming!="skill" && aiming!="summon")return false;
+            var me=InputCaster();
+            bool changed=aiming=="skill" && slot==2 && me?.hero=="nearl2" && armedCharge2513!=SunCharge2513.Ready(me);
+            if(!changed && CastCooldown(me,aiming,slot)<=0)return false;
             aiming=null;
             return true;
         }
         void Order(BattleOrder order)
         {
+            if(order.type=="attack" && SunCharge2513.Blocked(InputCaster(),0))
+            {
+                ResetCursorAttack();
+                return;
+            }
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             // IMGUI can still run after the polling path on a death frame.
             if((order.type=="attack" || order.type=="moveTo" || order.type=="skill" || order.type=="summon" ||
@@ -1199,6 +1223,8 @@ namespace AshLan
                     }
                     point.x=enemy.x;point.z=enemy.z;
                 }
+                // A suggested visible actor supplies a bearing, never a lock-on.
+                if(aiming=="skill" && slot==2 && armedCharge2513){enemy=null;point.release=true;}
                 point.target=enemy?.id;
                 var cmd = new BattleOrder {type=aiming, i=slot, slot=slot, p=point, target=enemy?.id, x=point.x,z=point.z};
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN

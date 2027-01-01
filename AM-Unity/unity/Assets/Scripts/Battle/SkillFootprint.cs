@@ -32,6 +32,13 @@ namespace AshLan
             if((uint)slot>=3)return default;
             switch(me.hero)
             {
+                case "nearl2":
+                    if(slot==2 && SunCharge2513.Ready(me))
+                    {
+                        s.area=SkillArea.Strip;s.fixedLength=true;
+                        s.reach=SunCharge2513.Reach;s.radius=SunCharge2513.Radius;
+                    }
+                    break;
                 case "patriot":
                     s.area=guide?.shape=="line"?SkillArea.Strip:SkillArea.Empower;
                     s.fixedLength=guide?.shape=="line";

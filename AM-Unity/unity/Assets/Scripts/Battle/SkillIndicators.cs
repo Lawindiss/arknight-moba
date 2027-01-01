@@ -209,6 +209,7 @@ namespace AshLan
                 if(spec.pick==SkillLock.Strike)end+=dir*1.8f;
             }
             if(returning)end=returnPoint.Value-origin;
+            bool lance=spell==null && slot==2 && SunCharge2513.Ready(me);
             var wanted=end;
 #if UNITY_STANDALONE_WIN
             // Preserve the corrected absolute point. Subtracting and adding the
@@ -218,6 +219,11 @@ namespace AshLan
 #else
             if(spell=="flash")end=FlashDestination(origin+end)-origin;
 #endif
+            else if(lance)
+            {
+                end=SkillLanding(origin,end,false,.1f);
+                target=ChargePreview2513(me,origin,dir,ref end);
+            }
             else if(inesSweep && slot==1)end=SkillLanding(origin,end,true,.1f);
             else if(spell==null && ((me.hero=="gladiia" && slot>=0 && slot!=2) || spec.area==SkillArea.Dash))
             {
@@ -235,7 +241,7 @@ namespace AshLan
                 spec.texas && slot!=0 && end.magnitude<.05f;
             bool capped=!pulse && !spec.fixedLength && !spec.NeedsTarget && delta.magnitude>spec.reach+.01f;
             bool healing=spell=="heal" || spec.area==SkillArea.Aura && me.hero=="saria";
-            var color=invalid?AimRed:healing?AimMint:HitBlue;
+            var color=invalid?AimRed:lance?(Color)new Color32(255,216,130,246):healing?AimMint:HitBlue;
             // Range and bearing are guidance only. Reserve a continuous,
             // higher-contrast rim for the bounds used by the hit tests.
             void Boundary(Vector2 a,Vector2 b,Color tint,float width=2)
@@ -282,7 +288,7 @@ namespace AshLan
                 {
                     bool bearing=!tapRange && end.sqrMagnitude>.001f && spec.area!=SkillArea.Self &&
                         spec.area!=SkillArea.Aura && spec.area!=SkillArea.Empower;
-                    Color dial=invalid?AimRed:blocked?AimAmber:healing?AimMint:DialCyan;
+                    Color dial=invalid?AimRed:lance?color:blocked?AimAmber:healing?AimMint:DialCyan;
                     DrawCastReach(area,from,spec.reach,bearing?dir:Vector2.zero,dial);
                 }
                 if(tapRange)
@@ -336,6 +342,20 @@ namespace AshLan
                                 }
                             }
                             Tri(center,last,first,fill);Boundary(last,first,color);
+                            if(lance)
+                            {
+                                Arc(to,radius,color,.18f,180);
+                                // Short gilded chevrons emphasize direction even if
+                                // the player drags only a few pixels from their feet.
+                                var wing=new Vector2(-dir.y,dir.x)*.86f;
+                                for(float step=1.6f;step+.5f<end.magnitude;step+=2.7f)
+                                {
+                                    var point=from+dir*step;
+                                    var tail=point-dir*.57f;
+                                    Boundary(At(tail+wing),At(point),color,1.5f);
+                                    Boundary(At(tail-wing),At(point),color,1.5f);
+                                }
+                            }
                             break;
                     }
                 }
@@ -355,6 +375,7 @@ namespace AshLan
                 {
                     if(!SkillVisible(a))continue;
                     var u=a.unit;
+                    if(lance && u!=target)continue;
                     bool ally=u.team==me.team;
                     bool primary=target==u || (spec.area==SkillArea.Empower || spec.area==SkillArea.Self) && u==me;
                     if(!primary)
@@ -375,6 +396,11 @@ namespace AshLan
             if(spell!=null)
             {
                 IndicatorHint=SummonerHint(spell,target,end,blocked,capped,hits);
+                return true;
+            }
+            if(lance)
+            {
+                IndicatorHint=target!=null?"骑枪突进    首名敌方干员拦截":blocked?"骑枪突进    地形截停":"骑枪突进    最远 10    敌方干员可拦截";
                 return true;
             }
             if(returning){IndicatorHint="回锚    半径 6.3    范围内 "+hits;return true;}

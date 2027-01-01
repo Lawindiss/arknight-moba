@@ -225,6 +225,7 @@ namespace AshLan
 
         string SkillDescription123(ContentEntry hero,int slot)
         {
+            if(hero.id=="nearl2" && slot==2)return SunCharge2513.Description(SoloProfile258);
             string text=hero.skillDescriptions[slot];
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(!SoloProfile258)return text;
@@ -241,7 +242,6 @@ namespace AshLan
             {
                 if(slot==0)return NearlText258(hero,text).Replace("70/100/130/160/190","80/110/140/170/200").Replace("9/8.5/8/7.5/7秒","8.5/8/7.5/7/6.5秒");
                 if(slot==1)return text.Replace("100/140/180/220/260","110/150/190/230/270").Replace("22/21/20/19/18秒","20/19/18/17/16秒");
-                if(slot==2)return text.Replace("全图选择","从传送面板选择").Replace("，使用原版S2攻击动作与音效","").Replace("25%最大生命护盾","28%最大生命护盾").Replace("120/105/90秒","110/95/80秒");
             }
 #endif
             return text;

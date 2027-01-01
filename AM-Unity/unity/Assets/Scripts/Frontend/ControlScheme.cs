@@ -339,7 +339,7 @@ namespace AshLan
         {
             if(!PcBattle53 || playingReplay!=null || localView==null)return false;
             var me=InputCaster();
-            if(me?.hero!="nearl2")return false;
+            if(me?.hero!="nearl2" || SunCharge2513.Ready(me))return false;
 
             ResetCursorAttack();
             desktopSuggestion=null;

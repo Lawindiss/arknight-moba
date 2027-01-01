@@ -51,8 +51,10 @@ namespace AshLan
         WorldEffect[] lastShots;
         float shotSpan;
 
-        public SkillPresentation(Transform parent,Camera camera,Func<float,float,float> height)
+        readonly BrushImpact brushImpact;
+        public SkillPresentation(Transform parent,Camera camera,Func<float,float,float> height,Brush[] brushes=null)
         {
+            brushImpact=new BrushImpact(parent,camera,height,brushes);
 #if UNITY_STANDALONE_WIN
             autumnParent=parent;
 #endif
@@ -65,6 +67,7 @@ namespace AshLan
 
         public void PrepareOpening(string hero,SkillLibrary.OpeningData early=null)
         {
+            if(hero=="nearl2")PrepareSun();
             if(hero=="ines")PrepareInes();
             if(hero=="saria" && calciumFields.Count==0)calciumFields.Add(new CalcificationField());
 #if UNITY_STANDALONE_WIN
@@ -95,6 +98,7 @@ namespace AshLan
 
         public void Prepare(string hero,bool prime=false)
         {
+            if(hero=="nearl2")PrepareSun();
             if(hero=="ines")PrepareInes();
             if(hero=="saria" && calciumFields.Count==0)calciumFields.Add(new CalcificationField());
             library.Prepare(hero);
@@ -376,6 +380,7 @@ namespace AshLan
                 }
 #endif
             team=observer;
+            brushImpact.Sync(view,self);
             SyncSpells();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             SyncInk124(pcItems117);
@@ -394,6 +399,7 @@ namespace AshLan
             }
 #endif
             SyncStrikes();
+            solarSentries.Clear();
             SyncInes();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             Receive117(pcItems117,previous);
@@ -408,6 +414,7 @@ namespace AshLan
             foreach(var u in view.units??Array.Empty<Unit>())
             {
                 if(u==null || !u.alive)continue;
+                if(u.kind=="sentry" && (u.nearlSun167 || u.id?.StartsWith("sun167-",StringComparison.Ordinal)==true))solarSentries.Add(u);
                 if((u.kind=="sentry" && u.role=="inesSentry") || (u.hero=="ines" && u.buffs?.ines1?.t>0))
                     inesAnchors.Add(u);
                 if(u.eyjaSummon149f && u.kind=="summon" && (uint)u.eyjaSlot159F<2 && u.expires149f>view.time)
@@ -487,9 +494,10 @@ namespace AshLan
             if(inkSolo124){detail257.Tick();if(snapshot!=null){PumpElement();Pump4();}}
 #endif
             if(snapshot==null)return;
+            brushImpact.Animate(snapshot.time+elapsed);
             var shots=snapshot.flyingProjectiles195;
             var fields=snapshot.fields23;
-            if(!inesActive && strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
+            if(solarSentries.Count==0 && !inesActive && strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
 #if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
                 !hasInk124 && !running4 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
@@ -520,6 +528,7 @@ namespace AshLan
                 float age=now-b.cue.time;
                 if(age>=0 && age<b.length)Play(b,age);
             }
+            DrawSolarFields(now);
             DrawStrikes(now);
             if(inesActive)DrawInesWorld(now);
 #if UNITY_STANDALONE_WIN
@@ -963,6 +972,7 @@ namespace AshLan
         void Play(Burst b,float age)
         {
             var cue=b.cue;
+            if(cue.hero=="nearl2" && cue.slot==0 && cue.evt?.type=="skill")return;
             if(cue.hero=="ines" && cue.slot!=2){DrawInes(b,age);return;}
             var style=b.style;
 #if UNITY_STANDALONE_WIN
@@ -1127,6 +1137,8 @@ namespace AshLan
 
         public void Reset()
         {
+            brushImpact.Reset();
+            solarSentries.Clear();
 #if UNITY_STANDALONE_WIN
             contacts46.Clear();
 #endif
@@ -1161,6 +1173,8 @@ namespace AshLan
         public void Dispose()
         {
             Reset();
+            brushImpact.Dispose();
+            DisposeSun();
             DisposeHex();
             foreach(var field in calciumFields)field.Dispose();
             calciumFields.Clear();

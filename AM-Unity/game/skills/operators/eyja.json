@@ -128,7 +128,7 @@
       "label": "E",
       "name": "Skill_Loop",
       "kind": "eyje",
-      "desc": "指定19.8距离内位置，对半径{{modules.targeting.radius}}造成250/280/310/340/370%技能强度S的源石技艺伤害，并在落点召唤一只星术师7秒；属性与Q星术师相同，新E替换旧E星术师，可与Q或R共存。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}，无额外充能。",
+      "desc": "指定{{entry.range}}距离内位置，对半径{{modules.targeting.radius}}造成250/280/310/340/370%技能强度S的源石技艺伤害，并在落点召唤一只星术师7秒；属性与Q星术师相同，新E替换旧E星术师，可与Q或R共存。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}，无额外充能。",
       "aggro170": "area",
       "modules": {
         "timing": {

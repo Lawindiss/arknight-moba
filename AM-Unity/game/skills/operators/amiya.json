@@ -191,8 +191,6 @@
             "hitInterval": 0.06
           },
           "guard": {
-            "range": 7,
-            "width": 3,
             "base": [
               60,
               85,
@@ -208,8 +206,6 @@
             "moveBonus": 0.15
           },
           "medic": {
-            "range": 18,
-            "radius": 7,
             "base": [
               45,
               60,
@@ -234,7 +230,7 @@
       "label": "R",
       "name": "奇美拉",
       "kind": "buff",
-      "desc": "持续8/10/12秒，攻击力提高35/50/65%，普攻转为真实伤害，攻击范围+4，获得20%最大生命护盾。结束后1.25秒不能移动、普攻或施法，随后减速35%持续2秒。强化期间不可切形态或开启其他技能。法力{{modules.cost.manaCost}}，三形态R共享100/90/80秒冷却。",
+      "desc": "持续8/10/12秒，攻击力提高35/50/65%，普攻转为真实伤害，攻击范围+{{owner.mechanics1512.r.caster.rangeAdd}}，获得20%最大生命护盾。结束后1.25秒不能移动、普攻或施法，随后减速35%持续2秒。强化期间不可切形态或开启其他技能。法力{{modules.cost.manaCost}}，三形态R共享100/90/80秒冷却。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -277,7 +273,6 @@
             "slowRefresh": 0.1
           },
           "guard": {
-            "range": 11,
             "cast": 0.35,
             "interval": 0.15,
             "small": [
@@ -304,7 +299,6 @@
             "minimumAimCosine": -0.15
           },
           "medic": {
-            "range": 13,
             "base": [
               80,
               140,
@@ -361,7 +355,7 @@
       "name": "同行之愿",
       "innate": true,
       "on": true,
-      "desc": "初始术师。{{entry.unlockLevel}}级首次升级R后解锁近卫和医疗，无需额外技能点。近卫提升{{entry.guardArmor}}护甲/{{entry.guardMagicResist}}抗性并让12范围友方攻击、防御+3%（仅Q或R期间提高至6%，E期间仍为3%）；医疗让13范围友方最大生命+3%，普攻实际伤害的50%治疗最低生命比例的友方（攻击野怪/小兵按25%）。三形态共享技能等级和Q/E/R冷却。",
+      "desc": "初始术师。{{entry.unlockLevel}}级首次升级R后解锁近卫和医疗，无需额外技能点。近卫提升{{entry.guardArmor}}护甲/{{entry.guardMagicResist}}抗性并让{{entry.guardRadius}}范围友方攻击、防御+3%（仅Q或R期间提高至6%，E期间仍为3%）；医疗让{{entry.medicRadius}}范围友方最大生命+3%，普攻实际伤害的50%治疗最低生命比例的友方（攻击野怪/小兵按25%）。三形态共享技能等级和Q/E/R冷却。",
       "modules": {
         "special": {
           "unlockLevel": 6,
@@ -451,7 +445,7 @@
         "label": "R",
         "name": "奇美拉",
         "kind": "buff",
-        "desc": "持续8/10/12秒，攻击力提高35/50/65%，普攻转为真实伤害，攻击范围+4，获得20%最大生命护盾。结束后1.25秒不能移动、普攻或施法，随后减速35%持续2秒。强化期间不可切形态或开启其他技能。法力{{modules.cost.manaCost}}，三形态R共享100/90/80秒冷却。",
+        "desc": "持续8/10/12秒，攻击力提高35/50/65%，普攻转为真实伤害，攻击范围+{{owner.mechanics1512.r.caster.rangeAdd}}，获得20%最大生命护盾。结束后1.25秒不能移动、普攻或施法，随后减速35%持续2秒。强化期间不可切形态或开启其他技能。法力{{modules.cost.manaCost}}，三形态R共享100/90/80秒冷却。",
         "aggro170": "basicBuff",
         "modules": {
           "targeting": {
@@ -541,6 +535,10 @@
             "mechanics1512.e.guard",
             "mechanics1512.eCd"
           ]
+        },
+        "sharedBindings": {
+          "mechanics1512.e.guard.range": "targeting.castRange",
+          "mechanics1512.e.guard.width": "targeting.width"
         }
       },
       {
@@ -574,6 +572,9 @@
             "mechanics1512.r.guard",
             "mechanics1512.rCd"
           ]
+        },
+        "sharedBindings": {
+          "mechanics1512.r.guard.range": "targeting.castRange"
         }
       }
     ],
@@ -585,7 +586,7 @@
         "label": "Q",
         "name": "哀恸共情",
         "kind": "buff",
-        "desc": "持续{{owner.mechanics1512.q.medic.duration}}秒，攻速提高{{owner.mechanics1512.q.medic.as|percent}}。每次普攻实际命中敌人时，额外治疗自身10范围内友方干员{{owner.mechanics1512.q.medic.heal|percent}}当前攻击伤害的生命；空A不治疗。",
+        "desc": "持续{{owner.mechanics1512.q.medic.duration}}秒，攻速提高{{owner.mechanics1512.q.medic.as|percent}}。每次普攻实际命中敌人时，额外治疗自身{{owner.mechanics1512.q.medic.radius}}范围内友方干员{{owner.mechanics1512.q.medic.heal|percent}}当前攻击伤害的生命；空A不治疗。",
         "aggro170": "basicBuff",
         "modules": {
           "targeting": {
@@ -617,7 +618,7 @@
         "label": "E",
         "name": "诚挚回响",
         "kind": "circle",
-        "desc": "改编技能。对18距离内半径{{modules.targeting.radius}}区域的友方干员立即及1、2秒后各治疗45/60/75/90/105 +15%攻击力 +20%源石技艺强度生命。第一波使圈内敌人减速25%持续1.2秒。",
+        "desc": "改编技能。对{{entry.range}}距离内半径{{modules.targeting.radius}}区域的友方干员立即及1、2秒后各治疗45/60/75/90/105 +15%攻击力 +20%源石技艺强度生命。第一波使圈内敌人减速25%持续1.2秒。",
         "aggro170": "support",
         "modules": {
           "targeting": {
@@ -641,6 +642,10 @@
             "mechanics1512.e.medic",
             "mechanics1512.eCd"
           ]
+        },
+        "sharedBindings": {
+          "mechanics1512.e.medic.range": "targeting.castRange",
+          "mechanics1512.e.medic.radius": "targeting.radius"
         }
       },
       {
@@ -650,7 +655,7 @@
         "label": "R",
         "name": "慈悲愿景",
         "kind": "buff",
-        "desc": "立即对{{owner.mechanics1512.r.medic.range}}范围内敌人造成{{owner.mechanics1512.r.medic.base}} +80%攻击力 +55%源石技艺强度源石技艺伤害，并降低35%移速与25%攻速，持续{{owner.mechanics1512.r.medic.slowDuration}}秒。持续8/10/12秒，普攻同时攻击最多2名敌人，每目标伤害乘0.7并转为真实伤害；按起手范围内敌方干员数量获得每名5%攻击力（最多25%），不要求该干员最终实际承伤。期间13范围友方每秒回复0.5/0.75/1%最大生命。同名恢复只取最高。",
+        "desc": "立即对{{owner.mechanics1512.r.medic.range}}范围内敌人造成{{owner.mechanics1512.r.medic.base}} +80%攻击力 +55%源石技艺强度源石技艺伤害，并降低35%移速与25%攻速，持续{{owner.mechanics1512.r.medic.slowDuration}}秒。持续8/10/12秒，普攻同时攻击最多2名敌人，每目标伤害乘0.7并转为真实伤害；按起手范围内敌方干员数量获得每名5%攻击力（最多25%），不要求该干员最终实际承伤。期间{{entry.range}}范围友方每秒回复0.5/0.75/1%最大生命。同名恢复只取最高。",
         "aggro170": "area",
         "modules": {
           "targeting": {
@@ -673,6 +678,9 @@
             "mechanics1512.r.medic",
             "mechanics1512.rCd"
           ]
+        },
+        "sharedBindings": {
+          "mechanics1512.r.medic.range": "targeting.castRange"
         }
       }
     ]

@@ -78,7 +78,7 @@
       "label": "Q",
       "name": "殁亡",
       "kind": "logosQ195",
-      "desc": "殁亡：开关型技能，开启后持续生效并停止普攻，再次施放关闭，每秒发射3道咒言，优先最近不同敌人且干员优先，射程18。每道造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，命中后处决生命低于20%的小兵。每秒{{modules.cost.manaCost}}法力，结束后冷却1秒。强化后每秒4道，命中减速20%持续0.5秒。演化后所有技能命中叠加凋亡：每层减2/2.5/3/3.5/4法抗，持续4秒，最多5层；5层引爆2/2.25/2.5/2.75/3%目标最大生命真实伤害，每目标1秒冷却。野怪改为法术伤害，封顶100/125/150/175/200+40%法强。",
+      "desc": "殁亡：开关型技能，开启后持续生效并停止普攻，再次施放关闭，每秒发射3道咒言，优先最近不同敌人且干员优先，射程{{modules.targeting.auraRadius}}。每道造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，命中后处决生命低于20%的小兵。每秒{{modules.cost.manaCost}}法力，结束后冷却1秒。强化后每秒4道，命中减速20%持续0.5秒。演化后所有技能命中叠加凋亡：每层减2/2.5/3/3.5/4法抗，持续4秒，最多5层；5层引爆2/2.25/2.5/2.75/3%目标最大生命真实伤害，每目标1秒冷却。野怪改为法术伤害，封顶100/125/150/175/200+40%法强。",
       "aggro170": "area",
       "toggle": true,
       "modules": {
@@ -114,7 +114,8 @@
         "targeting": {
           "castRange": 0,
           "shape": "self",
-          "self": true
+          "self": true,
+          "auraRadius": 18
         },
         "projectile": {
           "minFlightTime": 0.08,
@@ -127,7 +128,6 @@
         "values": {
           "duration": null,
           "manaPerSecond": 20,
-          "range": 18,
           "boltsPerSecond": 3,
           "enhancedBoltsPerSecond": 4,
           "minionExecuteRatio": 0.2,
@@ -142,7 +142,8 @@
         "bind": {
           "cd": "timing.cooldowns",
           "base": "damage.baseDamage",
-          "ap": "damage.abilityPowerRatio"
+          "ap": "damage.abilityPowerRatio",
+          "range": "targeting.auraRadius"
         }
       }
     },
@@ -153,7 +154,7 @@
       "label": "E",
       "name": "提喻",
       "kind": "logosE195",
-      "desc": "提喻：锁定22范围内可见敌方干员，持续{{modules.timing.duration}}秒，自身移速降低20%；每{{modules.timing.interval}}秒造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，目标离开24范围或失去可选状态时结束，不自动换目标。参与击杀该目标时提前结束并返还剩余持续时间等量冷却。强化每秒额外吸取目标2%最大生命，按法术伤害结算，回复实际造成的生命伤害。演化期间自身法抗提高40/45/50/55/65%，命中减速15%持续0.5秒。与R互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "提喻：锁定{{entry.range}}范围内可见敌方干员，持续{{modules.timing.duration}}秒，自身移速降低20%；每{{modules.timing.interval}}秒造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，目标离开{{owner.mechanics195.e.breakRange}}范围或失去可选状态时结束，不自动换目标。参与击杀该目标时提前结束并返还剩余持续时间等量冷却。强化每秒额外吸取目标2%最大生命，按法术伤害结算，回复实际造成的生命伤害。演化期间自身法抗提高40/45/50/55/65%，命中减速15%持续0.5秒。与R互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
       "aggro170": "targetedChannel",
       "modules": {
         "timing": {
@@ -239,7 +240,7 @@
       "label": "R",
       "name": "延异视阈",
       "kind": "logosR195",
-      "desc": "延异视阈：在自身前方展开半径18、240度扇形咒言力场，朝向以施放方向固定，跟随自身，持续{{modules.timing.duration}}秒并停止普攻。每{{modules.timing.interval}}秒优先最近至多3/3/4名可见敌方干员，各造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害。范围内敌方飞行道具速度降低80%，结束时清除范围内敌方飞行道具；友方飞弹、近战前摇、持续光束、已落地陷阱不受影响。演化后命中处决生命低于10%最大生命的干员。与E互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "延异视阈：在自身前方展开半径{{entry.range}}、{{entry.angle}}度扇形咒言力场，朝向以施放方向固定，跟随自身，持续{{modules.timing.duration}}秒并停止普攻。每{{modules.timing.interval}}秒优先最近至多{{owner.mechanics195.r.maximumTargets}}名可见敌方干员，各造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害。范围内敌方飞行道具速度降低80%，结束时清除范围内敌方飞行道具；友方飞弹、近战前摇、持续光束、已落地陷阱不受影响。演化后命中处决生命低于10%最大生命的干员。与E互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -280,7 +281,6 @@
         "table": "mechanics195",
         "part": "r",
         "values": {
-          "angleDegrees": 240,
           "maximumTargets": [
             3,
             3,
@@ -293,7 +293,8 @@
           "cd": "cd.0",
           "range": "range",
           "mana": "mana",
-          "duration": "duration"
+          "duration": "duration",
+          "angle": "angleDegrees"
         },
         "bind": {
           "duration": "timing.duration",
@@ -302,7 +303,8 @@
           "interval": "timing.interval",
           "base": "damage.baseDamage",
           "ap": "damage.abilityPowerRatio",
-          "cd": "timing.cooldowns"
+          "cd": "timing.cooldowns",
+          "angleDegrees": "targeting.angleDegrees"
         }
       }
     }

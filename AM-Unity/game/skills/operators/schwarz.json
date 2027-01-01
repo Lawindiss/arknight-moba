@@ -33,7 +33,7 @@
       "label": "Q",
       "name": "贯甲弩矢",
       "kind": "line",
-      "desc": "向前方发射穿透弩箭，距离 20、宽度 {{modules.targeting.width}}；每个非建筑敌人受到一次 {{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}} 攻击力的物理伤害。R 期间消耗 1 发共用弹药，射程改为 23/25/27，Q 主体伤害乘 R 射击倍率，可对首个有效目标附加一次强化箭与末弹伤害。Q 发射即扣弹，打空也扣。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
+      "desc": "向前方发射穿透弩箭，距离 {{entry.range}}、宽度 {{modules.targeting.width}}；每个非建筑敌人受到一次 {{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}} 攻击力的物理伤害。R 期间消耗 1 发共用弹药，射程改为 {{owner.mechanics149m.r.range}}，Q 主体伤害乘 R 射击倍率，可对首个有效目标附加一次强化箭与末弹伤害。Q 发射即扣弹，打空也扣。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "targeting": {
@@ -68,14 +68,15 @@
         },
         "cost": {
           "manaCost": 40
+        },
+        "projectile": {
+          "hitPadding": 1
         }
       },
       "mechanism": {
         "table": "mechanics149m",
         "part": "q",
-        "values": {
-          "hitPadding": 1
-        },
+        "values": {},
         "links": {
           "cd": "cd.0",
           "range": "range",
@@ -87,7 +88,8 @@
           "speed": "targeting.speed",
           "base": "damage.baseDamage",
           "ad": "damage.attackDamageRatio",
-          "cd": "timing.cooldowns"
+          "cd": "timing.cooldowns",
+          "hitPadding": "projectile.hitPadding"
         }
       }
     },
@@ -98,7 +100,7 @@
       "label": "E",
       "name": "战术换位",
       "kind": "dash",
-      "desc": "快速位移最多 5，遇墙停下，获得 0.25 秒不可选中；阻止新指向攻击，不免疫已飞出的投掷物、持续伤害及范围伤害，不清除防御塔仇恨。随后 4 秒内下一次有效普攻使目标减速 40/45/50/55/60%，持续 1.25 秒；自身移速提高 15/17.5/20/22.5/25%，持续 2 秒。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
+      "desc": "快速位移最多 {{entry.range}}，遇墙停下，获得 0.25 秒不可选中；阻止新指向攻击，不免疫已飞出的投掷物、持续伤害及范围伤害，不清除防御塔仇恨。随后 4 秒内下一次有效普攻使目标减速 40/45/50/55/60%，持续 1.25 秒；自身移速提高 15/17.5/20/22.5/25%，持续 2 秒。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
       "aggro170": "self",
       "modules": {
         "control": {
@@ -137,7 +139,6 @@
         "table": "mechanics149m",
         "part": "e",
         "values": {
-          "dash": 5,
           "untargetable": 0.25,
           "empowerDuration": 4,
           "slowDuration": 1.25,
@@ -152,11 +153,13 @@
         },
         "links": {
           "cd": "cd.0",
-          "cooldowns": "cd"
+          "cooldowns": "cd",
+          "range": "dash"
         },
         "bind": {
           "slow": "control.slowRatio",
-          "cd": "timing.cooldowns"
+          "cd": "timing.cooldowns",
+          "dash": "targeting.castRange"
         }
       }
     },
@@ -167,7 +170,7 @@
       "label": "R",
       "name": "战术的终结",
       "kind": "buff",
-      "desc": "进入最长 12 秒瞄准姿态，装填 6 发共用弹药；移速降低 35%，射程提高至 23/25/27，普攻造成 160/180/200% 攻击力物理伤害，攻击间隔不低于 1.05 秒。强化箭间隔缩短为 2/1.75/1.5 秒，额外伤害提高为 70/85/100% 攻击力（与主体相加，不再次乘 R 倍率）。对星熊、赛雷娅、泥岩的主体与强化箭伤害提高 15/20/25%。最终实弹额外造成目标已损生命的 12/15/18% 物理伤害，普通野怪最多 200、首领最多 400，建筑不触发；Q 末弹只对首个有效目标触发。普攻实际发射才扣弹；Q 发射即扣。再次按 R 可提前结束；冷却 {{modules.timing.cooldowns}} 秒，结束起算；法力 {{modules.cost.manaCost}}。炎国字汇可返还 2 发，本次总计 8 发，只有第 8 发为末弹。",
+      "desc": "进入最长 12 秒瞄准姿态，装填 6 发共用弹药；移速降低 35%，射程提高至 {{owner.mechanics149m.r.range}}，普攻造成 160/180/200% 攻击力物理伤害，攻击间隔不低于 1.05 秒。强化箭间隔缩短为 2/1.75/1.5 秒，额外伤害提高为 70/85/100% 攻击力（与主体相加，不再次乘 R 倍率）。对星熊、赛雷娅、泥岩的主体与强化箭伤害提高 15/20/25%。最终实弹额外造成目标已损生命的 12/15/18% 物理伤害，普通野怪最多 200、首领最多 400，建筑不触发；Q 末弹只对首个有效目标触发。普攻实际发射才扣弹；Q 发射即扣。再次按 R 可提前结束；冷却 {{modules.timing.cooldowns}} 秒，结束起算；法力 {{modules.cost.manaCost}}。炎国字汇可返还 2 发，本次总计 8 发，只有第 8 发为末弹。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {

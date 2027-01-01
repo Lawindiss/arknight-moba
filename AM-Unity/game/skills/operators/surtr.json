@@ -30,8 +30,6 @@
         "fullHeal": 1
       },
       "e": {
-        "range": 10,
-        "width": 4,
         "base": [
           70,
           100,
@@ -59,12 +57,13 @@
       "name": "烈焰魔剑",
       "kind": "surtrQ170",
       "aggro170": "direction",
-      "desc": "朝指定方向斩击前方9范围、120°扇形敌人，造成{{modules.damage.baseDamage}}＋80%源石技艺强度伤害；每层目标熔火使技艺倍率增加20个百分点，满5层额外增加50个百分点（满层230%）。每命中1名敌人回复20/25/30/35/40＋5%技艺生命，该目标每层使此次治疗提高20%，满5层额外提高100%（满层3倍）。按每个目标分别结算，命中后消费其全部熔火；未命中不消费。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "朝指定方向斩击前方{{entry.range}}范围、{{entry.angle}}°扇形敌人，造成{{modules.damage.baseDamage}}＋80%源石技艺强度伤害；每层目标熔火使技艺倍率增加20个百分点，满5层额外增加50个百分点（满层230%）。每命中1名敌人回复20/25/30/35/40＋5%技艺生命，该目标每层使此次治疗提高20%，满5层额外提高100%（满层3倍）。按每个目标分别结算，命中后消费其全部熔火；未命中不消费。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "modules": {
         "targeting": {
           "castRange": 9,
           "shape": "cone",
-          "self": false
+          "self": false,
+          "angleDegrees": 120
         },
         "damage": {
           "baseDamage": [
@@ -94,7 +93,6 @@
         "table": "mechanics170",
         "part": "q",
         "values": {
-          "angle": 120,
           "heal": [
             20,
             25,
@@ -111,7 +109,8 @@
         "bind": {
           "range": "targeting.castRange",
           "base": "damage.baseDamage",
-          "ap": "damage.abilityPowerRatio"
+          "ap": "damage.abilityPowerRatio",
+          "angle": "targeting.angleDegrees"
         }
       }
     },
@@ -196,6 +195,10 @@
         "baseDamage": "base",
         "abilityPowerRatio": "ap",
         "attackDamageRatio": "ad"
+      },
+      "sharedBindings": {
+        "molten171.e.range": "targeting.castRange",
+        "molten171.e.width": "targeting.width"
       }
     },
     {
@@ -206,7 +209,7 @@
       "name": "黄昏",
       "kind": "surtrR170",
       "aggro170": "basicBuff",
-      "desc": "进入黄昏10秒：最大生命+30%、源石技艺强度+20%、移速+20%、受治疗+50%，普攻射程提升至15，使用原版黄昏攻击动作。普攻额外造成10%自身源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.7秒。期间每次击杀敌方干员刷新Q；全程没有击杀干员时，结束立刻进入余烬锁血5秒并最终阵亡。已在余烬时不重置计时。不可提前关闭；开启不直接恢复生命。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。黄昏期间对带有自身熔火标记的敌人造成的直接伤害每层提高8%，最多40%；不消耗标记，不放大物品附伤。",
+      "desc": "进入黄昏10秒：最大生命+30%、源石技艺强度+20%、移速+20%、受治疗+50%，普攻射程提升至{{modules.targeting.attackRange}}，使用原版黄昏攻击动作。普攻额外造成10%自身源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.7秒。期间每次击杀敌方干员刷新Q；全程没有击杀干员时，结束立刻进入余烬锁血5秒并最终阵亡。已在余烬时不重置计时。不可提前关闭；开启不直接恢复生命。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。黄昏期间对带有自身熔火标记的敌人造成的直接伤害每层提高8%，最多40%；不消耗标记，不放大物品附伤。",
       "modules": {
         "timing": {
           "duration": 10,
@@ -220,7 +223,8 @@
           "speed": 0.2,
           "castRange": 0,
           "shape": "self",
-          "self": true
+          "self": true,
+          "attackRange": 15
         },
         "control": {
           "slowRatio": 0.3
@@ -239,7 +243,6 @@
         "table": "mechanics170",
         "part": "r",
         "values": {
-          "range": 15,
           "hp": 0.3,
           "healing": 0.5,
           "attackAP": 0.1,
@@ -251,7 +254,8 @@
           "duration": "timing.duration",
           "ap": "damage.abilityPowerRatio",
           "speed": "targeting.speed",
-          "slow": "control.slowRatio"
+          "slow": "control.slowRatio",
+          "range": "targeting.attackRange"
         }
       }
     }

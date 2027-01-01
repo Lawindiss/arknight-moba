@@ -43,7 +43,7 @@ namespace AshLan
         static bool NearFollowUp(Unit me,int i,float cooldown)
         {
             if(cooldown<=0 || cooldown>EarlyWindow || me?.alive!=true)return false;
-            if(me.hero=="cqbw")return i==0 && me.cqbw1514?.qCharges==1 && me.cqbw1514.qReadyGap>0;
+            if(me.hero=="cqbw")return i==0 && me.cqbw1514?.qCharges>0 && me.cqbw1514.qReadyGap>0;
             if(me.hero=="surtr" || me.hero=="mlynar")
                 return i==1 && me.skillStock?.eWindow>cooldown && me.skillStock.eDelay>0;
             return me.hero=="skadi" && i==1 && me.skadi210?.CanContinue==true &&
@@ -67,7 +67,7 @@ namespace AshLan
 
         bool SameFollowUp(Unit me)
         {
-            if(me.hero=="cqbw")return me.cqbw1514?.qCharges==1;
+            if(me.hero=="cqbw")return me.cqbw1514?.qCharges>0;
             if(me.hero=="skadi")return me.skadi210?.CanContinue==true && me.skadi210.eStage==waitingStage;
             return (me.hero=="surtr" || me.hero=="mlynar") && me.skillStock?.eWindow>0;
         }
@@ -174,7 +174,7 @@ namespace AshLan
             }
             suppressLeftFrame=Time.frameCount;
             if(!battlefield.IssuePoint(area,cursor,options.team,true,LocalPoint,true,GroundOnly(aiming,slot),
-                LocalId,aiming=="skill"?slot:-1))
+                LocalId,aiming=="skill"?slot:-1,aiming=="skill"?CurrentAim(slot):null))
                 DismissDesktopAim(Time.frameCount);
         }
     }

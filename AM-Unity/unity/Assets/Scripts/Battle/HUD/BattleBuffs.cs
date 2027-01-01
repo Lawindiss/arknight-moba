@@ -17,7 +17,7 @@ namespace AshLan
         readonly List<(string find, string replace)> changes = new List<(string,string)>();
         internal bool HasOverride { get; }
 
-        internal SkillModeText(RuleCatalog catalog, JObject hero, bool standard)
+        internal SkillModeText(RuleCatalog catalog, JObject hero, bool standard, bool applied = false)
         {
             data = (JObject)hero.DeepClone();
             if ((string)hero["key"] == "exusiai") data["beacon"] = catalog.GetSection("features1512")?["beacon"];
@@ -25,6 +25,12 @@ namespace AshLan
                 AllyNames = string.Join("、", allies.Values<string>().Where(id => catalog.HeroIds.Contains(id))
                     .Select(id => (string)catalog.GetHero(id)["name"]));
             var modes = hero["modeOverrides"];
+            // Local match cards already include the active patches and text edits.
+            if (applied)
+            {
+                HasOverride = modes?["unity"] is JObject;
+                return;
+            }
             if (modes?["local"] is JObject local) Merge(data, local);
             if (!standard && modes?["nonStandard"] is JObject other) Merge(data, other);
             if (!(modes?["unity"] is JObject unity)) return;
@@ -330,6 +336,8 @@ namespace AshLan
         SkillModeText SkillMode(ContentEntry hero, bool standard)
         {
             if (frontRules == null || hero?.id == null) return null;
+            if (hero.SkillSource != null)
+                return hero.BattleText ??= new SkillModeText(frontRules, hero.SkillSource, standard, true);
             if (!ReferenceEquals(modeCatalog, frontRules))
             {
                 modeCatalog = frontRules;

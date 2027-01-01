@@ -275,7 +275,7 @@ namespace AshLan
                 case MobileAction.Cast:
                     if(TouchAimPointer(area,out var cursor) &&
                         battlefield.IssuePoint(area,cursor,options.team,true,LocalPoint,false,
-                            GroundOnly(aiming,slot),LocalId,aiming=="skill"?slot:-1))break;
+                            GroundOnly(aiming,slot),LocalId,aiming=="skill"?slot:-1,aiming=="skill"?CurrentAim(slot):null))break;
                     aiming=null;
                     break;
                 case MobileAction.Attack:
@@ -287,7 +287,7 @@ namespace AshLan
                     break;
                 case MobileAction.Field:
                     battlefield.IssuePoint(area,mobileTouches.Point,options.team,true,LocalPoint,false,
-                        GroundOnly(aiming,slot),LocalId,aiming=="skill"?slot:-1);
+                        GroundOnly(aiming,slot),LocalId,aiming=="skill"?slot:-1,aiming=="skill"?CurrentAim(slot):null);
                     break;
             }
         }

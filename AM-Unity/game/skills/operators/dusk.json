@@ -200,7 +200,7 @@
       "label": "E",
       "name": "泼墨淋漓",
       "kind": "circle",
-      "desc": "指定20距离内落点，0.45秒预警后，对半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋70%源石技艺强度的源石技艺伤害。逐个目标读取命中前减速：已有减速则眩晕1秒，否则减速{{modules.control.slowRatio|percent}}持续1秒；不会用本次减速自触发眩晕。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "指定{{entry.range}}距离内落点，0.45秒预警后，对半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋70%源石技艺强度的源石技艺伤害。逐个目标读取命中前减速：已有减速则眩晕1秒，否则减速{{modules.control.slowRatio|percent}}持续1秒；不会用本次减速自触发眩晕。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "area",
       "modules": {
         "cost": {
@@ -245,7 +245,6 @@
         "values": {
           "name": "泼墨淋漓",
           "ranks": 5,
-          "castRange": 20,
           "delay": 0.45,
           "damageType": "arts",
           "slowDuration": 1,
@@ -261,7 +260,8 @@
         "links": {
           "cd": "cd.0",
           "mana": "mana",
-          "radius": "radius"
+          "radius": "radius",
+          "range": "castRange"
         },
         "bind": {
           "mana": "cost.manaCost",
@@ -269,7 +269,8 @@
           "radius": "targeting.radius",
           "base": "damage.baseDamage",
           "ap": "damage.abilityPowerRatio",
-          "slow": "control.slowRatio"
+          "slow": "control.slowRatio",
+          "castRange": "targeting.castRange"
         }
       }
     },
@@ -280,7 +281,7 @@
       "label": "R",
       "name": "写意胜形",
       "kind": "self",
-      "desc": "强化12/14/16秒，普攻距离增加4/5/6，每次普攻额外造成20/35/50＋20%源石技艺强度的源石技艺伤害，Q两段合计只加一份。立即恢复1层Q，最多2层。期间参与敌方干员击杀，在死者位置召唤1只小自在；追击30范围内最近可见敌方干员，触碰后对半径4.5造成120/180/240＋65%源石技艺强度的源石技艺伤害。小自在生命180＋12×夕等级、护甲20、抗性30、移速26，最多存在5秒，R结束／夕阵亡消散；可被击败且不提供经济、经验与费用。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "强化12/14/16秒，普攻距离增加{{owner.mechanics1517.r.rangeBonus}}，每次普攻额外造成20/35/50＋20%源石技艺强度的源石技艺伤害，Q两段合计只加一份。立即恢复1层Q，最多2层。期间参与敌方干员击杀，在死者位置召唤1只小自在；追击{{owner.mechanics1517.token.targetSearchRadius}}范围内最近可见敌方干员，触碰后对半径{{owner.mechanics1517.token.explosionRadius}}造成120/180/240＋65%源石技艺强度的源石技艺伤害。小自在生命180＋12×夕等级、护甲20、抗性30、移速26，最多存在5秒，R结束／夕阵亡消散；可被击败且不提供经济、经验与费用。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "basicBuff",
       "modules": {
         "cost": {

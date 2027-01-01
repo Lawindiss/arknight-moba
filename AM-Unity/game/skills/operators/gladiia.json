@@ -73,7 +73,7 @@
       "name": "缺水的大洋裂断",
       "kind": "gladiiaQ171",
       "aggro170": "direction",
-      "desc": "向前方20距离挥出宽{{modules.targeting.width}}的钩索，{{modules.timing.windup}}秒后造成65/95/125/155/185＋100%攻击力物理伤害。敌方干员、小兵和普通或精英野怪向自己牵引最多8，停在身前2.5。首领免疫牵引，墙体阻挡攻击和牵引。储存2次，串行充能14/13/12/11/10秒，施放间隔至少0.65秒，法力{{modules.cost.manaCost}}。",
+      "desc": "向前方{{modules.targeting.castRange}}距离挥出宽{{modules.targeting.width}}的钩索，{{modules.timing.windup}}秒后造成65/95/125/155/185＋100%攻击力物理伤害。敌方干员、小兵和普通或精英野怪向自己牵引最多{{owner.mechanics171.q.pull.distance}}，停在身前{{owner.mechanics171.q.pull.stopDistanceToCaster}}。首领免疫牵引，墙体阻挡攻击和牵引。储存2次，串行充能14/13/12/11/10秒，施放间隔至少0.65秒，法力{{modules.cost.manaCost}}。",
       "modules": {
         "targeting": {
           "castRange": 20,
@@ -155,7 +155,7 @@
       "name": "缺水的掌握怒海",
       "kind": "gladiiaE171",
       "aggro170": "direction",
-      "desc": "0.25秒内向前突进6，沿途造成55/80/105/130/155＋85%攻击力物理伤害并减速{{modules.control.slowRatio|percent}}，持续1.25秒。不能穿墙。结束后3秒内，Q或R对敌方干员造成伤害时返还本次E总冷却的20%。每次Q、每轮R各限1次，最多返还60%。冷却14/13/12/11/10秒，法力{{modules.cost.manaCost}}。",
+      "desc": "{{modules.timing.duration}}秒内向前突进{{modules.targeting.castRange}}，沿途造成55/80/105/130/155＋85%攻击力物理伤害并减速{{modules.control.slowRatio|percent}}，持续1.25秒。不能穿墙。结束后3秒内，Q或R对敌方干员造成伤害时返还本次E总冷却的20%。每次Q、每轮R各限1次，最多返还60%。冷却14/13/12/11/10秒，法力{{modules.cost.manaCost}}。",
       "modules": {
         "targeting": {
           "castRange": 6,
@@ -237,12 +237,11 @@
       "name": "缺水的碎漩狂舞",
       "kind": "gladiiaR171",
       "aggro170": "targetedChannel",
-      "desc": "锁定22内可见的敌方战斗单位，不能选防御塔或核心。0.4秒后在目标原位置形成半径{{modules.targeting.radius}}的漩涡，持续{{modules.timing.duration}}秒。束缚圈内主目标1.2秒，圈内减速35/40/45%。每1.5秒造成70/105/140＋80%攻击力源石技艺伤害并向中心拉4，共3次。结束时向身前牵引最多14，不追加伤害。首领免控。引导可移动，不能普攻或施法。眩晕、击飞、沉默、压制或死亡会打断，受伤、减速和束缚不会。结束或中断后冷却90/80/70秒，法力{{modules.cost.manaCost}}。",
+      "desc": "锁定{{modules.targeting.castRange}}内可见的敌方战斗单位，不能选防御塔或核心。{{modules.timing.windup}}秒后在目标原位置形成半径{{modules.targeting.radius}}的漩涡，持续{{modules.timing.duration}}秒。束缚圈内主目标1.2秒，圈内减速35/40/45%。每1.5秒造成70/105/140＋80%攻击力源石技艺伤害并向中心拉{{owner.mechanics171.r.pulsePull.distance}}，共3次。结束时向身前牵引最多{{owner.mechanics171.r.finalPull.maxDistance}}，不追加伤害。首领免控。引导可移动，不能普攻或施法。眩晕、击飞、沉默、压制或死亡会打断，受伤、减速和束缚不会。结束或中断后冷却90/80/70秒，法力{{modules.cost.manaCost}}。",
       "modules": {
         "targeting": {
           "castRange": 22,
           "radius": 6,
-          "aoe": 6,
           "shape": "circle"
         },
         "timing": {
@@ -331,7 +330,8 @@
         "links": {
           "range": "range",
           "mana": "mana",
-          "radius": "radius"
+          "radius": "radius",
+          "aoe": "radius"
         },
         "bind": {
           "range": "targeting.castRange",

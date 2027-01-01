@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.IO;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 
 namespace AshLan
@@ -12,8 +13,23 @@ namespace AshLan
         public float throwLimit,fullPower;
         public float ready,plate,plateEnd,reduction,orderEnd,aura,begin,last,until,dx,dz;
         public string channel,action;
-        public float Power(float now)=>Mathf.Clamp01((now-begin)/(fullPower>0?fullPower:2f));
-        public float Remaining(float now)=>Mathf.Max(0,begin+(throwLimit>0?throwLimit:2f)-now);
+        [NonSerialized] internal float? PreviewTime;
+        public float Power(float now)=>Power(now,null);
+        internal float Power(float now,JToken spear)
+        {
+            float seconds=(float?)spear?["chargeDuration"]??(fullPower>0?fullPower:2f);
+            return seconds>0?Mathf.Clamp01((now-begin)/seconds):1;
+        }
+        public float Remaining(float now)=>Remaining(now,null);
+        internal float Remaining(float now,JToken spear)
+        {
+            float limit=(float?)spear?["autoRelease"]??(throwLimit>0?throwLimit:2f);
+            return Mathf.Max(0,begin+limit-now);
+        }
+        internal static float SpearRange(JToken spear,float power) =>
+            Mathf.Lerp((float?)spear?["minRange"]??23f,(float?)spear?["maxRange"]??48f,power);
+        internal static float SpearRadius(JToken spear) =>
+            (float?)spear?["width"]*.5f??NorthAssets.SpearHalfWidth;
     }
     public partial class Unit
     {

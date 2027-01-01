@@ -8,6 +8,7 @@ namespace AshLan
     {
         public void VerifySkillIndicators(MatchCatalog catalog)
         {
+            VerifySkillPreview();
             void Check(bool ok,string stage)
             {
                 if(!ok)throw new InvalidOperationException("Skill guide: "+stage);

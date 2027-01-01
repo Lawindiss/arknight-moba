@@ -5,14 +5,32 @@ let walkGrid, replayOffset=0;
 let previousDelta, deltaSequence=0;
 let processedOrders;
 function ashHero(key,hero){
-    // Eyja E resolves reach(6) at the core's 0.9 scale. Its legacy aoe is 4.5.
     return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),
         // Project descriptions once, including the optional fourth slot, not on every snapshot.
         skillDescriptions:hero.skills.map(s=>s.desc||'').concat(hero.extraSkill202?[hero.extraSkill202.desc||'']:[]),
         aim:hero.skills.map(s=>({
         shape:s.shape||s.kind||'point',color:s.color,range:Number(s.range)||0,
-        radius:s.kind==='eyje'?5.4:Number(s.radius)||0,angle:Number(s.angle)||0,
+        radius:Number(s.radius)||0,angle:Number(s.angle)||0,
         width:Number(s.width)||0,mana:Number(s.mana)||0}))};
+}
+// Identify the effective training kit by object identity. The original kit
+// gets its original revision back on reset. Do not depend on the hero being
+// present in the normal draft pool or send a JSON profile every tick.
+const ashTrainingKits=new WeakMap();
+let ashNextKit=0;
+function ashTrainingRevision(kit) {
+    if(!ashTrainingKits.has(kit))ashTrainingKits.set(kit,++ashNextKit);
+    return ashTrainingKits.get(kit);
+}
+// Include mode overrides, forms and linked mechanics as resolved
+// by the simulation. Never put the rule set in a per-tick or network packet.
+function ashSkillProfile(key) {
+    const roster=battle?.c?.heroes;
+    if(!roster || !Object.prototype.hasOwnProperty.call(roster,key))return '';
+    const hero=roster[key], halfX=battle.map?.halfX||84;
+    return JSON.stringify({...hero,
+        previewRangeOffset:battle.baseRange149k({hero:key})-hero.range,
+        previewMapSpan:2*Math.hypot(halfX,battle.map?.halfZ||halfX)});
 }
 function ashCatalog(config) {
     settings = config;
@@ -650,7 +668,7 @@ function ashPresentationRows(rows,visible,side) {
             u=result[i]={...u, beacon1512:friendly?ashBeacon53(u):undefined,
                 beaconIncoming1512:friendly && u.beaconIncoming1512?{remaining:u.beaconIncoming1512.remaining}:undefined};
         }
-        const stock=u && unitySkillStock(u,side,visible);
+        const stock=u && unitySkillStock(u,side,visible,battle?.c?.heroes?.[u.hero]??settings?.heroes?.[u.hero]);
         if(stock){
             if(result===rows)result=rows.slice();
             u=result[i]={...u,skillStock:stock};
@@ -721,8 +739,9 @@ function ashNetworkPacket(packet) {
 // PC presentation data for already visible friendly units only. Never overwrite
 // skillCd: a recharge timer is not necessarily the lock on the next activation.
 function ashSkillState28(u,now) {
-    const def=settings?.heroes?.[u.hero];
+    const def=battle?.c?.heroes?.[u.hero]??settings?.heroes?.[u.hero];
     if(!def || !u.skillLv)return;
+    const slots=def.forms1512?.[u.amiya1512?.form]?.skills??def.skills;
     const cost=[],charges=[-1,-1,-1],delay=[-1,-1,-1];
     const state={cost,charges,delay,recast:0};
     if(u.id==='local' && battle?.[ashContact87]) {
@@ -733,12 +752,10 @@ function ashSkillState28(u,now) {
                 state.learn123|=1<<slot;
     }
     for(let i=0;i<(def.extraSkill202?4:3);i++){
-        const skill=i===3?def.extraSkill202:def.skills[i];
+        const skill=i===3?def.extraSkill202:slots[i];
         const rank=i===3?(u.talulah202?.extraRank??u.op250?.extraLv):u.skillLv[i];
         const lv=Math.max(0,(rank||1)-1);
-        // Two legacy costs live in the ability implementation rather than Config.
-        const base=u.hero==='lee' && i===0?50+5*lv:u.hero==='talulah' && i===3?50:skill.mana;
-        cost.push(skill.blood?.[lv]??skill.manaRanks250?.[lv]??base??0);
+        cost.push(skill.blood?.[lv]??skill.manaRanks250?.[lv]??skill.manaRanks?.[lv]??skill.mana??0);
     }
     const raw=i=>u.skillCd?.[i]||0;
     function saved(i,count,next,lock=0) {
@@ -862,6 +879,7 @@ function ashLocalUnit(u,units,side,now) {
         summons:units==null && battle?.t===0 ? u.summons : undefined,
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, ownerId:u.kind==="spawn234" || u.kind==="amber234"?u.ownerId:undefined, anim:u.anim, role:u.role, camp:u.camp,
         x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, spellFlags:u.spellFlags, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
+        bodySize:u.bodySize, r172:u.r172, bodyRadius189:u.bodyRadius189, radius:u.radius, boss23:u.boss23?true:undefined,
         attackReachP0:u.attackReachP0, rayMarkedReachP0:u.rayMarkedReachP0, typhonShotsP0:u.typhonShotsP0,
         typhonFar:u.typhonFar, typhonRemaining:u.typhonRemaining,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
@@ -882,7 +900,7 @@ function ashLocalUnit(u,units,side,now) {
         recall:units && u.recall?{t:u.recall.t}:undefined,autoShop:teamShop?u.autoShop:undefined,
         saria1511:u.saria1511, zlQCharges:u.zlQCharges, duke234:u.duke234,
         dukePool234:u.dukePool234,dukeWave234:u.dukeWave234,
-        skillStock:unitySkillStock(u,side,units),
+        skillStock:unitySkillStock(u,side,units,battle?.c?.heroes?.[u.hero]??settings?.heroes?.[u.hero]),
         passiveLv:u.passiveLv||undefined,cqbw1514:u.cqbw1514,amiya1512:u.amiya1512,
         talulah202:u.talulah202,kaltsit201:u.kaltsit201,trio209:u.trio209,skadi210:u.skadi210,
         op250:u.op250,
@@ -923,7 +941,22 @@ function ashLocalUnit(u,units,side,now) {
         if(u.beaconIncoming1512)row.beaconIncoming1512={remaining:u.beaconIncoming1512.remaining};
         if(u.connected===false && !u.bot)row.blockBeacon53=true;
     }
-    if(teamShop && u.kind==='hero' && u.alive)row.skill28=ashSkillState28(u,now);
+    if(teamShop && u.kind==='hero' && u.alive){
+        row.skill28=ashSkillState28(u,now);
+        const kit=battle?.c?.heroes?.[u.hero];
+        if(kit && u.id==='local' && battle.c.devSandbox===true && battle.c.training176===true)
+            row.AimRevision=ashTrainingRevision(kit);
+        if(u.hero==='ray' && kit?.skills?.[0]?.radius!=null)row.AimBeastRadius=kit.skills[0].radius;
+        if(u.hero==='mon3tr' && u.mon3tr170){
+            const state=u.mon3tr170;
+            const max=battle?.c?.heroes?.mon3tr?.skills?.[0]?.maxStacks??3;
+            if(state.mode==='meltdown' && state.marks>=max && state.markUntil>now)row.AimOverload=true;
+            if(state.mode==='medical' && state.body)row.AimRecall=true;
+        }
+        if(u.hero==='theresis' && u.theresis?.eRecast?.ready && u.theresis.eRecast.until>now)row.AimRecast=true;
+    }
+    if(teamShop && u.kind==='theresisClone' && units.some(h=>h.id===u.owner && h.team===side && h.alive))
+        row.owner=u.owner;
     // Keep the visible status, never infer a shield from total equipment absorption.
     if(units && u.kind==='hero' && u.hero==='theresis' && u.theresis?.shield?.value>0){
         const {id,value,max,until}=u.theresis.shield;
@@ -975,7 +1008,7 @@ function ashLocalRows(rows,visible,side,now) {
 }
 // Owner-side UI only. Do not copy sentry targets, shadow positions,
 // charge clocks or the operator's private counters into the other view.
-function unitySkillStock(u,side,visible) {
+function unitySkillStock(u,side,visible,definition) {
     if(u.kind!=='hero'||!side||u.team!==side)return;
     let s;
     switch(u.hero){
@@ -997,7 +1030,8 @@ function unitySkillStock(u,side,visible) {
         case 'mlynar': {
             // Both dashes use the same key. Only the live buff can reopen it.
             const left=u.buffs?.mlynar1?.t||0,edge=u.buffs?.mlynarEmp38?.t||0;
-            if(left>0||edge>0)return {eWindow:left,eDelay:Math.max(0,left-2.5),edgeTime:edge};
+            const e=definition?.skills?.[1];
+            if(left>0||edge>0)return {eWindow:left,eDelay:Math.max(0,left-(e?.recastWindow??3)+(e?.recastGap??.5)),edgeTime:edge};
             break;
         }
         case 'dionysus':
@@ -1016,18 +1050,18 @@ function unitySkillStock(u,side,visible) {
                 eActive:s.e?.canCancel,rActive:s.r?.canCancel,ammo:s.Rammo};
             break;
         case 'ines':
-            if((s=u.ines149))return {q:s.charges,qMax:3,qNext:s.recharge,r:s.rCharges,rMax:2,
+            if((s=u.ines149))return {q:s.charges,qMax:definition?.skills?.[0]?.maxCharges??3,qNext:s.recharge,r:s.rCharges,rMax:definition?.skills?.[2]?.maxCharges??2,
                 rNext:s.rRecharge,returnReady:!!s.returnTarget};
             break;
         case 'dusk':
             if((s=u.dusk1517))return {q:s.qCharges,qMax:s.qMax,qNext:s.qRecovery,edgeTime:s.qRemaining};
             break;
         case 'gladiia':
-            if((s=u.gladiia171))return {q:s.qCharges,qMax:2,qNext:s.qRechargeRemaining};
+            if((s=u.gladiia171))return {q:s.qCharges,qMax:definition?.mechanics171?.q?.charges??2,qNext:s.qRechargeRemaining};
             break;
         case 'mon3tr':
             if((s=u.mon3tr170))return {meltdown:s.mode==='meltdown',energy:s.energy,
-                e:s.eCharges,eMax:s.mode==='meltdown'?2:0,eNext:s.eRecharge};
+                e:s.eCharges,eMax:s.mode==='meltdown'?(definition?.skills?.[1]?.charges??2):0,eNext:s.eRecharge};
             break;
         case 'bagpipe':case 'haruka':
             if((s=u.duo149y))return {e:s.charges,eMax:s.maxCharges,eNext:s.chargeRemaining,

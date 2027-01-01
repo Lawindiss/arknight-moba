@@ -30,7 +30,7 @@
       "label": "Q",
       "name": "夜啼彩羽",
       "kind": "target",
-      "desc": "指定16范围内的友方干员获得浮泡和30%移速，持续{{modules.timing.duration}}秒。未指定友方目标时优先自身；将鼠标移到友方干员身上后按Q即可保护对方。浮泡吸收一次伤害后回复55/75/95/115/135 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度生命。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "指定{{entry.range}}范围内的友方干员获得浮泡和30%移速，持续{{modules.timing.duration}}秒。未指定友方目标时优先自身；将鼠标移到友方干员身上后按Q即可保护对方。浮泡吸收一次伤害后回复55/75/95/115/135 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度生命。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "allyTarget",
       "modules": {
         "timing": {
@@ -92,7 +92,7 @@
       "label": "E",
       "name": "幽隙栖萤",
       "kind": "circle",
-      "desc": "在20范围内放置一枚持续{{modules.timing.duration}}秒的泡泡，0.2秒后生效。首位敌人接触2.4半径后引爆，仅对接触者造成{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害和0.5秒击飞，随后消失；首领承伤但免疫击飞。储存3次，每16/15/14/13/12秒恢复1次，两次放置间隔0.35秒，同时最多3枚。法力{{modules.cost.manaCost}}。 接触判定另有1单位容差，敌人中心距泡泡不超过3.4时可触发。",
+      "desc": "在{{entry.range}}范围内放置一枚持续{{modules.timing.duration}}秒的泡泡，0.2秒后生效。首位敌人接触{{entry.radius}}半径后引爆，仅对接触者造成{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害和0.5秒击飞，随后消失；首领承伤但免疫击飞。储存3次，每16/15/14/13/12秒恢复1次，两次放置间隔0.35秒，同时最多3枚。法力{{modules.cost.manaCost}}。 接触判定另有{{modules.projectile.hitPadding}}单位容差，敌人中心距泡泡不超过{{entry.radius|paddedRadius}}时可触发。",
       "aggro170": "trap",
       "modules": {
         "timing": {
@@ -129,6 +129,9 @@
         "display": {
           "anim": "Attack",
           "color": "#8bcffa"
+        },
+        "projectile": {
+          "hitPadding": 1
         }
       },
       "mechanism": {
@@ -138,7 +141,6 @@
           "recast": 0.35,
           "arm": 0.2,
           "air": 0.5,
-          "hitPadding": 1,
           "maxActive": 3
         },
         "links": {
@@ -154,7 +156,8 @@
           "duration": "timing.duration",
           "base": "damage.baseDamage",
           "ad": "damage.attackDamageRatio",
-          "ap": "damage.abilityPowerRatio"
+          "ap": "damage.abilityPowerRatio",
+          "hitPadding": "projectile.hitPadding"
         }
       }
     },
@@ -165,7 +168,7 @@
       "label": "R",
       "name": "夏末游鳞",
       "kind": "line",
-      "desc": "施法0.4秒后向指定方向涌出长30、宽{{modules.targeting.width}}的浪花，速度32，对经过的所有敌人分别造成{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害及1秒击飞，并给经过的所有友方干员施加浮泡。每个单位每次浪花只生效一次。施法中死亡或眩晕会打断；首领免疫击飞，建筑不受影响。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 沿线命中判定另有1单位容差。",
+      "desc": "施法0.4秒后向指定方向涌出长{{entry.range}}、宽{{modules.targeting.width}}的浪花，速度{{modules.targeting.speed}}，对经过的所有敌人分别造成{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害及1秒击飞，并给经过的所有友方干员施加浮泡。每个单位每次浪花只生效一次。施法中死亡或眩晕会打断；首领免疫击飞，建筑不受影响。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 沿线命中判定另有{{modules.projectile.hitPadding}}单位容差。",
       "aggro170": "direction",
       "modules": {
         "timing": {
@@ -198,14 +201,16 @@
         },
         "cost": {
           "manaCost": 100
+        },
+        "projectile": {
+          "hitPadding": 1
         }
       },
       "mechanism": {
         "table": "mechanics149y",
         "part": "r",
         "values": {
-          "air": 1,
-          "hitPadding": 1
+          "air": 1
         },
         "links": {
           "cd": "cd.0",
@@ -220,7 +225,8 @@
           "speed": "targeting.speed",
           "base": "damage.baseDamage",
           "ad": "damage.attackDamageRatio",
-          "ap": "damage.abilityPowerRatio"
+          "ap": "damage.abilityPowerRatio",
+          "hitPadding": "projectile.hitPadding"
         }
       }
     }

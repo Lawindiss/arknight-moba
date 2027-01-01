@@ -146,11 +146,13 @@ namespace AshLan
         }
 
         internal const float BeastRadius209=6;
-        internal static bool Spotted(Snapshot frame,Unit me,Unit target)
+        internal static bool Spotted(Snapshot frame,Unit me,Unit target,SkillParameters parameters=null)
         {
+            float radius = (float?)parameters?.Hero["skills"]?[0]?["radius"] ??
+                (me.AimBeastRadius>0?me.AimBeastRadius:BeastRadius209);
             if(frame?.trioSummons209!=null)foreach(var beast in frame.trioSummons209)
                 if(beast!=null && beast.owner==me.id && !beast.returning &&
-                    DistanceSquared(beast,target.x,target.z)<=BeastRadius209*BeastRadius209+.0001f)return true;
+                    DistanceSquared(beast,target.x,target.z)<=radius*radius+.0001f)return true;
             return false;
         }
 
@@ -160,18 +162,19 @@ namespace AshLan
             return dx*dx+dz*dz;
         }
 
-        internal static bool Rescue(Unit me,Unit target)
+        internal static bool Rescue(Unit me,Unit target,SkillParameters parameters=null)
         {
             return target!=null && target.id!=me.id && target.alive && target.kind=="hero" &&
                 target.team==me.team && !target.trainingDummy176 &&
-                (me.hero!="lee" || target.hp<.7f*target.maxHp);
+                (me.hero!="lee" || target.hp<((float?)parameters?.Skill?["targetHealthThreshold"]??.7f)*target.maxHp);
         }
 
-        internal static Unit Find(Snapshot frame,Unit me,float reach,float x,float z,bool heroesOnly,string preferred=null)
+        internal static Unit Find(Snapshot frame,Unit me,float reach,float x,float z,bool heroesOnly,string preferred=null,SkillParameters parameters=null)
         {
             if(frame?.units==null || me==null)return null;
             bool allyCast=me.hero=="lee";
-            float snap=me.hero=="talulah"?3.5f:
+            float snap=me.hero=="typhon"?(float?)parameters?.Skill?["selectionRadius"]??3.2f:
+                me.hero=="talulah"?3.5f:
                 me.hero=="ray" || me.hero=="lee"?3:3.25f;
             float nearest=snap*snap+.0001f;
             Unit best=null;
@@ -184,7 +187,7 @@ namespace AshLan
                     (best.id==preferred || u.id!=preferred && string.CompareOrdinal(u.id,best.id)>=0))continue;
                 if(u.team==me.team)
                 {
-                    if(!allyCast && me.hero!="talulah" || !Rescue(me,u))continue;
+                    if(!allyCast && me.hero!="talulah" || !Rescue(me,u,parameters))continue;
                 }
                 else
                 {
@@ -193,7 +196,7 @@ namespace AshLan
                     if(me.hero!="crownslayer" && (u.kind=="base" || u.kind=="tower" || u.kind=="building"))continue;
                     if(me.hero=="talulah" && u.kind=="construct")continue;
                 }
-                if(DistanceSquared(u,me.x,me.z)>reach*reach+.0001f && !(me.hero=="ray" && Spotted(frame,me,u)))continue;
+                if(DistanceSquared(u,me.x,me.z)>reach*reach+.0001f && !(me.hero=="ray" && Spotted(frame,me,u,parameters)))continue;
                 nearest=distance;
                 best=u;
             }
@@ -221,13 +224,17 @@ namespace AshLan
             return Vector2.ClampMagnitude(delta,Mathf.Max(0,range-.0001f));
         }
 
-        public static string Hint(string id)
+        public static string Hint(string id,SkillParameters parameters=null)
         {
             switch(id)
             {
-                case "lee":return "请选择生命低于 70% 的友方干员";
+                case "lee":
+                    float hp=(float?)parameters?.Skill?["targetHealthThreshold"]??.7f;
+                    return $"请选择生命低于 {100*hp:0.##}% 的友方干员";
                 case "talulah":return "请选择范围内的友方干员或可见敌人";
-                case "typhon":return "请选择23码内可见的敌方干员";
+                case "typhon":
+                    float reach=(float?)parameters?.Skill?["range"]??23;
+                    return $"请选择{reach:0.##}码内可见的敌方干员";
                 default:return "请选择范围内的可见敌人";
             }
         }
@@ -260,23 +267,39 @@ namespace AshLan
 
         static readonly AimShape RaySelect=new AimShape {shape="target",range=14};
         static readonly AimShape RayRoll=new AimShape {shape="dash",range=7};
-        static AimShape ContextGuide(Unit me,int i)
+        static AimShape ContextGuide(Unit me,int i,AimShape guide)
         {
             if(me==null)return null;
+            var p=guide?.Parameters;
+            if (me.hero=="theresis" && i==1 && me.AimRecast && guide!=null)
+                return p?.Variant(guide,"line",guide.range,guide.width*.5f) ?? guide;
+            if (me.hero=="mon3tr")
+            {
+                if (i==1 && me.AimRecall) return SelfCast;
+                if (me.skillStock?.meltdown==true && p!=null && i<2)
+                {
+                    var kit=p.Hero["mechanics170"];
+                    if (i==0 && me.AimOverload)
+                        return p.Variant(guide,"selfCircle",(float?)kit?["overloadRange"]??guide.range);
+                    return p.Variant(guide,i==0?"cone":"line",
+                        (float?)kit?[i==0?"biteRange":"dashRange"]??guide.range,guide.radius);
+                }
+            }
             if(me.hero=="talulah" && i==1 && !(me.talulah202?.wRemaining>0))return SelfCast;
-            if(me.hero=="kaltsit" && i==3)return PetDeployed(me)?PetRecall:PetPlacement;
-            if(me.hero=="duke234" && i==0 && me.duke234?.controlled==true)return SelfCast;
+            if(me.hero=="kaltsit" && i==3)return PetDeployed(me)?PetRecall:guide??PetPlacement;
+            if(me.hero=="duke234" && i==0 && me.duke234?.controlled==true)return p?.Variant(guide,"self",0,guide.radius)??SelfCast;
             if(me.hero=="exusiai" && i==2 && me.skillStock?.rActive==true)return SelfCast;
             if(me.hero=="logos" && me.logos195?.Active(i)==true)return SelfCast;
             if(me.hero=="viviana" && i==2 && me.viviana196?.rCharge?.serial>0)return SelfCast;
             if(me.hero=="magallan" && i==2 && me.trio209?.mode!="laser")return SelfCast;
             if(me.hero=="ray")
             {
-                if(i==0 && (me.trio209?.qPhase=="recall" || me.trio209?.qPhase=="roll"))return RayRoll;
+                if(i==0 && (me.trio209?.qPhase=="recall" || me.trio209?.qPhase=="roll"))
+                    return p?.Variant(guide,"dash",(float?)p.Skill?["rollDistance"]??RayRoll.range)??RayRoll;
                 // With a beast on the field this button orders a bite or
                 // recalls a mimic. Neither operation accepts a ground point.
                 if(i==1 && me.trio209?.qPhase=="recall")return SelfCast;
-                if(i==2)return me.trio209?.rPhase=="select"?RaySelect:SelfCast;
+                if(i==2)return me.trio209?.rPhase=="select"?p?.Variant(guide,"target",guide.range)??RaySelect:SelfCast;
             }
             if(me.hero=="crownslayer" && i==0 && !(me.op250?.activeQ>0))return SelfCast;
             if(me.hero=="chongyue" && i==3 && !(me.op250?.activeE>0))return SelfCast;
@@ -367,14 +390,15 @@ namespace AshLan
             if(order.p!=null && OperatorTargeting.Placement(me,order.i) &&
                 (!PetSkill(me,order.i) || order.p.kaltsitMode=="deploy"))
             {
-                float range=me.hero=="wisdel"?me.range:VisibleSkillGuide(ActiveOperator(me),order.i,me,me.team)?.range??0;
+                var guide=VisibleSkillGuide(ActiveOperator(me),order.i,me,me.team);
+                float range=me.hero=="wisdel"?me.range:guide?.range??0;
                 if(range>0)
                 {
                     var at=OperatorTargeting.PlacementOffset(new Vector2(order.p.x-me.x,order.p.z-me.z),range);
                     order.x=order.p.x=me.x+at.x;
                     order.z=order.p.z=me.z+at.y;
                     if(PetSkill(me,order.i) && SkillPaths.Companion(localView,me) is Unit pet &&
-                        new Vector2(order.x-pet.x,order.z-pet.z).sqrMagnitude>441.0001f)
+                        SkillPaths.PetTooFar(pet,new Vector2(order.x,order.z),guide?.Parameters))
                     {
                         cooldownTip="超出 Mon3tr 的冲锋距离";cooldownTipUntil=Time.unscaledTime+1;
                         return false;
@@ -384,7 +408,7 @@ namespace AshLan
             if(me.hero=="swire2" && order.i==0 && order.p!=null && battlefield!=null)
             {
                 var guide=VisibleSkillGuide(ActiveOperator(me),0,me,me.team);
-                var patient=battlefield.CoinHeal(me,guide?.range??14,new Vector2(order.p.x,order.p.z));
+                var patient=battlefield.CoinHeal(me,guide?.range??14,new Vector2(order.p.x,order.p.z),parameters:guide?.Parameters);
                 if(patient==null)return RejectCast("请选择范围内受伤的友方干员");
                 order.target=order.p.target=patient.id;
                 order.x=order.p.x=patient.x;
@@ -393,10 +417,10 @@ namespace AshLan
             if(OperatorTargeting.Locked(me,order.i) && order.p!=null)
             {
                 var guide=VisibleSkillGuide(ActiveOperator(me),order.i,me,me.team);
-                var target=OperatorTargeting.Find(localView,me,guide?.range??0,order.p.x,order.p.z,battlefield?.HeroesOnly==true,order.p.target);
+                var target=OperatorTargeting.Find(localView,me,guide?.range??0,order.p.x,order.p.z,battlefield?.HeroesOnly==true,order.p.target,guide?.Parameters);
                 if(target==null)
                 {
-                    cooldownTip=OperatorTargeting.Hint(me.hero);cooldownTipUntil=Time.unscaledTime+1;
+                    cooldownTip=OperatorTargeting.Hint(me.hero,guide?.Parameters);cooldownTipUntil=Time.unscaledTime+1;
                     return false;
                 }
                 order.target=order.p.target=target.id;
@@ -455,6 +479,7 @@ namespace AshLan
         {
             var pet=me.trio209;
             var op=me.op250;
+            var rules=ActiveOperator(me)?.SkillSource;
             var stock=me.skillStock;
             if(me.hero=="viviana" && me.viviana196?.rCharge is Charge c && c.serial>0)
             {
@@ -480,7 +505,8 @@ namespace AshLan
                         return $"再次位移    {stock.eWindow:0.0} 秒"+(stock.edgeTime>0?"    ·    蓄刃就绪":"");
                     case "mlynar" when stock.edgeTime>0:return $"蓄刃    {stock.edgeTime:0.0} 秒    ·    普攻触发";
                     case "dionysus" when stock.nextRound>1:
-                        return $"暗夜回声    ·    第 {stock.nextRound} / 3 轮"+(stock.nextRound==2?"    ·    首波命中干员可续段":"");
+                        int rounds=(int?)rules?["mechanics1511"]?["qRounds"]??3;
+                        return $"暗夜回声    ·    第 {stock.nextRound} / {rounds} 轮"+(stock.nextRound==2?"    ·    首波命中干员可续段":"");
                     case "wang":return $"黑棋  {stock.q}    ·    白棋  {stock.e}"+
                         (stock.qNext>0?$"    ·    黑棋补充 {stock.qNext:0.0} 秒":stock.eNext>0?$"    ·    白棋补充 {stock.eNext:0.0} 秒":"");
                     case "dusk" when stock.edgeTime>0:return $"工笔入化    ·    {stock.edgeTime:0.0} 秒内普攻触发";
@@ -490,7 +516,9 @@ namespace AshLan
                         (stock.returnReady?"    ·    可返回":"    ·    无可用哨兵");
                     case "wisdel":return stock.rActive?$"爆裂黎明    ·    剩余 {stock.ammo} 发":
                         $"储备弹药  {stock.reserve*.25f:0.##} / {stock.reserveMax*.25f:0.#}    ·    残影充能 {stock.q} / {stock.qMax}";
-                    case "mon3tr":return (stock.meltdown?"熔毁":"医疗")+$"    ·    能量 {stock.energy:0} / 100";
+                    case "mon3tr":
+                        float energy=(float?)rules?["mechanics170"]?["energy"]??100;
+                        return (stock.meltdown?"熔毁":"医疗")+$"    ·    能量 {stock.energy:0} / {energy:0.#}";
                     case "exusiai" when stock.rActive:return $"使命必达！    ·    {stock.r} / {stock.rMax} 轮    ·    再按 R 收起";
                     case "exusiai" when stock.qWindow>0:return $"强化弹    ·    {stock.q} / {stock.qMax} 发    ·    {stock.qWindow:0.0} 秒";
                 }
@@ -505,7 +533,8 @@ namespace AshLan
                     return $"金币  {coins.coins} / {coins.max}"+(coins.coins<coins.max?
                         $"    ·    下枚 {Mathf.Max(0,coins.interval-coins.progress):0.0} 秒":"");
                 case "cqbw" when me.cqbw1514?.qRecharge>0:
-                    return $"红桃K    {me.cqbw1514.qCharges} / 2    ·    补充 {me.cqbw1514.qRecharge:0.0} 秒";
+                    int cap=(int?)rules?["mechanics1514"]?["q"]?["maxCharges"]??2;
+                    return $"红桃K    {me.cqbw1514.qCharges} / {cap}    ·    补充 {me.cqbw1514.qRecharge:0.0} 秒";
                 case "talulah" when me.talulah202!=null:
                     var t=me.talulah202;
                     if(t.channelRemaining>0)return $"火雨引导    {t.channelRemaining:0.0} 秒";

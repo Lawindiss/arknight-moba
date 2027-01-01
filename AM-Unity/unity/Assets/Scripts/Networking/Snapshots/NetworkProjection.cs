@@ -51,8 +51,7 @@ namespace AshLan
             shape=(string)skill["shape"] ?? (string)skill["kind"],
             color=(string)skill["color"], range=(float?)skill["range"]??0,
             width=(float?)skill["width"]??0, mana=(float?)skill["mana"]??0,
-            // Eyja E uses reach(6) in the shared core, not the older aoe hint.
-            radius=(string)skill["kind"]=="eyje"?5.4f:(float?)skill["radius"]??0, angle=(float?)skill["angle"]??0
+            radius=(float?)skill["radius"]??0, angle=(float?)skill["angle"]??0
         };
 
         // Legacy guests can receive a visible companion belonging to an

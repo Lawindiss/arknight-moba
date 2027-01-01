@@ -13,7 +13,7 @@
       "label": "Q",
       "name": "纯粹的武力",
       "kind": "buff",
-      "desc": "强化下一次普攻，持续{{modules.timing.duration}}秒：攻击距离增加100码（5.33单位），横扫前方120°。本次强化普攻的原伤害整包乘50%，主目标与横扫目标一致；原基础加成为{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力。命中减速{{modules.control.slowRatio|percent}}+25%当前暴击率，持续1秒。冷却{{modules.timing.cooldowns}}秒，最高5级。",
+      "desc": "强化下一次普攻，持续{{modules.timing.duration}}秒：攻击距离增加{{entry.rangeBonus|yards}}码（{{entry.rangeBonus|round2}}单位），横扫前方{{entry.angle}}°。本次强化普攻的原伤害整包乘50%，主目标与横扫目标一致；原基础加成为{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力。命中减速{{modules.control.slowRatio|percent}}+25%当前暴击率，持续1秒。冷却{{modules.timing.cooldowns}}秒，最高5级。",
       "maxLevel": 5,
       "modules": {
         "display": {
@@ -74,7 +74,7 @@
       "label": "E",
       "name": "无声的嘲笑",
       "kind": "target",
-      "desc": "自动锁定275码内的敌人（干员优先），向其突进至多275码（14.67单位）；路径斩击两次，抵达目标身边后补终点斩。每段基础30/45/60/75/90+{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害，必定暴击，并叠加0.35/0.4/0.45/0.5/0.55秒战栗。同一次施放连续命中同一目标时，首段100%，后续各段20%伤害；不同目标分别计算。命中敌方干员（包括终点斩）回充1次，上限2次；施法间隔2.5秒，最高5级。突进不能穿墙。",
+      "desc": "自动锁定{{entry.range|yards}}码内的敌人（干员优先），向其突进至多{{entry.dashDistance|yards}}码（{{entry.dashDistance|round2}}单位）；路径斩击两次，抵达目标身边后补终点斩。每段基础30/45/60/75/90+{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害，必定暴击，并叠加0.35/0.4/0.45/0.5/0.55秒战栗。同一次施放连续命中同一目标时，首段100%，后续各段20%伤害；不同目标分别计算。命中敌方干员（包括终点斩）回充1次，上限2次；施法间隔2.5秒，最高5级。突进不能穿墙。",
       "maxLevel": 5,
       "modules": {
         "display": {
@@ -136,7 +136,7 @@
       "label": "R",
       "name": "归于宁静",
       "kind": "point",
-      "desc": "向指定方向闪烁至多400码，0.3秒内不可选中，动作锁定0.5秒后引爆路径上的3道斩击；每道基础60/90/120+{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害并叠加0.5秒战栗。同一次施放连续命中同一目标时，首段100%，后续各段20%伤害；每次再次施放独立计算。首次施放后6秒内最多免费再次施放3次，不延长窗口。",
+      "desc": "向指定方向闪烁至多{{entry.effectiveRange|yards}}码，0.3秒内不可选中，动作锁定0.5秒后引爆路径上的3道斩击；每道基础60/90/120+{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害并叠加0.5秒战栗。同一次施放连续命中同一目标时，首段100%，后续各段20%伤害；每次再次施放独立计算。首次施放后6秒内最多免费再次施放3次，不延长窗口。",
       "maxLevel": 3,
       "modules": {
         "display": {

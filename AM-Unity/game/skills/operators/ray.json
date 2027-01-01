@@ -17,7 +17,7 @@
       "label": "Q",
       "kind": "ray2090",
       "name": "巡哨伙伴",
-      "desc": "部署沙地兽巡逻10秒，以6单位半径提供真视。对其视野内敌人伤害提高20%，普攻射程从12.5延至16.5。再次使用召回，返身后可朝指定方向翻滚7单位并立即装填2发子弹。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "部署沙地兽巡逻{{entry.patrolDuration}}秒，以{{modules.targeting.radius}}单位半径提供真视。对其视野内敌人伤害提高20%，普攻射程从{{owner.range}}延至{{entry.rangeBonus|bonusRange}}。再次使用召回，返身后可朝指定方向翻滚{{entry.rollDistance}}单位并立即装填2发子弹。冷却{{modules.timing.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -67,7 +67,7 @@
       "label": "E",
       "kind": "ray2091",
       "name": "广域警觉",
-      "desc": "伙伴扑咬视野内的敌人，优先干员，造成{{modules.damage.baseDamage}}＋85%额外攻击力物理伤害，减速{{modules.control.slowRatio|percent}}持续2秒。5秒后或猎物死亡时带回射出的子弹，移速＋20%持续1.5秒。无伙伴可在最近10秒亲手击杀的普通野怪尸体上设置30秒诱饵。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "伙伴扑咬视野内的敌人，优先干员，造成{{modules.damage.baseDamage}}＋85%额外攻击力物理伤害，减速{{modules.control.slowRatio|percent}}持续2秒。5秒后或猎物死亡时带回射出的子弹，移速＋20%持续1.5秒。无伙伴可在最近{{entry.corpseDuration}}秒亲手击杀的普通野怪尸体上设置30秒诱饵。冷却{{modules.timing.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -130,7 +130,7 @@
       "label": "R",
       "kind": "ray2092",
       "name": "得见光芒",
-      "desc": "连续普攻同目标，每层增伤6%/7%/8%，最多2层。开启装满弹匣，10秒内再指定敌人，瞄准0.75秒发射可被阻挡的子弹。常规射程{{modules.targeting.castRange}}，伤害{{modules.damage.baseDamage}}＋额外攻击力；沙地兽视野内射程不限，伤害200/350/500＋150%额外攻击力并束缚1秒。随后10秒装填加倍，射速1.8/2/2.2。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "连续普攻同目标，每层增伤6%/7%/8%，最多2层。开启装满弹匣，{{entry.selectDuration}}秒内再指定敌人，瞄准{{entry.aimDuration}}秒发射可被阻挡的子弹。常规射程{{modules.targeting.castRange}}，伤害{{modules.damage.baseDamage}}＋额外攻击力；沙地兽视野内射程不限，伤害200/350/500＋150%额外攻击力并束缚1秒。随后10秒装填加倍，射速1.8/2/2.2。冷却{{modules.timing.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [

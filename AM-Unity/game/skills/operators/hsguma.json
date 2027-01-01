@@ -91,7 +91,7 @@
       "label": "R",
       "name": "Skill",
       "kind": "hsr",
-      "desc": "立即对前方半径7.2、90°扇形造成195/237.9/280.8%攻击力物理伤害，随后7秒每{{modules.timing.interval}}秒对自身半径7.2造成40%当前攻击力物理伤害；区域跟随自身移动。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "立即对前方半径{{entry.range}}、{{entry.angle}}°扇形造成195/237.9/280.8%攻击力物理伤害，随后7秒每{{modules.timing.interval}}秒对自身半径{{entry.range}}造成40%当前攻击力物理伤害；区域跟随自身移动。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "area",
       "modules": {
         "timing": {

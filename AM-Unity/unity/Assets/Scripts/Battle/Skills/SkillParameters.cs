@@ -20,6 +20,7 @@ namespace AshLan
         internal readonly JObject Hero;
         internal readonly JToken Skill;
         internal readonly JToken Mechanism;
+        internal readonly float LinePadding;
         readonly float rangeOffset;
         AimShape variant;
 
@@ -74,6 +75,7 @@ namespace AshLan
         internal SkillParameters(JObject hero, JToken skill, int slot, AimShape guide)
         {
             Hero = hero;
+            LinePadding = (float?)hero["previewLineAllowance"] ?? SkillFootprint.LineAllowance;
             Skill = skill;
             rangeOffset = (float?)hero["previewRangeOffset"] ?? 0;
             string id = (string)hero["key"];
@@ -92,7 +94,7 @@ namespace AshLan
                     if (slot == 0 || slot == 2)
                     {
                         if (slot == 0) guide.shape = "capsule";
-                        guide.radius = guide.width * .5f + SkillFootprint.LineAllowance;
+                        guide.radius = guide.width * .5f + LinePadding;
                         if (guide.range <= 0) guide.range = (float?)hero["range"] ?? guide.range;
                     }
                     break;

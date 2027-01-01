@@ -87,11 +87,15 @@ namespace AshLan
                     s.area = SkillArea.Capsule;
                     s.radius = HalfWidth(1.1f);
                     s.bodyPadding = 1;
-                    if (slot == 1) s.pick = SkillLock.Nearest;
+                    if (slot == 1)
+                    {
+                        s.pick = SkillLock.Nearest;
+                        s.endBlast = (float?)skill?["endRadius"] ?? 0;
+                    }
                     break;
                 case "ulpian":
                     if (slot == 1) { s.area = SkillArea.Empower; s.reach = AttackRange(); }
-                    else { s.area = SkillArea.Capsule; s.radius = HalfWidth(slot == 0 ? 1.8f : 2.25f) + LineAllowance; }
+                    else { s.area = SkillArea.Capsule; s.radius = HalfWidth(slot == 0 ? 1.8f : 2.25f) + (p?.LinePadding ?? LineAllowance); }
                     break;
                 case "wisdel":
                     if (slot == 0 && me.range > 0) { s.area = SkillArea.Disk; s.reach = me.range; s.radius = 1; }
@@ -203,6 +207,11 @@ namespace AshLan
                     s.area = SkillArea.Capsule;
                     s.radius = HalfWidth(1.8f);
                     break;
+                case "ines":
+                    s.area = SkillArea.Self;
+                    int rankInes = me.skillLv?.Length > 2 ? me.skillLv[2] : 1;
+                    s.reach += Mathf.Max(0, rankInes - 1) * ((float?)skill?["rangePerRank"] ?? 10);
+                    break;
                 case "schwarz":
                     if (slot == 1) { s.area = SkillArea.Dash; break; }
                     var scoped = p?.Hero["mechanics149m"]?["r"]?["range"];
@@ -302,6 +311,11 @@ namespace AshLan
                     s.area = SkillArea.Aura;
                     s.reach = s.radius;
                     break;
+                case "dusk" when slot != 1 && p != null:
+                    s.area = SkillArea.Empower;
+                    s.reach = slot == 0 ? AttackRange() : Adjust((float?)p.Hero["range"] ?? me.range) +
+                        SkillParameters.Rank(kit?["rangeBonus"], me, 2, 0) + 1;
+                    break;
                 case "cqbw":
                     s.area = slot == 1 ? SkillArea.Disk : SkillArea.Strip;
                     s.fixedLength = slot == 2;
@@ -373,6 +387,10 @@ namespace AshLan
                     }
                     else s.area = SkillArea.Self;
                     break;
+                case "ray" when slot == 1 && guide?.shape == "circle":
+                    s.area = SkillArea.Disk;
+                    s.radius = (float?)skill?["corpsePickRadius"] ?? 3;
+                    break;
                 case "magallan" when slot == 1:
                     s.area = SkillArea.Disk;
                     s.radius = me.trio209?.mode == "frost" ? (float?)p?.Hero["skills"]?[0]?["frostRadius"] ?? 8 : 1;
@@ -382,6 +400,10 @@ namespace AshLan
                     s.area = guide?.shape == "self" ? SkillArea.Self : SkillArea.Strip;
                     s.radius = (float?)skill?[me.hero == "lee" ? "projectileRadius" : "laserRadius"] ?? .85f;
                     s.fixedLength = true;
+                    break;
+                case "qiubai" when slot == 2:
+                    s.area = SkillArea.Empower;
+                    s.reach = Mathf.Max(me.range, s.reach);
                     break;
                 case "duke234" when slot == 1:
                 case "crownslayer" when slot == 2:

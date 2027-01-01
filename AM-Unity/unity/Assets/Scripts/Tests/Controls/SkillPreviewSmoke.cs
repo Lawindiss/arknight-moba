@@ -58,6 +58,20 @@ namespace AshLan
             var small = SkillPreview.Project(Card("surtr"), JObject.Parse(
                 @"{'key':'surtr','skills':[{'shape':'cone','range':8,'angle':5}]}"));
             Check(SkillFootprint.For(new Unit { hero = "surtr" }, 0, small.aim[0]).angle == 5, "small angle in degrees");
+            var sentry = SkillPreview.Project(Card("ines"), JObject.Parse(
+                @"{'key':'ines','skills':[{}, {}, {'shape':'self','range':45,'rangePerRank':10}]}"));
+            for (int rank = 1; rank <= 3; rank++)
+            {
+                var caster = new Unit { hero = "ines", skillLv = new[] { 1, 1, rank } };
+                var recall = SkillFootprint.For(caster, 2, sentry.aim[2]);
+                Check(recall.reach == 45 + (rank - 1) * 10, "sentry return by rank");
+            }
+            var rush = SkillPreview.Project(Card("hellagur"), JObject.Parse(
+                @"{'key':'hellagur','skills':[{'shape':'line','range':12,'width':4,'dashRange':6}]}"));
+            var swordsman = new Unit { hero = "hellagur" };
+            var slash = SkillFootprint.For(swordsman, 0, rush.aim[0]);
+            string distances = SkillIndicatorText.Hint(swordsman, 0, slash, default, Vector2.right * 12, "");
+            Check(distances.Contains("射程 12") && distances.Contains("冲锋 6"), "slash and dash");
             var form = Card("amiya");
             form.forms = new[] { Card("amiya"), Card("amiya"), Card("amiya") };
             var kit = SkillPreview.Project(form, JObject.Parse(@"{

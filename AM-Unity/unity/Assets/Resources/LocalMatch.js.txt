@@ -29,6 +29,7 @@ function ashSkillProfile(key) {
     if(!roster || !Object.prototype.hasOwnProperty.call(roster,key))return '';
     const hero=roster[key], halfX=battle.map?.halfX||84;
     return JSON.stringify({...hero,
+        previewLineAllowance:key==='ulpian'?reach(1):undefined,
         previewRangeOffset:battle.baseRange149k({hero:key})-hero.range,
         previewMapSpan:2*Math.hypot(halfX,battle.map?.halfZ||halfX)});
 }

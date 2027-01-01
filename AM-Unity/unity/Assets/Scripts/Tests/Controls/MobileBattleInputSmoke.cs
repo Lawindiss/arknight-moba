@@ -130,35 +130,28 @@ namespace AshLan
             var leave=new Rect(52,170,170,44);
             var none=BattleExitPress.Action.None;
             var end=BattleExitPress.Action.Leave;
-            BattleExitPress.Action Read(TouchPhase phase,float t,Vector2 p,int finger=3)=>
-                press.Read(finger,phase,p,t,stay,leave);
+            BattleExitPress.Action Read(TouchPhase phase,Vector2 p,int finger=3)=>
+                press.Read(finger,phase,p,stay,leave);
             var at=leave.center;
-            Check(Read(TouchPhase.Ended,1,at)==none,"stray release");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Ended,BattleExitPress.Duration-.01f,at)==none,"early release");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Ended,BattleExitPress.Duration,at)==end,"minimum hold");
-            for(int i=0;i<4;i++)
-            {
-                Check(Read(TouchPhase.Began,i,at)==none,"exit on press");
-                Check(Read(TouchPhase.Ended,i+.3f,at)==none,"accumulated short presses");
-            }
-            Read(TouchPhase.Began,0,at);
-            Read(TouchPhase.Moved,.6f,stay.center);
-            Check(Read(TouchPhase.Ended,2,at)==none,"slide off and back");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Ended,1,at,4)==none,"different finger");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Canceled,1,at)==none && Read(TouchPhase.Ended,2,at)==none,"system cancel");
-            Read(TouchPhase.Began,0,at);
+            Check(Read(TouchPhase.Ended,at)==none,"stray release");
+            Check(Read(TouchPhase.Began,at)==none,"wait for release");
+            Check(Read(TouchPhase.Ended,at)==end,"single tap exits");
+            Check(Read(TouchPhase.Ended,at)==none,"duplicate release");
+            Read(TouchPhase.Began,at);
+            Read(TouchPhase.Moved,stay.center);
+            Check(Read(TouchPhase.Ended,at)==none,"slide off and back");
+            Read(TouchPhase.Began,at);
+            Check(Read(TouchPhase.Ended,at,4)==none,"different finger");
+            Read(TouchPhase.Began,at);
+            Check(Read(TouchPhase.Canceled,at)==none && Read(TouchPhase.Ended,at)==none,"system cancel");
+            Read(TouchPhase.Began,at);
             leave.x+=3;
-            Check(Read(TouchPhase.Ended,1,at)==none,"window resized");
-            Read(TouchPhase.Began,0,stay.center);
-            Check(Read(TouchPhase.Ended,.03f,stay.center)==BattleExitPress.Action.Stay,"resume tap");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Stationary,2,at)==none && press.Progress(2)==1,"release required");
-            Check(Read(TouchPhase.Ended,2,at)==end && Read(TouchPhase.Ended,3,at)==none,"exactly one leave");
-            Debug.Log("EXIT_GESTURES_PASS tap drag finger cancel resize stay hold release");
+            Check(Read(TouchPhase.Ended,at)==none,"window resized");
+            Read(TouchPhase.Began,stay.center);
+            Check(Read(TouchPhase.Ended,stay.center)==BattleExitPress.Action.Stay,"resume tap");
+            Read(TouchPhase.Began,at);
+            Check(Read(TouchPhase.Stationary,at)==none && Read(TouchPhase.Ended,at)==end,"release after pause");
+            Debug.Log("EXIT_GESTURES_PASS single tap drag finger cancel resize stay duplicate release");
         }
 
         public static string VerifyGestures()

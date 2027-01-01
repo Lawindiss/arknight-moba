@@ -468,16 +468,13 @@ namespace AshLan
             yield return OpenPrompt();
             float paused=localView.time;
             yield return LobbyShot("04-confirm");
-            yield return Tap(prompt.leave.center);
-            yield return Tap(prompt.leave.center);
             yield return Tap(strip.center);
-            LobbyCheck(ExitPromptOpen && !score && localView.time==paused,"double tap or click-through");
+            LobbyCheck(ExitPromptOpen && !score && localView.time==paused,"click-through");
             yield return LobbyInput(SmokeInput.Escape,Vector2.zero);
             yield return LobbyWait(()=>localView.time>paused,"Escape did not resume");
             yield return OpenPrompt();
             yield return LobbyInput(SmokeInput.Down,prompt.leave.center);
             OnApplicationFocus(false);
-            yield return new WaitForSecondsRealtime(BattleExitPress.Duration+.05f);
             yield return LobbyInput(SmokeInput.Up,prompt.leave.center);
             LobbyCheck(ExitPromptOpen,"focus loss confirmed exit");
             yield return Tap(prompt.stay.center);
@@ -497,16 +494,12 @@ namespace AshLan
             LobbyCheck(!mobileTouches.FixedStick && !mobileTouches.CompactAim && !fastTouchPan,"restore touch defaults");
             yield return LobbyClick(touchMenu.leave);
             LobbyCheck(ExitPromptOpen,"touch exit");
-            yield return LobbyInput(SmokeInput.Down,prompt.leave.center);
-            yield return new WaitForSecondsRealtime(BattleExitPress.Duration+.06f);
-            LobbyCheck(ExitPromptOpen && localView!=null,"must release to leave");
-            yield return LobbyShot("07-release");
-            yield return LobbyInput(SmokeInput.Up,prompt.leave.center);
+            yield return Tap(prompt.leave.center);
             LobbyCheck(localView==null && battlefield==null && !ExitPromptOpen && !dockMenu && !webLeaving &&
                 hallPage==HallPage.Home && terminalEntered,"match teardown to hall");
             touchLayoutSmoke=false;
             yield return LobbyShot("08-back");
-            Debug.Log("BATTLE_EXIT_PASS score store tactics double-tap escape focus hold release");
+            Debug.Log("BATTLE_EXIT_PASS score store tactics escape focus single-tap");
         }
 
         IEnumerator VerifyMenuTools()
@@ -572,12 +565,7 @@ namespace AshLan
             var pane=BattlePanelBounds(screen.width,screen.height);
             var prompt=new ExitLayout(screen);
             IEnumerator Stay()=>LobbyTap(prompt.stay.center.x,prompt.stay.center.y);
-            IEnumerator Confirm()
-            {
-                yield return LobbyInput(SmokeInput.Down,prompt.leave.center);
-                yield return new WaitForSecondsRealtime(BattleExitPress.Duration+.06f);
-                yield return LobbyInput(SmokeInput.Up,prompt.leave.center);
-            }
+            IEnumerator Confirm()=>LobbyTap(prompt.leave.center.x,prompt.leave.center.y);
             LaunchRulesPreview();
             yield return LobbyWait(()=>trainingState!=null && !frontTransition,"training ready",30);
             yield return LobbyTap(pane.width*.41f,18);
@@ -621,7 +609,7 @@ namespace AshLan
             yield return Confirm();
             LobbyCheck(!ExitPromptOpen && rulesTraining==null && battlefield==null,"training teardown");
             touchLayoutSmoke=false;
-            Debug.Log("TRAINING_EXIT_PASS dummy duel lanes pause resume hold release");
+            Debug.Log("TRAINING_EXIT_PASS dummy duel lanes pause resume single-tap");
         }
 
         IEnumerator VerifyDuelRoom()

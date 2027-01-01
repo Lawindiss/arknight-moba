@@ -124,7 +124,7 @@ namespace AshLan
                 case SettingsTab.Match:
                     if(SettingToggle(Row(0),"自动出装","在泉水商店按出装方案自动购买",PlayerPrefs.GetInt(autoEquipPrefsKey,1)!=0))ToggleAutoBuy();
                     if(SettingToggle(Row(1),"对局录制","保存本地对局和房主视角，回放可在大厅查看",options.record))ToggleRecording();
-                    SettingLabel(Row(2),"防误退出","对局中需持续按住退出键 0.8 秒，松手确认");
+                    SettingLabel(Row(2),"退出对局","在退出提示中点一次确认按钮即可退出");
                     SkyText(Row(2),"始终开启",14,ReadyGreen,RightText);
                     if(SettingButton(Row(3),"备战配置","调整携带技能，查看推荐装备","前往备战"))
                         Navigate(HallPage.Loadout);

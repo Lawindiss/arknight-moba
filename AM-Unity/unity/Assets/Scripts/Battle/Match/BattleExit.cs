@@ -6,17 +6,12 @@ namespace AshLan
     // out, adding a second finger or losing focus invalidates the entire press.
     internal struct BattleExitPress
     {
-        internal const float Duration = .8f;
         internal enum Action { None, Stay, Leave }
         Action pressed;
         Rect target;
         int pointer;
-        float started;
 
-        public float Progress(float now) => pressed == Action.Leave
-            ? Mathf.Clamp01((now - started) / Duration) : 0;
-
-        public Action Read(int id, TouchPhase phase, Vector2 point, float now, Rect stay, Rect leave)
+        public Action Read(int id, TouchPhase phase, Vector2 point, Rect stay, Rect leave)
         {
             if (phase == TouchPhase.Began)
             {
@@ -24,7 +19,6 @@ namespace AshLan
                 if (stay.Contains(point)) { pressed = Action.Stay; target = stay; }
                 else if (leave.Contains(point)) { pressed = Action.Leave; target = leave; }
                 pointer = id;
-                started = now;
                 return Action.None;
             }
             if (pressed == Action.None) return Action.None;
@@ -35,7 +29,7 @@ namespace AshLan
                 return Action.None;
             }
             if (phase != TouchPhase.Ended) return Action.None;
-            var result = pressed == Action.Stay || Progress(now) >= 1 ? pressed : Action.None;
+            var result = pressed;
             this = default;
             return result;
         }
@@ -132,13 +126,13 @@ namespace AshLan
             }
             if (!Application.isMobilePlatform) return;
             // Use real phases on Android. A synthesized MouseUp after a system
-            // gesture must never confirm a canceled long press.
+            // gesture must never confirm a canceled tap.
             if (mobileGate.Blocked || Input.touchCount != 1) { exitPress = default; return; }
             float scale = InterfaceScale;
             var layout = new ExitLayout(MobileSafe(new Rect(0, 0, Screen.width/scale, Screen.height/scale)));
             var finger = Input.GetTouch(0);
             var point = MobileBattleLayout.ToGui(finger.position, Screen.height, scale);
-            ResolveBattleExit(exitPress.Read(finger.fingerId, finger.phase, point, Time.realtimeSinceStartup,
+            ResolveBattleExit(exitPress.Read(finger.fingerId, finger.phase, point,
                 layout.stay, layout.leave));
         }
 
@@ -154,9 +148,6 @@ namespace AshLan
             return pressed;
         }
 
-        static readonly string HoldCaption = "按住 " +
-            BattleExitPress.Duration.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " 秒";
-        static readonly string LeaveCaption = HoldCaption + "离开", DisbandCaption = HoldCaption + "解散";
         GUIStyle exitTitle, exitText, exitTag;
 
         void DrawBattleExit(float width, float height)
@@ -174,7 +165,7 @@ namespace AshLan
                 {
                     var phase = e.type == EventType.MouseDown ? TouchPhase.Began :
                         e.type == EventType.MouseUp ? TouchPhase.Ended : TouchPhase.Moved;
-                    ResolveBattleExit(exitPress.Read(0, phase, e.mousePosition, Time.realtimeSinceStartup,
+                    ResolveBattleExit(exitPress.Read(0, phase, e.mousePosition,
                         layout.stay, layout.leave));
                 }
                 if (e.isMouse || e.isKey || e.type == EventType.ScrollWheel) e.Use();
@@ -217,18 +208,8 @@ namespace AshLan
             GUI.Label(new Rect(x+24, box.y+10, box.width-61, 22), state, exitTag);
             GUI.Label(new Rect(x, box.y+34, box.width-38, 34), question, exitTitle);
             GUI.Label(new Rect(x, box.y+69, box.width-38, layout.stay.y-box.y-77), warning, exitText);
-            float progress = exitPress.Progress(Time.realtimeSinceStartup);
-            var leave = layout.leave;
-            ActionPlate(leave,2,false);
-            if (progress > 0)
-            {
-                float w=(leave.width-4)*progress;
-                DeployFill(new Rect(leave.x+2,leave.y+2,w,leave.height-4),Opacity(BattleRed,.26f));
-                DeployFill(new Rect(leave.x+2,leave.yMax-4,w,3),BattleRed);
-            }
-            string ready=host?"松开确认解散":"松开确认离开";
-            BattleLabel(leave,progress>=1?ready:progress>0?"继续按住…":
-                host?DisbandCaption:LeaveCaption,dockTime,progress>0?Ivory:new Color32(255,201,193,255));
+            ActionPlate(layout.leave,2,false);
+            BattleLabel(layout.leave,host?"确认解散":"确认离开",dockTime,new Color32(255,201,193,255));
             SkyCommand(layout.stay,training?"继续训练":"继续对局",true,16,true);
         }
     }

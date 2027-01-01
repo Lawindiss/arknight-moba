@@ -279,6 +279,12 @@ namespace AshLan
             {
                 ApplyMobileTouches(area,layout,new[]{new BattleTouch(37,phase,pixel)},1);
             }
+            // Pair smoke bypasses physical input, including the neutral frame after deployment.
+            if(!host)
+            {
+                cancelMovement=false;
+                mobileTouches.Reset();
+            }
             float deadline=Time.realtimeSinceStartup+(host?70:25);
             for(int kind=1;kind<=3;kind++)
             {

@@ -76,3 +76,25 @@ test('Mlynar cooldowns keep the new rank curve and accept a configured zero', ()
     delete skills[2].cooldowns;
     near(m.cool23(p,2), 55, 'legacy configuration');
 });
+
+test('Every skill and talent has a unique source key within its operator, group and form', () => {
+    const {heroes} = require('../../game/lan-config.json');
+    function checkGroup(scope, records = [], field = 'key') {
+        const keys = new Set();
+        for (const record of records) {
+            const key = record[field];
+            assert.ok(typeof key === 'string' && key.trim(), `${scope}: missing ${field} on ${record.name}`);
+            assert.ok(!keys.has(key), `${scope}: duplicate ${key}`);
+            keys.add(key);
+        }
+    }
+    for (const [id, hero] of Object.entries(heroes)) {
+        checkGroup(id + '/main', hero.skills);
+        checkGroup(id + '/talent', hero.talents, 'id');
+        checkGroup(id + '/extra', hero.extraSkills);
+        if (hero.extraSkill202) checkGroup(id + '/extra202', [hero.extraSkill202]);
+        for (const [form, data] of Object.entries(hero.forms1512 ?? {})) {
+            checkGroup(id + '/form/' + form, data.skills);
+        }
+    }
+});

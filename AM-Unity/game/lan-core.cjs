@@ -242,8 +242,94 @@ function hasPushingWave2510(units,building){
  return false;
 }
 
+// Five-player lanes use a post-armor tower hit. Shields, death attribution and
+// on-hit events still go through Match.damage. Bosses and summoned pets are not waves.
+function farmMinion(u){
+ return u.kind==='minion' && !!u.lane && (u.team==='A'||u.team==='E') &&
+  !u.boss23 && !u.chess23 && !u.dummy && !u.training && !u.trainingDummy176 &&
+  !u.noBounty149f && u.maxHp>0;
+}
+function farmTowerAD(m){
+ const f=m.farm5v5;
+ return Math.min(f.capAD,f.startAD+f.perMinute*Math.max(0,Math.floor((m.t+1e-8)/60)));
+}
+function farmTowerHit(f,u){
+ if(!f||!farmMinion(u))return 0;
+ const pct=f.percent[u.role];
+ if(pct>0)return Math.max(1,Math.round(u.maxHp*pct/100));
+ // Ceil avoids leaving a sliver on the final shot for non-divisible health.
+ const count=f.shots[u.role];
+ return count>0?Math.ceil(u.maxHp/count):0;
+}
+
+// Estimate one unempowered basic hit, with neither crit rolls nor on-hit procs.
+// Read only. A HUD sampling pass must not consume ammo, roll damage or create buffs.
+function farmBasic(m,p){
+ const id=p.hero,kit=m.c.heroes[id],ap=p.ap||0,stats=p.itemStats160||{};
+ let magic=['eyja','logos','surtr','silence2','duke234','gdglow','dusk','dionysus','wang','ceobe','haruka','amiya'].includes(id);
+ let amount=m.artsAttack160(p)+(id==='silence2'?.35*ap:0);
+ if(id==='mon3tr'){
+  magic=p.mon3tr170?.mode!=='meltdown';
+  if(magic)amount=p.ad*.95+ap*.15;
+ }else if(id==='ceobe'||id==='haruka'){
+  amount=p.ad+ap*(id==='ceobe'?kit.mechanics149w:kit.mechanics149y).basic.ap;
+ }else if(id==='amiya'){
+  const form=p.amiya1512?.form||'caster',v=kit.mechanics1512.basic[form];
+  amount=p.ad*v.ad+ap*v.ap;
+ }else if(id==='dusk'||id==='gdglow'){
+  const v=(id==='dusk'?kit.mechanics1517:kit.mechanics1516).basic;amount=p.ad*v.ad+ap*v.ap;
+ }
+ if(!magic&&m.skadiHunter210(p))amount*=m.c.heroes.skadi.mechanics210.passive.physical;
+ const relic=p.items?.includes(magic?'relic_emperor':'relic_photo') ? .85 : 1;
+ const pen=magic?1-(stats.magicPenPct||0):1-(stats.armorPen||0);
+ const flat=magic?stats.magicPen||0:stats.lethality||0;
+ return {amount,magic,pen,flat,ratio:relic*(magic?1:m.schwarzPenFactor149m(p))};
+}
+function farmReady(m,u,hit){
+ const s=u.shop160;
+ let armor=(hit.magic?u.mr:u.armor)||0;
+ if(hit.magic){
+  if(s?.bloodEnd>m.t)armor*=1-.05*(s.bloodStacks||0);
+  if(s?.buff?.malignance?.end>m.t)armor-=10;
+ }else if(s?.cleaveEnd>m.t)armor*=1-.06*(s.cleaveStacks||0);
+ const resist=Math.max(0,armor*hit.pen-hit.flat)*hit.ratio;
+ const shield=(u.shield||0)+(hit.magic&&s?.magicShield?.end>m.t?s.magicShield.n:0);
+ return u.hp+shield<=Math.round(hit.amount*100/(100+resist));
+}
+function farmHints(m,view,team){
+ if(!m.farm5v5||m.result||(team!=='A'&&team!=='E'))return;
+ // The team already shares a frame. Mark only visible enemy minions and let
+ // each client read its own seat bit. Zero must be explicit for delta updates.
+ const hits=[];
+ for(let i=0;i<m.players.length;i++){
+  const p=m.players[i];
+  if(p.team===team&&p.alive&&p.hp>0&&!p.bot&&!p.court234?.body&&p.hero!=='kaltsit'&&
+    !(m.c.pcOffline256&&p.hero==='silence2'&&p.silence1512?.qEnd>m.t))
+   hits.push({bit:1<<i,id:p.id,hit:farmBasic(m,p)});
+ }
+ for(const row of view.units){
+  if(row.kind==='hero'&&row.team===team){
+   row.farmSeat=0;
+   for(const h of hits)if(h.id===row.id){row.farmSeat=h.bit;break;}
+  }else if(row.kind==='minion'&&row.team!==team){
+   row.farmReady=0;
+   if(!row.alive||row.visible===false)continue;
+   const u=SnapshotIndex173.find(m,'units',row.id);
+   if(!u||!farmMinion(u)||u.hp<=0)continue;
+   for(const h of hits)if(farmReady(m,u,h.hit))row.farmReady|=h.bit;
+  }
+ }
+}
+
+
 class Match{
- constructor(config,seats,options={}){widenFountains165(config.map);upgradeFountains166(config.map);this.squads166=validSquads166(config.squads166);validateRoster(config,seats);config=trialHeroBasesR1(config);this.fillAI=options.fillAI!==false;this.c={...config,balance149k:Balance149k.normalize(config.balance149k,config.heroes)};this.balance=config.balance||{};this.tickNo=0;this.map=config.map;this.teamSize149h=teamSize149h(config);this.t=0;this.units=[];this.players=[];this.events=[];this.seq=0;this.eventSeq=0;this.pending13=this.pending149k();this.wave=7;this.result=null;this.nav=new Navigator(config.solids||[],this.map.halfX||84,this.map.duel149h);this.nav.setArena160?.(this.map);
+ constructor(config,seats,options={}){widenFountains165(config.map);upgradeFountains166(config.map);this.squads166=validSquads166(config.squads166);validateRoster(config,seats);config=trialHeroBasesR1(config);this.fillAI=options.fillAI!==false;this.c={...config,balance149k:Balance149k.normalize(config.balance149k,config.heroes)};this.balance=config.balance||{};this.tickNo=0;this.map=config.map;this.teamSize149h=teamSize149h(config);
+  this.farm5v5=this.teamSize149h===5?this.c.structures154?.farm5v5:null;
+  if(this.farm5v5){
+   const {heroStep,maxStacks,resetAfter}=this.farm5v5,s=this.c.structures154;
+   this.c.structures154={...s,tower:{...s.tower,heroStep,maxStacks,resetAfter}};
+  }
+  this.t=0;this.units=[];this.players=[];this.events=[];this.seq=0;this.eventSeq=0;this.pending13=this.pending149k();this.wave=7;this.result=null;this.nav=new Navigator(config.solids||[],this.map.halfX||84,this.map.duel149h);this.nav.setArena160?.(this.map);
   for(const team of ['A','E']){const teamSeats=seats.filter(p=>p.team===team),usedHeroes=new Set(teamSeats.map(p=>p.hero));const base=team==='A'?this.map.allyBase:this.map.enemyBase;
    this.add({id:'base'+team,kind:'base',team,x:base.x,z:base.z,maxHp:this.balance.coreHp||6800,hp:this.balance.coreHp||6800,armor:60,mr:60,range:0,ad:0});
    (team==='A'?this.map.towersA:this.map.towersE).forEach((d,i)=>this.add({id:'tower'+team+i,kind:'tower',team,x:d.x,z:d.z,inner:!!d.inner,maxHp:Math.round(Math.round((d.hp||(d.inner?3000:2400))*1.25)*1.5),armor:d.armor||50,mr:d.mr||50,ad:d.ad||(d.inner?234:204),range:(d.range||19)+1,cd:0,atkCd:1.05,lane:d.lane}));
@@ -267,6 +353,7 @@ class Match{
   if(!fixed)n*=1+SYSTEMS.scaleValues(p.scales).damage;if(!trueDmg&&p.kind==='hero'&&(u.kind==='camp'||u.kind==='crab'))n*=1+JUNGLE6.bonus(p.items);if(!trueDmg){if(!magic&&this.skadiHunter210(p))n*=this.c.heroes.skadi.mechanics210.passive.physical;if(this.skadiGuard210(u))n*=this.c.heroes.skadi.mechanics210.q.incoming;}let dmg=n*(trueDmg?1:100/(100+Math.max(0,this.equipmentResist160(p,u,magic)*(magic?1:this.schwarzPenFactor149m(p))*(p.kind==='tower'&&!magic?.7:1)*(p.items?.includes(magic?'relic_emperor':'relic_photo')&&!['tower','base'].includes(u.kind)?.85:1))));
   if(!trueDmg)dmg*=1-Math.min(.65,SYSTEMS.reduction(u.buffs?.guard?.t>0?.30:0,u.scales)+(this.silenceAura1512?.(u).reduction||0)+(this.mudrockReduction1512?.(p,u)||0)+(this.amiyaReduction1512?.(u,magic)||0)+(this.nearlReduction167?.(u)||0));/* v169: building skill damage uses the single shared 0.55 modifier. */if(!fixed&&u.buffs?.calciumVuln)dmg*=1.25;if(!fixed&&u.buffs?.mark)dmg*=1.25;
   dmg=this.itemIncoming160(p,u,dmg,trueDmg);
+  if(this.farmProjectile?.tower===p&&this.farmProjectile.target===u)dmg=this.farmProjectile.amount;
   // Apply once, after the existing gates, skill coefficient and resistance.
   if((u.kind==='tower'||u.kind==='base')&&!hasPushingWave2510(this.units,u))
    dmg*=(100-(this.c.structures154?.noWaveReductionPct??85))/100;
@@ -279,14 +366,14 @@ class Match{
   /* HIT_ABSORBED171_EVENT */this.emit({type:'hit',from:p.id,to:u.id,n:Math.round(dmg),...(absorbed171>0?{absorbed171}:{}),hero:p.hero,slot:slot>=3?slot:p.visualSlot13??slot,x:u.x,z:u.z});
   if(u.hp<=0){const killer170=this.heroDeathSource170(p,u);u.alive=false;u.anim='die';if(u.kind==='tower')this.openTower255(u);if(this.bloodCourt234)this.dukeDeath234(u,killer170);if(u.noBounty149f){u.respawn=0;return;}u.respawn=u.kind==='hero'?Math.ceil(12+u.level*1.2)*(this.skadiIs210(u)?this.c.heroes.skadi.mechanics210.passive.respawn:1):u.kind==='camp'?100:u.kind==='crab'?40:0;if(u.kind==='hero'){u.deaths++;this.skadiDeath210(u);this.emit({type:'heroKill36',from:killer170.id,to:u.id,killerHero:killer170.hero||null,killerKind:killer170.kind,killerName:killer170.name||'',victimHero:u.hero,victimName:u.name||'',team:killer170.team,damageFrom170:p.id,damageKind170:p.kind,execution170:!u.deathCredit170?.killer});u.buffs={};if(u.anchor){u.anchor=null;u.anchorT=0;u.skillCd[2]=ZUOLE_Q11.recharge(this.c.heroes[u.hero].skills[2].cd,u.skillLv[2],u.haste);}u.scales=SYSTEMS.scaleState();u.deathStreak=(u.deathStreak||0)+1;u.shield=0;if(killer170.kind==='hero'){killer170.kills++;killer170.deathStreak=0;/* v79 望被动·铸子：击杀敌方干员直接恢复一枚棋子 */if(killer170.hero==='wang'&&!this.c.heroes.wang.mechanics167){try{const _s=this.state23(killer170),_mx=6;if(_s&&(_s.q||0)<_mx){_s.q=(_s.q||0)+1;_s.qAt=0;this.emit({type:'wangChessBack23',from:killer170.id,n:_s.q});}}catch(e){}}}}
    const heroes=this.players.filter(q=>q.team===killer170.team&&((u.kind==='hero'&&q===killer170)||q.alive&&(q===killer170||dist(q,u)<22)));for(const h of heroes){/* v93: first-wave minion and jungle-camp XP multipliers, driven by this.balance.firstWaveXpMul / campXpMul */const fwMul93=(u.kind==='minion'&&u.firstWave93)?(this.balance.firstWaveXpMul||2):1,campMul93=u.neutral163?1:(u.kind==='camp'||u.kind==='crab')?(this.balance.campXpMul||1.3):1;const xb41=(Number.isFinite(u.xp163)?u.xp163:u.kind==='hero'?160:u.kind==='tower'?100:u.kind==='minion'?((u.xp||(u.role==='siege'?80:45))):u.kind==='crab'?90:['blue','red','golem'].includes(u.camp)?120:95)*fwMul93*campMul93*(killer170.kind==='hero'&&(u.kind==='camp'||u.kind==='crab')?(JUNGLE6.tier(killer170.items)===2?1.35:JUNGLE6.tier(killer170.items)===1?1.25:1):1);h.xp+=(u.kind!=='minion'&&(this.ewRewardOwner195===h||this.kaltsitRewardOwner201===h)&&((u.kind!=='camp'&&u.kind!=='crab')||this.c.theresisTrial?.enabled===true||this.c.dukeTrial234?.enabled===true))?xb41:xb41/Math.max(1,heroes.length);this.bountyBaseDeathCredit1953(h,killer170,u);if(u.kind==='camp'||u.kind==='crab')this.emit({type:'xp',to:h.id,team:h.team,n:Math.round(xb41/Math.max(1,heroes.length)),x:u.x,z:u.z});this.levelUp(h);}
-   if(this.c.pcOffline256 && u.kind==='minion' && u.lane && !u.chess23 && !u.training &&
+   if((this.farm5v5?farmMinion(u):this.c.pcOffline256) && u.kind==='minion' && u.lane && !u.chess23 && !u.training &&
       !u.dummy && !u.noBounty149f && !u.trainingDummy176 && (u.team==='A'||u.team==='E') &&
       killer170.team===(u.team==='A'?'E':'A') && ['minion','tower','base'].includes(killer170.kind) &&
       !killer170.owner && !killer170.ownerId && !killer170.trainingDummy176){
      const nearby=heroes.filter(h=>h.alive && h.hp>0 && h.kind==='hero' && !h.noBounty149f &&
         !h.trainingDummy176 && !h.dummy && !h.training && dist(h,u)<=16);
      nearby.sort((a,b)=>dist(a,u)-dist(b,u)||(a.id<b.id?-1:1));
-     const pool=Math.min(10,Math.round((u.gold??24)*.25));
+     const pool=Math.min(this.farm5v5?.poolCap??10,Math.round((u.gold??24)*(this.farm5v5?.poolRate??.25)));
      for(let i=0;i<nearby.length;i++){
        const h=nearby[i],share=Math.floor(pool/nearby.length)+(i<pool%nearby.length?1:0);
        if(!(share>0))continue;
@@ -492,7 +579,7 @@ else if(this.t-(p.inputTime||0)<.8&&Math.hypot(p.input.x,p.input.z)>.05)this.mov
    const haste=u.buffs?.haste,shield=u.buffs?.shield;
    o.spellFlags=8|(haste?.spell==='ghost'&&haste.t>0?1:0)|(shield?.spell==='barrier'&&shield.t>0&&u.shield>0?2:0)|(u.slow>0?4:0);
   }
-  return o;}),events:this.events.filter(e=>this.t-e.time<1.2&&summonerVisible(e,team)&&(!team||e.type==='heroKill36'||e.type==='towerDestroyed'||(e.type==='gold'||e.type==='level'||e.type==='lastHit'||e.type==='xp'?e.team===team:(!e.from||ids.has(e.from))&&(!e.to||ids.has(e.to))))).map(e=>{
+  return o;}),events:this.events.filter(e=>this.t-e.time<1.2&&summonerVisible(e,team)&&(!team||e.type==='heroKill36'||e.type==='towerDestroyed'||(e.type==='gold'||e.type==='level'||e.type==='lastHit'||e.type==='laneShare256'||e.type==='xp'?e.team===team:(!e.from||ids.has(e.from))&&(!e.to||ids.has(e.to))))).map(e=>{
   if(!team||e.type!=='summon')return e;
   const sight=summonerSight.get(e);
   if(e.kind==='flash'&&team!==e.team&&!sight?.originSeen)return {type:e.type,kind:e.kind,from:e.from,id:e.id,time:e.time,x:e.x,z:e.z};
@@ -2240,10 +2327,12 @@ function installStructures170(Match){/* COMBAT194_STRUCTURE_ABSORPTION */
  P.isStructure154=structure;
  P.resetStructureCombo154=function(p){p.focusTarget=null;p.focusHits=0;p.focusAt41=-99;};
  P.expireStructureCombo170=function(p){if(p.focusTarget&&this.t-(p.focusAt41??-99)>=rules(this).tower.resetAfter-1e-8)this.resetStructureCombo154(p);};
- P.add=function(o){if(o.kind==='base'){const b=rules(this).base;o={...o,range:b.range,ad:b.ad,atkCd:b.attackInterval,cd:0,speed:0};}else if(o.kind==='tower')o={...o,atkCd:rules(this).tower.attackInterval||1.2};const u=old.add.call(this,o);if(structure(u)){u.structureLife154=0;u.structureTarget154=null;u.structureGeneration154=0;this.resetStructureCombo154(u);}return u;};
+ P.add=function(o){if(o.kind==='base'){const b=rules(this).base;o={...o,range:b.range,ad:b.ad,atkCd:b.attackInterval,cd:0,speed:0};}else if(o.kind==='tower')o={...o,ad:this.farm5v5?farmTowerAD(this):o.ad,atkCd:rules(this).tower.attackInterval||1.2};const u=old.add.call(this,o);if(structure(u)){u.structureLife154=0;u.structureTarget154=null;u.structureGeneration154=0;this.resetStructureCombo154(u);}return u;};
  P.structureTargetValid154=function(p,u){return p?.alive&&u?.alive&&u.team!==p.team&&u.team!=='N'&&/* THERESIS_CLONE_NPC_STRUCTURE */['hero','minion','summon','theresisClone'].includes(u.kind)&&!u.chess23&&!this.schwarzUntargetable149m?.(u)&&this.visible(p.team,u)&&D(p,u)<=p.range+1e-8;};
  P.structureTick154=function(p){
-  if(!p.alive)return;this.expireStructureCombo170(p);
+  if(!p.alive)return;
+  if(this.farm5v5&&p.kind==='tower')p.ad=farmTowerAD(this);
+  this.expireStructureCombo170(p);
   const candidates=this.enemies(p,p.range).filter(u=>this.structureTargetValid154(p,u));let u=this.t<(p.aggroUntil||0)?candidates.find(u=>u.id===p.aggro):null;
   if(!u)u=candidates.sort((a,b)=>(a.kind==='minion'?-100:0)+D(a,p)-(b.kind==='minion'?-100:0)-D(b,p))[0];if(u)this.attack(p,u);
  };
@@ -2253,14 +2342,20 @@ function installStructures170(Match){/* COMBAT194_STRUCTURE_ABSORPTION */
   if(this.result||!p.alive||p.cd>1e-8||p.stun>0||!this.structureTargetValid154(p,u))return false;
   // Retargeting still invalidates the previous projectile; tower heat belongs to the tower.
   if(p.structureTarget154!==u.id){p.structureTarget154=u.id;p.structureGeneration154=(p.structureGeneration154||0)+1;}
-  const r=rules(this),life=p.structureLife154||0,targetLife199=u.deaths||0,flight=Math.max(r.minimumFlight,D(p,u)/r.projectileSpeed),base=p.ad;
+  const r=rules(this),life=p.structureLife154||0,targetLife199=u.deaths||0,flight=Math.max(r.minimumFlight,D(p,u)/r.projectileSpeed);
+  const laneShot=p.kind==='tower'?farmTowerHit(this.farm5v5,u):0;
+  const base=laneShot||(p.kind==='tower'&&this.farm5v5?farmTowerAD(this):p.ad);
   p.cd=p.atkCd;p.anim='attack';p.animUntil=this.t+.45;if(Math.abs(u.z-p.z)>.03)p.face=u.z>=p.z?1:-1;
   this.emit({type:'attack',from:p.id,to:u.id,kind:p.kind,structureKind154:p.kind,structure154:true,...(p.dukePool234?{dukePool234:true}:{}),ox:p.x,oz:p.z,x:u.x,z:u.z,slot:null,hits:1,flight40:flight,empowered:false,baseDamage154:base,projectileSpeed154:r.projectileSpeed});
   this.pending13.push({at:this.t+flight,flying195:this.projectileMeta195(p,u,flight),run:()=>{
    if(life!==(p.structureLife154||0)||!this.structureImpactValid199(p,u,targetLife199))return;
    this.expireStructureCombo170(p);
    const cont=!!p.focusTarget,stack=p.kind==='tower'&&u.kind==='hero'&&cont?Math.min(r.tower.maxStacks,(p.focusHits||0)+1):0,n=base*(1+r.tower.heroStep*stack),hp=u.hp,shield=(u.shield||0)+(u.theresis?.shield?.value||0),seq=this.eventSeq||0;
-   this.damage(p,u,n,false,false,null);
+   if(laneShot){
+    const prior=this.farmProjectile;
+    this.farmProjectile={tower:p,target:u,amount:laneShot};
+    try{this.damage(p,u,n,false,false,null);}finally{this.farmProjectile=prior;}
+   }else this.damage(p,u,n,false,false,null);
    const landed=u.hp<hp||((u.shield||0)+(u.theresis?.shield?.value||0))<shield||this.events.some(e=>e.id>seq&&e.type==='hit'&&e.from===p.id&&e.to===u.id&&(e.n>0||e.absorbed171>0));
    if(!landed)return;
    // Lethal champion hits also warm the tower. Minion hits leave its existing heat untouched.
@@ -2277,7 +2372,8 @@ function installStructures170(Match){/* COMBAT194_STRUCTURE_ABSORPTION */
  };
  P.move=function(p,...a){return structure(p)?false:old.move.call(this,p,...a);};
  P.navigate=function(p,...a){return structure(p)?false:old.navigate.call(this,p,...a);};
- P.snapshot=function(...a){for(const u of this.units)if(structure(u))this.expireStructureCombo170(u);const s=old.snapshot.apply(this,a),gates257=this.c.pcOffline256?this.units.filter(u=>u.kind==='tower'):null;for(const v of s.units)if(structure(v)){const u=SnapshotIndex173.find(this,'units',v.id);if(gates257&&this.protectedObjective257(u,gates257))v.protectedObjective=true;if(u.dukePool234)v.dukePool234=true;v.attackInterval154=u.atkCd;v.focusHits=u.focusHits||0;v.focusTarget=u.focusTarget||null;}return s;};
+ P.snapshot=function(...a){for(const u of this.units)if(structure(u))this.expireStructureCombo170(u);const s=old.snapshot.apply(this,a),gates257=this.c.pcOffline256?this.units.filter(u=>u.kind==='tower'):null;for(const v of s.units)if(structure(v)){const u=SnapshotIndex173.find(this,'units',v.id);if(gates257&&this.protectedObjective257(u,gates257))v.protectedObjective=true;if(u.dukePool234)v.dukePool234=true;v.attackInterval154=u.atkCd;v.focusHits=u.focusHits||0;v.focusTarget=u.focusTarget||null;}
+  farmHints(this,s,a[0]);return s;};
 }
 installStructures170(Match);
 

@@ -103,6 +103,7 @@ namespace AshLan
         [UnityEngine.SerializeField] internal bool protectedObjective;
         public float mp, maxMp, gold;
         public int level, points, kills, deaths,assists,cs;
+        public int farmSeat, farmReady;
         public float respawn, attackDuration153, attackMoveUntil153, basicAttackCd199, stun;
         public AttackMotion188 attack188;
         public SkillMotionState chen152,swire158,duo149y;

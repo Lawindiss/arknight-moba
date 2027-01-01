@@ -713,6 +713,7 @@ function ashLocalUnit(u,units,side,now) {
         spawnVersion163:u.spawnVersion163, level163:u.level163, nativeCast170:u.nativeCast170, leash170:u.leash170,
         attackDuration153:u.attackDuration153, attackMoveUntil153:u.attackMoveUntil153, attack188:u.attack188,
         basicAttackCd199:u.basicAttackCd199,
+        farmSeat:teamShop?u.farmSeat:undefined, farmReady:units && side?u.farmReady:undefined,
         // Only the authority can publish an emote. Omit inactive fields on
         // full replacement rows (the delta codec swaps entire changed units).
         emote001:units && u.emote001 || undefined,

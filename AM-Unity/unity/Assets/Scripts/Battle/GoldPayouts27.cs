@@ -226,9 +226,9 @@ namespace AshLan
                 int n;
                 bool hero=false;
                 string target=null;
-                if(e.type=="laneShare256" && e.to==self && e.n>0 && e.n<=10)
+                if(e.type=="laneShare256" && e.to==self && e.n>0 && e.n<=30 && (int)e.n==e.n)
                 {
-                    int paid=Math.Min(10,(int)e.n);
+                    int paid=(int)e.n;
                     lastId=e.id;
                     Append(e.id,e.time,paid,false,null,true,true);
                     continue;

@@ -424,7 +424,7 @@ namespace AshLan
             ResetHall();
             rawMap=null;grabbed=null;
             nativeRoom?.Dispose();nativeRoom=null;options.seats=null;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             EndCrystal257();
 #endif
             battlefield?.Dispose();battlefield=null;
@@ -461,10 +461,13 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             frameWindow.Observe(Time.realtimeSinceStartupAsDouble,Application.isFocused,!TouchInterface && ShowFrameHud);
 #endif
+            SyncDraftCues();
             battlefield?.AnimateOperators(playingReplay!=null?(float?)replayTime:null);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(finale257!=null)AdvanceCrystal257();
-            if(report35!=null)AdvanceReport35();
+#if UNITY_STANDALONE_WIN
+            else if(report35!=null)AdvanceReport35();
+#endif
 #endif
             UpdateEnemyHover();
         }
@@ -486,7 +489,7 @@ namespace AshLan
 
         void ApplyLiveFrame(Snapshot view,int steps=1,bool publish=true)
         {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             bool lastHit257=!string.IsNullOrEmpty(view?.winner) && localView!=null && string.IsNullOrEmpty(localView.winner);
 #endif
             if(!scheduledBattle && nativeRoom?.Host==true && (publish || !string.IsNullOrEmpty(view.winner)))
@@ -496,8 +499,11 @@ namespace AshLan
             PlayCombatAudio(view);
 #if UNITY_STANDALONE_WIN
             RecordTrial29(view);
+#endif
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(lastHit257)
             {
+#if UNITY_STANDALONE_WIN
                 if(options.trial)CaptureReport35(view);
 #if !UNITY_EDITOR
                 if(report35==null && room==null && nativeRoom==null && playingReplay==null)
@@ -506,7 +512,7 @@ namespace AshLan
                     catch(Exception e){Debug.LogWarning("PC259 retaining standard scoreboard: "+e.Message);ResetMatch259();}
                 }
 #endif
-                battlefield?.CancelMapPing();
+#endif
                 StartCrystal257(view);
             }
 #endif
@@ -603,6 +609,7 @@ namespace AshLan
 
         void Update()
         {
+            battlefield?.ExpireMapPings();
             if(mobileGate.Paused)return;
             if(battlefield!=null)
                 battlefield.HeroesOnly=!Application.isMobilePlatform && Application.isFocused && Input.GetKey(KeyCode.BackQuote);
@@ -672,8 +679,12 @@ namespace AshLan
             {
                 bool initial=battlefield==null;
                 if(initial){activeMap=webMap;OpenBattlefield(webMap);}
+                if(!initial && !string.IsNullOrEmpty(localView?.winner))return;
                 localView=snapshot;SyncCombatView(localView);
                 if(initial)BeginGuestView();else PlayCombatAudio(localView);
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
+                if(!initial && !string.IsNullOrEmpty(localView.winner))StartCrystal257(localView);
+#endif
             }
             if(room==null && draftView!=null && Time.unscaledTime>=draftRefresh)
             { draftRefresh=Time.unscaledTime+.3f;AdvanceDraft(); }
@@ -1643,6 +1654,9 @@ namespace AshLan
                     draftView=null;
                 }
                 var map=string.IsNullOrEmpty(m.view)?NetworkProjection.Map(frontRules,m.map):JsonUtility.FromJson<Config>(m.view).map;
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
+                EndCrystal257();
+#endif
                 battlefield?.Dispose();media.Reset();localView=null;activeMap=map;
                 var prepared=RoomArena(map);
                 bool legacy=map.id=="sanctuary-forest-185" && map.unityJungle!=MapData.SanctuaryLayout && !map.GrandSanctuary;
@@ -1657,10 +1671,15 @@ namespace AshLan
             if(m.type=="snapshot" && battlefield!=null)
             {
                 bool initial=localView==null;
+                // Keep the final frame stable when the host retransmits the result.
+                if(!initial && !string.IsNullOrEmpty(localView.winner))return;
                 localView=m.decoded??NetworkProjection.Native(m.view);
                 battlefield.ConfirmGuestMotion(localView,LocalId,nativeRoom.PingMs);
                 SyncCombatView(localView);
                 if(initial)BeginGuestView();else PlayCombatAudio(localView);
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
+                if(!initial && !string.IsNullOrEmpty(localView.winner))StartCrystal257(localView);
+#endif
                 tickDebt=0;
             }
         }

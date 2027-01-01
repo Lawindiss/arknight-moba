@@ -294,7 +294,7 @@ namespace AshLan
             SimulationCheck(localView?.winner=="E" && pendingStep==null &&
                 JsonUtility.FromJson<Snapshot>(localMatch.TeamView("A")).winner=="E","Final team views");
             var complete=localView;
-            // The score panel follows the optional core destruction cinematic.
+            SimulationCheck(finale257!=null,"Missing core destruction cinematic");
             float resultDeadline=Time.realtimeSinceStartup+6;
             while(finale257!=null && Time.realtimeSinceStartup<resultDeadline)yield return null;
             SimulationCheck(finale257==null,"Core finale did not return to results");
@@ -305,7 +305,7 @@ namespace AshLan
             Debug.Log("SIMULATION_PASS 5v5 movement, Q animation and damage, cleanup, opposite team rematch");
         }
 
-        void CaptureSimulation(string path)
+        void CaptureSimulation(string path,bool crystal=false)
         {
             var previous=arenaCamera.rect;
             var target=arenaCamera.targetTexture;
@@ -318,6 +318,7 @@ namespace AshLan
                 battlefield.Viewport(new Rect(0,0,1,1));
                 arenaCamera.Render();
                 RenderTexture.active=rt;
+                if(crystal)finale257.Paint(interfaceFont,false);
                 image.ReadPixels(new Rect(0,0,1280,720),0,0);
                 image.Apply();
                 File.WriteAllBytes(path,image.EncodeToPNG());

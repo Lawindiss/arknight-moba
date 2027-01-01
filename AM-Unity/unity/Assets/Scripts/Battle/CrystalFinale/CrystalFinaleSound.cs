@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using System;
 using System.Threading.Tasks;
 using UnityEngine;

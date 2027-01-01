@@ -80,7 +80,7 @@ namespace AshLan
             inspectedHero=hero.id;
             if(CardBlock(hero)==null)media?.PlaySelection(hero.id);
             else media?.StopSelection();
-            if(draftView!=null)draftPick=hero.id;
+            if(draftView!=null){draftPick=hero.id;PlayDraftCue("select");}
             else if(!BrowsingCollection && CardBlock(hero)==null)
             {
                 if(editingSeat)editHero=hero.id;

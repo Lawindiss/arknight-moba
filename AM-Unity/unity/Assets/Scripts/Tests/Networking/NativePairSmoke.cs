@@ -357,6 +357,14 @@ namespace AshLan
             options.summons=new[]{"flash","heal"};
             options.map="prts-duel149h";options.team=host?"A":"E";options.hero="chen";
             bool mapPings=Array.IndexOf(args,"-pairMapPings")>=0;
+#if UNITY_STANDALONE_WIN
+            bool crystal=Array.IndexOf(args,"-pairCrystalSmoke")>=0;
+            if(crystal)
+            {
+                PairCheck(!relay && Array.IndexOf(args,"-internetPair")<0,"loopback crystal fixture only");
+                options.map="sanctuary-forest-185";options.hero=host?"chen":"saria";
+            }
+#endif
             if(mapPings)
             {
                 options.map="sanctuary-forest-185";options.team="A";
@@ -437,6 +445,26 @@ namespace AshLan
                 }
                 yield return null;
             }
+#if UNITY_STANDALONE_WIN
+            if(crystal)
+            {
+                PairCheck(peer.Playing && localView.roster.Length==10,"5v5 deployment");
+                while(localView.time<6 && Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+                if(host)StageFinalAttack();
+                while(string.IsNullOrEmpty(localView.winner) && Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+                PairCheck(localView.winner=="A" && finale257!=null,"expected terminal crystal on "+result.role);
+                var first=finale257;
+                var finalView=localView;
+                while(finale257==first && !first.BurstVisible && Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+                PairCheck(first.BurstVisible && first==finale257,"missing burst");
+                CaptureSimulation(Path.Combine(Path.GetDirectoryName(Application.consoleLogPath),"crystal-"+result.role+".png"),true);
+                while(finale257!=null && Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+                PairCheck(finale257==null && localView==finalView && peer.Playing,"terminal state changed");
+                PairTrace("CRYSTAL_PAIR_PASS "+result.role+" team="+options.team+" touch="+TouchInterface+" winner="+localView.winner);
+                if(host)yield return new WaitForSecondsRealtime(2);
+                yield break;
+            }
+#endif
             if(mapPings)
             {
                 // A slow first render can coincide with a reconnect. Start the

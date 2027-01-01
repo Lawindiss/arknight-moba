@@ -502,7 +502,11 @@ namespace AshLan
                 Event.current.type != EventType.Repaint) return;
 #if UNITY_STANDALONE_WIN
             if(selecting35){Canvas35(DrawContracts35);return;}
+#endif
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(finale257!=null && DrawCrystal257())return;
+#endif
+#if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
             if(ActiveMatch259 && !result259.legacy){ShowMatch259();return;}
 #endif

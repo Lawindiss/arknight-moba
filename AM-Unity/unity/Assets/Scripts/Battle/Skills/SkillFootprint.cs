@@ -5,7 +5,7 @@ namespace AshLan
     // Client prediction only. Keep the dimensions in server X/Z units. A cast
     // distance limits the endpoint, while the footprint can extend beyond it.
     internal enum SkillArea { None, Sector, Strip, Capsule, Disk, Lock, Dash, Aura, Empower, Self, Square }
-    internal enum SkillLock { None, Whirlpool, Link, Strike, Decay, Shield, Heal, Trap, Operator, Flame }
+    internal enum SkillLock { None, Whirlpool, Link, Strike, Decay, Shield, Trap, Operator, Flame }
 
     internal struct SkillFootprint
     {
@@ -31,6 +31,13 @@ namespace AshLan
             }
             switch(me.hero)
             {
+                case "nearl2":
+                    if(slot==2 && SunCharge.Ready(me))
+                    {
+                        s.area=SkillArea.Strip;s.fixedLength=true;
+                        s.reach=SunCharge.Reach;s.radius=SunCharge.Radius;
+                    }
+                    break;
                 case "patriot":
                     s.area=guide?.shape=="line"?SkillArea.Strip:SkillArea.Empower;
                     s.fixedLength=guide?.shape=="line";
@@ -94,10 +101,23 @@ namespace AshLan
                     else s.area=SkillArea.Dash;
                     break;
                 case "saria":
-                    s.area=SkillArea.Aura;
-                    s.reach=slot==0?9:slot==1?11.7f:14.4f;
-                    if(slot==0)s.pick=SkillLock.Heal;
-                    else s.dual=true;
+                    s.dual=true;
+                    if(slot==0)
+                    {
+                        s.area=SkillArea.Strip;
+                        s.fixedLength=true;
+                        s.reach=s.reach>0?s.reach:13.5f;
+                        s.radius=s.radius>0?s.radius:1.2f;
+                    }
+                    else if(slot==2 && CalciumState.Read(me)?.phase!="ready" && CalciumState.Read(me)?.phase!="ground")
+                    {
+                        s.dual=false;
+                        s.area=SkillArea.Strip;
+                        s.fixedLength=true;
+                        s.reach=CalciumState.Read(me)?.reach??6;
+                        s.radius=2.3f;
+                    }
+                    else {s.area=SkillArea.Aura;s.reach=slot==1?11.7f:14.4f;}
                     break;
                 case "ulpian":
                     if(slot==1){s.area=SkillArea.Empower;s.reach=me.attackReachP0>0?me.attackReachP0:8.2f;}
@@ -226,6 +246,32 @@ namespace AshLan
         static bool SkillEnemy(Unit u,Unit me)=>u.team!=me.team && u.kind!="tower" && u.kind!="base" &&
             u.kind!="support1512" && !u.chess23 && !u.protectedObjective;
 
+        // Body selection for a piercing-width shot. Use the front of the hit
+        // circle, not the unit centre or pointer distance. Consult visible rows only.
+        Unit InjectorContact(Unit me,SkillFootprint spec,Vector2 direction)
+        {
+            Unit first=null;
+            float nearest=float.PositiveInfinity;
+            foreach(var actor in actors.Values)
+            {
+                if(!SkillVisible(actor))continue;
+                var u=actor.unit;
+                if(u.id==me.id)continue;
+                if(u.team==me.team)
+                {
+                    if(u.kind!="hero" || u.hp>=u.maxHp)continue;
+                }
+                else if(!SkillEnemy(u,me) || u.kind=="construct" || u.kind=="sentry" ||
+                    u.kind=="treasure" || u.kind=="trialChest" || u.kind=="hexPoint206" || u.kind=="chess167")continue;
+                var v=SkillPosition(u)-SkillPosition(me);
+                float d=Vector2.Dot(v,direction),side=v.x*direction.y-v.y*direction.x;
+                if(d<0||d>spec.reach||Mathf.Abs(side)>spec.radius)continue;
+                float edge=Mathf.Max(0,d-Mathf.Sqrt(Mathf.Max(0,spec.radius*spec.radius-side*side)));
+                if(edge<nearest || edge==nearest && string.CompareOrdinal(u.id,first?.id)<0){first=u;nearest=edge;}
+            }
+            return first;
+        }
+
         // Use the same pointer and snapshot for preview and click. Link always
         // prioritises another ally, even if the cursor is over an enemy.
         Unit SkillTarget(Unit me,SkillFootprint spec,Vector2 cursor)
@@ -252,10 +298,6 @@ namespace AshLan
                         break;
                     case SkillLock.Shield:
                         if(!ally || u.kind!="hero" || d>3)continue;
-                        break;
-                    case SkillLock.Heal:
-                        if(!ally || u.kind!="hero" || u.hp>=u.maxHp)continue;
-                        d=u.hp/Mathf.Max(1,u.maxHp);
                         break;
                     default:
                         if(!SkillEnemy(u,me))continue;

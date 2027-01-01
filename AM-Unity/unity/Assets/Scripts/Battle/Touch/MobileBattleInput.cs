@@ -184,6 +184,7 @@ namespace AshLan
             }
             if(action!=MobileAction.Attack && action!=MobileAction.None)
                 ResetTouchAttack(action==MobileAction.Recall);
+            if(held && TouchFist(area,me,action))return;
             if(held && mobileTouches.SpearAim && aiming=="skill" && slot==2 &&
                 me?.PatriotState?.destroy==true && TouchNorthThrow(area,me,action))return;
             // Self casts also wait for release so the cancel zone works for all spells.
@@ -250,6 +251,7 @@ namespace AshLan
                     returnArmedAtPress=ReturnCaster(mobileTouches.Slot)!=null;
                     if(!Aim("skill",mobileTouches.Slot))
                     {
+                        if(choosingNearlTarget && score)return;
                         mobileTouches.InspectSkill();
                         aiming=null;
                         returnArmedAtPress=false;
@@ -257,6 +259,11 @@ namespace AshLan
                     else
                     {
                         ResetCursorAttack();
+                        if(slot==2 && me?.hero=="saria")
+                        {
+                            BeginFist(me,KeyCode.None,true);
+                            break;
+                        }
                         mobileTouches.SpearAim=slot==2 && me?.PatriotState?.destroy==true;
                         bool rethrow=mobileTouches.SpearAim && me.PatriotState.channel=="throw";
                         touchSuggestion=rethrow || returnArmedAtPress || PetSkill(me,slot)?null:SuggestedTarget();

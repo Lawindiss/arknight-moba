@@ -82,6 +82,10 @@ namespace AshLan
             public Color baseColor;
             public int lastDrawnRow=-1;
             public int lastDrawnFrame=-1;
+            public int solarFace;
+            public float solarCast;
+            public SpriteRenderer airBody;
+            public Transform liftedRig;
             public float drawnScale=float.NaN;
             public Color drawnColor;
             public int sortOrder=int.MinValue;
@@ -90,7 +94,7 @@ namespace AshLan
             public OperatorStride stride;
             public float walkDistance;
             public float blendDuration;
-            public bool shadowAlive=true;
+            public bool shadowAlive=true,stunTilt;
             public float troopDeathAt=float.NegativeInfinity;
             public float heroDeathAt=float.NegativeInfinity;
             public bool observedLivingHero;
@@ -328,7 +332,7 @@ namespace AshLan
             }
 #endif
             effects=new VivianaPresentation(scene.transform,camera,Height);
-            skills=new SkillPresentation(scene.transform,camera,Height);
+            skills=new SkillPresentation(scene.transform,camera,Height,brushes);
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             skills.bladeField257D=this;
 #endif
@@ -814,6 +818,7 @@ namespace AshLan
 
         public void ResetPresentation()
         {
+            ResetLances();
             portraits=null;
             ResetGuestMotion();
             remoteClock=null;
@@ -833,6 +838,7 @@ namespace AshLan
 #endif
             ResetRed();
             ClearHover();HeroesOnly=false;
+            aimingSpear=null;aimLens=returnLens=0;
             hudPlates.Clear();current=null;nextFog=0;lastTeam=null;followedActor=null;attackRangeUntil=0;lastCursorShot=float.NegativeInfinity;lastCursorTarget=null;
             hits.Clear();shieldBreaks.Clear();hitIds.Clear();hudHitsDirty=true;minimapDirty=true;effects.Reset();skills.Reset();impacts.Reset();leashPool.Reset();
             mapDeaths.Clear();
@@ -928,6 +934,7 @@ namespace AshLan
 #endif
             skills.Prepare(hero,prime:current==null);
             if(current==null && hero=="eyja"){PrepareUnitArt("Units/costLamb");PrepareRide125();}
+            if(hero=="saria")PrepareCalcium();
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(current==null && hero=="duke234")PrepareMist();
             // QueueCompanions requests the atlas, but the first clone still needs its Sprite.
@@ -1103,6 +1110,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             offlinePresentation257=offline;
 #endif
+            radiantActors.Clear();
             bool teamChanged=lastTeam!=team;
             if(current!=null && (teamChanged || view.time<current.time))ResetPresentation();
             lastTeam=team;
@@ -1140,6 +1148,7 @@ namespace AshLan
             current=view;
             SyncArenaCoverP0(view);
             chestPrefix123=TrialChestPrefix123(view,team,self,replayPerspective,offline);
+            SetSpearCamera(me,view,!string.IsNullOrEmpty(replayPerspective),previousTime);
             selfDead=me?.kind=="hero" && !me.alive;
             UpdateDeathView();
             minimapDirty=true;
@@ -1283,6 +1292,13 @@ namespace AshLan
                 }
 #endif
                 else a.pose=a.motion.Sample(u,view.events,view.time,sheet.sourceDurations,sheet.attackPoint,sheet.hasHit,sheet.hasStun,travelling,skip,priorSequence);
+                a.solarCast=0;
+                bool solar=hero && a.art=="nearl2" && !u.hexMirror206 && u.alive;
+                if(solar)
+                {
+                    radiantActors.Add(a);
+                    Daybreak.ReadPose(a,view);
+                }
                 DrawPose(a,0);
                 if(hero && a.pose.row==2)a.motion.RecoverAim(u,view.units);
                 if(hero && a.pose.row>1)
@@ -1291,6 +1307,9 @@ namespace AshLan
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     if(liveEffects117 && a.motion.tuned257)facing=a.motion.Facing257(a.pose.row,facing);
 #endif
+                    if(solar && a.solarFace!=0)facing=a.solarFace<0;
+                    var calcium=CalciumState.Read(u);
+                    if(calcium!=null && calcium.Posing)facing=calcium.FacingLeft(camera);
                     a.stride.ActionFacing(facing);
                 }
                 bool left=u.hexKnight206?a.image.flipX:hero?a.stride.Left:u.face<0;
@@ -1323,6 +1342,7 @@ namespace AshLan
             portraits?.Sync(this,view,team);
             FrameCamera();
             effects.Sync(view,team);
+            DrawLances(view,0);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(trial70!=null)
             {
@@ -1359,6 +1379,7 @@ namespace AshLan
 #endif
             DrawImpacts(view.time);
             lastAnimatedElapsed=0;
+            spellsPending=true;
         }
 
         // Positions used by abilities and orders always remain authoritative.
@@ -1407,6 +1428,7 @@ namespace AshLan
 
         float poseReceivedAt;
         float lastAnimatedElapsed;
+        bool spellsPending;
         public void AnimateOperators(float? replayTime)
         {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1423,11 +1445,17 @@ namespace AshLan
             // At most the remainder of one preceding segment and one current
             // segment are pending. Let them reach their endpoint on a lost feed.
             elapsed=Mathf.Clamp(elapsed,0,.31f);
+            // A new authoritative tick may land at exactly the rendered clock
+            // (20 Hz, replay step, or a slow frame). Present its cast immediately,
+            // without advancing other animations or re-submitting a paused frame.
             if(elapsed==lastAnimatedElapsed)
             {
                 if(guestMotion?.Active==true && followedActor?.sheet!=null)DrawPose(followedActor,elapsed);
+                if(spellsPending)skills.DrawSpells(current.time+elapsed,this);
+                spellsPending=false;
                 return;
             }
+            spellsPending=false;
             float poseElapsed=Mathf.Min(elapsed,.15f);
             lastAnimatedElapsed=elapsed;
             atmosphere?.SetTime(current.time+poseElapsed);
@@ -1438,6 +1466,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(epicCount258>0)PaintEpicFx258(current.time+poseElapsed);
 #endif
+            bool lensMoved=AdvanceSpearCamera(current.time+poseElapsed);
             if(followedActor!=null && followedActor.blendDuration>0)
             {
                 float sample=elapsed+firstFrame;
@@ -1447,8 +1476,9 @@ namespace AshLan
                     sample+=Mathf.Min(Time.unscaledDeltaTime,1f/60);
                 BlendActor(followedActor,sample);
                 followPoint=followedActor.root.transform.position;
-                if(CameraLocked && !Overview)FrameCamera();
+                if(CameraLocked)lensMoved=true;
             }
+            if(lensMoved && !Overview)FrameCamera();
             foreach(var a in actors.Values)
             {
                 if(a.remote!=null)a.root.transform.position=a.remote.At(remoteClock.Cursor);
@@ -1456,8 +1486,10 @@ namespace AshLan
                 if(a.north!=null)a.north.Animate(current.time+poseElapsed);
                 else if(a.sheet!=null)DrawPose(a,poseElapsed);
             }
+            DrawLances(current,poseElapsed);
             PaintDepartures(current.time+poseElapsed);
             DrawNorthEffects(current.time+poseElapsed);
+            skills.DrawSpells(current.time+poseElapsed,this);
             DrawRed(current.time+poseElapsed);
             AnimateCompanions(elapsed,poseElapsed);
             DrawImpacts(current.time+poseElapsed);
@@ -1482,7 +1514,7 @@ namespace AshLan
             int poseRow=actor.pose.row;
             if(actor==followedActor && guestMotion?.Active==true && poseRow<=1)
                 poseRow=guestMotion.Direction.sqrMagnitude>0?1:0;
-            float phase=actor.pose.At(elapsed);
+            float phase=actor.solarCast>0 ? Daybreak.ChannelPhase(actor.solarCast-elapsed) : actor.pose.At(elapsed);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(sheet.epic258!=null)phase=EpicPhase258(actor,phase,current.time+elapsed);
 #endif
@@ -1504,7 +1536,13 @@ namespace AshLan
             int frame=Mathf.Min(sheet.columns-1,Mathf.FloorToInt(phase*sheet.columns));
             bool differentFrame=actor.lastDrawnRow!=row || actor.lastDrawnFrame!=frame;
             int rideFrame=RideFrame125(actor,current.time+elapsed);
-            if(rideFrame>=0)
+            int calciumFrame=CalciumFrame(actor,elapsed);
+            if(calciumFrame>=0)
+            {
+                row=-3;frame=calciumFrame;
+                if(actor.lastDrawnRow!=row || actor.lastDrawnFrame!=frame)actor.image.sprite=calciumPoses[frame];
+            }
+            else if(rideFrame>=0)
             {
                 row=-2;frame=rideFrame;
                 if(actor.lastDrawnRow!=row||actor.lastDrawnFrame!=frame)actor.image.sprite=poses125[frame];
@@ -1529,6 +1567,7 @@ namespace AshLan
             float scale=sheet.clips!=null?sheet.clips[metadataRow].scale:1;
             scale=scale>0?scale:1;
             if(rideFrame>=0)scale=RideSpan125/actor.baseScale.x;
+            else if(calciumFrame>=0)scale=1.5917358f;
             if(actor.drawnScale!=scale)
             {
                 actor.drawnScale=scale;
@@ -1539,6 +1578,23 @@ namespace AshLan
                     float width=actor.neutral!=null?Mathf.Clamp(sheet.bodyWidth*.5f,.95f,6f)/4.92f:1;
                     actor.shadow.transform.localScale=Vector3.one*(inverse*width);
                     actor.shadow.transform.localPosition=Quaternion.Inverse(viewAngle)*new Vector3(.16f,.085f,.08f)*inverse;
+                }
+            }
+            // Sprite and idle mesh share this foot pivot. Keep the ground
+            // shadow horizontal and independent of the body's roll.
+            bool sway=actor.motion.Stunned && actor.unit.kind=="hero" && !sheet.hasStun;
+            if(sway || actor.stunTilt)
+            {
+                actor.stunTilt=sway;
+                var rotation=viewAngle;
+                if(sway)rotation*=StunFeedback.Sway(current.time+elapsed-actor.motion.StunStart,
+                    actor.unit.stun-elapsed,actor.stride.Left);
+                actor.root.transform.rotation=rotation;
+                if(actor.shadow!=null)
+                {
+                    var inverse=Quaternion.Inverse(rotation);
+                    actor.shadow.transform.localRotation=inverse*Quaternion.Euler(90,0,0);
+                    actor.shadow.transform.localPosition=inverse*new Vector3(.16f,.085f,.08f)/Mathf.Max(.01f,actor.baseScale.x*scale);
                 }
             }
             if(actor.shadow!=null && actor.shadowAlive!=actor.unit.alive)
@@ -1554,7 +1610,7 @@ namespace AshLan
                 {
                     Vector2 tip=SkillPresentation.Tips125[rideFrame];
                     if(actor.image.flipX)tip.x=-tip.x;
-                    rider.wandDraw125=rider.ramDraw125+viewAngle*new Vector3(tip.x,tip.y,0);
+                    rider.wandDraw125=rider.ramDraw125+actor.root.transform.rotation*new Vector3(tip.x,tip.y,0);
                 }
             }
 #endif
@@ -1602,6 +1658,8 @@ namespace AshLan
                 float tone=tint.grayscale*.68f;
                 tint=Color.Lerp(tint,new Color(tone,tone,tone,tint.a),phase);
             }
+            if(actor.liftedRig!=null || actor.airBody!=null && actor.airBody.enabled)
+                Daybreak.GroundBody(actor);
             if(!actor.drawnColor.Equals(tint))actor.image.color=actor.drawnColor=tint;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(sheet.epic258!=null)ShowEpic258(actor,phase,tint,current.time+elapsed);
@@ -1609,6 +1667,7 @@ namespace AshLan
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(actor.unit.kind=="hero"||actor.idle257!=null)ShowIdle257(actor,row,phase,tint);
 #endif
+            if(actor.solarCast>0)Daybreak.LiftBody(actor,actor.solarCast-elapsed,camera.transform.up);
         }
 
         internal Vector2 MinimapGround(Rect rect,Vector2 pixel)=>new Vector2(
@@ -2534,6 +2593,7 @@ namespace AshLan
 #endif
             ResetRed();
             impacts.Dispose();
+            DisposeLances();
             skills.Dispose();
             effects.Dispose();
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
@@ -2555,6 +2615,7 @@ namespace AshLan
             DestroyOwned(alignedDuelFloor);
 #endif
             DisposeRide125();
+            DisposeCalcium();
             DestroyOwned(fogSprite);
             DestroyOwned(minimapSymbols);
             if(contactShadow!=null)

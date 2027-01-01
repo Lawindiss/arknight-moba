@@ -439,7 +439,47 @@ namespace AshLan
             MobileBattleInputSmoke.Check(!mobileTouches.SpearAim && mobileTouches.Dragging,"normal skill drag restored");
             Frame(TouchPhase.Canceled,Vector2.zero);
             mobileTouches.Reset();
+            origin=layout.Skill(2).center;
+            caster.hero="saria";
+            caster.north=null;
+            caster.face=1;
+            caster.skillCd=new float[3];
+            caster.saria1511=new SariaCharges{charges=2};
+            void Punch(string kind,Vector2 dir)
+            {
+                MobileBattleInputSmoke.Check(pendingOrders.Count==1,"fist expected one "+kind);
+                var order=JsonUtility.FromJson<BattleOrder>(pendingOrders.Dequeue());
+                var d=new Vector2(order.p.x-caster.x,order.p.z-caster.z).normalized;
+                MobileBattleInputSmoke.Check(order.action==kind && order.type=="skill" && order.i==2 &&
+                    (dir==Vector2.zero || Vector2.Dot(d,dir)>.99f),"fist order "+kind);
+            }
+            Frame(TouchPhase.Began,Vector2.zero,TouchPhase.Began);
+            Punch("punchDown",Vector2.zero);
+            caster.saria1511.fist=new CalciumState{phase="brace",reach=12};
+            caster.skillCd[2]=39;caster.mp=0;
+            localView.time+=.2f;
+            Frame(TouchPhase.Moved,Vector2.left*40,TouchPhase.Moved);
+            Punch("punchAim",Vector2.left);
+            Frame(TouchPhase.Ended,Vector2.down*45);
+            Punch("punchRelease",Vector2.up);
+            caster.saria1511.fist=new CalciumState{phase="ready",remaining=5};
+            Frame(TouchPhase.Began,Vector2.zero);
+            MobileBattleInputSmoke.Check(pendingOrders.Count==0,"R2 committed on touch down");
+            Frame(TouchPhase.Ended,layout.Cancel.center-origin);
+            MobileBattleInputSmoke.Check(pendingOrders.Count==0 && !FistHeld,"R2 cancel");
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Ended,Vector2.zero);
+            Punch("calcium",Vector2.zero);
+            caster.saria1511.fist=null;
+            caster.skillCd[2]=0;caster.mp=1000;
+            Frame(TouchPhase.Began,Vector2.zero);
+            Punch("punchDown",Vector2.zero);
+            Frame(TouchPhase.Canceled,Vector2.zero);
+            Punch("punchCancel",Vector2.zero);
+            MobileBattleInputSmoke.Check(!FistHeld && aiming==null,"fist cancel retained aim");
+            mobileTouches.Reset();
             localView=previous;
+            Debug.Log("CALCIUM_TOUCH_PASS hold, drag, key-up, cancel and free second cast");
             Debug.Log("SPEAR_TOUCH_PASS charge adjust release tap cancel");
         }
 
@@ -516,6 +556,17 @@ namespace AshLan
                 Frame(new BattleTouch(4,TouchPhase.Began,layout.Attack.center));
                 Check(client.pendingOrders.Count==0 && client.mobileTouches.Attacking,"empty attack must not chase");
                 Frame();
+                // Covers PrepareOpeningHud before CommitLocalView, also on reconnect.
+                var beforeWarmup=client.localView;
+                client.localView=null;
+                var opening=new Unit{hero="eyja",alive=true,spring125=new SpringState125(),skillCd=new[]{1f,2f,3f}};
+                Check(client.CastCooldown(opening,"skill",1)==2,"opening Eyja dock before match clock");
+                opening.hero="jian";
+                opening.skillStock=new SkillStock{r=1,rEnd=3};
+                Check(client.CastCooldown(opening,"skill",2)==3,"opening Jian dock before match clock");
+                client.NextCast(opening,2);
+                client.localView=beforeWarmup;
+
                 var hero=new Unit{id=self.id,team="A",hero="chen",kind="hero",alive=true,range=8,x=0,z=0,hp=500,maxHp=500};
                 var other=new Unit{id="enemy",team="E",hero="chen",kind="hero",alive=true,x=6,hp=500,maxHp=500};
                 var creep=new Unit{id="creep",team="E",kind="minion",role="melee",alive=true,x=3,hp=20,maxHp=500};
@@ -664,11 +715,23 @@ namespace AshLan
                 client.DispatchBattlePress(0,area,area.center,1003);
                 Check(client.pendingOrders.Count==0 && client.aiming==null,"invalidated preview cannot switch to creep");
                 other.alive=true;
+                client.options.summons[1]="exhaust";
                 client.BattleHotkey("summon",1);
                 client.BeginDesktopSuggestion(area.center);
                 Check(client.FollowSuggestion(area.center+Vector2.left*10),"PC summoner jitter tolerance");
                 client.DispatchBattlePress(0,area,area.center+Vector2.left*(ManualAimRadius+1),1004);
-                Check(Next().target==creep.id,"PC summoner click past threshold takes manual target");
+                Check(Next().target==creep.id,"PC exhaust click past threshold takes manual target");
+                client.options.summons[1]="ignite";
+                client.BattleHotkey("summon",1);
+                client.BeginDesktopSuggestion(area.center);
+                client.DispatchBattlePress(0,area,field.GroundScreen(area,creep.x,creep.z),1005);
+                Check(Next().target==other.id,"ignite skips a minion directly under the cursor");
+                other.alive=false;
+                client.BattleHotkey("summon",1);
+                client.BeginDesktopSuggestion(area.center);
+                client.DispatchBattlePress(0,area,field.GroundScreen(area,creep.x,creep.z),1006);
+                Check(client.pendingOrders.Count==0,"ignite must not switch to a minion without a visible operator");
+                other.alive=true;
                 Debug.Log("SMART_CAST_INPUT_PASS tap, steering, drag, cancel, PC jitter, boundary, override, invalidation, summoner");
                 // Order can invert as fingers lift. Do not change slot until
                 // the first command has been projected and queued.

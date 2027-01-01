@@ -23,7 +23,7 @@ namespace AshLan
             public float width, height;
             public AmmoState.Meter ammo, reserve;
             public float AmmoHeight => ammo.max<=0?0:reserve.max>0?14:7;
-            public bool hero, selected, showHealth;
+            public bool hero, selected, showHealth, lastHitReady;
         }
 
         struct DamageBurst
@@ -175,6 +175,10 @@ namespace AshLan
             if(dock.width>0 && dock.height>0)occupiedHud.Add(dock);
             if(!HideAmmo && AmmoArea.width>0)occupiedHud.Add(AmmoArea);
             RefreshDamageBursts(self);
+            int farmSeat=0;
+            if(!string.IsNullOrEmpty(self) && actors.TryGetValue(self,out var farmer) &&
+                farmer.unit.alive && farmer.unit.team==team && string.IsNullOrEmpty(current.winner))
+                farmSeat=farmer.unit.farmSeat;
             foreach(var a in actors.Values)
             {
                 var u=a.unit;
@@ -254,6 +258,7 @@ namespace AshLan
                 }
                 hudPlates.Add(new HudPlate { actor=a,anchor=p,name=name,level=level,hero=hero,selected=target,showHealth=health,
                     health=Mathf.CeilToInt(u.hp),width=width*scale,height=plateHeight*scale,ammo=ammo,reserve=reserve,
+                    lastHitReady=u.kind=="minion" && u.team!=team && (u.farmReady & farmSeat)!=0,
                     priority=local?0:hero?1:target?2:epic?3:hovered?4:a.neutral!=null?5:u.kind=="minion"?7:6,
                     accent=hero?(local?HudSelf:u.team==team?HudFriend:HudFoe):
                         u.leash170?.returning==true?LeashColor(u.leash170):
@@ -493,6 +498,9 @@ namespace AshLan
                 {
                     switch(caster.unit.hero)
                     {
+                        case "saria":
+                            if(!hit.basic && hit.absorbed<=0 && skills.HasMedicineContact(hit.id))continue;
+                            break;
                         case "ines":
                             if(hit.absorbed<=0 && skills.HasInesContact(hit.id))continue;
                             break;
@@ -828,7 +836,11 @@ namespace AshLan
                     HudRect(new Rect(health.x+health.width*fraction,health.y,health.width*(Mathf.Min(1,tail)-fraction),health.height),
                         new Color32(255,239,192,255));
             }
-            MeterFill(health,fraction,plate.accent,scale);
+            // Only the existing minion bar changes. Keep its dark outline and
+            // tick a white top edge even when less than one pixel of HP is left.
+            MeterFill(health,fraction,plate.lastHitReady?Color.white:plate.accent,scale);
+            if(plate.lastHitReady)
+                HudRect(new Rect(health.x,health.y-scale,health.width,Mathf.Max(1,scale)),Color.white);
             if(plate.hero)DrawHealthMarks(health,capacity,scale);
             if(barrier<=0)return;
             var white=new Rect(health.x+health.width*fraction,health.y,health.width*barrier,health.height);

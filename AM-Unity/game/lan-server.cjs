@@ -1,4 +1,4 @@
-﻿/* 协议版本：客户端与服务端必须一致，见《协议说明.md》 */
+/* 协议版本：客户端与服务端必须一致，见《协议说明.md》 */
 const PROTOCOL=1;
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require('os');
@@ -352,6 +352,8 @@ function broadcast(r) {
    teams.set(p.team, team);
   }
   if (!p.d41 && p.stream.unityView) {
+   const hits=r.match.brushHitsFor(p.team,p.id);
+   if(hits.length){p.stream.write(unityEvent(room,team.snap,p.team,hits));continue;}
    team.unity ??= unityEvent(room, team.snap, p.team);
    p.stream.write(team.unity);
    continue;
@@ -410,7 +412,7 @@ function unityUnit(u,visible,side) {
     if (!u) return u;
     const row={
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, anim:u.anim, role:u.role, camp:u.camp,
-        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner,
+        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, spellFlags:u.spellFlags, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
         level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
         chess23:u.chess23, color167:u.color167, trainingDummy176:u.trainingDummy176, nearlSun167:u.nearlSun167,
@@ -420,6 +422,8 @@ function unityUnit(u,visible,side) {
         spawnVersion163:u.spawnVersion163, level163:u.level163, nativeCast170:u.nativeCast170, leash170:u.leash170,
         attackDuration153:u.attackDuration153, attackMoveUntil153:u.attackMoveUntil153, attack188:u.attack188,
         basicAttackCd199:u.basicAttackCd199,
+        farmSeat:visible && side===u.team?u.farmSeat:undefined,farmReady:visible && side?u.farmReady:undefined,
+        nearlLock2513:u.nearlLock2513,nearlDash2513:u.nearlDash2513,nearlRecast2513:u.nearlRecast2513,
         recall:visible && u.recall?{t:u.recall.t}:undefined,autoShop:visible && u.autoShop,
         skillCd:u.skillCd, sumCd:u.sumCd, skillLv:u.skillLv, items:u.items, autoEquip171:u.autoEquip171, customBuild171:u.customBuild171,
         skillStock:unitySkillStock(u,side,visible),
@@ -546,6 +550,7 @@ function unityView(view,side) {
         time:view.time, winner:view.winner, units:view.units && view.units.map(u=>unityUnit(u,view.units,view.winner?null:side)),
         roster:view.roster && view.roster.map(u=>unityUnit(u)), trioSummons209:view.trioSummons209,
         ...unityOrdnance(view),
+        warnings167:!view.winner&&view.warnings167?.length?view.warnings167.map(({owner,target,remaining})=>({owner,target,remaining})):undefined,
         events:(view.events||[]).map(e=>({...e,audioSlot:Number.isInteger(e.slot)?e.slot:-1})),
         vision:view.vision, fields23:view.fields23, wards160:view.wards160,
         flyingProjectiles195:view.flyingProjectiles195, vivianaProjectiles196:view.vivianaProjectiles196,
@@ -555,9 +560,11 @@ function unityView(view,side) {
         training176:view.training176 && {controls:view.training176.controls}, theresisTrial:view.theresisTrial
     };
 }
-function unityEvent({code,phase,host,mapId,bpEnabled,draft149s,players}, view,side) {
+function unityEvent({code,phase,host,mapId,bpEnabled,draft149s,players}, view,side,brushHits) {
  const room={code,phase,host,mapId,bpEnabled,draft149s,players};
- const data=Buffer.from(JSON.stringify({room,snapshot:unityView(view,side)}));
+ const snapshot=unityView(view,side);
+ if(brushHits)snapshot.brushHits=brushHits;
+ const data=Buffer.from(JSON.stringify({room,snapshot}));
  // Reuse the native snapshot header: format 1, uint32 BE length, raw DEFLATE.
  const header=Buffer.allocUnsafe(5);
  header[0]=1;
@@ -595,6 +602,12 @@ function unitDelta41(prev,cur){
     if(num41(a,b))continue;
     if(a&&b&&typeof a==='object'&&typeof b==='object'&&JSON.stringify(a)===JSON.stringify(b))continue;
     out[k]=b;f.push(k);
+  }
+  // State timers are sparse in full snapshots. Delta clients merge missing keys.
+  if(prev.nearlLock2513||prev.nearlRecast2513||prev.nearlDash2513){
+    for(const k of ['nearlLock2513','nearlRecast2513','nearlDash2513']){
+      if(prev[k]>0 && cur[k]===undefined){out[k]=0;f.push(k);}
+    }
   }
   return {d:out,f:f};
 }

@@ -85,17 +85,24 @@ public static class UnitAppearanceSmoke
         var sizes=new Dictionary<string,(float fraction,OperatorAuthoring.Motion[] clips)>();
         void Verify(Unit unit,string art,int row)
         {
-            if(art=="duke234")
+            if(art=="duke234" || art=="patriot")
             {
-                // The Red Court actor uses a deforming mesh, not a sheet of sprite rows.
+                // The two bosses draw a deforming mesh with independent rigs.
                 var root=GameObject.Find(unit.id);
                 var renderer=root?root.GetComponentInChildren<MeshRenderer>():null;
                 var mesh=renderer?renderer.GetComponent<MeshFilter>()?.sharedMesh:null;
                 Check(renderer && renderer.enabled && renderer.sharedMaterial && mesh && mesh.vertexCount>0,
-                    "Missing Duke mesh in pose "+row);
+                    "Missing "+art+" mesh in pose "+row);
                 var up=camera.transform.up;
                 var heights=mesh.vertices.Select(v=>Vector3.Dot(up,renderer.transform.TransformPoint(v))).ToArray();
                 float span=heights.Max()-heights.Min();
+                if(art=="patriot")
+                {
+                    // The full rig includes the tall halberd and the shield edge.
+                    Check(span>7.65f && span<8.75f,"Patriot projected height "+span+" in pose "+row);
+                    Debug.Log("NORTH_POSE_PASS "+row+" "+span);
+                    return;
+                }
 #if UNITY_STANDALONE_WIN
                 Check(span>6.2f && span<6.9f,"Duke mesh height "+span);
 #else
@@ -143,8 +150,8 @@ public static class UnitAppearanceSmoke
 
     static void VerifyWalkingAttacks(Battlefield battle,Unit[] heroes)
     {
-        // The Duke uses a mesh. Kal'tsit's heal has its own release event.
-        var units=heroes.Where(u=>u.hero!="duke234" && u.hero!="kaltsit").ToList();
+        // The Duke and Patriot use meshes. Kal'tsit's heal has its own release event.
+        var units=heroes.Where(u=>u.hero!="patriot" && u.hero!="duke234" && u.hero!="kaltsit").ToList();
         foreach(var form in new[]{"guard","medic"})
         {
             var u=Make("swing-"+form,"hero",hero:"amiya");
@@ -194,8 +201,18 @@ public static class UnitAppearanceSmoke
         units.Add(Make("ew195-shadow-test","summon"));units.Add(Make("dusk1517-test","summon"));units.Add(Make("test-star","summon","costStar"));
         var snapshot=new Snapshot{time=100,units=units.ToArray(),events=Array.Empty<CombatEvent>()};
         battle.ResetPresentation();battle.Sync(snapshot,"A","");
-        foreach(var u in units)Visible(u);
-        foreach(var u in units.Where(x=>x.id.StartsWith("test-hero-",StringComparison.Ordinal)))
+        foreach(var u in units)
+        {
+            // The two-stance rig renders its own skinned mesh, not an actor sheet.
+            if(u.hero=="patriot")
+            {
+                var child=GameObject.Find(u.id)?.GetComponentInChildren<MeshRenderer>();
+                Check(child && child.enabled && child.sharedMaterial && child.GetComponent<MeshFilter>()?.sharedMesh?.vertexCount>0,
+                    "Missing rendered Wendigo mesh");
+            }
+            else Visible(u);
+        }
+        foreach(var u in units.Where(x=>x.hero!="patriot" && x.id.StartsWith("test-hero-",StringComparison.Ordinal)))
             Check(Visible(u).sprite.texture==Resources.Load<Texture2D>("Actors/"+u.hero),"Expected original operator "+u.hero);
         foreach(var u in units.Where(x=>x.kind=="minion" && x.role.StartsWith("cost",StringComparison.Ordinal)))
             Check(Visible(u).sprite.texture==Resources.Load<Texture2D>("Units/"+u.role),"Expected original reinforcement "+u.role);

@@ -107,9 +107,13 @@ namespace AshLan
         }
 
         int lastEvent,interruptedAttack,actionRow=-1,lastLocomotion=-1;
+        int handRow=-1;
+        float handStart,handSpan,handContact;
         float lastTime=float.NegativeInfinity,actionStart,actionDuration,locomotionStart,deathTime;
         bool alive,eventWindup,stunned;
         float stunStart;
+        internal bool Stunned => stunned;
+        internal float StunStart => stunStart;
         int aimedAttack,contactAttack;
         bool attackLeft;
 
@@ -168,6 +172,7 @@ namespace AshLan
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             Reset257();
 #endif
+            handRow=-1;
             lastTime=hitTime=float.NegativeInfinity;aimedAttack=contactAttack=lastEvent=interruptedAttack=0;actionRow=lastLocomotion=-1;alive=eventWindup=stunned=false;
         }
 
@@ -183,6 +188,7 @@ namespace AshLan
             bool first=float.IsNegativeInfinity(lastTime),revived=!first && !alive && unit.alive;
             if(!unit.alive && (first || alive))
                 deathTime=first?now-durations[6]:now;
+            if(revived || !alive || unit.stun>0)handRow=-1;
             if(revived){aimedAttack=contactAttack=0;actionRow=lastLocomotion=-1;hitTime=float.NegativeInfinity;eventWindup=false;interruptedAttack=0;}
             alive=unit.alive;
             var attack=unit.attack188;
@@ -205,18 +211,16 @@ namespace AshLan
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(tuned257) {
                     MotionEvent257(unit,e);
-                    if(unit.hero=="nearl2" && e.type=="operator167" && e.action=="rArrival")
-                    {
-                        // Use the landing/recovery portion at arrival, never while only the warning is visible.
-                        actionRow=5;actionDuration=.76f;actionStart=e.time-.27f;
-                        eventWindup=false;lastLocomotion=-1;
-                        continue;
-                    }
                 }
 #endif
                 if(unit.hero=="texas2" && e.type=="texas193" && e.phase=="cancel" && e.slot==0)
                     texasCancel=e.time;
                 int slot=e.type=="skill"?e.slot:SkillEventRouter.SpecialCastSlot(e);
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
+                // The pose of Nearl's interruptible R follows the team's countdown.
+                // Queuing the old full attack clip here would cover a walk or a cancel.
+                if(unit.hero=="nearl2" && !unit.hexMirror206 && slot==2 && (e.type=="skill" || e.type=="operator167"))continue;
+#endif
                 if((uint)slot<SkillLibrary.MaxSkills && (e.type=="skill" || string.IsNullOrEmpty(e.hero) ||
                     e.hero==unit.hero || SkillEventRouter.VisibleMon3tr(e,unit)))
                 {
@@ -225,6 +229,17 @@ namespace AshLan
                     // rigs, and Talulah uses the same swing as her charged Q.
                     actionRow=slot!=3?3+slot:unit.hero=="talulah"?3:7;
                     actionStart=e.time;actionDuration=durations[actionRow];eventWindup=false;
+                    // A fresh accepted cast always supersedes a previous gesture. A short
+                    // presentation lead keeps an immediate move/auto from erasing the lift.
+                    // AnimationClip sampling is normalized so no order or hit is delayed.
+                    handRow=-1;
+                    if((unit.hero=="saria" && slot<2) || (unit.hero=="eyja" && slot==1))
+                    {
+                        handRow=actionRow;
+                        handStart=e.time;
+                        handSpan=actionDuration=unit.hero=="eyja"?.76f:slot==0?.44f:.64f;
+                        handContact=unit.hero=="eyja"?.47f:slot==0?.20f:.35f;
+                    }
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     // Let the empowered Q thrust reach its authored contact at the 0.20 s hit.
                     if(tuned257 && unit.nearlLight258 && unit.hero=="nearl2" && slot==0)actionDuration=.20f/(28f/90f);
@@ -264,8 +279,9 @@ namespace AshLan
                 else if(e.type=="attackCancel188" && eventWindup){actionRow=-1;eventWindup=false;}
             }
             lastTime=now;
-            if(alive && unit.stun>0 && !stunned)stunStart=now;
-            stunned=alive && unit.stun>0;
+            bool controlled=StunFeedback.Active(unit);
+            if(controlled && !stunned)stunStart=now;
+            stunned=controlled;
             if(!alive){actionRow=-1;
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(tuned257)Reset257();
@@ -290,6 +306,22 @@ namespace AshLan
                 (!travelling && now<=attack.launchAt+TickTolerance));
             bool skillAfterAttack=activeAttack && actionRow>=3 && actionStart>=attack.startedAt;
             if(attack!=null && (stunned || skillAfterAttack || (walking && !planted)))interruptedAttack=attack.id;
+            // Resolve the actual control before any buffered or timed cast.
+            // Row 7 may instead be a fourth skill, or a short hit reaction.
+            if(stunned)
+            {
+                handRow=actionRow=lastLocomotion=-1;eventWindup=false;
+                if(hasStunClip)return Once(7,now-stunStart,durations[7]);
+                if(unit.kind!="hero")return new Pose(0,0);
+                float rate=.48f/Mathf.Max(.1f,durations[0]);
+                return new Pose(0,Mathf.Repeat((now-stunStart)*rate,1),rate,1,true);
+            }
+            if(CalciumState.Read(unit)?.Posing==true)
+            {
+                handRow=actionRow=lastLocomotion=-1;
+                eventWindup=false;
+                return new Pose(5,0);
+            }
             var cast=unit.hero=="chen"?unit.chen152?.cast:unit.hero=="swire2"?unit.swire158?.cast:unit.duo149y?.cast;
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             // Loading two cartridges does not immobilise Bagpipe. Let locomotion
@@ -315,10 +347,10 @@ namespace AshLan
                 actionRow=-1;lastLocomotion=-1;
                 return Once(3+cast.slot,cast.duration-cast.remaining,cast.duration);
             }
-            if(stunned)
+            if(handRow>=0 && now>=handStart && now-handStart<handContact)
             {
-                actionRow=lastLocomotion=-1;eventWindup=false;
-                return hasStunClip?Once(7,now-stunStart,durations[7]):new Pose(0,0);
+                lastLocomotion=-1;
+                return Once(handRow,now-handStart,handSpan);
             }
             var texas=unit.texas193?.animation;
             // A short stun can end before Q's cached animation (and its

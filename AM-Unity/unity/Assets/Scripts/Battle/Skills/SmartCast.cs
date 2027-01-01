@@ -16,11 +16,17 @@ namespace AshLan
                 return CoinHeal(me,spec.reach,onlyId:onlyId);
             if(spell!=null && spec.area!=SkillArea.Lock || spec.reach<=0 ||
                 spec.area==SkillArea.Aura || spec.area==SkillArea.Empower || spec.area==SkillArea.Self ||
-                spec.pick==SkillLock.Shield || spec.pick==SkillLock.Heal)return null;
+                spec.pick==SkillLock.Shield)return null;
+            if(spell==null && me.hero=="saria" && slot==0)
+            {
+                var patient=RescueTarget(me,spec.reach,onlyId,true);
+                if(patient!=null)return patient;
+            }
             if(spec.pick==SkillLock.Operator && (me.hero=="skadi" || me.hero=="lee"))
                 return RescueTarget(me,spec.reach,onlyId);
             bool smite=spell=="smite";
-            bool heroOnly=HeroesOnly || spec.pick==SkillLock.Decay || spec.pick==SkillLock.Link;
+            bool charge=spell==null && slot==2 && SunCharge.Ready(me);
+            bool heroOnly=HeroesOnly || charge || spec.pick==SkillLock.Decay || spec.pick==SkillLock.Link;
             float reach=spec.reach+spec.Padding+(smite ? .001f : 0);
             var origin=SkillPosition(me);
             Unit best=null;
@@ -30,6 +36,8 @@ namespace AshLan
             {
                 var u=actor.unit;
                 if(onlyId!=null && u.id!=onlyId || !SkillVisible(actor) || !EnemyTarget(u,me.team,heroOnly))continue;
+                if(charge && (u.kind!="hero" || u.hexMirror206))continue;
+                if(spell=="ignite" && !IgniteTarget(u))continue;
                 float d=(SkillPosition(u)-origin).sqrMagnitude;
                 if(d>reach*reach && !(me.hero=="ray" && spec.pick==SkillLock.Operator &&
                     OperatorTargeting.Spotted(current,me,u)))continue;
@@ -50,7 +58,7 @@ namespace AshLan
 
         // Prefer the ally with the lowest remaining health fraction. Keep
         // the same target through confirmation, even if another ally gets hit.
-        Unit RescueTarget(Unit me,float reach,string onlyId)
+        Unit RescueTarget(Unit me,float reach,string onlyId,bool injuredOnly=false)
         {
             Unit best=null;
             float lowest=float.PositiveInfinity,nearest=float.PositiveInfinity;
@@ -59,6 +67,7 @@ namespace AshLan
                 var ally=actor.unit;
                 if(onlyId!=null && ally.id!=onlyId || !SkillVisible(actor) ||
                     !OperatorTargeting.Rescue(me,ally) || ally.maxHp<=0)continue;
+                if(injuredOnly && (ally.id==me.id || ally.hp>=ally.maxHp))continue;
                 float distance=(SkillPosition(ally)-SkillPosition(me)).sqrMagnitude;
                 if(distance>reach*reach+.0001f)continue;
                 float fraction=ally.hp/ally.maxHp;

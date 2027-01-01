@@ -88,6 +88,7 @@ namespace AshLan
 
         Texture2D OperatorSkillIcon(ContentEntry hero,int index,bool immediate=false)
         {
+            if(index<0 || index>=(HasCommand(hero?.id)?4:3))return null;
             if(hero?.id=="patriot")return NorthAssets.Skill(index,InputCaster()?.PatriotState?.destroy==true);
             if(string.IsNullOrEmpty(hero?.id))return null;
             if(iconOwner!=(hero.art??hero.id))
@@ -115,6 +116,7 @@ namespace AshLan
             }
             if(i==2 && me?.spring125?.phase==2)ReturnLabel(rect,"骑乘");
             else SkillBadges(rect,me,i,SkillGuide(hero,i),cd,true);
+            DrawChargeBadge(rect,me,i);
         }
 
         static bool TexasRecast(Unit caster,Snapshot view,string team) =>
@@ -236,7 +238,14 @@ namespace AshLan
             if(!support && learn && GUI.Button(plus,GUIContent.none,GUIStyle.none) && canImprove)
                 SkillKeyDown(i,true);
             bool upgrade=!support && learn && plus.Contains(Event.current.mousePosition);
-            if(GUI.Button(tile,GUIContent.none,GUIStyle.none) && !upgrade &&
+            bool gauntlet=!support && i==2 && me?.hero=="saria" && !TouchInterface;
+            if(gauntlet && !upgrade && Event.current.type==EventType.MouseDown && Event.current.button==0 &&
+                tile.Contains(Event.current.mousePosition))
+            {
+                BattleHotkey(action,i);
+                Event.current.Use();
+            }
+            if(!gauntlet && GUI.Button(tile,GUIContent.none,GUIStyle.none) && !upgrade &&
                 (support || !TryUlpianReturn(i)))
             {
                 if(Application.isMobilePlatform && !support)Aim(action,i);
@@ -254,7 +263,7 @@ namespace AshLan
             }
             else
             {
-                name=ProfileSkillName(hero?.skills!=null && i<hero.skills.Length?hero.skills[i]:null,i);
+                name=i==2 && SunCharge.Ready(me)?"骑枪突进":ProfileSkillName(hero?.skills!=null && i<hero.skills.Length?hero.skills[i]:null,i);
                 if(i==2 && me?.spring125!=null && me.hero=="eyja")
                 {
                     var state=me.spring125;
@@ -265,6 +274,7 @@ namespace AshLan
             }
             int rank=support?0:OperatorRank(me,i);
             bool active=aiming==action && slot==i,hover=tile.Contains(Event.current.mousePosition);
+            bool lance=!support && i==2 && SunCharge.Ready(me);
             if(!upgrade && iconRect.Contains(Event.current.mousePosition))
                 inspected=(i,support?options.summons[i]:null);
             float cd=CastCooldown(me,action,i);
@@ -286,6 +296,7 @@ namespace AshLan
             else if(!support && i==2 && me?.spring125?.phase==2)ReturnLabel(iconRect,"骑乘");
             else
             if(!support)SkillBadges(iconRect,me,i,SkillGuide(hero,i),cd,false);
+            if(!support)DrawChargeBadge(iconRect,me,i);
             var shortcut=!support && i==2 && NorthAlias(me)?"R/E":caption.shortcut;
             var key=new Rect(iconRect.x-4,iconRect.yMax-11,shortcut.Length>1?27:15,15);
             if(!TouchInterface)
@@ -310,6 +321,8 @@ namespace AshLan
                 for(int p=0;p<bars;p++)
                     DeployFill(new Rect(iconRect.xMax-5-p*6,iconRect.yMax,5,2),DockMint);
             }
+            if(hover && !support && SunCharge.Blocked(me,i))return ChargeHint(me);
+            if(hover && lance)return ChargeHint(me)+"    遇墙或首名敌方干员停止";
             if(hover && support && cd<=0)return SummonKeys[i]+"    "+Battlefield.SummonerHelp(options.summons[i]);
             if(hover && !support && me!=null)
             {
@@ -521,6 +534,8 @@ namespace AshLan
             nearlHintTop258=dock.y;
             if(ChoosingNearl258)return;
 #endif
+            if(hint==null && aiming==null && playingReplay==null && SunCharge.Active(me))
+                hint=ChargeHint(me);
             if(dockMenu && !TouchInterface && hint==null)
                 hint=FreeCamera?"F2 切换镜头    边缘或中键拖动平移    长按中键或 C 标记":
                     "F2 切换镜头    左键拖动小地图查看    长按中键或 C 标记";
@@ -613,4 +628,3 @@ namespace AshLan
         }
     }
 }
-

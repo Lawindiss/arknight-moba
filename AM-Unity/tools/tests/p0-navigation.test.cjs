@@ -1635,6 +1635,10 @@ for(const siege of [false,true])test('a shot opens on cooldown '+(siege?'at the 
    if(mode!=='empty')actors.push(rear);
    if(mode==='disabled')m.c.balanceP0=false;
    if(mode==='root')front.root23=12;
+   // This test needs the full queue to stay present for eight seconds. A
+   // tower now kills a costBig blocker in seven hits, before the last sample.
+   // Shield the fixtures only. Leave targeting, contacts and cooldowns active.
+   if(siege)for(const u of [...actors,...walls])u.shield=10*u.maxHp;
    place(...actors,...walls);
    const start=m.t,shots=[],open=[];
    let locked,shift=0,first;
@@ -1654,6 +1658,7 @@ for(const siege of [false,true])test('a shot opens on cooldown '+(siege?'at the 
      assert.ok(m.nav.walkLine24(q,a)&&m.nav.walkClear24(a.x,a.z));
      assert.ok(distance(a,q)<=(a.speed+4)*dt+1e-6);
      if(a.walkTick24===m.tickNo)assert.ok(a.walkUsed24<=a.speed*dt+1e-6);
+     if(siege)assert.ok(a.alive && walls.every(u=>u.alive));
      for(const v of actors.slice(j+1).concat(walls))assert.ok(distance(a,v)>=a.bodyRadius189+v.bodyRadius189-1e-5);
     }
    }
@@ -1751,6 +1756,7 @@ test('a paid walker cannot alternate lane and waypoint tangents between two stat
    for(let i=1;i<=3/dt;i++){
     const q={x:p.x,z:p.z};m.tick(dt);
     total+=distance(q,p);
+    assert.ok(p.alive&&d.alive&&r.alive);
     assert.ok(clearance()>=-1e-5);
     assert.ok(m.nav.walkClear24(p.x,p.z)&&m.nav.walkLine24(q,p)&&distance(q,p)<=(p.speed+4)*dt+1e-6);
     assert.ok(!p.target);
@@ -1775,6 +1781,8 @@ test('an oblique checkpoint between two allied ranks cannot trigger opposing lan
    const p=A('costLamb',x,z);
    const d=A('costBig',-104.85325992587269,9.791371466584879),r=A('ranged',-100.5105189927178,10.760811539012067),a=A('costStar',-107.414405073374,13.654212773913263);
    d.root23=r.root23=a.root23=25;
+   // Remove d at the scripted release below, never by incidental tower fire.
+   for(const u of [p,d,r,a])u.shield=10*u.maxHp;
    place(p,d,r,a);let total=0,peak=0;
    const start={x:p.x,z:p.z};
    const clearance=()=>Math.min(...[d,r,a].map(u=>distance(p,u)-u.bodyRadius189-p.bodyRadius189));
@@ -1782,6 +1790,7 @@ test('an oblique checkpoint between two allied ranks cannot trigger opposing lan
    for(let i=1;i<=8/dt;i++){
     const q={x:p.x,z:p.z};m.tick(dt);
     total+=distance(q,p);peak=Math.max(peak,distance(start,p));
+    assert.ok(p.alive&&d.alive&&r.alive&&a.alive);
     assert.ok(clearance()>=-1e-5);
     assert.ok(m.nav.walkLine24(q,p)&&distance(q,p)<=(p.speed+4)*dt+1e-6);
     assert.ok(!p.target);

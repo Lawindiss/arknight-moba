@@ -30,6 +30,14 @@ public static class OperatorMotionSmoke
         actor.chen152=new SkillMotionState {cast=new SkillMotionCast {slot=2,duration=2,remaining=.5f}};
         motion.Reset();
         Check(motion.Sample(actor,null,13,clips,.42f),5,.75f,"seek into Chen cast");
+        actor.kind="hero";actor.stun=1;
+        Check(motion.Sample(actor,null,13.1f,clips,.42f),0,0,"stun takes priority over cast");
+        actor.stun=2;
+        Check(motion.Sample(actor,null,13.6f,clips,.42f),0,.24f,"extend without restarting");
+        Check(motion.Sample(actor,null,13.6f,clips,.42f),0,.24f,"pause during stun");
+        actor.equipment160=new ShieldEquipment{stasis=1};
+        Check(motion.Sample(actor,null,13.7f,clips,.42f,false,true),5,.75f,"no stun during stasis");
+        actor.equipment160=null;actor.stun=0;
         actor.chen152=null;
         actor.hero="texas2";
         actor.texas193=new TexasMotion {animation=new TexasPose {slot=0,startedAt=14,until=16}};
@@ -66,8 +74,12 @@ public static class OperatorMotionSmoke
         target.stun=.7f;
         Check(motion2.Sample(target,null,6,clips,.42f,false,true),7,0,"authored stun begins");
         Check(motion2.Sample(target,null,6.35f,clips,.42f,false,true),7,.35f,"stun advances while controlled");
+        target.stun=1.1f;
+        Check(motion2.Sample(target,null,6.45f,clips,.42f,false,true),7,.45f,"refresh holds authored timeline");
         target.stun=0;
         Check(motion2.Sample(target,null,6.7f,clips,.42f,false,true),0,0,"control ends");
+        target.anim="die";target.stun=4;
+        Check(motion2.Sample(target,null,7,clips,.42f,false,true),0,.3f,"revival timer is not a stun");
         VerifyAttackRelease(clips);
         VerifyRifleRecoil(clips);
         VerifyMovingAttacks(clips);

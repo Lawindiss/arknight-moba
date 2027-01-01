@@ -149,7 +149,7 @@ public static class BuildLanClient
         foreach(string conflicting in new[]{"-ashRevision", "-isolatedPlaytest", "-versionedPlaytest"})
             if(System.Array.IndexOf(args,conflicting)>=0)
                 throw new System.ArgumentException("Unexpected preview option "+conflicting);
-        const string version="2.5.11";
+        const string version="0.5.13";
         const string folder="Builds/Windows-Offline-"+version;
         if(System.IO.Directory.Exists(folder))
             throw new System.IO.IOException("Output already exists: "+folder);
@@ -179,7 +179,7 @@ public static class BuildLanClient
 
     static void AndroidBuild(string output)
     {
-        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "org.ashcrossroads.lanprototype");
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "cn.prts.arknightmoba.unity");
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.forceInternetPermission = true;

@@ -250,7 +250,6 @@ namespace AshLan
             return total;
         }
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
         bool choosingNearlTarget;
         static bool RosterTarget52(Unit me,Unit row) => me!=null && row?.alive==true &&
             !string.IsNullOrEmpty(row.id) && row.id!=me.id && !string.IsNullOrEmpty(row.hero) &&
@@ -268,7 +267,6 @@ namespace AshLan
                         p=new Point{target=id,x=1000,z=1000}};
             return null;
         }
-#endif
         // Read only the current public roster frame, including on replay seeks.
         // Enemy world entities may be absent under fog. Never extrapolate with a local clock.
         GUIStyle scoreRespawn257E;

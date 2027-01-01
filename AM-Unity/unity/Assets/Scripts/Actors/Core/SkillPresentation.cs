@@ -51,11 +51,14 @@ namespace AshLan
         WorldEffect[] lastShots;
         float shotSpan;
 
-        public SkillPresentation(Transform parent,Camera camera,Func<float,float,float> height)
+        readonly BrushImpact brushImpact;
+        public SkillPresentation(Transform parent,Camera camera,Func<float,float,float> height,Brush[] brushes=null)
         {
+            brushImpact=new BrushImpact(parent,camera,height,brushes);
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             autumnParent=parent;
 #endif
+            spellParent=parent;
             pool=new BattleEffectPool(parent,"Skill effect",overlay:true);
             traces=new BattleEffectPool(parent,"Operator trace",true,TraceShader);
             this.camera=camera;
@@ -71,6 +74,7 @@ namespace AshLan
             // Native phases participate in the local loadout's asynchronous batch.
             if(hero=="theresis")PrepareRegent();
 #endif
+            if(hero=="saria")WarmCalcium();
             library.PrepareOpening(hero,early);
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             PrepareInk124(hero);
@@ -93,8 +97,9 @@ namespace AshLan
 
         public void Prepare(string hero,bool prime=false)
         {
+            if(hero=="nearl2")PrepareSun();
             if(hero=="ines")PrepareInes();
-            if(hero=="saria" && calciumFields.Count==0)calciumFields.Add(new CalcificationField());
+            if(hero=="saria"){WarmCalcium();if(calciumFields.Count==0)calciumFields.Add(new CalcificationField());}
             library.Prepare(hero);
             if(hero=="amiya")
             {
@@ -150,6 +155,7 @@ namespace AshLan
         public void PrepareRenderer(Vector3 center)
         {
             if(snapshot!=null)return;
+            WarmSpells();
             PrimeTrace(center);
             var sample=new Burst {
                 style=new Style(),
@@ -284,6 +290,11 @@ namespace AshLan
             }
             else if(cue.hit && TrioEvent32.Supported(cue.hero) && PairedTrio32(cue))return;
 #endif
+            if(cue.hero=="saria")
+            {
+                WarmCalcium();
+                if(!cue.hit && cue.evt?.action=="calcium")length=Mathf.Max(.82f,length);
+            }
             if(snapshot.time-cue.time>=length)return;
             int capacity=MaxBursts;
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
@@ -385,6 +396,8 @@ namespace AshLan
                 }
 #endif
             team=observer;
+            brushImpact.Sync(view,self);
+            SyncSpells();
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             SyncInk124(liveEffects117);
             Sync4(view);
@@ -406,11 +419,13 @@ namespace AshLan
                 if(unit.alive && (unit.Ram125 || unit.Rider125)){springVisible125=true;break;}
 #endif
             SyncStrikes();
+            solarSentries.Clear();
             SyncInes();
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             Receive117(liveEffects117,previous);
 #endif
             sustained.Clear();
+            gauntlets.Clear();
             eyjaMarks.Clear();
             returns.Clear();
             recalls.Clear();
@@ -420,6 +435,7 @@ namespace AshLan
             foreach(var u in view.units??Array.Empty<Unit>())
             {
                 if(u==null || !u.alive)continue;
+                if(u.kind=="sentry" && (u.nearlSun167 || u.id?.StartsWith("sun167-",StringComparison.Ordinal)==true))solarSentries.Add(u);
                 if((u.kind=="sentry" && u.role=="inesSentry") || (u.hero=="ines" && u.buffs?.ines1?.t>0))
                     inesAnchors.Add(u);
                 if(u.eyjaSummon149f && u.kind=="summon" && (uint)u.eyjaSlot159F<2 && u.expires149f>view.time)
@@ -441,6 +457,7 @@ namespace AshLan
                     if(u.buffs?.eyja2?.t>0)eyjaMarks.Add((u,2,u.buffs.eyja2.t));
                     else if(u.buffs?.eyja0?.t>0)eyjaMarks.Add((u,0,u.buffs.eyja0.t));
                 }
+                if(CalciumState.Read(u)!=null){WarmCalcium();gauntlets.Add(u);}
                 if(u.hero=="saria" && u.buffs?.saria2?.t>0)sustained.Add((u,null));
                 if(u.hero=="texas2" && u.texas193?.rUntil>view.time)sustained.Add((u,null));
                 if(u.hero!="logos" || u.logos195==null)continue;
@@ -501,6 +518,7 @@ namespace AshLan
             if(inkSolo124){detail257.Tick();if(snapshot!=null){PumpElement();Pump4();}}
 #endif
             if(snapshot==null)return;
+            brushImpact.Animate(snapshot.time+elapsed);
             DrawTraces(snapshot.time+elapsed,elapsed);
             var shots=snapshot.flyingProjectiles195;
             var fields=snapshot.fields23;
@@ -508,7 +526,7 @@ namespace AshLan
 #if !(UNITY_STANDALONE_WIN || UNITY_ANDROID) || UNITY_EDITOR
                 !springVisible125 &&
 #endif
-                !inesActive && strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
+                gauntlets.Count==0 && solarSentries.Count==0 && !inesActive && strikes.Count==0 && bursts.Count==0 && sustained.Count==0 && eyjaMarks.Count==0 && returns.Count==0 && recalls.Count==0 && recallEnds.Count==0 &&
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
 #if !UNITY_EDITOR
                 !hasInk124 && !running4 && live117.Count==0 && !(snapshot.boards167?.Length>0) && !(snapshot.solo102?.fields?.Length>0) &&
@@ -539,6 +557,8 @@ namespace AshLan
                 float age=now-b.cue.time;
                 if(age>=0 && age<b.length)Play(b,age);
             }
+            DrawGauntlets(elapsed);
+            DrawSolarFields(now);
             DrawStrikes(now);
             if(inesActive)DrawInesWorld(now);
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
@@ -879,7 +899,7 @@ namespace AshLan
 #endif
             bool basic=hex || weapon.Ranged && shot.kind=="homing" && shot.slot<0;
             var axis=new Vector2(shot.x-shot.ox,shot.z-shot.oz);
-            bool smoothShot=basic;
+            bool smoothShot=basic || shot.kind=="injection";
             #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             smoothShot|=inkSolo124 && !hex && Ready4(shot.hero) && (shot.kind=="ceobe"||shot.kind=="schwarz");
 #endif
@@ -900,8 +920,9 @@ namespace AshLan
                         break;
                     }
             #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
-            if(!hex && Shot4(shot,point,axis,snapshot.time+elapsed))return true;
+            if(!hex && shot.kind!="injection" && Shot4(shot,point,axis,snapshot.time+elapsed))return true;
 #endif
+            if(shot.kind=="injection")return InjectorFlight(shot,point);
             var p=Ground(point)+(basic?camera.transform.up*2.52f:Vector3.up*1.68f);
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(!basic && TowerLaunch!=null)
@@ -1017,6 +1038,8 @@ namespace AshLan
         void Play(Burst b,float age)
         {
             var cue=b.cue;
+            if(cue.hero=="saria" && MedicBurst(b,age))return;
+            if(cue.hero=="nearl2" && cue.slot==0 && cue.evt?.type=="skill")return;
             if(cue.hero=="ines" && cue.slot!=2){DrawInes(b,age);return;}
             var style=b.style;
             if(cue.RapidCut)return;
@@ -1199,9 +1222,12 @@ namespace AshLan
 
         public void Reset()
         {
+            brushImpact.Reset();
+            solarSentries.Clear();
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             contacts46.Clear();
 #endif
+            ClearSpells();
             router.Reset();
             ClearTraces();
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
@@ -1223,6 +1249,7 @@ namespace AshLan
             drawing=false;
             bursts.Clear();
             sustained.Clear();
+            gauntlets.Clear();
             eyjaMarks.Clear();
             returns.Clear();
             recalls.Clear();
@@ -1233,6 +1260,8 @@ namespace AshLan
         public void Dispose()
         {
             Reset();
+            brushImpact.Dispose();
+            DisposeSun();
             DisposeHex();
             foreach(var field in calciumFields)field.Dispose();
             calciumFields.Clear();
@@ -1256,6 +1285,7 @@ namespace AshLan
             ReleaseElement();
             Release4();
 #endif
+            DisposeSpells();
             pool.Dispose();
             traces.Dispose();
             foreach(var edge in boundaries)edge.Dispose();

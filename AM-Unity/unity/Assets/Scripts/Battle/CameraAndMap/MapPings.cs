@@ -135,10 +135,11 @@ namespace AshLan
         }
 
         // Repaints can be suspended while the room clock and the team feed keep running.
-        internal void ExpireMapPings()
+        internal void ExpireMapPings()=>ExpireMapPingsAt(Time.unscaledTime);
+
+        void ExpireMapPingsAt(float now)
         {
             if(mapPings.Count==0)return;
-            float now=Time.unscaledTime;
             while(mapPings.Count>0 && now-mapPings[0].at>=PingLifetime)mapPings.RemoveAt(0);
         }
 

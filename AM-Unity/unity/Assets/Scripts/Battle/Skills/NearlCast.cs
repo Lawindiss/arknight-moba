@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using UnityEngine;
 
 namespace AshLan
@@ -40,7 +40,7 @@ namespace AshLan
         public NearlWarning258[] warnings167;
     }
 
-#if !UNITY_EDITOR
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
     public sealed partial class LanClient
     {
         enum NearlPhase258 { None, Waiting, Incoming, Cancelled, Arrived }
@@ -103,7 +103,7 @@ namespace AshLan
             nearlSelf258=new NearlNotice258{
                 phase=arrived?NearlPhase258.Arrived:NearlPhase258.Cancelled,
                 other=target.id,portrait=target.hero,title=title,
-                detail=arrived?"获得护盾，普攻附加真实伤害":"逐夜烁光进入冷却",
+                detail=arrived?"落地震击 · 获得护盾，普攻附加真伤":"逐夜烁光进入冷却",
                 end=at+1.65f,duration=duration
             };
         }
@@ -160,7 +160,10 @@ namespace AshLan
             if(nearlSelf258.phase!=NearlPhase258.Waiting || own)return;
             var foe=NearlSeat258(nearlSelf258.other);
             if(foe==null){nearlSelf258=default;return;}
-            if(!foe.alive)NearlEnd258(foe,false,"目标阵亡",v.time,0);
+            var local=InputCaster();
+            if(SunCharge.Blocked(local,2) || SunCharge.Ready(local))
+                NearlEnd258(foe,true,null,v.time,10);
+            else if(!foe.alive)NearlEnd258(foe,false,"目标阵亡",v.time,0);
             else if(NearlSeat258(self)?.alive!=true)NearlEnd258(foe,false,"自身阵亡",v.time,0);
             else if(clocks || (InputCaster() is Unit me && me.NearlWait52<=0 && Remaining(me.skillCd,2)>0))
             {

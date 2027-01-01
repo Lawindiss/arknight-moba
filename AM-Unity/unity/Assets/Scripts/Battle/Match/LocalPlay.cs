@@ -89,9 +89,7 @@ namespace AshLan
             CloseBook127();
             if(ChoosingNearl258)aiming=null;
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             choosingNearlTarget=false;
-#endif
             if(store)
             {
                 merchantLine=null;
@@ -387,6 +385,7 @@ namespace AshLan
 
         void CloseLocal()
         {
+            fistGesture=FistGesture.None;
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(practiceUi27?.editing==true)releasePanelFocus=true;
             practiceUi27=null;
@@ -584,6 +583,7 @@ namespace AshLan
         {
             if(!focused)
             {
+                if(FistHeld)EndFist(false);
                 exitPress=default;
                 battlefield?.CancelMapPing();
                 waitingCast=null;
@@ -705,6 +705,7 @@ namespace AshLan
                 ObserveNearl258();
 #endif
                 if (!BlockBattleInput) ReadBattleControls(localTicks);
+                else if(FistHeld)EndFist(false);
                 NorthFollowCursor();
                 if(localTicks)AdvanceLiveMatch();
             }
@@ -804,6 +805,7 @@ namespace AshLan
 #endif
             if(movement.Read(dir,Time.unscaledTime,localTicks,blocked))
                 Order(new BattleOrder{type="move",x=dir.x,z=dir.y});
+            if(PumpFist(blocked || escape))return;
             if(battlefield.ChoosingMapPing || pingInputFrame==Time.frameCount)return;
             if(!blocked && !TouchInterface && Input.GetKeyDown(KeyCode.M))largeMini=!largeMini;
             if (blocked || CancelDesktopInput(escape))
@@ -905,6 +907,7 @@ namespace AshLan
             var context=ContextGuide(unit,index);
             if(context!=null)return context;
             if(hero?.id=="exusiai" && index==0)return ExusiaiDashGuide;
+            if(index==2 && SunCharge.Ready(unit))return SunCharge.Guide;
             var guide=SkillGuide(hero,index);
             if(index!=2 || hero?.id!="ulpian" || guide?.shape!="line" ||
                 guide.range!=UlpianThrowGuide.range || !UlpianRecast.Allied(unit,team))return guide;
@@ -1103,6 +1106,15 @@ namespace AshLan
             if(me==null || index<0)return 0;
             if(action=="summon")return Remaining(me.sumCd,index);
             if(action!="skill")return 0;
+            // Deployment warms the dock for a real operator before committing
+            // the first snapshot. There is no clock for timed recasts yet.
+            if(localView==null)return Remaining(me.skillCd,index);
+            // The recast is free. Never rewrite the running first-cast cooldown.
+            if(index==2 && me.hero=="saria" && CalciumState.Read(me) is CalciumState calcium)
+                return calcium.phase=="ready" || calcium.phase=="brace"?0:Mathf.Max(.01f,calcium.remaining);
+            if(index==2 && SunCharge.Ready(me))return 0;
+            if(SunCharge.Blocked(me,index))
+                return Math.Max(Remaining(me.skillCd,index),Math.Max(me.nearlLock2513,me.nearlDash2513));
             if(me.hero=="eyja" && me.spring125!=null)
             {
                 var spring=me.spring125;
@@ -1147,8 +1159,8 @@ namespace AshLan
                 index==2 && me.trio209?.rPhase=="select"))return 0;
             if(me.hero=="talulah" && index==1 && me.talulah202?.wRemaining>0)return 0;
             if(me.hero=="crownslayer" && (index==0 && me.op250?.activeQ>0 || index==2 && me.op250?.activeR>0))return 0;
-            if(index==0 && (me.hero=="saria" && me.saria1511?.charges>0 ||
-                me.hero=="zuole" && me.zlQCharges>0))return 0;
+            if(index==0 && me.hero=="saria" && me.saria1511?.charges>0)return me.saria1511.shotLock;
+            if(index==0 && me.hero=="zuole" && me.zlQCharges>0)return 0;
             if(index==1 && TexasRecast(me,localView,options.team) ||
                 index==2 && UlpianRecast.Ready(me,options.team))return 0;
 #if UNITY_STANDALONE_WIN
@@ -1165,6 +1177,14 @@ namespace AshLan
             ClearRelease();
             desktopSuggestion=null;
             var me=InputCaster();
+            if(FistHeld)return false;
+            if(action=="skill" && SunCharge.Blocked(me,index))
+            {
+                aiming=null;
+                cooldownTip=ChargeHint(me);
+                cooldownTipUntil=Time.unscaledTime+Math.Max(me.nearlLock2513,me.nearlDash2513);
+                return false;
+            }
             float cd=CastCooldown(me,action,index);
             if(cd>0 && !(action=="skill" && NearFollowUp(me,index,cd)))
             {
@@ -1179,6 +1199,17 @@ namespace AshLan
                 var block=SkillBlocked(me,index,guide);
                 if(block!=null)return RejectCast(CastExplanation(me,index,guide,block));
             }
+            if(action=="skill" && index==2 && me?.hero=="nearl2" && !SunCharge.Ready(me) &&
+               playingReplay==null && (TouchInterface || connected || room!=null || nativeRoom!=null || !string.IsNullOrEmpty(token)))
+            {
+                if(localView?.roster==null || !Array.Exists(localView.roster,row=>RosterTarget52(me,row)))
+                    return RejectCast("当前没有存活的敌方干员");
+                // R1 uses the public scoreboard even on a phone. R2 only consumes a direction.
+                if(!score)SwitchPanel(BattlePanel.Score);
+                choosingNearlTarget=true;
+                aiming=null;
+                return false;
+            }
             TrackAim(me,action,index);
             cooldownTipUntil=0;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1187,6 +1218,10 @@ namespace AshLan
             else
 #endif
                 CancelPointerDrag();
+            armedCharge=action=="skill" && index==2 && SunCharge.Ready(me);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(armedCharge)nearlCount258=0;
+#endif
             dockMenu=false;aiming=action;slot=index;store=false;
             return true;
         }
@@ -1195,6 +1230,21 @@ namespace AshLan
         {
             if(aiming!="skill" && aiming!="summon")return false;
             var me=InputCaster();
+            if(aiming=="skill" && slot==2 && FistHeld)
+            {
+                var state=CalciumState.Read(me);
+                if(state?.phase=="brace" && fistGesture!=FistGesture.Recast)fistObserved=true;
+                bool valid=fistGesture==FistGesture.Recast?state?.phase=="ready":
+                    state?.phase=="brace" || !fistObserved && state==null && Remaining(me?.skillCd,2)<=0;
+                if(me?.hero=="saria" && me.alive && me.stun<=0 && valid)return false;
+                EndFist(false);
+                return true;
+            }
+            if(aiming=="skill" && slot==2 && me?.hero=="nearl2" && armedCharge!=SunCharge.Ready(me))
+            {
+                RejectCast("技能阶段已变化，请重新施放");
+                return true;
+            }
             if(aiming=="skill" && slot==armedSlot && armedHero!=null &&
                 (me?.hero!=armedHero || NextCast(me,slot).label!=armedFollowUp || GestureMode(me,slot)!=armedMode))
             {
@@ -1215,6 +1265,11 @@ namespace AshLan
         }
         void Order(BattleOrder order)
         {
+            if(order.type=="attack" && SunCharge.Blocked(InputCaster(),0))
+            {
+                ResetCursorAttack();
+                return;
+            }
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if((order.type=="attack" || order.type=="moveTo" || order.type=="skill" || order.type=="summon" ||
                 order.type=="heal" || order.type=="recall" || order.type=="item160" ||
@@ -1238,7 +1293,8 @@ namespace AshLan
                 waitingCast=null;
             }
             if(order.type=="skill" && !ResolveCommand(InputCaster(),order))return;
-            if(order.type!="moveTo" && order.type!="move" && order.type!="northAim")
+            bool guiding=order.type=="skill" && order.i==2 && order.action=="punchAim";
+            if(!guiding && order.type!="moveTo" && order.type!="move" && order.type!="northAim")
             {
                 pendingCursorAttack=false;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1249,7 +1305,7 @@ namespace AshLan
                 if(order.type=="recall" || order.type=="attack" && order.action!="cursorAttack")ResetCursorAttack();
             }
             if(order.type=="move" && (order.x!=0 || order.z!=0) || order.autoAttack199)selected=null;
-            battlefield?.NoteCommand(order);
+            if(!guiding)battlefield?.NoteCommand(order);
             if(room!=null)
             {
                 QueueWeb(WebCommandJson(order),order.type);return;
@@ -1259,8 +1315,9 @@ namespace AshLan
                 int sequence=nativeRoom.SendOrder(order);
                 if(sequence>0)
                 {
-                    battlefield?.PredictOrder(order,sequence);
-                    if(order.type=="skill" && CastCooldown(InputCaster(),"skill",order.i)<=0)
+                    bool managed=order.type=="skill" && order.i==2 && InputCaster()?.hero=="saria";
+                    if(!managed)battlefield?.PredictOrder(order,sequence);
+                    if(!managed && order.type=="skill" && CastCooldown(InputCaster(),"skill",order.i)<=0)
                         battlefield?.PreviewSkill(order,sequence);
                 }
                 return;
@@ -1268,7 +1325,8 @@ namespace AshLan
             string command=order.CommandJson();
             if(nativeRoom?.Host==true)roomInput=true;
             int resultSlot=ReferenceEquals(edit59?.order,order)?edit59.ticket:order.i;
-            if(scheduledBattle)orderResults.Enqueue((localMatch.ScheduleOrder(command),order.type,resultSlot));
+            if(scheduledBattle)orderResults.Enqueue((localMatch.ScheduleOrder(command),guiding?"northAim":order.type,resultSlot));
+            else if(guiding)localMatch.Order(command);
             else ShowOrderResult(localMatch.Order(command),order.type,resultSlot);
         }
 
@@ -1324,6 +1382,7 @@ namespace AshLan
 
         void LocalPoint(Point point, Unit enemy)
         {
+            if(FistHeld)return;
             if(DropCoolingAim())return;
             if(aiming==HexCast){CommitHexTarget(point);return;}
             if(aiming=="item160" && (PcItems30 || localView?.balanceP0==true))
@@ -1347,12 +1406,14 @@ namespace AshLan
                     if(enemy==null)
                     {
                         aiming=null;
-                        cooldownTip=spell=="smite"?"请选择范围内的可见野怪":"范围内无有效目标";
+                        cooldownTip=spell=="smite"?"请选择范围内的可见野怪":spell=="ignite"?"范围内无可见敌方干员":"范围内无有效目标";
                         cooldownTipUntil=Time.unscaledTime+.9f;
                         return;
                     }
                     point.x=enemy.x;point.z=enemy.z;
                 }
+                // A suggested visible actor supplies a bearing, never a lock-on.
+                if(aiming=="skill" && slot==2 && armedCharge){enemy=null;point.release=true;}
                 point.target=enemy?.id;
                 var cmd = new BattleOrder {type=aiming, i=slot, slot=slot, p=point, target=enemy?.id, x=point.x,z=point.z};
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -1609,7 +1670,7 @@ namespace AshLan
             }
             if(m.type=="skillMismatch")
             {
-                notice="有玩家使用旧版技能，请全员更新至 2.5.12 同步版";
+                notice="有玩家使用旧版技能，请全员更新至 0.5.13 同步版";
                 return;
             }
             if(m.type=="welcome" || m.type=="lobby")

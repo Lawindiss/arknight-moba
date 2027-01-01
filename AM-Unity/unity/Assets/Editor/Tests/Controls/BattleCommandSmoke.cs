@@ -298,8 +298,17 @@ public static class BattleCommandSmoke
                         // Initial actions change with stance or recast phase.
                         if(entry.id=="talulah" && i==1 || (entry.id=="ray" || entry.id=="magallan") && i==2 ||
                            entry.id=="crownslayer" && i==0) selfCast=true;
-                        Call("SkillKeyDown",i,false);
                         string label=scheme+" "+entry.id+"/"+i;
+                        if(entry.id=="nearl2" && i==2)
+                        {
+                            view.roster=new[]{player,ally,enemy};
+                            Call("SkillKeyDown",i,false);
+                            Check(queue.Count==0 && (bool)Get("score") && (bool)Get("choosingNearlTarget"),
+                                label+" should select a hero on the scoreboard");
+                            Set("choosingNearlTarget",false);Set("score",false);view.roster=null;
+                            continue;
+                        }
+                        Call("SkillKeyDown",i,false);
                         // With the pet following, a desktop tap casts at the owner.
                         if(entry.id=="kaltsit" && i<2)
                         {
@@ -323,6 +332,15 @@ public static class BattleCommandSmoke
                             Check(recall.i==i && recall.p?.kaltsitMode=="recall" && !recall.p.kaltsitAim201 &&
                                 (int)Get("pendingPetSkill")==-1,label+" double tap");
                             player.kaltsit201=null;
+                            continue;
+                        }
+                        if(entry.id=="saria" && i==2)
+                        {
+                            Check(Next("skill").action=="punchDown" && (string)Get("aiming")=="skill",label+" charging");
+                            Call("EndFist",true,new Point{x=player.x,z=player.z+10});
+                            var strike=Next("skill");
+                            Check(strike.action=="punchRelease" && strike.p.z>player.z && Get("aiming")==null,
+                                label+" one release order in the chosen direction");
                             continue;
                         }
                         if(selfCast)
@@ -372,10 +390,28 @@ public static class BattleCommandSmoke
             player.skillCd[0]=3;
             player.saria1511=new SariaCharges{charges=1};
             Call("SkillKeyDown",0,false);
+            Check((string)Get("aiming")=="skill","injector should aim first");
+            Call("LocalPoint",new Point{x=player.x+4,z=player.z+1},null);
             Check(Next("skill").i==0,"unused charge blocked");
             player.saria1511.charges=0;
             Call("SkillKeyDown",0,false);
             Check(Get("aiming")==null && queue.Count==0,"empty charges fired");
+            player.skillCd[2]=0;player.mp=400;
+            foreach(var button in new[]{KeyCode.R,KeyCode.E})
+            {
+                Call("PressCastKey",button,2,false,false);
+                Check(Next("skill").action=="punchDown","R1 begins on button down in both schemes");
+                player.saria1511.fist=new CalciumState{phase="brace",reach=12,remaining=.75f,dx=1};
+                player.skillCd[2]=40;player.mp=0;
+                Check(!(bool)Call("DropCoolingAim"),"spent mana or active cooldown cancelled R1");
+                Call("EndFist",true,new Point{x=player.x-4,z=player.z});
+                Check(Next("skill").action=="punchRelease" && queue.Count==0,"only release R1 once");
+                player.saria1511.fist=new CalciumState{phase="ready",remaining=4};
+                Call("PressCastKey",button,2,false,false);
+                Check(Next("skill").action=="calcium" && queue.Count==0,"free R2 after landing");
+                player.skillCd[2]=0;player.mp=400;player.saria1511.fist=null;
+            }
+            Debug.Log("CALCIUM_INPUT_PASS R1 commit, free R2, both layouts");
             Debug.Log("CAST_COOLDOWN_PASS keys, both schemes, confirmation, summoners, recast, charge");
             player.hero="chen";player.skillCd[0]=0;player.skillCd[1]=0;
             Set("releasePreference",1);

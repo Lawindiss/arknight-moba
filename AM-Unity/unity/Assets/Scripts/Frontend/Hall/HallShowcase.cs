@@ -106,7 +106,7 @@ namespace AshLan
             if(HallHit(ui.Settings)){Navigate(HallPage.Settings);return;}
             if(HallHit(ui.Mail))
             {
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_ANDROID
                 OpenBalanceBulletin258();
 #else
                 OpenHallDialog(HallDialog.News);

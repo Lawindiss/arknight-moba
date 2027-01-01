@@ -14,6 +14,45 @@ namespace AshLan
         public bool CameraLocked { get; private set; } = true;
         public float CameraScale { get; private set; } = 1;
         Vector3 cameraCenter;
+        NorthState aimingSpear;
+        float aimLens,returnLens,returnStart;
+
+        // Orthographic pullback is transient. Never write to the player's
+        // saved wheel scale, lock state or spectator/replay cameras.
+        void SetSpearCamera(Unit me,Snapshot view,bool replay,float lastTime)
+        {
+            if(!playerCamera || replay || !string.IsNullOrEmpty(view.winner) || view.time<lastTime || me?.alive!=true)
+            {
+                aimingSpear=null;
+                aimLens=returnLens=0;
+                return;
+            }
+            var state=me.PatriotState;
+            if(state?.channel=="throw")
+            {
+                aimingSpear=state;
+                returnLens=0;
+            }
+            else if(aimingSpear!=null)
+            {
+                returnLens=aimLens;
+                returnStart=view.time;
+                aimingSpear=null;
+            }
+        }
+
+        bool AdvanceSpearCamera(float now)
+        {
+            var last=aimLens;
+            if(aimingSpear!=null)
+                aimLens=Mathf.Max(last,Mathf.SmoothStep(0,1,aimingSpear.Power(now)));
+            else if(returnLens>0)
+            {
+                aimLens=Mathf.SmoothStep(returnLens,0,(now-returnStart)/.4f);
+                if(aimLens<=.0001f)aimLens=returnLens=0;
+            }
+            return !Mathf.Approximately(aimLens,last);
+        }
         // Feet in the playable part of the screen, measured from the top left.
         // Both teams use the same framing. Free inspection remains point-centred.
         const float PlayerX=.45f,PlayerY=.59f;
@@ -124,6 +163,13 @@ namespace AshLan
             {
                 if(coveredBottom>0)size=playerCamera?31:Mathf.Max(size,31);
                 size*=CameraScale;
+                if(aimLens>0)
+                {
+                    // Keep the pullback usable from either wheel limit. The normal
+                    // map and aspect clamps below still constrain the view.
+                    float full=Mathf.Max(size,54f+(size-25f)*.42f);
+                    size=Mathf.Lerp(size,full,aimLens);
+                }
                 // Resizing to an ultrawide window must not expose extra map on either side.
                 if(playerCamera && camera.aspect>16f/9)size*=16f/(9*camera.aspect);
                 if((playerCamera || relief!=null || !CameraLocked) && halfX>1 && halfZ>1)

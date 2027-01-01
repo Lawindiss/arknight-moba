@@ -6,7 +6,10 @@ let previousDelta, deltaSequence=0;
 let processedOrders;
 function ashHero(key,hero){
     // Eyja E resolves reach(6) at the core's 0.9 scale. Its legacy aoe is 4.5.
-    return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),aim:hero.skills.map(s=>({
+    return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),
+        // Project descriptions once, including the optional fourth slot, not on every snapshot.
+        skillDescriptions:hero.skills.map(s=>s.desc||'').concat(hero.extraSkill202?[hero.extraSkill202.desc||'']:[]),
+        aim:hero.skills.map(s=>({
         shape:s.shape||s.kind||'point',color:s.color,range:Number(s.range)||0,
         radius:s.kind==='eyje'?5.4:Number(s.radius)||0,angle:Number(s.angle)||0,
         width:Number(s.width)||0,mana:Number(s.mana)||0}))};
@@ -739,6 +742,12 @@ function ashSkillState28(u,now) {
         // projection needs this delay; never export the target or location.
         if(Number.isFinite(u.nearl167?.rWait) && u.nearl167.rWait>0)
             delay[2]=Math.max(raw(2),u.nearl167.rWait);
+        if(u.nearlLock2513>0){
+            delay[0]=Math.max(raw(0),u.nearlLock2513);
+            delay[2]=u.nearlLock2513;
+        }else if(u.nearlRecast2513>0)again(2);
+        else if(u.nearlDash2513>0)
+            for(let i=0;i<3;i++)delay[i]=Math.max(raw(i),u.nearlDash2513);
         break;
     case 'mon3tr':
         s=u.mon3tr170;
@@ -764,7 +773,10 @@ function ashSkillState28(u,now) {
         break;
     case 'saria':
         s=u.saria1511;
-        if(s)saved(0,s.charges,s.recharge);
+        if(s){
+            saved(0,s.charges,s.recharge,s.shotLock);
+            if(s.fist?.phase==='ready'||s.fist?.phase==='brace')again(2);
+        }
         break;
     case 'zuole':
         saved(0,u.zlQCharges,raw(0));
@@ -796,7 +808,7 @@ function ashLocalUnit(u,units,side,now) {
         // The public lineup already contains the selected spells. Forward them only for the opening cards.
         summons:units==null && battle?.t===0 ? u.summons : undefined,
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, ownerId:u.kind==="spawn234" || u.kind==="amber234"?u.ownerId:undefined, anim:u.anim, role:u.role, camp:u.camp,
-        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
+        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, spellFlags:u.spellFlags, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
         attackReachP0:u.attackReachP0, rayMarkedReachP0:u.rayMarkedReachP0, typhonShotsP0:u.typhonShotsP0,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
         level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
@@ -808,6 +820,7 @@ function ashLocalUnit(u,units,side,now) {
         spawnVersion163:u.spawnVersion163, level163:u.level163, nativeCast170:u.nativeCast170, leash170:u.leash170,
         attackDuration153:u.attackDuration153, attackMoveUntil153:u.attackMoveUntil153, attack188:u.attack188,
         basicAttackCd199:u.basicAttackCd199,structureLockP0:u.structureLockP0,
+        farmSeat:teamShop?u.farmSeat:undefined, farmReady:units && side?u.farmReady:undefined,
         // Only the authority can publish an emote. Omit inactive fields on
         // full replacement rows (the delta codec swaps entire changed units).
         emote001:units && u.emote001 || undefined,
@@ -847,6 +860,11 @@ function ashLocalUnit(u,units,side,now) {
         row.gear30.jungleP0=Math.max(0,u.equipment160?.jungle??actor.shop160?.jungle??0);
       }
         if(u.hero==='exusiai')row.beacon1512=ashBeacon53(u);
+        if(u.hero==='nearl2'&&u.alive){
+            if(u.nearlLock2513>0)row.nearlLock2513=u.nearlLock2513;
+            if(u.nearlRecast2513>0)row.nearlRecast2513=u.nearlRecast2513;
+            if(u.nearlDash2513>0)row.nearlDash2513=u.nearlDash2513;
+        }
         if(u.beaconIncoming1512)row.beaconIncoming1512={remaining:u.beaconIncoming1512.remaining};
         if(u.connected===false && !u.bot)row.blockBeacon53=true;
     }
@@ -1035,6 +1053,9 @@ function ashLocalView(view,side) {
         fieldHints2510:true,
         solo102:ashFields102(view),
         balanceP0:view.balanceP0 || undefined,
+        warnings167:!view.winner&&view.warnings167?.length?view.warnings167
+          .filter(w=>!battle?.[ashContact87]||w.owner==='local'||w.target==='local')
+          .map(({owner,target,remaining})=>({owner,target,remaining})):undefined,
         ...unityOrdnance(view),trioSummons209:view.trioSummons209,
         dukeCompletion234:battle?.dukeCompletion234,
         vision:view.vision, fields23:view.fields23, wards160:view.wards160,
@@ -1073,6 +1094,10 @@ function ashSeatFrame254(view,side,player) {
     const frame=ashSeatBase29(view,side,player);
     const late=ashLateIncome29(side,player);
     if(late)frame.lateIncome29=late;
+    // A receipt is owned by one seat, even in a room with no private offers.
+    // ashSeatBase29 has already detached the frame from the team cache.
+    const hits=battle.brushHitsFor(side,player);
+    if(hits.length)frame.brushHits=hits;
     return frame;
 }
 function ashSeatBase29(view,side,player) {
@@ -1108,6 +1133,7 @@ function ashUnitySeatView({team,player}) {
 function ashUnityDelivery({team,player}) {
     if ((team!=='A' && team!=='E') || typeof player!=='string' ||
         !battle.players.some(p=>p.id===player && p.team===team)) throw Error('Unknown seat');
+    if(battle.brushHitsFor(team,player).length)return ashUnitySeatView({team,player});
     const late=ashLateIncome29(team,player);
     if(!battle.hex206?.enabled) {
         if(!late && (battle.result || !ashBrush34(battle.players.find(p=>p.id===player),battle.t,team)))return 'public';
@@ -1206,7 +1232,7 @@ function ashDeltaSnapshot(view,full,shareTeam,side) {
     ashPracticeLocal27(view,frame);
     // ashLocalView fixes the order of the three top-level arrays. Insert
     // serialized JSON by slicing, never by interpreting user text as a template.
-    const shell=JSON.stringify({...frame,units:[],roster:[],events:[],lateIncome29:undefined});
+    const shell=JSON.stringify({...frame,units:[],roster:[],events:[],lateIncome29:undefined,brushHits:undefined});
     const marker='"units":[],"roster":[],"events":[]', at=shell.indexOf(marker);
     if (at<0) throw Error('Missing local projection arrays');
     const head=shell.slice(0,at)+'"units":[', tail=']'+shell.slice(at+marker.length);
@@ -1215,6 +1241,7 @@ function ashDeltaSnapshot(view,full,shareTeam,side) {
     if (share) next.shared={team:shareTeam,text:complete ? compose(complete) : plain};
     // Shared bytes never include the local player's private settlement.
     let local=frame.lateIncome29 ? plain.slice(0,-1)+',"lateIncome29":'+JSON.stringify(frame.lateIncome29)+'}' : plain;
+    if(frame.brushHits)local=local.slice(0,-1)+',"brushHits":'+JSON.stringify(frame.brushHits)+'}';
     // Seed the normal room with the host's already filtered snapshot, never its private projection.
     if (!frame.hexMode && !practiceView27)hexTeams254.set(side,{view});
     const header=JSON.stringify(wire), start=header.indexOf('"frame":null');

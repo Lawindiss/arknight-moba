@@ -22,8 +22,8 @@ namespace AshLan
     [Serializable] public partial class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue,ines1; }
     [Serializable] public sealed class StatusBuff
     {
-        public string key;
-        public float t;
+        public string key,item,sourceHero,spell;
+        public float t,duration;
         public int stacks,slot;
         public float value;
     }
@@ -49,6 +49,9 @@ namespace AshLan
         readonly Dictionary<string,NamedClip> mlynar,jian,texas2,courtClips;
         readonly BattleAudioTable audio;
         readonly AudioSource source;
+        readonly BrushHitAudio brushSound;
+        int lastBrushSound;
+        internal void ReleaseBrushSound()=>brushSound.Dispose();
         Unit listener;
         int lastEvent;
         float clock=-1;
@@ -66,6 +69,7 @@ namespace AshLan
         {
             float prior=BattleLevel;
             BattleLevel=Mathf.Clamp01(level);
+            brushSound.SetLevel(BattleLevel);
             source.volume=BattleLevel;
             if(northCharge){if(BattleLevel<=0)northCharge.Stop();else if(prior>0)northCharge.volume*=BattleLevel/prior;}
             // Shared channels can outlive a volume change on desktop and mobile.
@@ -97,6 +101,7 @@ namespace AshLan
 
         public BattleMedia(GameObject root)
         {
+            brushSound=new BrushHitAudio(root);
             source=root.AddComponent<AudioSource>();
             source.playOnAwake=false;
             var table=JsonUtility.FromJson<MediaTable>(Resources.Load<TextAsset>("BattleMedia").text);
@@ -318,6 +323,8 @@ namespace AshLan
 
         public void Reset()
         {
+            lastBrushSound=0;
+            brushSound.Reset();
             lastNorthCue.Clear();if(northCharge)northCharge.Stop();
             StopSelection();
             lastEvent=0;
@@ -350,6 +357,8 @@ namespace AshLan
             Reset();
             if(snapshot==null)return;
             foreach(var e in snapshot.events??Array.Empty<CombatEvent>())lastEvent=Math.Max(lastEvent,e.id);
+            foreach(var hit in snapshot.brushHits??Array.Empty<BrushHit>())
+                if(hit!=null)lastBrushSound=Math.Max(lastBrushSound,hit.seq);
             Play(snapshot,self);
             #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             ResumeTide(snapshot);
@@ -508,6 +517,13 @@ namespace AshLan
             foreach(var u in snapshot.units??Array.Empty<Unit>())
                 if(u!=null&&!string.IsNullOrEmpty(u.id))units[u.id]=u;
             units.TryGetValue(self??"",out listener);
+            foreach(var hit in snapshot.brushHits??Array.Empty<BrushHit>())
+            {
+                if(hit==null || hit.seq<=lastBrushSound)continue;
+                lastBrushSound=hit.seq;
+                if(listener!=null && BattleLevel>0 && BrushImpact.Fresh(hit,snapshot))
+                    brushSound.Play(hit.kind,hit.area);
+            }
             BeginOperatorFrame(snapshot);
             #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             RetireBattleCues(snapshot);
@@ -530,7 +546,10 @@ namespace AshLan
                 if(clock-e.time>.7f)continue;
                 units.TryGetValue(e.from??"",out var actor);
                 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
-                if(items && StageEvent91(e,actor,snapshot))continue;
+                // The two charge cues are part of the replicated cast, independent of solo item audio.
+                bool solarCharge=actor?.hero=="nearl2" && e.type=="operator167" && e.slot==2 &&
+                                 (e.action=="rCharge" || e.action=="rChargeEnd");
+                if((items || solarCharge) && StageEvent91(e,actor,snapshot))continue;
                 #endif
                 if(NorthCue(e,actor))continue;
                 Route(e,actor,snapshot);

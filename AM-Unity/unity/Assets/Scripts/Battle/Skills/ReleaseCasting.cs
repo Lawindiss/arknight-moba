@@ -116,6 +116,11 @@ namespace AshLan
         void PressCastKey(KeyCode key,int index,bool learn,bool summon)
         {
             ClearRelease();
+            if(!learn && !summon && index==2 && InputCaster() is Unit caster && caster.hero=="saria")
+            {
+                if(Aim("skill",index))BeginFist(caster,key,false);
+                return;
+            }
             releaseRequested=!learn && !TouchInterface && CastOnRelease;
             try
             {

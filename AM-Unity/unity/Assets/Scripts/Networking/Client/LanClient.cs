@@ -586,10 +586,10 @@ namespace AshLan
             if(marketLight!=null)Destroy(marketLight);
             ReleaseMarks();
             if(room!=null)ResetSession();else CloseLocal();
+            media?.ReleaseBrushSound();
 #if UNITY_STANDALONE_WIN
             media?.ReleaseStunTone();
 #endif
         }
     }
 }
-

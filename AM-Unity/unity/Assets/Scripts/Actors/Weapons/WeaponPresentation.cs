@@ -202,6 +202,7 @@ namespace AshLan
                 var w=s.weapon;
                 float t=(now-e.time)/s.duration;
                 if(t<0 || t>=1)continue;
+                if(e.hero=="nearl2" && !s.contact)continue;
                 if(e.hero=="ines"){DrawInesStrike(s,t);continue;}
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(s.dawn){DrawDawn123(s,now-e.time);continue;}

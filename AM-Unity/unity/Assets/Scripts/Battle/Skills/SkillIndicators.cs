@@ -214,6 +214,8 @@ namespace AshLan
             Vector2 end=spec.fixedLength?dir*spec.reach:Vector2.ClampMagnitude(delta,spec.reach);
             var target=spell!=null && spec.area==SkillArea.Lock?SummonerTarget(me,spell,cursor,body):
                 SkillTarget(me,spec,spec.pick==SkillLock.Trap?origin+end:cursor);
+            bool injector=spell==null && me.hero=="saria" && slot==0;
+            if(injector)target=InjectorContact(me,spec,dir);
             if(spec.NeedsTarget && target!=null)
             {
                 end=SkillPosition(target)-origin;
@@ -221,10 +223,18 @@ namespace AshLan
                 if(spec.pick==SkillLock.Strike)end+=dir*1.8f;
             }
             if(returning)end=returnPoint.Value-origin;
+            bool fist=spell==null && me.hero=="saria" && slot==2 && spec.area==SkillArea.Strip;
+            bool lance=spell==null && slot==2 && SunCharge.Ready(me);
             bool placement=spell==null && OperatorTargeting.Placement(me,slot);
             if(placement)end=OperatorTargeting.PlacementOffset(delta,spec.reach);
             var wanted=end;
-            if(spell=="flash")end=FlashDestination(origin+end)-origin;
+            if(fist)end=SkillLanding(origin,end,false,.15f);
+            else if(spell=="flash")end=FlashDestination(origin+end)-origin;
+            else if(lance)
+            {
+                end=SkillLanding(origin,end,false,.1f);
+                target=ChargePreview(me,origin,dir,ref end);
+            }
             else if(spell==null && me.hero=="chongyue" && (slot==0 || slot==2))
                 end=SkillLanding(origin,end,false,.14f);
             else if(spell==null && me.hero=="mlynar" && slot<2)
@@ -247,7 +257,7 @@ namespace AshLan
             var grid=bottles?Bottles(origin+end,me.swire158?.coins??0):default;
             bool mine=spell==null && me.hero=="cqbw" && slot==1;
             bool blocked=(wanted-end).sqrMagnitude>.0001f;
-            bool invalid=paths.tooFar || bottles && grid.count==0 || (placement || mine) && !SkillClear(origin+end) ||
+            bool invalid=injector && delta.sqrMagnitude<.000001f || paths.tooFar || bottles && grid.count==0 || (placement || mine) && !SkillClear(origin+end) ||
                 spell==null && me.hero=="chongyue" && (slot==0 || slot==2) && end.sqrMagnitude<.000001f ||
                 spell==null && me.hero=="jian" && slot==2 && end.sqrMagnitude<.0025f ||
                 spec.NeedsTarget && target==null ||
@@ -256,8 +266,8 @@ namespace AshLan
                 spec.texas && slot!=0 && end.magnitude<.05f;
             bool capped=!pulse && !spec.fixedLength && !spec.NeedsTarget && delta.magnitude>spec.reach+.01f;
             bool healing=spell=="heal" || spell==null && (spec.area==SkillArea.Aura && me.hero=="saria" ||
-                spec.pick==SkillLock.Shield || spec.NeedsTarget && target!=null && target.team==me.team);
-            var color=invalid?AimRed:healing?AimMint:HitBlue;
+                spec.pick==SkillLock.Shield || (injector || spec.NeedsTarget) && target!=null && target.team==me.team);
+            var color=invalid?AimRed:lance?(Color)new Color32(255,216,130,246):healing?AimMint:HitBlue;
             // Range and bearing are guidance only. Reserve a continuous,
             // higher-contrast rim for the bounds used by the hit tests.
             void Boundary(Vector2 a,Vector2 b,Color tint,float width=2)
@@ -317,7 +327,7 @@ namespace AshLan
                 {
                     bool bearing=!tapRange && end.sqrMagnitude>.001f && spec.area!=SkillArea.Self &&
                         spec.area!=SkillArea.Aura && spec.area!=SkillArea.Empower;
-                    Color dial=invalid?AimRed:blocked?AimAmber:healing?AimMint:DialCyan;
+                    Color dial=invalid?AimRed:lance?color:blocked?AimAmber:healing?AimMint:DialCyan;
                     DrawCastReach(area,from,spec.reach,bearing?dir:Vector2.zero,dial);
                 }
                 if(tapRange)
@@ -413,6 +423,20 @@ namespace AshLan
                                 }
                             }
                             Tri(center,last,first,fill);Boundary(last,first,color);
+                            if(lance)
+                            {
+                                Arc(to,radius,color,.18f,180);
+                                // Short gilded chevrons emphasize direction even if
+                                // the player drags only a few pixels from their feet.
+                                var wing=new Vector2(-dir.y,dir.x)*.86f;
+                                for(float step=1.6f;step+.5f<end.magnitude;step+=2.7f)
+                                {
+                                    var point=from+dir*step;
+                                    var tail=point-dir*.57f;
+                                    Boundary(At(tail+wing),At(point),color,1.5f);
+                                    Boundary(At(tail-wing),At(point),color,1.5f);
+                                }
+                            }
                             if(spell==null && me.hero=="mlynar")Arc(to,.7f,color,.36f);
                             break;
                     }
@@ -434,11 +458,12 @@ namespace AshLan
                 {
                     if(!SkillVisible(a))continue;
                     var u=a.unit;
+                    if((lance || injector) && u!=target)continue;
                     bool ally=u.team==me.team;
                     bool primary=target==u || (spec.area==SkillArea.Empower || spec.area==SkillArea.Self) && u==me;
                     if(!primary)
                     {
-                        if(spec.area==SkillArea.Lock || spec.pick==SkillLock.Trap || spec.pick==SkillLock.Heal)continue;
+                        if(spec.area==SkillArea.Lock || spec.pick==SkillLock.Trap)continue;
                         if(spell=="heal" && !ally)continue;
                         if(ally?(!spec.dual || u.kind!="hero"):!SkillEnemy(u,me))continue;
                         var offset=SkillPosition(u)-origin;
@@ -459,6 +484,23 @@ namespace AshLan
             if(spell!=null)
             {
                 IndicatorHint=SummonerHint(spell,target,end,blocked,capped,hits);
+                return true;
+            }
+            if(fist)
+            {
+                int power=Mathf.RoundToInt(100*(CalciumState.Read(me)?.charge??0));
+                IndicatorHint="重拳    "+power+"%    "+(blocked?"遇墙停止":"松开冲锋")+"    距离 "+end.magnitude.ToString("0.0");
+                return true;
+            }
+            if(injector)
+            {
+                IndicatorHint=invalid?"激素枪    请选择发射方向":target==null?"激素枪    首个有效目标    射程 13.5":
+                    healing?"激素枪    预计治疗队友":"激素枪    预计命中敌方并眩晕 0.4 秒";
+                return true;
+            }
+            if(lance)
+            {
+                IndicatorHint=target!=null?"骑枪突进    首名敌方干员拦截":blocked?"骑枪突进    地形截停":"骑枪突进    最远 10    敌方干员可拦截";
                 return true;
             }
             if(returning){IndicatorHint="回锚    半径 6.3    范围内 "+hits;return true;}

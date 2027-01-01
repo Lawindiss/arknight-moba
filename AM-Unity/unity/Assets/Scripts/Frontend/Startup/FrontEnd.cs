@@ -217,7 +217,7 @@ namespace AshLan
                 LoadSelection();
             }
             if (NeedsControlSetup) SaveControls("ark");
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_ANDROID
             if(ShowBalanceBulletin258(width,height))return;
 #endif
             GUI.enabled = !busy;

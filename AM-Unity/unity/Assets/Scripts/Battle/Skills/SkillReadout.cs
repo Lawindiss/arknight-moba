@@ -37,6 +37,11 @@ namespace AshLan
         {
             switch(me?.hero)
             {
+                case "saria" when i==2 && CalciumState.Read(me) is CalciumState fist:
+                    if(fist.phase=="ready")return new FollowUp("钙质化",fist.remaining,5);
+                    if(fist.phase=="brace")return new FollowUp(fist.charge>=.999f?"蓄满":"蓄力",fist.remaining,1.5f);
+                    if(fist.phase=="ground")return new FollowUp("引导",fist.remaining,1);
+                    return default;
                 case "surtr" when i==1 && me.skillStock?.eWindow>0:
                 case "mlynar" when i==1 && me.skillStock?.eWindow>0:
                     return new FollowUp("二段",me.skillStock.eWindow,3);
@@ -44,7 +49,7 @@ namespace AshLan
                     return new FollowUp(me.skillStock.nextRound==2?"二轮":"三轮");
                 case "logos" when me.logos195?.Active(i)==true:
                     return new FollowUp("关闭");
-                case "jian" when i==2 && me.skillStock?.r>0 && me.skillStock.rEnd>localView.time:
+                case "jian" when i==2 && localView!=null && me.skillStock?.r>0 && me.skillStock.rEnd>localView.time:
                     return new FollowUp("追击",me.skillStock.rEnd-localView.time,6);
                 case "viviana" when i==2 && me.viviana196?.rCharge?.serial>0:
                     var windup=me.viviana196.rCharge;
@@ -110,6 +115,7 @@ namespace AshLan
         float ManaRequired(Unit me,int i,AimShape guide)
         {
             if(me==null || me.maxMp<=0 || (uint)i>3 || me.hero=="duke234")return 0;
+            if(i==2 && me.hero=="saria" && CalciumState.Read(me)!=null)return 0;
             int level=OperatorRank(me,i);
             if(level<1)return 0;
             float price=guide?.mana??0;
@@ -165,6 +171,8 @@ namespace AshLan
             if(!me.alive)return "阵亡时无法施放技能";
             if(i<3 && me.skillLv?.Length>i && me.skillLv[i]==0)
                 return me.points>0?"技能尚未学习，请先点 + 升级":"技能尚未学习";
+            if(me.hero=="saria" && CalciumState.Read(me) is CalciumState fist && fist.phase!="ready" &&
+                !(i==2 && fist.phase=="brace"))return fist.phase=="ground"?"正在引导钙质化":"正在施展重拳";
             if(me.talulah202?.channelRemaining>0 || me.skadi210?.channelRemaining>0 ||
                me.hero=="lee" && me.trio209?.channelRemaining>0)return "正在引导技能";
             switch(me.hero)

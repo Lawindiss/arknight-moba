@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_ANDROID
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +18,7 @@ namespace AshLan
             if(balanceFailed258)return false;
             try
             {
-                if(bulletin258==null)bulletin258=new BalanceReader258(BalanceArchive258.Payload);
+                if(bulletin258==null)bulletin258=new BalanceReader258(BalanceArchive258.Payload,summonerIds);
                 bulletin258.Reset();
                 balanceShown258=true;
                 GUI.FocusControl(null);
@@ -108,8 +108,10 @@ namespace AshLan
             const int Visible=5;
             JToken Version=>editions[edition];
             JArray Cards=>(JArray)Version["cards"];
-            public BalanceReader258(string json)
+            readonly string[] spellKeys;
+            public BalanceReader258(string json,string[] spells)
             {
+                spellKeys=spells;
                 editions=JArray.Parse(json);
                 if(editions.Count==0 || editions[0].Value<string>("version")!=BalanceArchive258.Version ||
                    editions.Any(x=>!(x["cards"] is JArray a)||a.Count==0))throw new FormatException("Empty archive");
@@ -292,6 +294,11 @@ namespace AshLan
                     }
                     string a=(string)row["before"],b=(string)row["after"],delta=(string)row["delta"];
                     string icon=(string)row["icon"];
+                    if(icon==null && (string)card["scope"]=="携带技能")
+                    {
+                        int spell=System.Array.IndexOf(SupportNames,key);
+                        if(spell>=0 && spell<spellKeys.Length)icon="FrontEnd/"+spellKeys[spell];
+                    }
                     float keyWidth=icon!=null?77:Mathf.Clamp(26+key.Length*14,55,96);
                     float space=242-keyWidth;
                     float extra=string.IsNullOrEmpty(delta)?0:22;
@@ -402,7 +409,7 @@ namespace AshLan
                 Fill(0,0,W,H,Paper);Fill(0,0,Side,H,Mid);Fill(0,0,W,76,Base);
                 Fill(0,0,6,76,Cyan);Fill(0,75,W,2,Cyan);
                 Type(26,9,200,19,"PRTS    /    PATCH NOTES",13,Cyan,true);
-                Type(24,26,244,40,"平衡性调整",27,White,true);
+                Type(24,26,244,40,"版本更新",27,White,true);
                 Type(L,14,500,47,(string)Version["headline"],23,White,true);
                 string current=(string)Version["version"];
                 bool preview=Version.Value<string>("status")=="preview";
@@ -434,7 +441,7 @@ namespace AshLan
                     if(active)Type(186,top+9,28,48,"›",29,Base,true);
                 }
                 Type(22,561,198,25,"每个版本仅自动显示一次",14,Light);
-                Type(22,581,204,25,"编成页可随时回看",14,Dim);
+                Type(22,581,204,25,"大厅信封可随时回看",14,Dim);
                 if(Button(15,616,Side-30,45,"我知道了",18,Cyan,Base,White))return 2;
                 Type(L,87,TextW,68,(string)Version["intro"],17,Ink,true,TextAnchor.MiddleLeft,true);
                 Fill(L,152,TextW,1,Line);

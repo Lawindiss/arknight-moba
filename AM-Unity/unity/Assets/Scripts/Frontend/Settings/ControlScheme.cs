@@ -264,7 +264,7 @@ namespace AshLan
             if(TouchInterface || localMatch==null || room!=null || nativeRoom!=null ||
                connected || !string.IsNullOrEmpty(token) || playingReplay!=null)return false;
             var me=InputCaster();
-            if(me?.hero!="nearl2")return false;
+            if(me?.hero!="nearl2" || SunCharge.Ready(me))return false;
 
             ResetCursorAttack();
             desktopSuggestion=null;
@@ -302,6 +302,11 @@ namespace AshLan
             if(action=="skill" && index==2 && ChoosingNearl258){CloseNearl258();return;}
 #endif
             if(!Aim(action,index))return;
+            if(action=="skill" && index==2 && InputCaster() is Unit caster && caster.hero=="saria")
+            {
+                BeginFist(caster,KeyCode.Mouse0,false);
+                return;
+            }
             if(action=="skill" && index==2 && StartNorthThrow())return;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(action=="skill" && index==2 && OpenNearlTargets123D())return;
@@ -599,6 +604,12 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(DefeatedSeat257E(InputCaster()) && (button!=0 || aiming!="training176"))return;
 #endif
+            if(FistHeld)
+            {
+                if(button==1 && MouseScheme && point!=null)
+                    Order(new BattleOrder{type="moveTo",x=point.x,z=point.z});
+                return;
+            }
             // Ground steering can change the route without discarding a buffered A.
             if (button == 1)
             {

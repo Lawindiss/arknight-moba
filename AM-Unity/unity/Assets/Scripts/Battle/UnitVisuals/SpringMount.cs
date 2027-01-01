@@ -77,6 +77,7 @@ namespace AshLan
             if(!a.unit.Rider125)return -1;
             PrepareRide125();
             if(!ready125)return -1;
+            if(a.motion.Stunned)return Mathf.Clamp((int)(Mathf.Repeat(at-a.motion.StunStart,4f)*8f),0,31);
             float age=Mathf.Max(0,at-a.unit.spring125.start);
             if(age<.31f)return 64+Mathf.Clamp((int)(age*32/.31f),0,31);
             bool moving=a.pose.row==1||a.unit.anim=="move";

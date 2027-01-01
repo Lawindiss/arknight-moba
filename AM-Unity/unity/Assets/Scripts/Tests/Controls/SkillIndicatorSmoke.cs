@@ -50,7 +50,14 @@ namespace AshLan
             Check(Pick("haruka",0,7)==ally && Pick("haruka",0,11)==me,"shield fallback");
             Check(Pick("exusiai",1,11)==ally,"link priority");
             ally.hp=200;
-            Check(Pick("saria",0,0)==ally,"lowest health");
+            var dart=Skill("saria",0);
+            Check(dart.area==SkillArea.Strip && dart.fixedLength && dart.dual && !dart.NeedsTarget &&
+                Inside("saria",0,13.5f,1.2f,13.5f) && !Inside("saria",0,13.51f,1,13.5f),"injector shape");
+            Check(InjectorContact(me,dart,Vector2.right)==ally,"injured ally takes first dart");
+            ally.hp=ally.maxHp;
+            Check(InjectorContact(me,dart,Vector2.right)==foe && InjectorContact(me,dart,Vector2.left)==null,
+                "healthy ally must not block a dart");
+            ally.hp=200;
             Sync(new Snapshot{time=31,units=new[]{me,ally,far}},"A",me.id);
             Check(Pick("logos",1,11)==null && Pick("gladiia",2,11)==null,"hidden target");
             var camp=Hero("guide-camp","N",10.8f);
@@ -73,6 +80,13 @@ namespace AshLan
             Unit Smart()=>SmartTarget(me,1,line,null);
             Sync(new Snapshot{time=33,units=new[]{me,ally,healthy,creep,camp,foe,far}},"A",me.id);
             Check(Smart()==foe && SmartTarget(me,0,null,"smite")==camp,"hero priority and smite filter");
+            Check(SummonerTarget(me,"ignite",SkillPosition(creep),creep)==foe &&
+                SmartTarget(me,0,null,"ignite")==foe && SmartTarget(me,0,null,"ignite",camp.id)==null,
+                "ignite ignores non-operators under pointer and stale locks");
+            foe.x=12.61f;
+            Check(SummonerTarget(me,"ignite",SkillPosition(camp),camp)==null &&
+                SmartTarget(me,0,null,"ignite")==null && SummonerTarget(me,"exhaust",SkillPosition(camp),camp)==camp,
+                "no ignite fallback to lane or jungle");
             foe.x=10.1f;
             Check(Smart()==camp,"neutral over low minion");
             HeroesOnly=true;

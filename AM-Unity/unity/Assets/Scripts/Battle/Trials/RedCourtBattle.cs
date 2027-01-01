@@ -19,8 +19,10 @@ namespace AshLan
             public MeshRenderer renderer;
             public float height,visualHeight,birth,started;
             public string action;
+            public bool stunned;
+            public float stunStart;
+            public int interruptedAttack=-1;
             public int last;
-            public int interruptedAttack;
             public bool travelling;
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             public MeshRenderer ink;
@@ -28,7 +30,7 @@ namespace AshLan
             public float fireAt;
             public bool columnActive;
 #endif
-            public void Reset(){action=null;last=0;birth=float.NaN;interruptedAttack=-1;travelling=false;}
+            public void Reset(){action=null;last=0;birth=float.NaN;interruptedAttack=-1;stunned=travelling=false;}
             public void Dispose(){model.Dispose();}
         }
 
@@ -325,7 +327,18 @@ namespace AshLan
                 var attack=u.attack188;
                 if(hero && attack?.phase=="recovery" && (p.travelling || predicted ||
                     (u.anim=="move" && current.time>attack.launchAt+.001f)))p.interruptedAttack=attack.id;
-                if(u.kind=="amber234" && age<.5f){clip="start";progress=age*2;}
+                var angle=camera.transform.rotation;
+                bool controlled=u.kind=="hero" && StunFeedback.Active(u);
+                if(controlled)
+                {
+                    if(!p.stunned || now<p.stunStart)p.stunStart=now;
+                    p.action=null;
+                    if(attack!=null && attack.id>0)p.interruptedAttack=attack.id;
+                    clip="idle";
+                    progress=Mathf.Repeat((now-p.stunStart)*.31f,1);
+                    angle*=StunFeedback.Sway(now-p.stunStart,u.stun-Mathf.Max(0,now-current.time),u.face<0);
+                }
+                else if(u.kind=="amber234" && age<.5f){clip="start";progress=age*2;}
                 else if(p.action!=null && p.action!="attack" && now-p.started<.85f)
                 {clip=p.action;progress=(now-p.started)/.85f;}
                 else if(attack!=null && attack.id!=p.interruptedAttack && attack.endAt>attack.startedAt &&
@@ -346,7 +359,8 @@ namespace AshLan
                 {clip="attack";progress=(now-p.started)/.35f;}
                 int order=BodyOrder(u);
                 if(a.sortOrder!=order)p.renderer.sortingOrder=a.sortOrder=order;
-                p.model.Show(a.root.transform.position,camera.transform.rotation,clip,progress,u.face<0);
+                p.stunned=controlled;
+                p.model.Show(a.root.transform.position,angle,clip,progress,u.face<0);
             }
         }
     }

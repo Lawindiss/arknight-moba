@@ -16,7 +16,7 @@ public static class CommandFeedbackSmoke
         var begin=(Func<Rect,Rect,Vector2,bool,float,Rect?,bool>)Delegate.CreateDelegate(typeof(Func<Rect,Rect,Vector2,bool,float,Rect?,bool>),
             field,type.GetMethod("BeginMapPing",Private));
         var choose=(Choose)Delegate.CreateDelegate(typeof(Choose),field,type.GetMethod("UpdateMapPing",Private));
-        var expire=(Action<float>)Delegate.CreateDelegate(typeof(Action<float>),field,type.GetMethod("ExpireMapPings",Private));
+        var expire=(Action<float>)Delegate.CreateDelegate(typeof(Action<float>),field,type.GetMethod("ExpireMapPingsAt",Private));
         var list=(System.Collections.IList)type.GetField("mapPings",Private).GetValue(field);
         var big=new Rect(5,105,240,240);
         var at=big.center+new Vector2(60,-30);

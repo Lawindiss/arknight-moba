@@ -89,7 +89,7 @@ namespace AshLan
         // Base sizes are the 720p approval, expressed in the existing HUD's
         // logical units. The same rectangles serve both IMGUI and the paint pass.
         const float NearlPx258=2f/3f;
-        static Rect NearlBox258(Rect dock,Unit me,float top,float w,float h)
+        Rect NearlBox258(Rect dock,Unit me,float top,float w,float h)
         {
             const float s=NearlPx258;
             var r=new Rect(dock.center.x-w*s/2,top-(h+10)*s,w*s,h*s);

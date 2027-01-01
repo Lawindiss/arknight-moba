@@ -84,7 +84,7 @@ namespace AshLan
     }
     [Serializable] public partial class Charge { public int serial; }
     [Serializable] public partial class Viviana { public Charge rCharge; }
-    [Serializable] public class SariaCharges { public int charges; }
+    [Serializable] public class SariaCharges { public int charges; public float shotLock; public CalciumState fist; }
     [Serializable] public class RecallState { public float t; }
     [Serializable] public class AutoShopState
     {
@@ -130,6 +130,7 @@ namespace AshLan
         }
         public float mp, maxMp, gold;
         public int level, points, passiveLv, kills, deaths,assists,cs;
+        public int farmSeat, farmReady;
         public float respawn, attackDuration153, attackMoveUntil153, basicAttackCd199, stun;
         public AttackMotion188 attack188;
         public SkillMotionState chen152,swire158,duo149y;
@@ -158,13 +159,22 @@ namespace AshLan
     [Serializable] public class TrialState { public string invalidated; public TrialResult completion; }
     [Serializable] public class WorldEffect
     {
-        public float x,z,ox,oz,r,radius,detectR,start,end,launchAt;
+        public float x,z,ox,oz,tx,tz,r,radius,detectR,start,end,launchAt;
         public int slot,i,hp;
         public string id,team,owner,hero,kind,to;
         public int[] sightRadii;
     }
+    // Private, transient confirmation. No target, damage, count or position of a victim.
+    [Serializable] public sealed class BrushHit
+    {
+        public int seq,slot;
+        public string kind;
+        public float time,x,z,dx,dz;
+        public bool area,located;
+    }
     [Serializable] public partial class Snapshot
     {
+        public BrushHit[] brushHits;
         public bool balanceP0,fieldHints2510;
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;

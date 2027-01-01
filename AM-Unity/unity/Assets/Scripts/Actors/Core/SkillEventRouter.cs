@@ -190,6 +190,7 @@ namespace AshLan
                     // A heal records its recipient but has no skill index. Pair it
                     // with the most recent cast, including one in a previous tick.
                     if(e.kind!="ability" || e.n<=0)return -1;
+                    if(e.hero=="saria" && e.action=="injector"){hit=true;return 0;}
                     float latest=e.time-.4f;
                     int healingSlot=-1;
                     foreach(var entry in history)

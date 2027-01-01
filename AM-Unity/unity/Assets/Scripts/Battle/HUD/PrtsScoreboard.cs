@@ -41,10 +41,8 @@ namespace AshLan
 
             var roster=localView.roster??Array.Empty<Unit>();
             bool picking=false;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             var picker=choosingNearlTarget && score ? InputCaster() : null;
             picking=picker?.hero=="nearl2";
-#endif
             float w=Mathf.Min(940,width-24);
             float left=(width-w)*.5f;
             float available=Mathf.Max(1,height-59);
@@ -126,7 +124,6 @@ namespace AshLan
                     {
                         if(roster[i].team!=team)continue;
                         bool selectable=false;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                         selectable=picking && RosterTarget52(picker,roster[i]);
                         if(selectable && pickClick && new Rect(0,y,w*.71f,row).Contains(Event.current.mousePosition))
                         {
@@ -135,7 +132,6 @@ namespace AshLan
                             SwitchPanel(BattlePanel.None);
                             if(order!=null)Order(order);
                         }
-#endif
                         if(!pickClick)DrawPrtsScoreEntry(roster[i],ref scoreEntries[i],w,y,row,tint,selectable);
                         y+=row;
                     }

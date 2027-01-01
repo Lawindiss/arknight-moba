@@ -3561,7 +3561,31 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
   if(this.c.balanceP0 && (!validPoint(q)||dist(p,q)>range+1e-6||!this.nav.walkClear24(q.x,q.z)))return null;
   return q;
  };
- P.itemActive160=function(p,slot,point,targetId){if(slot===6)return false;const s=state(p),id=slot===6?s.trinket||null:p.items?.[slot],it=this.c.items.find(i=>i.id===id),fx=it?.effects160,k=fx?.active;if(!k||(!p.alive&&k!=='redemption')||s.stasis>this.t||((p.stun||0)>0&&!['cleanse','mikael'].includes(k))||(s.cd[id]||0)>this.t)return false;
+ // Vision slots never enter the six equipment slots or automatic purchase plans.
+ const visionShop=new Map([
+  ['arena_3340',{active:'ward',cd:90}],['arena_3364',{active:'sweep',cd:75}],
+  ['arena_3363',{active:'farWard',cd:120}],['arena_2055',{active:'controlWard',cd:1}]
+ ]);
+ const trinket=s=>s.trinket||'arena_3340';
+ function equipVision(m,p,id){
+  if(!m.c.balanceP0||m.result||!p||p.alive&&!FOUNTAIN18.contains(m.map,p.team,p))return false;
+  const s=state(p),kind=visionShop.get(id).active;
+  if(kind==='controlWard'){
+   if(!(p.gold>=75)||(s.controlWards||0)>=2)return false;
+   p.gold-=75;s.controlWards=(s.controlWards||0)+1;
+  }else{
+   if(trinket(s)===id||kind==='farWard'&&p.level<9)return false;
+   s.trinket=id;
+  }
+  return true;
+ }
+ P.itemActive160=function(p,slot,point,targetId){
+  if(!Number.isInteger(slot)||slot<0||slot>7||slot>=6&&!this.c.balanceP0)return false;
+  const s=state(p),id=slot===6?trinket(s):slot===7?'arena_2055':p.items?.[slot];
+  const fx=slot>=6?visionShop.get(id):this.c.items.find(i=>i.id===id)?.effects160,k=fx?.active;
+  const cooldown=slot===6?'trinket':id;
+  if(slot===7&&!(s.controlWards>0))return false;
+  if(!k||(!p.alive&&k!=='redemption')||s.stasis>this.t||((p.stun||0)>0&&!['cleanse','mikael'].includes(k))||(s.cd[cooldown]||0)>this.t)return false;
   // Explicit self-placement is valid. A missing ward coordinate must not
   // consume the cooldown. Preserve the caster default for other actives.
   if(point===undefined){
@@ -3590,7 +3614,8 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
   if(k==='refill'&&s.refill<=0)return false;if(k==='vow'&&target===p)return false;if(k==='gunblade'&&!enemy)return false;if(k.endsWith('Elixir')&&p.level<9)return false;if(k==='farWard'&&p.level<9)return false;
   const placing=wardKinds.has(k), q=placing?this.wardPoint160(p,this.c.balanceP0?point:pt,k):null;
   if(placing && !q)return false;
-  s.cd[id]=this.t+(fx.cd||1);
+  s.cd[cooldown]=this.t+(fx.cd||1);
+  if(slot===7)s.controlWards--;
   if(placing){
    this.wards160||(this.wards160=[]);
    const own=this.wards160.filter(w=>w.owner===p.id&&w.kind===k&&!w.dead&&(!this.c.balanceP0||w.end>this.t));
@@ -3651,8 +3676,9 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
   return true;
  }
  P.intent=function(id,c){const actor=this.players.find(p=>p.id===id&&!p.bot);if(c.type==='wardAttackP0')return !!this.c.balanceP0&&targetWard(this,actor,c);
+  if(c.type==='buy'&&visionShop.has(c.id))return equipVision(this,actor,c.id);
   if(this.c.balanceP0&&c.type==='attack'&&targetWard(this,actor,c))return true;
-  if(!this.c.balanceP0&&actor&&c.type==='attack'&&validPoint(c.p)){const ward=(this.wards160||[]).filter(w=>!w.dead&&w.end>this.t&&w.team!==actor.team&&this.itemWardVisible160(actor.team,w)&&dist(w,c.p)<3&&near(actor,w,actor.range)).sort((a,b)=>dist(a,c.p)-dist(b,c.p))[0];if(ward){state(actor).wardTarget=ward.id;state(actor).wardUntil=this.t+6;actor.target=null;actor.attackUntil=0;actor.dest=null;actor.input={x:0,z:0};this.cancelRecall(actor,'攻击侦察探针');return true;}}if(actor&&['attack','move','moveTo','skill','recall'].includes(c.type))state(actor).wardTarget=null;if(c.type==='item160'){const p=this.players.find(q=>q.id===id&&!q.bot);return p&&!this.result&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<=6?this.itemActive160(p,c.slot,c.p,c.target):false;}const p=this.players.find(q=>q.id===id);if(p&&state(p).stasis>this.t&&['move','moveTo','attack','skill','recall','summon','heal'].includes(c.type))return false;return O.intent.call(this,id,c);};
+  if(!this.c.balanceP0&&actor&&c.type==='attack'&&validPoint(c.p)){const ward=(this.wards160||[]).filter(w=>!w.dead&&w.end>this.t&&w.team!==actor.team&&this.itemWardVisible160(actor.team,w)&&dist(w,c.p)<3&&near(actor,w,actor.range)).sort((a,b)=>dist(a,c.p)-dist(b,c.p))[0];if(ward){state(actor).wardTarget=ward.id;state(actor).wardUntil=this.t+6;actor.target=null;actor.attackUntil=0;actor.dest=null;actor.input={x:0,z:0};this.cancelRecall(actor,'攻击侦察探针');return true;}}if(actor&&['attack','move','moveTo','skill','recall'].includes(c.type))state(actor).wardTarget=null;if(c.type==='item160'){const p=this.players.find(q=>q.id===id&&!q.bot);return p&&!this.result&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<=7?this.itemActive160(p,c.slot,c.p,c.target):false;}const p=this.players.find(q=>q.id===id);if(p&&state(p).stasis>this.t&&['move','moveTo','attack','skill','recall','summon','heal'].includes(c.type))return false;return O.intent.call(this,id,c);};
  P.move=function(p,...a){if(state(p).stasis>this.t)return false;const old=p.slowPct23,fx=this.items160(p).fx;if(p.slow>0&&fx.slowResist)p.slowPct23=(old??.4)*(1-fx.slowResist);try{return O.move.call(this,p,...a);}finally{if(old==null)delete p.slowPct23;else p.slowPct23=old;}};
  P.levelUp=function(p,...a){const before=p.level,out=O.levelUp.call(this,p,...a);if(p.level>before&&this.items160(p).fx.chapter)p.mp=Math.min(p.maxMp,p.mp+p.maxMp*.2*(p.level-before));return out;};
  P.itemSmiteDamage160=function(p){return state(p).jungle>=20?800+35*(p.level-1):JUNGLE6.smiteDamage(p.level,p.items);};
@@ -3728,8 +3754,18 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
   }
   return out;
  };
- P.visionSources=function(team){const out=O.visionSources.call(this,team);for(const w of this.wards160||[])if(w.team===team&&!w.dead&&w.end>this.t)out.push({x:w.x,z:w.z,r:w.r,detectR:w.kind==='controlWard'?w.r:0});for(const p of this.players)if(p.team===team&&p.alive){const fx=this.items160(p).fx;if(active(this,p,'sweep')||fx.umbral)out.push({x:p.x,z:p.z,r:15,detectR:active(this,p,'sweep')?15:8});}return out;};
- P.snapshot=function(team){const out=O.snapshot.call(this,team);for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(!p)continue;const s=state(p);row.ap=p.ap||0;row.equipment160={cooldowns:Object.fromEntries([...p.items,s.trinket||null].map(id=>[id,Math.max(0,(s.cd[id]||0)-this.t)])),trinket:s.trinket||null,mana:s.mana,quest:s.quest,glory:s.glory,refill:s.refill,jungle:s.jungle,
+ function wardSuppressed(m,w){
+  if(!m.c.balanceP0 || w.kind==='controlWard')return false;
+  return m.wards160.some(v=>v.team!==w.team&&v.kind==='controlWard'&&!v.dead&&v.end>m.t&&near(v,w,v.r)&&clearSight(m.map,v,w,true))||
+   m.players.some(p=>p.team!==w.team&&p.alive&&active(m,p,'sweep')&&near(p,w,15)&&clearSight(m.map,p,w,true));
+ }
+ P.visionSources=function(team){const out=O.visionSources.call(this,team);for(const w of this.wards160||[])if(w.team===team&&!w.dead&&w.end>this.t&&!wardSuppressed(this,w))out.push({x:w.x,z:w.z,r:w.r,detectR:w.kind==='controlWard'?w.r:0});for(const p of this.players)if(p.team===team&&p.alive){const fx=this.items160(p).fx;if(active(this,p,'sweep')||fx.umbral)out.push({x:p.x,z:p.z,r:15,detectR:active(this,p,'sweep')?15:8});}return out;};
+ P.snapshot=function(team){const out=O.snapshot.call(this,team);for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(!p)continue;const s=state(p);row.ap=p.ap||0;row.equipment160={cooldowns:Object.fromEntries([...p.items,s.trinket||null].map(id=>[id,Math.max(0,(s.cd[id]||0)-this.t)])),trinket:this.c.balanceP0?trinket(s):s.trinket||null,
+    visionKit:this.c.balanceP0&&p.team===team?{
+     trinket:trinket(s),trinketCd:Math.max(0,(s.cd.trinket||0)-this.t),
+     controls:s.controlWards||0,controlCd:Math.max(0,(s.cd.arena_2055||0)-this.t),
+     scan:Math.max(0,(s.buff.sweep?.end||0)-this.t),shop:!p.alive||FOUNTAIN18.contains(this.map,p.team,p)
+    }:undefined,mana:s.mana,quest:s.quest,glory:s.glory,refill:s.refill,jungle:s.jungle,
     smiteP0:this.c.balanceP0 && p.team===team && p.summons?.includes('smite')?this.itemSmiteDamage160(p):undefined,
     magicShield:s.magicShield?.end>this.t?s.magicShield.n:0,stasis:Math.max(0,(s.stasis||0)-this.t)};}out.wards160=(this.wards160||[]).filter(w=>this.itemWardVisible160(team,w)).map(w=>({...w}));
   if(team)out.events=out.events.filter(e=>{
@@ -12250,6 +12286,7 @@ function fogEntry235(m,z,u){
    if(row.equipment160?.cooldowns){
     edit().equipment160={...row.equipment160};
     delete row.equipment160.cooldowns;
+    delete row.equipment160.visionKit;
    }
    if(row.autoEquip171||row.customBuild171||row.customBuildHero171||row.autoShop){
     delete edit().autoEquip171;delete row.customBuild171;delete row.customBuildHero171;delete row.autoShop;

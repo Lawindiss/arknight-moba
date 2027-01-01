@@ -23,6 +23,7 @@ Shader "Ash/City enamel and limestone"
             #pragma fragment frag
             #include "UnityCG.cginc"
             #include "ReedLane.cginc"
+            #include "HeroClearance.cginc"
             sampler2D _Vision, _District;
             float4 _Extent;
             half _FogEnabled,_Tideworks,_DefenceHover;
@@ -55,6 +56,7 @@ Shader "Ash/City enamel and limestone"
             }
             fixed4 frag(Varyings i, fixed facing : VFACE):SV_Target
             {
+                if(_FogEnabled>.5 && _Extent.w!=2)FadeHeroCover(i.world,i.pos.xy);
                 half3 n=normalize(i.normal)*(facing>0?1:-1);
                 half3 sun=normalize(half3(-1.22,1,-.82));
                 half light=saturate(dot(n,sun));

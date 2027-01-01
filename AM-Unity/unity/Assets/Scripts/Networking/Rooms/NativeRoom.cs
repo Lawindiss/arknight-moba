@@ -16,7 +16,7 @@ namespace AshLan
     {
         public string type,player,team,hero,map,view,error,ticket,name;
         public bool unlocked,dukeUnlocked,packedSnapshots,fixedTeams,lobbyEdit,bpEnabled,leaderRuleCapable,noLeaders;
-        public string draftId;
+        public string draftId,swapAction,swapTarget;
         public int revision;
         public bool springSkills125;
         public int balanceRevision;
@@ -920,7 +920,7 @@ namespace AshLan
             }
             bool ready=!Playing && !Drafting && (m.type=="ready" || (p.lobbyEdit && m.type=="unready"));
             bool edit=p.lobbyEdit && !Playing && !Drafting && m.type=="loadout";
-            bool draft=Drafting && !Playing && (m.type=="pick" || m.type=="confirm");
+            bool draft=Drafting && !Playing && (m.type=="pick" || m.type=="confirm" || m.type=="swap");
             bool order=Playing && m.type=="order" && m.order!=null && AllowedOrders.Contains(m.order.type);
             if(!ready && !edit && !draft && !order)return;
             if(p.numbered)
@@ -940,7 +940,13 @@ namespace AshLan
                 if(error!=null)p.Send(new RoomMessage{type="error",error=error});
                 return;
             }
-            if(draft && p.lobbyEdit && (string.IsNullOrEmpty(m.draftId) ||
+            if(draft && m.type=="swap" && (string.IsNullOrEmpty(m.draftId) ||
+                string.IsNullOrEmpty(m.swapTarget) || string.IsNullOrEmpty(m.swapAction)))
+            {
+                DraftError(p.id,"交换请求无效");
+                return;
+            }
+            if(draft && m.type!="swap" && p.lobbyEdit && (string.IsNullOrEmpty(m.draftId) ||
                 (m.type=="pick"?string.IsNullOrEmpty(m.hero):!ValidSpells(m.summons))))
             {
                 DraftError(p.id,"禁选已更新，请重新确认");

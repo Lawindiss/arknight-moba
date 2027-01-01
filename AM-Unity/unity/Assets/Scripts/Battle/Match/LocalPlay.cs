@@ -805,6 +805,12 @@ namespace AshLan
                 battlefield.ShowAllBuildingRanges78=!battlefield.ShowAllBuildingRanges78;
 #endif
             bool learn=Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            if(!TouchInterface && localView?.balanceP0==true &&
+                (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Alpha5)))
+            {
+                PressVision(InputCaster(),Input.GetKeyDown(KeyCode.Alpha4)?0:1);
+                return;
+            }
             ReadCastKey(KeyCode.Q,0,learn);
             ReadOperatorKeys(InputCaster(),learn);
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1611,9 +1617,10 @@ namespace AshLan
                 draftView=null;leavePrompt=false;notice="房主已取消禁选，请重新准备";return;
             }
             if(m.type=="draft"){SetDraft(m.view);return;}
-            if(m.type=="pick"||m.type=="confirm")
+            if(m.type=="pick"||m.type=="confirm"||m.type=="swap")
             {
                 AdvanceDraft(new DraftChoice{player=m.player,draftId=m.draftId,revision=m.revision,
+                    swapAction=m.type=="swap"?m.swapAction:null,swapTarget=m.swapTarget,
                     pick=m.type=="pick"?m.hero:null,summons=m.type=="confirm"?m.summons:null});
                 return;
             }

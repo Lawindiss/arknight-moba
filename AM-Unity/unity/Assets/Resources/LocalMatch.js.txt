@@ -827,9 +827,9 @@ function ashLocalUnit(u,units,side,now) {
     };
     // JsonUtility cannot deserialize the dynamic equipment160.cooldowns dictionary.
     // Use the exact same slot ordering as row.items. Roster, fog and result rows stay public.
-    if(teamShop && u.kind==='hero' && u.visible!==false && u.equipment160 && (u.items?.length || u.equipment160.quest>=1000 || u.equipment160.smiteP0)){
+    if(teamShop && u.kind==='hero' && u.visible!==false && u.equipment160 && (u.items?.length || u.equipment160.visionKit || u.equipment160.quest>=1000 || u.equipment160.smiteP0)){
         const s=u.equipment160;
-        row.gear30={delay:(u.items||[]).slice(0,6).map(id=>Math.max(0,s.cooldowns?.[id]||0)),
+        row.gear30={vision:s.visionKit,delay:(u.items||[]).slice(0,6).map(id=>Math.max(0,s.cooldowns?.[id]||0)),
             refill:s.refill??-1,stasis:s.stasis||0,questDone:s.quest>=1000};
         if(s.smiteP0){
             row.gear30.smiteP0=s.smiteP0;
@@ -1802,13 +1802,17 @@ function ashDraftUpdate(input){
     draft.tick(now,id=>!input?.online?.length || input.online.includes(id));
     if(input?.draftId) {
         const current=draft.snapshot(now);
-        // Confirmation is simultaneous. Other players' confirmations may
-        // change revision without invalidating our choice of spells.
-        if(current.id!==input.draftId || (input.pick && input.revision!==current.revision))
+        // A teammate can lock first without invalidating a pick from this round.
+        if(current.id!==input.draftId || (input.pick && (!Number.isInteger(input.revision) ||
+            input.revision<current.turnRevision || input.revision>current.revision)))
             throw Error('禁选已进入下一轮，请重新确认');
     }
+    if(input?.swapAction){
+        if(!input.draftId)throw Error('交换请求缺少场次');
+        return JSON.stringify(draft.swap(input.player,input.swapAction,input.swapTarget,input.revision,now));
+    }
     if(input?.pick)draft.choose(input.player,input.pick,now);
-    if(input?.summons?.length)draft.confirm(input.player,input.summons,now);
+    if(input?.summons?.length)draft.confirm(input.player,input.summons,now,input.revision);
     return JSON.stringify(draft.snapshot(now));
 }
 function ashUnlockedHero(id){

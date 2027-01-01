@@ -30,6 +30,7 @@ namespace AshLan
                 var layout=match.BeginRoom(options);
                 var frame=match.Step(0);
                 Check(frame.balanceP0,"opening snapshot");
+                Check(frame.units.Single(u=>u.id=="local").gear30?.vision?.trinket=="arena_3340","free yellow ward");
                 Check(match.Order(new BattleOrder{type="autoEquip171",enabled=true}.CommandJson()),"turn on starter");
                 frame=match.Step(1);
                 var me=frame.units.Single(u=>u.id=="local");
@@ -54,6 +55,12 @@ namespace AshLan
                 Check(match.Order(new BattleOrder{type="autoEquip171",enabled=true}.CommandJson()),"solo shop");
                 var player=match.Step(1).units.Single(u=>u.id=="local");
                 Check(player.items[0]=="arena_1103" && player.gear30.smiteP0==600,"solo smite");
+                var origin=new Point{x=player.x,z=player.z};
+                Check(match.Order(new BattleOrder{type="item160",slot=6,p=origin}.CommandJson()),"free placement");
+                Check(match.Order(new BattleOrder{type="buy",id="arena_3364"}.CommandJson()),"exchange at fountain");
+                var updated=match.Step(1).units.Single(u=>u.id=="local");
+                Check(updated.gear30.vision.trinket=="arena_3364" && updated.gear30.vision.trinketCd>89 &&
+                    player.items.SequenceEqual(updated.items),"shared cooldown and independent slot");
                 match.Begin(new MatchOptions{map=id,training=true,grandSanctuary=true});
                 Check(!match.Step(0).balanceP0,"training leaked rules");
             }
@@ -216,6 +223,14 @@ namespace AshLan
                     "a.x=20.5;b.x=19.5;a.z=b.z=0;a.revealed={A:m.t+20};b.revealed={A:m.t+20};return 'ok';");
                 var frame=client.localView=match.Step(0);
                 var owner=frame.units.Single(u=>u.id=="local");
+                var visionLayout=client.TouchLayout(area);
+                var bar=TouchVisionBar(visionLayout);
+                var finger=new BattleTouch(42,TouchPhase.Began,VisionCell(bar,false,0).center);
+                check(client.ReadVisionTouches(visionLayout,new[]{finger},1,owner)==0 &&
+                    client.AimingWardP0 && client.slot==6,"touch arms independent ward");
+                client.LocalPoint(new Point{x=owner.x,z=owner.z},null);
+                check(client.pendingOrders.Count==1 && match.Order(client.pendingOrders.Dequeue()),"independent ward command");
+                check(match.Step(0).wards160.Any(w=>w.owner=="local" && w.kind=="ward"),"placed yellow ward");
                 var far=frame.units.Single(u=>u.hero=="ulpian");
                 var near=frame.units.Single(u=>u.hero=="texas2");
                 var aim=new Point{x=far.x,z=far.z};

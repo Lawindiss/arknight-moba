@@ -32,7 +32,7 @@ namespace AshLan
             area=MobileSafe(area);
             if(TouchInterface)return MobileBattleLayout.BattleAnchor(area);
             float height=DockHeight;
-            float width=DockWidth;
+            float width=DockWidth+(localView?.balanceP0==true?VisionWidth:0);
             return new Rect(Mathf.Floor(area.center.x-width/2),area.yMax-height-DockGap,width,height);
         }
 
@@ -475,6 +475,8 @@ namespace AshLan
 #endif
 
             DrawDockEquipment(x+489,y+3,me,ref hint);
+            if(dock.width>DockWidth)
+                DrawVisionBar(new Rect(x+DockWidth,y+3,VisionWidth-5,50),me,false,ref hint);
             DeployFill(new Rect(x+566,y+9,1,38),DockLine);
             if(DockPair(new Rect(x+572,y+7,54,42),MouseScheme?"商店 P":"商店 B",
                 dockGold.Get((int)(me?.gold??0),""," G"),BattleGold))SwitchPanel(BattlePanel.Store);

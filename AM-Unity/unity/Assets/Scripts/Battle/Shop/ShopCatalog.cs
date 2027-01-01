@@ -234,6 +234,7 @@ namespace AshLan
 
         bool ShopGroundTarget(int slotIndex)
         {
+            if(slotIndex==6 || slotIndex==7)return AimingWardP0;
             if(localView?.units==null)return false;
             string self=LocalId;
             foreach(var unit in localView.units)
@@ -245,7 +246,7 @@ namespace AshLan
         void UseShopItem(ShopCatalog.Item item,int index,Unit me)
         {
             if(item==null || item.use==ShopCatalog.Use.Passive)return;
-            if(PcItems30 || localView?.balanceP0==true && item.use!=ShopCatalog.Use.Instant)
+            if(PcItems30 || localView?.balanceP0==true && (index>=6 || item.use!=ShopCatalog.Use.Instant))
             {
                 aiming=null;
                 var reason=EquipmentState30.Block(me,index,item.entry);

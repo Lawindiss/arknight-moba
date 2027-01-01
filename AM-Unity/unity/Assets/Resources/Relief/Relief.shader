@@ -26,6 +26,7 @@ Shader "Ash/Diffused terrain" {
             #pragma fragment frag
             #pragma shader_feature_local _SUNLIT_CANAL
             #include "UnityCG.cginc"
+     #include "../../CityLandmarks/HeroClearance.cginc"
             #include "../../CityLandmarks/ReedLane.cginc"
             #include "../../CityLandmarks/Horizon.cginc"
             sampler2D _MainTex, _Vision, _GardenMask, _Courses, _CourtField;
@@ -34,11 +35,11 @@ Shader "Ash/Diffused terrain" {
             float4 _Extent;
             sampler2D _District;
             half _Tideworks;
-            half _FogEnabled;
+            half _FogEnabled, _Scenery;
             half _SkyLight;
             float _MapTime;
             struct Input { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; fixed4 color:COLOR; };
-            struct Varying { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 fogUV:TEXCOORD1; half4 color:COLOR; };
+            struct Varying { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 fogUV:TEXCOORD1; float3 world:TEXCOORD2; half4 color:COLOR; };
             Varying vert(Input v) {
                 Varying o;
                 o.uv = v.uv;
@@ -46,6 +47,7 @@ Shader "Ash/Diffused terrain" {
                 #if !defined(_SUNLIT_CANAL)
                 if(_Extent.w>.5)MoveMidShoulder(world,_Extent.w);
                 #endif
+                o.world=world;
                 o.pos = UnityWorldToClipPos(world);
                 o.fogUV = .5 + .5*world.xz/_Extent.xy;
                 half light = saturate(dot(UnityObjectToWorldNormal(v.normal),normalize(float3(-.42,.84,.33))));
@@ -253,6 +255,7 @@ Shader "Ash/Diffused terrain" {
                 return c;
             }
             fixed4 frag(Varying i):SV_Target {
+                UNITY_BRANCH if(_Scenery>.5)FadeHeroCover(i.world,i.pos.xy);
                 fixed3 c = tex2D(_MainTex,i.uv).rgb * i.color.rgb;
                 #if defined(_SUNLIT_CANAL)
                 float2 p=(i.fogUV-.5)*_Extent.xy*2;

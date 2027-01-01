@@ -50,7 +50,9 @@ namespace AshLan
             float edge=MenuEdge(width),w=width-2*edge;
             string phase=done?"等待开战":confirming?"确认阵容":ban?"禁用干员":"选择干员";
             string team=draft.turn?.team;
-            var current=Array.Find(draft.seats,s=>s.id==draft.turn?.seatId);
+            bool paired=draft.turn?.seatIds?.Length>1;
+            string positions=string.Join("、",draft.seats.Where(s=>s.team==team)
+                .Select((s,i)=>draft.turn?.Includes(s.id)==true?(i+1).ToString():null).Where(n=>n!=null));
             var me=DraftMine;
             int n=draft.sequence?.Length??0;
             float duration=(confirming?draft.confirmMs:draft.turnMs)*.001f;
@@ -68,9 +70,17 @@ namespace AshLan
             GUI.Label(new Rect(edge+174,5,58,44),done?"—":Mathf.CeilToInt(seconds).ToString("00"),countdownText);
             string act=ban?"禁用":"选取";
             string message=done?"双方已确认":confirming?(me?.confirmed==true?"已确认，等待其他队员":"请确认携带技能"):
-                mine?"轮到你"+act:TeamName(team)+"正在"+act;
+                paired?TeamName(team)+positions+" 号位同时选取"+(mine?"（含你）":""):
+                mine?"轮到你"+act:TeamName(team)+positions+" 号位正在"+act;
             string caution=confirming?"倒计时结束后自动确认当前配置":mine?"先点头像预选，再点击下方按钮确认":
-                (current?.bot==true?"AI":current?.name)+"  ·  等待时可以预选干员";
+                "等待时可以预选干员";
+            if(confirming && !done && me?.confirmed==false && draft.teamSize==5)
+            {
+                var pending=SwapFor(me.id);
+                message=pending==null?"确认阵容 · 可与队友交换干员":
+                    pending.from==me.id?"等待队友同意交换":"队友申请交换干员";
+                caution="只交换干员，分路与携带技能不变";
+            }
             if(nativeRoom?.Reconnecting==true || room!=null && !connected)message="连接中断，正在重连…";
             GUI.Label(new Rect(edge+247,3,w-468,29),message,draftCall);
 #if UNITY_STANDALONE_WIN
@@ -160,6 +170,11 @@ namespace AshLan
                     GUI.Label(slot,active?"禁用中":"—",active?terminalCenter:depTab);
                     continue;
                 }
+                if(string.IsNullOrEmpty(bans[i]))
+                {
+                    GUI.Label(slot,"空禁",depTab);
+                    continue;
+                }
                 var pic=new Rect(slot.x,slot.y,Mathf.Min(34,size),34);
                 var icon=media.Icon(bans[i]);
                 if(icon!=null)GUI.DrawTexture(pic,icon,ScaleMode.ScaleAndCrop);
@@ -177,7 +192,7 @@ namespace AshLan
             for(int i=0;i<seats.Length;i++)
             {
                 var s=seats[i];
-                bool current=s.id==draft.turn?.seatId;
+                bool current=draft.turn?.Includes(s.id)==true;
                 bool me=s.id==LocalId;
                 var line=new Rect(r.x+4,top+step*i,r.width-8,step-3);
                 DeployFill(line,current?WarmSelection:Paper);
@@ -186,6 +201,9 @@ namespace AshLan
                 string name=me?"我  ·  "+s.name:s.bot?"AI  "+(i+1):s.name;
                 string state=current?(draft.phase=="ban"?"禁用中":"选取中"):confirming?(s.confirmed?"已确认":"确认中"):
                     h!=null?h.name:"待选取";
+                bool exchange=confirming && ours && !me && draft.phase=="confirm" && draft.teamSize==5 &&
+                    DraftMine?.confirmed==false && (s.bot || !s.confirmed) && h!=null &&
+                    SwapFor(LocalId)==null && SwapFor(s.id)==null;
                 if(step>130)
                 {
                     if(h!=null)DrawDraftPortrait(new Rect(line.x,line.y,line.width,line.height-61),h,DraftLane(s.lane163));
@@ -195,7 +213,9 @@ namespace AshLan
                         GUI.Label(new Rect(line.x,line.y,line.width,step-67),current?"…":"?",sideLabel);
                     }
                     GUI.Label(new Rect(line.x+5,line.yMax-59,line.width-10,26),name,depButton);
-                    GUI.Label(new Rect(line.x+3,line.yMax-32,line.width-6,25),state,s.confirmed && confirming?readyText:depTab);
+                    var status=new Rect(line.x+3,line.yMax-32,line.width-6,25);
+                    if(exchange)DrawSwapButton(status,s,draft.revision);
+                    else GUI.Label(status,state,s.confirmed && confirming?readyText:depTab);
                     continue;
                 }
                 float d=Mathf.Min(40,line.height-6);
@@ -207,7 +227,8 @@ namespace AshLan
                 float x=avatar.xMax+6;
                 if(confirming && h!=null)name=h.name;
                 GUI.Label(new Rect(x,line.center.y-19,line.xMax-x-2,20),name,sideName);
-                GUI.Label(new Rect(x,line.center.y,line.xMax-x-2,19),state,depFine);
+                if(exchange)DrawSwapButton(new Rect(x,line.center.y-1,line.xMax-x-3,Mathf.Min(24,line.height*.5f)),s,draft.revision);
+                else GUI.Label(new Rect(x,line.center.y,line.xMax-x-2,19),state,depFine);
                 if(confirming && s.confirmed)DeployFill(new Rect(line.xMax-3,line.y,3,line.height),ReadyGreen);
             }
         }
@@ -232,8 +253,53 @@ namespace AshLan
             SkyText(new Rect(area.x+5,y+24,w,18),role,roleSize,Frost,bold:false);
         }
 
+        void DrawSwapButton(Rect rect,Seat mate,int version)
+        {
+            bool prior=GUI.enabled;
+            GUI.enabled=prior && !DraftPending && DraftSeconds>0;
+            Glass(rect,Cobalt,3);
+            if(GUI.Button(rect,GUIContent.none,GUIStyle.none))SendSwap("request",mate.id,version);
+            GUI.Label(rect,mate.bot?"与 AI 交换":"申请交换",depAction);
+            GUI.enabled=prior;
+        }
+
+        void DrawSwapOffer(Rect r,Seat me,Seat other,DraftSwap offer)
+        {
+            bool sent=offer.from==me.id;
+            DeployFill(r,Card);
+            var head=new Rect(r.x,r.y,r.width,36);
+            DeployFill(head,Ink);
+            GUI.Label(head,sent?"等待 "+other.name+" 同意":other.name+" 希望与你交换干员",depAction);
+            float w=(r.width-30)*.5f;
+            var left=new Rect(r.x+10,r.y+46,w,r.height-108);
+            var right=new Rect(left.xMax+10,left.y,w,left.height);
+            DrawDraftPortrait(left,RosterHero(me.hero),"当前干员");
+            DrawDraftPortrait(right,RosterHero(other.hero),"交换后获得");
+            bool prior=GUI.enabled;
+            GUI.enabled=prior && !DraftPending && DraftSeconds>0;
+            if(sent)
+            {
+                if(SkyCommand(new Rect(r.x+10,r.yMax-50,r.width-20,40),"撤回申请",false))
+                    SendSwap("cancel",other.id,offer.version);
+            }
+            else
+            {
+                if(SkyCommand(new Rect(left.x,r.yMax-50,w,40),"拒绝",false))
+                    SendSwap("decline",other.id,offer.version);
+                if(SkyCommand(new Rect(right.x,r.yMax-50,w,40),"同意交换"))
+                    SendSwap("accept",other.id,offer.version);
+            }
+            GUI.enabled=prior;
+        }
+
         void DrawConfirmPanel(Rect r,Seat me)
         {
+            var offer=SwapFor(LocalId);
+            if(offer!=null && me!=null && !me.confirmed)
+            {
+                var other=Array.Find(draftView.seats,s=>s.id==(offer.from==me.id?offer.to:offer.from));
+                if(other!=null){DrawSwapOffer(r,me,other,offer);return;}
+            }
             var h=RosterHero(me?.hero);
             if(h==null)return;
             float card=Mathf.Min(304,r.width*.64f);
@@ -255,7 +321,8 @@ namespace AshLan
             string lane=DraftLane(me.lane163);
             GUI.Label(new Rect(side.x+12,side.y+174,side.width-24,32),TeamName(me.team)+"  "+lane,depHeading);
             GUI.Label(new Rect(side.x+12,side.y+209,side.width-24,side.height-216),me.confirmed?
-                "阵容已确认，等待其他玩家。":"点选技能槽，再从下方选择技能。确认后将锁定配置。",depText);
+                "阵容已确认，等待其他玩家。":draftView.teamSize==5?
+                "点击队友栏交换干员。AI 自动同意，确认阵容后锁定。":"点选技能槽，再从下方选择技能。确认后将锁定配置。",depText);
         }
     }
 }

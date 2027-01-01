@@ -17,8 +17,10 @@ namespace AshLan
             readonly List<int> tris=new List<int>(9500);
             readonly List<Color32> colors=new List<Color32>(6100);
             readonly List<Vector2> tex=new List<Vector2>(6100);
-            internal NorthBatch(Transform parent,Material material,Rect[] rects,int order)
+            readonly ArenaRelief terrain;
+            internal NorthBatch(Transform parent,Material material,Rect[] rects,int order,ArenaRelief terrain=null)
             {
+                this.terrain=terrain;
                 uv=rects;
                 var root=new GameObject("Northern front "+order);
                 root.transform.SetParent(parent,false);
@@ -38,9 +40,18 @@ namespace AshLan
                 mesh.Clear();mesh.SetVertices(points);mesh.SetColors(colors);mesh.SetUVs(0,tex);mesh.SetTriangles(tris,0,true);
                 points.Clear();tris.Clear();colors.Clear();tex.Clear();
             }
-            void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color ca,Color cb,Color cc,Color cd,int icon=0)
+            Vector3 OnGround(Vector3 p)
+            {
+                p.y=terrain.Height(p.x,p.z)+.36f;
+                return p;
+            }
+            void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color ca,Color cb,Color cc,Color cd,int icon=0,bool ground=false)
             {
                 int k=points.Count;if(k>65000)return;
+                if(ground && terrain!=null)
+                {
+                    a=OnGround(a);b=OnGround(b);c=OnGround(c);d=OnGround(d);
+                }
                 points.Add(a);points.Add(b);points.Add(c);points.Add(d);
                 colors.Add(ca);colors.Add(cb);colors.Add(cc);colors.Add(cd);
                 Rect r=uv[icon];tex.Add(new Vector2(r.xMin,r.yMin));tex.Add(new Vector2(r.xMax,r.yMin));
@@ -56,20 +67,30 @@ namespace AshLan
             internal void Stamp(int icon,Vector3 p,Vector3 x,Vector3 y,Color c)
             {
                 if(c.a<.006f)return;x*=.5f;y*=.5f;
-                Quad(p-x-y,p+x-y,p+x+y,p-x+y,c,c,c,c,icon);
+                Quad(p-x-y,p+x-y,p+x+y,p-x+y,c,c,c,c,icon,x.y==0 && y.y==0);
             }
-            internal void Span(Vector3 a,Vector3 b,float thin,float thick,Color l,Color r)
+            internal void Span(Vector3 a,Vector3 b,float thin,float thick,Color l,Color r,bool ground=true)
             {
                 var v=(b-a);float mag=Mathf.Sqrt(v.x*v.x+v.z*v.z);if(mag<.0001f)return;
                 var p=new Vector3(v.z,0,-v.x)*(.5f/mag);
-                Quad(a-p*thin,b-p*thick,b+p*thick,a+p*thin,l,r,r,l);
+                // Subdivide long charge strips so the middle follows the slope too.
+                int steps=ground && terrain!=null?Mathf.Clamp(Mathf.CeilToInt(mag/1.5f),1,48):1;
+                var start=a;var width=p*thin;var color=l;
+                for(int i=1;i<=steps;i++)
+                {
+                    float t=(float)i/steps;
+                    var end=Vector3.Lerp(a,b,t);var next=p*Mathf.Lerp(thin,thick,t);
+                    var tint=Color.Lerp(l,r,t);
+                    Quad(start-width,end-next,end+next,start+width,color,tint,tint,color,ground:ground);
+                    start=end;width=next;color=tint;
+                }
             }
             internal void Edge(Vector3 p,Vector3 q,float width,Color tint)
             {
                 Span(p,q,width,width,tint,tint);
             }
             internal void Diamond(Vector3 p,Vector3 x,Vector3 y,Color c)
-            {Quad(p-x,p-y,p+x,p+y,c,c,c,c);}
+            {Quad(p-x,p-y,p+x,p+y,c,c,c,c,ground:x.y==0 && y.y==0);}
             internal void Arc(Vector3 p,float r,float width,float angle,float span,Color tint,bool feather=false,bool taper=false)
             {
                 if(tint.a<.004f||r<.01f)return;
@@ -82,7 +103,7 @@ namespace AshLan
                     var b=new Vector3(v.x*cs-v.z*sn,0,v.x*sn+v.z*cs);
                     float u=taper?width*.5f*Mathf.Sin(Mathf.PI*i/n):width*.5f;
                     Quad(p+v*(r-w),p+b*(r-u),p+b*(r+u),p+v*(r+w),
-                        feather?EdgeZero(tint):tint,feather?EdgeZero(tint):tint,tint,tint);
+                        feather?EdgeZero(tint):tint,feather?EdgeZero(tint):tint,tint,tint,ground:true);
                     v=b;w=u;
                 }
             }
@@ -138,7 +159,7 @@ namespace AshLan
         {
             NorthAtlas();
             northern=new Material(Shader.Find("Sprites/Default")){mainTexture=northAtlas,name="Northern front"};
-            under=new NorthBatch(scene.transform,northern,emblems,3150);
+            under=new NorthBatch(scene.transform,northern,emblems,3150,relief);
             above=new NorthBatch(scene.transform,northern,emblems,7300);
         }
         Vector3 NP(float x,float z)=>new Vector3(x,Height(x,z)+.38f,z);
@@ -263,7 +284,7 @@ namespace AshLan
                             float yy=.6f+.81f*j;float offset=k*(1.42f+.31f*j);
                             var back=p-d*j*.55f+x*offset;
                             under.Span(NF(back,yy),NF(front+x*offset,yy),.04f,.35f-.044f*j,
-                                EdgeZero(HotN),NScale(j%2==0?HotN:PaleN,fade));
+                                EdgeZero(HotN),NScale(j%2==0?HotN:PaleN,fade),ground:false);
                         }
                     }
                     above.Stamp(7,NF(front+d*3.1f,1.7f),-d*2.8f,x*5.3f,NScale(PaleN,fade));

@@ -4,8 +4,17 @@ using UnityEngine;
 
 namespace AshLan
 {
+    [Serializable] public sealed class VisionInventory
+    {
+        public string trinket;
+        public float trinketCd,controlCd,scan;
+        public int controls;
+        public bool shop;
+    }
+
     [Serializable] public sealed class EquipmentState30
     {
+        public VisionInventory vision;
         public float[] delay;
         public int refill;
         public float stasis;
@@ -14,14 +23,22 @@ namespace AshLan
 
         internal static string Block(Unit me,int index,ContentEntry item)
         {
-            if(me?.items==null || (uint)index>=6 || index>=me.items.Length ||
+            if(index==6 || index==7)
+            {
+                var kit=me?.gear30?.vision;
+                if(kit==null || item?.id==null || item.id!=(index==6?kit.trinket:"arena_2055"))return "饰品已更换";
+                if(index==7 && kit.controls<=0)return "请先在泉水购买真眼";
+                float cd=index==6?kit.trinketCd:kit.controlCd;
+                if(cd>0)return "冷却中 "+Math.Ceiling(cd)+" 秒";
+            }
+            else if(me?.items==null || (uint)index>=6 || index>=me.items.Length ||
                 item?.id==null || me.items[index]!=item.id)return "装备栏已变化，请重新选择";
             string kind=item.active;
             if(!me.alive && kind!="redemption")return "阵亡时无法使用这件装备";
             var state=me.gear30;
             if(state?.stasis>0)return "凝滞中，无法使用装备";
             if(me.stun>0 && kind!="cleanse" && kind!="mikael")return "受控中，无法使用装备";
-            if(state?.delay!=null && index<state.delay.Length && state.delay[index]>0)
+            if(index<6 && state?.delay!=null && index<state.delay.Length && state.delay[index]>0)
                 return "冷却中 "+Math.Ceiling(state.delay[index])+" 秒";
             if(kind=="refill" && state?.refill==0)return "充能已耗尽，请回泉水补充";
             if(me.level>0 && me.level<9 && (kind=="farWard" || kind?.EndsWith("Elixir",StringComparison.Ordinal)==true))

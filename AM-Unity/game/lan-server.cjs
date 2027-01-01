@@ -100,15 +100,20 @@ const createDraft149s=function createDraft149s(options={}) {
  const summonsPool=['flash','heal','ghost','barrier','ignite','exhaust','smite'];
  const validSummons=v=>Array.isArray(v)&&v.length===2&&v.every(s=>summonsPool.includes(s))&&v[0]!==v[1];
  const clone=v=>JSON.parse(JSON.stringify(v));
- const turnMs=Number.isFinite(options.turnMs)?Math.max(100,options.turnMs):20000,confirmMs=Number.isFinite(options.confirmMs)?Math.max(100,options.confirmMs):15000;
+ const duration=(value,fallback)=>Number.isFinite(value)?Math.max(100,value):fallback;
+ const banMs=duration(options.banMs,20000);
+ const pickMs=duration(options.turnMs,20000);
+ const confirmMs=duration(options.confirmMs,30000);
+ let turnMs=banMs;
  const aiThinkMinMs=Number.isFinite(options.aiThinkMinMs)?Math.max(100,options.aiThinkMinMs):1500;
  const aiThinkMaxMs=Number.isFinite(options.aiThinkMaxMs)?Math.max(aiThinkMinMs,options.aiThinkMaxMs):Math.max(aiThinkMinMs,3000);
- let clock=Number.isFinite(options.now)?options.now:Date.now(),revision=0,phase='ban',turnIndex=0,deadline=clock+turnMs;
+ let clock=Number.isFinite(options.now)?options.now:Date.now(),revision=0,phase='ban',turnIndex=0,deadline=0;
  let seed=Number.isFinite(options.seed)?options.seed>>>0:2166136261;
  if(!Number.isFinite(options.seed))for(const char of String(options.id||'')+'-'+clock)seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  // BP149T: keep thinking-time randomness independent of hero-selection randomness.
- let thinkingSeed=(seed^0x85ebca6b)>>>0,autoReadyAt=0,autoReason=null;
+ let thinkingSeed=(seed^0x85ebca6b)>>>0,turnRevision=0;
+ const timers=new Map();
  const thinkingDelay=()=>{thinkingSeed=(Math.imul(thinkingSeed,1664525)+1013904223)>>>0;return aiThinkMinMs+Math.floor(thinkingSeed/4294967296*(aiThinkMaxMs-aiThinkMinMs+1));};
  const seats=[],ids=new Set();
  for(const team of ['A','E']){
@@ -127,78 +132,166 @@ const createDraft149s=function createDraft149s(options={}) {
  /* FEEDBACK201_UI_MIN_POOL_BEGIN */if(pickPoolFeedback201.length<seats.length+banCount*2)/* FEEDBACK201_UI_MIN_POOL_END */throw Error('干员池不足，无法完成禁选');
  const bans={A:[],E:[]},picks={A:[],E:[]},history=[],sequence=[];
  const captain=team=>seats.find(s=>s.team===team&&!s.bot)||seats.find(s=>s.team===team);
- for(let i=0;i<banCount;i++)for(const team of ['A','E'])sequence.push({kind:'ban',team,seatId:captain(team).id,captainId:captain(team).id,index:i});
- const target={A:seats.filter(s=>s.team==='A'),E:seats.filter(s=>s.team==='E')},used={A:0,E:0};
- const order=teamSize===1?['A','E']:['A','E','E','A','A','E','E','A','A','E'];
- for(const team of order)if(used[team]<target[team].length){const seat=target[team][used[team]++];sequence.push({kind:'pick',team,seatId:seat.id,captainId:captain(team).id,index:seat.index});}
- /* FEEDBACK201_UI_PICK_AVAILABLE_BEGIN */const available=()=>pool.filter(h=>!bans.A.includes(h)&&!bans.E.includes(h)&&!picks.A.includes(h)&&!picks.E.includes(h)&&(h!=='duke234'||current()?.kind==='ban'||seats.find(s=>s.id===current()?.seatId)?.dukeTrialUnlocked===true)&&(h!=='theresis'||current()?.kind==='ban'||(!seats.find(s=>s.id===current()?.seatId)?.bot&&seats.find(s=>s.id===current()?.seatId)?.theresisTrialUnlocked===true)));/* FEEDBACK201_UI_PICK_AVAILABLE_END */
- const current=()=>sequence[turnIndex]||null;
- function scheduleAutomatic(reason,now){autoReason=reason;autoReadyAt=Math.min(deadline,now+thinkingDelay());}
- function startTurn(now){
-  deadline=now+turnMs;autoReadyAt=0;autoReason=null;
-  if(seats.find(s=>s.id===current()?.seatId)?.bot)scheduleAutomatic('ai',now);
+ const byId=id=>seats.find(s=>s.id===id);
+ function round(kind,team,...positions){
+  const side=seats.filter(s=>s.team===team);
+  const actors=positions.map(n=>side[n-1]).filter(Boolean);
+  if(!actors.length && kind==='ban')actors.push(captain(team));
+  if(!actors.length)return;
+  sequence.push({kind,team,seatIds:actors.map(s=>s.id),seatId:actors[0].id,
+   captainId:captain(team).id,index:actors[0].index});
  }
- function finishTurn(hero,automatic,reason,now){
- /* THERESIS_TRIAL_DRAFT_ACCESS */const trialSeat=seats.find(s=>s.id===current()?.seatId);if(current()?.kind==='pick'&&hero==='duke234'&&!trialSeat?.dukeTrialUnlocked)throw Error('请先完成血魔大君的试炼');if(current()?.kind==='pick'&&hero==='theresis'&&(trialSeat?.bot||!trialSeat?.theresisTrialUnlocked))throw Error('请先完成特雷西斯的试炼');
-  const turn=current();
-  if(!turn)throw Error('当前没有禁选轮次');
+ function both(kind,...positions){for(const team of ['A','E'])round(kind,team,...positions);}
+ both('ban',1);
+ if(teamSize===1)both('pick',1);
+ else {
+  both('ban',2);
+  both('pick',1,2);
+  both('pick',3);
+  both('ban',4);
+  round('pick','A',4);
+  round('pick','E',4,5);
+  round('pick','A',5);
+ }
+ // Keep the full sequence immutable. Only uncommitted seats remain active.
+ const current=()=>sequence[turnIndex]||null;
+ const pending=()=>current()?.seatIds.filter(id=>phase==='ban'||!byId(id).hero)||[];
+ function activeTurn(){
+  const seatIds=pending();
+  return seatIds.length?{...current(),seatIds,seatId:seatIds[0],index:byId(seatIds[0]).index}:null;
+ }
+ /* FEEDBACK201_UI_PICK_AVAILABLE_BEGIN */
+ function available(ids=pending()){
+  return pool.filter(h=>!bans.A.includes(h)&&!bans.E.includes(h)&&!picks.A.includes(h)&&!picks.E.includes(h)
+   &&(phase==='ban'||h!=='duke234'||ids.some(id=>byId(id).dukeTrialUnlocked))
+   &&(phase==='ban'||h!=='theresis'||ids.some(id=>!byId(id).bot&&byId(id).theresisTrialUnlocked)));
+ }
+ /* FEEDBACK201_UI_PICK_AVAILABLE_END */
+ function scheduleAutomatic(id,reason,now){
+  timers.set(id,{reason,at:Math.min(deadline,now+thinkingDelay())});
+ }
+ function startTurn(now){
+  turnMs=phase==='ban'?banMs:pickMs;
+  deadline=now+turnMs;
+  turnRevision=revision;
+  timers.clear();
+  for(const id of pending())if(byId(id).bot)scheduleAutomatic(id,'ai',now);
+ }
+ function finishTurn(id,hero,automatic,reason,now){
+  const seat=byId(id),turn={...current(),seatId:id,index:seat.index};
+  /* THERESIS_TRIAL_DRAFT_ACCESS */
+  if(phase==='pick'&&hero==='duke234'&&!seat.dukeTrialUnlocked)throw Error('请先完成血魔大君的试炼');
+  if(phase==='pick'&&hero==='theresis'&&(seat.bot||!seat.theresisTrialUnlocked))throw Error('请先完成特雷西斯的试炼');
   if(previewOnly149x.includes(hero))throw Error("该干员暂未实装，已默认禁用，仅可预览");
-  if(!available().includes(hero))throw Error(pool.includes(hero)?'该干员已经被禁用或选择':'请选择有效干员');
+  const emptyBan=turn.kind==='ban'&&reason==='timeout'&&hero==='';
+  if(!emptyBan&&!available([id]).includes(hero))throw Error(pool.includes(hero)?'该干员已经被禁用或选择':'请选择有效干员');
   if(turn.kind==='ban')bans[turn.team].push(hero);
-  else {picks[turn.team].push(hero);const seat=seats.find(s=>s.id===turn.seatId);seat.hero=hero;if(laneRules163&&!seat.lane163)seat.lane163=chooseLane163(seat,hero);}
+  else {picks[turn.team].push(hero);seat.hero=hero;if(laneRules163&&!seat.lane163)seat.lane163=chooseLane163(seat,hero);}
   history.push({...turn,hero,automatic:!!automatic,reason:reason||'choice',at:now});
-  revision++;turnIndex++;
-  if(turnIndex>=sequence.length){phase='confirm';deadline=now+confirmMs;autoReadyAt=0;autoReason=null;}
+  revision++;
+  timers.delete(id);
+  if(phase==='pick'&&pending().length)return;
+  turnIndex++;
+  if(turnIndex>=sequence.length){phase='confirm';deadline=now+confirmMs;}
   else {phase=current().kind;startTurn(now);}
  }
  function autoHero(turn){
-  /* FEEDBACK201_UI_AUTO_BAN_BEGIN */const free=available().filter(h=>turn.kind!=='ban'||pickPoolFeedback201.includes(h));/* FEEDBACK201_UI_AUTO_BAN_END */
+  /* FEEDBACK201_UI_AUTO_BAN_BEGIN */const free=available([turn.seatId]).filter(h=>turn.kind!=='ban'||pickPoolFeedback201.includes(h));/* FEEDBACK201_UI_AUTO_BAN_END */
   if(turn.kind==='ban'){const protectedHeroes=seats.filter(s=>s.team===turn.team&&!s.bot).map(s=>s.preferredHero),candidates=free.filter(h=>!protectedHeroes.includes(h));const choices=candidates.length?candidates:free;return choices[Math.floor(random()*choices.length)];}
   const seat=seats.find(s=>s.id===turn.seatId);if(!seat.bot&&free.includes(seat.preferredHero))return seat.preferredHero;
   const role=laneRules163?(seat.lane163=seat.lane163||chooseLane163(seat,seat.preferredHero)):teamSize===1?'duel':draftPool.roles[seat.index];
   const choices=draftPool.pool(pool,role,free);return choices[Math.floor(random()*choices.length)];
  }
+ // A player can participate in one offer. Revisions of unrelated pairs are independent.
+ const swaps=[];
+ const offerFor=id=>swaps.find(o=>o.from===id||o.to===id);
+ function clearOffer(id){
+  const offer=offerFor(id);
+  if(offer)swaps.splice(swaps.indexOf(offer),1);
+ }
+ function swap(id,action,other,version,now=Date.now()){
+  clock=now;
+  if(phase!=='confirm'||teamSize!==5||now>=deadline)throw Error('当前不能交换干员');
+  const me=byId(id),mate=byId(other);
+  if(!me||me.bot||!mate||me===mate||me.team!==mate.team)throw Error('请选择己方队友');
+  if(me.confirmed||mate.confirmed&&!mate.bot)throw Error('已确认阵容，无法交换');
+  const offer=offerFor(id);
+  if(action==='accept'||action==='decline'||action==='cancel'){
+   if(!offer||offer.version!==version||
+      (action==='cancel'?offer.from!==id||offer.to!==other:offer.to!==id||offer.from!==other))
+    throw Error('交换请求已失效');
+   if(action!=='accept'){
+    clearOffer(id);revision++;return snapshot(now);
+   }
+  }else{
+   if(action!=='request')throw Error('无效的交换类型');
+   if(offer||offerFor(other))throw Error('已有待处理的交换请求');
+   if(!Number.isInteger(version)||version<Math.max(me.swapRevision||0,mate.swapRevision||0)||version>revision)
+    throw Error('队友配置已更新，请重新选择');
+  }
+  for(const [seat,hero] of [[me,mate.hero],[mate,me.hero]]){
+   if(hero==='duke234'&&!seat.dukeTrialUnlocked||hero==='theresis'&&(seat.bot||!seat.theresisTrialUnlocked))
+    throw Error('接收方尚未解锁该试炼干员');
+  }
+  if(!mate.bot&&action!=='accept'){
+   swaps.push({from:id,to:other,version:++revision});
+   return snapshot(now);
+  }
+  clearOffer(id);
+  [me.hero,mate.hero]=[mate.hero,me.hero];
+  me.swapRevision=mate.swapRevision=++revision;
+  return snapshot(now);
+ }
  function completeIfReady(){if(phase==='confirm'&&seats.every(s=>s.confirmed)){phase='complete';deadline=0;revision++;}}
  function snapshot(now=clock){
-  const turn=current();
-  return {id:options.id||'draft149s',squads166:clone(squads166),revision,phase,turnIndex,turn:phase==='ban'||phase==='pick'?clone(turn):null,deadline,remainingMs:deadline?Math.max(0,deadline-now):0,turnMs,confirmMs,aiThinkMinMs,aiThinkMaxMs,autoReadyAt,teamSize,fillAI,banCount,bans:clone(bans),picks:clone(picks),seats:seats.map(s=>{const out={...s};delete out.preferredHero;return clone(out);}),history:clone(history),systemBans149x:previewOnly149x.slice(),available:available(),sequence:clone(sequence)};
+  const turn=activeTurn();
+  const autoReadyAt=timers.size?Math.min(...Array.from(timers.values(),t=>t.at)):0;
+  return {id:options.id||'draft149s',squads166:clone(squads166),revision,turnRevision,phase,turnIndex,swaps:clone(swaps),turn:phase==='ban'||phase==='pick'?clone(turn):null,deadline,remainingMs:deadline?Math.max(0,deadline-now):0,turnMs,confirmMs,aiThinkMinMs,aiThinkMaxMs,autoReadyAt,teamSize,fillAI,banCount,bans:clone(bans),picks:clone(picks),seats:seats.map(s=>{const out={...s};delete out.preferredHero;return clone(out);}),history:clone(history),systemBans149x:previewOnly149x.slice(),available:available(),sequence:clone(sequence)};
  }
  function choose(id,hero,now=Date.now()){
   clock=now;
   if(phase!=='ban'&&phase!=='pick')throw Error('当前不在禁选阶段');
-  const turn=current();if(turn.seatId!==id)throw Error('尚未轮到你选择');
+  if(!pending().includes(id))throw Error('尚未轮到你选择');
   if(now>=deadline)throw Error('该轮禁选已超时');
-  finishTurn(hero,false,'choice',now);return snapshot(now);
+  finishTurn(id,hero,false,'choice',now);return snapshot(now);
  }
- function confirm(id,summons,now=Date.now()){
+ function confirm(id,summons,now=Date.now(),version=revision){
   clock=now;
   if(phase!=='confirm')throw Error('请等待禁选完成后确认阵容');
   const seat=seats.find(s=>s.id===id);if(!seat)throw Error('找不到当前座位');
   if(!validSummons(summons))throw Error('请选择两个不同的有效携带技能');
   if(now>=deadline)throw Error('阵容确认已超时');
+  if(seat.swapRevision&&version<seat.swapRevision)throw Error('干员已交换，请重新确认');
+  clearOffer(id);
   seat.summons=summons.slice();seat.confirmed=true;revision++;completeIfReady();return snapshot(now);
  }
  function tick(now=Date.now(),isConnected=()=>true){
   clock=now;const before=revision;
   if(phase==='ban'||phase==='pick'){
-   const turn=current(),seat=seats.find(s=>s.id===turn.seatId);
-   const disconnected=!seat.bot&&!isConnected(seat.id),automatic=seat.bot?'ai':disconnected?'disconnected':null;
-   if(automatic&&autoReason!==automatic)scheduleAutomatic(automatic,now);
-   else if(!automatic){autoReason=null;autoReadyAt=0;}
-   const reason=now>=deadline?(automatic||'timeout'):automatic&&now>=autoReadyAt?automatic:null;
-   // Advance at most once. A late timer must not flush the remaining AI turns.
-   if(reason)finishTurn(autoHero(turn),true,reason,now);
+   // Capture this round only, even if a late tick resolves both picks.
+   for(const id of pending()){
+    const seat=byId(id);
+    const automatic=seat.bot?'ai':phase==='pick'&&!isConnected(id)?'disconnected':null;
+    if(automatic&&timers.get(id)?.reason!==automatic)scheduleAutomatic(id,automatic,now);
+    if(!automatic)timers.delete(id);
+    const reason=now>=deadline?(automatic||'timeout'):automatic&&now>=timers.get(id).at?automatic:null;
+    if(reason){
+     // A missed human ban consumes the slot without removing a hero.
+     const hero=phase==='ban'&&!seat.bot?'':autoHero({...current(),seatId:id});
+     finishTurn(id,hero,true,reason,now);
+    }
+   }
   }
   if(phase==='confirm'){
-   for(const seat of seats)if(!seat.confirmed&&(seat.bot||!isConnected(seat.id)||now>=deadline)){seat.confirmed=true;revision++;}
+   for(const seat of seats)if(!seat.confirmed&&(seat.bot||!isConnected(seat.id)||now>=deadline)){clearOffer(seat.id);seat.confirmed=true;revision++;}
    completeIfReady();
   }
   return before!==revision;
  }
  function roster(){if(phase!=='complete')throw Error('阵容尚未确认');return seats.map(s=>({id:s.id,team:s.team,index:s.index,name:s.name,hero:s.hero,bot:s.bot,connected:!s.bot,dukeTrialUnlocked:s.dukeTrialUnlocked===true,theresisTrialUnlocked:s.theresisTrialUnlocked===true,lane163:s.lane163||null,summons:s.summons.slice()}));}
  startTurn(clock);
- if(options.soloLane110===true && laneRules163)return {snapshot,choose,confirm,tick,roster,setLane163};
- return {snapshot,choose,confirm,tick,roster};
+ if(options.soloLane110===true && laneRules163)return {snapshot,choose,confirm,swap,tick,roster,setLane163};
+ return {snapshot,choose,confirm,swap,tick,roster};
 };
 /* DRAFT_PREVIEW149X server */
 const previewOnlyServer149x=Object.freeze(["weedy","amiya"]);
@@ -223,7 +316,7 @@ function installDraftServer149s(){
  }
  function beginDraft149s(r){
   const now=Date.now();
-  r.draft149s=createDraft149s({id:r.code+'-'+crypto.randomBytes(8).toString('hex'),heroes:config.heroes,seats:r.players.map(p=>({id:p.id,team:p.team,name:p.name,hero:p.hero,dukeTrialUnlocked:p.dukeTrialUnlocked===true,theresisTrialUnlocked:p.theresisTrialUnlocked===true,summons:p.summons})),teamSize:roomTeamSize149h(r),fillAI:r.fillAI!==false,now,turnMs:Number(process.env.ARK_DRAFT_TURN_MS149S)||20000,confirmMs:Number(process.env.ARK_DRAFT_CONFIRM_MS149S)||15000});
+  r.draft149s=createDraft149s({id:r.code+'-'+crypto.randomBytes(8).toString('hex'),heroes:config.heroes,seats:r.players.map(p=>({id:p.id,team:p.team,name:p.name,hero:p.hero,dukeTrialUnlocked:p.dukeTrialUnlocked===true,theresisTrialUnlocked:p.theresisTrialUnlocked===true,summons:p.summons})),teamSize:roomTeamSize149h(r),fillAI:r.fillAI!==false,now,banMs:Number(process.env.ARK_DRAFT_BAN_MS149S)||20000,turnMs:Number(process.env.ARK_DRAFT_TURN_MS149S)||20000,confirmMs:Number(process.env.ARK_DRAFT_CONFIRM_MS149S)||30000});
   r.phase='draft';r.loading={};r.loadingExpired=false;
   tickDraft149s(r,now);
  }
@@ -845,7 +938,7 @@ const server=http.createServer(async(req,res)=>{
    }
    else if(action==='options'){if(r.host!==p.id)throw Error('只有房主可以修改房间设置');if(r.phase==='draft')throw Error('请先取消 BP 再修改房间设置');if(r.match&&(b.mapId!==undefined||b.fillAI!==undefined||b.bpEnabled!==undefined))throw Error('对局中不能修改地图、AI 补位或 BP');if(b.mapId===undefined&&b.fillAI===undefined&&b.dev===undefined&&b.bpEnabled===undefined)throw Error('未提供房间设置');if(b.mapId!==undefined&&!Object.hasOwn(config.maps17,b.mapId))throw Error('无效的地图');for(const key of ['fillAI','dev','bpEnabled'])if(b[key]!==undefined&&typeof b[key]!=='boolean')throw Error('无效的房间设置');if(b.mapId!==undefined)validateLobby149s(r,r.players,b.mapId);if(b.bpEnabled===false)validateRoster(roomConfig149h(r,b.mapId||r.mapId),r.players);const changed=(b.mapId!==undefined&&b.mapId!==r.mapId)||(b.fillAI!==undefined&&b.fillAI!==r.fillAI)||(b.bpEnabled!==undefined&&b.bpEnabled!==(r.bpEnabled!==false));if(b.mapId!==undefined)r.mapId=b.mapId;if(b.fillAI!==undefined)r.fillAI=b.fillAI;if(b.bpEnabled!==undefined)r.bpEnabled=b.bpEnabled;if(b.dev!==undefined){r.dev=b.dev;if(r.match){r.match.c.devSandbox=b.dev;if(!b.dev)for(const q of r.match.players){q.devGod101=false;q.devNoCd101=false;q.devMana101=false;}}}if(changed)for(const q of r.players)q.ready=false;}
    else if(action==='start'){if(r.host!==p.id)throw Error('只有房主可以开始');if(r.match||r.phase==='draft')throw Error('对局或 BP 已经开始');if(r.players.some(p=>!p.ready))throw Error('请等待所有玩家准备');if(r.fillAI===false&&r.dev!==true&&(!r.players.some(q=>q.team==='A')||!r.players.some(q=>q.team==='E')))throw Error('不补齐 AI 时，双方至少各需一名玩家');validateLobby149s(r,r.players);if(r.bpEnabled!==false&&!(r.dev===true&&b.skipBP===true))beginDraft149s(r);else startMatchDraft149s(r,r.players);}
-   else if(action==='draft149s'){if(r.phase!=='draft'||!r.draft149s)throw Error('当前没有进行中的 BP');if(b.draftId!==r.draft149s.snapshot(Date.now()).id)throw Error('BP 场次已更新，请刷新禁选面板');if(b.type==='cancel'){if(r.host!==p.id)throw Error('只有房主可以取消 BP');cancelDraft149s(r);}else{tickDraft149s(r);if(r.phase!=='draft')throw Error('BP 已结束，请进入载入');const state=r.draft149s.snapshot(Date.now());if(b.type==='choose'&&b.revision!==undefined&&b.revision!==state.revision)throw Error('禁选轮次已更新，请重新选择');if(b.type==='choose')r.draft149s.choose(p.id,b.hero,Date.now());else if(b.type==='confirm')r.draft149s.confirm(p.id,b.summons,Date.now());else throw Error('无效的 BP 操作');tickDraft149s(r);}}
+   else if(action==='draft149s'){if(r.phase!=='draft'||!r.draft149s)throw Error('当前没有进行中的 BP');if(b.draftId!==r.draft149s.snapshot(Date.now()).id)throw Error('BP 场次已更新，请刷新禁选面板');if(b.type==='cancel'){if(r.host!==p.id)throw Error('只有房主可以取消 BP');cancelDraft149s(r);}else{tickDraft149s(r);if(r.phase!=='draft')throw Error('BP 已结束，请进入载入');const state=r.draft149s.snapshot(Date.now());if(b.type==='choose'&&b.revision!==undefined&&(!Number.isInteger(b.revision)||b.revision<state.turnRevision||b.revision>state.revision))throw Error('禁选轮次已更新，请重新选择');if(b.type==='choose')r.draft149s.choose(p.id,b.hero,Date.now());else if(b.type==='swap')r.draft149s.swap(p.id,b.swapAction,b.swapTarget,b.revision,Date.now());else if(b.type==='confirm')r.draft149s.confirm(p.id,b.summons,Date.now(),b.revision);else throw Error('无效的 BP 操作');tickDraft149s(r);}}
    else if(action==='loaded'){if(!r.match)throw Error('对局尚未开始');if(![25,70,100].includes(b.progress))throw Error('无效准备阶段');r.loading[p.id]=Math.max(r.loading[p.id]||0,b.progress);if(b.progress===100)r.excluded.delete(p.id);}
    else if(action==='config'){/* 第二个客户端（Unity 等）用它拿地图与数值，不必访问服务器文件系统 */
     const selectedConfig149h=roomConfig149h(r),clientConfig={balance149k:selectedConfig149h.balance149k,balance:selectedConfig149h.balance,heroes:selectedConfig149h.heroes,items:selectedConfig149h.items,shop160:selectedConfig149h.shop160,map:selectedConfig149h.map,solids:selectedConfig149h.solids};

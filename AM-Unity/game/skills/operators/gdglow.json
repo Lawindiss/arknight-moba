@@ -1,0 +1,269 @@
+{
+  "ownerId": "gdglow",
+  "behaviors": [
+    "Goldenglow"
+  ],
+  "shared": {
+    "mechanics1516": {
+      "equipmentConversion": {
+        "category": "源石技艺",
+        "source": "ad",
+        "destination": "ap",
+        "subtractAttack": true
+      },
+      "basic": {
+        "ad": 1,
+        "ap": 0.25,
+        "speed": 50,
+        "minimumFlight": 0.08
+      },
+      "passive": {
+        "hits": 3,
+        "timeout": 4,
+        "base": 30,
+        "perLevel": 3,
+        "ap": 0.35,
+        "pen": 0.07,
+        "penPerLevel": 0.006,
+        "maxPenetration": 0.95
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "gdglowSparks",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "火花四溅",
+      "kind": "self",
+      "desc": "强化下次普攻，命中后0/0.1/0.2秒造成3段源石技艺伤害，每段20/30/40/50/60＋34%攻击力＋15%源石技艺强度，替代常态普攻伤害。首段有效命中减速{{modules.control.slowRatio|percent}}，持续0.5秒。强化保留6秒，不重置普攻计时。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            20,
+            30,
+            40,
+            50,
+            60
+          ],
+          "attackDamageRatio": 0.34,
+          "abilityPowerRatio": 0.15
+        },
+        "timing": {
+          "duration": 6,
+          "cooldowns": [
+            8,
+            7.5,
+            7,
+            6.5,
+            6
+          ]
+        },
+        "control": {
+          "slowRatio": 0.5
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "display": {
+          "anim": "Skill_Start",
+          "color": "#e9a6d5"
+        },
+        "targeting": {
+          "castRange": 0,
+          "radius": 0,
+          "shape": "self"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1516",
+        "part": "q",
+        "values": {
+          "offsets": [
+            0,
+            0.1,
+            0.2
+          ],
+          "slowDuration": 0.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "ap": "damage.abilityPowerRatio",
+          "duration": "timing.duration",
+          "slow": "control.slowRatio",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "gdglowCurrent",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "电流翻涌",
+      "kind": "self",
+      "desc": "进入5秒蓄电状态，获得15%最大生命护盾、30%移速和15%源石技艺强度；每0.5秒对半径{{modules.targeting.radius}}内敌人造成{{modules.damage.baseDamage}}＋7%源石技艺强度的源石技艺伤害。可移动、普攻和施放其他技能。本人击杀非建筑敌人刷新Q并将E续至5秒，不补盾、不叠加属性。状态结束后冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 续时及刷新Q也可由击杀小兵、野怪或符合目标资格的召唤物触发。",
+      "aggro170": "area",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            8,
+            11,
+            14,
+            17,
+            20
+          ],
+          "abilityPowerRatio": 0.07
+        },
+        "timing": {
+          "duration": 5,
+          "cooldowns": [
+            22,
+            21,
+            20,
+            19,
+            18
+          ]
+        },
+        "targeting": {
+          "radius": 6,
+          "castRange": 0,
+          "shape": "self"
+        },
+        "cost": {
+          "manaCost": 65
+        },
+        "display": {
+          "anim": "Skill2_Start",
+          "color": "#f3b5df"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1516",
+        "part": "e",
+        "values": {
+          "tick": 0.5,
+          "shield": 0.15,
+          "move": 0.3,
+          "apBonus": 0.15
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ap": "damage.abilityPowerRatio",
+          "duration": "timing.duration",
+          "radius": "targeting.radius",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "gdglowPurification",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "澄净闪耀",
+      "kind": "self",
+      "desc": "全图标记施放时所有存活敌方干员，无视距离与视野。0.65秒后开始8轮放电、间隔0.5秒，每轮追踪当前标记点，对半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋7%源石技艺强度的源石技艺伤害。同轮重叠范围不重复结算，整次每目标最多眩晕{{modules.control.stunDuration}}秒一次。不会暴露视野外敌人坐标；标记目标阵亡移除，澄闪阵亡结束。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "globalArea",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            12,
+            18,
+            24
+          ],
+          "abilityPowerRatio": 0.07
+        },
+        "timing": {
+          "interval": 0.5,
+          "cooldowns": [
+            100,
+            90,
+            80
+          ]
+        },
+        "targeting": {
+          "radius": 3.5,
+          "castRange": 0,
+          "shape": "self"
+        },
+        "control": {
+          "stunDuration": 1
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "anim": "Skill3_Start",
+          "color": "#f9c8e9"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1516",
+        "part": "r",
+        "values": {
+          "delay": 0.65,
+          "pulses": 8
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ap": "damage.abilityPowerRatio",
+          "interval": "timing.interval",
+          "radius": "targeting.radius",
+          "stun": "control.stunDuration",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "gdglowTalentGdglowPassive1516",
+      "id": "gdglowPassive1516",
+      "name": "精准导流",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。同一非建筑敌人受到本人{{owner.mechanics1516.passive.hits}}次普攻或技能有效伤害后，追加{{owner.mechanics1516.passive.base}}＋{{owner.mechanics1516.passive.perLevel}}×(等级−1)＋35%源石技艺强度的源石技艺伤害；目标独立计数，4秒未受本人直接伤害清空。追加伤害与装备触发不再次计数。初始7%源石技艺抗性穿透，每级＋0.6%，18级17.2%。澄闪购买源石技艺分类装备时，其基础攻击力加成转为等量源石技艺强度，不重复增加攻击力；装备独立被动维持原规则。",
+      "modules": {
+        "references": [
+          "mechanics1516.passive",
+          "mechanics1516.equipmentConversion"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "gdglowTalentGdglowPassive1516"
+    },
+    {
+      "skillId": "gdglowSparks"
+    },
+    {
+      "skillId": "gdglowCurrent"
+    },
+    {
+      "skillId": "gdglowPurification"
+    }
+  ]
+}

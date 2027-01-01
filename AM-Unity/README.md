@@ -175,11 +175,14 @@ Windows 房主进入「联机组队 → 公网房间」，选择 5v5 地图。�
 
 ### 同步对局数据
 
+修改干员技能、天赋或特殊机制时，先看[技能配置和生成流程](game/skills/README.md)与[干员制作 Skill](../.agents/skills/ashlan-operator/SKILL.md)。从仓库根目录执行 `node AM-Unity/tools/build-skills.cjs` 生成对局数据，再运行 `node AM-Unity/tools/build-skills.cjs --check` 核对客户端资源。
+
 下表的 `game/` 指 [AM-Unity/game](game/)。[同步脚本](unity/Assets/Editor/Build/MatchResources.cs) 将结果写入 [Assets/Resources/Match](unity/Assets/Resources/Match/)。这个目录同时存放地图输入和生成文件。
 
 | 要修改的内容 | 编辑的源文件 | 同步生成的文件 |
 | --- | --- | --- |
-| 对局内核 | `game/lan-core.cjs` | `Core.bytes` |
+| 干员技能、天赋和模式覆盖 | `game/skills/operators/*.json` | `game/lan-config.json` 的干员字段、`game/patriot/hero.json`、`Config.bytes` 的干员字段 |
+| 对局内核与技能行为 | `game/lan-core.cjs` 标记区外的逻辑、`game/skills/shared/*.js`、`game/skills/behaviors/*.js` | `game/lan-core.cjs` 的标记区、`Core.bytes` |
 | 规则配置、地图布局与塔体轮廓 | `game/lan-config.json` 和 Match 目录下的 `TwinMoon.json`、`LaneTowers.json`、`TowerFootprints254.json` 中对应的文件 | `Config.bytes` |
 | 禁选逻辑 | `game/lan-server.cjs` 中的禁选代码 | `Draft.bytes` |
 | 地图工作室逻辑 | `game/lan-server.cjs` 中的地图工作室代码 | `Studio.bytes` |

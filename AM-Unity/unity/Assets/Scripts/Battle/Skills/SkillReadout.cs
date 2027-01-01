@@ -80,9 +80,9 @@ namespace AshLan
                     if(i==0 && s.qPhase=="roll")return new FollowUp("翻滚",s.rollRemaining,2);
                     if(i==2 && s.rPhase=="select")return new FollowUp("锁定",s.selectRemaining,10);
                     break;
-                case "skadi" when i==1 && me.skadi210?.eWindowRemaining>0:
+                case "skadi" when i==1 && me.skadi210?.CanContinue==true:
                     var wave=me.skadi210;
-                    return new FollowUp(wave.eStage==1?"二段":"三段",wave.eWindowRemaining,1.5f);
+                    return new FollowUp(wave.NextStageLabel,wave.eWindowRemaining,wave.WindowDuration);
                 case "chongyue" when i==3 && me.op250?.activeE>0:
                     return new FollowUp("收势",me.op250.activeE,4);
                 case "crownslayer" when me.op250!=null:

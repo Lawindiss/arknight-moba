@@ -1,0 +1,257 @@
+{
+  "ownerId": "haruka",
+  "behaviors": [
+    "BagpipeAndHaruka"
+  ],
+  "shared": {
+    "mechanics149y": {
+      "bubble": {
+        "interval": 12,
+        "perPassive": 0.6,
+        "radius": 14,
+        "duration": 5,
+        "reduction": 0.7,
+        "heal": 35,
+        "healPer": 3,
+        "ap": 0.25
+      },
+      "basic": {
+        "ap": 0.3,
+        "speed": 40,
+        "minimumFlight": 0.08
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "harukaFeather",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "夜啼彩羽",
+      "kind": "target",
+      "desc": "指定16范围内的友方干员获得浮泡和30%移速，持续{{modules.timing.duration}}秒。未指定友方目标时优先自身；将鼠标移到友方干员身上后按Q即可保护对方。浮泡吸收一次伤害后回复55/75/95/115/135 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度生命。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "allyTarget",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            10,
+            9.5,
+            9,
+            8.5,
+            8
+          ],
+          "duration": 1.5
+        },
+        "targeting": {
+          "castRange": 16,
+          "shape": "target",
+          "self": false
+        },
+        "damage": {
+          "abilityPowerRatio": 0.35
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#89f3dd"
+        },
+        "cost": {
+          "manaCost": 45
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149y",
+        "part": "q",
+        "values": {
+          "move": 0.3,
+          "heal": [
+            55,
+            75,
+            95,
+            115,
+            135
+          ],
+          "allyPickRadius": 3
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "range": "targeting.castRange",
+          "duration": "timing.duration",
+          "ap": "damage.abilityPowerRatio"
+        }
+      }
+    },
+    {
+      "skillId": "harukaBubble",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "幽隙栖萤",
+      "kind": "circle",
+      "desc": "在20范围内放置一枚持续{{modules.timing.duration}}秒的泡泡，0.2秒后生效。首位敌人接触2.4半径后引爆，仅对接触者造成{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害和0.5秒击飞，随后消失；首领承伤但免疫击飞。储存3次，每16/15/14/13/12秒恢复1次，两次放置间隔0.35秒，同时最多3枚。法力{{modules.cost.manaCost}}。 接触判定另有1单位容差，敌人中心距泡泡不超过3.4时可触发。",
+      "aggro170": "trap",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "duration": 12
+        },
+        "cost": {
+          "charges": 3,
+          "manaCost": 50
+        },
+        "targeting": {
+          "castRange": 20,
+          "radius": 2.4,
+          "shape": "circle",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            70,
+            100,
+            130,
+            160,
+            190
+          ],
+          "attackDamageRatio": 0.55,
+          "abilityPowerRatio": 0.65
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#8bcffa"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149y",
+        "part": "e",
+        "values": {
+          "recast": 0.35,
+          "arm": 0.2,
+          "air": 0.5,
+          "hitPadding": 1,
+          "maxActive": 3
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "radius": "radius"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "charges": "cost.charges",
+          "range": "targeting.castRange",
+          "radius": "targeting.radius",
+          "duration": "timing.duration",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "ap": "damage.abilityPowerRatio"
+        }
+      }
+    },
+    {
+      "skillId": "harukaWave",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "夏末游鳞",
+      "kind": "line",
+      "desc": "施法0.4秒后向指定方向涌出长30、宽{{modules.targeting.width}}的浪花，速度32，对经过的所有敌人分别造成{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害及1秒击飞，并给经过的所有友方干员施加浮泡。每个单位每次浪花只生效一次。施法中死亡或眩晕会打断；首领免疫击飞，建筑不受影响。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 沿线命中判定另有1单位容差。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            70,
+            60,
+            50
+          ],
+          "windup": 0.4
+        },
+        "targeting": {
+          "castRange": 30,
+          "width": 6,
+          "speed": 32,
+          "shape": "line",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            150,
+            250,
+            350
+          ],
+          "attackDamageRatio": 0.6,
+          "abilityPowerRatio": 0.9
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#91eee7"
+        },
+        "cost": {
+          "manaCost": 100
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149y",
+        "part": "r",
+        "values": {
+          "air": 1,
+          "hitPadding": 1
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "windup": "timing.windup",
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "speed": "targeting.speed",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "ap": "damage.abilityPowerRatio"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "harukaTalentHaruka149y",
+      "id": "haruka149y",
+      "name": "浮光泡影",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。每{{owner.mechanics149y.bubble.interval}}秒给自身及{{owner.mechanics149y.bubble.radius}}范围内一名尚无浮泡的友方干员施加浮泡，优先生命比例最低者；每级被动强化减少0.6秒间隔。浮泡持续5秒，每名干员最多1层，下一次敌方有效伤害降低70%，然后破裂并回复35 +3×（等级−1） +25%源石技艺强度的生命。再次施加只刷新，不叠层；自然到期不回血，致死伤害不复活。 开局首个战斗更新即触发首次施泡；70%减伤也作用于真实伤害。",
+      "modules": {
+        "references": [
+          "mechanics149y.bubble"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "harukaTalentHaruka149y"
+    },
+    {
+      "skillId": "harukaFeather"
+    },
+    {
+      "skillId": "harukaBubble"
+    },
+    {
+      "skillId": "harukaWave"
+    }
+  ]
+}

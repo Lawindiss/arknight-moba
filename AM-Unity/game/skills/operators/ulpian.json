@@ -1,0 +1,199 @@
+{
+  "ownerId": "ulpian",
+  "behaviors": [
+    "StandardCasts",
+    "ThresholdHeal",
+    "LegacyTalents"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "ulpianAnchorThrow",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_1_Begin",
+      "kind": "proj",
+      "desc": "向前方 {{entry.range}} 距离的直线造成 {{entry.lineBase}} + {{entry.lineAdRatio|percent}} 当前攻击力的物理伤害（仅攻击力项随技能等级成长）。命中线附近的可见敌人受到 {{entry.markDuration}} 秒标记，普通伤害提高 25%；每个标记使 R 剩余冷却减少 {{entry.anchorRefund}} 秒。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldown": 8,
+          "markDuration": 5,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 50
+        },
+        "damage": {
+          "baseDamage": 60,
+          "attackDamageRatio": 1,
+          "ratioGrowth": 0.12
+        },
+        "display": {
+          "color": "#4fb0ff",
+          "animEnd": 1,
+          "animScale": 1.35
+        },
+        "targeting": {
+          "castRange": 18,
+          "shape": "circle",
+          "aoe": 4.5,
+          "width": 3.6
+        },
+        "special": {
+          "anchorRefund": 2,
+          "lineAdRatio": 1.3,
+          "lineBase": 90,
+          "markDistance": 2.7
+        },
+        "modifiers": {
+          "damageTakenMultiplier": 1.25
+        }
+      },
+      "engineKeys": {
+        "baseDamage": "base",
+        "attackDamageRatio": "ad"
+      },
+      "effects": [
+        "anchorLine"
+      ]
+    },
+    {
+      "skillId": "ulpianEmpoweredAttack",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_2_Begin",
+      "kind": "buff",
+      "desc": "持续{{modules.timing.duration}}秒，强化接下来3次普通攻击至140%攻击力；每次有效命中非建筑主目标回复10%最大生命。E被动：命中结算前自身生命低于50%时，该次强化普攻的恢复量额外提高20%（回复12%最大生命），不增加其他治疗。强化倍率和回复比例各级相同。冷却18秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldown": 18,
+          "cooldownReductionPerRank": 0.05,
+          "duration": 5
+        },
+        "cost": {
+          "manaCost": 75
+        },
+        "damage": {
+          "baseDamage": 0,
+          "ad": 0,
+          "attackDamageRatio": 1.4
+        },
+        "display": {
+          "color": "#5ad46a",
+          "animEnd": 0.17,
+          "animScale": 1
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self"
+        },
+        "sustain": {
+          "healMaxHealthRatio": 0.1,
+          "lowHealthRatio": 0.5
+        },
+        "special": {
+          "lowHealthHealMultiplier": 1.2
+        },
+        "stacks": {
+          "attackCount": 3
+        }
+      },
+      "engineKeys": {
+        "baseDamage": "base"
+      },
+      "effects": [
+        "chargedAttacks"
+      ]
+    },
+    {
+      "skillId": "ulpianAnchorReturn",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill_3_Begin",
+      "kind": "anchor",
+      "desc": "向前方最多 21.6 距离抛锚，造成 90 + {{modules.damage.attackDamageRatio|percent}} 当前攻击力的物理伤害（仅攻击力项随等级成长）。3 秒内再次按 R 瞬移到锚点，对半径 6.3 内敌人造成 260% 当前攻击力物理伤害；二段不额外耗蓝，随后进入冷却。冷却 32 秒，法力 {{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldown": 32,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "damage": {
+          "baseDamage": 90,
+          "attackDamageRatio": 1.2,
+          "ratioGrowth": 0.22
+        },
+        "display": {
+          "color": "#ffb14e",
+          "animEnd": 0.72,
+          "animScale": 1.3
+        },
+        "targeting": {
+          "castRange": 21.6,
+          "shape": "line",
+          "width": 4.5,
+          "returnRadius": 6.3
+        },
+        "special": {
+          "returnAdRatio": 2.6
+        },
+        "movement": {
+          "returnWindow": 3
+        }
+      },
+      "engineKeys": {
+        "baseDamage": "base",
+        "attackDamageRatio": "ad"
+      },
+      "effects": [
+        "placeAnchor"
+      ]
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "ulpianTalentAbyssal",
+      "id": "abyssal",
+      "name": "本性的坚守",
+      "desc": "基础天赋 · 1 级自动生效。受到实际生命伤害后，恢复 {{entry.healMaxHealthRatio|percent}} 最大生命值；受击前生命低于 {{entry.healthThreshold|percent}} 时回复提高至 {{entry.lowHealthMultiplier}} 倍。每 {{entry.internalCooldown}} 秒最多触发一次，不能抵消致命伤害。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "timing": {
+          "internalCooldown": 0.5
+        },
+        "special": {
+          "healthThreshold": 0.5,
+          "lowHealthMultiplier": 1.6,
+          "minHeal": 1
+        },
+        "sustain": {
+          "healMaxHealthRatio": 0.013
+        }
+      }
+    },
+    {
+      "talentId": "ulpianTalentLineage",
+      "id": "lineage",
+      "name": "血脉的哺养",
+      "desc": "基础属性已包含 +13 攻击力、+{{owner.base.haste}} 技能急速、+90 生命值；1 级自动生效，基础急速只计一次。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "references": [
+          "base.ad",
+          "base.haste",
+          "base.hp"
+        ]
+      }
+    }
+  ]
+}

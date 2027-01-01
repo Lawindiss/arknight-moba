@@ -1,0 +1,283 @@
+{
+  "ownerId": "cqbw",
+  "behaviors": [
+    "Cqbw"
+  ],
+  "shared": {
+    "mechanics1514": {
+      "passive": {
+        "movePerStack": 0.15,
+        "maxStacks": 3,
+        "duration": 3,
+        "stunnedDamageBonus": 0.25,
+        "moveCap": 28
+      },
+      "basic": {
+        "speed": 45,
+        "minimumFlight": 0.08
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "cqbwRedKing",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "红桃K",
+      "kind": "line",
+      "desc": "向指定方向投掷炸弹，首个敌人或落点处爆炸，造成{{modules.damage.baseDamage}}＋95%攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。出手瞬间向后退3.5距离，遇墙停止。最多储存2次，串行充能{{modules.timing.cooldowns}}秒；两次施放至少间隔0.35秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            60,
+            95,
+            130,
+            165,
+            200
+          ],
+          "attackDamageRatio": 0.95
+        },
+        "targeting": {
+          "castRange": 18,
+          "radius": 4,
+          "speed": 40,
+          "width": 2.5,
+          "shape": "line"
+        },
+        "timing": {
+          "recharge": [
+            12,
+            11,
+            10,
+            9,
+            8
+          ],
+          "cooldowns": [
+            12,
+            11,
+            10,
+            9,
+            8
+          ]
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "control": {
+          "stunDuration": 0.85
+        },
+        "display": {
+          "anim": "Skill_1",
+          "color": "#faac4b"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1514",
+        "part": "q",
+        "values": {
+          "recoil": 3.5,
+          "maxCharges": 2,
+          "castInterval": 0.35,
+          "collisionRadius": 1.25
+        },
+        "links": {
+          "range": "range",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "range": "targeting.castRange",
+          "radius": "targeting.radius",
+          "recharge": "timing.recharge",
+          "mana": "cost.manaCost",
+          "stun": "control.stunDuration",
+          "speed": "targeting.speed"
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "cqbwSurpriseBox",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "惊吓盒子",
+      "kind": "circle",
+      "desc": "投掷一枚惊吓盒子，0.35秒后落地隐身。敌人接触或落地3秒后爆炸，造成{{modules.damage.baseDamage}}＋100%攻击力物理伤害，减速{{modules.control.slowRatio|percent}}持续2秒。可对建筑造成50%伤害，并遵守建筑防护；建筑不会触发接触爆炸。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "trap",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            60,
+            90,
+            120,
+            150,
+            180
+          ],
+          "attackDamageRatio": 1
+        },
+        "targeting": {
+          "castRange": 18,
+          "radius": 4.5,
+          "shape": "circle"
+        },
+        "timing": {
+          "duration": 3,
+          "cooldowns": [
+            10,
+            9.5,
+            9,
+            8.5,
+            8
+          ]
+        },
+        "cost": {
+          "manaCost": 50
+        },
+        "control": {
+          "slowRatio": 0.5
+        },
+        "display": {
+          "anim": "Skill_2",
+          "color": "#eb765a"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1514",
+        "part": "e",
+        "values": {
+          "triggerRadius": 1.8,
+          "landingDelay": 0.35,
+          "slowDuration": 2,
+          "buildingMultiplier": 0.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "cooldowns": "cd",
+          "range": "range",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "range": "targeting.castRange",
+          "radius": "targeting.radius",
+          "duration": "timing.duration",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost",
+          "slow": "control.slowRatio"
+        }
+      }
+    },
+    {
+      "skillId": "cqbwClusterBomb",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "D12",
+      "kind": "cone",
+      "desc": "朝扇形方向投出3枚炸弹，每枚造成{{modules.damage.baseDamage}}＋75%攻击力物理伤害。飞行碰到敌人时附着1秒，再于携带者位置爆炸并眩晕{{modules.control.stunDuration}}秒；未碰到敌人则在尽头空爆，不眩晕。三枚伤害可叠加，眩晕刷新而不累加。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            120,
+            190,
+            260
+          ],
+          "attackDamageRatio": 0.75
+        },
+        "targeting": {
+          "castRange": 25,
+          "radius": 4.5,
+          "speed": 35,
+          "angleRadians": 0.6283185307179586,
+          "shape": "cone"
+        },
+        "control": {
+          "stunDuration": 1
+        },
+        "timing": {
+          "cooldowns": [
+            65,
+            55,
+            45
+          ]
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "anim": "Skill_3",
+          "color": "#f34c47"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1514",
+        "part": "r",
+        "values": {
+          "angles": [
+            -18,
+            0,
+            18
+          ],
+          "attachDelay": 1,
+          "collisionRadius": 1.25
+        },
+        "links": {
+          "cd": "cd.0",
+          "cooldowns": "cd",
+          "range": "range",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "range": "targeting.castRange",
+          "radius": "targeting.radius",
+          "stun": "control.stunDuration",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost",
+          "speed": "targeting.speed"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "cqbwTalentCqbwPassive1514",
+      "id": "cqbwPassive1514",
+      "name": "落井下石",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。每次成功释放技能获得{{owner.mechanics1514.passive.movePerStack|percent}}移速，最多{{owner.mechanics1514.passive.maxStacks}}层，持续{{owner.mechanics1514.passive.duration}}秒；再次施法刷新全部层数的持续时间。对已处于眩晕中的敌人，W的普攻与技能直接伤害提高25%，不提高装备附伤。移速遵守全局上限。 Q/E/R读取本批伤害结算前的眩晕状态；同批爆炸新施加的眩晕不会提高本批其余炸弹伤害。",
+      "modules": {
+        "references": [
+          "mechanics1514.passive"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "cqbwTalentCqbwPassive1514"
+    },
+    {
+      "skillId": "cqbwRedKing"
+    },
+    {
+      "skillId": "cqbwSurpriseBox"
+    },
+    {
+      "skillId": "cqbwClusterBomb"
+    }
+  ]
+}

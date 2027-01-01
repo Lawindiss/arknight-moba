@@ -1,0 +1,342 @@
+{
+  "ownerId": "swire2",
+  "behaviors": [
+    "Swire",
+    "SariaAndSwire"
+  ],
+  "shared": {
+    "mechanics158": {
+      "coins": {
+        "max": 10,
+        "initial": 3,
+        "interval": 10,
+        "intervalReductionPerPassiveRank": 0.6,
+        "heroTakedownReward": 1,
+        "minionLastHitReward": 1,
+        "monsterLastHitReward": 1,
+        "rules": [
+          "同一次干员击杀只结算一次金币，击杀与助攻不重复；沿用当前游戏助攻归属。",
+          "野怪、小兵必须由本人或归属于本人的有效伤害补刀；不因靠近死亡单位获得金币。",
+          "无赏金召唤物、陷阱、建筑不提供金币；同一单位死亡不得重复计数。",
+          "满 10 枚不储存额外自动产币进度；阵亡暂停自然产币，保留已有金币与未完成进度；复活不额外赠送 3 枚。",
+          "R 开启后新获得的金币存入独立金币条，不延长本次 R。"
+        ],
+        "minimumInterval": 1
+      },
+      "revive": {
+        "baseTeamCost": 30,
+        "costIncrease": 10,
+        "increaseEverySeconds": 300,
+        "maxTeamCost": 90,
+        "formula": "min(90, 30 + 10 * floor(matchTimeSeconds / 300))",
+        "restoredMaxHpFraction": 1,
+        "chargesPerLife": 1,
+        "rules": [
+          "每次部署解释为开局出生或真正阵亡后的正常复活；回城、泉水恢复、被动回满血、断线重连均不重置次数。",
+          "护盾和减伤等结算后仍将致死时，由离线战斗核心或联机房主原子检查并扣除当前可用团队费用；不足时正常阵亡。",
+          "团队费用恰好等于当前需求也能触发；不挪用已扣除的强化兵线预订费用，不撤销预订。",
+          "先将本条命标记为已触发，再回复到最大生命，避免同帧重复触发；本次不进入死亡流程，不给敌方击杀与助攻收益。",
+          "不额外附加无敌或清除控制；明确显示当前消耗、可触发／费用不足／本条命已使用。",
+          "AI 使用同样规则；仍持有被动次数时，AI 预订强化兵线建议预留当前复活费用，真人仍可自主消费。"
+        ]
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "swire2Generosity",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "仗义疏财",
+      "kind": "target",
+      "desc": "消耗1枚金币，治疗14范围内一名友方干员65/90/115/140/165 +40%源石技艺强度 +目标最大生命3%。可指向友方；直接释放优先自己，自己满血时选择范围内生命百分比最低的受伤队友。没有有效目标不扣费、不进入冷却。冷却{{modules.timing.cooldowns}}秒，不耗蓝。",
+      "aggro170": "allyTarget",
+      "modules": {
+        "targeting": {
+          "castRange": 14,
+          "shape": "target",
+          "self": false
+        },
+        "timing": {
+          "cooldowns": [
+            8,
+            7.5,
+            7,
+            6.5,
+            6
+          ]
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#ddb75e"
+        },
+        "cost": {
+          "manaCost": 0
+        }
+      },
+      "mechanism": {
+        "table": "mechanics158",
+        "part": "q",
+        "values": {
+          "name": "仗义疏财",
+          "coinCost": 1,
+          "healBase": [
+            65,
+            90,
+            115,
+            140,
+            165
+          ],
+          "healAp": 0.4,
+          "healTargetMaxHp": 0.03,
+          "castTime": 0.15,
+          "rules": [
+            "明确指向范围内的存活友方干员时治疗该目标；PC 悬停／点选、手机拖动均可选友方。",
+            "无明确目标时，自身受伤则治疗自身；自身满血则选择范围内生命百分比最低的受伤友方干员；同百分比优先最近者，再按稳定 ID。",
+            "无有效受伤目标、目标超出范围或金币不足时不消耗金币、不进入冷却。",
+            "仅治疗干员，包括自己；不治疗小兵、建筑或召唤物。正常治疗接受现有治疗加成与重伤规则。"
+          ],
+          "allyPickRadius": 2.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "swire2Champagne",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "见面礼",
+      "kind": "circle",
+      "desc": "在18范围内放置香槟，0.6秒后布防，持续{{modules.timing.duration}}秒。无金币也可放1瓶；自动消耗至多4枚金币，每枚向四方向各增加1瓶，最多17瓶，瓶间距3.5。完整四瓶组遇墙或越界时不生成、不扣对应金币。敌人进入1.8范围引爆，对2.76半径造成70/100/130/160/190 +35%源石技艺强度源石技艺伤害，减速{{modules.control.slowRatio|percent}}持续1秒。同目标1秒内同次布阵后续爆炸按35%伤害，不自动连锁。最多2组；冷却{{modules.timing.cooldowns}}秒，不耗蓝。 爆炸半径 {{entry.radius}}（提高 15%），触发距离不变。",
+      "aggro170": "trap",
+      "modules": {
+        "targeting": {
+          "castRange": 18,
+          "shape": "circle",
+          "self": false
+        },
+        "timing": {
+          "cooldowns": [
+            18,
+            17,
+            16,
+            15,
+            14
+          ],
+          "duration": 25
+        },
+        "control": {
+          "slowRatio": 0.3
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#ddb75e"
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "placement": {
+          "initial": [
+            [
+              0,
+              0
+            ]
+          ],
+          "group": [
+            [
+              1,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        }
+      },
+      "mechanism": {
+        "table": "mechanics158",
+        "part": "e",
+        "values": {
+          "name": "见面礼",
+          "maxCoinCost": 4,
+          "maxBottlesPerCast": 17,
+          "axisSpacing": 3.5,
+          "armTime": 0.6,
+          "triggerRadius": 1.8,
+          "blastRadius": 2.76,
+          "damageType": "magic",
+          "damageBase": [
+            70,
+            100,
+            130,
+            160,
+            190
+          ],
+          "damageAp": 0.35,
+          "slowDuration": 1,
+          "overlapWindow": 1,
+          "overlapDamageMultiplier": 0.35,
+          "maxActiveGroups": 2,
+          "rules": [
+            "没有金币仍可放置中心 1 瓶；成功释放时自动消耗至多 4 枚。",
+            "按中心瓶向地图四个固定方向延伸；第 k 枚金币增加偏移 (±3.5k,0)、(0,±3.5k) 的 4 瓶。0/1/2/3/4 枚分别为 1/5/9/13/17 瓶。",
+            "每四瓶作为完整一组检查地形；某组任一落点无效时，该组及更外层不生成，也不扣对应金币。中心无效则整次取消，不消耗资源或冷却；施法预览显示实际数量。",
+            "对敌方干员、小兵、野怪和有赏金召唤物生效；敌人触发后，对爆炸半径内合法敌人造成伤害。建筑不触发，也不受伤害。",
+            "每瓶仅爆炸一次；不会因为另一瓶爆炸自动产生连锁引爆。",
+            "同一目标 1 秒内受到同次 E 的第一瓶爆炸为全额，后续爆炸按 35% 伤害；窗口结束后的命中重新按全额计算。此为待确认的重叠伤害限制。",
+            "减速强度不叠加，只刷新 1 秒持续时间；不覆盖更强的减速。",
+            "每人同时最多保留 2 组布阵，放置第 3 组时移除最早一组；阵亡移除本人所有香槟。",
+            "香槟静置只展示本体与简洁范围反馈；爆炸时再播放原版粒子，避免 17 瓶同时常驻高亮粒子。"
+          ]
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "radius": "blastRadius"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "cd": "timing.cooldowns",
+          "duration": "timing.duration",
+          "slow": "control.slowRatio",
+          "pattern": "placement"
+        },
+        "computed": {
+          "baseBottles": {
+            "op": "count",
+            "from": "pattern.initial"
+          },
+          "bottlesPerCoin": {
+            "op": "count",
+            "from": "pattern.group"
+          }
+        }
+      }
+    },
+    {
+      "skillId": "swire2CoinVolley",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "千金一掷",
+      "kind": "line",
+      "desc": "至少1枚金币，消耗当前全部金币。0.2秒后开始向指定方向每0.2秒投出1枚，射程{{modules.targeting.castRange}}，每枚命中首个敌人造成35/50/65 +20%攻击力 +25%源石技艺强度源石技艺伤害，击退0.96并眩晕{{modules.control.stunDuration}}秒。投币期间无敌、免控，不能移动、普攻或施放其他技能；1/10枚对应0.3/2.1秒。新获得金币不追加投掷；首领免疫控制，建筑不受伤害。冷却{{modules.timing.cooldowns}}秒，不耗蓝。 每枚金币击退 0.96（提高 20%），眩晕仍为 0.2 秒。",
+      "aggro170": "direction",
+      "modules": {
+        "targeting": {
+          "castRange": 24,
+          "shape": "line",
+          "self": false,
+          "width": 1.3
+        },
+        "timing": {
+          "windup": 0.2,
+          "cooldowns": [
+            65,
+            55,
+            45
+          ]
+        },
+        "control": {
+          "stunDuration": 0.2
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#ddb75e"
+        },
+        "cost": {
+          "manaCost": 0
+        }
+      },
+      "mechanism": {
+        "table": "mechanics158",
+        "part": "r",
+        "values": {
+          "name": "千金一掷",
+          "minimumCoins": 1,
+          "consumeAllCoinsOnCast": true,
+          "projectileWidth": 1.3,
+          "projectileSpeed": 55,
+          "coinInterval": 0.2,
+          "recovery": 0.1,
+          "damageType": "magic",
+          "perCoinBase": [
+            35,
+            50,
+            65
+          ],
+          "perCoinAd": 0.2,
+          "perCoinAp": 0.25,
+          "knockback": 0.96,
+          "rules": [
+            "施法时锁定金币数量与方向，每枚金币是独立可辨识弹体，命中首个合法敌人后消失；未命中不退金币。",
+            "金币不足 1 枚不能释放；不要求范围内已有敌人，允许预判空放。",
+            "施法过程不能移动、普攻、再放 Q/E 或携带技能；建议无敌并免疫控制，避免已经扣除金币却被中断。免控为待确认的补充规则。",
+            "无敌从施法开始至最后一枚发射后的 0.1 秒结束；第一枚在 0.2 秒时发射，之后每 0.2 秒一枚。1 枚为 0.3 秒，10 枚为 2.1 秒，不等待弹体飞行结束。",
+            "新获得的金币不会增加正在投掷的数量或延长无敌；死亡、切局、回放清理时强制解除动作与无敌标记。",
+            "击退遇墙停止，不把敌人推入墙内；每枚造成 0.2 秒眩晕，同目标连续命中刷新结束时间，不把控制秒数相加。首领按现有规则免疫位移和控制，但正常承伤。",
+            "不伤害建筑；香槟与金币使用各自独立命中记录，联机只由房主裁定伤害和控制。"
+          ]
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "windup": "timing.windup",
+          "cd": "timing.cooldowns",
+          "stun": "control.stunDuration"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "swire2TalentSwire158",
+      "id": "swire158",
+      "name": "破财消灾",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。初始{{owner.mechanics158.coins.initial}}枚独立金币，上限{{owner.mechanics158.coins.max}}枚；存活时每{{owner.mechanics158.coins.interval}}秒获得1枚，每级被动强化缩短0.6秒。参与击杀干员、亲自补刀小兵或野怪获得1枚，同一击杀只计一次，无赏金召唤物不产币。阵亡保留金币并暂停自然产币。受到致命伤害时，若团队当前可用费用足够，消耗30费并恢复全部生命，每5分钟消耗增加10费，最高90费。每条命仅一次，正常复活重置；回城和重连不重置，不额外无敌或解除控制。",
+      "modules": {
+        "references": [
+          "mechanics158.coins",
+          "mechanics158.revive"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "swire2TalentSwire158"
+    },
+    {
+      "skillId": "swire2Generosity"
+    },
+    {
+      "skillId": "swire2Champagne"
+    },
+    {
+      "skillId": "swire2CoinVolley"
+    }
+  ]
+}

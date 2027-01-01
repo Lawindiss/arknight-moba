@@ -1,0 +1,363 @@
+{
+  "ownerId": "mon3tr",
+  "behaviors": [
+    "Mon3tr",
+    "Mon3trShield"
+  ],
+  "shared": {
+    "mechanics170": {
+      "energy": 100,
+      "medicalRange": 11.5,
+      "meltdownRange": 4.5,
+      "jumpRange": 7,
+      "bodyRange": 11,
+      "bodyHP": 0.45,
+      "bodyDecay": 50,
+      "auraRange": 7,
+      "qRange": 13,
+      "biteRange": 5,
+      "overloadRange": 5.1,
+      "dashRange": 7,
+      "forms": [
+        "medical",
+        "meltdown"
+      ],
+      "distanceScale": 50,
+      "recallRefund": 0.8
+    },
+    "basicProjectile": {
+      "minFlightTime": 0.08,
+      "projectileSpeed": 55
+    }
+  },
+  "skills": [
+    {
+      "skillId": "mon3trOverload",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q · 超压链接 / 撕裂协议",
+      "name": "超压链接 / 撕裂协议",
+      "desc": "医疗·超压链接：治疗60/95/130/165/200+1.5%额外生命+40%AP，治疗链共4名友方单位，同一单位每0.2秒至多一次；还可跳至最多3名敌人，造成50/80/110/140/170+30%AP技艺伤害及15%减速1秒。射程{{modules.targeting.castRange}}，冷却{{modules.timing.cooldowns}}秒，无蓝耗。熔毁·撕裂协议：消耗15能量，射程5，前方扇形造成70/110/150/190/230+60%额外AD+40%AP真实伤害，中心额外20%。每次命中获得1层熔毁印记，持续5秒；3层后变为过载撕裂，消耗全部印记，周围5.1范围造成1.5倍伤害并击飞0.75秒。冷却6/5.5/5/4.5/4秒。",
+      "kind": "circle",
+      "aggro170": "allyTarget",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            8,
+            7,
+            6,
+            5,
+            4
+          ],
+          "markDuration": 5
+        },
+        "cost": {
+          "manaCost": 0,
+          "energyCost": 15
+        },
+        "targeting": {
+          "castRange": 13,
+          "width": 2,
+          "radius": 1.5,
+          "self": false,
+          "shape": "circle",
+          "maxHealTargets": 4
+        },
+        "damage": {
+          "attackDamageRatio": 1,
+          "baseDamage": 0,
+          "damageApRatio": 0.3
+        },
+        "special": {
+          "healBase": [
+            60,
+            95,
+            130,
+            165,
+            200
+          ],
+          "healBonusHealthRatio": 0.015,
+          "healApRatio": 0.4,
+          "maxDamageTargets": 3,
+          "damage": [
+            50,
+            80,
+            110,
+            140,
+            170
+          ],
+          "meltdownCooldowns": [
+            6,
+            5.5,
+            5,
+            4.5,
+            4
+          ],
+          "biteDamage": [
+            70,
+            110,
+            150,
+            190,
+            230
+          ],
+          "biteBonusAdRatio": 0.6,
+          "biteApRatio": 0.4,
+          "biteAngle": 120,
+          "centerAngle": 40,
+          "centerMultiplier": 1.2,
+          "overloadMultiplier": 1.5
+        },
+        "sustain": {
+          "healInterval": 0.2
+        },
+        "modifiers": {
+          "attackSpeedRatio": 0.42
+        },
+        "control": {
+          "slowRatio": 0.15,
+          "slowDuration": 1,
+          "airborneDuration": 0.75
+        },
+        "stacks": {
+          "maxStacks": 3
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "ad",
+        "baseDamage": "dmg"
+      }
+    },
+    {
+      "skillId": "mon3trReconstruction",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E · 重构体部署 / 协同跃迁",
+      "name": "重构体部署 / 协同跃迁",
+      "desc": "医疗·重构体部署：在距离11内部署重构体；再次施放收回，返还80%部署冷却。在场时自身获得8/12/16/20/24双抗，每秒回复0.4%额外生命+5%AP，攻击力加成为8/10/12/14/16%，与附近加成取同一份。冷却{{modules.timing.cooldowns}}秒，无蓝耗。熔毁·协同跃迁：消耗20能量，向指定方向扑击7单位，路径造成80/120/160/200/240+60%AP真实伤害，减速30/35/40/45/50%1.5秒，获得0.5游戏移速2秒。储存2次，逐次充能12/11/10/9/8秒，参与击杀刷新1次。",
+      "kind": "circle",
+      "aggro170": "summon",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            18,
+            17,
+            16,
+            15,
+            14
+          ]
+        },
+        "cost": {
+          "manaCost": 0,
+          "energyCost": 20,
+          "charges": 2
+        },
+        "targeting": {
+          "castRange": 11,
+          "width": 3,
+          "radius": 1.5,
+          "self": false,
+          "shape": "circle"
+        },
+        "damage": {
+          "attackDamageRatio": 1,
+          "baseDamage": 0
+        },
+        "special": {
+          "resistBonus": [
+            8,
+            12,
+            16,
+            20,
+            24
+          ],
+          "attackBonusPerRank": 0.02,
+          "regenBonusHealthRatio": 0.004,
+          "regenApRatio": 0.05,
+          "regenInterval": 1,
+          "vision": 12,
+          "meltdownCooldowns": [
+            12,
+            11,
+            10,
+            9,
+            8
+          ],
+          "takedownCharges": 1,
+          "dashDamage": [
+            80,
+            120,
+            160,
+            200,
+            240
+          ],
+          "dashApRatio": 0.6
+        },
+        "modifiers": {
+          "attackBonus": 0.08,
+          "moveSpeedFlat": 0.5,
+          "moveDuration": 2
+        },
+        "control": {
+          "slowRatio": 0.3,
+          "slowPerRank": 0.05,
+          "slowDuration": 1.5
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "ad",
+        "baseDamage": "dmg"
+      }
+    },
+    {
+      "skillId": "mon3trProtocol",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R · 协议切换",
+      "name": "协议切换",
+      "desc": "协议切换：冷却{{modules.timing.cooldowns}}秒，切换后至少1秒才能再次切换，无蓝耗。医疗施法获得0.4游戏移速2秒。医疗治疗队友每10点回1能量、治疗自己每15点回1能量；对敌人每10伤害回1、对小兵回0.5。能量大于0可进入熔毁；有重构体则冲向并收回。按100/70–99/40–69/1–39能量获得40/25/15/8%额外生命上限与30/18/12/6%最大生命回血。熔毁普攻距离4.5，普攻、技能与装备物理特效转真实伤害，装备技艺特效保留；伤害吸血英雄25%、非英雄15%、装备特效10%，无内置冷却。每秒损失5%最大生命与8能量；普攻减少基础技能冷却0.5秒；对英雄每10伤害回1.5能量、非英雄回0.5。低于30能量后技能伤害减半，锁定至能量归零。自身流血从5%以上跨至5%时强制返回切换前位置，治疗附近友军80/120/160/200（角色等级1/6/11/16）+3%额外生命+50%AP，刷新Q，并在原重构体位置重新部署满生命、完整持续时间的重构体，获得1秒无敌；能量归零同样退出但无敌免除。敌方致残或致死不触发救命退出。 切换动画期间不可阻挡：进入2/3秒、返回5/6秒，仅转换过程生效。",
+      "kind": "buff",
+      "aggro170": "self",
+      "modules": {
+        "timing": {
+          "duration": 0,
+          "cooldowns": [
+            6,
+            5,
+            4
+          ]
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "targeting": {
+          "castRange": 0,
+          "width": 2,
+          "radius": 2,
+          "self": true,
+          "shape": "selfCircle",
+          "returnRadius": 7
+        },
+        "damage": {
+          "attackDamageRatio": 1,
+          "baseDamage": 0
+        },
+        "special": {
+          "shieldRatio149w": 0,
+          "switchInterval": 1,
+          "enterDuration": 0.6666666666666666,
+          "returnDuration": 0.8333333333333334,
+          "selfHealPerEnergy": 15,
+          "allyHealPerEnergy": 10,
+          "damageEnergyRatio": 0.1,
+          "minionEnergyRatio": 0.05,
+          "energyThresholds": [
+            0,
+            40,
+            70,
+            100
+          ],
+          "maxHealthBonuses": [
+            0.08,
+            0.15,
+            0.25,
+            0.4
+          ],
+          "enterHealRatios": [
+            0.06,
+            0.12,
+            0.18,
+            0.3
+          ],
+          "energyPerSecond": 8,
+          "healthCostPerSecond": 0.05,
+          "lowEnergyThreshold": 30,
+          "lowEnergyMultiplier": 0.5,
+          "cooldownRefund": 0.5,
+          "heroEnergyRatio": 0.15,
+          "unitEnergyRatio": 0.05,
+          "heroLifesteal": 0.25,
+          "unitLifesteal": 0.15,
+          "itemLifesteal": 0.1,
+          "returnHealthThreshold": 0.05,
+          "returnInvulnerability": 1,
+          "returnLevels": [
+            1,
+            6,
+            11,
+            16
+          ],
+          "returnHealBase": [
+            80,
+            120,
+            160,
+            200
+          ],
+          "returnBonusHealthRatio": 0.03,
+          "returnApRatio": 0.5
+        },
+        "modifiers": {
+          "moveSpeedFlat": 0.4,
+          "moveDuration": 2
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "ad",
+        "baseDamage": "dmg"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "mon3trTalentMon3tr170",
+      "id": "mon3tr170",
+      "name": "重构协议",
+      "desc": "重构协议：重构能量初始100、上限100。重构体拥有45%最大生命，每秒损失50生命，提供视野并可被敌方摧毁。附近友军获得8/10/12/14/16%攻击力。治疗向共3名友方单位跳跃，每跳固定减少{{entry.healDecay}}；治疗自己或重构体时整条链不衰减，并获得15%攻速10秒，超压链接触发时为42%。医疗普攻为95%AD+15%AP技艺伤害，减速5%1秒，距离11.5。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "special": {
+          "fx": {},
+          "healDecay": 25,
+          "attackSpeedDuration": 10,
+          "medicalAdRatio": 0.95,
+          "medicalApRatio": 0.15,
+          "medicalSlow": 0.05,
+          "medicalSlowDuration": 1,
+          "minimumFlight": 0.08
+        },
+        "targeting": {
+          "maxHealTargets": 3
+        },
+        "modifiers": {
+          "attackSpeedRatio": 0.15
+        },
+        "projectile": {
+          "projectileSpeed": 55
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "mon3trTalentMon3tr170"
+    },
+    {
+      "skillId": "mon3trOverload"
+    },
+    {
+      "skillId": "mon3trReconstruction"
+    },
+    {
+      "skillId": "mon3trProtocol"
+    }
+  ]
+}

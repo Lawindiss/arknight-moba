@@ -1,0 +1,186 @@
+{
+  "ownerId": "hsguma",
+  "behaviors": [
+    "StandardCasts",
+    "ShieldFang",
+    "LegacyTalents"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "hsgumaShield",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_Begin",
+      "kind": "hsq",
+      "desc": "获得18%最大生命护盾，并使普攻造成{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害，均持续{{modules.timing.duration}}秒。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldown": 12,
+          "cooldownReductionPerRank": 0.05,
+          "duration": 6
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "display": {
+          "color": "#ffd166",
+          "animEnd": 0.5,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "sustain": {
+          "shieldHpRatio": 0.18
+        },
+        "damage": {
+          "attackDamageRatio": 1.5
+        }
+      },
+      "effects": [
+        "timedBuff",
+        "healthShield"
+      ]
+    },
+    {
+      "skillId": "hsgumaGuard",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_Begin",
+      "kind": "hse",
+      "desc": "获得30%非真实伤害减免，持续{{modules.timing.duration}}秒。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "self",
+      "modules": {
+        "timing": {
+          "cooldown": 20,
+          "cooldownReductionPerRank": 0.05,
+          "duration": 10
+        },
+        "cost": {
+          "manaCost": 65
+        },
+        "display": {
+          "color": "#8fd0ff",
+          "animEnd": 0.5,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "sustain": {
+          "damageReduction": 0.3
+        }
+      },
+      "effects": [
+        "timedBuff",
+        "guard"
+      ]
+    },
+    {
+      "skillId": "hsgumaSaw",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill",
+      "kind": "hsr",
+      "desc": "立即对前方半径7.2、90°扇形造成195/237.9/280.8%攻击力物理伤害，随后7秒每{{modules.timing.interval}}秒对自身半径7.2造成40%当前攻击力物理伤害；区域跟随自身移动。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldown": 42,
+          "cooldownReductionPerRank": 0.05,
+          "duration": 7,
+          "interval": 0.5
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "color": "#ff9d5c",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 7.2,
+          "shape": "cone",
+          "angleDegrees": 90,
+          "self": false
+        },
+        "damage": {
+          "coneAdRatio": 1.95,
+          "pulseAdRatio": 0.4,
+          "ratioGrowth": 0.22
+        }
+      },
+      "effects": [
+        "coneStrike",
+        "timedBuff",
+        "startField"
+      ]
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "hsgumaTalentHsArmor",
+      "id": "hs_armor",
+      "name": "战术装甲",
+      "desc": "获得 {{entry.damageReduction|percent}} 伤害抵挡",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "sustain": {
+          "damageReduction": 0.28
+        }
+      }
+    },
+    {
+      "talentId": "hsgumaTalentHsTactic",
+      "id": "hs_tactic",
+      "name": "特种作战策略",
+      "desc": "在场时友方战士/重装防御力 +{{entry.armorBonus|percent}}",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "modifiers": {
+          "armorBonus": 0.06
+        },
+        "special": {
+          "allyIds": [
+            "ulpian",
+            "saria",
+            "hsguma",
+            "surtr",
+            "zuole",
+            "mlynar",
+            "bagpipe",
+            "chen",
+            "mudrock"
+          ]
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "hsgumaTalentHsArmor",
+      "suffix": "\n在场时友方战士/重装防御力 +6%"
+    },
+    {
+      "skillId": "hsgumaShield"
+    },
+    {
+      "skillId": "hsgumaGuard"
+    },
+    {
+      "skillId": "hsgumaSaw"
+    }
+  ]
+}

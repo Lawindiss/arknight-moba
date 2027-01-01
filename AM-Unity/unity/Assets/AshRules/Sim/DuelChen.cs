@@ -51,7 +51,7 @@ namespace AshRules
 
         sealed class ChenRules
         {
-            internal readonly int Max;
+            internal readonly int Max, StacksPerHit;
             internal readonly double Interval, Bonus;
             internal readonly SkillRule[] Spells;
 
@@ -59,6 +59,7 @@ namespace AshRules
             {
                 var passive = hero["mechanics152"]["passive"];
                 Max = (int)passive["max"];
+                StacksPerHit = (int?)passive["stacksPerHit"] ?? 1;
                 Interval = (double)passive["interval"];
                 Bonus = (double)passive["physicalPerStack"];
                 Spells = new[] { new SkillRule(hero, 0, "q"), new SkillRule(hero, 1, "e"), new SkillRule(hero, 2, "r") };
@@ -235,13 +236,13 @@ namespace AshRules
         void SwordOnHit(Actor p, int slot, bool trueDamage)
         {
             if (p.Hero == "chen" && p.Alive && !trueDamage && slot < 2)
-                GainSword(p, slot == 0 ? "q" : slot == 1 ? "e" : "attack");
+                GainSword(p, slot == 0 ? "q" : slot == 1 ? "e" : "attack", chen.StacksPerHit);
         }
 
-        void GainSword(Actor p, string reason)
+        void GainSword(Actor p, string reason, int amount = 1)
         {
-            if (p.Stacks >= chen.Max) return;
-            p.Stacks++;
+            if (p.Stacks >= chen.Max || amount <= 0) return;
+            p.Stacks += Math.Min(chen.Max - p.Stacks, amount);
             if (p.Stacks == chen.Max) p.StackProgress = 0;
             Emit("chen152", p, team: p.Team, action: "sword", reason: reason);
         }

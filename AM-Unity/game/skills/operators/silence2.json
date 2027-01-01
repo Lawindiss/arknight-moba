@@ -1,0 +1,293 @@
+{
+  "ownerId": "silence2",
+  "behaviors": [
+    "Silence",
+    "BeaconDrone"
+  ],
+  "shared": {
+    "mechanics1512": {
+      "aura": {
+        "min": 0.1,
+        "max": 0.22,
+        "low": 0.3,
+        "healThreshold": 0.38,
+        "healLow": 0.04,
+        "healHigh": 0.08,
+        "interval": 0.25,
+        "healMaxLevel": 18
+      },
+      "basic": {
+        "ap": 0.35
+      }
+    },
+    "modeOverrides": {
+      "unity": {
+        "skills": [
+          {
+            "autoHeal": true
+          }
+        ],
+        "textRules": [
+          {
+            "when": "skills.0.autoHeal",
+            "find": "需要普攻指令，空A不恢复、移动时不普攻。",
+            "replace": "站定自动治疗受伤友方干员（含自身），普攻可指定目标，移动时暂停。"
+          }
+        ]
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "silence2Initiative",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "进取之心",
+      "kind": "buff",
+      "desc": "持续{{modules.timing.duration}}秒，攻击力+80，攻击范围扩大4。期间普攻停止伤害敌人，改为治疗范围内一名受伤友方干员，治疗量为当前攻击伤害的70%；优先指定目标，其次生命比例最低者。需要普攻指令，空A不恢复、移动时不普攻。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "support",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "duration": 5
+        },
+        "damage": {
+          "attackDamageRatio": 80
+        },
+        "display": {
+          "anim": "Skill",
+          "color": "#a9e8c8"
+        },
+        "cost": {
+          "manaCost": 45
+        },
+        "targeting": {
+          "castRange": 17,
+          "shape": "self",
+          "self": true
+        },
+        "special": {
+          "autoHeal": false
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "q",
+        "values": {
+          "rangeAdd": 4,
+          "heal": 0.7,
+          "projectileSpeed": 42,
+          "minimumFlight": 0.08,
+          "allyPickRadius": 3,
+          "targetLockDuration": 6
+        },
+        "links": {
+          "cd": "cd.0"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "duration": "timing.duration",
+          "ad": "damage.attackDamageRatio"
+        }
+      }
+    },
+    {
+      "skillId": "silence2NightLight",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "俯瞰视界",
+      "kind": "circle",
+      "desc": "在20距离内部署夜灯，持续{{modules.timing.duration}}秒、半径{{modules.targeting.radius}}；圈内友方干员受到无声砥柱的减伤提升至1.5倍（最高33%），并每秒回复{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度生命。每人同时仅一盏夜灯；同名夜灯治疗不叠加。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "support",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            24,
+            23,
+            22,
+            21,
+            20
+          ],
+          "duration": 8
+        },
+        "targeting": {
+          "castRange": 20,
+          "radius": 9,
+          "shape": "circle",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            30,
+            40,
+            50,
+            60,
+            70
+          ],
+          "attackDamageRatio": 0.15,
+          "abilityPowerRatio": 0.15
+        },
+        "display": {
+          "anim": "Skill_2_Begin",
+          "color": "#9ad8bf"
+        },
+        "cost": {
+          "manaCost": 70
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "e",
+        "values": {
+          "multiplier": 1.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "radius": "radius"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "duration": "timing.duration",
+          "range": "targeting.castRange",
+          "radius": "targeting.radius",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "ap": "damage.abilityPowerRatio"
+        }
+      }
+    },
+    {
+      "skillId": "silence2Fearless",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "无畏者协议",
+      "kind": "buff",
+      "desc": "持续{{modules.timing.duration}}秒，18范围内友方干员受到致命伤时，生命保留为1，并在随后1秒内生命不会低于1；每名友方在本次R中最多触发一次。触发后可离开范围，1秒保护继续；此效果不是复活，不刷新技能或生命。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "support",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            80,
+            70,
+            60
+          ],
+          "duration": 3
+        },
+        "targeting": {
+          "radius": 18,
+          "castRange": 18,
+          "shape": "selfCircle",
+          "self": true
+        },
+        "display": {
+          "anim": "Skill",
+          "color": "#d4efd4"
+        },
+        "cost": {
+          "manaCost": 100
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "r",
+        "values": {
+          "floorDuration": 1,
+          "floorHealth": 1,
+          "usesPerTarget": 1
+        },
+        "links": {
+          "cd": "cd.0",
+          "radius": "radius"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "duration": "timing.duration",
+          "radius": "targeting.radius"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "silence2TalentSilenceAura1512",
+      "id": "silenceAura1512",
+      "name": "无声砥柱",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。攻击范围内的友方干员（含自身）获得{{owner.mechanics1512.aura.min|percent}}减伤，随生命比例降低线性提高，在30%生命及以下达到22%。夜灯范围内提升至1.5倍；同名光环只取最强，常规减伤总上限65%，真实伤害不受影响。 恢复键H另可部署医疗探机：在脚下持续4秒，12范围内友方每秒恢复5%目标最大生命，独立冷却42秒，不耗蓝。",
+      "modules": {
+        "references": [
+          "mechanics1512.aura.min",
+          "mechanics1512.aura.max",
+          "mechanics1512.aura.low"
+        ]
+      }
+    },
+    {
+      "talentId": "silence2TalentSilenceHeal1512",
+      "id": "silenceHeal1512",
+      "name": "丰润羽翼",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。攻击范围内生命低于{{owner.mechanics1512.aura.healThreshold|percent}}的友方干员每秒恢复自身最大生命的{{owner.mechanics1512.aura.healLow|percent}}～{{owner.mechanics1512.aura.healHigh|percent}}（1～18级线性成长）。同名天赋只取最强，不随帧率增加。",
+      "modules": {
+        "references": [
+          "mechanics1512.aura.healThreshold",
+          "mechanics1512.aura.healLow",
+          "mechanics1512.aura.healHigh"
+        ]
+      }
+    }
+  ],
+  "extra": [
+    {
+      "skillId": "silence2Drone",
+      "maxRank": 1,
+      "key": "KeyH",
+      "label": "H / 恢复键",
+      "name": "医疗探机",
+      "desc": "在自身脚下部署医疗探机，持续{{modules.timing.duration}}秒，每秒治疗12范围内存活友方干员5%目标最大生命；全程共20%，受治疗倍率与重伤影响。冷却{{modules.timing.cooldown}}秒，不耗蓝。与E夜灯独立，每人最多1架；可在满血时部署。探机不可被攻击，不提供奖励；施放者阵亡后仍持续至到期。",
+      "modules": {
+        "timing": {
+          "cooldown": 42,
+          "duration": 4
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "targeting": {
+          "castRange": 0,
+          "radius": 12
+        },
+        "special": {
+          "healMaxHealthPerSecond": 0.05
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "silence2TalentSilenceAura1512",
+      "suffix": "\n1级生效。攻击范围内生命低于38%的友方干员每秒恢复自身最大生命的4%～8%（1～18级线性成长）。同名天赋只取最强，不随帧率增加。"
+    },
+    {
+      "skillId": "silence2Initiative"
+    },
+    {
+      "skillId": "silence2NightLight"
+    },
+    {
+      "skillId": "silence2Fearless"
+    }
+  ]
+}

@@ -236,7 +236,7 @@ namespace AshLan
                 Label("天赋", true);
                 foreach (string talent in hero.talents) Label(NearlText258(hero,talent));
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                if(SoloProfile258 && Guide259.ExtraTalent(hero.id) is string extraRule)Label(extraRule);
+                if(SoloProfile258 && Guide259.ExtraTalent(hero.id,SkillMode(hero,OperatorRulesP0)) is string extraRule)Label(extraRule);
 #endif
             }
             for (int i = 0; profileSection==0 && i < (hero.skills?.Length ?? 0); i++)

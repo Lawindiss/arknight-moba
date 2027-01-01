@@ -1,0 +1,481 @@
+{
+  "ownerId": "viviana",
+  "behaviors": [
+    "Viviana"
+  ],
+  "shared": {
+    "mechanics196": {
+      "version": 196,
+      "hero": "viviana",
+      "name": "薇薇安娜",
+      "role": "魔法近战／上路／打野",
+      "base": {
+        "hp": 1180,
+        "hpPer": 90,
+        "ad": 72,
+        "adPer": 4,
+        "armor": 32,
+        "armorPer": 3.6,
+        "mr": 30,
+        "mrPer": 1.5,
+        "as": 0.78,
+        "asPer": 0.022,
+        "mp": 400,
+        "mpPer": 42,
+        "mpRegen": 7,
+        "speed": 15.5,
+        "range": 8
+      },
+      "passive": {
+        "name": "散华",
+        "shieldRatio": 0.2,
+        "duration": 2,
+        "cooldownLevels": [
+          1,
+          5,
+          9,
+          13,
+          17
+        ],
+        "cooldowns": [
+          18,
+          16,
+          14,
+          12,
+          10
+        ]
+      },
+      "contract": {
+        "input": "Standard skill i=2, p.hold=true starts held charge; p.release=true requests release, queued until minimumCharge; p.cancel=true cancels. Release/cancel without charge reject. A second ordinary R while charging releases; ordinary R without hold releases after minimumCharge. move preserves charge. Legal Q/E/AA cancel charge before executing; death never refunds mana.",
+        "eventType": "viviana196",
+        "phases": [
+          "qCast",
+          "qHit",
+          "qEnd",
+          "eCast",
+          "eAttack",
+          "rCharge",
+          "rRelease",
+          "rImpact",
+          "rBlink",
+          "rEnd",
+          "shieldStart",
+          "shieldEnd",
+          "stacks"
+        ],
+        "commonEventFields": [
+          "from",
+          "hero",
+          "team",
+          "life",
+          "serial",
+          "x",
+          "z"
+        ],
+        "qHitFields": [
+          "index",
+          "final",
+          "dirX",
+          "dirZ",
+          "radius",
+          "hitTargets"
+        ],
+        "eAttackFields": [
+          "index",
+          "castId",
+          "dirX",
+          "dirZ",
+          "radius",
+          "hitTargets"
+        ],
+        "rReleaseFields": [
+          "projectileId",
+          "charge",
+          "aoeRadius",
+          "ox",
+          "oz",
+          "tx",
+          "tz",
+          "target"
+        ],
+        "rImpactFields": [
+          "projectileId",
+          "charge",
+          "aoeRadius",
+          "hitTargets",
+          "ox",
+          "oz",
+          "tx",
+          "tz"
+        ],
+        "snapshotField": "unit.viviana196",
+        "snapshotFields": [
+          "version",
+          "life",
+          "qStacks",
+          "qRemaining",
+          "eRemaining",
+          "rStacks",
+          "rStackRemaining",
+          "shield",
+          "shieldRemaining",
+          "shieldCooldown",
+          "enlightenedRemaining",
+          "rCharge",
+          "gates"
+        ],
+        "chargeFields": [
+          "serial",
+          "target",
+          "elapsed",
+          "min",
+          "max",
+          "releaseQueued"
+        ],
+        "projectilesField": "snapshot.vivianaProjectiles196"
+      }
+    },
+    "modeOverrides": {
+      "unity": {
+        "base": {
+          "hp": 1270,
+          "hpPer": 95,
+          "ad": 78,
+          "adPer": 4.2,
+          "armor": 35,
+          "mr": 33
+        },
+        "mechanics196": {
+          "q": {
+            "damage": [
+              12,
+              18,
+              24,
+              30,
+              36
+            ],
+            "ap": 0.08,
+            "finalDamage": [
+              70,
+              100,
+              130,
+              160,
+              190
+            ],
+            "finalAP": 0.4
+          },
+          "e": {
+            "magicTotal": [
+              24,
+              29,
+              34,
+              39,
+              44
+            ],
+            "magicAP": 0.58
+          },
+          "r": {
+            "damage": [
+              230,
+              345,
+              460
+            ],
+            "ap": 0.9
+          }
+        },
+        "textRules": [
+          {
+            "find": "{mechanics196.q.damage}+{mechanics196.q.ap:pct}"
+          },
+          {
+            "find": "{mechanics196.q.finalDamage}+{mechanics196.q.finalAP:pct}"
+          },
+          {
+            "find": "{mechanics196.e.magicTotal}+{mechanics196.e.magicAP:pct}"
+          },
+          {
+            "find": "{mechanics196.r.damage}+{mechanics196.r.ap:pct}"
+          }
+        ]
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "vivianaSwiftSword",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "光影迅捷剑",
+      "kind": "vivianaQ196",
+      "desc": "普攻命中非建筑敌人积1层充能，最多3层，6秒未命中消失，学会Q后启用。朝前方半径{{modules.targeting.radius}}、120°消耗全部充能，连续斩击1+充能层数次，每次造成10/15/20/25/30+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，最后一斩造成60/85/110/135/160+35%法强法术伤害；消耗3层时末斩眩晕0.5秒。每次斩击间隔0.12秒，末斩再间隔0.18秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "targeting": {
+          "radius": 8,
+          "castRange": 8,
+          "shape": "cone"
+        },
+        "damage": {
+          "abilityPowerRatio": 0.07
+        },
+        "timing": {
+          "cooldowns": [
+            7.5,
+            6.75,
+            6,
+            5.25,
+            4.5
+          ]
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#e0b87b"
+        },
+        "special": {
+          "initialSlashes": 1
+        }
+      },
+      "mechanism": {
+        "table": "mechanics196",
+        "part": "q",
+        "values": {
+          "name": "光影迅捷剑",
+          "maximumStacks": 3,
+          "stackDuration": 6,
+          "angle": 120,
+          "damage": [
+            10,
+            15,
+            20,
+            25,
+            30
+          ],
+          "finalDamage": [
+            60,
+            85,
+            110,
+            135,
+            160
+          ],
+          "finalAP": 0.35,
+          "slashInterval": 0.12,
+          "finalDelay": 0.18,
+          "fullStackStun": 0.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana",
+          "radius": "radius",
+          "angle": "angle"
+        },
+        "bind": {
+          "radius": "targeting.radius",
+          "ap": "damage.abilityPowerRatio",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "vivianaCandle",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "烛燃影息",
+      "kind": "vivianaE196",
+      "desc": "朝瞄准方向后跳5距离，遇墙停止。随后3秒普攻变为半径{{modules.targeting.radius}}、120°的二连横扫；两段合计造成一次正常普攻物理伤害，合计额外造成20/24/28/32/36+50%法强法术伤害。一次二连击只积一次Q充能、一次燃烛施明层数，基础吸血和攻击特效不会因两段翻倍。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "duration": 3,
+          "cooldowns": [
+            9,
+            8.5,
+            8,
+            7.5,
+            7
+          ]
+        },
+        "targeting": {
+          "radius": 10,
+          "castRange": 5,
+          "shape": "line"
+        },
+        "cost": {
+          "manaCost": 55
+        },
+        "display": {
+          "anim": "Skill_2",
+          "color": "#e9ce9d"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics196",
+        "part": "e",
+        "values": {
+          "name": "烛燃影息",
+          "distance": 5,
+          "angle": 120,
+          "strikes": 2,
+          "strikeInterval": 0.12,
+          "physicalPerStrike": 0.5,
+          "magicTotal": [
+            20,
+            24,
+            28,
+            32,
+            36
+          ],
+          "magicAP": 0.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana"
+        },
+        "bind": {
+          "duration": "timing.duration",
+          "radius": "targeting.radius",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "vivianaShadowLight",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "微光之触",
+      "kind": "vivianaR196",
+      "desc": "燃烛施明：学会R后，普攻或Q命中非建筑敌人获得2%百分比法术穿透与3%双抗，最多3层，持续1.5/2/2.5秒；一次完整普攻只加1层，Q每目标每次施放最多1层。主动锁定22范围内可见敌方干员，引导1至3秒，期间目标减速20%，自己可移动。释放时向目标当前位置发射可被敌方干员阻挡、穿过小兵的光弹，爆炸半径随蓄力由4增至7，造成200/300/400+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害。实际命中干员后闪到最近命中者近侧合法位置，获得8/10/12秒明灭：攻速+40%，燃烛施明效果翻倍，伤害使目标法抗降低15%持续2秒且不叠加，并重置散华冷却。目标死亡/失去视野、受控或主动取消返还50法力并进入5秒冷却，自身阵亡不返还。Q/E/主动普攻取消引导，移动不取消。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "targetedChannel",
+      "modules": {
+        "targeting": {
+          "castRange": 22,
+          "radius": 7,
+          "shape": "circle"
+        },
+        "damage": {
+          "abilityPowerRatio": 0.8
+        },
+        "timing": {
+          "cooldowns": [
+            80,
+            70,
+            60
+          ]
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "anim": "Skill_3",
+          "color": "#f1d3a5"
+        },
+        "control": {
+          "slowDuration": 0.15
+        }
+      },
+      "mechanism": {
+        "table": "mechanics196",
+        "part": "r",
+        "values": {
+          "name": "微光之触",
+          "passiveName": "燃烛施明",
+          "stackMaximum": 3,
+          "penetrationPerStack": 0.02,
+          "resistPerStack": 0.03,
+          "stackDuration": [
+            1.5,
+            2,
+            2.5
+          ],
+          "minimumCharge": 1,
+          "maximumCharge": 3,
+          "targetSlow": 0.2,
+          "projectileSpeed": 30,
+          "projectileRadius": 0.65,
+          "minimumRadius": 4,
+          "maximumRadius": 7,
+          "damage": [
+            200,
+            300,
+            400
+          ],
+          "blinkOffset": 2,
+          "enlightenedDuration": [
+            8,
+            10,
+            12
+          ],
+          "enlightenedAS": 0.4,
+          "enlightenedPassiveMultiplier": 2,
+          "shred": 0.15,
+          "shredDuration": 2,
+          "cancelRefund": 0.5,
+          "cancelCooldown": 5
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "mana": "mana"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "ap": "damage.abilityPowerRatio",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "vivianaTalentVivianaSanhua196",
+      "id": "viviana_sanhua196",
+      "name": "散华",
+      "innate": true,
+      "on": true,
+      "desc": "散华：普攻实际命中敌方干员时，获得{{owner.mechanics196.passive.shieldRatio|percent}}最大生命护盾{{owner.mechanics196.passive.duration}}秒；等级{{owner.mechanics196.passive.cooldownLevels}}时冷却18/16/14/12/10秒。每次完整普攻最多触发一次，命中兵线、野怪或建筑不触发。",
+      "modules": {
+        "references": [
+          "mechanics196.passive"
+        ]
+      }
+    },
+    {
+      "talentId": "vivianaTalentVivianaBurning196",
+      "id": "viviana_burning196",
+      "name": "燃烛施明",
+      "innate": true,
+      "on": true,
+      "desc": "学会R后，普攻或Q命中积累燃烛施明，最多{{owner.mechanics196.r.stackMaximum}}层；明灭期间每层加成翻倍。",
+      "modules": {
+        "references": [
+          "mechanics196.r.stackMaximum",
+          "mechanics196.r.penetrationPerStack",
+          "mechanics196.r.resistPerStack",
+          "mechanics196.r.stackDuration"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "vivianaTalentVivianaSanhua196"
+    },
+    {
+      "skillId": "vivianaSwiftSword"
+    },
+    {
+      "skillId": "vivianaCandle"
+    },
+    {
+      "skillId": "vivianaShadowLight"
+    }
+  ]
+}

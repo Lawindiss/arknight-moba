@@ -1,0 +1,245 @@
+{
+  "ownerId": "typhon",
+  "behaviors": [
+    "Typhon",
+    "LegacyTalents"
+  ],
+  "shared": {
+    "basicProjectile": {
+      "minFlightTime": 0.15,
+      "projectileSpeed": 65
+    }
+  },
+  "skills": [
+    {
+      "skillId": "typhonSight",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_2_1_Begin",
+      "kind": "typq",
+      "desc": "切换视界，冷却{{modules.timing.cooldown}}秒，不消耗法力。近视眼（默认）射程13，普攻造成80%攻击力伤害，攻速提高20/25/30/35/40%，前摇0.22秒。远视眼射程18.5/19/19.5/20/20.5，普攻造成110/114/118/122/125%攻击力伤害，攻击间隔延长30%，前摇0.475秒。冰原秩序的主箭继承当前形态。永恒狩猎期间暂停形态效果，结束后恢复。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldown": 1
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "display": {
+          "color": "#7fffd4",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "special": {
+          "nearRange": 13,
+          "farRange": [
+            18.5,
+            19,
+            19.5,
+            20,
+            20.5
+          ],
+          "nearAttackSpeedRatio": [
+            0.2,
+            0.25,
+            0.30000000000000004,
+            0.35000000000000003,
+            0.4
+          ],
+          "farIntervalMultiplier": 1.3,
+          "nearAttackRatio": 0.8,
+          "farAttackRatio": [
+            1.1,
+            1.14,
+            1.18,
+            1.22,
+            1.25
+          ],
+          "nearWindup": 0.22,
+          "farWindup": 0.475
+        },
+        "modifiers": {
+          "attackSpeedCap": 2.5
+        }
+      }
+    },
+    {
+      "skillId": "typhonTwinArrow",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_2_2_Loop",
+      "kind": "type",
+      "desc": "6秒内强化接下来4次普攻。主箭正常暴击，每次攻击最多叠1层锐如兽牙，第4次主箭命中额外眩晕0.6秒。副箭攻击主目标7码内最近的另一名敌人，造成60/65/70/75/80%攻击力物理伤害。没有其他目标时改为追击主目标，造成45/50/55/60/65%攻击力物理伤害。副箭不可暴击，享受穿甲与吸血。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "duration": 6,
+          "cooldowns": [
+            14,
+            13.2,
+            12.4,
+            11.6,
+            10.8
+          ]
+        },
+        "cost": {
+          "manaCost": 60,
+          "charges": 4
+        },
+        "display": {
+          "color": "#ffd166",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "special": {
+          "secondaryAdRatio": 0.6,
+          "repeatAdRatio": 0.45,
+          "secondaryRange": 7,
+          "arrowRatioPerRank": 0.05,
+          "finalStun": 0.6
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "typhonHunt",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill_3_Begin",
+      "kind": "typr",
+      "desc": "锁定23码内一名可见敌方干员并获得其视野，自身移速降低15%。12秒内每{{modules.timing.interval}}秒齐射3支重箭，共5轮。猎物超过26码暂停开火，再按R可结束。预警0.35秒后，每支对落点3.2码内敌人造成{{modules.damage.baseDamage}}＋55/65/75%攻击力物理伤害。重箭不可暴击，享受穿甲与吸血。敌方干员每损失1%生命值，重箭伤害提高0.6%，上限45%。猎物阵亡时，若还有弹药，在原地留下半径4.5码的狩猎印记并获得圈内视野，最多8秒。自身距印记不超过23码时，圈内敌方干员或史诗野怪可触发齐射。印记沿用剩余时长和弹药，不重复生成。技能结束后冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "target",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            70,
+            60,
+            50
+          ],
+          "duration": 12,
+          "interval": 1.5,
+          "windup": 0.35,
+          "markDuration": 8
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "color": "#ff7ab8",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 23,
+          "shape": "target",
+          "self": false,
+          "radius": 3.2
+        },
+        "special": {
+          "volleys": 5,
+          "selectionRadius": 3.2,
+          "followRange": 26,
+          "markRadius": 4.5,
+          "missingHealthRatio": 0.6,
+          "maxDamageBonus": 0.45
+        },
+        "stacks": {
+          "tickCount": 3
+        },
+        "damage": {
+          "attackDamageRatio": [
+            0.55,
+            0.65,
+            0.75
+          ],
+          "baseDamage": [
+            30,
+            55,
+            80
+          ]
+        },
+        "modifiers": {
+          "moveSpeedMultiplier": 0.85
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "activeAdRatio"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "typhonTalentTypFang",
+      "id": "typ_fang",
+      "name": "锐如兽牙",
+      "desc": "对同一非建筑目标连续造成普攻或技能伤害时，每次叠1层锐如兽牙，每层无视7%护甲，最多5层，持续{{modules.timing.duration}}秒。双箭每次普攻最多叠1层，重箭每轮最多叠3层。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "timing": {
+          "duration": 6
+        },
+        "stacks": {
+          "maxStacks": 5
+        },
+        "special": {
+          "armorPenPerStack": 0.07
+        }
+      }
+    },
+    {
+      "talentId": "typhonTalentTypSilt",
+      "id": "typ_silt",
+      "name": "重如沼泥",
+      "desc": "冰原秩序或永恒狩猎期间，对每名敌人的首次伤害提高至125%，并使其减速{{modules.control.slowRatio|percent}}，持续1秒。同一目标每8秒至多触发一次。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "timing": {
+          "internalCooldown": 8
+        },
+        "control": {
+          "slowRatio": 0.2,
+          "slowDuration": 1
+        },
+        "special": {
+          "openingMultiplier": 1.25
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "typhonTalentTypFang",
+      "suffix": "\n冰原秩序或永恒狩猎期间，对每名敌人的首次伤害提高至125%，并使其减速20%，持续1秒。同一目标每8秒至多触发一次。"
+    },
+    {
+      "skillId": "typhonSight"
+    },
+    {
+      "skillId": "typhonTwinArrow"
+    },
+    {
+      "skillId": "typhonHunt"
+    }
+  ]
+}

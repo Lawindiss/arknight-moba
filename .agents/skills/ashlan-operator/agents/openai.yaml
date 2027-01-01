@@ -1,0 +1,4 @@
+interface:
+  display_name: "AshLAN 干员技能开发"
+  short_description: "为 AshLAN 新增干员及重构技能时选择字段、追踪结算并校验 Unity 配置"
+  default_prompt: "用 $ashlan-operator 核对指定干员的技能、天赋与各模式实际结算，列出可复用字段和验证步骤。"

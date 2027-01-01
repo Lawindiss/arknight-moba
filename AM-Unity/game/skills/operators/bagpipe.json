@@ -1,0 +1,286 @@
+{
+  "ownerId": "bagpipe",
+  "behaviors": [
+    "BagpipeAndHaruka",
+    "AttackPassives"
+  ],
+  "shared": {
+    "mechanics149y": {
+      "ammo": {
+        "max": 6,
+        "start": 3,
+        "interval": 12,
+        "perPassive": 0.6,
+        "takedownGain": 1
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "bagpipeReload",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "精密填弹",
+      "kind": "buff",
+      "desc": "获得30%移速，持续{{modules.timing.duration}}秒，期间可以移动，但不能普攻、施放技能或携带技能。完成后获得2发弹药，上限6发；死亡或眩晕打断填弹，已消耗法力和冷却不返还。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "self",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            18,
+            17,
+            16,
+            15,
+            14
+          ],
+          "duration": 1.5
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#f3b45c"
+        },
+        "cost": {
+          "manaCost": 30
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149y",
+        "part": "q",
+        "values": {
+          "move": 0.3,
+          "ammo": 2
+        },
+        "links": {
+          "cd": "cd.0"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "duration": "timing.duration"
+        }
+      }
+    },
+    {
+      "skillId": "bagpipeCharge",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "高效冲击",
+      "kind": "line",
+      "desc": "朝指定方向突刺7距离，对经过的敌人造成3段物理伤害，合计60/85/110/135/160 +{{modules.damage.attackDamageRatio|percent}}攻击力，并减速{{modules.control.slowRatio|percent}}，持续0.5秒。最多储存3次，每16/15/14/13/12秒恢复1次；两次施放至少间隔0.6秒。施放时有2发弹药则消耗2发，结束时对经过范围内敌人眩晕{{modules.control.stunDuration}}秒，实际命中后自身回复25/35/45/55/65 +20%攻击力生命，每次施放只回一次。无法穿墙，法力{{modules.cost.manaCost}}。 军事弹药不足2发仍可释放基础突刺，不获得耗弹强化效果。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "duration": 0.3
+        },
+        "cost": {
+          "charges": 3,
+          "manaCost": 40
+        },
+        "targeting": {
+          "castRange": 7,
+          "width": 3,
+          "shape": "line",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            60,
+            85,
+            110,
+            135,
+            160
+          ],
+          "attackDamageRatio": 0.9
+        },
+        "control": {
+          "stunDuration": 0.4,
+          "slowRatio": 0.35
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#ffcc6b"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149y",
+        "part": "e",
+        "values": {
+          "recast": 0.6,
+          "hits": 3,
+          "cost": 2,
+          "heal": [
+            25,
+            35,
+            45,
+            55,
+            65
+          ],
+          "healAd": 0.2,
+          "slowDuration": 0.5,
+          "hitPadding": 1
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "charges": "cost.charges",
+          "duration": "timing.duration",
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "stun": "control.stunDuration",
+          "slow": "control.slowRatio"
+        }
+      }
+    },
+    {
+      "skillId": "bagpipeClosedBolt",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "闭膛连发",
+      "kind": "line",
+      "desc": "前摇{{modules.timing.windup}}秒，向指定方向推进18距离，沿途4段伤害合计100/160/220 +{{modules.damage.attackDamageRatio|percent}}攻击力，并持续推动非首领敌人；结束对途经敌人再造成80/140/200 +60%攻击力伤害及50%减速1秒。施放时有3发弹药则消耗3发，末端5半径额外造成120/200/280 +90%攻击力物理伤害、眩晕{{modules.control.stunDuration}}秒，随后6秒获得30/45/60护甲及双倍自动补弹速度。不能穿墙，控制会打断。习得后自身击杀干员额外回费3/4/5，亲自击杀精英野怪或首领额外回费2/3/4；助攻只回弹、不额外回费。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 军事弹药不足3发仍可释放基础推进，不获得耗弹强化效果。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            65,
+            55,
+            45
+          ],
+          "windup": 0.35,
+          "duration": 0.8
+        },
+        "targeting": {
+          "castRange": 18,
+          "width": 4,
+          "radius": 5,
+          "shape": "line",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            100,
+            160,
+            220
+          ],
+          "attackDamageRatio": 0.8
+        },
+        "control": {
+          "stunDuration": 1
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#ff9c42"
+        },
+        "cost": {
+          "manaCost": 100
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149y",
+        "part": "r",
+        "values": {
+          "hits": 4,
+          "end": [
+            80,
+            140,
+            200
+          ],
+          "endAd": 0.6,
+          "cost": 3,
+          "burst": [
+            120,
+            200,
+            280
+          ],
+          "burstAd": 0.9,
+          "buff": 6,
+          "armor": [
+            30,
+            45,
+            60
+          ],
+          "heroCost": [
+            3,
+            4,
+            5
+          ],
+          "eliteCost": [
+            2,
+            3,
+            4
+          ],
+          "ammoRegenMultiplier": 2,
+          "endSlowDuration": 1,
+          "endSlow": 0.5,
+          "hitPadding": 1,
+          "minDisplacementStun": 0.1
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "windup": "timing.windup",
+          "duration": "timing.duration",
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "radius": "targeting.radius",
+          "stun": "control.stunDuration"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "bagpipeTalentBagpipe149y",
+      "id": "bagpipe149y",
+      "name": "军事传统",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效，初始{{owner.mechanics149y.ammo.start}}发、上限{{owner.mechanics149y.ammo.max}}发，血条上方显示。每{{owner.mechanics149y.ammo.interval}}秒自动补1发，每级被动强化减少0.6秒补弹间隔。参与击杀敌方干员、亲自击杀红/蓝增益野怪、石像精英或首领立即补1发；普通小野怪、小兵和无赏金召唤物不触发。 军事弹药与E的三次充能为独立资源；阵亡期间自动补弹与E充能继续恢复。",
+      "modules": {
+        "references": [
+          "mechanics149y.ammo"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "bagpipeTalentBagpipe149y"
+    },
+    {
+      "skillId": "bagpipeReload"
+    },
+    {
+      "skillId": "bagpipeCharge"
+    },
+    {
+      "skillId": "bagpipeClosedBolt"
+    }
+  ]
+}

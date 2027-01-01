@@ -20,7 +20,7 @@ namespace AshLan
             internal Vector3 a,b;
             internal float span;
             internal int seq;
-            internal bool extra;
+            internal bool extra, lastStrike;
         }
         readonly List<Story4> stories4=new List<Story4>(100);
         // Only attenuate the generic impact when the authored contact was
@@ -70,7 +70,7 @@ namespace AshLan
                 case "v23wave":return .34f;
                 case "v23field":return .91f;
                 case "v23burst":return .62f;
-                case "chen152":return e.action=="slash"?(e.slot==2?(e.tick>=9?.42f:.22f):.52f):0;
+                case "chen152":return e.action=="slash"?(e.slot==2?(e.final?.42f:.22f):.52f):0;
                 case "operator167":return e.action=="rArrival"?1.36f:e.action=="sunBorn"?1.1f:0;
                 case "duo149y":return e.action=="dashStart"?Max(.30f,e.duration+e.windup):e.action=="dashEnd"?.54f:e.action=="reloadEnd"?.45f:0;
                 case "ceobeShot149w":case "schwarzShot149m":return e.slot==0||e.slot==2?.39f:0;
@@ -118,7 +118,7 @@ namespace AshLan
                 bool hit=e.type=="hit",auto=e.type=="attack";
                 if(auto&&!e.attackLaunched188)continue;
                 if((auto||hit)&&!string.IsNullOrEmpty(e.to)&&Visible(e.to)==null)continue;
-                int serial=0;bool additional=false;
+                int serial=0;bool additional=false, lastStrike=false;
                 if(hit){
                     bool repeated=false;
                     for(int i=stories4.Count-1;i>=0;i--){
@@ -133,7 +133,9 @@ namespace AshLan
                         foreach(var cut in view.events){
                             if(cut!=null && cut.from==e.from && cut.type=="chen152" && cut.slot==2 &&
                                cut.action=="hit" && cut.to==e.to && Abs(cut.time-e.time)<.001f){
-                                serial=Clamp(cut.tick,0,9);break;
+                                serial=Max(cut.tick,0)%Cuts4.Length;
+                                lastStrike=cut.final;
+                                break;
                             }
                         }
                     }
@@ -152,7 +154,7 @@ namespace AshLan
                     a=p;b=To4(p.x+e.dx*e.range,p.z+e.dz*e.range);
                 }
                 if(stories4.Count>=108)stories4.RemoveAt(0);
-                stories4.Add(new Story4{e=e,a=a,b=b,span=life,seq=serial,extra=additional});
+                stories4.Add(new Story4{e=e,a=a,b=b,span=life,seq=serial,extra=additional,lastStrike=lastStrike});
             }
             last4=high;
             running4|=stories4.Count>0;

@@ -1,0 +1,375 @@
+{
+  "ownerId": "dusk",
+  "behaviors": [
+    "Dusk"
+  ],
+  "shared": {
+    "mechanics1517": {
+      "base": {
+        "level": 1,
+        "hp": 980,
+        "hpPer": 80,
+        "ad": 76,
+        "adPer": 3.8,
+        "armor": 21,
+        "armorPer": 3,
+        "mr": 30,
+        "mrPer": 1.5,
+        "as": 0.64,
+        "asPer": 0.018,
+        "speed": 15.2,
+        "range": 14,
+        "mp": 360,
+        "mpPer": 48,
+        "mpRegen": 7,
+        "ap": 0
+      },
+      "basic": {
+        "type": "arts",
+        "ad": 1,
+        "ap": 0.2,
+        "splashRadius": 2.7,
+        "fullDamageInSplash": true,
+        "rules": [
+          "单个目标实际结算一次伤害；主目标不重复吃“直击＋溅射”两份。",
+          "保持现有普攻与移动互斥；不会新增走A和脱手普攻。建筑按现有普攻打建筑规则，不吃非建筑范围溅射。"
+        ],
+        "speed": 45,
+        "minimumFlight": 0.08
+      },
+      "passive": {
+        "name": "化境",
+        "maxStacks": 100,
+        "apPerStack": 0.005,
+        "maxAPBonus": 0.5,
+        "gain": {
+          "minionKill": 1,
+          "monsterKill": 1,
+          "heroAssist": 1,
+          "heroKill": 3
+        },
+        "keepOnDeathRecommended": true,
+        "rules": [
+          "1级自动生效；杀兵／杀野必须由夕本人或归属夕的小自在获得最后击杀，附近蹭经验不加层。",
+          "同一个干员阵亡事件，夕为击杀者只获得3层，不能再叠1层助攻；夕为助攻者只获得1层。",
+          "每层加0.5个百分点，同类百分比增益按当前属性系统加算，100层是+50%，不是1.005的100次方。加成不对自己递归放大。",
+          "按基础、装备、其他固定来源形成的源石技艺强度计算；基础强度为0时，0层与100层都不会凭空生成固定强度。",
+          "整局永久保留，阵亡不掉层、新对局清空；该死亡判定为用户批准方案，用户原文未指定。",
+          "建筑、友军、训练假人和敌方普通召唤物不额外叠层；小自在的击杀可归夕并叠层，这是的所有者归属判定。"
+        ]
+      },
+      "token": {
+        "id": "token_10015_dusk_drgn",
+        "name": "小自在",
+        "hpBase": 180,
+        "hpPerOwnerLevel": 12,
+        "armor": 20,
+        "mr": 30,
+        "speed": 26,
+        "contactRange": 1.2,
+        "lifetime": 5,
+        "lifeCap": "不超过所属R的剩余持续时间",
+        "targetSearchRadius": 30,
+        "targetRuleRecommended": "追击30范围内最近、团队可见的存活敌方干员；每0.2秒重选，距离相同时按单位ID稳定排序。无目标时等待，直到有效目标出现或寿命结束。",
+        "explosionRadius": 4.5,
+        "explosionBase": [
+          120,
+          180,
+          240
+        ],
+        "explosionAP": 0.65,
+        "damageType": "arts",
+        "rules": [
+          "只在接触存活敌方干员时爆炸，对半径4.5内非建筑敌方单位造成一次伤害，然后移除。",
+          "可被敌方攻击，HP=180＋12×夕等级，护甲20／抗性30；被击败时消散，不触发接触爆炸。",
+          "沿合法可行走路径追击，不能穿墙；不以选中视野外目标的方式暴露隐藏位置。",
+          "不提供龙门币、经验或团队费用，避免收割反而制造免费刷钱目标。",
+          "5秒独立寿命、30搜索范围、团队可见目标、可被攻击及不给奖励均为用户已批准的判定。",
+          "原版没有Move动画，已验证有Start/Idle/Attack/Die/Stun；沿用原骨骼追击移动与原墨迹特效，不声称存在原版步行动画。"
+        ],
+        "searchInterval": 0.2
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "duskBrush",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "工笔入化",
+      "kind": "self",
+      "desc": "可储存2层，逐层恢复10/9.5/9/8.5/8秒，受技能急速影响。消耗1层强化下一次普攻，6秒内有效发射后，落点半径{{entry.radius}}在0／0.15秒造成2段源石技艺伤害；每段40/55/70/85/100＋50%攻击力＋25%源石技艺强度，替代常态普攻。每段减速{{modules.control.slowRatio|percent}}持续1秒。首段击杀主目标，后段仍在原落点爆发。R普攻增伤两段各享受一半，不重置普攻间隔。法力{{modules.cost.manaCost}}，已有强化时再次施放不消耗。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "cost": {
+          "manaCost": 40
+        },
+        "timing": {
+          "recharge": [
+            10,
+            9.5,
+            9,
+            8.5,
+            8
+          ],
+          "cooldown": 10
+        },
+        "control": {
+          "slowRatio": 0.3
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#5ac5b5"
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1517",
+        "part": "q",
+        "values": {
+          "name": "工笔入化",
+          "ranks": 5,
+          "maxCharges": 2,
+          "chargeMode": "逐层顺序恢复；冷却缩减作用于恢复间隔。",
+          "empowerDuration": 6,
+          "segmentOffsets": [
+            0,
+            0.15
+          ],
+          "damageType": "arts",
+          "segmentBase": [
+            40,
+            55,
+            70,
+            85,
+            100
+          ],
+          "segmentAD": 0.5,
+          "segmentAP": 0.25,
+          "splashRadius": 4.2,
+          "slowDuration": 1,
+          "rules": [
+            "释放消耗1层充能，将下一次有效发射的普攻变成两段范围攻击；未发射保留强化6秒，过期不返还充能。强化已存在时再次按Q不扣费、不消耗第二层。",
+            "两段合计替代该次常态普攻，而非叠加一份普攻；不重置普攻计时。",
+            "第一段在命中点立即结算，第二段在0.15秒后对同一落点再结算；若首段击杀主目标，第二段仍在落点爆开，不凭空转移追击。",
+            "范围内敌人30%减速1秒；后段可刷新至1秒，不把两段叠加成2秒。",
+            "R增伤作用于这次强化普攻的总量，分摊给两段，各享受一半；不会让一次Q获得两倍R额外加成。"
+          ]
+        },
+        "links": {
+          "mana": "mana",
+          "radius": "splashRadius"
+        },
+        "bind": {
+          "mana": "cost.manaCost",
+          "recharge": "timing.recharge",
+          "slow": "control.slowRatio"
+        },
+        "computed": {
+          "segments": {
+            "op": "count",
+            "from": "segmentOffsets"
+          },
+          "totalBase": {
+            "op": "sumHits",
+            "from": "segmentBase",
+            "offsets": "segmentOffsets"
+          },
+          "totalAD": {
+            "op": "sumHits",
+            "from": "segmentAD",
+            "offsets": "segmentOffsets"
+          },
+          "totalAP": {
+            "op": "sumHits",
+            "from": "segmentAP",
+            "offsets": "segmentOffsets"
+          }
+        }
+      }
+    },
+    {
+      "skillId": "duskInk",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "泼墨淋漓",
+      "kind": "circle",
+      "desc": "指定20距离内落点，0.45秒预警后，对半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋70%源石技艺强度的源石技艺伤害。逐个目标读取命中前减速：已有减速则眩晕1秒，否则减速{{modules.control.slowRatio|percent}}持续1秒；不会用本次减速自触发眩晕。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "cost": {
+          "manaCost": 70
+        },
+        "timing": {
+          "cooldowns": [
+            14,
+            13,
+            12,
+            11,
+            10
+          ]
+        },
+        "targeting": {
+          "radius": 5.5,
+          "castRange": 20,
+          "shape": "circle",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            100,
+            145,
+            190,
+            235,
+            280
+          ],
+          "abilityPowerRatio": 0.7
+        },
+        "control": {
+          "slowRatio": 0.3
+        },
+        "display": {
+          "anim": "Skill2_Begin",
+          "color": "#72a39c"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1517",
+        "part": "e",
+        "values": {
+          "name": "泼墨淋漓",
+          "ranks": 5,
+          "castRange": 20,
+          "delay": 0.45,
+          "damageType": "arts",
+          "slowDuration": 1,
+          "stunDuration": 1,
+          "rules": [
+            "指定地面落点，0.45秒后一次范围伤害；命中判定使用落点半径5.5，预警完整显示。",
+            "逐个目标读取本次E命中之前是否已有有效减速，包括Q、队友或装备来源。已有减速：这次E改施加1秒眩晕；没有减速：施加30%减速1秒。",
+            "不能先加本次E的减速、再立即据此把同一次E升级为眩晕；现有减速不会因为E附晕被删除。",
+            "Q→E的联动以实际伤害命中时间为准；按键顺序不能保证命中，敌人仍可走出范围。",
+            "不会对建筑生效；同一次施法对一个目标仅结算一次。"
+          ]
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "mana": "cost.manaCost",
+          "cd": "timing.cooldowns",
+          "radius": "targeting.radius",
+          "base": "damage.baseDamage",
+          "ap": "damage.abilityPowerRatio",
+          "slow": "control.slowRatio"
+        }
+      }
+    },
+    {
+      "skillId": "duskPainting",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "写意胜形",
+      "kind": "self",
+      "desc": "强化12/14/16秒，普攻距离增加4/5/6，每次普攻额外造成20/35/50＋20%源石技艺强度的源石技艺伤害，Q两段合计只加一份。立即恢复1层Q，最多2层。期间参与敌方干员击杀，在死者位置召唤1只小自在；追击30范围内最近可见敌方干员，触碰后对半径4.5造成120/180/240＋65%源石技艺强度的源石技艺伤害。小自在生命180＋12×夕等级、护甲20、抗性30、移速26，最多存在5秒，R结束／夕阵亡消散；可被击败且不提供经济、经验与费用。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "cost": {
+          "manaCost": 100
+        },
+        "timing": {
+          "cooldowns": [
+            100,
+            90,
+            80
+          ],
+          "duration": [
+            12,
+            14,
+            16
+          ]
+        },
+        "display": {
+          "anim": "Skill3_Attack",
+          "color": "#6fc6b3"
+        },
+        "targeting": {
+          "castRange": 0,
+          "radius": 0,
+          "shape": "self",
+          "self": true
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1517",
+        "part": "r",
+        "values": {
+          "name": "写意胜形",
+          "ranks": 3,
+          "rangeBonus": [
+            4,
+            5,
+            6
+          ],
+          "attackBonusBase": [
+            20,
+            35,
+            50
+          ],
+          "attackBonusAP": 0.2,
+          "restoreQCharge": 1,
+          "damageType": "arts",
+          "rules": [
+            "开启立即补1层Q，最多2层；已满时不额外储存隐藏层数。现有恢复进度继续运行，补满则停止进度，之后消耗再重新开始。",
+            "强化期间普通攻击距离18/19/20，常态溅射半径仍为2.7，Q溅射为4.2；R不擅自扩大伤害圈。",
+            "每次普攻在原伤害上增加20/35/50＋20%当前源石技艺强度，Q两段总共享受一份该增伤；不是让技能E和小自在一并享受普攻增伤。",
+            "R期间按服务器有效击杀／助攻归属，在每名被击败敌方干员的死亡位置召唤1个小自在；同一阵亡事件去重，不由小兵、野怪或召唤物死亡生成。",
+            "小自在归夕所有，在R期间造成的有效伤害可用于后续助攻和击杀，允许用户设计的连锁收割。",
+            "R结束或夕阵亡，所有本次R的小自在消散；不在R结束后凭空留下追踪炸弹。"
+          ]
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana"
+        },
+        "bind": {
+          "mana": "cost.manaCost",
+          "cd": "timing.cooldowns",
+          "duration": "timing.duration"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "duskTalentDuskPassive1517",
+      "id": "duskPassive1517",
+      "name": "渐入佳境",
+      "innate": true,
+      "on": true,
+      "desc": "1级自动生效。常态普攻为半径{{owner.mechanics1517.basic.splashRadius}}的范围源石技艺伤害，{{owner.mechanics1517.basic.ad|percent}}攻击力＋{{owner.mechanics1517.basic.ap|percent}}源石技艺强度，主目标不重复结算。本人／小自在击杀小兵野怪及助攻干员获得1层化境，亲自击杀干员获得3层，不与助攻重复；最多{{owner.mechanics1517.passive.maxStacks}}层，每层提高{{owner.mechanics1517.passive.apPerStack|percent}}源石技艺强度，阵亡保留。源石技艺分类装备的基础攻击力转为等量源石技艺强度，不重复增加攻击力。化境按其他来源的强度乘以1＋层数×0.5%，不递归放大。",
+      "modules": {
+        "references": [
+          "mechanics1517.basic",
+          "mechanics1517.passive",
+          "mechanics1517.token"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    "化境：补刀与参与击杀积累源石技艺强度。",
+    "两次充能的双段范围普攻，减速接E。",
+    "大范围泼墨，已有减速转为眩晕。",
+    "强化普攻并补Q，参与击杀产生追踪小自在。"
+  ]
+}

@@ -59,6 +59,14 @@ namespace AshLan
         public int eStage;
         public float qRemaining,eNextIn,eWindowRemaining,channelRemaining;
         public float landingX,landingZ,tideRemaining;
+        public int eStages;
+        public float eWindow,eRadius,eAngle,rRange,rRadius;
+
+        // Earlier replays contain only the current stage and remaining time.
+        internal int StageCount => eStages>0 ? eStages : 3;
+        internal float WindowDuration => eStages>0 ? eWindow : 1.5f;
+        internal bool CanContinue => eStage>0 && eStage<StageCount && eWindowRemaining>0;
+        internal string NextStageLabel => eStage==1 ? "二段" : eStage==2 ? "三段" : $"{eStage+1}段";
     }
     [Serializable] public sealed class DukeState
     {

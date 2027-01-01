@@ -1,0 +1,337 @@
+{
+  "ownerId": "nearl2",
+  "behaviors": [
+    "NearlAndWang",
+    "NearlEquipment"
+  ],
+  "shared": {
+    "mechanics167": {},
+    "modeOverrides": {
+      "local": {
+        "mechanics167": {
+          "q": {
+            "base": [
+              80,
+              110,
+              140,
+              170,
+              200
+            ],
+            "cd": [
+              8.5,
+              8,
+              7.5,
+              7,
+              6.5
+            ]
+          },
+          "e": {
+            "base": [
+              110,
+              150,
+              190,
+              230,
+              270
+            ],
+            "cd": [
+              20,
+              19,
+              18,
+              17,
+              16
+            ]
+          },
+          "r": {
+            "cd": [
+              110,
+              95,
+              80
+            ]
+          }
+        }
+      },
+      "nonStandard": {
+        "mechanics167": {
+          "r": {
+            "shield": 0.28
+          }
+        }
+      },
+      "unity": {
+        "mechanics167": {
+          "q": {
+            "reward": 15
+          }
+        },
+        "textRules": [
+          {
+            "find": "永久获得{mechanics167.q.reward}攻击力",
+            "replace": "永久获得{mechanics167.q.reward}点攻击力"
+          }
+        ]
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "nearl2RadiantBlade",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "灿焰长刃",
+      "kind": "cone",
+      "desc": "前方9距离、90°扇形，{{modules.timing.windup}}秒后造成{{modules.damage.baseDamage}}＋90%攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。学会Q后补刀小兵1点、普通野怪2点、红蓝与石像4点、史诗首领或亲自击杀干员8点；40点永久获得10攻击力及原版S1发光武器表现，整局只完成一次，阵亡保留。",
+      "aggro170": "direction",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            70,
+            100,
+            130,
+            160,
+            190
+          ],
+          "attackDamageRatio": 0.9
+        },
+        "control": {
+          "stunDuration": 0.5
+        },
+        "targeting": {
+          "castRange": 9,
+          "angleRadians": 1.5707963267948966,
+          "shape": "cone",
+          "self": false
+        },
+        "timing": {
+          "windup": 0.2,
+          "cooldowns": [
+            9,
+            8.5,
+            8,
+            7.5,
+            7
+          ]
+        },
+        "display": {
+          "anim": "Skill_1_Loop",
+          "color": "#ffda75"
+        },
+        "cost": {
+          "manaCost": 40
+        }
+      },
+      "mechanism": {
+        "table": "mechanics167",
+        "part": "q",
+        "values": {
+          "threshold": 40,
+          "reward": 10,
+          "heroCharge": 8,
+          "minionCharge": 1,
+          "eliteCharge": 4,
+          "monsterCharge": 2
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "angle": {
+            "op": "degrees",
+            "from": "angle"
+          },
+          "radius": "range"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "stun": "control.stunDuration",
+          "range": "targeting.castRange",
+          "angle": "targeting.angleRadians",
+          "windup": "timing.windup",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "nearl2SunSummon",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "耀阳颔首",
+      "kind": "selfCircle",
+      "desc": "原地召唤耀阳8秒，生命为自身最大生命25%，显示放大2倍；半径{{modules.targeting.radius}}内友方战斗单位受到的普通伤害降低10%。释放时半径{{modules.targeting.radius}}造成{{modules.damage.baseDamage}}＋80%攻击力物理伤害，对干员减半；半径{{modules.targeting.radius}}内野怪优先攻击耀阳，仍遵守营地仇恨边界。耀阳可被击败，不提供奖励。可在受控时释放并解除当前有效控制，仅实际解控时额外增加5秒冷却，无控制时不增加。基础冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            100,
+            140,
+            180,
+            220,
+            260
+          ],
+          "attackDamageRatio": 0.8
+        },
+        "targeting": {
+          "radius": 9.2,
+          "castRange": 0,
+          "shape": "selfCircle",
+          "self": true,
+          "aoe": 9.2
+        },
+        "timing": {
+          "cooldowns": [
+            22,
+            21,
+            20,
+            19,
+            18
+          ]
+        },
+        "display": {
+          "anim": "Skill_3",
+          "color": "#ffe7a5"
+        },
+        "cost": {
+          "manaCost": 70
+        }
+      },
+      "mechanism": {
+        "table": "mechanics167",
+        "part": "e",
+        "values": {
+          "heroMultiplier": 0.5,
+          "life": 8,
+          "hp": 0.25,
+          "reduction": 0.1,
+          "cleansePenalty": 5,
+          "auraRadius": 8
+        },
+        "links": {
+          "cd": "cd.0",
+          "radius": "radius"
+        },
+        "bind": {
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "radius": "targeting.radius",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "nearl2Landing",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "逐夜烁光",
+      "kind": "circle",
+      "desc": "全图选择任意存活、可选中的敌方干员，无视距离和视野，预警3秒后传送到其附近。等待时可移动、普攻及施法；受到有效敌方攻击（含小兵、野怪、护盾吸收）取消并进入冷却。落地获得25%最大生命护盾，可立即移动、攻击和施法；落地起10秒内普攻额外造成目标最大生命3%的真实伤害，建筑除外，使用原版S2攻击动作与音效。目标阵亡、不可选中或无合法落点则取消。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}；3秒等待不计入冷却，成功落地或取消时才开始完整冷却。",
+      "aggro170": "targetedTeleport",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            120,
+            105,
+            90
+          ]
+        },
+        "display": {
+          "anim": "Attack_Begin",
+          "color": "#ffd885"
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": 600,
+          "radius": 2,
+          "shape": "circle",
+          "self": false
+        }
+      },
+      "mechanism": {
+        "table": "mechanics167",
+        "part": "r",
+        "values": {
+          "delay": 3,
+          "lock": 0,
+          "empower": 10,
+          "shield": 0.25,
+          "trueDamage": 0.03,
+          "nonStandardShield": 0.25,
+          "targetRadius": 4,
+          "landingRadii": [
+            2,
+            2.8,
+            3.6
+          ],
+          "landingRadius": 6.5,
+          "landingLock": 0.36,
+          "recastWindow": 5,
+          "dashRange": 10,
+          "dashDuration": 0.28,
+          "dashContact": 1.7,
+          "landingBase": [
+            100,
+            175,
+            250
+          ],
+          "landingAd": 0.65,
+          "landingStun": [
+            0.65,
+            0.8,
+            0.95
+          ],
+          "dashBase": [
+            70,
+            115,
+            160
+          ],
+          "dashAd": 0.55
+        },
+        "links": {
+          "cd": "cd.0"
+        },
+        "bind": {
+          "cd": "timing.cooldowns"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "nearl2TalentNearlCharge167",
+      "id": "nearlCharge167",
+      "name": "灿焰积蓄",
+      "innate": true,
+      "on": true,
+      "desc": "Q学习后通过击杀累积{{owner.mechanics167.q.threshold}}点，永久获得{{owner.mechanics167.q.reward}}攻击力和原版S1发光武器；整局一次，进度与奖励阵亡保留。",
+      "modules": {
+        "special": {
+          "attackDelayCap": 0.22,
+          "attackWindupRatio": 0.45
+        },
+        "references": [
+          "mechanics167.q.threshold",
+          "mechanics167.q.reward",
+          "mechanics167.q.heroCharge",
+          "mechanics167.q.minionCharge",
+          "mechanics167.q.eliteCharge",
+          "mechanics167.q.monsterCharge"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "nearl2TalentNearlCharge167"
+    },
+    {
+      "skillId": "nearl2RadiantBlade"
+    },
+    {
+      "skillId": "nearl2SunSummon"
+    },
+    "全图选择任意存活、可选中的敌方干员，无视距离和视野，预警7秒后传送到其附近。等待时可移动、普攻及施法；受到有效敌方攻击（含小兵、野怪、护盾吸收）取消并进入冷却。落地获得25%最大生命护盾，并禁止移动、攻击和施法2秒；落地起10秒内普攻额外造成目标最大生命3%的真实伤害，建筑除外，使用原版S2攻击动作与音效。目标阵亡、不可选中或无合法落点则取消。冷却120/105/90秒，法力100。 7秒等待不计入冷却；成功落地或取消时才开始完整120/105/90秒冷却。10秒强化从落地起算，包含最初2秒行动锁定。"
+  ]
+}

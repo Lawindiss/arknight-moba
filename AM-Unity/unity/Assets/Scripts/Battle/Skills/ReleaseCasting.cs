@@ -46,8 +46,8 @@ namespace AshLan
             if(me.hero=="cqbw")return i==0 && me.cqbw1514?.qCharges==1 && me.cqbw1514.qReadyGap>0;
             if(me.hero=="surtr" || me.hero=="mlynar")
                 return i==1 && me.skillStock?.eWindow>cooldown && me.skillStock.eDelay>0;
-            return me.hero=="skadi" && i==1 && me.skadi210?.eWindowRemaining>cooldown &&
-                (me.skadi210.eStage==1 || me.skadi210.eStage==2);
+            return me.hero=="skadi" && i==1 && me.skadi210?.CanContinue==true &&
+                me.skadi210.eWindowRemaining>cooldown;
         }
 
         bool WaitForFollowUp(BattleOrder cmd)
@@ -68,7 +68,7 @@ namespace AshLan
         bool SameFollowUp(Unit me)
         {
             if(me.hero=="cqbw")return me.cqbw1514?.qCharges==1;
-            if(me.hero=="skadi")return me.skadi210?.eStage==waitingStage && me.skadi210.eWindowRemaining>0;
+            if(me.hero=="skadi")return me.skadi210?.CanContinue==true && me.skadi210.eStage==waitingStage;
             return (me.hero=="surtr" || me.hero=="mlynar") && me.skillStock?.eWindow>0;
         }
 

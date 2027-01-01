@@ -1,0 +1,377 @@
+{
+  "ownerId": "duke234",
+  "behaviors": [
+    "BloodCourt",
+    "BloodTrial"
+  ],
+  "shared": {
+    "bloodRegenRatio": 0.025,
+    "basicProjectile": {
+      "minFlightTime": 0.15,
+      "projectileSpeed": 65
+    }
+  },
+  "skills": [
+    {
+      "skillId": "duke234Mist",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "血霭遮月",
+      "kind": "circle",
+      "desc": "消耗18/19/20/21/22血液。5秒血雾每秒造成{{modules.damage.baseDamage}}＋15%法强的法术伤害，逐渐升至3倍。攻速降低10～18%，每片血雾首次触及敌人时眩晕0.35秒，连续停留2秒再眩晕0.8～1.2秒。受控施放立即解控并在脚下放雾。冷却{{modules.timing.cooldowns|range}}秒。",
+      "modules": {
+        "display": {
+          "anim": "Attack",
+          "color": "#bd264d"
+        },
+        "timing": {
+          "cooldowns": [
+            14,
+            13,
+            12,
+            11,
+            10
+          ],
+          "castLock": 0.15,
+          "duration": 5,
+          "tickInterval": 0.5
+        },
+        "cost": {
+          "manaCost": 0,
+          "blood": [
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        },
+        "targeting": {
+          "castRange": 18,
+          "radius": 4.5,
+          "shape": "circle"
+        },
+        "special": {
+          "firstStun": 0.35,
+          "maxDamageMultiplier": 3,
+          "attackSpeedReduction": [
+            0.1,
+            0.12,
+            0.14,
+            0.16,
+            0.18
+          ],
+          "secondStunDelay": 2,
+          "secondStunDuration": [
+            0.7999999999999999,
+            0.8999999999999999,
+            1,
+            1.1,
+            1.2
+          ],
+          "trial": {
+            "radiusPerLevel": 0.4
+          }
+        },
+        "damage": {
+          "baseDamage": [
+            25,
+            35,
+            45,
+            55,
+            65
+          ],
+          "abilityPowerRatio": 0.15
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "duke234Bloodspawn",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "血涌濯身",
+      "kind": "self",
+      "desc": "消耗14/15/16/17/18血液，对半径12内的敌人造成一次50/80/110/140/170＋35%法强的法术伤害（不伤建筑），转化最多2/3/4/5/6个血珀。无血珀时额外消耗10血液召唤1/1/2/2/3只。血裔存在10秒，无目标时跟随大君，自动追击18范围内可见敌人，物理攻击并减速15～27%。被击败为大君回复2%生命及4血液。E 召唤上限8只，充能{{modules.timing.cooldowns|range}}秒。",
+      "modules": {
+        "display": {
+          "anim": "Attack",
+          "color": "#ff3e56"
+        },
+        "timing": {
+          "cooldowns": [
+            10,
+            9,
+            8,
+            7,
+            6
+          ],
+          "castLock": 0.15
+        },
+        "cost": {
+          "manaCost": 0,
+          "blood": [
+            14,
+            15,
+            16,
+            17,
+            18
+          ],
+          "charges": 2,
+          "forceBlood": 10
+        },
+        "targeting": {
+          "castRange": 12,
+          "shape": "self"
+        },
+        "special": {
+          "convertApRatio": 0.35,
+          "conversionLimit": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "forceSummonCount": [
+            1,
+            1,
+            2,
+            2,
+            3
+          ],
+          "summonOffset": 0.8,
+          "summonHealth": 60,
+          "summonHealthPerRank": 40,
+          "summonHealthAbilityPowerRatio": 0.25,
+          "summonArmor": 22,
+          "summonArmorPerRank": 2,
+          "summonMagicResist": 24,
+          "summonMagicResistPerRank": 1,
+          "summonDamage": 7,
+          "summonDamagePerRank": 5,
+          "summonAbilityPowerRatio": 0.12,
+          "summonDamageHealthRatio": 0.008,
+          "summonAttackInterval": 1,
+          "summonSpeedMultiplier": 1.4,
+          "summonFollowDistance": 1.95,
+          "summonThinkInterval": 0.2,
+          "summonAggroRange": 18,
+          "summonTargetPriorityWeight": 20,
+          "summonFollowTolerance": 0.55,
+          "summonSlow": [
+            0.15,
+            0.18,
+            0.21,
+            0.24,
+            0.27
+          ],
+          "summonSlowDuration": [
+            1,
+            1.25,
+            1.5,
+            1.75,
+            2
+          ],
+          "summonDeathHealRatio": 0.02,
+          "summonDeathBlood": 4,
+          "trial": {
+            "durationPerLevel": 2,
+            "extraSummonsPerLevel": 1,
+            "burstRadius": 2.6,
+            "burstDelay": 0.9,
+            "burstAbilityPowerRatio": 0.15,
+            "burstRatioPerLevel": 0.3
+          }
+        },
+        "damage": {
+          "baseDamage": [
+            50,
+            80,
+            110,
+            140,
+            170
+          ]
+        },
+        "summon": {
+          "summonCap": 8,
+          "summonHealthRatio": 0.06,
+          "summonRange": 2.4,
+          "summonDuration": 10
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "duke234Domination",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "沉沦之殁",
+      "kind": "line",
+      "desc": "{{entry.range}}范围内有可见敌方干员生命低于{{entry.targetHealthPercent}}%时可用。消耗{{entry.blood}}血液。血柱穿过兵线、野怪等单位，止于首名敌方干员。每个目标受到{{entry.baseDamage}}＋80/100/120%法强＋{{entry.missingHealthRatio|percent}}已损生命的法术伤害，并在命中处生成1只新生血裔，不占E上限。击杀干员后支配{{entry.possessionDuration}}秒，可用其普攻、Q和E。支配结束或身体被击败时，保留原生命在原地返回。",
+      "modules": {
+        "display": {
+          "anim": "Attack",
+          "color": "#ff1756"
+        },
+        "timing": {
+          "cooldowns": [
+            120,
+            100,
+            80
+          ],
+          "windup": 0.35
+        },
+        "cost": {
+          "manaCost": 0,
+          "blood": [
+            55,
+            60,
+            65
+          ]
+        },
+        "targeting": {
+          "castRange": 32,
+          "width": 2.4,
+          "shape": "line"
+        },
+        "special": {
+          "targetHealthPercent": [
+            30,
+            35,
+            40
+          ],
+          "missingHealthRatio": [
+            0.1,
+            0.15000000000000002,
+            0.2
+          ],
+          "summonRank": [
+            1,
+            3,
+            5
+          ],
+          "possessionDuration": 5,
+          "possessionStatRatio": [
+            0.8,
+            1,
+            1.2000000000000002
+          ],
+          "possessionHealthRatio": [
+            0.4,
+            0.55,
+            0.7
+          ],
+          "returnImmunityDuration": 0.5,
+          "trial": {
+            "widthPerLevel": 0.4,
+            "targetHealthPercentPerLevel": 3
+          }
+        },
+        "damage": {
+          "baseDamage": [
+            250,
+            425,
+            600
+          ],
+          "abilityPowerRatio": [
+            0.8,
+            1,
+            1.2000000000000002
+          ]
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "duke234TalentBadBlood234",
+      "id": "badBlood234",
+      "name": "坏血",
+      "innate": true,
+      "on": true,
+      "desc": "普攻附加{{entry.duration}}秒坏血，每秒造成10～45＋{{entry.abilityPowerRatio|percent}}法强的法术伤害，叠至{{entry.maxStacks}}层，每层额外提高20%。普攻击中回复0.8～1.6%最大生命，对非干员仅30%。",
+      "modules": {
+        "timing": {
+          "duration": 4,
+          "tickInterval": 1
+        },
+        "damage": {
+          "baseDamage": 10,
+          "damageGrowth": 35,
+          "abilityPowerRatio": 0.1
+        },
+        "stacks": {
+          "maxStacks": 5,
+          "damageRatioPerStack": 0.2
+        },
+        "sustain": {
+          "healMaxHealthRatio": 0.008
+        },
+        "special": {
+          "healMaxHealthRatioGrowth": 0.008,
+          "nonHeroHealMultiplier": 0.3,
+          "trial": {
+            "durationPerLevel": 1,
+            "poolBlood": 1,
+            "poolBloodPerLevel": 3,
+            "poolInterval": 2
+          }
+        }
+      }
+    },
+    {
+      "talentId": "duke234TalentEdict234",
+      "id": "edict234",
+      "name": "殷红敕令",
+      "innate": true,
+      "on": true,
+      "desc": "半径{{modules.targeting.radius}}内的敌我干员、小兵和中立野怪阵亡后留下可摧毁的血珀。随自身等级成长，每秒流失4%最大生命，上限15个。",
+      "modules": {
+        "targeting": {
+          "radius": 12
+        },
+        "special": {
+          "amberCap": 15,
+          "amberHealth": 120,
+          "amberHealthPerLevel": 20,
+          "amberArmor": 40,
+          "amberArmorPerLevel": 3,
+          "amberMagicResist": 35,
+          "amberMagicResistPerLevel": 2,
+          "amberDuration": 25,
+          "amberDecayPerSecond": 0.04,
+          "guardMinBlood": 20,
+          "guardCooldown": 150,
+          "guardCooldownReduction": 60,
+          "guardDuration": 1,
+          "heroKillBlood": 35,
+          "minionKillBlood": 5,
+          "epicKillBlood": 60,
+          "monsterKillBlood": 3,
+          "assistBlood": 20,
+          "assistWindow": 10,
+          "missingBloodHealthRatio": 0.005,
+          "trial": {
+            "amberHealthRatioPerLevel": 0.2,
+            "feastHealthThreshold": 0.5,
+            "feastRadius": 12,
+            "feastDelay": 2,
+            "feastHealRatio": 0.03,
+            "feastBlood": 6
+          }
+        }
+      }
+    }
+  ]
+}

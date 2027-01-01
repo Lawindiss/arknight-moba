@@ -59,7 +59,7 @@ namespace AshLan
             }
             if(e.type=="hit"){
                 if(slot==2){
-                    int id=s.seq;bool last=id>=9;
+                    int id=s.seq;bool last=s.lastStrike;
                     float theta=turn+Cuts4[id]*sign;
                     float fade=Fade4(t,.052f,last?.52f:.26f)*a;
                     float span=last?10.84f:6.36f;
@@ -112,7 +112,7 @@ namespace AshLan
                     Scatter4(137,mid+up124*.92f,Rad4(turn),2.91f,4.56f,.91f,t,0xffba64,a,13);
                 }else{
                     // One stroke across the path per real slash, whether or not a victim is present.
-                    int idx=Clamp(e.tick,0,9);bool final=idx==9;
+                    int idx=Max(e.tick,0)%Cuts4.Length;bool final=e.final;
                     var side=new Vector3(-d.z,0,d.x);
                     float cross=Sin(Rad4(Cuts4[idx]));
                     float reach=e.range*Ease4(t*3.55f);

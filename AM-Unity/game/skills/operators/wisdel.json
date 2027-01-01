@@ -1,0 +1,291 @@
+{
+  "ownerId": "wisdel",
+  "behaviors": [
+    "Wisdel"
+  ],
+  "shared": {
+    "mechanics195": {
+      "version": 195,
+      "finalized": true
+    }
+  },
+  "skills": [
+    {
+      "skillId": "wisdelRevenant",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_1",
+      "kind": "ewq195",
+      "desc": "最多充能2次，逐次回复14/13/12/11/10秒，受急速影响，法力{{modules.cost.manaCost}}。向自身当前攻击范围内的合法位置召唤静止魂影；最多2只，已满时不可施放且不消耗。魂影持续{{modules.timing.duration}}秒，生命为自身最大生命30%，伤害为自身普通攻击力的60/65/70/75/80%，攻速为自身90%，射程为自身60%；优先干员、小兵、野怪。魂影不继承好礼、第五击或装备触发，击杀金币和补刀经验归本体。每只位于自身攻击范围内的魂影降低本体8%非真实伤害，最多16%。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "cost": {
+          "charges": 2,
+          "manaCost": 45,
+          "maxCharges195": 2
+        },
+        "timing": {
+          "cooldowns": [
+            14,
+            13,
+            12,
+            11,
+            10
+          ],
+          "duration": 10
+        },
+        "display": {
+          "color": "#ff6b6b",
+          "animEnd": 1.2,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "area",
+          "self": false,
+          "radius": 9.299999999999999
+        },
+        "summon": {
+          "summonCap": 2,
+          "summonHealthRatio": 0.3
+        },
+        "special": {
+          "summonAttackSpeedRatio": 0.9,
+          "summonRangeRatio": 0.6,
+          "damageReductionPerSummon": 0.08
+        }
+      },
+      "mechanism": {
+        "table": "mechanics195",
+        "part": "q",
+        "values": {
+          "damage": [
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8
+          ]
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana"
+        },
+        "bind": {
+          "charges": "cost.charges",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "wisdelBurst",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_2_Begin",
+      "kind": "ewe195",
+      "desc": "持续{{modules.timing.duration}}秒，普攻每组连续发射3弹，每弹造成60/65/70/75/80%攻击力物理伤害，攻击间隔乘0.9。施放时攻击范围内魂影回复20%最大生命，寿命刷新至10秒，伤害和攻速各提高20%，不可叠加；强化随魂影剩余生命持续。R期间不可施放E，再按E可提前结束。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            22,
+            20.9,
+            19.8,
+            18.7,
+            17.6
+          ],
+          "duration": 10
+        },
+        "cost": {
+          "manaCost": 70
+        },
+        "display": {
+          "color": "#ffb14e",
+          "animEnd": 0.33,
+          "animScale": 1
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "modifiers": {
+          "attackIntervalMultiplier": 0.9
+        },
+        "special": {
+          "summonHealRatio": 0.2,
+          "summonEmpowerMultiplier": 1.2,
+          "shotCount": 3,
+          "shotInterval": 0.08,
+          "shotIntervalDivisor": 6
+        }
+      },
+      "mechanism": {
+        "table": "mechanics195",
+        "part": "e",
+        "values": {
+          "damage": [
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8
+          ]
+        },
+        "links": {
+          "cd": "cd.0",
+          "mana": "mana"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "wisdelSiege",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill_3_Begin",
+      "kind": "ewr195",
+      "desc": "初始无备弹，至少1发才能开启。普通兵线和普通野怪击杀储存1/4发；干员、红蓝增益野怪和大型首领储存1发，最多6发。开启后最多发射开启时的整数弹数，持续最多{{modules.timing.duration}}秒；每次真实发射才消耗1发，伤害180/200/220%攻击力，命中点半径{{modules.targeting.radius}}内完整范围伤害；移动速度乘0.8，攻击间隔乘1.5，立即结束E。R期间击杀不补弹。再次按R可提前结束，未用余额及分数保留，阵亡也保留备弹。R结束起计算冷却：开启时整数弹数×8秒，再乘100/95/90%和急速系数；法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "cost": {
+          "manaCost": 100,
+          "ammoCap": 6
+        },
+        "timing": {
+          "cooldown": 48,
+          "duration": 15
+        },
+        "display": {
+          "color": "#ff4d88",
+          "animEnd": 0.83,
+          "animScale": 1.3
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true,
+          "radius": 8
+        },
+        "special": {
+          "minorKillQuarters": 1,
+          "majorKillQuarters": 4,
+          "cooldownMultipliers": [
+            1,
+            0.95,
+            0.9
+          ],
+          "legacyProjectile": {
+            "minFlightTime": 0.14,
+            "projectileSpeed": 55
+          }
+        },
+        "modifiers": {
+          "speedMultiplier": 0.8,
+          "attackIntervalMultiplier": 1.5
+        }
+      },
+      "mechanism": {
+        "table": "mechanics195",
+        "part": "r",
+        "values": {
+          "damage": [
+            1.8,
+            2,
+            2.2
+          ],
+          "secondsPerRound": 8
+        },
+        "links": {
+          "mana": "mana"
+        },
+        "bind": {
+          "mana": "cost.manaCost"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "wisdelTalentSouvenir",
+      "id": "souvenir",
+      "name": "好礼",
+      "desc": "非建筑主目标普攻造成 115% 攻击力物理伤害；0.2 秒后在命中点半径 {{modules.targeting.radius}} 内造成 50% 攻击力物理余震。余震有效命中后有 15% 概率引爆，造成 150% 攻击力范围物理伤害并眩晕 {{modules.control.stunDuration}} 秒。 每次余震本身还造成半径{{modules.targeting.radius}}、50%攻击力的物理伤害。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "special": {
+          "primaryMultiplier": 1.15,
+          "aftershockDelay": 0.2,
+          "aftershockAdRatio": 0.5,
+          "detonateChance": 0.15,
+          "detonateAdRatio": 1.5
+        },
+        "targeting": {
+          "radius": 2.4
+        },
+        "control": {
+          "stunDuration": 1
+        }
+      },
+      "engineKeys": {
+        "stunDuration": "stun"
+      }
+    },
+    {
+      "talentId": "wisdelTalentRevenant",
+      "id": "revenant",
+      "name": "死魂灵的余息",
+      "desc": "每4组实际发射的普攻后，第5组伤害提高至150%，在4.5范围造成完整范围伤害并减速{{modules.control.slowRatio|percent}}持续1秒；E三连只记1组，强化覆盖三弹；R范围仍为8，不重复叠加。5秒没有普攻则计数归零。好礼仍保留主目标15%增伤和原余震，每组三连只触发一次余震。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "stacks": {
+          "attackCount": 5
+        },
+        "special": {
+          "resetDelay": 5
+        },
+        "damage": {
+          "damageMultiplier": 1.5
+        },
+        "targeting": {
+          "radius": 4.5
+        },
+        "control": {
+          "slowRatio": 0.3,
+          "slowDuration": 1
+        },
+        "projectile": {
+          "minFlightTime": 0.15,
+          "projectileSpeed": 65
+        }
+      },
+      "engineKeys": {
+        "slowRatio": "slow"
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "wisdelTalentSouvenir",
+      "suffix": "\n每4组实际发射的普攻后，第5组伤害提高至150%，在4.5范围造成完整范围伤害并减速30%持续1秒；E三连只记1组，强化覆盖三弹；R范围仍为8，不重复叠加。5秒没有普攻则计数归零。好礼仍保留主目标15%增伤和原余震，每组三连只触发一次余震。"
+    },
+    {
+      "skillId": "wisdelRevenant"
+    },
+    {
+      "skillId": "wisdelBurst"
+    },
+    {
+      "skillId": "wisdelSiege"
+    }
+  ]
+}

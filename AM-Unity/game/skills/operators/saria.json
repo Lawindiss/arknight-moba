@@ -1,0 +1,223 @@
+{
+  "ownerId": "saria",
+  "behaviors": [
+    "StandardCasts",
+    "Injector",
+    "Calcification",
+    "SariaAndSwire",
+    "CombatPassives"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "sariaInjector",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_Begin",
+      "kind": "sarq",
+      "desc": "激素枪向指定方向射出一枚激素弹，命中首个有效单位后消失。命中受伤的其他友方干员恢复相当于攻击力210/235.2/260.4/285.6/310.8%的生命，命中敌人造成25/40/55/70/85（+35%攻击力）点法术伤害并眩晕{{modules.control.stunDuration}}秒。满血队友和建筑不拦截。射程{{modules.targeting.castRange}}，最多储存2发，每发消耗{{modules.cost.manaCost}}法力，射击间隔0.3秒，逐次充能{{modules.timing.cooldown|cooldowns}}秒。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldown": 10,
+          "recharge": 10,
+          "windup": 0.2,
+          "shotGap": 0.3,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 45,
+          "charges": 2
+        },
+        "display": {
+          "color": "#4fd0a0",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 13.5,
+          "shape": "line",
+          "self": false,
+          "width": 2.4,
+          "radius": 1.2,
+          "speed": 34
+        },
+        "special": {
+          "damage": [
+            25,
+            40,
+            55,
+            70,
+            85
+          ]
+        },
+        "damage": {
+          "attackRatio": 0.35,
+          "ratioGrowth": 0.12
+        },
+        "control": {
+          "stunDuration": 0.4
+        },
+        "sustain": {
+          "healAdRatio": 2.1
+        }
+      },
+      "engineKeys": {
+        "stunDuration": "stun"
+      },
+      "effects": [
+        "injector"
+      ]
+    },
+    {
+      "skillId": "sariaDispensing",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_Begin",
+      "kind": "sare",
+      "desc": "立即为自身周围{{entry.radius}}范围内的友方干员回复相当于攻击力{{entry.healAdRatio|scaledPercent}}的生命。对范围内敌人造成{{entry.damageAdRatio|scaledPercent}}攻击力的源石技艺伤害，减速{{modules.control.slowRatio|percent}}，持续{{entry.slowDuration}}秒。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldown": 16,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 70
+        },
+        "display": {
+          "color": "#5ad4ff",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true,
+          "radius": 11.7
+        },
+        "damage": {
+          "damageAdRatio": 2.4,
+          "ratioGrowth": 0.12
+        },
+        "sustain": {
+          "healAdRatio": 1.4
+        },
+        "control": {
+          "slowDuration": 3,
+          "slowRatio": 0.4
+        }
+      },
+      "effects": [
+        "healArea",
+        "medicineBurst",
+        "slowArea"
+      ]
+    },
+    {
+      "skillId": "sariaCalcification",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill_Loop",
+      "kind": "sarr",
+      "desc": "重拳　按住蓄力，可调整方向并以40%移速移动。松手后向前冲锋，穿过战斗单位，遇墙停止。蓄力1.5秒达上限，距离6至18，沿途敌人受到60/95/130（+60%攻击力）至120/190/260（+120%攻击力）的物理伤害并眩晕{{modules.control.stunDuration}}秒。\n钙质化　冲锋结束后5秒内可再次施放，无需命中或额外法力。原地引导1秒，随后10秒可自由行动，周围14.4范围友方干员每秒恢复35%攻击力的生命，敌方减速40%，受到伤害提高25%。蓄力和引导均会被硬控或沉默打断。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "walk": 0.4,
+      "modules": {
+        "timing": {
+          "cooldown": 45,
+          "chargeTime": 1.5,
+          "recastTime": 5,
+          "channel": 1,
+          "duration": 10,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "color": "#ffd24a",
+          "animEnd": 0.35,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 18,
+          "shape": "line",
+          "self": false,
+          "minRange": 6,
+          "width": 4.6,
+          "radius": 2.3,
+          "speed": 42,
+          "auraRadius": 14.4
+        },
+        "control": {
+          "stunDuration": 0.45
+        },
+        "special": {
+          "punchBase": [
+            60,
+            95,
+            130
+          ],
+          "botGroundDelay": 0.23,
+          "botChargeTime": 1.15,
+          "aimTimeout": 5,
+          "debuffDuration": 0.2
+        },
+        "damage": {
+          "attackRatio": 0.6
+        },
+        "sustain": {
+          "healPerSecondRatio": 0.35
+        },
+        "modifiers": {
+          "damageTakenMultiplier": 1.25
+        }
+      },
+      "engineKeys": {
+        "stunDuration": "stun"
+      },
+      "castHandler": "calcification"
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "sariaTalentSariaPassive",
+      "id": "saria_passive",
+      "name": "钙质化",
+      "desc": "每次复活后存活满 1 分钟，攻击力与防御力 +{{entry.attackBonus|percent}}；实际为其他友方恢复生命时，每 {{entry.refundInterval}} 秒最多减少自身 Q/E/R 冷却 {{entry.refundDuration}} 秒一次，也缩短正在回复的激素枪充能。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "special": {
+          "delay": 60
+        },
+        "modifiers": {
+          "attackBonus": 0.2,
+          "armorBonus": 0.2
+        },
+        "timing": {
+          "refundInterval": 1,
+          "refundDuration": 0.4
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "sariaTalentSariaPassive"
+    },
+    {
+      "skillId": "sariaInjector"
+    },
+    {
+      "skillId": "sariaDispensing"
+    },
+    {
+      "skillId": "sariaCalcification"
+    }
+  ]
+}

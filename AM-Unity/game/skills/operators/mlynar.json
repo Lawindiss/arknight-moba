@@ -1,0 +1,227 @@
+{
+  "ownerId": "mlynar",
+  "behaviors": [
+    "ChallengeVolleyAndNeuro",
+    "AttackPassives"
+  ],
+  "shared": {
+    "basicProjectile": {
+      "minFlightTime": 0.08,
+      "projectileSpeed": 55
+    }
+  },
+  "skills": [
+    {
+      "skillId": "mlynarAnger",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q · 未声张的怒火",
+      "name": "未声张的怒火",
+      "desc": "向瞄准方向突进最多 6 单位，沿途窄幅拔刀斩造成 55→155 + 95% 攻击力物理伤害。每次施法命中敌方干员、小兵或野怪时，E 冷却减少 2 秒，并使每个命中目标眩晕 0.5 秒（受韧性影响）；减冷却多目标只触发一次；E 二段窗口内先记录、结束后扣减。每个目标只受伤一次；命中英雄后获得 15% 移速，持续 1 秒。突进可穿过单位和地图内墙体；落点必须可行走，不能越过地图边界；无无敌与无法选中。 冷却 {{modules.timing.cooldowns|arrow}} 秒；法力 {{modules.cost.manaCost}}；宽度 {{modules.targeting.width}}。落点被墙体占据时回退到路径上最后一个可行走点，硬控制可中断；伤害属于技能，不附带额外一次普攻。",
+      "kind": "line",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            9,
+            8.25,
+            7.5,
+            6.75,
+            6
+          ]
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "targeting": {
+          "castRange": 6,
+          "width": 2,
+          "radius": 2,
+          "self": false
+        },
+        "damage": {
+          "attackDamageRatio": 1,
+          "slashAdRatio": 0.95,
+          "baseDamage": [
+            55,
+            80,
+            105,
+            130,
+            155
+          ]
+        },
+        "special": {
+          "dmg": 0,
+          "slashStun": 0.5,
+          "movementDuration": 1,
+          "refund": 2
+        },
+        "modifiers": {
+          "speedMultiplier": 1.15
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "ad"
+      }
+    },
+    {
+      "skillId": "mlynarSorrow",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E · 未宽解的悲哀",
+      "name": "未宽解的悲哀",
+      "desc": "朝鼠标方向快速位移 4 单位；3 秒内可再次施法，任选方向再位移 4 单位。第一次位移后 3 秒内的下一次普通攻击变为二连击，总计 150%→190% 攻击力物理伤害（随 E 等级提升）；只触发一轮装备／吸血判定。强化普攻命中敌方干员、小兵或野怪后，Q 冷却减少 2 秒；空挥、取消攻击不触发，建筑不触发。两次位移至少间隔 0.5 秒。任一段 E 位移穿过敌方干员、小兵或野怪后，获得持续 5 秒的蓄刃（刷新、不叠层）；下一次普攻命中这些单位时，额外造成 15% 当前攻击力的真实伤害，并回复 120% 未计入R增幅的攻击力的生命。R 剑气可触发，群体攻击仅主目标触发一次；建筑不触发，空挥或取消攻击不消耗、不回血。 冷却 {{modules.timing.cooldowns|arrow}} 秒，第二段结束或超时起算；法力 {{modules.cost.manaCost}}，仅首段消耗。可穿过地图内墙体（含龙坑墙）；位移距离仍为 4，落点必须可行走且不能越过地图边界。R 开启时仍可位移，不触发 E 二连击，但可以触发新增蓄刃效果。",
+      "kind": "line",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            16.5,
+            15.625,
+            14.75,
+            13.875,
+            13
+          ],
+          "recastGap": 0.5,
+          "recastWindow": 3
+        },
+        "cost": {
+          "manaCost": 60
+        },
+        "targeting": {
+          "castRange": 4,
+          "width": 2,
+          "radius": 2,
+          "self": false
+        },
+        "damage": {
+          "attackDamageRatio": 1,
+          "baseDamage": 0,
+          "basicMultiplier": 1.5
+        },
+        "special": {
+          "empowerDuration": 5,
+          "bonusTrueDamageRatio": 0.15,
+          "basicGrowth": 0.1,
+          "refund": 2
+        },
+        "sustain": {
+          "healAdRatio": 1.2
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "ad",
+        "baseDamage": "dmg"
+      }
+    },
+    {
+      "skillId": "mlynarGlory",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R · 未照耀的荣光",
+      "name": "未照耀的荣光",
+      "desc": "开启后持续挥剑发动远程剑气攻击，距离 14，每次最多攻击 5 个有效目标，优先鼠标选中目标。R 自身攻击力增幅为 +100%/+120%/+140%（随 R 等级），替代常态蓄势的攻击加成；每次自身 R 攻击击杀敌方单位后，该增幅降低 10 个百分点。R 期间击杀敌方干员时，立即重置 Q 的冷却。基础持续 {{modules.timing.duration}} 秒，期间攻击速度 +10%；每次 R 击杀敌方单位使持续时间延长 1 秒，累计总时长最多 13 秒。每次剑气造成 128%/147%/166% 当前攻击力物理伤害，较此前倍率约降低 5%；范围内现有联动名单（玛恩纳、柏喙、鞭刃、瑕光）的有效普攻联动仍为 8%/10%/12% 当前攻击力真实伤害，不受本次削弱影响。冷却 {{modules.timing.cooldowns}} 秒（随 R 等级），结束起算，受技能急速影响；法力 {{modules.cost.manaCost}}；最低攻击间隔 0.9 秒。E 位移蓄刃附加的 15% 当前攻击力真实伤害与 120% 未计入R增幅的攻击力生命恢复保留。",
+      "kind": "buff",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            75,
+            65,
+            55
+          ],
+          "duration": 9
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": 14,
+          "width": 2,
+          "radius": 2,
+          "self": true,
+          "maxTargets": 5
+        },
+        "damage": {
+          "attackDamageRatio": 1,
+          "baseDamage": 0,
+          "damageMultiplier": 1.28,
+          "damageGrowth": 0.19
+        },
+        "special": {
+          "maxDuration": 13,
+          "killExtension": 1,
+          "killDecay": 0.1,
+          "bonusGrowth": 0.2,
+          "auraTargets": [
+            "mlynar",
+            "bibeak",
+            "nearl",
+            "whislash",
+            "blemishine"
+          ],
+          "auraAdRatio": 0.08,
+          "auraAdGrowth": 0.02
+        },
+        "modifiers": {
+          "attackBonus": 1,
+          "minAttackInterval": 0.9,
+          "attackSpeedMultiplier": 1.1
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "ad",
+        "baseDamage": "dmg"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "mlynarTalentMlynar23",
+      "id": "mlynar23",
+      "name": "游侠／无动于衷",
+      "desc": "1级自动生效。脱离英雄战斗{{entry.outOfCombatDelay}}秒后每秒积累1层蓄势，最多{{entry.maxStacks}}层；造成或受到英雄的实际伤害（含护盾吸收）停止新增层数，已有层数保留。常态每层提高{{entry.attackPerStack|percent}}攻击力、{{entry.defensePerStack|percent}}最大生命及双抗；每级被动强化分别增加0.2和0.1个百分点，5级时每层为3%攻击力、1.5%生命及双抗。按不含本蓄势的属性计算，不循环叠加。Q/E不消耗；R期间暂停积累，以R自身攻击增幅替代蓄势攻击加成，生命与双抗加成保留；R结束或死亡清空。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "special": {
+          "fx": {},
+          "stackInterval": 1,
+          "defensePerStack": 0.01,
+          "defenseGrowth": 0.001
+        },
+        "timing": {
+          "outOfCombatDelay": 4
+        },
+        "stacks": {
+          "maxStacks": 12,
+          "attackPerStack": 0.02
+        },
+        "damage": {
+          "attackGrowth": 0.002
+        }
+      }
+    }
+  ],
+  "summary": [
+    "天赋 · 游侠／无动于衷：脱离英雄伤害战斗 4 秒后每秒积累 1 层蓄势，最多 12 层；每层提高 2%→3% 攻击力、1%→1.5% 最大生命及双抗。R 期间暂停积累，R 结束或死亡清空。",
+    "Q · 未声张的怒火：向瞄准方向突进最多 6 单位，沿途拔刀斩造成 55→155 + 95% 当前攻击力物理伤害；有效命中非建筑单位眩晕 0.5 秒，命中干员、小兵或野怪每次施法使 E 冷却减少 2 秒。冷却 9→6 秒。",
+    {
+      "skillId": "mlynarSorrow",
+      "prefix": "E · 未宽解的悲哀："
+    },
+    {
+      "skillId": "mlynarGlory",
+      "prefix": "R · 未照耀的荣光："
+    }
+  ]
+}

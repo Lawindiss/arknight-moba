@@ -1,0 +1,309 @@
+{
+  "ownerId": "chongyue",
+  "behaviors": [
+    "QiubaiHellagurChongyueCrownslayer"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "chongyueOverflow",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "冲盈",
+      "kind": "chongyueQ250",
+      "aggro170": "direction",
+      "desc": "短突进后向前出拳，长3、宽{{modules.targeting.width}}，造成{{modules.damage.baseDamage}}＋85%额外攻击力的物理伤害。命中定身、眩晕或浮空干员返还50%充能时间，最多3秒。可储存2层，间隔4秒。强化护盾减半。",
+      "modules": {
+        "display": {
+          "color": "#f3cf82"
+        },
+        "targeting": {
+          "shape": "line",
+          "castRange": 5.5,
+          "width": 3
+        },
+        "timing": {
+          "cooldowns": [
+            9,
+            8.5,
+            8,
+            7.5,
+            7
+          ],
+          "castInterval": 4
+        },
+        "cost": {
+          "manaCost": 0,
+          "charges": 2
+        },
+        "damage": {
+          "bonusAttackDamageRatio": 0.85,
+          "baseDamage": [
+            65,
+            95,
+            125,
+            155,
+            185
+          ]
+        },
+        "special": {
+          "punchLength": 3,
+          "refundRatio": 0.5,
+          "refundCap": 3,
+          "refundCooldown": 0.75,
+          "shieldMultiplier": 0.5
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "bonusAttackDamageRatio": "bonusAdRatio"
+      }
+    },
+    {
+      "skillId": "chongyueSweep",
+      "maxRank": 5,
+      "key": "Space",
+      "label": "空格",
+      "name": "拂尘",
+      "kind": "chongyueW250",
+      "aggro170": "direction",
+      "desc": "向前造成{{modules.damage.baseDamage}}＋55%攻击力的物理伤害，浮空0.45秒，击落时再造成50%攻击力的物理伤害。主目标贴墙时额外眩晕0.7秒。强化半径扩大至8.05，不追加伤害。",
+      "modules": {
+        "display": {
+          "color": "#f3cf82"
+        },
+        "targeting": {
+          "shape": "cone",
+          "castRange": 7,
+          "angleDegrees": 110,
+          "empoweredRange": 8.05
+        },
+        "timing": {
+          "cooldowns": [
+            12,
+            11,
+            10,
+            9,
+            8
+          ]
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "damage": {
+          "baseDamage": [
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "attackDamageRatio": 0.55
+        },
+        "control": {
+          "airDuration": 0.45,
+          "wallStun": 0.7
+        },
+        "special": {
+          "landingAdRatio": 0.5,
+          "wallDistance": 1.05,
+          "structureMargin": 1.95
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "attackDamageRatio": "activeAdRatio"
+      }
+    },
+    {
+      "skillId": "chongyueReturn",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "归宗",
+      "kind": "chongyueR250",
+      "aggro170": "direction",
+      "desc": "不可阻挡地引导0.35秒并向落点擒抱首名干员，造成{{modules.damage.baseDamage}}＋110%额外攻击力的物理伤害，减速30/40/50%持续1秒。撞墙眩晕0.6秒。命中返还1层冲盈，空抓不消耗蓄势。",
+      "modules": {
+        "display": {
+          "color": "#f3cf82"
+        },
+        "targeting": {
+          "shape": "line",
+          "castRange": 8,
+          "width": 3
+        },
+        "timing": {
+          "cooldowns": [
+            70,
+            60,
+            50
+          ],
+          "windup": 0.35
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "damage": {
+          "baseDamage": [
+            160,
+            260,
+            360
+          ],
+          "bonusAttackDamageRatio": 1.1
+        },
+        "special": {
+          "dashDuration": 0.3,
+          "leadDistance": 0.7,
+          "carryOffset": 0.6
+        },
+        "control": {
+          "slowRatio": [
+            0.30000000000000004,
+            0.4,
+            0.5
+          ],
+          "slowDuration": 1,
+          "wallStun": 0.6
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "bonusAttackDamageRatio": "bonusAdRatio"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "chongyueTalentChongyue250",
+      "id": "chongyue250",
+      "name": "止戈与蓄势",
+      "innate": true,
+      "on": true,
+      "desc": "直接命中干员施加止戈，{{entry.markDuration}}秒内每层使重岳对其伤害提高{{entry.damagePerStack|percent}}，最多{{entry.maxStacks}}层。受到干员物理或法术伤害的30%转为蓄势，上限为最大生命18%。脱战4秒后每秒损失12%。点击蓄势条强化下一招，消耗至多上限30%，获得等量护盾并对主目标追加消耗量40%的物理伤害。",
+      "modules": {
+        "timing": {
+          "markDuration": 4
+        },
+        "special": {
+          "damagePerStack": 0.015,
+          "reserveRatio": 0.3,
+          "reserveMaxHealthRatio": 0.18,
+          "retainedPerSecond": 0.88,
+          "minimumReserve": 1,
+          "spendRatio": 0.3,
+          "shieldDecayDelay": 2
+        },
+        "stacks": {
+          "maxStacks": 5,
+          "decayDelay": 4
+        },
+        "damage": {
+          "damageRatio": 0.4
+        },
+        "sustain": {
+          "shieldDuration": 4
+        }
+      }
+    }
+  ],
+  "extra202": {
+    "skillId": "chongyueFinale",
+    "maxRank": 5,
+    "key": "KeyE",
+    "label": "E",
+    "name": "我无",
+    "kind": "chongyueE250",
+    "aggro170": "direction",
+    "desc": "4秒内移速降低10%，普攻改为90°双拳，每拳造成{{modules.damage.attackDamageRatio|percent}}攻击力的物理伤害，命中干员减速{{modules.control.slowRatio|percent}}持续1秒，每人最多叠2层止戈。再按或到期打出终结拳，造成目标已损生命6%的物理伤害，非干员减半。开招与收招共享一次强化。自动成长。",
+    "autoLevels": [
+      1,
+      5,
+      9,
+      13,
+      17
+    ],
+    "modules": {
+      "display": {
+        "color": "#f3cf82"
+      },
+      "targeting": {
+        "shape": "cone",
+        "castRange": 8,
+        "angleDegrees": 90
+      },
+      "timing": {
+        "cooldowns": [
+          14,
+          13,
+          12,
+          11,
+          10
+        ],
+        "duration": 4
+      },
+      "cost": {
+        "manaCost": 0
+      },
+      "special": {
+        "command": "skill",
+        "i": 3,
+        "onHitInterval": 0.5,
+        "maxMarksPerTarget": 2
+      },
+      "modifiers": {
+        "moveSpeedMultiplier": 0.9,
+        "criticalMultiplier": 0.75
+      },
+      "stacks": {
+        "tickCount": 2
+      },
+      "damage": {
+        "attackDamageRatio": 0.6,
+        "targetMissingHealthRatio": 0.06,
+        "nonHeroMultiplier": 0.5
+      },
+      "control": {
+        "slowRatio": 0.1,
+        "slowDuration": 1
+      },
+      "ai": {
+        "aiFinishWindow": 1
+      }
+    },
+    "derive": {
+      "cd": "timing.cooldowns.0"
+    },
+    "engineKeys": {
+      "cooldowns": "cdRanks250",
+      "attackDamageRatio": "activeAdRatio"
+    }
+  },
+  "summary": [
+    {
+      "skillId": "chongyueTalentChongyue250"
+    },
+    {
+      "skillId": "chongyueOverflow"
+    },
+    {
+      "skillId": "chongyueSweep"
+    },
+    {
+      "skillId": "chongyueFinale"
+    },
+    {
+      "skillId": "chongyueReturn"
+    }
+  ]
+}

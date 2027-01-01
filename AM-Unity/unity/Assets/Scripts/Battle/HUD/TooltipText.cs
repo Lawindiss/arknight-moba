@@ -7,6 +7,7 @@ namespace AshLan
     {
         internal static string Item(string id,string text)
         {
+            text=ContentEntry.Currency(text);
             switch(id)
             {
                 case "arena_3139":return "+50 攻击力，+35 源石技艺抗性，+10% 生命偷取。主动效果　解除自身的眩晕、定身、减速、击飞和魅惑。无法解除压制。移速提高 50%，持续 3 秒。";

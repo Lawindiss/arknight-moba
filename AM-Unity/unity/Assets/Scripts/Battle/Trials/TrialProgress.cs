@@ -6,7 +6,7 @@ namespace AshLan
 {
     public partial class Snapshot
     {
-        public string trialMatch29, trialAward29;
+        public string trialAward29;
     }
 
     // Award only the active local attempt. A prior result, replay or ordinary

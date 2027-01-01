@@ -108,7 +108,16 @@ Shader "Ash/Map atmosphere"
                 half detail=1-smoothstep(75,210,unity_OrthoParams.y);
                 if(kind>.5 && kind<5.5)intensity*=detail;
                 o.tint=half4(v.tint.rgb,v.tint.a*intensity);
-                o.fog=.5+p.xz*_MapUV.xy;
+                // On the floating deck, billboards can overhang the exposed
+                // sky. Read visibility at the nearest point on the deck.
+                float2 sampleXZ=p.xz;
+                if(_MapUV.z>0)
+                {
+                    float2 deck=float2(p.z-p.x,p.z+p.x)*.70710678;
+                    deck=clamp(deck,-_MapUV.zw,_MapUV.zw);
+                    sampleXZ=float2(deck.y-deck.x,deck.y+deck.x)*.70710678;
+                }
+                o.fog=.5+sampleXZ*_MapUV.xy;
                 return o;
             }
 
@@ -171,7 +180,7 @@ Shader "Ash/Map atmosphere"
                     opacity=glow*.38;
                 }
 
-                // Full fog is a translucent navy overlay (164/255). Let the
+                // Full fog is a translucent navy overlay (at least 164/255). Let the
                 // decorative layer disappear completely in that part of the map.
                 half seen=1-smoothstep(.025,.64,tex2D(_Vision,i.fog).a);
                 // The fog texture clamps at the shore. Fade the last few metres

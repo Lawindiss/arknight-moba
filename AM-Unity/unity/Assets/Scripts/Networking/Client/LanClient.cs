@@ -502,7 +502,11 @@ namespace AshLan
                 Event.current.type != EventType.Repaint) return;
 #if UNITY_STANDALONE_WIN
             if(selecting35){Canvas35(DrawContracts35);return;}
+#endif
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(finale257!=null && DrawCrystal257())return;
+#endif
+#if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
             if(ActiveMatch259 && !result259.legacy){ShowMatch259();return;}
 #endif
@@ -569,6 +573,7 @@ namespace AshLan
         void OnApplicationQuit(){FinishRecording();}
         void OnDestroy()
         {
+            if(touchAimMaterial)Destroy(touchAimMaterial);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if (medalSheet != null) Destroy(medalSheet);
 #if !UNITY_EDITOR
@@ -581,6 +586,9 @@ namespace AshLan
             if(marketLight!=null)Destroy(marketLight);
             ReleaseMarks();
             if(room!=null)ResetSession();else CloseLocal();
+#if UNITY_STANDALONE_WIN
+            media?.ReleaseStunTone();
+#endif
         }
     }
 }

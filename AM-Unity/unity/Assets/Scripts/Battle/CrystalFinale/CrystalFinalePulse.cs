@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using UnityEngine;
 using static UnityEngine.Mathf;
 

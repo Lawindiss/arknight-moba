@@ -1,5 +1,5 @@
 // Generated from the verified 2.5.4 cue names. No dialogue or music entries.
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using System.Collections.Generic;
 
 namespace AshLan

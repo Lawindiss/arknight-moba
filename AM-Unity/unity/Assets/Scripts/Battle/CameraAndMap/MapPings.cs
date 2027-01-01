@@ -134,8 +134,11 @@ namespace AshLan
             return true;
         }
 
-        void ExpireMapPings(float now)
+        // Repaints can be suspended while the room clock and the team feed keep running.
+        internal void ExpireMapPings()
         {
+            if(mapPings.Count==0)return;
+            float now=Time.unscaledTime;
             while(mapPings.Count>0 && now-mapPings[0].at>=PingLifetime)mapPings.RemoveAt(0);
         }
 
@@ -143,7 +146,6 @@ namespace AshLan
         {
             if(mapPings.Count==0)return;
             float now=Time.unscaledTime;
-            ExpireMapPings(now);
             var prior=GUI.color;
             foreach(var ping in mapPings)
             {
@@ -210,7 +212,6 @@ namespace AshLan
         {
             if(mapPings.Count==0)return;
             float now=Time.unscaledTime;
-            ExpireMapPings(now);
             float size=Mathf.Clamp(rect.width*.14f,16,23);
             int portraits=mapBadgeSpace.Count;
             GUI.BeginGroup(rect);

@@ -132,7 +132,7 @@ namespace AshLan
             hit=false;
             switch(e.type)
             {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 // The warning and the committed landing/board are different cues.
                 // Do not restart an operator animation when the second one arrives.
                 case "operator167":
@@ -163,7 +163,7 @@ namespace AshLan
                     if(e.phase=="wSlash")return 1;
                     if(e.phase=="rainWave" || e.phase=="rRelease")return 2;
                     return SpecialCastSlot(e);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 // These are committed effects. They do not start a new body pose.
                 case "mudrock1512":
                     if(e.hero=="mudrock")
@@ -264,7 +264,7 @@ namespace AshLan
             return false;
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         // Local, network and replay packets group the generic record with its
         // authoritative phase. Keep the generic path for older packets.
         static bool MudrockPair(CombatEvent e,CombatEvent[] packet)
@@ -280,7 +280,7 @@ namespace AshLan
         }
 #endif
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
         internal static bool Warning81(CombatEvent e) =>
             e?.type=="operator167" && e.slot==2 &&
             ((e.hero=="nearl2" && e.action=="rWarning" && !string.IsNullOrEmpty(e.to)) ||
@@ -314,7 +314,7 @@ namespace AshLan
                     if(e.type=="skill")continue;
                     if(e.type=="v23wave"){slot=0;hit=false;}
                 }
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(e.hero=="mudrock" && MudrockPair(e,view.events))continue;
 #if !UNITY_EDITOR
                 if(Paired81(e,view.events))continue;
@@ -356,7 +356,7 @@ namespace AshLan
                 if(hit || (training && victim!=null))
                     target=new Vector2(victim.x,victim.z);
                 else if(training)target=origin;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 else if(e.type=="mudrock1512")origin=target;
                 else if(e.type=="skadi210" && e.action=="rEnd" && victim!=null)
                     target=new Vector2(victim.x,victim.z);
@@ -391,7 +391,7 @@ namespace AshLan
                 {
                     bool path=e.type=="theresisQ" || e.type=="texas193" || e.type=="jian193";
                     if(path && e.fromPoint!=null)origin=new Vector2(e.fromPoint.x,e.fromPoint.z);
-                    else if(e.ox!=0 || e.oz!=0 || e.type=="skill" &&
+                    else if(e.type=="inesCast149" || e.ox!=0 || e.oz!=0 || e.type=="skill" &&
                         (owner.hero=="mlynar" || owner.hero=="surtr" || owner.hero=="dionysus"))
                         origin=new Vector2(e.ox,e.oz);
                     if(path && e.toPoint!=null)target=new Vector2(e.toPoint.x,e.toPoint.z);

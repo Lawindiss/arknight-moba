@@ -21,6 +21,8 @@ namespace AshLan
             public Color accent;
             public int priority, level, health;
             public float width, height;
+            public AmmoState.Meter ammo, reserve;
+            public float AmmoHeight => ammo.max<=0?0:reserve.max>0?14:7;
             public bool hero, selected, showHealth;
         }
 
@@ -29,7 +31,7 @@ namespace AshLan
             public float damage, absorbed, last, angle;
             public int bucket, id;
             public string weaponHero;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             public string impactSource;
             public int impactSlot46;
 #endif
@@ -171,6 +173,7 @@ namespace AshLan
             if(FeedArea29.width>0)occupiedHud.Add(FeedArea29);
 #endif
             if(dock.width>0 && dock.height>0)occupiedHud.Add(dock);
+            if(!HideAmmo && AmmoArea.width>0)occupiedHud.Add(AmmoArea);
             RefreshDamageBursts(self);
             foreach(var a in actors.Values)
             {
@@ -190,17 +193,19 @@ namespace AshLan
                 }
                 var p=ActorPoint(area,a,1);
                 bool local=u.id==self, target=u.id==selected, hero=u.kind=="hero";
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 // Keep plate clearance independent of the pose. Do not change
                 // BodyHeight, which also drives pointer targeting and impacts.
                 if(hero && (a.sheet!=null || a.red!=null))
-                    #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                    #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     p=ActorPoint(area,a,u.Rider125?1.055f:6.74f/BodyHeight(a));
 #else
                     p=ActorPoint(area,a,6.74f/BodyHeight(a));
 #endif
+#if UNITY_STANDALONE_WIN
                 else if(u.kind=="tower" && spireSites.ContainsKey(a.root))
                     p=ActorPoint(area,a,(PoolVisible(u)?7.14f:9.02f)/BodyHeight(a));
+#endif
 #else
                 if(u.Rider125)p=ActorPoint(area,a,1.055f);
 #endif
@@ -239,13 +244,16 @@ namespace AshLan
                 // Reserve the chevron even when unselected. Target changes must
                 // never resize a hero plate or change its placement order.
                 float plateHeight=hero?HeroNameHeight+HeroBarHeight+10:tracking?26:name!=null?22:5;
+                AmmoState.Meter ammo=default,reserve=default;
+                if(local && hero && !HideAmmo && AmmoState.Read(u,out ammo,out reserve))
+                    plateHeight+=reserve.max>0?14:7;
                 if(LeashWarning(u.leash170))
                 {
                     width=Mathf.Max(width,110);
                     plateHeight+=LeashWarningHeight;
                 }
                 hudPlates.Add(new HudPlate { actor=a,anchor=p,name=name,level=level,hero=hero,selected=target,showHealth=health,
-                    health=Mathf.CeilToInt(u.hp),width=width*scale,height=plateHeight*scale,
+                    health=Mathf.CeilToInt(u.hp),width=width*scale,height=plateHeight*scale,ammo=ammo,reserve=reserve,
                     priority=local?0:hero?1:target?2:epic?3:hovered?4:a.neutral!=null?5:u.kind=="minion"?7:6,
                     accent=hero?(local?HudSelf:u.team==team?HudFriend:HudFoe):
                         u.leash170?.returning==true?LeashColor(u.leash170):
@@ -258,6 +266,9 @@ namespace AshLan
             {
                 var plate=hudPlates[i];
                 if(!plate.actor.unit.alive)continue;
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
+                if(ShowStun(plate.actor))DrawStunOrbit(plate,scale);
+#endif
                 var rect=new Rect(plate.anchor.x-plate.width*.5f,plate.anchor.y-plate.height-5*scale,plate.width,plate.height);
                 bool placed=plate.hero?PlaceHeroHud(area,rect,scale,plate.actor,out plate.bounds):
                     plate.showHealth?FindHudSpace(area,rect,scale,occupiedHud,out plate.bounds):
@@ -406,7 +417,7 @@ namespace AshLan
                     burst.id=hit.id;burst.last=hit.time;burst.angle=entry.angle;
                     burst.weaponHero=hit.BasicContactP0?hit.hero:null;
                     burst.arts=hit.damageType160=="arts";
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                     burst.impactSource=hit.from;
                     burst.impactSlot46=hit.audioSlot;
 #endif
@@ -474,7 +485,7 @@ namespace AshLan
                 var weapon=Weapon.For(hit.weaponHero);
                 if(hit.outgoing && !hit.critical && hit.damage>0 && weapon.shape!=0)tint=weapon.tint;
                 if(!hit.outgoing){size*=.72f;tint.a=.72f;}
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 // Let the authored contact take precedence over the HUD spark.
                 // Preserve shield, incoming and critical feedback.
                 else if(!hit.critical && hit.damage>0 && hit.impactSource!=null &&
@@ -482,9 +493,12 @@ namespace AshLan
                 {
                     switch(caster.unit.hero)
                     {
+                        case "ines":
+                            if(hit.absorbed<=0 && skills.HasInesContact(hit.id))continue;
+                            break;
                         #if !UNITY_EDITOR
                         case "typhon":case "mudrock":case "gdglow":
-                            if(offlinePresentation257 && hit.absorbed<=0)
+                            if(livePresentation257 && hit.absorbed<=0)
                             {
                                 tint=caster.unit.hero=="typhon"?new Color(.78f,.58f,1f,.48f):
                                      caster.unit.hero=="mudrock"?new Color(1f,.67f,.31f,.53f):new Color(1f,.76f,.93f,.44f);
@@ -510,7 +524,7 @@ namespace AshLan
                     }
                 }
 #endif
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(hit.outgoing && !hit.critical && hit.absorbed<=0 && hit.damage>0 && skills.DrewContact4(hit.id))continue;
 #endif
                 if(ReduceFlashes)tint.a*=.55f;
@@ -698,7 +712,7 @@ namespace AshLan
         static void HeroMeters(HudPlate plate,float scale,out Rect badge,out Rect health,out Rect mana)
         {
             var r=plate.bounds;
-            float bottom=r.yMax;
+            float bottom=r.yMax-plate.AmmoHeight*scale;
             float level=plate.level>0?17:0;
             badge=new Rect(r.x,bottom-HeroBarHeight*scale,level*scale,HeroBarHeight*scale);
             float x=badge.xMax+1.5f*scale;
@@ -766,6 +780,16 @@ namespace AshLan
             {
                 HudRect(mana,new Color32(24,42,67,255));
                 MeterFill(mana,u.ResourceValue/u.ResourceLimit,u.ResourceTint(HudMana),scale);
+            }
+            if(plate.ammo.max>0)
+            {
+                var strip=new Rect(health.x-scale,frame.yMax+scale,health.width+2*scale,6*scale);
+                DrawRounds(strip,plate.ammo,false,scale);
+                if(plate.reserve.max>0)
+                {
+                    strip.y+=7*scale;
+                    DrawRounds(strip,plate.reserve,true,scale);
+                }
             }
         }
 

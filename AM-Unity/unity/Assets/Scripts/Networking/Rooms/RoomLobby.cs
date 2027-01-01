@@ -56,6 +56,7 @@ namespace AshLan
         public string SeatConflict(string player,string team,string hero)
         {
             if(team!="A" && team!="E")return "请选择阵营";
+            if(RoomLeaders.Excluded(NoLeaders,hero))return RoomLeaders.Label;
             if(FixedTeams && !Scrim.HasSeat(team,hero))return "请选择该阵营的固定席位";
             if(seats.Count(s=>s.team==team && s.id!=player)>=TeamSize)return "该阵营已满";
             if(!BpEnabled && seats.Any(s=>s.team==team && s.id!=player && s.hero==hero))return "同队已有这名干员";

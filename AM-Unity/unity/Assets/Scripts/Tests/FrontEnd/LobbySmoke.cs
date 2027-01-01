@@ -45,6 +45,7 @@ namespace AshLan
                 "record","motion","fixedStick","compactAim","fastPan"})
                 PlayerPrefs.DeleteKey(HallPref(field));
             PlayerPrefs.DeleteKey(autoEquipPrefsKey);
+            balanceChecked258=true; // Avoid reading or acknowledging the player’s announcement in a smoke run.
             terminalInitialized=false;
             terminalEntered=false;
             controlScheme="ark";
@@ -147,6 +148,7 @@ namespace AshLan
             }
 #endif
             if(Array.IndexOf(args,"-deviceRoomSmoke")>=0){yield return VerifyDeviceRoom();yield break;}
+            if(Array.IndexOf(args,"-terminalSmoke")>=0){yield return VerifyBattleTerminal();yield break;}
             if(Array.IndexOf(args,"-hallFlowSmoke")>=0){yield return VerifyHallBattle();yield break;}
             if(Array.IndexOf(args,"-menuToolsSmoke")>=0){yield return VerifyMenuTools();yield break;}
             if(Array.IndexOf(args,"-trainingExitSmoke")>=0){yield return VerifyTrainingExit();yield break;}
@@ -155,7 +157,8 @@ namespace AshLan
             if(Array.IndexOf(args,"-skillShowcase")>=0){yield return VerifySkillShowcase();yield break;}
             yield return LobbyShot("00-hall");
             var home=SmokeHallLayout();
-            yield return LobbyClick(home.solo);
+            yield return HallClick(home.Battle);
+            yield return HallClick(home.More);
             var screen=DesktopBattleArea(out _);
             float scale=Mathf.Min(1,screen.width/774,screen.height/457);
             float margin=MenuEdge(screen.width/scale);
@@ -163,10 +166,11 @@ namespace AshLan
             yield return LobbyClick(GalleryCard(gallery,0,4));
             LobbyCheck(hallPage==HallPage.Pick,"hall to roster");
             yield return LobbyShot("01-roster");
-            LobbyCheck(frontCatalog.cards.Length==46 && frontCatalog.heroes.Length==45 && rosterMatches.Count==46,"roster count");
+            LobbyCheck(frontCatalog.cards.Length==47 && frontCatalog.heroes.Length==46 && rosterMatches.Count==47,"roster count");
             foreach(var entry in frontCatalog.cards)
             {
-                LobbyCheck(media.Icon(entry.id)!=null && Resources.Load<Texture2D>("FrontEnd/Portraits/"+entry.id)!=null,"missing portrait "+entry.id);
+                LobbyCheck(media.Icon(entry.id)!=null,"missing avatar "+entry.id);
+                LobbyCheck(PortraitOf(entry)!=null,"missing portrait "+entry.id);
                 if(entry.id=="weedy")continue;
                 LobbyCheck(entry.skills?.Length==(HasCommand(entry.id)?4:3) && !entry.skills.Any(s=>string.IsNullOrEmpty(s) || s.StartsWith("Skill_")),"bad skill names "+entry.id);
             }
@@ -213,7 +217,9 @@ namespace AshLan
             yield return LobbyShot("01b-page-two");
             yield return LobbyTap(edge+32,height-126);
             yield return null;yield return new WaitForEndOfFrame();
-            LobbyCheck(rosterNew && rosterPage==0 && rosterMatches.Count==11,"new operators");
+            var newOperators=frontCatalog.cards.Where(card=>card.isNew).ToArray();
+            bool NewRosterReady()=>rosterNew && rosterPage==0 && rosterMatches.SequenceEqual(newOperators);
+            LobbyCheck(NewRosterReady(),"new operators");
             yield return LobbyTap(edge+grid*.5f/7,107);
             LobbyCheck(options.hero=="talulah" && RosterHero(ProfileId).skills[3]=="守护冲锋","Talulah extra");
             profileSkill=3;
@@ -227,7 +233,7 @@ namespace AshLan
             yield return LobbyTap(width-edge-35,69);
             LobbyCheck(!Favorites.Contains("talulah"),"unbookmark");
             yield return LobbyTap(edge+32,height-126);
-            yield return LobbyWait(()=>rosterNew && rosterMatches.Count==11,"back to new");
+            yield return LobbyWait(NewRosterReady,"back to new");
             yield return LobbyTap(width-edge-Mathf.Clamp(w*.225f,178,265)-55,height-25);
             LobbyCheck(trialPrompt,"trial selector");
             yield return LobbyShot("01f-trials");
@@ -267,7 +273,8 @@ namespace AshLan
             ResetRosterBrowser();
             yield return LobbyTap(edge+16,22);
             yield return LobbyTap(edge+16,22);
-            yield return LobbyClick(home.squad);
+            yield return HallClick(home.Mode(0));
+            yield return DialogClick(654,553);
             LobbyCheck(internetSetup,"pointer to online tab");
             yield return LobbyShot("05-public");
             invite="01234567";
@@ -303,7 +310,7 @@ namespace AshLan
             SaveSeat();
             LobbyCheck(options.hero=="chen" && options.team=="E" && options.summons[0]=="ignite","save config");
             yield return LobbyTap(edge+16,22);
-            yield return LobbyClick(home.solo);
+            yield return HallClick(home.More);
             yield return LobbyTap(width-edge-70,height-25);
             LobbyCheck(hallPage==HallPage.Rules,"open local rules");
             yield return LobbyShot("09-settings");
@@ -358,7 +365,11 @@ namespace AshLan
             yield return LobbyWait(()=>draftView==null && !smokePeer.Drafting && !nativeRoom.CanStart,"host BP cancel");
             smokePeer.Dispose();smokePeer=null;
             CloseLocal();
-            if(Array.IndexOf(args,"-lobbyOnly")>=0)yield break;
+            if(Array.IndexOf(args,"-lobbyOnly")>=0)
+            {
+                yield return VerifyHallRoomJoin();
+                yield break;
+            }
             yield return VerifyDuelRoom();
             yield return VerifyAmiyaPractice();
         }
@@ -367,7 +378,8 @@ namespace AshLan
         {
             yield return LobbyWait(()=>!initialSelection,"initial selection");
             options.team="A"; options.training=options.draft=options.record=false;
-            yield return LobbyClick(SmokeHallLayout().quick);
+            yield return HallClick(SmokeHallLayout().Battle);
+            yield return HallClick(SmokeHallLayout().Quick);
             LobbyCheck(frontTransition || localView!=null,"quick play");
             if(frontTransition)
             {
@@ -456,16 +468,13 @@ namespace AshLan
             yield return OpenPrompt();
             float paused=localView.time;
             yield return LobbyShot("04-confirm");
-            yield return Tap(prompt.leave.center);
-            yield return Tap(prompt.leave.center);
             yield return Tap(strip.center);
-            LobbyCheck(ExitPromptOpen && !score && localView.time==paused,"double tap or click-through");
+            LobbyCheck(ExitPromptOpen && !score && localView.time==paused,"click-through");
             yield return LobbyInput(SmokeInput.Escape,Vector2.zero);
             yield return LobbyWait(()=>localView.time>paused,"Escape did not resume");
             yield return OpenPrompt();
             yield return LobbyInput(SmokeInput.Down,prompt.leave.center);
             OnApplicationFocus(false);
-            yield return new WaitForSecondsRealtime(BattleExitPress.Duration+.05f);
             yield return LobbyInput(SmokeInput.Up,prompt.leave.center);
             LobbyCheck(ExitPromptOpen,"focus loss confirmed exit");
             yield return Tap(prompt.stay.center);
@@ -485,16 +494,12 @@ namespace AshLan
             LobbyCheck(!mobileTouches.FixedStick && !mobileTouches.CompactAim && !fastTouchPan,"restore touch defaults");
             yield return LobbyClick(touchMenu.leave);
             LobbyCheck(ExitPromptOpen,"touch exit");
-            yield return LobbyInput(SmokeInput.Down,prompt.leave.center);
-            yield return new WaitForSecondsRealtime(BattleExitPress.Duration+.06f);
-            LobbyCheck(ExitPromptOpen && localView!=null,"must release to leave");
-            yield return LobbyShot("07-release");
-            yield return LobbyInput(SmokeInput.Up,prompt.leave.center);
+            yield return Tap(prompt.leave.center);
             LobbyCheck(localView==null && battlefield==null && !ExitPromptOpen && !dockMenu && !webLeaving &&
                 hallPage==HallPage.Home && terminalEntered,"match teardown to hall");
             touchLayoutSmoke=false;
             yield return LobbyShot("08-back");
-            Debug.Log("BATTLE_EXIT_PASS score store tactics double-tap escape focus hold release");
+            Debug.Log("BATTLE_EXIT_PASS score store tactics escape focus single-tap");
         }
 
         IEnumerator VerifyMenuTools()
@@ -560,12 +565,7 @@ namespace AshLan
             var pane=BattlePanelBounds(screen.width,screen.height);
             var prompt=new ExitLayout(screen);
             IEnumerator Stay()=>LobbyTap(prompt.stay.center.x,prompt.stay.center.y);
-            IEnumerator Confirm()
-            {
-                yield return LobbyInput(SmokeInput.Down,prompt.leave.center);
-                yield return new WaitForSecondsRealtime(BattleExitPress.Duration+.06f);
-                yield return LobbyInput(SmokeInput.Up,prompt.leave.center);
-            }
+            IEnumerator Confirm()=>LobbyTap(prompt.leave.center.x,prompt.leave.center.y);
             LaunchRulesPreview();
             yield return LobbyWait(()=>trainingState!=null && !frontTransition,"training ready",30);
             yield return LobbyTap(pane.width*.41f,18);
@@ -609,7 +609,7 @@ namespace AshLan
             yield return Confirm();
             LobbyCheck(!ExitPromptOpen && rulesTraining==null && battlefield==null,"training teardown");
             touchLayoutSmoke=false;
-            Debug.Log("TRAINING_EXIT_PASS dummy duel lanes pause resume hold release");
+            Debug.Log("TRAINING_EXIT_PASS dummy duel lanes pause resume single-tap");
         }
 
         IEnumerator VerifyDuelRoom()

@@ -244,6 +244,10 @@ namespace AshLan
                     properties.SetTexture("_District",land);
                 }
                 if(lighting!=null)properties.SetTexture("_ArcadeLight",lighting);
+                // Ground must remain opaque behind the dithered scenery.
+                bool ground=renderer.name.StartsWith("Ground-",System.StringComparison.Ordinal) ||
+                    renderer.name=="Server surface" || renderer.GetComponent<MeshCollider>()!=null;
+                properties.SetFloat("_Scenery",ground?0:1);
                 properties.SetTexture("_Vision", fog);
                 properties.SetVector("_Extent",localExtent);
                 properties.SetFloat("_FogEnabled", 1f);

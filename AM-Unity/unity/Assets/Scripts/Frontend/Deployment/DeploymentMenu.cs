@@ -33,7 +33,7 @@ namespace AshLan
             sideName??=TerminalText(12,Color.white,true);
             var screen=new Rect(0,0,width,height);
             var safe=MobileSafe(screen);
-            if(!inRoom && !editingSeat && hallPage==HallPage.Home)HallBackdrop(screen);
+            if(!inRoom && !editingSeat && (hallPage==HallPage.Home || hallPage==HallPage.Terminal))HallBackdrop(screen);
             else CityBackdrop(screen);
             var original=GUI.matrix;
             bool enabled=GUI.enabled;

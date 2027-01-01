@@ -13,6 +13,29 @@ namespace AshLan
             return new HallLayout(w/fit,h/fit);
         }
 
+        // IMGUI re-reads the OS pointer when its matrix or clip group changes.
+        // Only the scripted player has an injected pointer to reproject.
+        Vector2? hallSmokeHover;
+        void ProjectHallSmokePointer(float scale,Vector2 origin)
+        {
+            if(lobbyFolder==null)return;
+            if(Event.current.isMouse)Event.current.mousePosition=tapPosition/scale-origin;
+            else if(Event.current.type==EventType.Repaint)
+                Event.current.mousePosition=(hallSmokeHover??new Vector2(-1,-1))-origin;
+        }
+
+        IEnumerator HallClick(Rect area)
+        {
+            var ui=SmokeHallLayout();
+            return LobbyTap(area.center.x*ui.scale,area.center.y*ui.scale);
+        }
+
+        IEnumerator DialogClick(float x,float y,float height=620)
+        {
+            var ui=SmokeHallLayout();
+            return LobbyTap((ui.width*.5f-454+x)*ui.scale,((ui.height-height)*.5f+y)*ui.scale);
+        }
+
         IEnumerator LobbyClick(Rect area)=>LobbyTap(area.center.x,area.center.y);
 
         // A real second client can join this smoke host via a local device
@@ -73,9 +96,8 @@ namespace AshLan
             var screen=DesktopBattleArea(out _);
             float fit=Mathf.Min(1,screen.width/774,screen.height/457);
             float w=screen.width/fit,h=screen.height/fit,edge=MenuEdge(w);
-            var area=new Rect(edge,53,w-edge*2,h-120);
-            yield return LobbyClick(home.solo);
-            yield return LobbyClick(GalleryCard(area,0,4));
+            yield return HallClick(home.Battle);
+            yield return HallClick(home.Launch);
             LobbyCheck(hallPage==HallPage.Pick,"arena opens pick");
             options.team="A";
             options.record=false;
@@ -86,9 +108,16 @@ namespace AshLan
             yield return LobbyShot("01-live");
             StageFinalAttack();
             yield return LobbyWait(()=>localView?.winner=="A","final hit");
+            yield return LobbyWait(()=>finale257==null,"crystal finale",10);
             yield return LobbyShot("02-result");
-            var pane=BattlePanelBounds(screen.width,screen.height);
-            yield return LobbyTap(pane.width-95,34);
+#if !UNITY_EDITOR
+            if(ActiveMatch259 && !result259.legacy)yield return LobbyTap(1436,68);
+            else
+#endif
+            {
+                var pane=BattlePanelBounds(screen.width,screen.height);
+                yield return LobbyTap(pane.width-95,34);
+            }
             LobbyCheck(hallPage==HallPage.Home && terminalEntered && localView==null && !ExitPromptOpen,"settlement to hall");
             yield return LobbyShot("03-return");
             Debug.Log("HALL_FLOW_PASS free pick, deployment, final attack, results, return");
@@ -139,29 +168,34 @@ namespace AshLan
             void Page(HallPage expected)=>LobbyCheck(hallPage==expected,"expected "+expected+" got "+hallPage);
             Page(HallPage.Home);
             LobbyCheck(PortraitOf(RosterHero(options.hero))!=null && titlePortrait!=null && firstPortrait!=null,"deployed and title portraits");
-            LobbyCheck(ui.solo.yMax<ui.squad.y && ui.squad.yMax<ui.rules.y &&
-                ui.rules.yMax<ui.quick.y && ui.quick.yMax<ui.nav.y,"independent hall targets");
-            yield return LobbyClick(ui.operatorLink);
+            LobbyCheck(ui.Battle.yMax<ui.Loadout.y && ui.Operators.yMax<ui.Comms.y &&
+                ui.Shop.xMax<ui.Comms.x && ui.Portrait(4).xMax<ui.Shop.x,"independent hall targets");
+            yield return HallClick(ui.Operator);
             Page(HallPage.Operators);
             yield return Back();
             Page(HallPage.Home);
-            yield return LobbyClick(ui.rules);
+            yield return HallClick(ui.Battle);
+            Page(HallPage.Terminal);
+            yield return HallClick(ui.Mode(2));
+            yield return HallClick(ui.Launch);
             Page(HallPage.Rules);
             yield return Back();
+            Page(HallPage.Terminal);
+            yield return HallClick(ui.Back);
             Page(HallPage.Home);
             yield return Escape();
             LobbyCheck(terminalEntered && hallPage==HallPage.Home,"escape at home");
-            yield return LobbyClick(ui.Utility(0));
+            yield return HallClick(ui.ViewArt);
             LobbyCheck(hallHidden,"hide UI");
             yield return LobbyShot("01b-art");
             yield return LobbyTap(w/2,h/2);
             LobbyCheck(!hallHidden,"restore UI");
             bool muted=soundMuted;
-            yield return LobbyClick(ui.Utility(1));
+            ToggleSound();
             LobbyCheck(soundMuted!=muted,"master mute");
-            yield return LobbyClick(ui.Utility(1));
+            ToggleSound();
             LobbyCheck(soundMuted==muted,"unmute");
-            yield return LobbyClick(ui.profile);
+            yield return HallClick(ui.Profile);
             Page(HallPage.Profile);
             yield return LobbyShot("02-profile");
             float profileWidth=Mathf.Clamp(settings.width*.39f,272,392);
@@ -174,7 +208,7 @@ namespace AshLan
             Page(HallPage.Home);
             LobbyCheck(TerminalAlias=="罗德岛 七号" && PlayerPrefs.GetString(HallPref("portrait"))==portrait &&
                 PlayerPrefs.GetString(HallPref("id"))==localDisplayId,"profile persistence");
-            yield return LobbyClick(ui.profile);
+            yield return HallClick(ui.Profile);
             profileAlias="罗德岛";
             profileAvatar=options.hero;
             yield return LobbyTap(edge+profileWidth*.5f,settings.yMax-39);
@@ -182,12 +216,12 @@ namespace AshLan
             // Confirm an actual operator change through the directory. It
             // must update both quick play and the hero shown on the home page
             // while keeping an explicitly chosen profile icon independent.
-            var original=options.hero;
+            var original="ulpian";
             string icon=AvatarId;
             float gridX=edge+Mathf.Clamp(area.width*.365f,257,435)+13;
             IEnumerator SetHallHero(int col)
             {
-                yield return LobbyClick(ui.operatorLink);
+                yield return HallClick(ui.Operator);
                 Page(HallPage.Operators);
                 yield return LobbyTap(gridX+(area.xMax-gridX)*(col+.5f)/6,area.y+73);
                 yield return LobbyTap(w-edge-78,h-32);
@@ -202,7 +236,7 @@ namespace AshLan
             var legacy=RosterHero("talulah");
             LobbyCheck(legacy!=null && HallPortrait(legacy)==PortraitOf(legacy),"fallback to operator portrait");
             LobbyCheck(HallPortrait(RosterHero(original))==firstPortrait,"restore lobby illustration");
-            yield return LobbyClick(ui.Utility(3));
+            yield return HallClick(ui.Settings);
             Page(HallPage.Settings);
             yield return LobbyShot("03-settings");
             bool record=options.record;
@@ -231,7 +265,8 @@ namespace AshLan
             }
             yield return Escape();
             Page(HallPage.Home);
-            yield return LobbyClick(ui.solo);
+            yield return HallClick(ui.Battle);
+            yield return HallClick(ui.More);
             Page(HallPage.Modes);
             yield return LobbyShot("04-modes");
             for(int i=0;i<4;i++)
@@ -246,8 +281,10 @@ namespace AshLan
                 Page(HallPage.Modes);
             }
             yield return Back();
+            Page(HallPage.Terminal);
+            yield return HallClick(ui.Back);
             Page(HallPage.Home);
-            yield return LobbyClick(ui.Link(0));
+            yield return HallClick(ui.Operators);
             Page(HallPage.Operators);
             yield return LobbyShot("07-roster");
             var primary=options.hero;
@@ -265,7 +302,7 @@ namespace AshLan
             LobbyCheck(albumDetails && ProfileId=="eyja","return to operator details");
             yield return Escape();
             LobbyCheck(options.hero==primary,"collection canceled");
-            yield return LobbyClick(ui.Link(1));
+            yield return HallClick(ui.Loadout);
             Page(HallPage.Loadout);
             yield return LobbyShot("08-loadout");
             float left=edge+area.width*.38f+10;
@@ -287,23 +324,27 @@ namespace AshLan
             yield return LobbyTap(w-edge-90,h-32);
             Page(HallPage.Home);
             LobbyCheck(options.summons[0]=="ignite" && PlayerPrefs.GetString(HallPref("second"))=="flash","save loadout");
-            yield return LobbyClick(ui.Link(1));
+            yield return HallClick(ui.Loadout);
             yield return LobbyTap(left+18+.5f*stepX,skillTop+39);
             yield return LobbyTap(w-edge-90,h-32);
             LobbyCheck(options.summons[0]=="flash","restore loadout");
-            yield return LobbyClick(ui.Link(2));
+            yield return HallClick(ui.Battle);
+            yield return HallClick(ui.Shortcut(2));
             LobbyCheck(trialPrompt,"trial prompt");
             yield return LobbyShot("09-trials");
             yield return Escape();
             LobbyCheck(!trialPrompt,"cancel trial");
-            yield return LobbyClick(ui.Link(3));
+            yield return HallClick(ui.Shortcut(0));
             Page(HallPage.Practice);
             yield return LobbyShot("10-practice");
             yield return Back();
-            yield return LobbyClick(ui.squad);
+            yield return HallClick(ui.Mode(0));
+            yield return DialogClick(654,553);
             Page(HallPage.Squad);
             yield return LobbyShot("11-squad");
             yield return Back();
+            Page(HallPage.Terminal);
+            yield return HallClick(ui.Back);
             Page(HallPage.Home);
             LobbyCheck(!NetworkSetup,"stale network page");
             Debug.Log("HALL_PLAYER_PASS");

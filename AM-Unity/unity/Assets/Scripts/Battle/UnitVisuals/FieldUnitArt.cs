@@ -100,6 +100,7 @@ namespace AshLan
         {
             // Full-visibility replays use an empty source list, as does Battlefield.Fog.
             if(unit.team==lastTeam || sources==null || sources.Length==0)return true;
+            if(terrainVision!=null)return terrainVision.Visible(unit.x,unit.z,sources);
             Brush cover=null;
             foreach(var source in sources)
             {

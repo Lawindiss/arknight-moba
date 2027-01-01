@@ -133,12 +133,53 @@ namespace AshLan
             "“迷茫的菲林被自己过去的阴影笼罩，在古堡中徒劳地寻找仇敌。”"
         };
 
+        // The equipment shop has no separate Black Forest item or cultivation screens.
+        static readonly string[] MechanistLines={
+            "有人找我帮忙，说在这里会发生一件大事，我就来了。",
+            "我在这里不代表任何组织，开出的价只代表货物的真实价值。",
+            "我的头盔？这个不能卖，你还是看看别的吧。",
+            "不如你给我讲讲在黑流树海的发现？比如不太自然的东西。",
+            "老实说你身上的装备不太行，嗐，哥伦比亚科技产品就那么回事。",
+            "你身上有酒吗？没什么，突然想喝一杯。",
+            "我来这里是阻止被滥用的技术毁灭大地的。怎么，你不信？",
+            "嗯？我在思考幸运饼干的证明问题。",
+            // 加工品
+            "每一个加工品我都检查过了，没有质量问题。",
+            "越是好用的加工品，其运作原理越简单。",
+            "我打算之后带几个类似的加工品回去，应该没事吧？",
+            "看得出来，你在黑流树海走得很艰难。",
+            "如果用源石改造这个加工品会发生什么......",
+            // 自然物
+            "这些本地特色自然物很有趣吧？",
+            "罗德岛的温室可培育不出这种东西，带回去也活不成吧。",
+            "我已经取样了黑流，其成分可能是影响本地自然物生长的关键。",
+            "这些不可食用，除非你喝得烂醉如泥。",
+            "它们在你手里蠕动了——对，不是错觉。",
+            // 概念体
+            "轻拿轻放，这些概念体很脆弱。",
+            "测试了三十多种材料后，我才打造出最适合盛放概念体的容器。",
+            "你又是如何看待这些概念体的？",
+            // 种子
+            "想看看我的园圃吗？",
+            "你有种子要培育吗？",
+            "想要造出一个模拟黑流树海的生态环境可不容易。",
+            // 培育完成
+            "东西成熟了，但我也不确定是什么。",
+            "不可预测也是科研的一环。",
+            "果实变不回种子，我们得学会接受。"
+        };
+
         // Keep flavor dialogue independent of the simulation's random stream.
         sealed class MerchantDeck
         {
-            readonly System.Random random=new System.Random();
-            readonly string[] lines=(string[])MerchantLines.Clone();
-            int remaining=MerchantLines.Length;
+            static readonly System.Random random=new System.Random();
+            readonly string[] lines;
+            int remaining;
+            public MerchantDeck(params string[] source)
+            {
+                lines=(string[])source.Clone();
+                remaining=lines.Length;
+            }
             public string Next()
             {
                 if(remaining==0)
@@ -158,7 +199,47 @@ namespace AshLan
             }
         }
 
-        readonly MerchantDeck merchantDeck=new MerchantDeck();
+        readonly MerchantDeck merchantDeck=new MerchantDeck(MerchantLines);
+        readonly MerchantDeck mechanistDeck=new MerchantDeck(MechanistLines);
+        readonly MerchantDeck purchaseLines=new MerchantDeck("不错。","相信我的眼光。","你很懂行嘛。");
+        readonly MerchantDeck partsLines=new MerchantDeck("你果然在黑流树海里捡到了好零件。","我是搞技术的，回收价肯定不会坑你。","与其在你包里放着，不如交给我来研究。");
+        readonly MerchantDeck selectionLines=new MerchantDeck("确定是这个？","行，我也相中了这个。","正确的决断。");
+        readonly MerchantDeck saleLines=new MerchantDeck("这就结账。","成交，下次见。","合作愉快。");
+        string pendingShopItem,merchantTeam;
+        int pendingShopCount;
+        bool pendingSale;
+        float pendingShopUntil;
+
+        static int HeldCount(Unit me,string id)
+        {
+            int count=0;
+            if(me.items!=null)foreach(var item in me.items)if(item==id)count++;
+            return count;
+        }
+
+        void SubmitShopTrade(Unit me,string id,bool sale)
+        {
+            if(me.team=="A")
+            {
+                pendingShopItem=id;
+                pendingShopCount=HeldCount(me,id);
+                pendingSale=sale;
+                pendingShopUntil=Time.unscaledTime+5;
+            }
+            Order(new BattleOrder{type=sale?"sell":"buy",id=id});
+        }
+
+        void CheckShopTrade(Unit me)
+        {
+            if(pendingShopItem==null)return;
+            int count=HeldCount(me,pendingShopItem);
+            if(Time.unscaledTime>pendingShopUntil)pendingShopItem=null;
+            else if(pendingSale?count<pendingShopCount:count>pendingShopCount)
+            {
+                merchantLine=(pendingSale?saleLines:purchaseLines).Next();
+                pendingShopItem=null;
+            }
+        }
         readonly GUIContent merchantMessage=new GUIContent();
         string merchantLine,wrappedMerchantLine;
         int merchantColumns;
@@ -185,30 +266,52 @@ namespace AshLan
             merchantMessage.text=buffer.Append(text,start,text.Length-start).ToString();
         }
 
-        Texture2D merchantPortrait;
+        Texture2D merchantPortrait,mechanistPortrait;
+
+        Texture2D ShopPortrait(string team)
+        {
+            if(team=="A")
+            {
+                if(mechanistPortrait==null)mechanistPortrait=Resources.Load<Texture2D>("FrontEnd/ShopMechanist");
+                return mechanistPortrait;
+            }
+            if(merchantPortrait==null)merchantPortrait=Resources.Load<Texture2D>("FrontEnd/ShopMerchant");
+            return merchantPortrait;
+        }
 
         void DrawShopMerchant(Rect panel,Unit me)
         {
+            bool mechanist=me.team=="A";
+            if(merchantTeam!=me.team)
+            {
+                merchantTeam=me.team;
+                merchantLine=pendingShopItem=null;
+            }
+            if(mechanist)CheckShopTrade(me);
             bool over=panel.Contains(Event.current.mousePosition);
             if(!over && Event.current.rawType==EventType.MouseDown)merchantLine=null;
             if(GUI.Button(panel,GUIContent.none,GUIStyle.none))
             {
                 GUI.FocusControl(null);
                 storeTextFocused=false;
-                merchantLine=merchantDeck.Next();
+                var deck=mechanist?(bagSlot>=0?partsLines:mechanistDeck):merchantDeck;
+                string next=deck.Next();
+                merchantLine=mechanist && merchantLine==null && next==MechanistLines[0]?deck.Next():next;
                 UiSound(UiCue.Tap);
             }
             if(Event.current.type!=EventType.Repaint)return;
-            if(merchantPortrait==null)merchantPortrait=Resources.Load<Texture2D>("FrontEnd/ShopMerchant");
-            if(merchantPortrait==null)return;
+            var portrait=ShopPortrait(me.team);
+            if(portrait==null)return;
 
             GUI.BeginGroup(panel);
             float w=panel.width,h=panel.height;
-            // The portrait has a wide transparent margin. Frame the helmet and the open cloak.
-            float size=Mathf.Min(h*1.34f,w*2.03f);
-            GUI.DrawTexture(new Rect(w*.35f-size*.45f,Mathf.Max(5,(h-size)*.4f),size,size),merchantPortrait,ScaleMode.ScaleToFit,true);
+            // Center the mechanic's visor and torso, leaving room for the tool arm.
+            float size=mechanist?Mathf.Min(h*1.18f,w*1.8f):Mathf.Min(h*1.34f,w*2.03f);
+            float x=mechanist?w*.45f-size*.44f:w*.35f-size*.45f;
+            GUI.DrawTexture(new Rect(x,Mathf.Max(5,(h-size)*.4f),size,size),portrait,ScaleMode.ScaleToFit,true);
             PrtsShade(new Rect(0,h*.47f,w,h*.53f),ShopNight);
-            string text=editingBuild?"先挑好顺序，回到泉水就能照单购齐。":
+            string text=mechanist?MechanistLines[0]:
+                editingBuild?"先挑好顺序，回到泉水就能照单购齐。":
                 bagSlot>=0?"想把它换成源石锭？先看看还能合成什么。":
                 recipePage?.quote?.Used.Count>0?"你带来的零件也算数，补上差价就好。":
                 me.gold<500?"手头紧？先买件小东西，往后还能派上用场。":
@@ -218,9 +321,13 @@ namespace AshLan
             LayoutMerchantLine(merchantLine??text,w-17);
             float bodyHeight=Mathf.Max(55,Mathf.Ceil(merchantCopy.CalcHeight(merchantMessage,w-17))+3);
             float y=h-bodyHeight-28;
-            PrtsShade(new Rect(3,y,w-6,21),over && !TouchInterface?MarketGreen:new Color32(45,121,88,204),true);
+            bool stacked=mechanist && w<184;
+            float extra=stacked?16:0;
+            PrtsShade(new Rect(3,y-extra,w-6,21+extra),over && !TouchInterface?MarketGreen:new Color32(45,121,88,204),true);
             float prompt=w>=136?41:18;
-            RecipeLabel(new Rect(7,y,w-prompt-7,21),"古怪商人 坎诺特",w>=150?13:11,Color.white,true,true);
+            if(stacked)RecipeLabel(new Rect(7,y-extra,w-14,21),"“Mechanist”，",12,Color.white,true,true);
+            string name=mechanist?(stacked?"机械之心":"“Mechanist”，机械之心"):"古怪商人 坎诺特";
+            RecipeLabel(new Rect(7,y,w-prompt-7,21),name,mechanist?12:(w>=150?13:11),Color.white,true,true);
             if(prompt>18)RecipeLabel(new Rect(w-prompt,y,prompt,21),merchantLine==null?"交谈 ›":"继续 ›",10,MarketMint);
             else DrawMark(new Rect(w-16,y+5,11,11),Mark.Chevron,MarketMint);
             GUI.Label(new Rect(10,y+25,w-17,bodyHeight),merchantMessage,merchantCopy);
@@ -571,6 +678,7 @@ namespace AshLan
                 {
                     bagSlot=id==null || bagSlot==i?-1:i;
                     bagSelection=id;
+                    if(me.team=="A" && bagSlot>=0)merchantLine=selectionLines.Next();
                     buildSlot=-1;
                     if(id!=null){editingBuild=false;OpenRecipe(shopCatalog,id);}
                 }
@@ -589,7 +697,7 @@ namespace AshLan
                 RecipeButton(new Rect(bar.xMax-99,bar.y+5,45,34),selected.use==ShopCatalog.Use.Instant?"使用":"瞄准"))
                 UseShopItem(selected,bagSlot,me);
             if(RecipeButton(new Rect(bar.xMax-50,bar.y+5,50,34),"出售",false,selected!=null))
-            {Order(new BattleOrder{type="sell",id=bagSelection});bagSlot=-1;}
+            {SubmitShopTrade(me,bagSelection,true);bagSlot=-1;}
         }
     }
 }

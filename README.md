@@ -5,7 +5,7 @@
 | 任务 | 从哪里开始 |
 | --- | --- |
 | 开发或调试 Unity 客户端 | 首次运行先按 [Unity 工程说明](AM-Unity/README.md#第一次打开) 还原依赖，再用 Unity Hub 打开 `AM-Unity/unity/`。 |
-| 安装或启动 Windows 客户端 | 参阅 [Avalonia 游戏启动器说明](launcher/README.md)，从 GitHub Releases 下载完整游戏包。 |
+| 安装或启动 Windows 客户端 | 完整包可用同目录的 [Avalonia 游戏启动器](launcher/README.md) 离线启动，也可直接运行 `AshLAN.exe`。独立启动器可从 GitHub Releases 下载完整游戏包。 |
 | 开发或调试网页版 | 在仓库根目录执行 `npm start`，详见下方的[启动说明](#启动)。 |
 
 **修改对局数据前先确认目录。** Unity 从 `AM-Unity/game/` 同步对局数据。根目录的 `game/` 供网页版使用，修改后不会自动更新 Unity 客户端。

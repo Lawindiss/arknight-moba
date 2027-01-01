@@ -36,6 +36,7 @@ namespace AshLan
         public CampSite[] camps,objectives,crabs;
         public float halfX, halfZ, half, laneW;
         public PathLine[] lanes, walls23, surfaces28;
+        public string[] sightWalls;
         public Brush[] brushes;
         public MapTheme theme;
     }
@@ -65,9 +66,7 @@ namespace AshLan
     [Serializable] public class Logos
     {
         public bool[] canEvolve;
-#if UNITY_STANDALONE_WIN
         public bool[] evolved;
-#endif
         public bool Qactive,Eactive,Ractive;
         public string ETarget;
         public float Eremaining,Rremaining;
@@ -77,7 +76,7 @@ namespace AshLan
     }
     [Serializable] public class AttackMotion188 { public string phase,target; public float startedAt,launchAt,endAt; public int id; }
     [Serializable] public class SkillMotionCast { public int slot; public float remaining,duration; }
-    [Serializable] public class SkillMotionState
+    [Serializable] public partial class SkillMotionState
     {
         public SkillMotionCast cast;
         public int coins,max,stacks;
@@ -94,7 +93,7 @@ namespace AshLan
         public float cost, at;
         public string[] bought;
     }
-    [Serializable] public class ShieldEquipment { public float magicShield; }
+    [Serializable] public class ShieldEquipment { public float magicShield, stasis; }
     [Serializable] public class BeaconTimer53 { public float remaining; }
     [Serializable] public class BeaconState53
     {
@@ -145,7 +144,7 @@ namespace AshLan
         public Viviana viviana196;
         public bool alive,inner;
     }
-    [Serializable] public partial class CombatEvent { public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
+    [Serializable] public partial class CombatEvent { public float originX,originZ,flight40; public bool empowered,teleport; public bool northSwing,northRage,northStrong; public bool critical1517,critical160; public string damageType160; public string type,from,to,hero,kind,action,phase,m3FxStage149i,reason; public float n,time,x,z,dirX,dirZ,radius,aoeRadius; public int id,slot,life,index,audioSlot,attack188Id,stacks; public float attackDuration153; public bool final,silent; public string[] hitTargets; }
     public partial class CombatEvent
     {
         // slot/audioSlot select art and audio. The signed settlement slot is
@@ -157,12 +156,19 @@ namespace AshLan
     }
     [Serializable] public class TrialResult { public string winner,source,baseId,playerId; }
     [Serializable] public class TrialState { public string invalidated; public TrialResult completion; }
-    [Serializable] public class WorldEffect { public float x,z,ox,oz,r,radius,detectR,start,end,launchAt; public int slot,i,hp; public string id,team,owner,hero,kind,to; }
+    [Serializable] public class WorldEffect
+    {
+        public float x,z,ox,oz,r,radius,detectR,start,end,launchAt;
+        public int slot,i,hp;
+        public string id,team,owner,hero,kind,to;
+        public int[] sightRadii;
+    }
     [Serializable] public partial class Snapshot
     {
-        public bool balanceP0;
+        public bool balanceP0,fieldHints2510;
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;
         public TrialState theresisTrial;
+        public string trialMatch29;
         public TrialResult dukeCompletion234;
         public bool dukeCompleted234;
         public TeamCost cost;

@@ -72,7 +72,6 @@ namespace AshLan
                     Glass(r,new Color32(0,10,20,184),100);
                     BattleLabel(r,Mathf.CeilToInt(cd).ToString(),dockTime,Color.white);
                 }
-                else if(armed)DrawAimHandle(r);
             }
         }
 
@@ -143,7 +142,9 @@ namespace AshLan
             if(Event.current.type!=EventType.Repaint)return;
             if(aiming==null)DrawTouchPing(layout);
             var hints=new Rect(safe.center.x-170,safe.yMax-77,340,0);
-            var buffs=BuffBounds(new Rect(safe.x+2,safe.yMax-5,0,0),me);
+            var touchDock=new Rect(safe.x+2,safe.yMax-5,0,0);
+            var buffs=BuffBounds(touchDock,me,AmmoHidden);
+            DrawAmmoReadout(touchDock,me);
             string status=mobileTouches.Dragging && !mobileTouches.CanCast(layout)?"松开取消":null;
             if(mobileTouches.Attacking && mobileTouches.AttackAiming)
             {
@@ -154,6 +155,12 @@ namespace AshLan
                     (attackLock==touchFocus?"已锁定    ":"松手锁定    ")+name;
             }
             DrawBattleHints(hints,me,hero,layout.Utility(0),status,buffs);
+            if(mobileTouches.ShowingDescription && !dockMenu && !store && !score && !tactics && !MonitorOpen)
+            {
+                int index=mobileTouches.Slot;
+                if(!mobileTouches.Summoning || index<(options.summons?.Length??0))
+                    DrawSkillDescription(hero,index,mobileTouches.Summoning?options.summons[index]:null,safe,safe.center.y+32);
+            }
         }
 
         // Use public scoreboard rows even for enemies outside team vision.
@@ -161,57 +168,11 @@ namespace AshLan
         {
             PrepareDock();
             var safe=layout.Safe;
-            var roster=localView.roster??Array.Empty<Unit>();
-            Glass(safe,new Color32(2,10,17,110),0);
-            float width=Mathf.Min(safe.width-12,596);
-            var panel=new Rect(safe.xMax-width-6,safe.y+49,width,safe.height-55);
-            Glass(panel,DockInk,10);
-            Glass(panel,DockEdge,10,1);
+            DeployFill(safe,PrtsBlack);
             TouchHeader(layout,me,hero,true);
-            if(!score || Event.current.type!=EventType.Repaint)return;
-            float row=Mathf.Min(44,(panel.height-12)/(roster.Length+2));
-            float y=panel.y+6;
-            for(int side=0;side<2;side++)
-            {
-                string team=side==0?"A":"E";
-                Color tint=side==0?BattleBlue:BattleRed;
-                float x=panel.x+6;
-                float items=panel.xMax-192;
-                Glass(new Rect(x,y,width-12,row-2),new Color(tint.r,tint.g,tint.b,.15f),5);
-                BattleLabel(new Rect(x+9,y,92,row),side==0?"蓝方":"红方",battleText,tint);
-                BattleLabel(new Rect(x+141,y,50,row),"状态",dockBadge,tint);
-                BattleLabel(new Rect(x+191,y,120,row),"击杀 / 阵亡 / 助攻",dockBadge,tint);
-                BattleLabel(new Rect(x+312,y,69,row),"总经济",dockBadge,tint);
-                BattleLabel(new Rect(items,y,180,row),"装备",dockBadge,tint);
-                y+=row;
-                foreach(var u in roster)
-                {
-                    if(u.team!=team)continue;
-                    bool mine=u.id==LocalId;
-                    if(mine)Glass(new Rect(x,y,width-12,row-1),Opacity(Gilt,.15f),4);
-                    var color=mine?BattleGold:u.alive?Color.white:BattleDim;
-                    float size=Mathf.Min(28,row-4);
-                    var avatar=media.VisibleIcon(u.hero);
-                    if(avatar!=null)GUI.DrawTexture(new Rect(x+4,y+(row-size)/2,size,size),avatar,ScaleMode.ScaleAndCrop);
-                    BattleLabel(new Rect(x+36,y,102,row),BattleHero(u.hero)?.name??u.hero,dockName,color);
-                    BattleLabel(new Rect(x+140,y,52,row/2+1),"Lv."+u.level,dockValue,color);
-                    BattleLabel(new Rect(x+140,y+row/2-1,52,row/2),u.alive?"存活":"阵亡",dockValue,u.alive?DockMint:BattleRed);
-                    BattleLabel(new Rect(x+191,y,120,row),$"{u.kills}  /  {u.deaths}  /  {u.assists}",dockBadge,color);
-                    ScoreWorth35(new Rect(x+312,y,69,row),u);
-                    for(int i=0;i<6;i++)
-                    {
-                        var tile=new Rect(items+i*30+(30-size)/2,y+(row-size)/2,size,size);
-                        Glass(tile,DockTile,4);
-                        Glass(tile,DockLine,4,1);
-                        if(u.items==null || i>=u.items.Length || string.IsNullOrEmpty(u.items[i]))continue;
-                        var icon=media.VisibleIcon(u.items[i]);
-                        if(icon!=null)GUI.DrawTexture(tile,icon,ScaleMode.ScaleToFit);
-                        else BattleLabel(tile,"·",dockBadge,BattleGold);
-                    }
-                    Glass(new Rect(x,y+row-1,width-12,1),DockLine,0);
-                    y+=row;
-                }
-            }
+            if(!score)return;
+            safe.yMin=layout.Expand.yMax+4;
+            DrawLiveScore(safe,true);
         }
     }
 }

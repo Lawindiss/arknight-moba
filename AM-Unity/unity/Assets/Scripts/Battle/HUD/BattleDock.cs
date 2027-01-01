@@ -32,7 +32,7 @@ namespace AshLan
             area=MobileSafe(area);
             if(TouchInterface)return MobileBattleLayout.BattleAnchor(area);
             float height=DockHeight;
-            float width=DockWidth;
+            float width=DockWidth+(localView?.balanceP0==true?VisionWidth:0);
             return new Rect(Mathf.Floor(area.center.x-width/2),area.yMax-height-DockGap,width,height);
         }
 
@@ -40,6 +40,9 @@ namespace AshLan
         {
             var dock=BattleDock(area);
             var mini=BattleMini(area);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if(DesktopReinforcements(mini).Contains(point))return false;
+#endif
             if(localView?.hexMode==true && (hexPanel || HexTop(area).Contains(point)))return false;
             if(PcSettingsSupported && EmoteHit(mini,point))return false;
             if(dockMenu || !area.Contains(point) || dock.Contains(point) || MobileBattleLayout.ZoomButton(mini).Contains(point) ||
@@ -48,7 +51,7 @@ namespace AshLan
             {
                 string self=LocalId;
                 foreach(var unit in localView.units)
-                    if(unit.id==self)return !BuffBounds(dock,unit).Contains(point);
+                    if(unit.id==self)return !BuffBounds(dock,unit,AmmoHidden).Contains(point) && (AmmoHidden || !AmmoBounds(dock,unit).Contains(point));
             }
             return true;
         }
@@ -61,6 +64,7 @@ namespace AshLan
         static readonly Color DockOver=new Color32(215,232,239,54);
         static readonly Color DockMint=new Color32(120,215,244,255);
         GUIStyle dockValue,dockName,dockTime,dockHint,dockBadge;
+        GUIStyle skillBody;
         string iconOwner;
         readonly string[] dockIcons=new string[4];
 
@@ -68,6 +72,8 @@ namespace AshLan
         {
             if(dockName!=null)return;
             dockName=TerminalText(12,Color.white,true);
+            skillBody=TerminalText(13,Color.white,false,TextAnchor.UpperLeft);
+            skillBody.wordWrap=true;
             dockValue=TerminalText(11,Color.white,true,TextAnchor.MiddleCenter);
             dockBadge=TerminalText(12,Color.white,true,TextAnchor.MiddleCenter);
             dockTime=TerminalText(14,Color.white,true,TextAnchor.MiddleCenter);
@@ -82,6 +88,7 @@ namespace AshLan
 
         Texture2D OperatorSkillIcon(ContentEntry hero,int index,bool immediate=false)
         {
+            if(hero?.id=="patriot")return NorthAssets.Skill(index,InputCaster()?.PatriotState?.destroy==true);
             if(string.IsNullOrEmpty(hero?.id))return null;
             if(iconOwner!=(hero.art??hero.id))
             {
@@ -188,7 +195,33 @@ namespace AshLan
                 return "菜单 → 战术 → 升级被动    ·    R 第三级需 16 级";
             return "菜单 → 战术 → 升级被动";
         }
-        string DrawDockSkill(Rect tile,int index,Unit me,ContentEntry hero,bool learn)
+        void DrawSkillDescription(ContentEntry hero,int index,string summon,Rect bounds,float bottom)
+        {
+            string title,body;
+            if(summon!=null)
+            {
+                title="召唤师技能";
+                body=Battlefield.SummonerHelp(summon);
+            }
+            else
+            {
+                if(index>=(hero?.skillDescriptions?.Length??0))return;
+                title=ProfileSkillName(index<(hero.skills?.Length??0)?hero.skills[index]:null,index);
+                body=SkillDescription123(hero,index);
+            }
+            if(string.IsNullOrEmpty(body))return;
+            float width=Mathf.Min(410,bounds.width-16);
+            dockTip.text=body;
+            float height=Mathf.Ceil(skillBody.CalcHeight(dockTip,width-24));
+            var panel=new Rect(bounds.center.x-width/2,Mathf.Max(bounds.y+4,bottom-height-42),width,height+42);
+            Glass(panel,DockInk,6);
+            Glass(panel,DockMint,6,1);
+            BattleLabel(new Rect(panel.x+12,panel.y+5,width-24,19),title,dockName,DockMint);
+            Glass(new Rect(panel.x+12,panel.y+26,width-24,1),DockLine,0);
+            BattleLabel(new Rect(panel.x+12,panel.y+31,width-24,height),body,skillBody,Color.white);
+        }
+
+        string DrawDockSkill(Rect tile,int index,Unit me,ContentEntry hero,bool learn,ref (int slot,string summon) inspected)
         {
             bool support=index==3 || index==4;
             int i=index==5?3:support?index-3:index;
@@ -232,8 +265,11 @@ namespace AshLan
             }
             int rank=support?0:OperatorRank(me,i);
             bool active=aiming==action && slot==i,hover=tile.Contains(Event.current.mousePosition);
+            if(!upgrade && iconRect.Contains(Event.current.mousePosition))
+                inspected=(i,support?options.summons[i]:null);
             float cd=CastCooldown(me,action,i);
             var description=SkillText(index,support?SummonKeys[i]:OperatorKeys(me?.hero)[i],name,cd);
+            if(!support && me?.PatriotState!=null)description=NorthTip(i,me);
             ref var caption=ref skillCaptions[index];
             var border=new Rect(iconRect.x-2,iconRect.y-2,size+4,size+4);
             Glass(border,active?BattleGold:hover?DockMint:support?Brass:DockEdge,3);
@@ -246,14 +282,16 @@ namespace AshLan
             }
             else if(!support && rank==0)Glass(iconRect,new Color32(7,21,32,56),2);
             if(icon==null && cd<=0)BattleLabel(iconRect,caption.shortcut,dockTime,Color.white);
-            if(!support && i==2 && me?.spring125?.phase==2)ReturnLabel(iconRect,"骑乘");
+            if(!support && i==2 && me?.PatriotState?.channel=="throw")ReturnLabel(iconRect,"再施");
+            else if(!support && i==2 && me?.spring125?.phase==2)ReturnLabel(iconRect,"骑乘");
             else
             if(!support)SkillBadges(iconRect,me,i,SkillGuide(hero,i),cd,false);
-            var key=new Rect(iconRect.x-4,iconRect.yMax-11,caption.shortcut.Length>1?27:15,15);
+            var shortcut=!support && i==2 && NorthAlias(me)?"R/E":caption.shortcut;
+            var key=new Rect(iconRect.x-4,iconRect.yMax-11,shortcut.Length>1?27:15,15);
             if(!TouchInterface)
             {
                 Glass(key,active?BattleGold:DockInk,3);
-                BattleLabel(key,caption.shortcut,dockBadge,active?DockInk:Color.white);
+                BattleLabel(key,shortcut,dockBadge,active?DockInk:Color.white);
             }
             if(!support && learn)
             {
@@ -404,17 +442,19 @@ namespace AshLan
             DeployFill(new Rect(x+7,y,42,2),options.team=="A"?BattleBlue:BattleRed);
             bool learn=me!=null && me.points>0;
             DrawDockStatus(x,y,me,hero);
+            DrawNorthState(x,y,me);
             DeployFill(new Rect(x+163,y+9,1,38),DockLine);
             DeployFill(new Rect(x+484,y+9,1,38),DockLine);
             string hint=null;
             int count=HasCommand(me?.hero)?4:3;
+            (int slot,string summon) inspected=(-1,null);
             float step=150f/count;
             for(int column=0;column<count+2;column++)
             {
                 bool support=column>=count;
                 int i=support?column-count+3:DisplaySlot(me?.hero,column);
                 var tile=support?new Rect(x+321+(i-3)*43,y+2,43,52):new Rect(x+168+column*step,y+2,step,52);
-                var hover=DrawDockSkill(tile,!support && i==3?5:i,me,hero,learn);
+                var hover=DrawDockSkill(tile,!support && i==3?5:i,me,hero,learn,ref inspected);
                 if(hover!=null)hint=hover;
             }
             var recallButton=new Rect(x+410,y+10,33,36);
@@ -435,6 +475,8 @@ namespace AshLan
 #endif
 
             DrawDockEquipment(x+489,y+3,me,ref hint);
+            if(dock.width>DockWidth)
+                DrawVisionBar(new Rect(x+DockWidth,y+3,VisionWidth-5,50),me,false,ref hint);
             DeployFill(new Rect(x+566,y+9,1,38),DockLine);
             if(DockPair(new Rect(x+572,y+7,54,42),MouseScheme?"商店 P":"商店 B",
                 dockGold.Get((int)(me?.gold??0),""," G"),BattleGold))SwitchPanel(BattlePanel.Store);
@@ -449,7 +491,9 @@ namespace AshLan
             Glass(menu,menuHover?DockOver:DockTile,3);
             DrawUtilityIcon(new Vector2(menu.center.x,menu.y+13),Mark.Gear,menuHover?Gilt:Ivory);
             BattleLabel(new Rect(menu.x,menu.y+24,menu.width,17),"设置",dockValue,menuHover?Gilt:Body);
-            DrawBattleHints(dock,me,hero,recallButton,hint,BuffBounds(dock,me));
+            DrawBattleHints(dock,me,hero,recallButton,hint,BuffBounds(dock,me,AmmoHidden));
+            if(inspected.slot>=0 && !dockMenu && !store && !score && !tactics && !MonitorOpen)
+                DrawSkillDescription(hero,inspected.slot,inspected.summon,new Rect(x,0,dock.width,dock.y),dock.y-65);
         }
 
         void DrawBattleHints(Rect dock,Unit me,ContentEntry hero,Rect recallButton,string hint,Rect buffs)
@@ -463,7 +507,11 @@ namespace AshLan
                 Glass(mode,BattleRed,4,1);
                 BattleLabel(mode,"仅敌方英雄",dockBadge,BattleRed);
             }
+            Rect ammo=TouchInterface?default:DrawAmmoReadout(dock,me);
             bool buffHovered=DrawBuffStrip(buffs,me,hero,me?.recall?.t>0);
+            if(ammo.width>0)
+                buffs=buffs.width==0?ammo:Rect.MinMaxRect(Mathf.Min(buffs.x,ammo.x),Mathf.Min(buffs.y,ammo.y),
+                    Mathf.Max(buffs.xMax,ammo.xMax),Mathf.Max(buffs.yMax,ammo.yMax));
             if(!TouchInterface && new Rect(x,y,161,DockHeight).Contains(Event.current.mousePosition))
             {
                 string keys=FourSkills(me?.hero)?(MouseScheme?"Q/W/E/R":"Q/空格/E/R"):(MouseScheme?"Q/W/E":"Q/E/R");
@@ -503,6 +551,10 @@ namespace AshLan
             if(aiming!=null && hint==null)
                 hint=!TouchInterface?(releaseKey!=KeyCode.None?"松键施放    Esc 取消":"左键施放    右键取消并移动    Esc 取消"):
                     mobileTouches.CapturingSkill?"拖动瞄准":"点击目标";
+            if(AimedSummoner=="smite" && me?.gear30?.smiteP0>0 && !string.IsNullOrEmpty(hint) &&
+               hint!="松开取消")
+                hint+="    真伤 "+me.gear30.smiteP0+"    回复 "+me.gear30.healP0+
+                    "    打野 "+Mathf.Clamp(me.gear30.jungleP0,0,20)+"/20";
             if(me?.recall?.t>0 && me.alive && nativeRoom?.Reconnecting!=true)
             {
                 Glass(recallButton,DockMint,TouchInterface?100:4,2);

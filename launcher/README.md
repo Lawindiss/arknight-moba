@@ -2,6 +2,19 @@
 
 Avalonia 启动器用于安装和运行 Windows x64 版 Unity 客户端。它从 [仓库的 GitHub Releases](https://github.com/dni225588-sketch/arknight-moba/releases) 查询最新正式发行版。已安装的游戏可以离线启动。点击「下载完整新版」会下载完整 ZIP，安装成功后切换到新版。本阶段没有增量下载、热更新或启动器自更新。
 
+## 同目录离线启动
+
+将自包含的 `AshLauncher.exe` 与完整 Windows 客户端的 `AshLAN.exe` 放在一起。启动游戏的路径以启动器自身目录为准。启动时优先使用同目录的游戏，无需安装记录、登录或联网。手动点「检查发行版」才查询更新。也可直接打开 `AshLAN.exe`。请整包解压，保留 `UnityPlayer.dll` 及 `AshLAN_Data/`。下载到托管安装位置不会覆盖解压目录。
+
+打包单文件启动器时，使用已验收的游戏版本号和同一构建的程序集摘要。运行以下命令前设置 `$player`（包含游戏可执行文件的目录）和 `$version`（数字版本号）。
+
+```powershell
+$assembly = Get-FileHash -LiteralPath (Join-Path $player 'AshLAN_Data/Managed/Assembly-CSharp.dll') -Algorithm SHA256
+dotnet publish launcher/AshLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false "-p:BundledGameVersion=$version" "-p:BundledAssemblyHash=$($assembly.Hash)" -o launcher/dist/portable
+```
+
+仅当程序集摘要匹配时显示随包版本并读取同目录的 `灰烬交汇_v<版本号>_更新说明.txt`，否则显示「本地版」。独立使用启动器时，下方的 GitHub 安装流程仍可用。
+
 ## 本机运行
 
 开发环境使用 .NET 8 SDK。从仓库根目录执行：

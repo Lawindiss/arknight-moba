@@ -81,6 +81,9 @@ namespace AshLan
                 VerifyOperators(owner,media,table);
                 VerifySkillSounds(media,table);
                 OperatorPlaybackSmoke.Verify(media,table);
+#if UNITY_STANDALONE_WIN
+                VerifyWardSight(owner,media);
+#endif
                 return $"{table.heroes.Length} profiles, {paths.Count} resource clips, cast pairing, hit throttle, Mon3tr stance, summon distance, silent seek, loops, Jian and Texas attacks, contacts, cancellations and voice limits passed";
             }
             finally
@@ -89,6 +92,35 @@ namespace AshLan
                 UnityEngine.Object.DestroyImmediate(owner);
             }
         }
+
+#if UNITY_STANDALONE_WIN
+        static void VerifyWardSight(GameObject owner,BattleMedia media)
+        {
+            media.Reset();
+            var local=new Unit{id="local",hero="chen",kind="hero",team="A",alive=true};
+            var eye=new WorldEffect{kind="hero",r=26};
+            var ward=new CombatEvent{id=1,type="equipment160",kind="supportWard",equip212=true,from="local",x=12,time=1};
+            var view=new Snapshot{time=1,units=new[]{local},events=new[]{ward},vision=new[]{eye}};
+            bool consulted=false,visible=false;
+            bool Sight(float x,float z,WorldEffect[] eyes)
+            {
+                consulted=x==ward.x && z==ward.z && eyes==view.vision;
+                return visible;
+            }
+            int channels=owner.GetComponents<AudioSource>().Length;
+            media.Play(view,"local",true,Sight);
+            Check(consulted && owner.GetComponents<AudioSource>().Length==channels,"ward behind cover");
+            ward.id++;
+            ward.x=27;
+            visible=true;
+            media.Play(view,"local",true,Sight);
+            var voices=owner.GetComponents<AudioSource>();
+            Check(voices.Length==channels+1 && voices[channels].clip!=null,"ward along a clear lane");
+            visible=false;
+            media.Play(view,"local",true,Sight);
+            Check(voices[channels].clip==null,"ward sound stopped on lost sight");
+        }
+#endif
 
         static void VerifyOperators(GameObject owner,BattleMedia media,BattleAudioTable table)
         {

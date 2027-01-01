@@ -17,6 +17,7 @@ Shader "AshLan/SkyCourt220"
      #pragma vertex vert
      #pragma fragment frag
      #include "UnityCG.cginc"
+     #include "../../CityLandmarks/HeroClearance.cginc"
      sampler2D _MainTex,_Clouds;
      float _Part;
      struct SkyVertex
@@ -66,6 +67,7 @@ Shader "AshLan/SkyCourt220"
      {
          float2 uv=i.projected.xy/i.projected.w;
          if(_Part>5.5)return tex2D(_Clouds,uv);
+         if(_Part>.5 && _Part<5.5)FadeHeroCover(i.world,i.pos.xy);
          half3 rgb=i.diffuse;
          if(_Part<3.5)
          {

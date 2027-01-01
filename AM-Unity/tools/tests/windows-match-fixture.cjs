@@ -46,7 +46,7 @@ load(prepared, 'Core.bytes');
 for (const file of ['Match/Draft.bytes', 'Match/Studio.bytes', 'LocalMatch.js.txt']) {
     load(resource(file).toString(), file);
 }
-for (const name of ['Skills/SpringRules', 'UnitVisuals/FormationVisual', 'Skills/EpicCombat', 'Skills/NearlCast', 'Trials/TrialCore']) {
+for (const name of ['Skills/SpringRules', 'UnitVisuals/FormationVisual', 'Skills/EpicCombat', 'Skills/NearlCast', 'Trials/TrialCore', 'PatriotRules']) {
     load(source(battleScript(name)), name + '.cs');
 }
 game.ashCatalog(config);

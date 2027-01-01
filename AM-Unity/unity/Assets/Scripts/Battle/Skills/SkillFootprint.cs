@@ -31,6 +31,10 @@ namespace AshLan
             }
             switch(me.hero)
             {
+                case "patriot":
+                    s.area=guide?.shape=="line"?SkillArea.Strip:SkillArea.Empower;
+                    s.fixedLength=guide?.shape=="line";
+                    return s;
                 case "talulah":
                     if(slot==2){s.area=SkillArea.Strip;s.radius=22;s.fixedLength=true;}
                     else if(slot==1 && guide?.shape=="cone"){s.area=SkillArea.Sector;s.angle=100;s.fixedLength=true;}

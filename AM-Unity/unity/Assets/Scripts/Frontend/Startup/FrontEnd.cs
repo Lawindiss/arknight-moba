@@ -90,7 +90,7 @@ namespace AshLan
             var items = rules.ShopItemIds.Select(id => {
                 var item = rules.GetItem(id);
                 return new ContentEntry { id = id, name = (string)item["name"], cost = (int?)item["cost"] ?? 0,
-                    category = (string)item["category"], group = (string)item["group"], desc = (string)item["desc"],
+                    category = (string)item["category"], group = (string)item["group"], desc = ContentEntry.Currency((string)item["desc"]),
                     unique = (bool?)item["unique"] ?? false, active = (string)item["effects160"]?["active"] };
             }).ToArray();
             var names = items.ToDictionary(i => i.id, i => i.name);

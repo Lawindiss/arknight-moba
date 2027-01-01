@@ -11,6 +11,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.12" />
     <AvaloniaResource Include="../native/release197/package-final/launcher-art/splash-cover.png"
                       Link="Assets/cover.png" />
+    <AssemblyMetadata Include="BundledGameVersion" Value="$(BundledGameVersion)" />
+    <AssemblyMetadata Include="BundledAssemblyHash" Value="$(BundledAssemblyHash)" />
     <Compile Remove="tests/**/*.cs" />
   </ItemGroup>
 </Project>

@@ -10,12 +10,88 @@ namespace AshLan
 {
     public sealed partial class LanClient
     {
+        // A hidden player has no screen backbuffer. Draw its actual battle
+        // camera into a render target for the unattended player checks.
+        bool SaveBattleView(string path,int width,int height)
+        {
+            var previous=arenaCamera.rect;
+            var target=arenaCamera.targetTexture;
+            var active=RenderTexture.active;
+            var buffer=RenderTexture.GetTemporary(width,height,24);
+            var image=new Texture2D(width,height,TextureFormat.RGB24,false);
+            try
+            {
+                arenaCamera.targetTexture=buffer;
+                battlefield.Viewport(new Rect(0,0,1,1));
+                arenaCamera.Render();
+                RenderTexture.active=buffer;
+                image.ReadPixels(new Rect(0,0,width,height),0,0);
+                image.Apply();
+                System.IO.File.WriteAllBytes(path,image.EncodeToPNG());
+                return BattlefieldDrawn(image);
+            }
+            finally
+            {
+                arenaCamera.targetTexture=target;
+                battlefield.Viewport(previous);
+                RenderTexture.active=active;
+                RenderTexture.ReleaseTemporary(buffer);
+                Destroy(image);
+            }
+        }
+
+        static bool BattlefieldDrawn(Texture2D frame)
+        {
+            int lit=0;
+            for(int i=1;i<16;i++)
+            for(int j=1;j<10;j++)
+                if(frame.GetPixel(frame.width*i/16,frame.height*j/10).maxColorComponent>.17f)lit++;
+            return lit>20;
+        }
+
         // The opt-in mixed test uses the normal session, map, order queue and
         // SSE stream. Its server and the actual browser run on this computer.
         IEnumerator Start()
         {
             var args = Environment.GetCommandLineArgs();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            bool verifyLane=Array.IndexOf(args,"-sanctuaryLaneSmoke")>=0;
+            bool playLane=Array.IndexOf(args,"-sanctuaryLanePractice")>=0;
+            if(verifyLane || playLane)
+            {
+                // Standalone practice only. Use a normal walk from spawn and
+                // advance the local simulation before the first camera sync.
+                OpenLocal();
+                if(localMatch==null){if(verifyLane)FailSmoke(notice);yield break;}
+                options.map="sanctuary-forest-185";
+                options.training=true;
+                var map=localMatch.BeginSolo(options);
+                var walk=new BattleOrder{type="moveTo",x=8,z=8};
+                bool accepted=localMatch.Order(walk.CommandJson());
+                var arrived=localMatch.Step(accepted?500:0);
+                PrepareLocalField(map);
+                CommitLocalView(arrived);
+                if(!verifyLane)yield break;
+                var eye=Array.Find(arrived.vision??Array.Empty<WorldEffect>(),e=>e.kind=="hero" &&
+                    Mathf.Abs(e.x-walk.x)<1 && Mathf.Abs(e.z-walk.z)<1);
+                if(eye?.sightRadii?.Length!=32 || eye.sightRadii[4]-eye.sightRadii[12]<80 || !map.GardenSanctuary)
+                {FailSmoke("Missing lane contour in sanctuary practice");yield break;}
+                string folder=System.IO.Path.GetDirectoryName(Application.consoleLogPath);
+                yield return new WaitForSecondsRealtime(1);
+                yield return new WaitForEndOfFrame();
+                if(!SaveBattleView(System.IO.Path.Combine(folder,"sanctuary-lane.png"),1280,720))
+                {FailSmoke("Missing rendered battlefield in sanctuary practice");yield break;}
+                Debug.Log("SANCTUARY_LANE_PASS x="+eye.x+" z="+eye.z+" radii="+string.Join(",",eye.sightRadii));
+                if(playLane)
+                {
+                    yield return new WaitForEndOfFrame();
+                    SaveFrontFrame(folder,"sanctuary-hud",image=>{
+                        if(BattlefieldDrawn(image))Debug.Log("SANCTUARY_HUD_PASS");
+                    });
+                }
+                else Application.Quit(0);
+                yield break;
+            }
             if (Array.IndexOf(args, "-csharpDuelPairSmoke") >= 0)
             {
                 yield return VerifyRulesDuelPair(args);
@@ -78,6 +154,15 @@ namespace AshLan
                 var actor=checkMotion?GameObject.Find("local")?.GetComponent<SpriteRenderer>():null;
                 if(checkMotion && (actor==null || activeMap.id!=options.map))
                 {FailSmoke("Missing sanctuary player or map");yield break;}
+                if(checkMotion)
+                {
+                    var eye=Array.Find(localView.vision??Array.Empty<WorldEffect>(),v=>v.kind=="hero" &&
+                        initial!=null && Mathf.Abs(v.x-initial.x)<.05f && Mathf.Abs(v.z-initial.z)<.05f);
+                    if(!(activeMap.sightWalls?.Length>0) || eye?.sightRadii?.Length!=32 ||
+                       !Array.Exists(eye.sightRadii,r=>r!=eye.sightRadii[0]))
+                    {FailSmoke("Missing sanctuary occluders or directional sight in the live player");yield break;}
+                    Debug.Log("SANCTUARY_VISION_PASS walls="+activeMap.sightWalls.Length+" rays="+eye.sightRadii.Length);
+                }
                 Order(new BattleOrder{type="learn",i=0});
                 Order(new BattleOrder{type="training176",action="dummyAdd",x=initial.x+4,z=initial.z+2});
                 Order(new BattleOrder{type="skill",i=0,p=new Point{x=initial.x+4,z=initial.z+2}});
@@ -97,14 +182,6 @@ namespace AshLan
                 }
                 if(!hit){FailSmoke("Missing authoritative skill hit on training dummy: "+notice);yield break;}
                 if(checkMotion && !cast){FailSmoke("Skill failed to show the Q sprite on the player");yield break;}
-                var captureTexture=new RenderTexture(960,540,24);
-                var previous=arenaCamera.rect;
-                arenaCamera.targetTexture=captureTexture;
-                battlefield.Viewport(new Rect(0,0,1,1));
-                arenaCamera.Render();
-                RenderTexture.active=captureTexture;
-                var image=new Texture2D(960,540,TextureFormat.RGB24,false);
-                image.ReadPixels(new Rect(0,0,960,540),0,0);image.Apply();
 #if UNITY_EDITOR
                 var path=System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"../../.local/unity-smoke/native-scene.png"));
 #else
@@ -113,9 +190,7 @@ namespace AshLan
                 var path=System.IO.Path.Combine(folder,"native-player.png");
 #endif
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-                System.IO.File.WriteAllBytes(path,image.EncodeToPNG());
-                arenaCamera.targetTexture=null;battlefield.Viewport(previous);RenderTexture.active=null;
-                Destroy(image);Destroy(captureTexture);
+                if(!SaveBattleView(path,960,540)){FailSmoke("Empty camera capture");yield break;}
                 Debug.Log("NATIVE_PLAY_PASS source skill damaged training dummy; camera capture saved");
 #if UNITY_EDITOR
                 EditorApplication.Exit(0);

@@ -15,9 +15,9 @@ namespace AshLan
         readonly Mesh mesh=new Mesh();
         readonly bool charge;
         Vector3 center;
-        float radius;
+        float radius,heading;
 
-        public SkillBoundary(bool charge=false,bool aura=false,bool anchor=false)
+        public SkillBoundary(bool charge=false,bool aura=false,bool anchor=false,bool ring=false)
         {
             this.charge=charge;
             bool dashed=charge || anchor;
@@ -32,7 +32,7 @@ namespace AshLan
                 var offset=new Vector2(Mathf.Cos(a),Mathf.Sin(a));
                 int j=i*2,k=(j+2)%vertices.Length;
                 uv[j]=(Vector2.one+offset)*.5f;
-                uv[j+1]=(Vector2.one+offset*(charge?.90f:.95f))*.5f;
+                uv[j+1]=(Vector2.one+offset*(ring?.85f:charge?.90f:.95f))*.5f;
                 if(dashed && i%6>=4)continue;
                 triangles[t++]=j;triangles[t++]=k;triangles[t++]=j+1;
                 triangles[t++]=j+1;triangles[t++]=k;triangles[t++]=k+1;
@@ -42,14 +42,24 @@ namespace AshLan
             mesh.triangles=triangles;
         }
 
-        void Fit(Vector3 position,float r,Func<float,float,float> sample)
+        internal void DrawRing(BattleEffectPool pool,Vector3 position,float r,float angle,Vector4 shape,
+            Color color,Func<float,float,float> sample)
         {
-            if(center.Equals(position) && radius==r)return;
+            Fit(position,r,sample,angle);
+            pool.Draw(position+Vector3.up*.24f,Quaternion.identity,Vector2.one,shape,color,mesh:mesh);
+        }
+
+        void Fit(Vector3 position,float r,Func<float,float,float> sample,float angle=0)
+        {
+            if(center.Equals(position) && radius==r && heading==angle)return;
+            heading=angle;
+            float cos=Mathf.Cos(angle),sin=Mathf.Sin(angle);
             center=position;
             radius=r;
             for(int i=0;i<vertices.Length;i++)
             {
                 var d=(uv[i]*2-Vector2.one)*r;
+                if(angle!=0)d=new Vector2(d.x*cos-d.y*sin,d.x*sin+d.y*cos);
                 vertices[i]=new Vector3(d.x,sample(center.x+d.x,center.z+d.y)-center.y,d.y);
             }
             mesh.vertices=vertices;
@@ -241,7 +251,7 @@ namespace AshLan
             quad.RecalculateBounds();
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         // Reserve disabled slots only. Never count these as live cues.
         public void Reserve(int count)
         {

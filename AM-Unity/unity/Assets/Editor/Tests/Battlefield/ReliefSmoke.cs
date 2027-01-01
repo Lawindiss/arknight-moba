@@ -344,7 +344,7 @@ public static class ReliefSmoke
         Capture(camera,output,name,rotation*((low+high)*.5f),pitch,yaw,Mathf.Max(span.y,span.x*740/1240)+1.15f,1240,740);
     }
 
-    static void Capture(Camera camera,string output,string name,Vector3 center,float pitch,float yaw,float size,int w,int h,SpriteRenderer encounter=null)
+    internal static void Capture(Camera camera,string output,string name,Vector3 center,float pitch,float yaw,float size,int w,int h,SpriteRenderer encounter=null)
     {
         var descriptor=new RenderTextureDescriptor(w,h,RenderTextureFormat.ARGB32,24) {msaaSamples=4};
         descriptor.msaaSamples=SystemInfo.GetRenderTextureSupportedMSAASampleCount(descriptor);

@@ -12,7 +12,7 @@ namespace AshLan
 
         void LoadSelection()
         {
-            string saved=PlayerPrefs.GetString(HallPref("hero"),"ulpian");
+            string saved=PlayerPrefs.GetString(HallPref("hero"),"chen");
             var candidate=RosterHero(saved);
             options.hero=candidate!=null && !candidate.unavailable?saved:"ulpian";
             string first=PlayerPrefs.GetString(HallPref("first"),"flash");

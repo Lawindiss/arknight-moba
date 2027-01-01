@@ -291,6 +291,7 @@ namespace AshLan
         // Release mode always takes the cursor direction.
         void BattleHotkey(string action, int index)
         {
+            if(action=="skill" && index==2 && ThrowNorthAgain())return;
             if(InputCaster()?.Rider125==true)
             {
                 aiming=null;cooldownTip="骑乘中 · 仅可移动，火山自动索敌";
@@ -301,6 +302,7 @@ namespace AshLan
             if(action=="skill" && index==2 && ChoosingNearl258){CloseNearl258();return;}
 #endif
             if(!Aim(action,index))return;
+            if(action=="skill" && index==2 && StartNorthThrow())return;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(action=="skill" && index==2 && OpenNearlTargets123D())return;
 #endif

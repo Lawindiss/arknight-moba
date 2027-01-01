@@ -32,6 +32,13 @@ namespace AshLan
 
         void ReleaseMarks()
         {
+            if(hallSurface!=null)
+            {
+                if(Application.isPlaying)Destroy(hallSurface);
+                else DestroyImmediate(hallSurface);
+                hallSurface=null;
+            }
+            surfaceChecked=false;
             for(int i=0;i<marks.Length;i++)
             {
                 if(marks[i]==null)continue;

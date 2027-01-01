@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,9 +13,10 @@ namespace AshLan
 
         void StartCrystal257(Snapshot view)
         {
-            if(finale257!=null || battlefield==null || room!=null || nativeRoom!=null || playingReplay!=null ||
-               localMatch==null || rulesTraining!=null || options.training || TouchInterface)return;
-            // Run after archival, authoritative rewards and trial completion, never from a replay or a timer.
+            if(finale257!=null || battlefield==null || playingReplay!=null || rulesTraining!=null ||
+               (nativeRoom==null && room==null && (localMatch==null || options.training)))return;
+            battlefield.CancelMapPing();
+            // Presentation only. The server has already decided the winner.
             try
             {
                 finale257=Battlefield.CrystalFinale.Open(battlefield,view,options.team);
@@ -35,7 +36,8 @@ namespace AshLan
             try
             {
                 if(!finale257.Advance(battlefield,localView) ||
-                    (finale257.CanSkip && Application.isFocused && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape))))
+                    (finale257.CanSkip && Application.isFocused && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape) ||
+                        (Input.touchCount==1 && Input.GetTouch(0).phase==TouchPhase.Began))))
                     EndCrystal257();
             }
             catch(Exception e){EndCrystal257();Debug.LogWarning("Core finale interrupted: "+e.Message);}
@@ -86,7 +88,10 @@ namespace AshLan
             bool hidden,broken,skip,released;
             float time,span,wide;
             Vector2 focus,ground;
-            internal bool CanSkip=>time>=.28f;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            internal bool BurstVisible => broken && time>=Impact+.18f && time<Impact+.85f;
+#endif
+            internal bool CanSkip=>time>=Impact+.32f;
             internal void Skip()=>skip=true;
 
             internal static CrystalFinale Open(Battlefield f,Snapshot v,string team)

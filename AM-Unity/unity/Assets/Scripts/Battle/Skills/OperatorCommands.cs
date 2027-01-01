@@ -415,6 +415,9 @@ namespace AshLan
             }
             ReadCastKey(MouseScheme?KeyCode.W:KeyCode.E,1,learn);
             ReadCastKey(MouseScheme?KeyCode.E:KeyCode.R,2,learn);
+            #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if(NorthAlias(me))ReadCastKey(KeyCode.R,2,learn);
+#endif
             if(me?.hero=="kaltsit")ReadCastKey(KeyCode.X,3);
         }
 

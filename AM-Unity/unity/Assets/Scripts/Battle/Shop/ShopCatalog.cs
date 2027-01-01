@@ -234,6 +234,7 @@ namespace AshLan
 
         bool ShopGroundTarget(int slotIndex)
         {
+            if(slotIndex==6 || slotIndex==7)return AimingWardP0;
             if(localView?.units==null)return false;
             string self=LocalId;
             foreach(var unit in localView.units)
@@ -245,7 +246,7 @@ namespace AshLan
         void UseShopItem(ShopCatalog.Item item,int index,Unit me)
         {
             if(item==null || item.use==ShopCatalog.Use.Passive)return;
-            if(PcItems30 || localView?.balanceP0==true && item.use!=ShopCatalog.Use.Instant)
+            if(PcItems30 || localView?.balanceP0==true && (index>=6 || item.use!=ShopCatalog.Use.Instant))
             {
                 aiming=null;
                 var reason=EquipmentState30.Block(me,index,item.entry);
@@ -300,6 +301,7 @@ namespace AshLan
             shopDraft.Clear();
             draftEdited=false;
             buildSlot=bagSlot=-1;
+            merchantLine=pendingShopItem=null;
             shopCategory=0;
             shopCatalog.SetStat(0);shopCatalog.Refine(0,false,0);
             CloseRecipe();
@@ -565,7 +567,7 @@ namespace AshLan
 #endif
                 if(reason!=null){ShopMessage(reason);return;}
             }
-            if(me.gold>=cost)Order(new BattleOrder{type="buy",id=e.id});
+            if(me.gold>=cost)SubmitShopTrade(me,e.id,false);
             else ShopMessage("购买还差 "+Mathf.CeilToInt(cost-me.gold)+" 源石锭");
         }
 

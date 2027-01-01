@@ -11,7 +11,7 @@ namespace AshLan
         {
             var u=actor.unit;
             if(me==null || !me.alive || me.range<=0 || !SkillVisible(actor) ||
-                !EnemyTarget(u,me.team,false) || !CanCatchCamp(me,u))return false;
+                !BasicEnemy123(u,me.team,false) || !CanCatchCamp(me,u))return false;
             float reach=AttackReach(me,u);
             return (SkillPosition(u)-SkillPosition(me)).sqrMagnitude<=reach*reach;
         }
@@ -46,7 +46,7 @@ namespace AshLan
                 if(!CanTouchAttack(me,actor))continue;
                 var v=SkillPosition(u)-SkillPosition(me);
                 bool building=u.kind=="tower" || u.kind=="base";
-                if(button==1 && u.kind!="minion" && u.kind!="camp" && u.kind!="crab")continue;
+                if(button==1 && u.kind!="minion" && u.kind!="camp" && u.kind!="crab" && u.kind!="trialChest")continue;
                 if(button==2 && !building)continue;
                 // A nearly empty boss health bar can still have hundreds
                 // more HP than a nearby last hit. Compare remaining points.

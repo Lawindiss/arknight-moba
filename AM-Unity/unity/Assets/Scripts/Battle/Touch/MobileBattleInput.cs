@@ -5,6 +5,9 @@ namespace AshLan
 {
     public sealed partial class Battlefield
     {
+        internal Vector2 MobileGroundOffset(Vector2 delta,float range)=>
+            MobileTouchState.GroundOffset(delta,range,Mathf.Abs((viewAngle*Vector3.forward).y));
+
         // Project from the rendered hero's feet. Both release and preview use
         // this pixel so relief, target picking and direction correction remain
         // the same as a normal tap on that location.
@@ -15,7 +18,7 @@ namespace AshLan
             var origin=actor.root.transform.position;
             float reach=spell==null?shape?.range??0:SummonerArea(spell).reach;
             if(spell==null && actor.unit.hero=="wisdel" && shape?.shape=="area")reach=actor.unit.range;
-            var offset=MobileTouchState.GroundOffset(delta,reach,Mathf.Abs((viewAngle*Vector3.forward).y));
+            var offset=MobileGroundOffset(delta,reach);
             cursor=spell==null?ScreenPoint(area,origin.x+offset.x,0,origin.z+offset.y):
                 GroundScreen(area,actor.unit.x+offset.x,actor.unit.z+offset.y);
             return true;
@@ -120,11 +123,13 @@ namespace AshLan
                 ResetTouchAttack();
                 return;
             }
-            if(mobileTouches.CapturingSkill &&
+            if(mobileTouches.CapturingSkill && !mobileTouches.InspectOnly &&
                 (aiming!=(mobileTouches.Summoning?"summon":"skill") || slot!=mobileTouches.Slot || DropCoolingAim()))
                 mobileTouches.DropSkill();
             bool held=mobileTouches.CapturingSkill;
             var me=InputCaster();
+            if(me?.gear30?.vision!=null && localView?.balanceP0==true)
+                count=ReadVisionTouches(layout,samples,count,me);
             if(attackLock!=null && battlefield.LockedEnemy(me,attackLock)==null)ClearAttackLock();
             bool winding=me?.attack188?.phase=="windup";
             if(touchWindup && !winding && me?.alive==true)movement.RefreshHeldDirection();
@@ -179,6 +184,8 @@ namespace AshLan
             }
             if(action!=MobileAction.Attack && action!=MobileAction.None)
                 ResetTouchAttack(action==MobileAction.Recall);
+            if(held && mobileTouches.SpearAim && aiming=="skill" && slot==2 &&
+                me?.PatriotState?.destroy==true && TouchNorthThrow(area,me,action))return;
             // Self casts also wait for release so the cancel zone works for all spells.
             if(held && !mobileTouches.CapturingSkill && aiming=="summon" &&
                 (action==MobileAction.None || action==MobileAction.Cast) && SelfSummoner(AimedSummoner))
@@ -221,7 +228,7 @@ namespace AshLan
                     if(options.summons==null || mobileTouches.Slot>=options.summons.Length ||
                         !Aim("summon",mobileTouches.Slot))
                     {
-                        mobileTouches.DropSkill();
+                        mobileTouches.InspectSkill();
                         aiming=null;
                     }
                     else {ResetCursorAttack();touchSuggestion=SuggestedTarget();}
@@ -243,13 +250,16 @@ namespace AshLan
                     returnArmedAtPress=ReturnCaster(mobileTouches.Slot)!=null;
                     if(!Aim("skill",mobileTouches.Slot))
                     {
-                        mobileTouches.DropSkill();
+                        mobileTouches.InspectSkill();
+                        aiming=null;
                         returnArmedAtPress=false;
                     }
                     else
                     {
                         ResetCursorAttack();
-                        touchSuggestion=returnArmedAtPress || PetSkill(me,slot)?null:SuggestedTarget();
+                        mobileTouches.SpearAim=slot==2 && me?.PatriotState?.destroy==true;
+                        bool rethrow=mobileTouches.SpearAim && me.PatriotState.channel=="throw";
+                        touchSuggestion=rethrow || returnArmedAtPress || PetSkill(me,slot)?null:SuggestedTarget();
                     }
                     break;
                 case MobileAction.Cancel:
@@ -292,27 +302,14 @@ namespace AshLan
             return null;
         }
 
-        void DrawAimHandle(Rect button)
-        {
-            var tint=Battlefield.AimBlue;
-            Glass(button,tint,100,2);
-            if(!mobileTouches.Dragging)return;
-            float radius=mobileTouches.DragRadius;
-            var handle=button.center+Vector2.ClampMagnitude(mobileTouches.Delta,radius);
-            var ring=MobileBattleLayout.Centered(button.center,2*radius);
-            Glass(ring,new Color(tint.r,tint.g,tint.b,.08f),60);
-            Glass(ring,tint,60,1);
-            Battlefield.Outline(button.center,handle,tint,1.5f);
-            TouchDisc(MobileBattleLayout.Centered(handle,23),tint,true);
-            Glass(MobileBattleLayout.Centered(handle,14),Color.white,9);
-        }
-
         void DrawMobileControls(Rect area,ContentEntry hero)
         {
             if(dockMenu || Event.current.type!=EventType.Repaint)return;
             PrepareDock();
             var layout=TouchLayout(area);
             var me=InputCaster();
+            string unusedHint=null;
+            DrawVisionBar(TouchVisionBar(layout),me,true,ref unusedHint);
             if(me?.alive==false)return;
             DrawTouchPad(layout,mobileTouches,true);
             DrawTouchPortraits(me);
@@ -328,7 +325,6 @@ namespace AshLan
             {
                 var button=layout.Skill(i);
                 DrawTouchSkill(button,hero,i);
-                if(aiming=="skill" && slot==i)DrawAimHandle(button);
                 int level=OperatorRank(me,i);
                 for(int j=0;j<level;j++)
                     Glass(MobileBattleLayout.Centered(new Vector2(button.center.x+(j-(level-1)*.5f)*6,button.yMax-5),4),BattleGold,3);
@@ -349,6 +345,11 @@ namespace AshLan
                     Glass(new Rect(c.x-1,c.y-6,2,12),Gilt,1);
                 }
             }
+            // Draw after neighbours and the upgrade icons so the rim is never cut off.
+            if(aiming=="skill" && slot>=0 && slot<count)
+                DrawAimHandle(layout.Skill(slot),layout,mobileTouches);
+            else if(aiming=="summon" && slot>=0 && slot<2)
+                DrawAimHandle(layout.Summon(slot),layout,mobileTouches);
             if(aiming!=null || mobileTouches.Attacking && mobileTouches.AttackAiming)
                 DrawTouchCancel(layout,mobileTouches);
         }
@@ -415,8 +416,15 @@ namespace AshLan
         void DrawTouchCancel(MobileBattleLayout layout, MobileTouchState state)
         {
             bool cancel=state.Dragging && !state.CanCast(layout) || state.Attacking && state.AttackCancel;
-            TouchDisc(layout.Cancel,BattleRed,cancel);
-            BattleLabel(layout.Cancel,cancel?"松开\n取消":"取消",battleCenter,Color.white);
+            if(cancel)
+            {
+                Glass(layout.Cancel,new Color32(128,17,36,246),100);
+                Glass(layout.Cancel,new Color32(255,114,119,255),100,2.5f);
+                Glass(MobileBattleLayout.Centered(layout.Cancel.center,layout.Cancel.width+6),
+                    new Color32(255,74,92,183),100,1);
+            }
+            else TouchDisc(layout.Cancel,BattleRed);
+            BattleLabel(layout.Cancel,cancel?"松开\n取消":"取消",cancel?(dockBadge??battleCenter):battleCenter,Color.white);
         }
     }
 }

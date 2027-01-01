@@ -102,7 +102,11 @@ namespace AshLan
                 Glass(button, selected ? Signal : DockEdge, 100, 1);
                 BattleLabel(button, SkillKeys[i].ToString(), dockTime, selected ? Ink : Color.white);
             }
-            if (lessonSlot >= 0) DrawTouchCancel(layout, lessonTouch);
+            if (lessonSlot >= 0)
+            {
+                DrawAimHandle(layout.Skill(lessonSlot),layout,lessonTouch);
+                DrawTouchCancel(layout, lessonTouch);
+            }
             var at = LessonOrigin(layout);
             var direction = lessonSlot >= 0 ? lessonTouch.CanCast(layout) ? lessonTouch.AimDelta : Vector2.zero :
                 fresh ? lessonAim : Vector2.zero;

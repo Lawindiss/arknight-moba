@@ -1,7 +1,7 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 namespace AshLan
 {
-    // Match the approved effect quality on PC. No preview process or extra settings UI.
+    // The mobile renderer uses the same quality tiers with a smaller resident texture cache.
     internal static class FxQuality257D
     {
         static int cached=-1;
@@ -25,9 +25,33 @@ namespace AshLan
         // Only decorate existing filtered display snapshots. Never change the match or catalog.
         internal const string Source=@";(function visualProjection257E(){
  const local=ashLocalUnit;
+ // Only project live team ammunition. Keep target IDs, hidden rows and roster data out.
+ const armed=new Set(['ray','bagpipe','wisdel','typhon','schwarz','ceobe','exusiai']);
+ function mag(row,u,key){
+    const b=u.buffs?.[key];
+    if(b?.t>0 && b.charges>0 && b.maxCharges>0)
+       row.buffs[key]={t:b.t,charges:b.charges,maxCharges:b.maxCharges};
+ }
  ashLocalUnit=function(u,units,side,now){
    const row=local(u,units,side,now);
-   if(row && units && u?.kind==='hero' && u.visible!==false && battle?.[ashContact87]){
+   if(row && units && u?.hero==='ines' && u.alive && u.visible!==false && u.buffs?.ines1?.t>0)
+      row.buffs.ines1={t:u.buffs.ines1.t};
+   if(row && units && side && side===u?.team && u.kind==='hero' && u.alive && u.visible!==false && armed.has(u.hero)){
+      row.connected=u.connected;row.bot=u.bot;
+      switch(u.hero){
+       case 'ray':break; // The filtered trio209 already carries ammo, aiming, selection clocks and shots.
+       case 'wisdel':if(u.ew195){
+         const {reserveQuarters,reserveMaxQuarters,Ractive,Rammo}=u.ew195;
+         if(Number.isInteger(reserveQuarters))row.ew195={reserveQuarters,reserveMaxQuarters,Ractive,Rammo};
+       }break;
+       case 'bagpipe':break; // duo149y is already present in the original row.
+       case 'typhon':mag(row,u,'typhon2');break;
+       case 'schwarz':mag(row,u,'schwarz2');break;
+       case 'ceobe':mag(row,u,'ceobe1');break;
+       case 'exusiai':mag(row,u,'exusiai0');mag(row,u,'exusiai2');break;
+      }
+   }
+   if(row && units && u?.kind==='hero' && u.visible!==false){
       if(u.alive)switch(u.hero){
        // Only expose the permanent bit for an already visible operator, never her charge or target.
        case 'nearl2':if(u.nearl167?.unlocked===true && !u.hexMirror206)row.nearlLight258=true;break;
@@ -47,10 +71,14 @@ namespace AshLan
  const view4=ashLocalView;
  ashLocalView=function(view,side){
     const row=view4(view,side);
-    if(!row.winner && battle?.[ashContact87]){
+    if(!row.winner && side){
        // Already fog-filtered team snapshot. Never enumerate private match arrays.
-       if(view.swireShots158?.length)row.coins4=view.swireShots158;
-       if(view.swireTraps158?.length)row.gifts4=view.swireTraps158;
+       const coin=({id,team,x,z,dx,dz,speed,remaining,armed,owner})=>({
+           id,team,x,z,dx,dz,speed,remaining,armed,
+           owner:view.units?.some(u=>u?.id===owner && u.visible!==false)?owner:undefined
+       });
+       if(view.swireShots158?.length)row.coins4=view.swireShots158.map(coin);
+       if(view.swireTraps158?.length)row.gifts4=view.swireTraps158.map(coin);
     }
     return row;
  };

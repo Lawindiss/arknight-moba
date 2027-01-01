@@ -13,7 +13,7 @@ namespace AshLan
         sealed class RedPose
         {
             public DukeActor model;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             public string rig;
 #endif
             public MeshRenderer renderer;
@@ -22,7 +22,7 @@ namespace AshLan
             public int last;
             public int interruptedAttack;
             public bool travelling;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             public MeshRenderer ink;
             public Material originalInk;
             public float fireAt;
@@ -39,17 +39,17 @@ namespace AshLan
         {
             var a=new Actor {art=art,root=new GameObject(u.id),baseScale=Vector3.one};
             a.root.transform.SetParent(scene.transform,false);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // Create the shared material with the roster, never on a first cast.
             redDetails??=new RedDetails(this);
 #endif
             var pose=a.red=new RedPose {height=rig=="lord"?5.75f:rig=="spawn"?3.1f:2.7f};
             // Match the sprite body band without moving attack anchors or resizing summons.
             pose.visualHeight=pose.height;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(rig=="lord")pose.visualHeight=LordVisualHeight;
 #endif
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             pose.rig=rig;
             if(redReserve.TryGetValue(rig,out var cached))
             {
@@ -66,7 +66,7 @@ namespace AshLan
             return a;
         }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
         // DukeActor releases its decoded rig and atlas with the last instance.
         // Keep at most one anonymous, invisible model per rig on this battlefield.
         // Actor, RedPose, movement, team, ownership and commands are never pooled.
@@ -174,11 +174,11 @@ namespace AshLan
         void ResetRed()
         {
             foreach(var fx in courts.Values)fx.Dispose();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             strokeLayers.Clear();
 #endif
             courts.Clear();
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             redDetails?.Dispose();
             redDetails=null;
 #endif
@@ -217,7 +217,7 @@ namespace AshLan
                 if(!VisibleRedFoot(pair.Key,out _))lostCourts.Add(pair.Key);
             foreach(var id in lostCourts)
             {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 RecycleCourt(courts[id]);
 #else
                 courts[id].Dispose();
@@ -233,14 +233,14 @@ namespace AshLan
                 redActors.Add(a);
                 if(a.unit.kind=="hero" && !courts.ContainsKey(a.unit.id))
                 {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                     courts.Add(a.unit.id,RentCourt(a.red));
 #else
                     courts.Add(a.unit.id,new CourtPresenter(scene.transform){ResolveVisible=VisibleRedFoot});
 #endif
                 }
             }
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             bool haveWave=false;
             if(courts.Count!=0 || redDetails!=null)
 #else
@@ -249,7 +249,7 @@ namespace AshLan
             foreach(var e in frame.events??Array.Empty<CombatEvent>())
             {
                 if(e==null || (e.type!="duke234" && (e.type!="attack" || string.IsNullOrEmpty(e.hexProjectile206))))continue;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 // The snapshot independently filters amber breaks by visibility
                 // at death. Its source is gone, so this precedes live-unit checks.
                 if(e.type=="duke234" && e.action=="amberBreak")
@@ -267,7 +267,7 @@ namespace AshLan
                 fx.Push(new CourtEvent{id=e.id,type=e.type,action=e.action,time=e.time,from=e.from,to=e.to,
                     x=e.x,z=e.z,tx=e.tx,tz=e.tz,duration=e.duration,radius=e.radius,audio250=e.audio250,
                     attackDuration153=e.attackDuration153,hexProjectile206=e.hexProjectile206},space);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(e.type=="duke234")
                 {
                     AddRedDetail(e);
@@ -279,12 +279,12 @@ namespace AshLan
                     (e.action=="attack" || e.action=="q" || e.action=="e" || e.action=="r"))
                 {
                     p.last=e.id;p.started=e.time;p.action=e.action;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                     if(e.action=="r")p.fireAt=e.time+e.duration;
 #endif
                 }
             }
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             // E emits spawn records before its wave, while R emits separate
             // births for each unit hit. Only E has its own pooled birth art.
             if(haveWave && redDetails!=null)
@@ -300,13 +300,13 @@ namespace AshLan
         {
             redClock=Mathf.Max(redClock,now);
             foreach(var fx in courts.Values)fx.Sample(camera,redClock);
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
             redDetails?.Sample(redClock);
 #endif
             foreach(var a in redActors)
             {
                 var u=a.unit;var p=a.red;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 // CourtLance draws its seven strips for .51 s after windup.
                 // Keep the attack, warning, fog, wave and glow materials intact.
                 bool firing=redClock>=p.fireAt && redClock<p.fireAt+.51f;

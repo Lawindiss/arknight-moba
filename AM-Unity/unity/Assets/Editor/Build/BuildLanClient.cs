@@ -63,8 +63,10 @@ public static class BuildLanClient
         var source=System.IO.Path.GetFullPath("../tools/room-relay");
         var compiler=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Windows),
             @"Microsoft.NET\Framework64\v4.0.30319\csc.exe");
-        var client=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
-            "AMUnity","RoomRelay","frpc.exe");
+        var client=System.IO.Path.Combine(source,"RoomRelay","frpc.exe");
+        if(!System.IO.File.Exists(client))
+            client=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
+                "AMUnity","RoomRelay","frpc.exe");
         System.IO.Directory.CreateDirectory(folder);
         string exe=System.IO.Path.Combine(folder,"AshRoomHost.exe");
         using(var csc=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(compiler,
@@ -147,7 +149,7 @@ public static class BuildLanClient
         foreach(string conflicting in new[]{"-ashRevision", "-isolatedPlaytest", "-versionedPlaytest"})
             if(System.Array.IndexOf(args,conflicting)>=0)
                 throw new System.ArgumentException("Unexpected preview option "+conflicting);
-        const string version="2.5.10";
+        const string version="2.5.11";
         const string folder="Builds/Windows-Offline-"+version;
         if(System.IO.Directory.Exists(folder))
             throw new System.IO.IOException("Output already exists: "+folder);

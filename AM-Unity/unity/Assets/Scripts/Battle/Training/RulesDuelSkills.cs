@@ -133,6 +133,10 @@ namespace AshLan
                 if (active) Glass(tile, BattleGold, 4, 1);
                 var icon = support ? media.VisibleTexture("FrontEnd/" + gear.Summons[index]) : OperatorSkillIcon(duelHero, index);
                 var art = new Rect(tile.center.x - 16, tile.y + 3, 32, 32);
+                if (!TouchInterface && !duelStore && art.Contains(Event.current.mousePosition) &&
+                    !(learn && plus.Contains(Event.current.mousePosition)))
+                    DrawSkillDescription(duelHero,index,support ? gear.Summons[index] : null,
+                        new Rect(rect.x,0,rect.width,rect.y),rect.y-8);
                 Glass(art, DockInk, 2);
                 if (icon != null) GUI.DrawTexture(art, icon, ScaleMode.ScaleToFit);
                 if (!usable) Glass(art, new Color32(6, 18, 28, 144), 2);

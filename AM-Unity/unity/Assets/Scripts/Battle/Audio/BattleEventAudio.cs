@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,7 +8,7 @@ namespace AshLan
     // Only optional fields already emitted by Match.
     public partial class CombatEvent
     {
-        public bool empowered, migrated, trueDamage, enemy, teleport, visiblePetDeath201;
+        public bool migrated, trueDamage, enemy, visiblePetDeath201;
         public int attackId, generation;
     }
 
@@ -185,6 +185,8 @@ namespace AshLan
             if(limit>0 && duration<clip.length-offset)channel.SetScheduledEndTime(voice.endDsp);
             throttles[key]=e.time;
             activeCues.Add(voice);
+            if (name==StunKey) lastStunTone=clock;
+            else if (hero=="duke234" && name=="stun") lastCourtStun=clock;
 #if UNITY_EDITOR
             Played++;
             LastClip=row.path;

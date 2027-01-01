@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
 using System;
 using System.IO;
 using System.IO.Compression;
@@ -18,7 +18,7 @@ namespace AshLan
         internal bool NearlAnchor258(Unit u,out Vector3 feet,out Vector3 guard,out Vector3 tip,out int order)
         {
             feet=guard=tip=default;order=0;
-            if(!offlinePresentation257 || u.id==null || u.hexMirror206 || !actors.TryGetValue(u.id,out var a)
+            if(!livePresentation257 || u.id==null || u.hexMirror206 || !actors.TryGetValue(u.id,out var a)
                 || a.art!="nearl2" || a.unit?.nearlLight258!=true || !a.root || !a.root.activeSelf
                 || !a.image || !a.image.enabled || !a.unit.alive)return false;
             var path=a.path;

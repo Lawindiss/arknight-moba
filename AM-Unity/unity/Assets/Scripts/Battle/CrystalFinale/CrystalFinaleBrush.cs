@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -134,7 +134,7 @@ namespace AshLan
                 float obscured=far?Flux(time,0,.167f,.201f,.51f):Flux(time,0,.194f,.204f,.40f)*.56f;
                 if(obscured>.001f)Fade(A(dark,obscured));
             }
-            internal void Paint(Font font)
+            internal void Paint(Font font,bool captions=true)
             {
                 if(!draw || span<=0 || wide<=0)return;
                 pixel=2.45f*span/Max(1,Screen.height);
@@ -151,7 +151,7 @@ namespace AshLan
                     if(time>Result-.18f)Insignia();
                 }
                 finally { GL.End();GL.PopMatrix(); }
-                Captions(font);
+                if(captions)Captions(font);
             }
         }
     }

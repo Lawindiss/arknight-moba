@@ -130,35 +130,28 @@ namespace AshLan
             var leave=new Rect(52,170,170,44);
             var none=BattleExitPress.Action.None;
             var end=BattleExitPress.Action.Leave;
-            BattleExitPress.Action Read(TouchPhase phase,float t,Vector2 p,int finger=3)=>
-                press.Read(finger,phase,p,t,stay,leave);
+            BattleExitPress.Action Read(TouchPhase phase,Vector2 p,int finger=3)=>
+                press.Read(finger,phase,p,stay,leave);
             var at=leave.center;
-            Check(Read(TouchPhase.Ended,1,at)==none,"stray release");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Ended,BattleExitPress.Duration-.01f,at)==none,"early release");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Ended,BattleExitPress.Duration,at)==end,"minimum hold");
-            for(int i=0;i<4;i++)
-            {
-                Check(Read(TouchPhase.Began,i,at)==none,"exit on press");
-                Check(Read(TouchPhase.Ended,i+.3f,at)==none,"accumulated short presses");
-            }
-            Read(TouchPhase.Began,0,at);
-            Read(TouchPhase.Moved,.6f,stay.center);
-            Check(Read(TouchPhase.Ended,2,at)==none,"slide off and back");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Ended,1,at,4)==none,"different finger");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Canceled,1,at)==none && Read(TouchPhase.Ended,2,at)==none,"system cancel");
-            Read(TouchPhase.Began,0,at);
+            Check(Read(TouchPhase.Ended,at)==none,"stray release");
+            Check(Read(TouchPhase.Began,at)==none,"wait for release");
+            Check(Read(TouchPhase.Ended,at)==end,"single tap exits");
+            Check(Read(TouchPhase.Ended,at)==none,"duplicate release");
+            Read(TouchPhase.Began,at);
+            Read(TouchPhase.Moved,stay.center);
+            Check(Read(TouchPhase.Ended,at)==none,"slide off and back");
+            Read(TouchPhase.Began,at);
+            Check(Read(TouchPhase.Ended,at,4)==none,"different finger");
+            Read(TouchPhase.Began,at);
+            Check(Read(TouchPhase.Canceled,at)==none && Read(TouchPhase.Ended,at)==none,"system cancel");
+            Read(TouchPhase.Began,at);
             leave.x+=3;
-            Check(Read(TouchPhase.Ended,1,at)==none,"window resized");
-            Read(TouchPhase.Began,0,stay.center);
-            Check(Read(TouchPhase.Ended,.03f,stay.center)==BattleExitPress.Action.Stay,"resume tap");
-            Read(TouchPhase.Began,0,at);
-            Check(Read(TouchPhase.Stationary,2,at)==none && press.Progress(2)==1,"release required");
-            Check(Read(TouchPhase.Ended,2,at)==end && Read(TouchPhase.Ended,3,at)==none,"exactly one leave");
-            Debug.Log("EXIT_GESTURES_PASS tap drag finger cancel resize stay hold release");
+            Check(Read(TouchPhase.Ended,at)==none,"window resized");
+            Read(TouchPhase.Began,stay.center);
+            Check(Read(TouchPhase.Ended,stay.center)==BattleExitPress.Action.Stay,"resume tap");
+            Read(TouchPhase.Began,at);
+            Check(Read(TouchPhase.Stationary,at)==none && Read(TouchPhase.Ended,at)==end,"release after pause");
+            Debug.Log("EXIT_GESTURES_PASS single tap drag finger cancel resize stay duplicate release");
         }
 
         public static string VerifyGestures()
@@ -201,6 +194,21 @@ namespace AshLan
             Check(Sample(.19f,Up(2,button+Vector2.one*2))==MobileAction.None && state.QuickTap,"quick tap with jitter");
             Sample(.3f,Down(2,button));
             Check(Sample(.6f,Up(2,button))==MobileAction.None && !state.QuickTap,"long press stays manual");
+            Sample(0,Down(2,button));
+            Sample(.49f,Move(2,button));
+            Check(!state.ShowingDescription,"description opened too early");
+            Sample(.51f,Move(2,button+Vector2.one*2));
+            Check(state.ShowingDescription,"stationary inspection with jitter");
+            Check(Sample(.55f,Up(2,button))==MobileAction.Cancel && !state.ShowingDescription && !state.QuickTap,
+                "inspection release must not cast");
+            Sample(0,Down(2,button));
+            Sample(.51f,Move(2,button));
+            Sample(.55f,Move(2,drag));
+            Check(!state.ShowingDescription && Sample(.6f,Up(2,drag))==MobileAction.Cast,"aim after inspection");
+            Sample(0,Down(2,button));
+            state.InspectSkill();
+            Sample(.51f,Move(2,button));
+            Check(state.ShowingDescription && Sample(.6f,Up(2,drag))==MobileAction.Cancel,"blocked skill inspection");
             Sample(.7f,Down(2,button));
             Check(Sample(.74f,Up(2,drag))==MobileAction.Cast && !state.QuickTap,"fast swipe beats smart cast");
             Sample(1,Down(7,right));
@@ -367,6 +375,74 @@ namespace AshLan
 
     public sealed partial class LanClient
     {
+        void VerifySpearTouch(Rect area)
+        {
+            var previous=localView;
+            var layout=TouchLayout(area);
+            var caster=new Unit{id=id,hero="patriot",kind="hero",alive=true,team="A",x=3,z=4,
+                hp=100,mp=1000,skillLv=new[]{1,1,1},north=new NorthState{destroy=true,dx=1}};
+            localView=new Snapshot{time=1,units=new[]{caster}};
+            var origin=layout.Skill(2).center;
+            var stick=layout.Pad.center;
+            void Frame(TouchPhase phase,Vector2 drag,TouchPhase move=TouchPhase.Stationary)
+            {
+                var touches=new[]{new BattleTouch(1,move,stick),new BattleTouch(2,phase,origin+drag)};
+                ApplyMobileTouches(area,layout,touches,touches.Length);
+            }
+            void Expect(string type,Vector2 dir)
+            {
+                MobileBattleInputSmoke.Check(pendingOrders.Count==1,"spear expected one "+type);
+                var order=JsonUtility.FromJson<BattleOrder>(pendingOrders.Dequeue());
+                var actual=new Vector2(order.x-caster.x,order.z-caster.z).normalized;
+                MobileBattleInputSmoke.Check(order.type==type && Vector2.Dot(actual,dir)>.9999f &&
+                    (type!="skill" || order.i==2 && order.p.x==order.x && order.p.z==order.z),"spear "+type+" heading");
+            }
+            Frame(TouchPhase.Began,Vector2.zero,TouchPhase.Began);
+            Frame(TouchPhase.Moved,Vector2.right*42);
+            Frame(TouchPhase.Ended,new Vector2(41,3));
+            Expect("skill",Vector2.right);
+            foreach(var drag in new[]{new Vector2(30,30),new Vector2(30,-30),new Vector2(-30,30),new Vector2(-30,-30)})
+            {
+                Frame(TouchPhase.Began,Vector2.zero);
+                Frame(TouchPhase.Ended,drag);
+                MobileBattleInputSmoke.Check(battlefield.MobileAimPointer(area,id,NorthGuide(2,caster),drag,out var pixel),
+                    "spear diagonal preview");
+                MobileBattleInputSmoke.Check(battlefield.TryGroundPoint(area,pixel,out var ground),"spear ground projection");
+                var preview=new Vector2(ground.x-caster.x,ground.z-caster.z).normalized;
+                MobileBattleInputSmoke.Check(Vector2.Dot(preview,new Vector2(drag.x,-drag.y).normalized)>.98f,
+                    "spear drag quadrant");
+                Expect("skill",preview);
+            }
+            caster.north.channel="throw";
+            caster.north.begin=.5f;
+            Frame(TouchPhase.Began,Vector2.zero);
+            stick+=Vector2.left*35;
+            Frame(TouchPhase.Moved,Vector2.down*38,TouchPhase.Moved);
+            Expect("northAim",Vector2.up);
+            Frame(TouchPhase.Ended,new Vector2(2,-37));
+            Expect("skill",Vector2.up);
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Ended,new Vector2(-4,3));
+            Expect("skill",Vector2.right);
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Ended,layout.Cancel.center-origin);
+            MobileBattleInputSmoke.Check(pendingOrders.Count==0 && aiming==null,"spear cancel");
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Moved,Vector2.left*30);
+            Expect("northAim",Vector2.left);
+            Frame(TouchPhase.Ended,Vector2.right*40);
+            Expect("skill",Vector2.right);
+            caster.north.channel=null;
+            origin=layout.Skill(1).center;
+            Frame(TouchPhase.Began,Vector2.zero);
+            Frame(TouchPhase.Moved,Vector2.right*8);
+            MobileBattleInputSmoke.Check(!mobileTouches.SpearAim && mobileTouches.Dragging,"normal skill drag restored");
+            Frame(TouchPhase.Canceled,Vector2.zero);
+            mobileTouches.Reset();
+            localView=previous;
+            Debug.Log("SPEAR_TOUCH_PASS charge adjust release tap cancel");
+        }
+
         internal static void VerifyMobileScene()
         {
             var root=new GameObject("Mobile input verification");
@@ -398,6 +474,7 @@ namespace AshLan
                 field.Sync(view,self.team,self.id);
                 camera.aspect=area.width/area.height;
                 field.Viewport(new Rect(0,0,1,1),.13f);
+                client.VerifySpearTouch(area);
                 var direction=Vector2.right*52;
                 Check(field.MobileAimPointer(area,self.id,new AimShape{range=18},direction,out var cursor) &&
                     field.TryGroundPoint(area,cursor,out var hit) &&
@@ -443,6 +520,17 @@ namespace AshLan
                 var other=new Unit{id="enemy",team="E",hero="chen",kind="hero",alive=true,x=6,hp=500,maxHp=500};
                 var creep=new Unit{id="creep",team="E",kind="minion",role="melee",alive=true,x=3,hp=20,maxHp=500};
                 var tower=new Unit{id="tower",team="E",kind="tower",alive=true,x=8,hp=500,maxHp=500};
+                var trialHero=new Unit{id="local",team="A",hero="chen",kind="hero",alive=true,range=8,hp=500,maxHp=500};
+                var chest=new Unit{id="theresis-trial-chest-1",team="N",kind="trialChest",alive=true,x=3,hp=3000,maxHp=3000};
+                var trial=new Snapshot{trialMatch29="test",theresisTrial=new TrialState(),units=new[]{trialHero,chest}};
+                field.Sync(trial,"A",trialHero.id);
+                Check(field.LockedEnemy(trialHero,chest.id)==null,"non-live trial chest");
+                field.SyncProjected57(trial,"A",trialHero.id,null,liveEffects117:true);
+                Check(field.LockedEnemy(trialHero,chest.id)==null,"room FX must not enable trial chest attacks");
+                field.SyncProjected57(trial,"A",trialHero.id,null,liveEffects117:true,offline:true);
+                Check(field.TouchAttackTarget(trialHero,0,Vector2.zero,null)==chest &&
+                    field.TouchAttackTarget(trialHero,1,Vector2.zero,null)==chest &&
+                    field.TouchAttackTarget(trialHero,2,Vector2.zero,null)==null,"trial chest attack buttons");
                 var fight=new Snapshot{time=4,units=new[]{hero,creep,tower,other}};
                 client.localView=fight;
                 field.Sync(fight,"A",hero.id);

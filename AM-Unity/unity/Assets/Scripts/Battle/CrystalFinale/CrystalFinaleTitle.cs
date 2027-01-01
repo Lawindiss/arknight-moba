@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -143,11 +143,11 @@ namespace AshLan
                         GUI.Label(new Rect(0,h*.5f+.073f*u,w,.06f*u),
                             won?"V  I  C  T  O  R  Y":"D  E  F  E  A  T",sub);
                     }
-                    if(time>.32f)
+                    if(CanSkip)
                     {
-                        GUI.color=A(Color.white,.75f*Ease(.32f,.53f,time)*LabelOut);
+                        GUI.color=A(Color.white,.75f*Ease(Impact+.32f,Impact+.53f,time)*LabelOut);
                         float boxWidth=skipHint.fontSize*12f;
-                        GUI.Label(new Rect(w-boxWidth-h*.017f,h*.9475f,boxWidth,h*.0525f),"空格 / 点击跳过  »",skipHint);
+                        GUI.Label(new Rect(w-boxWidth-h*.017f,h*.9475f,boxWidth,h*.0525f),Application.isMobilePlatform?"点击跳过  »":"空格 / 点击跳过  »",skipHint);
                     }
                 }
                 finally {GUI.color=old;GUI.contentColor=oldText;}

@@ -28,7 +28,7 @@ namespace AshLan
         }
     }
 
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
     public sealed partial class Battlefield
     {
         // Kept on each actor, so staggered hits don't restart the orbit. Presentation

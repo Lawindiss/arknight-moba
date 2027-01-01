@@ -32,7 +32,9 @@ for (const distance of [20,25.3,25.3001]) {
 {
     const {p,v,learn,cast} = duel('typhon');
     v.x = v.z = 26 / Math.SQRT2;
-    learn(2); cast(2); tick(316);
+    learn(2); cast(2);
+    // Dual-platform windup lasts two ticks. Start one tick before expiry.
+    tick(318);
     v.x = v.z = 20 / Math.SQRT2;
     tick();
     assert.equal(p.attack188.phase, 'windup');
@@ -82,7 +84,8 @@ for (const hero of ['kaltsit','wisdel']) {
     for (const u of m.players) u.bot = false;
     const allies = m.players.filter(u=>u.team==='A'), [owner,ally] = allies;
     assert(m.learn(owner,shadow ? 0 : 1));
-    for (let i=0; i<200 && !m.waveNo93; i++) tick();
+    // Wait for the rear ranged soldier to leave the crystal.
+    for (let i=0; i<200 && !m.units.some(u=>u.firstWave93 && u.team==='E' && u.lane==='mid' && u.role==='ranged'); i++) tick();
     const wave = m.units.filter(u=>u.team==='E' && u.kind==='minion' && u.lane==='mid' && u.firstWave93);
     assert.equal(wave.length,4);
     const cannon = wave.find(u=>u.role==='siege');

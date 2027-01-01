@@ -25,7 +25,20 @@ namespace AshLan
     }
     static class NorthAssets
     {
-        internal static string FileAt(string file)=>Path.Combine(Application.streamingAssetsPath,"North",file);
+        internal static byte[] ReadAsset(string path)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // StreamingAssets are entries inside the APK on Android.
+            using var apk=System.IO.Compression.ZipFile.OpenRead(Application.dataPath);
+            var entry=apk.GetEntry("assets/"+path) ?? throw new FileNotFoundException(path);
+            using var input=entry.Open();
+            using var buffer=new MemoryStream((int)entry.Length);
+            input.CopyTo(buffer);
+            return buffer.ToArray();
+#else
+            return File.ReadAllBytes(Path.Combine(Application.streamingAssetsPath,path));
+#endif
+        }
         static readonly Dictionary<string,Texture2D> images=new Dictionary<string,Texture2D>();
         static readonly Dictionary<string,AudioClip> cues=new Dictionary<string,AudioClip>();
         static readonly Texture2D[] icons=new Texture2D[6];
@@ -33,14 +46,14 @@ namespace AshLan
         {
             if(images.TryGetValue(key,out var image))return image;
             image=new Texture2D(2,2,TextureFormat.RGBA32,true,false){name="North/"+key,wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
-            if(!ImageConversion.LoadImage(image,File.ReadAllBytes(FileAt(key+".png")),true))throw new IOException("Invalid demo graphic "+key);
+            if(!ImageConversion.LoadImage(image,ReadAsset("North/"+key+".png"),true))throw new IOException("Invalid demo graphic "+key);
             return images[key]=image;
         }
         internal const float SpearHalfWidth=3.6f;
         public static AudioClip Cue(string key)
         {
             if(cues.TryGetValue(key,out var known))return known;
-            byte[] raw=File.ReadAllBytes(FileAt(key+".pcm"));
+            byte[] raw=ReadAsset("North/"+key+".pcm");
             var data=new float[raw.Length/2];
             for(int i=0;i<data.Length;i++)data[i]=(short)(raw[i*2]|raw[i*2+1]<<8)/32768f;
             AudioClip sound=AudioClip.Create("Patriot/"+key,data.Length,1,44100,false);
@@ -62,7 +75,7 @@ namespace AshLan
             var sheet=new Texture2D(2,2,TextureFormat.RGBA32,false);
             try
             {
-                if(!ImageConversion.LoadImage(sheet,File.ReadAllBytes(FileAt("skills.png")),false)
+                if(!ImageConversion.LoadImage(sheet,ReadAsset("North/skills.png"),false)
                     ||sheet.width!=size*3||sheet.height!=size*2)
                     throw new IOException("技能图集不完整，请重新解压试玩包。");
                 var src=sheet.GetPixels32();

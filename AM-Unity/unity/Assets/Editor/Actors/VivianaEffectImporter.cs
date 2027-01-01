@@ -22,7 +22,8 @@ namespace AshLan.Editor
             texture.sRGBTexture = trio || (summoner && !flow);
             // Direct RGBA sheets. The other legacy banks pack coverage
             // beside RGB and intentionally ignore their PNG alpha channel.
-            bool focus = summoner || trio || assetPath.StartsWith("Assets/Resources/SkillFX/Focus15/", StringComparison.Ordinal)
+            bool calcium = assetPath.Equals("Assets/Resources/SkillFX/CalciumInk.png", StringComparison.Ordinal);
+            bool focus = calcium || summoner || trio || assetPath.StartsWith("Assets/Resources/SkillFX/Focus15/", StringComparison.Ordinal)
                       || assetPath.StartsWith("Assets/Resources/SkillFX/Four17/", StringComparison.Ordinal)
                       || assetPath.StartsWith("Assets/Resources/SkillFX/Qiubai18/", StringComparison.Ordinal)
                       || assetPath.StartsWith("Assets/Resources/SkillFX/Native19/", StringComparison.Ordinal);
@@ -36,7 +37,7 @@ namespace AshLan.Editor
                 pc.overridden = true;
                 pc.name = "Standalone";
                 pc.maxTextureSize = 4096;
-                pc.format = flow || trio || assetPath.StartsWith("Assets/Resources/SkillFX/Native19/", StringComparison.Ordinal)
+                pc.format = calcium || flow || trio || assetPath.StartsWith("Assets/Resources/SkillFX/Native19/", StringComparison.Ordinal)
                     ? TextureImporterFormat.RGBA32 : TextureImporterFormat.BC7;
                 pc.compressionQuality = 75;
                 texture.SetPlatformTextureSettings(pc);

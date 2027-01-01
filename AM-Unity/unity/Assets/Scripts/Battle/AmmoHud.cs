@@ -63,14 +63,14 @@ namespace AshLan
             int slot=label=="Q"?0:label=="E"?1:label=="R"?2:-1;
             if(slot<0)return label;
             if(TouchInterface)return slot==0?"一技能":slot==1?"二技能":"三技能";
-            char key=LayoutKeys(hero,MouseScheme)[slot];
+            char key=OperatorKeys(hero)[slot];
             switch(key)
             {
                 case 'Q':return "Q 弹";
                 case 'W':return "W 弹";
                 case 'E':return "E 弹";
                 case 'R':return "R 弹";
-                default:return KeyWord(key);
+                default:return key.ToString();
             }
         }
 

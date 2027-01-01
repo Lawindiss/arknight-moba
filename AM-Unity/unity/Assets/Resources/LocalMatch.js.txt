@@ -3,6 +3,7 @@
 let settings, battle, perspective, draft, recordChunks=[], playbackFrames=[], priorReplayFrames=[], playbackChunk=-1;
 let walkGrid, replayOffset=0;
 let previousDelta, deltaSequence=0;
+let processedOrders;
 function ashHero(key,hero){
     // Eyja E resolves reach(6) at the core's 0.9 scale. Its legacy aoe is 4.5.
     return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),
@@ -10,7 +11,8 @@ function ashHero(key,hero){
         skillDescriptions:hero.skills.map(s=>s.desc||'').concat(hero.extraSkill202?[hero.extraSkill202.desc||'']:[]),
         aim:hero.skills.map(s=>({
         shape:s.shape||s.kind||'point',color:s.color,range:Number(s.range)||0,
-        radius:s.kind==='eyje'?5.4:Number(s.radius)||0,angle:Number(s.angle)||0}))};
+        radius:s.kind==='eyje'?5.4:Number(s.radius)||0,angle:Number(s.angle)||0,
+        width:Number(s.width)||0,mana:Number(s.mana)||0}))};
 }
 function ashCatalog(config) {
     settings = config;
@@ -20,6 +22,46 @@ function ashCatalog(config) {
         maps: Object.values(config.maps17).map(({map})=>({id:map.id,name:map.name,teamSize:map.teamSize})),
         items: config.items.filter(i=>!i.hidden160).map(({id,name,cost,category,group,unique,desc,effects160})=>
             ({id,name,cost,category,group,unique,desc,active:effects160?.active||null}))
+    });
+}
+// Short spurs between two neighbouring clearings used to split a single
+// rotation into several turns. Keep the larger lane screens and pit walls.
+function ashOpenJungle(m) {
+    const retired=new Set([104,113,114,115]);
+    // Cubic centre lines in live world units, mirrored about the ford.
+    // The editor uses these same spines for the replacement ruins.
+    const curves=new Map([
+        [102,[[2,99],[-9,83],[0,71],[18.3,73.4]]],    // blue buff
+        [103,[[34,85],[35,74],[45,71],[53,76]]],       // wolf court
+        [107,[[-111,82],[-99,79],[-95,68],[-92,53]]], // river bell tower
+        [108,[[-63,33],[-48,25],[-41,18],[-46,7]]],    // mid approach
+        [112,[[-84,36.4],[-87.5,34.8],[-88.2,31.8],[-87.2,27.4]]] // between the two red exits
+    ]);
+    m.walls23=m.walls23.filter(w=>{
+        if(w.layout185?.kind!=='jungle')return true;
+        const id=Number(w.id.slice('sr-wall-'.length)), key=id>=200?id-100:id;
+        if(retired.has(key))return false;
+        if(!curves.has(key))return true;
+        const [a,b,c,d]=curves.get(key), side=id>=200?-1:1;
+        const point=(x,z)=>({x:+(side*x).toFixed(6),z:+(side*z).toFixed(6)});
+        const axis=[], left=[], right=[], radius=3.9;
+        for(let i=0;i<=10;i++){
+            const t=i/10,u=1-t;
+            const at=j=>u*u*u*a[j]+3*u*u*t*b[j]+3*u*t*t*c[j]+t*t*t*d[j];
+            const tangent=j=>u*u*(b[j]-a[j])+2*u*t*(c[j]-b[j])+t*t*(d[j]-c[j]);
+            const x=at(0),z=at(1),angle=Math.atan2(tangent(1),tangent(0));
+            const rim=k=>point(x+radius*Math.cos(angle+k*Math.PI/8),z+radius*Math.sin(angle+k*Math.PI/8));
+            axis.push(point(x,z));
+            // Sweep both round ends in the same order as the original hull.
+            if(!i)for(let k=11;k>4;k--)left.push(rim(k));
+            left.push(rim(4));
+            if(i===10)for(let k=3;k>-4;k--)left.push(rim(k));
+            right.push(rim(-4));
+        }
+        w.layout185.axis=axis;
+        w.kind='arcade';
+        w.points=left.concat(right.reverse());
+        return true;
     });
 }
 // The baked sanctuary is the source for both editions. Work only on the
@@ -40,7 +82,7 @@ function ashGrandSanctuary(config) {
     for(const key of ['allyBase','enemyBase','towersA','towersE','lanes','walls23','brushes','camps',
         'objectives','crabs','fountains28','river23','surfaces28','arenaDressing162','pitEntrances163','pitWidenAgain163'])
         project(m[key]);
-    m.unityJungle=8;
+    m.unityJungle=10;
     // Move only the inside shoulders of mid. Leave bases, side lanes, camps,
     // towers and the centre line in place. See ReedLane.cginc for the meshes.
     const clamp=v=>Math.max(0,Math.min(1,v));
@@ -57,31 +99,26 @@ function ashGrandSanctuary(config) {
     for(const wall of m.walls23)for(const p of wall.points)widen(p,false);
     const mid=m.surfaces28.find(path=>path.id==='sr-road-001');
     for(const p of mid.points)widen(p,true);
-    // Top is the Baron/scuttle side (+X,-Z) in the live lane data.
-    // Extend the ruined headrace into that bank only. The main channel
-    // and both entrances to the existing lane brush remain walkable.
-    const outer=[],inner=[];
-    for(let i=0;i<=12;i++){
-        const a=(78+i*8.5)*Math.PI/180;
-        const at=r=>({x:+(108+r*Math.cos(a)).toFixed(5),z:+(-91+r*Math.sin(a)).toFixed(5)});
-        outer.push(at(13.6-.9*Math.cos(i*.75)));
-        inner.push(at(8.6+.48*Math.sin(i*.95)));
-    }
-    m.walls23.push({id:'top-headrace',kind:'headrace',points:outer.concat(inner.reverse()),
-        collision:true,blocking28:true,height:4});
+    // The old headrace overlapped the river wall. Its belfry now sits on
+    // the continuous bank, leaving the pool walkable from both ends.
+    ashOpenJungle(m);
     m.name='圣堂遗迹 · 堕落大教堂';
-    // Two mirrored, walkable pockets beside the jungle exits. Keep the
-    // bridge and the river centre clear for crossing from either lane.
-    for(const side of [-1,1]){
-        const s=-7.55*side,t=47*side;
-        const x=(s-t)*Math.SQRT1_2,z=(s+t)*Math.SQRT1_2;
-        const rx=7.25,rz=2.55,a=-Math.PI/4,points28=[];
-        for(let i=0;i<24;i++){
-            const u=rx*Math.cos(i*Math.PI/12),v=rz*Math.sin(i*Math.PI/12);
-            points28.push({x:x+(u+v)*Math.SQRT1_2,z:z+(v-u)*Math.SQRT1_2});
+    // Low cover keeps the gate and pit approaches passable. Terrain, vision
+    // and the minimap all consume these same mirrored footprints.
+    function cover(name,cx,cz,rx,rz,a){
+        const cos=Math.cos(a),sin=Math.sin(a);
+        for(const side of [-1,1]){
+            const x=cx*side,z=cz*side,points28=[];
+            for(let i=0;i<24;i++){
+                const u=rx*Math.cos(i*Math.PI/12),v=rz*Math.sin(i*Math.PI/12);
+                points28.push({x:x+u*cos-v*sin,z:z+u*sin+v*cos});
+            }
+            m.brushes.push({id:name+'-'+side,x,z,rx,rz,a,points28});
         }
-        m.brushes.push({id:'bank-reeds-'+side,x,z,rx,rz,a,points28});
     }
+    cover('bank-reeds',-54.55*Math.SQRT1_2,39.45*Math.SQRT1_2,7.25,2.55,-Math.PI/4);
+    cover('garden-gate',-103.7,-54.2,10.6,3.25,-.19);
+    cover('garden-bank',-22,50.4,8.65,3.1,.68);
     // Re-sample rather than stretching the old perimeter points, so the
     // spacing used by navigation stays <= 1.1 even on the long outer walls.
     const solids=[],seen=new Set();
@@ -100,13 +137,59 @@ function ashGrandSanctuary(config) {
     }
     config.solids=m.solids23=m.solids149j=solids;
 }
+let tickSeconds=.05, primedEdges;
+// The AI computes static eight-way walk masks lazily. Only these masks may
+// cross from the lobby. Never carry search scores, routes or visited cells.
+function ashEdgeGeometry(nav) {
+    return JSON.stringify([nav.laneMapSignature176,nav.n,nav.step,nav.h,nav.arenaWalls160.map(w=>w.points)]);
+}
+function ashReuseEdges(nav,cache) {
+    const total=nav.block.length;
+    if(nav.arenaSearch160 || cache.block.length!==total || cache.geometry!==ashEdgeGeometry(nav))return;
+    for(let i=0;i<total;i++)if(cache.block[i]!==nav.block[i])return;
+    nav.arenaSearch160={g:new Float64Array(total),seen:new Uint32Array(total),closed:new Uint32Array(total),
+        prev:new Int32Array(total),edge:cache.edge,stamp:0};
+}
+// Exercise the actual navigation, replay and snapshot paths before kickoff.
+// The VM owner runs this synchronously, before any live match exists. Keep
+// the lobby RNG, frame counters and recording buffers completely separate.
+function ashPrimeRoom({map,hero,grandSanctuary,record}) {
+    if(!settings.maps17[map] || battle)return '';
+    const random=Math.random, sequence=deltaSequence, step=tickSeconds;
+    const chunks=recordChunks, offset=replayOffset, side=perspective;
+    try {
+        let seed=42205;
+        Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+        ashBeginRoom({map,hero,grandSanctuary,record,team:'A',summons:['flash','heal']});
+        for(const p of battle.players)p.bot=true;
+        const first=ashRoomBroadcastStep(1);
+        for(let n=2;n<=6;n++) {
+            ashDeltaStep(1,n%2===0);
+            if(n%2===0)for(const team of ['A','E'])ashRoomView({team,compact:true});
+        }
+        const nav=walkGrid?.nav;
+        if(nav?.arenaSearch160 && walkGrid.current()) {
+            primedEdges={geometry:ashEdgeGeometry(nav),block:nav.block.slice(),edge:nav.arenaSearch160.edge};
+        }
+        return first;
+    } finally {
+        Math.random=random;
+        deltaSequence=sequence;
+        tickSeconds=step;
+        recordChunks=chunks;
+        replayOffset=offset;
+        perspective=side;
+        battle=walkGrid=processedOrders=previousDelta=null;
+    }
+}
+function ashBeginRoom(options) { return ashBegin(options,.025); }
 // Local offsets (1e-5 units) of each 2.5.4 Match.towerHull255 polygon.
 // Unity relocates the towers. Restore only their missing collision footprints,
 // without putting the retired plinths back at the original coordinates.
 function ashTowerHulls254(config){
     const m=config.map, outlines=config.unityHulls254;
     if(!outlines || m.teamSize!==5 || !m.arena160 || !Array.isArray(m.walls23))return;
-    const expected=m.id==='summoners-rift-14-1'?76:m.unityJungle===4?44:m.unityJungle===8?45:0;
+    const expected=m.id==='summoners-rift-14-1'?76:m.unityJungle===4?44:m.unityJungle===8?45:m.unityJungle===10?36:0;
     if(!expected || m.walls23.length!==expected || m.towersA?.length!==11 || m.towersE?.length!==11)return;
     const seen=new Set(config.solids.map(s=>s.x+','+s.z));
     for(const name of Object.keys(outlines)){
@@ -293,7 +376,7 @@ function ashLateIncome29(side,player) {
 // No option from a seat, a packet, a recording or a rematch can select it.
 const ashContact87 = Symbol('solo254');
 function ashBeginSolo87(options) {
-    return ashFinishSolo87(ashBegin(options,ashContact87),options);
+    return ashFinishSolo87(ashBegin(options,.05,ashContact87),options);
 }
 function ashFinishSolo87(reply,options) {
     Object.defineProperty(battle, ashContact87, {value:ashMelee87});
@@ -343,25 +426,6 @@ function ashDuelHex108(options,config,seats) {
         seats.some(p=>p.id!=='local' && p.team===(me.team==='A'?'E':'A') && p.bot===true);
 }
 
-function ashBegin(options,entry103) {
-    return ashBeginLayer92(options,null,entry103);
-}
-// The Windows review entry supplies a hash-checked, private single-match layer.
-// Never register it in the catalog. In particular, no flag in a room or replay selects it.
-function ashBeginStandardSolo92(packet) {
-    return ashFinishSolo87(ashBeginStandard92(packet,ashContact87),packet.options);
-}
-function ashBeginStandard92({options,layer},entry103) {
-    const m=layer?.map;
-    if (!options || options.trial || options.dukeTrial || options.training || options.seats?.length ||
-        options.map!=='sanctuary-forest-185' || m?.id!==options.map || m.teamSize!==5 ||
-        m.halfX!==147.2 || m.halfZ!==147.2 || m.unityJungle!=null || !m.layout185 ||
-        m.walls23?.length!==94 || m.brushes?.length!==39 || m.lanes?.length!==3 ||
-        m.towersA?.length!==11 || m.towersE?.length!==11 || m.surfaces28?.length!==7 ||
-        layer.solids?.length!==7887 || Object.keys(layer).length!==2)
-        throw Error("Invalid standard sanctuary deployment");
-    return ashBeginLayer92(options,layer,entry103);
-}
 // Never mutate settings or the shared catalog. The same engine can load
 // older replays or a room after a solo match without inheriting this tuning.
 function ashSoloBalance123(config) {
@@ -369,14 +433,25 @@ function ashSoloBalance123(config) {
     if(!kit)return;
     const q={...kit.q,base:[80,110,140,170,200],cd:[8.5,8,7.5,7,6.5]};
     const e={...kit.e,base:[110,150,190,230,270],cd:[20,19,18,17,16]};
-    const r={...kit.r,shield:.28,cd:[110,95,80]};
-    const skills=n.skills.map((sk,i)=>i<3?{...sk,cd:[q,e,r][i].cd[0]}:sk);
+    const r={...kit.r,shield:config.balanceP0?kit.r.shield:.28,cd:[110,95,80]};
+    const skills=n.skills.map((sk,i)=>{
+        if(i>=3)return sk;
+        const before=[kit.q,kit.e,kit.r][i], live=[q,e,r][i];
+        const result={...sk,cd:live.cd[0]};
+        if(config.balanceP0){
+            result.desc=sk.desc.replace(before.cd.join('/'),live.cd.join('/'));
+            if(i<2)result.desc=result.desc.replace(before.base.join('/'),live.base.join('/'));
+            else result.desc=result.desc.replace(/\d+%最大生命护盾/,Math.round(100*live.shield)+'%最大生命护盾');
+        }
+        return result;
+    });
     config.heroes={...config.heroes,nearl2:{...n,skills,mechanics167:{...kit,q,e,r}}};
 }
-function ashBeginLayer92(options,standard92,entry103) {
+function ashBegin(options,step=.05,entry103=null) {
+    tickSeconds=step;
     incomeWindow29.length=incomeSeq29=0;
     // Trial launch must not depend on the last workshop, scrim or room selection.
-    const layer = standard92 || settings.maps17[options.trial?'prts-duel149h':options.map];
+    const layer = settings.maps17[options.trial?'prts-duel149h':options.map];
     if (!layer) throw Error("Unknown map");
     // Match installs mutable geometry and encounter state. Give each rematch
     // a fresh selected map; the catalog is reused for the next session.
@@ -385,14 +460,20 @@ function ashBeginLayer92(options,standard92,entry103) {
     perspective = options.team;
     practiceView27=null;practiceStarted27=false;
     let seats=!options.trial && options.seats?.length ? options.seats : [{id:'local',team:perspective,hero:options.hero,
-        name:'Player',summons:options.summons,theresisTrialUnlocked:options.unlocked===true,dukeTrialUnlocked:options.dukeTrialUnlocked===true}];
+        name:'Player',summons:options.summons,theresisTrialUnlocked:options.unlocked===true,dukeTrialUnlocked:(options.dukeUnlocked===true || options.dukeTrialUnlocked===true)}];
+    // Only a single local training run may exercise the web preview fighter.
+    // Copy the entry so the shared catalogue, AI pool, trials and BP stay locked.
+    if (options.hero==='amiya' && options.training && !options.trial && !options.draft &&
+        !options.seats?.length && !options.scrim?.length && step===.05) {
+        config.heroes={...settings.heroes,amiya:{...settings.heroes.amiya,previewOnly:false}};
+    }
     if(options.trial){
         const duke=options.dukeTrial===true;
         config=duke?module.exports.DukeTrial234.createConfig(settings,{playerId:'local'}):module.exports.TheresisTrial.createTheresisTrialConfig(settings,{playerId:'local'});
         // Trial chest setup validates the spawned players again, after seat flags
         // have been stripped. Scope the local permissions to this one match.
         config.theresisUnlocked=options.unlocked===true;
-        config.dukeTrialUnlocked=options.dukeTrialUnlocked===true;
+        config.dukeTrialUnlocked=(options.dukeUnlocked===true || options.dukeTrialUnlocked===true);
         seats=[{...seats[0],team:'A',bot:false,connected:true},
             {id:'rival',team:'E',hero:duke?'duke234':'theresis',bot:true,connected:false,summons:['flash','heal']}];
         perspective='A';
@@ -418,20 +499,37 @@ function ashBeginLayer92(options,standard92,entry103) {
         if(players.some(p=>!seats.includes(p)))throw Error("Unavailable 5v5 seat");
     }
     ashCheckRoomHeroes(options,seats);
-  if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
+    if(options.grandSanctuary && !options.trial)ashGrandSanctuary(config);
     if(!options.trial)ashTowerHulls254(config);
     // Match constructs the offers at t=0, before the first snapshot.
     config.hex206={enabled:options.hexMode===true && !options.trial &&
         !options.training && (config.map.teamSize===5 ||
             entry103===ashContact87 && ashDuelHex108(options,config,seats))};
     hexTeams254.clear();
-    if(entry103===ashContact87)ashSoloBalance123(config);
+    // Only the installed Unity module enables the shared kit. A guest may
+    // never opt the room into solo movement or missed-minion compensation.
+    const kits256=typeof ashBindSpring125==='function';
+    // Select the ordinary 5v5 rules here, never from an untrusted seat or an
+    // order. Each rematch starts with a fresh map. Frames without this flag
+    // (including old recordings) keep the original presentation.
+    const mapP0=config.map;
+    config.balanceP0=!!(kits256 && !options.trial && !options.dukeTrial &&
+        !options.training && !config.hex206.enabled && mapP0.id===options.map &&
+        mapP0.teamSize===5 && mapP0.arena160 &&
+        (mapP0.id==='sanctuary-forest-185' && mapP0.version==='sanctuary-forest-1.8.5' && mapP0.unityJungle===10 ||
+         mapP0.id==='summoners-rift-14-1' && mapP0.version==='kazimierz-arena-1.6.0'));
+    if(entry103===ashContact87 || kits256)ashSoloBalance123(config);
+    if(entry103===ashContact87)config.pcOffline256=true;
     const nextBattle = new module.exports.Match(config,seats,{fillAI:!options.trial});
-  ashCheckRoomHeroes(options,nextBattle.players);
-  battle = nextBattle;
+    ashCheckRoomHeroes(options,nextBattle.players);
+    battle = nextBattle;
+    if(kits256)ashBindSpring125(battle);
+    processedOrders=new Map();
     ashObserveItems27(battle);
     previousDelta=null;
     walkGrid = ashCreateWalkGrid(battle,options.trial?battle.map.id:options.map);
+    if(primedEdges && walkGrid && step===.025)ashReuseEdges(walkGrid.nav,primedEdges);
+    primedEdges=null;
     recordChunks=[];
     replayOffset=0;
     // startLocal23 sets the practice controls before the first view. Keep
@@ -441,7 +539,7 @@ function ashBeginLayer92(options,standard92,entry103) {
         throw Error("Failed to initialize solo practice");
     if(options.record) {
         battle.startReplay165(module.exports.ReplayStaticPerformance173.registerLocalSink(
-            (_meta,chunk)=>recordChunks.push(ashReplayChunk254(chunk))),{mode:'unity'});
+            (_meta,chunk)=>recordChunks.push(ashReplayChunk254(chunk)),{onlyChunks:true}),{mode:'unity'});
         // Prepare only the recorder's private map while the loading screen is up.
         // Without this, the first 50-frame flush freezes the entire map mid-tick.
         const record=battle.replay165;
@@ -452,8 +550,8 @@ function ashBeginLayer92(options,standard92,entry103) {
     }
     // The local renderer deserializes MapData only. Keep full gameplay geometry
     // on the VM for navigation, recording, remote seats and map editing.
-    const {id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}=battle.map;
-    return JSON.stringify({map:{id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}});
+    const {id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,sightWalls,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}=battle.map;
+    return JSON.stringify({map:{id,allyBase,enemyBase,towersA,towersE,halfX,halfZ,half,laneW,lanes,walls23,sightWalls,surfaces28,brushes,theme,unityJungle,camps,objectives,crabs}});
 }
 // An enemy can see a star caster while its owner is in fog. Never use the
 // public roster or another frame to identify the hidden hero.
@@ -501,6 +599,11 @@ function ashPresentationRows(rows,visible,side) {
             const friendly=!!(visible && side && u.team===side && u.kind==='hero' && u.visible!==false);
             u=result[i]={...u, beacon1512:friendly?ashBeacon53(u):undefined,
                 beaconIncoming1512:friendly && u.beaconIncoming1512?{remaining:u.beaconIncoming1512.remaining}:undefined};
+        }
+        const stock=u && unitySkillStock(u,side,visible);
+        if(stock){
+            if(result===rows)result=rows.slice();
+            u=result[i]={...u,skillStock:stock};
         }
         if(u?.hero==='ulpian' && u.kind==='hero') {
             if(result===rows)result=rows.slice();
@@ -555,7 +658,7 @@ function ashPresentationView(view,side,liveItems=false) {
         units:view.units?.map(ashPublicHexRow254),roster:view.roster?.map(ashPublicHexRow254)};
     const shots=ashShots(view.flyingProjectiles195);
     if(shots!==view.flyingProjectiles195)view={...view,flyingProjectiles195:shots};
-    return {...view, lateIncome29:undefined, displayTokens254:ashDisplayTokens254(view),units:ashPresentationRows(view.units,view.units,view.winner?null:side),roster:ashPresentationRows(view.roster),
+    return {...view, ...unityOrdnance(view),lateIncome29:undefined, displayTokens254:ashDisplayTokens254(view),units:ashPresentationRows(view.units,view.units,view.winner?null:side),roster:ashPresentationRows(view.roster),
         events:(view.events||[]).map(e=>liveItems?ashLocalEvent27(e,side):({...e,audioSlot:Number.isInteger(e.slot)?e.slot:-1}))};
 }
 function ashNetworkSnapshot(view,side) {return JSON.stringify(ashPresentationView(view,side));}
@@ -670,7 +773,10 @@ function ashSkillState28(u,now) {
         break;
     case 'saria':
         s=u.saria1511;
-        if(s)saved(0,s.charges,s.recharge);
+        if(s){
+            saved(0,s.charges,s.recharge,s.shotLock);
+            if(s.fist?.phase==='ready'||s.fist?.phase==='brace')again(2);
+        }
         break;
     case 'zuole':
         saved(0,u.zlQCharges,raw(0));
@@ -703,6 +809,7 @@ function ashLocalUnit(u,units,side,now) {
         summons:units==null && battle?.t===0 ? u.summons : undefined,
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, ownerId:u.kind==="spawn234" || u.kind==="amber234"?u.ownerId:undefined, anim:u.anim, role:u.role, camp:u.camp,
         x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, spellFlags:u.spellFlags, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
+        attackReachP0:u.attackReachP0, rayMarkedReachP0:u.rayMarkedReachP0, typhonShotsP0:u.typhonShotsP0,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
         level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
         chess23:u.chess23, color167:u.color167, trainingDummy176:u.trainingDummy176, nearlSun167:u.nearlSun167,
@@ -712,7 +819,7 @@ function ashLocalUnit(u,units,side,now) {
         epic163:u.epic163, element163:u.element163, baron163:u.baron163, neutral163:u.neutral163,
         spawnVersion163:u.spawnVersion163, level163:u.level163, nativeCast170:u.nativeCast170, leash170:u.leash170,
         attackDuration153:u.attackDuration153, attackMoveUntil153:u.attackMoveUntil153, attack188:u.attack188,
-        basicAttackCd199:u.basicAttackCd199,
+        basicAttackCd199:u.basicAttackCd199,structureLockP0:u.structureLockP0,
         farmSeat:teamShop?u.farmSeat:undefined, farmReady:units && side?u.farmReady:undefined,
         // Only the authority can publish an emote. Omit inactive fields on
         // full replacement rows (the delta codec swaps entire changed units).
@@ -720,15 +827,11 @@ function ashLocalUnit(u,units,side,now) {
         emote001ReadyAt:units && u.emote001ReadyAt || undefined,
         recall:units && u.recall?{t:u.recall.t}:undefined,autoShop:teamShop?u.autoShop:undefined,
         saria1511:u.saria1511, zlQCharges:u.zlQCharges, duke234:u.duke234,
-        trio209:u.hero==="magallan" && u.trio209?{mode:u.trio209.mode}:undefined,
         dukePool234:u.dukePool234,dukeWave234:u.dukeWave234,
-        talulah202:u.hero==='talulah' && u.talulah202?{extraRank:u.talulah202.extraRank,extraCooldown:u.talulah202.extraCooldown,wRemaining:u.talulah202.wRemaining}:undefined,
-        // Only use the filtered team's view. A public smoke circle never
-        // carries its hidden owner's coordinates or id.
-        op250:u.op250 && (u.hero==='qiubai'||u.hero==='hellagur'||u.hero==='crownslayer'||u.hero==='chongyue')?
-            {extraLv:u.op250.extraLv,extraCd:u.op250.extraCd,activeE:u.op250.activeE,
-             activeQ:u.op250.activeQ,activeR:u.op250.activeR,count:u.op250.count,empower:u.op250.empower,
-             marks:u.op250.marks,slashes:u.op250.slashes,smoke:u.op250.smoke}:undefined,
+        skillStock:unitySkillStock(u,side,units),
+        passiveLv:u.passiveLv||undefined,cqbw1514:u.cqbw1514,amiya1512:u.amiya1512,
+        talulah202:u.talulah202,kaltsit201:u.kaltsit201,trio209:u.trio209,skadi210:u.skadi210,
+        op250:u.op250,
         smokeAreas250:u.smokeAreas250,
         skillCd:u.skillCd, sumCd:u.sumCd, skillLv:u.skillLv, items:u.items,
         autoEquip171:teamShop?u.autoEquip171:undefined, customBuild171:teamShop?u.customBuild171:undefined,
@@ -737,10 +840,14 @@ function ashLocalUnit(u,units,side,now) {
     };
     // JsonUtility cannot deserialize the dynamic equipment160.cooldowns dictionary.
     // Use the exact same slot ordering as row.items. Roster, fog and result rows stay public.
-    if(teamShop && u.kind==='hero' && u.visible!==false && u.equipment160 && (u.items?.length || u.equipment160.quest>=1000)){
+    if(teamShop && u.kind==='hero' && u.visible!==false && u.equipment160 && (u.items?.length || u.equipment160.visionKit || u.equipment160.quest>=1000 || u.equipment160.smiteP0)){
         const s=u.equipment160;
-        row.gear30={delay:(u.items||[]).slice(0,6).map(id=>Math.max(0,s.cooldowns?.[id]||0)),
+        row.gear30={vision:s.visionKit,delay:(u.items||[]).slice(0,6).map(id=>Math.max(0,s.cooldowns?.[id]||0)),
             refill:s.refill??-1,stasis:s.stasis||0,questDone:s.quest>=1000};
+        if(s.smiteP0){
+            row.gear30.smiteP0=s.smiteP0;
+            row.gear30.jungleP0=s.jungle||0;
+        }
     }
     if(teamShop && u.kind==='hero' && u.visible!==false) {
         if(u.healCd>0)row.healCd=u.healCd;
@@ -780,7 +887,7 @@ function ashLocalUnit(u,units,side,now) {
         const k=u.kaltsit201;
         const hasPet=k.petId && units.some(p=>p.id===k.petId && p.team===side && p.alive &&
             p.kaltsitPet201 && p.owner===u.id);
-        row.kaltsit201={petId:hasPet?k.petId:null,petMode:hasPet?k.petMode:null,
+        row.kaltsit201={...k,petId:hasPet?k.petId:null,petMode:hasPet?k.petMode:null,
             qCanCast:k.qCanCast,eCanCast:!!hasPet && k.eCanCast};
     }
     if(u.hex206)row.hex254=ashHexSeat254(u);
@@ -794,6 +901,8 @@ function ashLocalUnit(u,units,side,now) {
         const {base,bonus,total,display}=u.bounty1953;
         row.bounty1953={base,bonus,total,display};
     }
+    if(u.role==='kaltsit-mon3tr' && units?.some(h=>h.id===u.owner && h.hero==='kaltsit' && h.team===u.team && h.alive))
+        row.owner=u.owner;
     if(u.eyjaSummon149f) {
         row.eyjaSummon149f=true;
         row.eyjaSlot159F=u.eyjaSlot159F;
@@ -809,6 +918,95 @@ function ashLocalRows(rows,visible,side,now) {
     for(let i=0;i<rows.length;i++)result[i]=ashLocalUnit(rows[i],visible,side,now);
     return result;
 }
+// Owner-side UI only. Do not copy sentry targets, shadow positions,
+// charge clocks or the operator's private counters into the other view.
+function unitySkillStock(u,side,visible) {
+    if(u.kind!=='hero'||!side||u.team!==side)return;
+    let s;
+    switch(u.hero){
+        case 'surtr': {
+            // Only project marks from this caster onto units present in this
+            // team's visible list. Never copy the target's source list.
+            let marks;
+            for(const target of visible||[]){
+                if(!target?.alive||target.team===side||!target.molten171?.sources)continue;
+                for(const mark of target.molten171.sources)
+                    if(mark.from===u.id&&mark.remaining>0&&mark.stacks>0)
+                        (marks??=[]).push({id:target.id,n:mark.stacks,remaining:mark.remaining});
+            }
+            s=u.surtrCombo171;
+            if(marks||s?.secondRemaining>0)
+                return {eWindow:s?.secondRemaining||0,eDelay:s?.secondReadyIn||0,marks};
+            break;
+        }
+        case 'mlynar': {
+            // Both dashes use the same key. Only the live buff can reopen it.
+            const left=u.buffs?.mlynar1?.t||0,edge=u.buffs?.mlynarEmp38?.t||0;
+            if(left>0||edge>0)return {eWindow:left,eDelay:Math.max(0,left-2.5),edgeTime:edge};
+            break;
+        }
+        case 'dionysus':
+            if(u.dioQ1511?.next>1)return {nextRound:u.dioQ1511.next};
+            break;
+        case 'wang':
+            if((s=u.wang167))return {q:s.black,e:s.white,qNext:s.blackNext,eNext:s.whiteNext};
+            break;
+        case 'jian':
+            if((s=u.jian193))return {e:s.eCharges,eMax:s.eMax,eGate:s.eGapUntil,
+                r:s.rRemaining,rEnd:s.rUntil,lockEnd:s.rLockUntil};
+            break;
+        case 'wisdel':
+            if((s=u.ew195))return {q:s.q?.charges,qMax:s.q?.maxCharges,qNext:s.q?.rechargeRemaining,
+                shadowLimit:s.q?.reason==='shadow-limit',reserve:s.reserveQuarters,reserveMax:s.reserveMaxQuarters,
+                eActive:s.e?.canCancel,rActive:s.r?.canCancel,ammo:s.Rammo};
+            break;
+        case 'ines':
+            if((s=u.ines149))return {q:s.charges,qMax:3,qNext:s.recharge,r:s.rCharges,rMax:2,
+                rNext:s.rRecharge,returnReady:!!s.returnTarget};
+            break;
+        case 'dusk':
+            if((s=u.dusk1517))return {q:s.qCharges,qMax:s.qMax,qNext:s.qRecovery,edgeTime:s.qRemaining};
+            break;
+        case 'gladiia':
+            if((s=u.gladiia171))return {q:s.qCharges,qMax:2,qNext:s.qRechargeRemaining};
+            break;
+        case 'mon3tr':
+            if((s=u.mon3tr170))return {meltdown:s.mode==='meltdown',energy:s.energy,
+                e:s.eCharges,eMax:s.mode==='meltdown'?2:0,eNext:s.eRecharge};
+            break;
+        case 'bagpipe':case 'haruka':
+            if((s=u.duo149y))return {e:s.charges,eMax:s.maxCharges,eNext:s.chargeRemaining,
+                eDelay:s.recast,ammo:s.ammo,ammoMax:u.hero==='bagpipe'?s.maxAmmo:0};
+            break;
+        case 'ceobe':
+            if((s=u.ceobe149w)&&s.active)return {ammo:s.ammo,ammoMax:s.maxAmmo,eActive:true};
+            break;
+        case 'schwarz':
+            if((s=u.schwarz149m)&&s.aiming)return {ammo:s.ammo,ammoMax:s.max,rActive:true};
+            break;
+        case 'exusiai':
+            if((s=u.beacon1512))return {beacons:s.charges,beaconMax:s.max,beaconDelay:s.cooldown};
+            break;
+    }
+}
+
+// Project observed ordnance without a hidden owner, a hidden attached
+// target, or a future destination. The core already checks trap detection.
+function unityOrdnance(view) {
+    const result={};
+    if(view.swireTraps158?.length)
+        result.swireTraps158=view.swireTraps158.map(({team,x,z,armed,remaining})=>({team,x,z,armed,remaining}));
+    if(view.swireShots158?.length)
+        result.swireShots158=view.swireShots158.map(({team,x,z,dx,dz,remaining})=>({team,x,z,dx,dz,remaining}));
+    if(view.cqbwObjects1514?.length){
+        result.cqbwObjects1514=view.cqbwObjects1514
+            .filter(o=>o.phase!=='attached'||view.units?.some(u=>u.id===o.to))
+            .map(({team,slot,x,z,dx,dz,radius,phase,remaining,duration})=>
+                ({team,slot,x,z,dx,dz,radius,phase,remaining,duration}));
+    }
+    return result;
+}
+
 // Match the two official offline grant paths. Only a live local victory
 // with a matching end event and a destroyed enemy base can unlock a boss.
 function ashTrialAward29(view,id){
@@ -852,6 +1050,14 @@ function ashLocalView(view,side) {
         time:view.time, winner:view.winner, units:ashLocalRows(view.units,view.units,view.winner?null:side,view.time),
         roster:ashLocalRows(view.roster),
         events:(view.events||[]).map(e=>ashLocalEvent27(e,side)),
+        fieldHints2510:true,
+        solo102:ashFields102(view),
+        balanceP0:view.balanceP0 || undefined,
+        warnings167:!view.winner&&view.warnings167?.length?view.warnings167
+          .filter(w=>!battle?.[ashContact87]||w.owner==='local'||w.target==='local')
+          .map(({owner,target,remaining})=>({owner,target,remaining})):undefined,
+        ...unityOrdnance(view),trioSummons209:view.trioSummons209,
+        dukeCompletion234:battle?.dukeCompletion234,
         vision:view.vision, fields23:view.fields23, wards160:view.wards160,
         boards167:view.boards167?.length ? view.boards167 : undefined,
         hexMode:view.hex206?.enabled || undefined, hexFields206:view.hexFields206,
@@ -861,11 +1067,10 @@ function ashLocalView(view,side) {
         flyingProjectiles195:ashShots(view.flyingProjectiles195), vivianaProjectiles196:view.vivianaProjectiles196,
         campTimers163:view.campTimers163,
         jungle163:jungle && {shots:jungle.shots,zones:jungle.zones,timers:jungle.timers},
-        fieldHints2510:true,
-    cost:cost && {A:cost.A,E:cost.E,readyA:cost.readyA,readyE:cost.readyE,
-      nextWaveIn:cost.nextWaveIn??0,pending:cost.pending && {
-        A:cost.pending.A && {tier:cost.pending.A.tier},E:cost.pending.E && {tier:cost.pending.E.tier}},
-      aiEnabled159G:cost.aiEnabled159G,harvester171:cost.harvester171},
+        cost:cost && {A:cost.A,E:cost.E,aiEnabled159G:cost.aiEnabled159G,harvester171:cost.harvester171,
+            readyA:cost.readyA||undefined,readyE:cost.readyE||undefined,
+            nextWaveIn:cost.pending?.A||cost.pending?.E ? cost.nextWaveIn??undefined : undefined,
+            pending:cost.pending?.A||cost.pending?.E?{A:cost.pending.A&&{tier:cost.pending.A.tier},E:cost.pending.E&&{tier:cost.pending.E.tier}}:undefined},
         training176:view.training176 && {controls:view.training176.controls}, theresisTrial:view.theresisTrial,
         dukeChests234:view.dukeChests234&&{version:view.dukeChests234.version},
         trialMatch29,trialAward29,dukeCompleted234:trialAward29==='duke234'
@@ -1037,8 +1242,6 @@ function ashDeltaSnapshot(view,full,shareTeam,side) {
     // Shared bytes never include the local player's private settlement.
     let local=frame.lateIncome29 ? plain.slice(0,-1)+',"lateIncome29":'+JSON.stringify(frame.lateIncome29)+'}' : plain;
     if(frame.brushHits)local=local.slice(0,-1)+',"brushHits":'+JSON.stringify(frame.brushHits)+'}';
-    const effects=ashFields102(view);
-    if(effects)local=local.slice(0,-1)+',"solo102":'+JSON.stringify(effects)+'}';
     // Seed the normal room with the host's already filtered snapshot, never its private projection.
     if (!frame.hexMode && !practiceView27)hexTeams254.set(side,{view});
     const header=JSON.stringify(wire), start=header.indexOf('"frame":null');
@@ -1053,7 +1256,9 @@ function ashCreateWalkGrid(match,mapId) {
     const nav=match.nav, map=match.map;
     // Each grid is built from the current match. Accept earlier recordings
     // only when their original wall signature is known.
-    const known=mapId==='sanctuary-forest-185' ? [map?.unityJungle===8?[3480335876,2178718018]:map?.unityJungle===7?[3857485747]:map?.unityJungle===6?[3313390491]:map?.unityJungle===5?[2687752097]:map?.unityJungle===4?[242987559,3720580441]:
+    const known=mapId==='sanctuary-forest-185' ? [map?.unityJungle===10?[2051407783,863213069]:map?.unityJungle===9?[4133399011]:
+        map?.unityJungle===8?[3480335876]:
+        map?.unityJungle===7?[3857485747]:map?.unityJungle===6?[3313390491]:map?.unityJungle===5?[2687752097]:map?.unityJungle===4?[242987559,3720580441]:
         map?.unityJungle===3?[2645815123]:map?.unityJungle===2?[1144363071]:
         map?.unityJungle===1?[2215239482,3422978067]:[1824941121],'sanctuary-forest-1.8.5'] :
         mapId==='summoners-rift-14-1' ? [[508878353,3639563325,1644994475],'kazimierz-arena-1.6.0'] : null;
@@ -1173,33 +1378,34 @@ function ashCreateWalkGrid(match,mapId) {
 // The shared core requests a sample inside tick, before collision separation.
 // Extend its existing nested replay gate through the full fixed step. This also
 // keeps the final frame and its events together when a match ends mid-step.
-function ashLocalTick() {
+function ashLocalTick(views) {
     ashCollectIncome29(battle);
     const match=battle;
     if (!match.replay165 || match.replay165.done || match.gladiiaReplayGate171)
-        return ashAdvanceLocalTick();
+        return ashAdvanceLocalTick(views);
     match.gladiiaReplayGate171=1;
     let complete=false;
     try {
-        ashAdvanceLocalTick();
+        ashAdvanceLocalTick(views);
         complete=true;
     } finally {
         match.gladiiaReplayGate171=0;
         const pending=match.gladiiaReplayRequest171;
         delete match.gladiiaReplayRequest171;
         if (complete && pending) {
-            if (pending.capture) match.captureReplay165(!!pending.force);
+            if (pending.capture) match.captureReplay165(!!pending.force,views);
             if (pending.finishReason!==undefined) match.finishReplay165(pending.finishReason);
         }
     }
 }
-function ashAdvanceLocalTick() {
-    if(hexTeams254.size)hexTeams254.clear();
+function ashAdvanceLocalTick(views) {
+    hexTeams254.clear();
+    const advance=()=>views ? battle.tickWithViews(tickSeconds,views) : battle.tick(tickSeconds);
     const grid=walkGrid;
-    if (!grid || !grid.current()) { walkGrid=null; battle.tick(.05); return; }
+    if (!grid || !grid.current()) { walkGrid=null; advance(); return; }
     const nav=grid.nav;
     nav.walkClear24=grid.point; nav.walkLine24=grid.segment;
-    try { battle.tick(.05); } finally {
+    try { advance(); } finally {
         if (nav.walkClear24===grid.point) delete nav.walkClear24;
         if (nav.walkLine24===grid.segment) delete nav.walkLine24;
     }
@@ -1246,10 +1452,10 @@ function ashPracticeLocal27(view,frame){
     frame.practice27=report;
     return frame;
 }
-// Only for the new desktop solo renderer. Consume the perspective snapshot,
-// never mutable combat objects or the public roster. Omit from seat broadcasts.
+// The same filtered view feeds the host and guest. Never project an unseen caster.
 function ashFields102(view) {
-    if (!battle?.[ashContact87] || view.winner || !battle.players.some(ashHasField102)) return;
+    if (view.winner || !view.units?.length ||
+        (!view.gladiiaZones171?.length && !view.units.some(u=>u && u.visible!==false && ashHasField102(u)))) return;
     let fields;
     for (const u of view.units) {
         if (u?.hero==='mlynar') {
@@ -1269,7 +1475,7 @@ function ashFields102(view) {
         if (!r?.origin || !r.dir) continue;
         const row={fire:true,owner:u.id,team:u.team,x:r.origin.x,z:r.origin.z,
             dx:r.dir.x,dz:r.dir.z,width:r.width,length:r.length,
-            hx:battle.map.halfX||battle.map.half,hz:battle.map.halfZ||battle.map.half};
+            hx:battle?.map?.halfX||battle?.map?.half,hz:battle?.map?.halfZ||battle?.map?.half};
         if (a.channel) { row.start=r.start; row.end=r.end; }
         else {
             if (!r.active?.length) continue;
@@ -1297,15 +1503,24 @@ function ashStep(count) {
     for (let i=0;i<count && !battle.result;i++) ashLocalTick();
     const view=battle.snapshot(perspective);
     const projected=ashPracticeLocal27(view,ashSeatFrame254(view,perspective,'local'));
-    const effects=ashFields102(view);
-    if(effects)projected.solo102=effects;
     return JSON.stringify(projected);
 }
-function ashDeltaStep(count) {
-    for (let i=0;i<count && !battle.result;i++) ashLocalTick();
+// The 40 Hz worker publishes on selected steps. A subscription from the
+// previous broadcast may be two or more simulation steps old.
+function ashRoomBroadcastStep(count) { return ashDeltaStep(count,true); }
+function ashDeltaStep(count,broadcast=false) {
+    const views=broadcast && battle.replay165 ? {} : null;
+    for (let i=0;i<count && !battle.result;i++) ashLocalTick(i===count-1?views:null);
     // Zero advances no simulation time and recovers a dropped base frame.
-    const shareTeam=previousDelta?.requestedTeam===perspective ? perspective : null;
-    return ashDeltaSnapshot(battle.snapshot(perspective),count===0,shareTeam,perspective);
+    const shareTeam=broadcast || previousDelta?.requestedTeam===perspective ? perspective : null;
+    const view=views?.[perspective] || battle.snapshot(perspective);
+    const text=ashDeltaSnapshot(view,count===0,shareTeam,perspective);
+    previousDelta.broadcast=broadcast;
+    // Freeze only the opposing team's own projection. The next step, any
+    // order, and seat changes all discard both projections.
+    const other=perspective==='A'?'E':'A';
+    if(views?.[other]) previousDelta.opponent={team:other,text:ashLocalSnapshot(views[other],other)};
+    return text;
 }
 function ashOrder(order) {
     if(order.type==='practiceView27')return ashPracticeRequest27(order);
@@ -1318,8 +1533,13 @@ function ashTeamView(team) { return JSON.stringify(ashPresentationView(battle.sn
 // covers first subscription, mixed legacy rooms and changed subscriptions.
 function ashUnityTeamView(team) {
     if(team && typeof team==='object')return ashUnitySeatView(team);
+    if(previousDelta?.opponent?.team===team && (team==='A' || team==='E')) {
+        const text=previousDelta.opponent.text;
+        previousDelta.opponent=null;
+        return text;
+    }
     if (previousDelta && team===perspective && (team==='A' || team==='E')) {
-        previousDelta.requestedTeam=team;
+        if(!previousDelta.broadcast)previousDelta.requestedTeam=team;
         const shared=previousDelta.shared;
         previousDelta.shared=null;
         if (shared?.team===team) return shared.text;
@@ -1328,12 +1548,36 @@ function ashUnityTeamView(team) {
 }
 // An order or connection change may update the same simulation instant.
 // Preserve the renderer's basis. Begin, rematches and ashStep reset it.
-function ashInvalidateTeamView() {
-    if(previousDelta) previousDelta.shared=null;
-    if(hexTeams254.size)hexTeams254.clear();
+function ashInvalidateTeamView() { hexTeams254.clear(); if(previousDelta) previousDelta.shared=previousDelta.opponent=null; }
+// Only live Unity rooms need input acknowledgements. Keep them out of
+// replays, local deltas and enemy views, including cached team projections.
+function ashRoomView({team,compact}) {
+    const text=compact ? ashUnityTeamView(team) : ashTeamView(team);
+    const motion=[];
+    for(const p of battle.players) {
+        if(p.team!==team || p.bot || p.id==='local')continue;
+        const locked=!p.alive || p.stun>0 || p.root23>0 || p.charm23?.t>0 ||
+            p.air149y?.until>battle.t || battle.attackMovementLocked153?.(p);
+        const axis=battle.t-p.inputTime<.8 && p.input && Math.hypot(p.input.x,p.input.z)>.05;
+        const speed=p.speed*(p.buffs?.sprint23?1.15:1)*(p.buffs?.haste?1.4:1)*
+            Math.max(0,p.slow>0 ? 1-(p.slowPct23??.4) : 1);
+        // Only seats on the recipient's team are present. This is the
+        // attacker's known reveal timer, independent of enemy detection.
+        motion.push({id:p.id,ack:processedOrders.get(p.id)||0,step:tickSeconds,speed:locked?0:speed,
+            brush34:battle.c.balanceP0 && !battle.result ? ashBrush34(p,battle.t,team) : undefined,
+            moving:!!(p.dest || axis)});
+    }
+    return '{"guestMotion":'+JSON.stringify(motion)+','+text.slice(1);
 }
-function ashRemoteOrder({player,order}) {
+function ashRemoteOrder({player,order,sequence}) {
     ashInvalidateTeamView();
+    // Executed on the same VM queue as the step, even for rejected inputs.
+    if(sequence>0)processedOrders.set(player,sequence);
+    // An empty JsonUtility string must not become an explicit, invalid target.
+    if(order.type==='skill'){
+        if(order.target==='')delete order.target;
+        if(order.p?.target==='')delete order.p.target;
+    }
     if(order.type==='customBuild171' && order.op==='default')order.items=null;
     // A repeated key can arrive before the client has seen the first swing.
     // Reject it before intent clears the current path or buffered movement.
@@ -1345,20 +1589,12 @@ function ashRemoteOrder({player,order}) {
         if(!me?.alive)return 'rejected';
         order={...order,x:me.x,z:me.z};
     }
-    if(order.type==='wardAttackP0') {
-    const me=battle.players.find(p=>p.id===player && p.alive && !p.bot);
-    const ward=battle.wards160?.find(w=>w.id===order.target);
-    if(!me || !ward || ward.dead || !(ward.hp>0) || ward.end<=battle.t || ward.team===me.team ||
-       Math.hypot(ward.x-me.x,ward.z-me.z)>me.range || !battle.itemWardVisible160(me.team,ward))
-      return 'rejected';
-    order={type:'attack',p:{x:ward.x,z:ward.z}};
-  }
-  if(order.type==='attack' && order.action==='cursorAttack') {
+    if(order.type==='attack' && order.action==='cursorAttack') {
         const me=battle.players.find(p=>p.id===player);
         if(!me || me.cd>1e-8 || me.attack188?.phase==='windup')return 'rejected';
         // A stale position must not turn an in-range attack into a chase.
         const target=battle.units.find(u=>u.id===order.target);
-        if(!target || Math.hypot(target.x-me.x,target.z-me.z)>me.range+1)return 'rejected';
+        if(!target || Math.hypot(target.x-me.x,target.z-me.z)>battle.attackReachP0(me,target))return 'rejected';
     }
     return battle.intent(player,order) ? 'ok' : 'rejected';
 }
@@ -1485,8 +1721,16 @@ function ashReplayFrame({time,previous,team}) {
         for(const frame of frames){
             if(frame.time<=from || frame.time>s.time)continue;
             const visible=all?null:new Set(frame.visibleTeams165?.[team]||[]);
+            const start=events.length;
+            const omitted=!all&&frame.teamVisuals165?.[team]?.omitEvents165;
+            const wards=!all && frame.balanceP0 ? frame.teamVisuals165?.[team]?.wards160||[] : null;
             for(const event of frame.events||[]){
-                if(seen.has(event.id))continue;
+                if(seen.has(event.id)||omitted&&omitted.includes(event.id))continue;
+                // Older P0 chunks can lack an omission list even for a hidden
+                // ward. Check the projection at event time, not the seek time.
+                if(wards && event.type==='equipment160' &&
+                    ['ward','supportWard','controlWard','farWard'].includes(event.kind) &&
+                    !wards.some(w=>w.owner===event.from && w.kind===event.kind && w.x===event.x && w.z===event.z))continue;
                 const shared=['heroKill36','towerDestroyed','end'].includes(event.type);
                 const harpoon=event.type==='gladiia171' && ['qHit','eHit'].includes(event.stage) && event.visibleTeams171?.includes(team);
                 if(!all && !shared && ((event.from && !visible.has(event.from)) || (!harpoon && event.to && !visible.has(event.to))))continue;
@@ -1496,12 +1740,39 @@ function ashReplayFrame({time,previous,team}) {
                 if(gain || event.itemGold27!==undefined)events.push({...event,itemGold27:gain||undefined});
                 else events.push(event);
             }
+            // Resolve each event against its own frame. A later seek or a
+            // change in detection must not expose a previous hidden target.
+            if(visible && frame.balanceP0 && events.length>start){
+                const seenNow={roster:frame.roster,units:frame.units.filter(u=>visible.has(u.id)),
+                    events:events.splice(start)};
+                for(const event of module.exports.projectTeamEventsP0(seenNow,team,visible))events.push(event);
+            }
         }
     }
     const {visionTeams165,visibleTeams165,teamVisuals165,...frame}=s;
     if(all)return ashNetworkSnapshot({...frame,vision:[],events});
     const visible=new Set(visibleTeams165?.[team]||[]);
+    const {skillRows165,omitEvents165,...visuals}=teamVisuals165?.[team]||{};
+    if(frame.balanceP0){
+        for(const key of ['wards160','flyingProjectiles195','gladiiaZones171'])
+            if(!Array.isArray(visuals[key]))visuals[key]=[];
+    }
     const units=frame.units.filter(u=>visible.has(u.id));
+    // Restore only the team-specific presentation fields. Never overwrite
+    // positions, identity, team membership, or the decoded full frame.
+    if(skillRows165?.length){
+        const patches=new Map(skillRows165.map(p=>[p.id,p]));
+        for(let i=0;i<units.length;i++){
+            const patch=patches.get(units[i].id);
+            if(!patch)continue;
+            const row=units[i]={...units[i]};
+            for(const key of ['talulah202','trio209','trioMarks209','duke234','op250','smokeAreas250',
+                'skadi210','kaltsit201','viviana196'])
+                if(Object.prototype.hasOwnProperty.call(patch,key)){
+                    if(patch[key]==null)delete row[key];else row[key]=patch[key];
+                }
+        }
+    }
     let jungle=teamVisuals165?.[team]?.jungle163;
     if(!jungle && frame.jungle163){
         // Replay v165 stores the omniscient jungle object. Recover the same owner/hero
@@ -1512,7 +1783,8 @@ function ashReplayFrame({time,previous,team}) {
             zones:(frame.jungle163.zones||[]).filter(q=>allowed(q,28)),
             vision:(frame.jungle163.vision||[]).filter(q=>q.team===team)};
     }
-    return ashNetworkSnapshot({...frame,...teamVisuals165?.[team],jungle163:jungle,vision:visionTeams165?.[team]||[],units,events},team);
+    const result={...frame,...visuals,jungle163:jungle,vision:visionTeams165?.[team]||[],units,events};
+    return ashNetworkSnapshot(frame.balanceP0 ? module.exports.projectTeamP0(result,team,true) : result,team);
 }
 // This extra entry is requested by Windows solo deployment only. Ordinary
 // drafts do not expose the setter, even for a room seat named "local".
@@ -1534,27 +1806,45 @@ function ashCheckRoomHeroes(options,roster) {
     throw new Error('领袖角色不参与对局，请重新选择普通干员');
 }
 function ashStartDraft(options,soloLane110=false){
-  // Filter before creating both the pick pool and the separate ban pool.
-  const heroes=ashRoomRestricted(options)?{...settings.heroes}:settings.heroes;
-  if(heroes!==settings.heroes) {
-    delete heroes.patriot;
-    delete heroes.theresis;
-    delete heroes.duke234;
-  }
-    draft=createDraft149s({soloLane110,id:'unity-'+Date.now(),heroes,teamSize:settings.maps17[options.map].map.teamSize,
+    const map=settings.maps17[options.map].map;
+    // BP precedes ashBegin. The sanctuary upgrade from layout 4 to 10 runs at deployment.
+    const balanceP0=typeof ashBindSpring125==='function' && !options.training && !options.hexMode &&
+        !options.trial && !options.dukeTrial && map.id===options.map && map.teamSize===5 && map.arena160 &&
+        (map.id==='sanctuary-forest-185' && map.version==='sanctuary-forest-1.8.5' &&
+          (map.unityJungle===10 || options.grandSanctuary && map.unityJungle===4) ||
+         map.id==='summoners-rift-14-1' && map.version==='kazimierz-arena-1.6.0');
+    const heroes=ashRoomRestricted(options)?{...settings.heroes}:settings.heroes;
+    if(heroes!==settings.heroes){
+        delete heroes.patriot;
+        delete heroes.theresis;
+        delete heroes.duke234;
+    }
+    draft=createDraft149s({soloLane110,balanceP0,id:'unity-'+Date.now(),heroes,teamSize:map.teamSize,
         fillAI:true,seats:options.seats?.length?options.seats:[{id:'local',name:'Player',team:options.team,
-        hero:options.hero,summons:options.summons,theresisTrialUnlocked:options.unlocked,dukeTrialUnlocked:options.dukeTrialUnlocked===true}]});
+        hero:options.hero,summons:options.summons,theresisTrialUnlocked:options.unlocked,dukeTrialUnlocked:options.dukeUnlocked===true || options.dukeTrialUnlocked===true}]});
     return JSON.stringify(draft.snapshot());
 }
 function ashDraftUpdate(input){
-    const now=Date.now();draft.tick(now);
+    const now=Date.now();
+    draft.tick(now,id=>!input?.online?.length || input.online.includes(id));
+    if(input?.draftId) {
+        const current=draft.snapshot(now);
+        // A teammate can lock first without invalidating a pick from this round.
+        if(current.id!==input.draftId || (input.pick && (!Number.isInteger(input.revision) ||
+            input.revision<current.turnRevision || input.revision>current.revision)))
+            throw Error('禁选已进入下一轮，请重新确认');
+    }
+    if(input?.swapAction){
+        if(!input.draftId)throw Error('交换请求缺少场次');
+        return JSON.stringify(draft.swap(input.player,input.swapAction,input.swapTarget,input.revision,now));
+    }
     if(input?.pick)draft.choose(input.player,input.pick,now);
-    if(input?.summons?.length)draft.confirm(input.player,input.summons,now);
+    if(input?.summons?.length)draft.confirm(input.player,input.summons,now,input.revision);
     return JSON.stringify(draft.snapshot(now));
 }
 function ashUnlockedHero(id){
-    const key=id==='duke234'?'duke234':'theresis', h=settings.heroes[key];
-    return JSON.stringify(h?ashHero(key,h):null);
+    if(id!=='theresis' && id!=='duke234')throw Error('Invalid trial operator');
+    return JSON.stringify(ashHero(id,settings.heroes[id]));
 }
 let editing;
 function ashEditMap(key){

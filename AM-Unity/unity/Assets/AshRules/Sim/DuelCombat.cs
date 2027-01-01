@@ -2,6 +2,18 @@ using System;
 
 namespace AshRules
 {
+    // Both training modes use Chen and Eyjafjalla, the standard weapon
+    // profile in attackDefault199. The attack interval still starts at input.
+    internal static class BasicAttackTiming
+    {
+        internal static double StandardWindup(double interval) =>
+            Math.Max(.025, Math.Min(.10, interval * .10));
+
+        // Match the short, planted movement window in installWalkAttack188.
+        internal static double FollowThrough(double interval, double elapsed) =>
+            Math.Min(.15, Math.Min(interval * .125, Math.Max(0, interval - elapsed) * .5));
+    }
+
     public sealed partial class DuelMatch
     {
         // Windups and flying attacks share the original pending13 ordering.
@@ -10,7 +22,7 @@ namespace AshRules
         sealed class Pending
         {
             internal Actor Owner;
-            internal bool CursorAttack;
+            internal bool CursorAttack, RefundLostTarget;
             internal LaneMatch.Unit Target, Star;
             internal int Skill = -1;
             internal Func<bool> Resolve;
@@ -19,17 +31,20 @@ namespace AshRules
             internal double OriginX, OriginZ, X, Z, TargetX, TargetZ, Progress;
         }
 
-        void TryWindup(Actor p, bool cursor = false)
+        void TryWindup(Actor p, bool cursor = false, bool refundLostTarget = false)
         {
             if (!p.Alive || p.Stun > 0 || p.Cooldown > Epsilon || p.Windup != null ||
                 time + Epsilon < p.MoveLockedUntil || (!cursor && p.Body.Walked) || !CanTarget(p, p.LaneTarget) || !p.InRange) return;
-            double windup = Math.Min(.30, Math.Max(.06, p.Interval * .24));
+            double windup = LegacyAttackTiming
+                ? Math.Min(.30, Math.Max(.06, p.Interval * .24))
+                : BasicAttackTiming.StandardWindup(p.Interval);
             if (Math.Abs(p.AimZ - p.Body.Z) > .03) p.Face = Math.Sign(p.AimZ - p.Body.Z);
             p.AttackId = ++attackSequence;
             p.AttackStart = time;
             p.AttackLaunch = time + windup;
             p.AttackEnd = time + p.Interval;
-            p.Windup = new Pending { Owner = p, CursorAttack = cursor, Target = p.LaneTarget, Start = time, Due = time + windup };
+            p.Windup = new Pending { Owner = p, CursorAttack = cursor, RefundLostTarget = refundLostTarget,
+                Target = p.LaneTarget, Start = time, Due = time + windup };
             p.Cooldown = p.Interval;
             p.MoveLockedUntil = p.Windup.Due;
             p.Phase = "windup";
@@ -74,12 +89,20 @@ namespace AshRules
                     if (p.Alive && (job.Target?.Alive ?? p.Enemy.Alive)) ResolveArtsAttack(job);
                     continue;
                 }
-                if (time < job.Due) continue;
+                if (time + (LegacyAttackTiming ? 0 : Epsilon) < job.Due) continue;
                 pending.RemoveAt(i);
                 if (p.Windup != job) continue;
-                if (!p.Alive || !(job.Target?.Alive ?? p.Enemy.Alive) || p.Stun > 0)
+                if (!p.Alive || p.Stun > 0)
                 {
                     CancelWindup(p, "interrupted");
+                    continue;
+                }
+                if (!(job.Target?.Alive ?? p.Enemy.Alive))
+                {
+                    // Only the unlaunched cursor attack can own this reservation.
+                    // Spells and control effects have already removed their windup.
+                    if (job.RefundLostTarget) p.Cooldown = 0;
+                    CancelWindup(p, job.RefundLostTarget ? "invalid-target" : "interrupted");
                     continue;
                 }
                 // A due attack enters the item hook before the legacy range
@@ -104,10 +127,12 @@ namespace AshRules
             int effect = p.RBuff > 0 ? 2 : p.QBuff > 0 ? 0 : -1;
             double interval = p.Interval * (effect == 2 ? .65 : effect == 0 ? .8 : 1);
             p.AttackEnd = swing.Start + interval;
-            p.ProtectedUntil = swing.CursorAttack ? time : time + .06;
+            p.ProtectedUntil = LegacyAttackTiming && !swing.CursorAttack ? time + .06 : time;
             p.BufferUntil = 0;
             p.Cooldown = Math.Max(0, interval - (time - swing.Start) + Dt);
-            p.MoveLockedUntil = swing.Start + Math.Min(1.4, interval * .9) * .9;
+            p.MoveLockedUntil = LegacyAttackMovement
+                ? swing.Start + Math.Min(1.4, interval * .9) * .9
+                : time + BasicAttackTiming.FollowThrough(interval, time - swing.Start);
             p.Body.CancelBoost(time);
             string projectile = null;
             if (p.Hero == "eyja")

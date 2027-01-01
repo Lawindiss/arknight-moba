@@ -26,6 +26,9 @@ reports/
 
 # Installed runtimes, app packages, and signing material
 *.exe
+# Offline Windows room host distributed with the ten-player client
+!/AM-Unity/tools/room-relay/RoomRelay/AshRoomHost.exe
+!/AM-Unity/tools/room-relay/RoomRelay/frpc.exe
 *.dll
 *.msi
 *.apk

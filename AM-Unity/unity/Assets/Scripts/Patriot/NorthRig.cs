@@ -27,7 +27,7 @@ namespace AshLan
             internal Material material;
             internal Library(string path)
             {
-                using var f=File.OpenRead(NorthAssets.FileAt(path+".bin"));
+                using var f=new MemoryStream(NorthAssets.ReadAsset("North/"+path+".bin"),false);
                 using var r=new BinaryReader(f);
                 if(r.ReadUInt32()!=0x3147524e)throw new IOException("North mesh signature");
                 int count=r.ReadInt32();

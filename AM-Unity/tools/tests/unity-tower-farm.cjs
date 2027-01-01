@@ -6,7 +6,7 @@ const {game,battle,normal,config,resource,reseed}=require('./windows-match-fixtu
 const lan=require('../../game/lan-core.cjs'),lanCfg=require('../../game/lan-config.json');
 const digest=f=>crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'../..',f))).digest('hex');
 const inputs=['game/lan-core.cjs','game/lan-config.json','unity/Assets/Resources/Match/Core.bytes','unity/Assets/Resources/Match/Config.bytes',
- 'unity/Assets/Resources/LocalMatch.js.txt',...['Battle/OpeningCompile','Battle/BattlefieldHud','Battle/GoldPayouts27','Networking/LanProtocol'].map(f=>'unity/Assets/Scripts/'+f+'.cs')];
+ 'unity/Assets/Resources/LocalMatch.js.txt',...['Battle/HUD/BattlefieldHud','Battle/HUD/GoldPayouts','Networking/Protocol/LanProtocol'].map(f=>'unity/Assets/Scripts/'+f+'.cs')];
 const report={runtimeSHA256:digest(inputs[2]),hashes:Object.fromEntries(inputs.map(f=>[f,digest(f)])),runs:[]};
 assert.deepEqual(config.structures154,lanCfg.structures154);
 assert.equal(config.structureDescription154,lanCfg.structureDescription154);
@@ -22,7 +22,7 @@ function setup(mode,side='A',hero='chen',map='sanctuary-forest-185'){
  if(mode==='lan')return new lan.Match({...lanCfg,...structuredClone(lanCfg.maps17[map])},seats,{fillAI:false});
  if(mode==='solo')game.ashBeginSolo87(opts);
  else if(mode==='native')game.ashBegin(opts);
- else if(mode==='standard')game.ashBeginStandardSolo92({options:{...opts,seats:undefined,grandSanctuary:true},layer:JSON.parse(zlib.gunzipSync(resource('Sanctuary92/Map.bytes')))});
+ else if(mode==='standard')game.ashBeginSolo87({...opts,seats:undefined,grandSanctuary:true});
  return battle();
 }
 function near(q,t,dx=4,dz=0){q.x=t.x+dx;q.z=t.z+dz;return q;}

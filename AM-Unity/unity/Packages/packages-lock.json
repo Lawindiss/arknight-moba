@@ -26,6 +26,12 @@
       },
       "url": "https://package.openupm.com"
     },
+    "com.revenantx.litenetlib": {
+      "version": "file:com.revenantx.litenetlib-2.1.6.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {}
+    },
     "com.unity.ext.nunit": {
       "version": "1.0.6",
       "depth": 2,

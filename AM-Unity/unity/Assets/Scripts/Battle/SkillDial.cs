@@ -16,7 +16,7 @@ namespace AshLan
             // Use the same drag vector that feeds MobileAimPointer. An off-centre
             // touch should not make the thumb jump back to the button centre.
             var hub=state.Point-state.Delta;
-            Battlefield.DrawSkillDial(ref touchAimMaterial,hub,state.Delta,state.DragRadius,
+            Battlefield.DrawSkillDial(ref touchAimMaterial,hub,state.DialDelta,state.DragRadius,
                 state.Dragging,cancel);
         }
     }

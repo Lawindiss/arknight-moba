@@ -486,8 +486,8 @@ namespace AshLan {
     const count=Math.min(8,s.stacks+amount-s.credit);s.credit=amount;
     if(count>s.stacks){s.stacks=count;m.stats(p);emit(m,p,'stack',null,{n:count});}
  }
- const beginPC=ashBeginLayer92;
- ashBeginLayer92=function(options,standard92,entry103){
+ const beginPC=ashBegin;
+ ashBegin=function(options,step,entry103){
     const result=beginPC.apply(this,arguments);
     if(battle?.players?.some(enabled) && !battle.northInstalled2511){
        install(battle);

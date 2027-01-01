@@ -9,8 +9,12 @@ Shader "Ash/Diffused terrain" {
         _CourtField ("Camp inlays and canopy contact", 2D) = "black" {}
         _ArcadeLight ("Lantern light",2D) = "black" {}
         _Vision ("Visibility overlay", 2D) = "black" {}
+        [HideInInspector] _CoverMapP0 ("Walkable cover and tower joints", 2D) = "black" {}
+        [HideInInspector] _CoverP0 ("Cover overlay mode", Float) = 0
         _Extent ("Half extents", Vector) = (128,128,0,0)
         _FogEnabled ("Runtime team fog", Float) = 0
+        [HideInInspector] _SkyLight ("Ground lighting", Float) = 0
+        [HideInInspector] _MapTime ("Match clock", Float) = 0
     }
     SubShader {
         Tags { "RenderType"="Opaque" }
@@ -22,15 +26,20 @@ Shader "Ash/Diffused terrain" {
             #pragma fragment frag
             #pragma shader_feature_local _SUNLIT_CANAL
             #include "UnityCG.cginc"
+     #include "../../CityLandmarks/HeroClearance.cginc"
             #include "../../CityLandmarks/ReedLane.cginc"
             #include "../../CityLandmarks/Horizon.cginc"
             sampler2D _MainTex, _Vision, _GardenMask, _Courses, _CourtField;
+            sampler2D _CoverMapP0;
+            half _CoverP0;
             float4 _Extent;
             sampler2D _District;
             half _Tideworks;
-            half _FogEnabled;
+            half _FogEnabled, _Scenery;
+            half _SkyLight;
+            float _MapTime;
             struct Input { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; fixed4 color:COLOR; };
-            struct Varying { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 fogUV:TEXCOORD1; fixed3 color:COLOR; };
+            struct Varying { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 fogUV:TEXCOORD1; float3 world:TEXCOORD2; half4 color:COLOR; };
             Varying vert(Input v) {
                 Varying o;
                 o.uv = v.uv;
@@ -38,13 +47,21 @@ Shader "Ash/Diffused terrain" {
                 #if !defined(_SUNLIT_CANAL)
                 if(_Extent.w>.5)MoveMidShoulder(world,_Extent.w);
                 #endif
+                o.world=world;
                 o.pos = UnityWorldToClipPos(world);
                 o.fogUV = .5 + .5*world.xz/_Extent.xy;
                 half light = saturate(dot(UnityObjectToWorldNormal(v.normal),normalize(float3(-.42,.84,.33))));
-                o.color = v.color.rgb * (.82 + .19*light);
+                o.color = half4(v.color.rgb * (.82 + .19*light),0);
+                // Evaluate the shifting cloud cover on the terrain grid, before
+                // the existing fog composite. Props use the unmodified material.
+                if(_SkyLight>.5) {
+                    float2 q=world.xz*float2(.099,.113)+_MapTime*float2(-.119,.06);
+                    float gust=sin(q.y*.64+q.x*.57)+.48*sin(q.y*1.84-q.x*.76);
+                    float cloud=cos(q.x+gust)+.58*sin(q.y+gust*.45)+.23*cos(2.2*q.x-1.64*q.y);
+                    o.color.a=smoothstep(-1.51,1.62,cloud);
+                }
                 return o;
             }
-            #if defined(_SUNLIT_CANAL)
             // Fixed world coordinates keep the masonry still when the camera pans.
             float hash21(float2 p) {
                 float3 a=frac(p.xyx*float3(.1031,.1030,.0973));
@@ -60,6 +77,7 @@ Shader "Ash/Diffused terrain" {
             half lineAA(float d, float size, float aa) {
                 return 1-smoothstep(size-aa*.5,size+aa*.5,abs(d));
             }
+            #if defined(_SUNLIT_CANAL)
             #if defined(SHADER_API_D3D11)
             // Match the limestone and soil already baked by Tideworks.LandMask.
             // G/B hold wear, R/A hold non-repeatable shadows and fissures.
@@ -150,6 +168,11 @@ Shader "Ash/Diffused terrain" {
                     half metal=max(lineAA(r-4.1,.055,aa),lineAA(lobe,.052,aa));
                     stone*=1-.25*groove;
                     stone=lerp(stone,half3(.705,.566,.34)+grain*.19,metal*intact*.9);
+                    // Let daylight catch the raised bronze of the bridge seal.
+                    float glint=.5+.5*cos(lane.x*.75-lane.y*.52+_MapTime*.91);
+                    half gold=lineAA(lobe,.081,aa)+.48*lineAA(r-4.1,.067,aa);
+                    half shine=1-smoothstep(.06,.45,abs(lobe));
+                    stone+=half3(.58,.36,.125)*(gold+.29*shine)*(.35+.65*glint)*step(.5,_SkyLight);
                 }
                 stone*=1-wear.r*half3(.41,.35,.26);
                 return lerp(stone,half3(.203,.219,.201),smoothstep(.08,.69,wear.a)*.54);
@@ -208,8 +231,9 @@ Shader "Ash/Diffused terrain" {
                 stone=lerp(stone,accent,1-smoothstep(.064,.087,diamond));
                 return lerp(ground,stone,1-smoothstep(1.01,1.16,r));
             }
+            #endif
             half3 water(float2 p,half3 color,half shoal,float pixel) {
-                float t=_Time.y;
+                float t=_SkyLight>.5?_MapTime:_Time.y;
                 float2 flow=float2(p.x-p.y,p.x+p.y)*.707107;
                 float broad=valueNoise(flow*.083+float2(t*.037,0));
                 float swell=sin(flow.y*.72+t*.47)+sin(flow.x*.45-t*.34);
@@ -217,8 +241,9 @@ Shader "Ash/Diffused terrain" {
                 float crest=valueNoise((flow+distortion)*float2(1.48,3.17)+float2(-t*.26,t*.19));
                 float reflected=valueNoise(flow*float2(.22,.81)+distortion);
                 float sun=smoothstep(.73,.935,crest)*smoothstep(.47,.86,reflected);
-                half3 deep=half3(.035,.251,.364);
-                half3 light=half3(.105,.738,.706);
+                // Reserve the strongest blue for target and movement cues.
+                half3 deep=half3(.146,.243,.316);
+                half3 light=half3(.333,.672,.668);
                 half3 c=lerp(deep,light,saturate(broad*.74+reflected*.19+shoal*.65));
                 c=lerp(c,color,.24)+swell*.008+half3(.072,.086,.084)*(crest-.48);
                 c+=half3(.235,.21,.145)*sun*(1-smoothstep(.18,.65,pixel));
@@ -229,18 +254,18 @@ Shader "Ash/Diffused terrain" {
                 c+=shoal*half3(.175,.157,.11)*(crest+.24);
                 return c;
             }
-            #endif
             fixed4 frag(Varying i):SV_Target {
-                fixed3 c = tex2D(_MainTex,i.uv).rgb * i.color;
+                UNITY_BRANCH if(_Scenery>.5)FadeHeroCover(i.world,i.pos.xy);
+                fixed3 c = tex2D(_MainTex,i.uv).rgb * i.color.rgb;
                 #if defined(_SUNLIT_CANAL)
                 float2 p=(i.fogUV-.5)*_Extent.xy*2;
                 float pixel=max(length(ddx(p)),length(ddy(p)));
                 float outer=max(abs(p.x)-_Extent.x,abs(p.y)-_Extent.y);
                 if(outer>.001) {
                     if(outer>36)return fixed4(AshHorizon(p),1);
-                    half3 sea=water(p,half3(.074,.265,.33),exp(-outer*.18),pixel);
+                    half3 sea=water(p,half3(.139,.247,.301),exp(-outer*.18),pixel);
                     sea*=.56+.39*smoothstep(1.85,5.8,outer);
-                    sea=lerp(sea,half3(.054,.166,.195),smoothstep(2,34,outer));
+                    sea=lerp(sea,half3(.092,.157,.184),smoothstep(2,34,outer));
                     if(_Extent.w>.5)sea=ReedDusk(sea);
                     return fixed4(lerp(sea,AshHorizon(p),smoothstep(3,36,outer)),1);
                 }
@@ -355,7 +380,7 @@ Shader "Ash/Diffused terrain" {
                         float dist=length(p-float2(105,-83.38));
                         UNITY_BRANCH if(dist<5.2)
                         {
-                            float wave=frac((dist+.37*land.b)*.53-_Time.y*.46);
+                            float wave=frac((dist+.37*land.b)*.53-(_SkyLight>.5?_MapTime:_Time.y)*.46);
                             half crest=lineAA(wave-.43,.027,.089)*(1-smoothstep(1,5.2,dist));
                             half churn=1-smoothstep(.31,1.64,dist+fleck*.61);
                             stream=lerp(stream,half3(.74,.94,1),.64*churn+.26*crest);
@@ -400,6 +425,17 @@ Shader "Ash/Diffused terrain" {
                 }
                 #endif
                 #if !defined(_SUNLIT_CANAL)
+                // Only the tournament floor has flat turquoise canal inlays.
+                // Their colour mask follows the artwork, including the two islands.
+                if(_SkyLight>1.5)
+                {
+                    float2 p=(i.fogUV-.5)*_Extent.xy*2;
+                    float pixel=max(length(ddx(p)),length(ddy(p)));
+                    half wet=smoothstep(.069,.155,min(c.g,c.b)-c.r);
+                    c=(c-.7)*1.18+half3(.54,.565,.584);
+                    UNITY_BRANCH if(wet>.001)
+                        c=lerp(c,water(p,c,.13,pixel),wet*.92);
+                }
                 if(_Tideworks>.5)
                 {
                     float2 world=(i.fogUV-.5)*_Extent.xy*2;
@@ -452,6 +488,24 @@ Shader "Ash/Diffused terrain" {
                     #endif
                 }
                 if(_Extent.w>.5)c=ReedLighting(c,i.fogUV);
+                if(_SkyLight>.5)
+                {
+                    half3 light=lerp(half3(.755,.84,.951),half3(1.094,1.056,1.016),i.color.a);
+                    c=c*light+half3(.042,.026,.005)*i.color.a;
+                }
+                #if !defined(_SUNLIT_CANAL)
+                // Terrain and flowerbeds sample the same world-space mask as
+                // the minimap. The existing team fog composites over both.
+                UNITY_BRANCH if(_CoverP0>.5)
+                {
+                    fixed4 cover=tex2D(_CoverMapP0,i.fogUV);
+                    if(_CoverP0>1.5)
+                    {
+                        if(cover.a>.35 && cover.r>=cover.g)clip(-1);
+                    }
+                    else c=lerp(c,cover.rgb,cover.a);
+                }
+                #endif
                 fixed4 fog = tex2D(_Vision,i.fogUV);
                 return fixed4(lerp(c,fog.rgb,fog.a*_FogEnabled),1);
             }

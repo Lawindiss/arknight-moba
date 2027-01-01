@@ -2,7 +2,6 @@
 // Shared Windows match fixture. Exercise the full bytecode preparation and trial hooks.
 // Read-only Windows rules smoke test. No Unity process, local profile or network needed.
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const read = name => fs.readFileSync(path.resolve(__dirname, '../..', name));
@@ -14,48 +13,8 @@ assert(core.equals(read('game/lan-core.cjs')), 'LAN and Unity rule copies differ
 // Unity has its own map data. Check the full hero catalogue, including text and trial profiles.
 assert.deepEqual(config.heroes, JSON.parse(read('game/lan-config.json')).heroes);
 
-// Apply the same eager byte grouping and Windows solo hooks as OpeningCompile.Prepare87.
-// Read byte offsets, hook order and reviewed digests from the checkout, never from a build path.
-function prepare() {
-    const cs = battleScript('OpeningCompile');
-    const initializer = name => cs.match(new RegExp('\\b' + name + '\\s*=\\s*\\{([^}]+)\\}'))[1];
-    function check(bytes, name) {
-        const digest = crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase();
-        assert.equal(digest, cs.match(new RegExp('\\b' + name + '\\s*=\\s*"([A-F0-9]+)"'))[1], name);
-    }
-    check(core, 'SourceSha');
-    assert.equal(core.length, Number(cs.match(/original\.Length\s*!=\s*(\d+)/)[1]));
-    const bounds = initializer('Bounds').match(/\d+/g).map(Number);
-    assert.equal(bounds.length % 2, 0);
-    const groups = bounds.map((at, i) => [at, i % 2 ? ')' : '(']);
-    const offsets = initializer('SoloOffsets').match(/\w+/g).map(token =>
-        Number(/^\d+$/.test(token) ? token : cs.match(new RegExp('\\b' + token + '\\s*=\\s*(\\d+)'))[1]));
-    const hooks = initializer('SoloHooks').replace(/\/\/[^\n]*/g, '').split('\n')
-        .map(s => s.trim().replace(/,$/, '')).filter(Boolean).map(s => {
-            const expression = s.includes('GetBytes') ? s :
-                cs.match(new RegExp('\\b' + s + '\\s*=\\s*([^;]*?GetBytes\\(\\s*"[^"]+"\\))'))[1];
-            return expression.match(/GetBytes\(\s*"([^"]+)"\)/)[1];
-        });
-    assert.equal(hooks.length, offsets.length, 'Solo hook count');
-    const solo = offsets.map((at, i) => [at, hooks[i]]);
-    function pack(edits, digest) {
-        const chunks = [];
-        let start = 0;
-        for (const [at, text] of [...edits].sort((a,b) => a[0] - b[0])) {
-            assert(at >= start && at <= core.length, 'Invalid Core byte offset');
-            chunks.push(core.subarray(start, at), Buffer.from(text));
-            start = at;
-        }
-        const bytes = Buffer.concat([...chunks, core.subarray(start)]);
-        check(bytes, digest);
-        return bytes.toString();
-    }
-    pack(groups, 'GroupedSha');
-    pack(solo, 'PlainSha87');
-    return pack([...groups, ...solo], 'GroupedSha87');
-}
-
-const trial = battleScript('TrialCore35');
+// The dual-platform client loads the core directly before applying trial hooks.
+const trial = battleScript('Trials/TrialCore');
 const unquote = s => s.slice(2, -1).replaceAll('""', '"');
 function source(cs) {
     // Match the Windows player constant concatenation at the Q threshold.
@@ -71,7 +30,7 @@ function strings(name) {
 }
 const anchors = strings('Anchors'), changes = strings('Changes');
 assert.equal(anchors.length, changes.length);
-let prepared = prepare();
+let prepared = core.toString();
 anchors.forEach((anchor, i) => {
     assert.equal(prepared.split(anchor).length, 2, 'Trial anchor ' + i);
     prepared = prepared.replace(anchor, () => changes[i]);
@@ -87,7 +46,7 @@ load(prepared, 'Core.bytes');
 for (const file of ['Match/Draft.bytes', 'Match/Studio.bytes', 'LocalMatch.js.txt']) {
     load(resource(file).toString(), file);
 }
-for (const name of ['SpringRules125', 'FormationVisual257E', 'EpicCombat258', 'NearlCast258', 'TrialCore35']) {
+for (const name of ['Skills/SpringRules', 'UnitVisuals/FormationVisual', 'Skills/EpicCombat', 'Skills/NearlCast', 'Trials/TrialCore', 'PatriotRules']) {
     load(source(battleScript(name)), name + '.cs');
 }
 game.ashCatalog(config);

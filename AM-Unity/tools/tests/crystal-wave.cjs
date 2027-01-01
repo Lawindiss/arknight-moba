@@ -8,9 +8,7 @@ for(const file of ['Match/Core.bytes','Match/Draft.bytes','Match/Studio.bytes','
  vm.runInContext(asset(file).toString('utf8'),game,{filename:file});
 }
 game.ashCatalog(JSON.parse(asset('Match/Config.bytes')));
-const raw=asset('Sanctuary92/Map.bytes');
-game.layer=JSON.parse(raw[0]===31?zlib.gunzipSync(raw):raw);
-const checked=vm.runInContext('const VERIFY_NEW=true;'+verifyWaves.toString()+';'+allWaves.toString()+';allWaves(layer)',game);
+const checked=vm.runInContext('const VERIFY_NEW=true;'+verifyWaves.toString()+';'+allWaves.toString()+';allWaves()',game);
 console.log('CRYSTAL_WAVE_PASS',checked.map(r=>[r.tag,r.groups.length,r.groups.reduce((s,g)=>s+g.count,0)]));
 function verifyWaves(tag, run, options) {
  const m=run(options), lanes=m.map.lanes;
@@ -81,7 +79,7 @@ function verifyWaves(tag, run, options) {
 }
 function allWaves(standard){
  const run=o=>{if(o.trial&&typeof ashBeginContract35==='function')ashBeginContract35({...o,trialCode35:'CC35-'+(o.dukeTrial?'D':'T')+'-3332333333CC'});
- else if(o.grandSanctuary&&!o.training)ashBeginStandardSolo92({options:o,layer:standard});else ashBeginSolo87(o);return battle};
+ else if(o.grandSanctuary&&!o.training)ashBeginSolo87(o);else ashBeginSolo87(o);return battle};
  const normal={team:'A',hero:'skadi',map:'sanctuary-forest-185',grandSanctuary:true,summons:['flash','ignite']};
  const duel={...normal,map:'prts-duel149h',grandSanctuary:false};
  return [verifyWaves('5v5',run,normal),verifyWaves('training',run,{...normal,training:true}),verifyWaves('duel',run,duel),

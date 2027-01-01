@@ -1,0 +1,1298 @@
+[
+  {
+    "digests": {
+      "core": "614b527540de",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "id": 17,
+    "seed": 42206,
+    "heroes": [
+      "hellagur",
+      "ascln",
+      "dusk",
+      "wisdel",
+      "lee",
+      "mudrock",
+      "bagpipe",
+      "gdglow",
+      "typhon",
+      "silence2"
+    ],
+    "wall": "sr-wall-058",
+    "seconds": 17,
+    "runs": [
+      {
+        "hz": 20,
+        "points": 415,
+        "blocked": [
+          [
+            94.6,
+            -32
+          ],
+          [
+            94.65,
+            -32
+          ],
+          [
+            94.7,
+            -32
+          ]
+        ],
+        "series": [
+          {
+            "role": "costLamb",
+            "speed": 6.09,
+            "count": 415,
+            "arrived": 409,
+            "stopped": 0,
+            "oscillated": 27,
+            "maxIdle": 6.05,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 103.53,
+                "net": 6.392,
+                "idle": 0,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 79.779,
+                "net": 21.765,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.1
+                ],
+                "travel": 93.177,
+                "net": 21.886,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.9,
+                  -32.2
+                ],
+                "travel": 75.211,
+                "net": 21.741,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "costBig",
+            "speed": 5.104,
+            "count": 415,
+            "arrived": 414,
+            "stopped": 0,
+            "oscillated": 25,
+            "maxIdle": 6.25,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.3
+                ],
+                "travel": 68.138,
+                "net": 21.849,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 74.518,
+                "net": 21.755,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 86.693,
+                "net": 19.706,
+                "idle": 0.05,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 34.962,
+                "net": 21.71,
+                "idle": 6.25,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "costVagrant",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 0,
+            "oscillated": 23,
+            "maxIdle": 6.55,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 64.09,
+                "net": 21.937,
+                "idle": 1.5,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 62.93,
+                "net": 21.857,
+                "idle": 3.2,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 77.14,
+                "net": 21.867,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.1
+                ],
+                "travel": 79.75,
+                "net": 21.777,
+                "idle": 1.05,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "costSpsbr",
+            "speed": 6.669999999999999,
+            "count": 415,
+            "arrived": 405,
+            "stopped": 0,
+            "oscillated": 32,
+            "maxIdle": 6.3,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 66.7,
+                "net": 21.897,
+                "idle": 2,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 65.366,
+                "net": 21.823,
+                "idle": 2.95,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32
+                ],
+                "travel": 113.39,
+                "net": 6.626,
+                "idle": 0,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 80.04,
+                "net": 21.828,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "melee",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 0,
+            "oscillated": 23,
+            "maxIdle": 6.55,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 64.09,
+                "net": 21.937,
+                "idle": 1.5,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 62.93,
+                "net": 21.857,
+                "idle": 3.2,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 77.14,
+                "net": 21.867,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.1
+                ],
+                "travel": 79.75,
+                "net": 21.777,
+                "idle": 1.05,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "ranged",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 0,
+            "oscillated": 23,
+            "maxIdle": 6.55,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 64.09,
+                "net": 21.937,
+                "idle": 1.5,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 62.93,
+                "net": 21.857,
+                "idle": 3.2,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 77.14,
+                "net": 21.867,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.1
+                ],
+                "travel": 79.75,
+                "net": 21.777,
+                "idle": 1.05,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "siege",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 0,
+            "oscillated": 23,
+            "maxIdle": 6.55,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 64.09,
+                "net": 21.937,
+                "idle": 1.5,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 62.93,
+                "net": 21.857,
+                "idle": 3.2,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 77.14,
+                "net": 21.867,
+                "idle": 0,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.1
+                ],
+                "travel": 79.75,
+                "net": 21.777,
+                "idle": 1.05,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "hz": 40,
+        "points": 415,
+        "blocked": [
+          [
+            94.6,
+            -32
+          ],
+          [
+            94.65,
+            -32
+          ],
+          [
+            94.7,
+            -32
+          ]
+        ],
+        "series": [
+          {
+            "role": "costLamb",
+            "speed": 6.09,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 4,
+            "oscillated": 18,
+            "maxIdle": 16.4,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 86.935,
+                "net": 21.667,
+                "idle": 6.575,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.1
+                ],
+                "travel": 93.177,
+                "net": 21.642,
+                "idle": 7.525,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.9,
+                  -32.5
+                ],
+                "travel": 103.53,
+                "net": 4.264,
+                "idle": 16.3,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.9,
+                  -32.2
+                ],
+                "travel": 74.602,
+                "net": 21.572,
+                "idle": 3.375,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "costBig",
+            "speed": 5.104,
+            "count": 415,
+            "arrived": 408,
+            "stopped": 7,
+            "oscillated": 20,
+            "maxIdle": 16.3,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 66.352,
+                "net": 21.601,
+                "idle": 5.525,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 84.599,
+                "net": 21.525,
+                "idle": 9,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.5
+                ],
+                "travel": 86.768,
+                "net": 4.339,
+                "idle": 16.15,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 66.352,
+                "net": 21.544,
+                "idle": 5.625,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "costVagrant",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 4,
+            "oscillated": 24,
+            "maxIdle": 16.25,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 75.255,
+                "net": 21.632,
+                "idle": 3.25,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 92.365,
+                "net": 21.652,
+                "idle": 6.325,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              }
+            ]
+          },
+          {
+            "role": "costSpsbr",
+            "speed": 6.669999999999999,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 3,
+            "oscillated": 21,
+            "maxIdle": 16.35,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.5
+                ],
+                "travel": 113.39,
+                "net": 4.337,
+                "idle": 16.35,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 92.213,
+                "net": 21.553,
+                "idle": 6.525,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.2
+                ],
+                "travel": 84.542,
+                "net": 21.702,
+                "idle": 4.425,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.1
+                ],
+                "travel": 99.55,
+                "net": 21.623,
+                "idle": 7.025,
+                "loop": true,
+                "index": 13
+              }
+            ]
+          },
+          {
+            "role": "melee",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 4,
+            "oscillated": 24,
+            "maxIdle": 16.25,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 75.255,
+                "net": 21.632,
+                "idle": 3.25,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 92.365,
+                "net": 21.652,
+                "idle": 6.325,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              }
+            ]
+          },
+          {
+            "role": "ranged",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 4,
+            "oscillated": 24,
+            "maxIdle": 16.25,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 75.255,
+                "net": 21.632,
+                "idle": 3.25,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 92.365,
+                "net": 21.652,
+                "idle": 6.325,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              }
+            ]
+          },
+          {
+            "role": "siege",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 413,
+            "stopped": 4,
+            "oscillated": 24,
+            "maxIdle": 16.25,
+            "maxDuration": 17,
+            "examples": [
+              {
+                "start": [
+                  93.8,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.2
+                ],
+                "travel": 75.255,
+                "net": 21.632,
+                "idle": 3.25,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.8,
+                  -32.1
+                ],
+                "travel": 92.365,
+                "net": 21.652,
+                "idle": 6.325,
+                "loop": true,
+                "index": 13
+              },
+              {
+                "start": [
+                  93.85,
+                  -32.5
+                ],
+                "travel": 98.6,
+                "net": 4.351,
+                "idle": 16.25,
+                "loop": true,
+                "index": 12
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "digests": {
+      "core": "ede6535b9c12",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "id": 17,
+    "seed": 42206,
+    "heroes": [
+      "hellagur",
+      "ascln",
+      "dusk",
+      "wisdel",
+      "lee",
+      "mudrock",
+      "bagpipe",
+      "gdglow",
+      "typhon",
+      "silence2"
+    ],
+    "wall": "sr-wall-058",
+    "seconds": 17,
+    "runs": [
+      {
+        "hz": 20,
+        "points": 415,
+        "blocked": [
+          [
+            94.6,
+            -32
+          ],
+          [
+            94.65,
+            -32
+          ],
+          [
+            94.7,
+            -32
+          ]
+        ],
+        "series": [
+          {
+            "role": "costLamb",
+            "speed": 6.09,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 1.95,
+            "maxDuration": 10.9,
+            "examples": []
+          },
+          {
+            "role": "costBig",
+            "speed": 5.104,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 4,
+            "maxDuration": 11.65,
+            "examples": []
+          },
+          {
+            "role": "costVagrant",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          },
+          {
+            "role": "costSpsbr",
+            "speed": 6.669999999999999,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 1.35,
+            "maxDuration": 10.95,
+            "examples": []
+          },
+          {
+            "role": "melee",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          },
+          {
+            "role": "ranged",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          },
+          {
+            "role": "siege",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          }
+        ]
+      },
+      {
+        "hz": 40,
+        "points": 415,
+        "blocked": [
+          [
+            94.6,
+            -32
+          ],
+          [
+            94.65,
+            -32
+          ],
+          [
+            94.7,
+            -32
+          ]
+        ],
+        "series": [
+          {
+            "role": "costLamb",
+            "speed": 6.09,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "costBig",
+            "speed": 5.104,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.5,
+            "maxDuration": 11.675,
+            "examples": []
+          },
+          {
+            "role": "costVagrant",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "costSpsbr",
+            "speed": 6.669999999999999,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.5,
+            "examples": []
+          },
+          {
+            "role": "melee",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "ranged",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "siege",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "digests": {
+      "core": "ac98b7a328f8",
+      "draft": "20f9f566b38d",
+      "studio": "4bb216aec5e3",
+      "bridge": "f09a3525df18",
+      "spring": "f34a72fa033d",
+      "config": "05204828929e"
+    },
+    "id": 17,
+    "seed": 42206,
+    "heroes": [
+      "hellagur",
+      "ascln",
+      "dusk",
+      "wisdel",
+      "lee",
+      "mudrock",
+      "bagpipe",
+      "gdglow",
+      "typhon",
+      "silence2"
+    ],
+    "wall": "sr-wall-058",
+    "seconds": 17,
+    "runs": [
+      {
+        "hz": 20,
+        "points": 415,
+        "blocked": [
+          [
+            94.6,
+            -32
+          ],
+          [
+            94.65,
+            -32
+          ],
+          [
+            94.7,
+            -32
+          ]
+        ],
+        "series": [
+          {
+            "role": "costLamb",
+            "speed": 6.09,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 1.95,
+            "maxDuration": 10.9,
+            "examples": []
+          },
+          {
+            "role": "costBig",
+            "speed": 5.104,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 4,
+            "maxDuration": 11.65,
+            "examples": []
+          },
+          {
+            "role": "costVagrant",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          },
+          {
+            "role": "costSpsbr",
+            "speed": 6.669999999999999,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 1.35,
+            "maxDuration": 10.95,
+            "examples": []
+          },
+          {
+            "role": "melee",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          },
+          {
+            "role": "ranged",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          },
+          {
+            "role": "siege",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 2.55,
+            "maxDuration": 11.15,
+            "examples": []
+          }
+        ]
+      },
+      {
+        "hz": 40,
+        "points": 415,
+        "blocked": [
+          [
+            94.6,
+            -32
+          ],
+          [
+            94.65,
+            -32
+          ],
+          [
+            94.7,
+            -32
+          ]
+        ],
+        "series": [
+          {
+            "role": "costLamb",
+            "speed": 6.09,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "costBig",
+            "speed": 5.104,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.5,
+            "maxDuration": 11.675,
+            "examples": []
+          },
+          {
+            "role": "costVagrant",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "costSpsbr",
+            "speed": 6.669999999999999,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.5,
+            "examples": []
+          },
+          {
+            "role": "melee",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "ranged",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          },
+          {
+            "role": "siege",
+            "speed": 5.8,
+            "count": 415,
+            "arrived": 415,
+            "stopped": 0,
+            "oscillated": 0,
+            "maxIdle": 6.475,
+            "maxDuration": 10.825,
+            "examples": []
+          }
+        ]
+      }
+    ]
+  }
+]

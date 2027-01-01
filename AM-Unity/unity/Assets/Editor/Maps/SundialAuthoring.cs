@@ -11,6 +11,7 @@ using Object=UnityEngine.Object;
 public sealed partial class SundialAuthoring
 {
     const string Folder="Assets/Resources/Relief/Tideworks";
+    string output=Folder;
     const float Tau=2*Mathf.PI;
     static readonly Color32 Ivory=Stone(224,213,184),Gold=Metal(185,153,99);
     static Color32 Stone(byte r,byte g,byte b)=>new Color32(r,g,b,255);
@@ -110,7 +111,7 @@ public sealed partial class SundialAuthoring
     void Save(string name,Vector2 p,CityPropMesh patch=null)
     {
         string key=name+"-"+total++;
-        string path=Folder+"/"+key+".asset";
+        string path=output+"/"+key+".asset";
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if(!mesh){mesh=new Mesh{name=key};AssetDatabase.CreateAsset(mesh,path);}
         if(patch==null && vertices.Count!=colors.Count)
@@ -136,13 +137,14 @@ public sealed partial class SundialAuthoring
     }
     void Build(MapData map)
     {
+        if(map.OpenSanctuary){BuildOpen(map);return;}
         Causeway();
         SanctuaryCourses.BakeWideMinimap(map,Folder);
         foreach(var bed in map.brushes)
             if(bed.id?.StartsWith("bank-reeds-",StringComparison.Ordinal)==true)Reeds(bed);
         if(total!=3)throw new InvalidOperationException("Missing river cover");
         Districts(map);
-        BakeLights();
+        BakeLights(map);
         CourtArchitecture(map);
         BakeLightField(map.halfX,map.halfZ);
         LandMask(map);

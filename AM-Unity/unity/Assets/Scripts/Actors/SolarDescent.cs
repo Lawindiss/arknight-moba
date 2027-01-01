@@ -24,7 +24,7 @@ namespace AshLan
             }
             static float Charging(Actor a,Snapshot view)
             {
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_ANDROID
                 if(!string.IsNullOrEmpty(view.winner))return 0;
                 if(view.warnings167!=null)
                 {
@@ -114,7 +114,7 @@ namespace AshLan
                 if(left>=.26f || !a.image.enabled)return;
                 var main=a.image;
                 var offset=main.transform.InverseTransformVector(vertical*Lift(left));
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 if(a.idle257!=null && a.idle257.draw.enabled && !a.idle257.carrying258)
                 {
                     a.liftedRig=a.idle257.draw.transform;

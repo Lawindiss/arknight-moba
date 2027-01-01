@@ -75,7 +75,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 520136574149229517, guid: a0e7125c8026a2d46843d7feadd41a31, type: 3}
+  m_Sprite: {fileID: 520136574149229517, guid: c53085f26b2c09488a4334c488dc6275, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -99,14 +99,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   motions:
-  - {fileID: 7400000, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
-  - {fileID: -968680252839611270, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
-  - {fileID: 5775999580588051262, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
-  - {fileID: 1112990396939692665, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
-  - {fileID: 7961385691144631746, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
-  - {fileID: 258968573749766325, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
-  - {fileID: -8697592977435266615, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
-  - {fileID: 7712170665344394565, guid: 41d2d402b365eea459875b7d38e20828, type: 2}
+  - {fileID: 7400000, guid: 611a980e8df7a504393894b3062560f8, type: 2}
+  - {fileID: -968680252839611270, guid: 611a980e8df7a504393894b3062560f8, type: 2}
+  - {fileID: 5775999580588051262, guid: 611a980e8df7a504393894b3062560f8, type: 2}
+  - {fileID: 1112990396939692665, guid: 611a980e8df7a504393894b3062560f8, type: 2}
+  - {fileID: 7961385691144631746, guid: 611a980e8df7a504393894b3062560f8, type: 2}
+  - {fileID: 258968573749766325, guid: 611a980e8df7a504393894b3062560f8, type: 2}
+  - {fileID: -8697592977435266615, guid: 611a980e8df7a504393894b3062560f8, type: 2}
+  - {fileID: 7712170665344394565, guid: 611a980e8df7a504393894b3062560f8, type: 2}
 --- !u!95 &5751294085068043966
 Animator:
   serializedVersion: 5

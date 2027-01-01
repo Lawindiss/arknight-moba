@@ -90,7 +90,7 @@ namespace AshLan
         {
             try
             {
-                using(var f=new BinaryReader(File.OpenRead(Path.Combine(Application.streamingAssetsPath,"SariaFortress.bytes"))))
+                using(var f=new BinaryReader(new MemoryStream(NorthAssets.ReadAsset("SariaFortress.bytes"),false)))
                 {
                     if(f.ReadUInt32()!=0x53415231 || f.ReadInt32()!=16 || f.ReadInt32()!=4)
                         throw new InvalidDataException();

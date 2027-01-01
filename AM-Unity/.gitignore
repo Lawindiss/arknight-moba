@@ -26,3 +26,6 @@ __pycache__/
 *.apk
 *.aab
 *.unitypackage
+# Host-specific public relay coordinates, packaged only in private builds
+/unity/Assets/Resources/AMRelay.txt
+/unity/Assets/Resources/AMRelay.txt.meta

@@ -279,7 +279,7 @@ namespace AshLan
             Moment("阵亡", replay.FirstDefeat);
             BattleLabel(new Rect(8, 34, edge - 14, 24),
                 $"C# 回放   {DuelTime(replay.Tick)} / {DuelTime(replay.Duration)}    {status}", battleKey, BattleWhite);
-            float target = GUI.HorizontalSlider(new Rect(10, 61, width - 20, 18), duelTarget, 0, replay.Duration);
+            float target = Timeline(new Rect(10, 61, width - 20, 18), duelTarget, replay.Duration);
             if (Mathf.Abs(target - duelTarget) > .5f) SeekDuelPlayback(Mathf.RoundToInt(target));
             var area = new Rect(0, 84, width, Mathf.Max(1, height - 84));
             TrainingViewport(area);

@@ -128,8 +128,8 @@ const north = fs.readFileSync(path.join(root,'game/patriot/patriot.js'),'utf8').
 const pcNorth = fs.readFileSync(path.join(root,'unity/Assets/Scripts/Battle/PatriotRules.cs'),'utf8')
     .match(/const string Source=@"((?:[^"]|"")*)";/)[1].replace(/""/g,'"').trim();
 assert.equal(north,pcNorth);
-vm.runInContext(north.replace('const beginPC=ashBeginLayer92;',
-    'globalThis.installNorthForTest=install;const beginPC=ashBeginLayer92;'), game);
+vm.runInContext(north.replace('const beginPC=ashBegin;',
+    'globalThis.installNorthForTest=install;const beginPC=ashBegin;'), game);
 function patriot() {
     const {m,p} = duel('patriot',52);
     game.installNorthForTest(m);
@@ -182,7 +182,7 @@ console.log('PATRIOT OK: mirrored rules, four distinct guards, timed cleanup, vi
     assert.equal(atlas.readUInt32BE(20),1024);
     assert.equal(art.length,64);
     assert.equal(new Set(art.map(a=>a.main)).size,64,'distinct silhouettes');
-    const catalog=fs.readFileSync(path.join(root,'unity/Assets/Scripts/Battle/BattleBuffs.cs'),'utf8');
+    const catalog=fs.readFileSync(path.join(root,'unity/Assets/Scripts/Battle/HUD/BattleBuffs.cs'),'utf8');
     const records=[...catalog.matchAll(/\{"(\w+)",\((\d+),"/g)];
     assert.equal(records.length,59);
     for (const [,id,cell] of records) assert.equal(art[Number(cell)].id,id,'status cell '+cell);

@@ -10,7 +10,7 @@ assert.deepEqual(config.harvester171, require('../../game/lan-config.json').harv
 
 // Check that the portable changelog is exactly what the player reads.
 const board = require('../balance/2.5.10.json');
-const archive = fs.readFileSync(path.resolve(__dirname,'../../unity/Assets/Scripts/Frontend/BalanceArchive258.cs'),'utf8');
+const archive = fs.readFileSync(path.resolve(__dirname,'../../unity/Assets/Scripts/Frontend/Notices/BalanceArchive.cs'),'utf8');
 const history = JSON.parse(archive.match(/string Payload = @"(.*)";/)[1].replaceAll('""','"'));
 assert.deepEqual(history.slice(-5).map(v=>v.version),['2.5.10','2.5.9','2.5.8','2.5.7','2.5.6']);
 const release = history.find(v=>v.version===board.version);
@@ -93,12 +93,11 @@ const roles = {
     costBig:[2.8,1.5], costLamb:[1.9,1.15], costVagrant:[1.7,1.25],
     costStar:[3.2,1.6], costStone:[6,1.45], costCleaner:[4.5,2.8]
 };
-const layer = JSON.parse(zlib.gunzipSync(resource('Sanctuary92/Map.bytes')));
 const round = Math.round;
 for (const kind of ['duel','5v5','duke']) {
     const five = kind==='5v5', duke = kind==='duke';
     const opts = {...normal,hero:'skadi',trial:duke,dukeTrial:duke};
-    if (five) game.ashBeginStandardSolo92({options:{...opts,map:'sanctuary-forest-185',grandSanctuary:true},layer});
+    if (five) game.ashBeginSolo87({...opts,map:'sanctuary-forest-185',grandSanctuary:true});
     else if (duke) game.ashBeginContract35({...opts,trialCode35:'CC35-D-000000000000'});
     else game.ashBeginSolo87(opts);
     const m = battle();
@@ -163,7 +162,6 @@ for (const kind of ['duel','5v5','duke']) {
         assert.equal(tower.cd>0,offset<=0);
     }
 }
-
 // A front tower still fully protects the crystal. Once the normal gate opens,
 // count actual lane units at the moment of impact, independently per building.
 assert.equal(config.structures154.noWaveReductionPct,85);

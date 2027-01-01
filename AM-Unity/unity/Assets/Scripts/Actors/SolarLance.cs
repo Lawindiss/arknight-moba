@@ -95,7 +95,7 @@ namespace AshLan
             bool Endpoints(Actor a,int col,out Vector3 guard,out Vector3 tip)
             {
                 var feet=a.root.transform.position;
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                 var rig=a.idle257;
                 if(rig!=null && rig.draw.enabled && rig.last>=0 && a.unit.nearlLight258)
                 {

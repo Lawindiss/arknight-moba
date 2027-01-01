@@ -172,8 +172,8 @@ namespace AshRules
                 return true;
             }
 
-            // Moving during a committed swing waits until launch + 60 ms. While
-            // queued but not yet swinging, only repeated held input may wait.
+            // Buffer the turn until release. After that the body can accept
+            // direction changes while its feet finish the contact frames.
             if (p.Alive && (p.Windup != null || time < p.ProtectedUntil ||
                 !ground && p.Chasing && time < p.BufferUntil && p.HeldInput.HasValue &&
                 DuelBody.Distance(x / Math.Max(1, length) - p.HeldInput.Value.X,
@@ -183,7 +183,7 @@ namespace AshRules
                 return true;
             }
             StopChase(p);
-            p.MoveLockedUntil = 0;
+            if (LegacyAttackMovement) p.MoveLockedUntil = 0;
             if (ground) p.Body.MoveTo(time, x, z);
             else p.Body.Move(time, x, z);
             return true;
@@ -202,7 +202,7 @@ namespace AshRules
         }
 
         // A stores the target on the swing, without starting a chase.
-        bool CursorAttack(string seatId, string targetId, bool resume)
+        bool CursorAttack(string seatId, string targetId, bool resume, bool refundLostTarget)
         {
             var p = Player(seatId);
             if (p == null || !p.Alive || p.Stun > 0 || p.Cast != null || p.Windup != null ||
@@ -215,7 +215,7 @@ namespace AshRules
             StopChase(p);
             p.Body.Stop(time);
             p.LaneTarget = unit;
-            TryWindup(p, true);
+            TryWindup(p, true, refundLostTarget);
             p.LaneTarget = null;
             if (walk) p.BufferedMove = (true, dest.Value.X, dest.Value.Z);
             return true;

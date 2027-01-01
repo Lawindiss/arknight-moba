@@ -22,6 +22,7 @@ namespace AshLan
                     else if(layout.Score.Contains(t.point))panelPress=layout.Score;
                     else if(!score && layout.Menu.Contains(t.point))panelPress=layout.Menu;
                     else if(!score && layout.Shop.Contains(t.point))panelPress=layout.Shop;
+                    else if(!score && layout.Attributes.Contains(t.point))panelPress=layout.Attributes;
                     else if(!score && layout.Reinforce.Contains(t.point))panelPress=layout.Reinforce;
                     else continue;
                     panelFinger=t.id;
@@ -32,6 +33,7 @@ namespace AshLan
                 if(t.phase!=TouchPhase.Ended || !panelPress.Contains(t.point))return false;
                 if(panelPress==layout.Expand || panelPress==layout.Score)SwitchPanel(BattlePanel.Score);
                 else if(!score && panelPress==layout.Shop)SwitchPanel(BattlePanel.Store);
+                else if(!score && panelPress==layout.Attributes)SwitchPanel(BattlePanel.Attributes);
                 else if(!score && panelPress==layout.Reinforce)SwitchPanel(BattlePanel.Tactics);
                 else if(!score && panelPress==layout.Menu)
                 {
@@ -129,6 +131,7 @@ namespace AshLan
             Glass(shop,BattleGold,8,1);
             BattleLabel(new Rect(shop.x,shop.y+3,shop.width,20),dockGold.Get((int)(me?.gold??0),""," G"),dockBadge,BattleGold);
             BattleLabel(new Rect(shop.x,shop.y+23,shop.width,19),"商店",dockBadge,Color.white);
+            DrawAttributesShortcut(layout.Attributes);
             DrawReinforcementButton(layout.Reinforce);
             var gear=layout.Menu;
             Glass(gear,DockInk,6);

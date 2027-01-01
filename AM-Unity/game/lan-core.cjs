@@ -4276,8 +4276,44 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
    m.players.some(p=>p.team!==w.team&&p.alive&&active(m,p,'sweep')&&near(p,w,15)&&clearSight(m.map,p,w,true));
  }
  P.visionSources=function(team){const out=O.visionSources.call(this,team);for(const w of this.wards160||[])if(w.team===team&&!w.dead&&w.end>this.t&&!wardSuppressed(this,w))out.push({x:w.x,z:w.z,r:w.r,detectR:w.kind==='controlWard'?w.r:0});for(const p of this.players)if(p.team===team&&p.alive){const fx=this.items160(p).fx;if(active(this,p,'sweep')||fx.umbral)out.push({x:p.x,z:p.z,r:15,detectR:active(this,p,'sweep')?15:8});}return out;};
+ // Read the resolved actor after equipment, skills and level modifiers. Never run
+ // stats(), issue a combat command or put a sheet on the roster/spectator view.
+ function operatorAttributes(m,p,s,row){
+  const v=p.itemStats160||{},fx=m.items160(p).fx,b=p.buffs||{};
+  const slowResist=cl(fx.slowResist||0,0,1);
+  const slow=Math.max(p.slow>0?(p.slowPct23??.4):0,p.gladiiaSlow171?.rate||0,
+   p.vivianaRSlows196?m.vivianaSlowRate196(p):0,p.talulahSlows202?m.talulahSlowRate202(p):0);
+  const hex=p.hexSlow206?.until>m.t?p.hexSlow206.rate:0;
+  const modifier=(1-cl(slow,0,1)*(1-slowResist))*(hex>slow?(1-hex)/Math.max(.05,1-slow):1);
+  const move=p.speed*(b.haste?1.4:1)*(b.sprint23?1.15:1)*modifier;
+  const reduction=SYSTEMS.reduction(b.guard?.t>0?.30:0,p.scales)+(row.silenceAura1512?.reduction||0)+
+   (m.nearlReduction167?.(p)||0);
+  // Continuous recovery only. Exclude the fountain, on-hit healing and one-off skills.
+  const inStasis=s.stasis>m.t,healPower=m.itemHealPower160(p);
+  const equipment=(v.hpRegen||0)*p.maxHp*.001+(active(m,p,'potion')?s.buff.potion.heal:0)+
+   (active(m,p,'hurtRegen')?s.buff.hurtRegen.n:0)+(active(m,p,'protoplasm')?s.buff.protoplasm.heal:0)+
+   (fx.warmog&&bonusHP(m,p)>=2000&&m.t-(p.lastHit??-99)>=8?p.maxHp*.05:0);
+  const lee=p.hero==='lee'&&!p.trioState209?.inCombat&&m.t>=(p.trioState209?.combat??3)?p.maxHp*.015:0;
+  const passive=b.teamBoss101?.key==='sami'?p.maxHp*.015:0;
+  const health=passive+((inStasis?0:equipment)+lee*(1+healPower))*(1+(fx.spirit||0))*(s.grievous>m.t?.6:1);
+  const mana=(v.mpRegen||0)*2+(fx.doranRing?1:0)+(active(m,p,'artsElixir')?3:0);
+  const regen=p.hero==='duke234'?(p.court234?.body?.saved||p).maxMp*m.c.heroes.duke234.bloodRegenRatio:
+   p.maxMp>0?(m.base149k(p).mpRegen??9)*(b.blue?2:1)+(inStasis?0:mana):0;
+  // Omit zero bonuses on the wire. The receiving value fields default to 0.
+  return {
+   Available:true,Attack:p.ad,Arts:p.ap||undefined,Armor:p.armor,Resistance:p.mr,AttacksPerSecond:p.as,
+   Haste:p.haste||undefined,Crit:p.critChance||undefined,CritPower:p.critDamage||2,Move:move,
+   ArmorFlat:v.lethality||undefined,ArmorRatio:v.armorPen||undefined,ArtsFlat:v.magicPen||undefined,
+   ArtsRatio:v.magicPenPct||undefined,LifeSteal:v.lifesteal||undefined,Omni:v.omni||undefined,
+   HealPower:healPower||undefined,Tenacity:cl(v.tenacity||0,0,.6)||undefined,SlowResist:slowResist||undefined,
+   HealthRegen:health||undefined,ResourceRegen:regen||undefined,
+   GeneralBonus:SYSTEMS.scaleValues(p.scales).damage||undefined,GeneralReduction:Math.min(.65,reduction)||undefined
+  };
+ }
  P.snapshot=function(team){const out=O.snapshot.call(this,team);for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(!p)continue;const s=state(p);
   if(p.alive&&(!team||p.team===team))row.statusBuffs=friendlyStatuses(this,p,s);
+  if(team&&team===p.team&&!p.bot&&!out.winner&&row.kind==='hero'&&!row.trainingDummy176&&row.visible!==false)
+   row.Attributes=operatorAttributes(this,p,s,row);
   row.ap=p.ap||0;row.equipment160={cooldowns:Object.fromEntries([...p.items,s.trinket||null].map(id=>[id,Math.max(0,(s.cd[id]||0)-this.t)])),trinket:this.c.balanceP0?trinket(s):s.trinket||null,
     visionKit:this.c.balanceP0&&p.team===team?{
      trinket:trinket(s),trinketCd:Math.max(0,(s.cd.trinket||0)-this.t),

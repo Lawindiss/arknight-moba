@@ -102,7 +102,9 @@ namespace AshLan
                     Math.Abs(localView.time-soloInitialTime)<1e-7 && (orderResults.Count==0 || shopSync) &&
                     Array.FindAll(localView.roster,u=>u.team=="A").Length==5 &&
                     Array.FindAll(localView.roster,u=>u.team=="E").Length==5 &&
-                    Array.Exists(localView.units,u=>u.id==LocalId && u.team==side && u.hero==options.hero),
+                    Array.Exists(localView.units,u=>u.id==LocalId && u.team==side && u.hero==options.hero &&
+                        u.Attributes.Available && u.Attributes.Attack>0 && u.Attributes.AttacksPerSecond>0) &&
+                    !Array.Exists(localView.units,u=>u.team!=side && u.Attributes.Available),
                     "Invalid first interactive snapshot");
                 var size=arenaCamera.orthographicSize;
                 yield return null;

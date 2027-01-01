@@ -45,9 +45,9 @@ namespace AshLan
             if(hasReinforcements)
             {
                 var shop=Shop;
-                // With the map enlarged, keep both buttons against its right edge.
+                // Keep the shop and attribute shortcut together in either map size.
                 Reinforce=shop.y<mini.yMax ? new Rect(shop.x,shop.yMax+5,76,shop.height)
-                    : new Rect(shop.xMax+5,shop.y,76,shop.height);
+                    : new Rect(Attributes.xMax+5,shop.y,76,shop.height);
             }
         }
 
@@ -80,12 +80,13 @@ namespace AshLan
         public Rect Utility(int slot)=>Place(11+slot,Centered(arc+new Vector2(-293+49*slot,69)*scale,41*scale));
         public Rect Shop=>Mini.yMax+78<shopLimit
             ?new Rect(Mini.x,Mini.yMax+21,62,46):new Rect(Zoom.x,Follow.yMax+6,62,46);
+        public Rect Attributes=>new Rect(Shop.xMax+5,Shop.y,48,Shop.height);
         public Rect Menu=>new Rect(Safe.xMax-56,Safe.y+6,50,36);
         public static Rect SignalButton(Rect safe)=>new Rect(safe.xMax-54,safe.y+52,46,46);
         public Rect Signal=>SignalButton(Safe);
         public Rect Expand=>new Rect(Menu.x-68,Menu.y,62,36);
         public Rect Score=>new Rect(Safe.center.x-80,Menu.y,160,33);
-        public bool PanelButton(Vector2 p)=>Shop.Contains(p) || Reinforce.Contains(p) || Menu.Contains(p) ||
+        public bool PanelButton(Vector2 p)=>Shop.Contains(p) || Attributes.Contains(p) || Reinforce.Contains(p) || Menu.Contains(p) ||
             Expand.Contains(p) || Score.Contains(p);
 
         // Give the thumb a little room outside the painted rim. Never take a

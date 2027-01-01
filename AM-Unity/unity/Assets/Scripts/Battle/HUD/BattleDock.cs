@@ -528,7 +528,7 @@ namespace AshLan
             if(!TouchInterface && new Rect(x,y,161,DockHeight).Contains(Event.current.mousePosition))
             {
                 string keys=FourSkills(me?.hero)?(MouseScheme?"Q/W/E/R":"Q/空格/E/R"):(MouseScheme?"Q/W/E":"Q/E/R");
-                hint=(MouseScheme?"右键移动    左键普攻    A 索敌    ":"WASD 或右键移动    左键普攻    ")+keys+(CastOnRelease?" 松键施放":" 瞄准    左键确认")+"    Ctrl + 技能键升级";
+                hint=(MouseScheme?"右键移动    左键普攻    A 索敌    ":"WASD 或右键移动    左键普攻    ")+keys+(CastOnRelease?" 松键施放":" 瞄准    左键确认")+"    Ctrl 查看属性    Ctrl + 技能键升级";
             }
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             nearlHintTop258=dock.y;

@@ -35,7 +35,7 @@ namespace AshLan
             }
             var live=new MobileBattleLayout(safe,MobileBattleLayout.BattleAnchor(safe),mini,true);
             var buttons=new[]{live.Summon(0),live.Summon(1),live.Utility(0),live.Utility(1),live.Shop,
-                live.Score,live.Menu,live.Expand,live.Pad,live.Attack,live.LastHit,live.Tower,live.Skill(0),live.Skill(1),live.Skill(2),live.Skill(3),live.Signal,live.Reinforce};
+                live.Score,live.Menu,live.Expand,live.Pad,live.Attack,live.LastHit,live.Tower,live.Skill(0),live.Skill(1),live.Skill(2),live.Skill(3),live.Signal,live.Reinforce,live.Attributes};
             for(int i=0;i<buttons.Length;i++)
             {
                 Check(safe.Contains(buttons[i].min) && safe.Contains(buttons[i].max),"button inset "+i);
@@ -157,6 +157,11 @@ namespace AshLan
         public static string VerifyGestures()
         {
             VerifyExitGestures();
+            var ctrl=new AttributeShortcut();
+            Check(!ctrl.Read(true,true,false,false) && ctrl.Read(false,false,true,false),"tap Ctrl to inspect");
+            Check(!ctrl.Read(true,true,false,true) && !ctrl.Read(false,false,true,false),"simultaneous skill upgrade");
+            Check(!ctrl.Read(true,true,false,false) && !ctrl.Read(false,true,false,true) && !ctrl.Read(false,false,true,false),"Ctrl chord");
+            Check(!ctrl.Read(true,true,false,false) && !ctrl.Read(false,false,false,false) && !ctrl.Read(false,false,true,false),"lost key release");
             Landscape(800,480,new Rect(0,0,800,480));
             Landscape(1920,1080,new Rect(0,0,1830,1080));
             Landscape(2048,1536,new Rect(0,36,2048,1500));
@@ -864,7 +869,7 @@ namespace AshLan
                 fight.cost=new TeamCost{A=49,E=500};
                 layout=client.TouchLayout(area);
                 Check(layout.Reinforce.width>0 && layout.PanelButton(layout.Reinforce.center),"reinforcement hit area");
-                foreach(var hud in new[]{layout.Expand,layout.Menu,layout.Shop,layout.Score,layout.Reinforce})
+                foreach(var hud in new[]{layout.Expand,layout.Menu,layout.Shop,layout.Attributes,layout.Score,layout.Reinforce})
                     Tap(8,hud.center);
                 Check(client.pendingOrders.Count==0,"HUD taps leaked into movement");
                 void PanelTap(Vector2 point)
@@ -880,6 +885,10 @@ namespace AshLan
                 Check(client.score,"expand scoreboard while steering");
                 PanelTap(layout.Score.center);
                 Check(!client.score,"dismiss via score");
+                PanelTap(layout.Attributes.center);
+                Check(client.attributesOpen && !client.store && !client.tactics && client.pendingOrders.Count==0,"attribute panel while steering");
+                client.SwitchPanel(BattlePanel.None);
+                Frame();
                 PanelTap(layout.Shop.center);
                 Check(client.store,"shop while steering");
                 client.SwitchPanel(BattlePanel.None);
@@ -913,6 +922,8 @@ namespace AshLan
                 Tap(1,layout.Zoom.center);
                 Check(client.largeMini && client.BattleMini(area).width>layout.Mini.width,"enlarge map");
                 var enlarged=client.TouchLayout(area);
+                Check(enlarged.Safe.Contains(enlarged.Attributes.max) && !enlarged.Attributes.Overlaps(enlarged.Mini) &&
+                    !enlarged.Attributes.Overlaps(enlarged.Shop) && !enlarged.Attributes.Overlaps(enlarged.Reinforce),"attribute shortcut by enlarged map");
                 Check(enlarged.Safe.Contains(enlarged.Reinforce.max) && !enlarged.Reinforce.Overlaps(enlarged.Mini) &&
                     !enlarged.Reinforce.Overlaps(enlarged.Shop) && !enlarged.Reinforce.Overlaps(enlarged.Pad),
                     "reinforcement shortcut overlapped enlarged map controls");

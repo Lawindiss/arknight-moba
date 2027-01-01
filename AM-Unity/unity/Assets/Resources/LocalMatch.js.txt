@@ -594,6 +594,10 @@ function ashPresentationRows(rows,visible,side) {
             if(result===rows)result=rows.slice();
             u=result[i]={...u,autoShop:undefined,autoEquip171:undefined,customBuild171:undefined,customBuildHero171:undefined};
         }
+        if(u?.Attributes && (!visible || (side && side!==u.team) || u.visible===false)) {
+            if(result===rows)result=rows.slice();
+            u=result[i]={...u,Attributes:undefined};
+        }
         if(u && (u.beacon1512 || u.beaconIncoming1512)) {
             if(result===rows)result=rows.slice();
             const friendly=!!(visible && side && u.team===side && u.kind==='hero' && u.visible!==false);
@@ -850,6 +854,7 @@ function ashLocalUnit(u,units,side,now) {
         }
     }
     if(teamShop && u.kind==='hero' && u.visible!==false) {
+        if(u.Attributes)row.Attributes=u.Attributes;
         if(u.healCd>0)row.healCd=u.healCd;
       // Keep the numbers in sync with the skill implementation, including the 20-stack upgrade.
       const actor=battle?.players?.find(p=>p.id===u.id);

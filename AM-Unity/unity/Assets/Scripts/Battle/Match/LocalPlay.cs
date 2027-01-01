@@ -64,7 +64,7 @@ namespace AshLan
         bool store,tactics,score;
         const string ShopSearchControl="battle-shop-search";
         bool storeTextFocused,releasePanelFocus;
-        enum BattlePanel { None, Store, Score, Tactics, Network, Menu }
+        enum BattlePanel { None, Store, Score, Tactics, Network, Menu, Attributes }
 
         void SwitchPanel(BattlePanel panel)
         {
@@ -74,7 +74,11 @@ namespace AshLan
             if(TouchInterface){EndTouchPan();mobileTouches.Reset(Input.touchCount>0);ResetTouchAttack();}
             if(dockMenu && buttonDraft!=null)EndButtonEdit();
             dockMenu=panel==BattlePanel.Menu && !dockMenu;
-            if(dockMenu)
+            attributesOpen=panel==BattlePanel.Attributes && !attributesOpen;
+            attributeShortcut=default;
+            nextStatSample=0;
+            attributePress=default;
+            if(dockMenu || attributesOpen)
             {
                 aiming=null;
                 DismissDesktopAim(Time.frameCount);
@@ -109,7 +113,7 @@ namespace AshLan
             if(practiceUi27?.editing==true){releasePanelFocus=true;practiceUi27.editing=false;}
 #endif
             if(tactics)tacticsScroll=Vector2.zero;
-            if(store || score || tactics || MonitorOpen){aiming=null;emoteOpen=false;}
+            if(store || score || tactics || attributesOpen || MonitorOpen){aiming=null;emoteOpen=false;}
             if(storeTextFocused)releasePanelFocus=true;
             storeTextFocused=false;
         }
@@ -583,6 +587,8 @@ namespace AshLan
         {
             if(!focused)
             {
+                attributeShortcut=default;
+                attributePress=default;
                 if(FistHeld)EndFist(false);
                 exitPress=default;
                 battlefield?.CancelMapPing();
@@ -757,7 +763,7 @@ namespace AshLan
             }
 #endif
             if(emoteOpen && Input.GetKeyDown(KeyCode.Escape)){emoteOpen=false;return;}
-            if(!dockMenu && !MonitorOpen && ReadHexKeys())
+            if(!dockMenu && !MonitorOpen && !attributesOpen && ReadHexKeys())
             {
                 CancelPointerDrag();
                 ResetCursorAttack();
@@ -769,11 +775,11 @@ namespace AshLan
             bool escape=Input.GetKeyDown(KeyCode.Escape);
             ReadPanelKeys(escape,Input.GetKeyDown(KeyCode.Tab),
                 Input.GetKeyDown(MouseScheme ? KeyCode.P : KeyCode.B));
-            bool panelTap=false;
-            if(Application.isMobilePlatform && !store && !tactics && !dockMenu && !MonitorOpen && !cancelMovement && !mobileGate.Blocked && !escape)
+            bool panelTap=ReadAttributesInput(escape);
+            if(Application.isMobilePlatform && !attributesOpen && !panelTap && !store && !tactics && !dockMenu && !MonitorOpen && !cancelMovement && !mobileGate.Blocked && !escape)
                 panelTap=ReadBattleTouches();
             else panelFinger=-1;
-            bool blocked=store || tactics || score || dockMenu || MonitorOpen || cancelMovement || mobileGate.Blocked || panelTap ||
+            bool blocked=store || tactics || score || dockMenu || attributesOpen || MonitorOpen || cancelMovement || mobileGate.Blocked || panelTap ||
                 (Application.isMobilePlatform && escape);
             UpdatePetTap(blocked || escape);
             ReadBattleCamera(blocked || escape);
@@ -1456,6 +1462,11 @@ namespace AshLan
             var hero=ActiveOperator(me);
             bool finished=!string.IsNullOrEmpty(localView.winner);
             PrepareBattleStyles();
+            if(attributesOpen && !finished)
+            {
+                DrawAttributes(new Rect(0,0,width,height),me,hero);
+                return;
+            }
             if(dockMenu && !finished)
             {
                 DrawBattleMenu(new Rect(0,0,width,height),me,hero);

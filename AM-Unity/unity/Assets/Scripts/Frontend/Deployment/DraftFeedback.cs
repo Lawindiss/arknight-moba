@@ -69,6 +69,7 @@ namespace AshLan
         {
             // Outside BP, avoid even a Unity native property read on each combat frame.
             if(draftView==null && heardDraft.id==null && !draftCuePlaying)return;
+            if(draftView!=null)media?.FadeInDraftMusic();
             var prior=heardDraft;
             if(!DraftAudible)
             {
@@ -101,7 +102,8 @@ namespace AshLan
             if(!DraftAudible)return;
             bool first=prior.id!=now.id,turn=prior.phase!=now.phase || prior.turnIndex!=now.turnIndex;
             string cue=null;
-            if(first)cue="intro";
+            // Let the music open BP on its own. Announce subsequent turns normally.
+            if(first)StopDraftCue();
             else if(now.phase=="confirm" && (prior.phase!="confirm" || (!prior.ready && now.ready)))cue="lock";
             else if(prior.phase=="ban" && now.phase=="pick")cue="banComplete";
             else if(now.allyBan>prior.allyBan)cue="allyBan";
@@ -110,7 +112,7 @@ namespace AshLan
             else if(now.enemyPick>prior.enemyPick)cue="enemyPick";
             else if(now.seconds!=prior.seconds && now.seconds>0 && now.seconds<=5)cue="tick";
             if(cue!=null)PlayDraftCue(cue);
-            if(first || turn)
+            if(!first && turn)
             {
                 draftTurnRevision=draftView.revision;
                 draftTurnDue=DraftTurnMine && (now.phase=="ban" || now.phase=="pick") ? Time.unscaledTime+.65f : 0;

@@ -230,6 +230,7 @@ namespace AshLan
 
         AudioSource draftMusic;
         const float DraftMusicGain=.3f;
+        float draftMusicFade;
 
         internal void SetDraftMusic(bool play)
         {
@@ -246,8 +247,19 @@ namespace AshLan
                 draftMusic.spatialBlend=0;
                 draftMusic.clip=Resources.Load<AudioClip>("Audio/Radiant");
             }
-            draftMusic.volume=DraftMusicGain*selectionGain;
-            if(draftMusic.clip!=null)draftMusic.Play();
+            if(!draftMusic.clip)return;
+            // Give the streaming decoder a head start before the first audio buffer.
+            draftMusicFade=0;
+            draftMusic.volume=0;
+            draftMusic.PlayScheduled(AudioSettings.dspTime+.2);
+        }
+
+        internal void FadeInDraftMusic()
+        {
+            if(draftMusicFade>=1 || !draftMusic || !draftMusic.isPlaying)return;
+            // Follow actual playback so a slow first load cannot skip the fade.
+            draftMusicFade=Mathf.SmoothStep(0,1,draftMusic.timeSamples/(float)draftMusic.clip.frequency);
+            draftMusic.volume=DraftMusicGain*selectionGain*draftMusicFade;
         }
 
         AudioSource selection;
@@ -256,7 +268,7 @@ namespace AshLan
         public void SetMix(float combat,float prompts)
         {
             selectionGain=prompts;
-            if(draftMusic!=null)draftMusic.volume=DraftMusicGain*selectionGain;
+            if(draftMusic!=null)draftMusic.volume=DraftMusicGain*selectionGain*draftMusicFade;
             if(selection!=null)selection.volume=.75f*selectionGain;
             SetBattleLevel(combat);
         }

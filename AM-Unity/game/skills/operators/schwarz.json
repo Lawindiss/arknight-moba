@@ -1,0 +1,297 @@
+{
+  "ownerId": "schwarz",
+  "behaviors": [
+    "Schwarz"
+  ],
+  "shared": {
+    "mechanics149m": {
+      "armorPen": [
+        0.1,
+        0.2
+      ],
+      "talentPeriod": 6,
+      "talentBonusAd": 0.35,
+      "respawnMultiplier": 0.8,
+      "auraAd": 0.04,
+      "auraRange": 28,
+      "auraHeroes": [
+        "schwarz",
+        "wisdel",
+        "typhon",
+        "exusiai",
+        "cqbw"
+      ],
+      "basicMinimumFlight": 0.08,
+      "basicSpeed": 55
+    }
+  },
+  "skills": [
+    {
+      "skillId": "schwarzBolt",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "贯甲弩矢",
+      "kind": "line",
+      "desc": "向前方发射穿透弩箭，距离 20、宽度 {{modules.targeting.width}}；每个非建筑敌人受到一次 {{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}} 攻击力的物理伤害。R 期间消耗 1 发共用弹药，射程改为 23/25/27，Q 主体伤害乘 R 射击倍率，可对首个有效目标附加一次强化箭与末弹伤害。Q 发射即扣弹，打空也扣。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "targeting": {
+          "castRange": 20,
+          "width": 2,
+          "speed": 65,
+          "shape": "line",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            75,
+            110,
+            145,
+            180,
+            215
+          ],
+          "attackDamageRatio": 1.25
+        },
+        "timing": {
+          "cooldowns": [
+            9,
+            8.5,
+            8,
+            7.5,
+            7
+          ]
+        },
+        "display": {
+          "anim": "Attack_Loop",
+          "color": "#b76746"
+        },
+        "cost": {
+          "manaCost": 40
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149m",
+        "part": "q",
+        "values": {
+          "hitPadding": 1
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "speed": "targeting.speed",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "schwarzReposition",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "战术换位",
+      "kind": "dash",
+      "desc": "快速位移最多 5，遇墙停下，获得 0.25 秒不可选中；阻止新指向攻击，不免疫已飞出的投掷物、持续伤害及范围伤害，不清除防御塔仇恨。随后 4 秒内下一次有效普攻使目标减速 40/45/50/55/60%，持续 1.25 秒；自身移速提高 15/17.5/20/22.5/25%，持续 2 秒。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
+      "aggro170": "self",
+      "modules": {
+        "control": {
+          "slowRatio": [
+            0.4,
+            0.45,
+            0.5,
+            0.55,
+            0.6
+          ]
+        },
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ]
+        },
+        "display": {
+          "anim": "Attack_End",
+          "color": "#e8bd76"
+        },
+        "cost": {
+          "manaCost": 50
+        },
+        "targeting": {
+          "castRange": 5,
+          "width": 2,
+          "shape": "line",
+          "self": false
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149m",
+        "part": "e",
+        "values": {
+          "dash": 5,
+          "untargetable": 0.25,
+          "empowerDuration": 4,
+          "slowDuration": 1.25,
+          "moveBonus": [
+            0.15,
+            0.175,
+            0.2,
+            0.225,
+            0.25
+          ],
+          "moveDuration": 2
+        },
+        "links": {
+          "cd": "cd.0",
+          "cooldowns": "cd"
+        },
+        "bind": {
+          "slow": "control.slowRatio",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "schwarzFinalTactics",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "战术的终结",
+      "kind": "buff",
+      "desc": "进入最长 12 秒瞄准姿态，装填 6 发共用弹药；移速降低 35%，射程提高至 23/25/27，普攻造成 160/180/200% 攻击力物理伤害，攻击间隔不低于 1.05 秒。强化箭间隔缩短为 2/1.75/1.5 秒，额外伤害提高为 70/85/100% 攻击力（与主体相加，不再次乘 R 倍率）。对星熊、赛雷娅、泥岩的主体与强化箭伤害提高 15/20/25%。最终实弹额外造成目标已损生命的 12/15/18% 物理伤害，普通野怪最多 200、首领最多 400，建筑不触发；Q 末弹只对首个有效目标触发。普攻实际发射才扣弹；Q 发射即扣。再次按 R 可提前结束；冷却 {{modules.timing.cooldowns}} 秒，结束起算；法力 {{modules.cost.manaCost}}。炎国字汇可返还 2 发，本次总计 8 发，只有第 8 发为末弹。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "duration": 12,
+          "cooldowns": [
+            60,
+            52,
+            44
+          ]
+        },
+        "display": {
+          "anim": "Skill_Begin",
+          "color": "#d74e3d"
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149m",
+        "part": "r",
+        "values": {
+          "ammo": 6,
+          "range": [
+            23,
+            25,
+            27
+          ],
+          "movePenalty": 0.35,
+          "shotAd": [
+            1.6,
+            1.8,
+            2
+          ],
+          "minimumAttackInterval": 1.05,
+          "talentPeriod": [
+            2,
+            1.75,
+            1.5
+          ],
+          "talentBonusAd": [
+            0.7,
+            0.85,
+            1
+          ],
+          "heavyBonus": [
+            0.15,
+            0.2,
+            0.25
+          ],
+          "heavyTargets": [
+            "hsguma",
+            "saria",
+            "mudrock"
+          ],
+          "lastShotMissingHp": [
+            0.12,
+            0.15,
+            0.18
+          ],
+          "regularMonsterCap": 200,
+          "largeMonsterCap": 400
+        },
+        "links": {
+          "cd": "cd.0"
+        },
+        "bind": {
+          "duration": "timing.duration",
+          "cd": "timing.cooldowns"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "schwarzTalentSchwarzArrow149m",
+      "id": "schwarzArrow149m",
+      "name": "破甲箭头",
+      "innate": true,
+      "on": true,
+      "desc": "1 级自动生效。所有物理伤害忽略目标 {{owner.mechanics149m.armorPen.0|percent}}～{{owner.mechanics149m.armorPen.1|percent}} 护甲，随等级线性成长，与装备百分比穿甲乘法叠加。每 {{owner.mechanics149m.talentPeriod}} 秒下一次有效普攻额外造成 {{owner.mechanics149m.talentBonusAd|percent}} 攻击力物理伤害；初次部署即就绪，空挥或未命中不消耗。R 期间 Q 也可消耗强化箭，强化伤害只附加于最先有效命中的一个目标。",
+      "modules": {
+        "references": [
+          "mechanics149m.armorPen",
+          "mechanics149m.talentPeriod",
+          "mechanics149m.talentBonusAd"
+        ]
+      }
+    },
+    {
+      "talentId": "schwarzTalentSchwarzCrossfire149m",
+      "id": "schwarzCrossfire149m",
+      "name": "交叉火力",
+      "innate": true,
+      "on": true,
+      "desc": "1 级自动生效。阵亡等待时间按正常时间乘 {{owner.mechanics149m.respawnMultiplier|percent}}，向上取整。黑存活时，{{owner.mechanics149m.auraRange}} 范围内友方黑、维什戴尔、提丰、新约能天使、弦惊攻击力提高 {{owner.mechanics149m.auraAd|percent}}，包含自身；同名光环不叠加，不循环放大。",
+      "modules": {
+        "references": [
+          "mechanics149m.respawnMultiplier",
+          "mechanics149m.auraAd",
+          "mechanics149m.auraRange",
+          "mechanics149m.auraHeroes"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "schwarzTalentSchwarzArrow149m",
+      "suffix": "\n1 级自动生效。阵亡等待时间按正常时间乘 80%，向上取整。黑存活时，28 范围内友方黑、维什戴尔、提丰、新约能天使、弦惊攻击力提高 4%，包含自身；同名光环不叠加，不循环放大。"
+    },
+    {
+      "skillId": "schwarzBolt"
+    },
+    {
+      "skillId": "schwarzReposition"
+    },
+    {
+      "skillId": "schwarzFinalTactics"
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+{
+  "ownerId": "logos",
+  "behaviors": [
+    "Logos",
+    "ProjectileFields",
+    "LegacyAttacks"
+  ],
+  "shared": {
+    "mechanics195": {
+      "version": 195,
+      "passive": {
+        "manaStep": 40,
+        "layersPerStep": 5,
+        "layersPerEvolution": 100,
+        "maximumEvolutions": 3,
+        "completeAPBonus": 0.15,
+        "penetrationByPassiveRank": [
+          0.02,
+          0.03,
+          0.04,
+          0.05,
+          0.06
+        ],
+        "penetrationPerMaxMana": 0.00001,
+        "penetrationCap": 0.25
+      },
+      "decay": {
+        "maximumStacks": 5,
+        "duration": 4,
+        "mrPerStack": [
+          2,
+          2.5,
+          3,
+          3.5,
+          4
+        ],
+        "burstMaxHPRatio": [
+          0.02,
+          0.0225,
+          0.025,
+          0.0275,
+          0.03
+        ],
+        "targetCooldown": 1,
+        "monsterCapBase": [
+          100,
+          125,
+          150,
+          175,
+          200
+        ],
+        "monsterCapAP": 0.4
+      },
+      "policy": {
+        "qAndRStopOrdinaryAttacks": true,
+        "eAndRMutuallyExclusive": true,
+        "qAndEMutuallyEnhanceNextCast": true,
+        "nextCastTokensExpireOnDeath": true,
+        "evolutionPersistsOnDeath": true,
+        "upgradeButtonPrecedesEvolution": true,
+        "evolutionIntent": "evolveLogos195",
+        "evolutionRequiresLearnedSkill": true,
+        "noAutomaticHumanEvolution": true,
+        "decayDoesNotRecursivelyTrigger": true,
+        "projectileClearOnlyEnemyFlyingProjectiles": true
+      }
+    },
+    "basicProjectile": {
+      "minFlightTime": 0.15,
+      "projectileSpeed": 65
+    }
+  },
+  "skills": [
+    {
+      "skillId": "logosDemise",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "殁亡",
+      "kind": "logosQ195",
+      "desc": "殁亡：开关型技能，开启后持续生效并停止普攻，再次施放关闭，每秒发射3道咒言，优先最近不同敌人且干员优先，射程18。每道造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，命中后处决生命低于20%的小兵。每秒{{modules.cost.manaCost}}法力，结束后冷却1秒。强化后每秒4道，命中减速20%持续0.5秒。演化后所有技能命中叠加凋亡：每层减2/2.5/3/3.5/4法抗，持续4秒，最多5层；5层引爆2/2.25/2.5/2.75/3%目标最大生命真实伤害，每目标1秒冷却。野怪改为法术伤害，封顶100/125/150/175/200+40%法强。",
+      "aggro170": "area",
+      "toggle": true,
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "damage": {
+          "baseDamage": [
+            20,
+            25,
+            30,
+            35,
+            40
+          ],
+          "abilityPowerRatio": 0.12
+        },
+        "cost": {
+          "manaCost": 20
+        },
+        "display": {
+          "color": "#8ab4ff",
+          "animEnd": 0.6,
+          "animScale": 1.4,
+          "displayName195": "殁亡",
+          "nativeAnimation195": "Skill_1_Begin"
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "projectile": {
+          "minFlightTime": 0.08,
+          "projectileSpeed": 65
+        }
+      },
+      "mechanism": {
+        "table": "mechanics195",
+        "part": "q",
+        "values": {
+          "duration": null,
+          "manaPerSecond": 20,
+          "range": 18,
+          "boltsPerSecond": 3,
+          "enhancedBoltsPerSecond": 4,
+          "minionExecuteRatio": 0.2,
+          "enhancedSlow": 0.2,
+          "slowDuration": 0.5,
+          "toggle": true
+        },
+        "links": {
+          "cd": "cd.0",
+          "duration": "duration"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "base": "damage.baseDamage",
+          "ap": "damage.abilityPowerRatio"
+        }
+      }
+    },
+    {
+      "skillId": "logosSynecdoche",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "提喻",
+      "kind": "logosE195",
+      "desc": "提喻：锁定22范围内可见敌方干员，持续{{modules.timing.duration}}秒，自身移速降低20%；每{{modules.timing.interval}}秒造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，目标离开24范围或失去可选状态时结束，不自动换目标。参与击杀该目标时提前结束并返还剩余持续时间等量冷却。强化每秒额外吸取目标2%最大生命，按法术伤害结算，回复实际造成的生命伤害。演化期间自身法抗提高40/45/50/55/65%，命中减速15%持续0.5秒。与R互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
+      "aggro170": "targetedChannel",
+      "modules": {
+        "timing": {
+          "duration": 6,
+          "interval": 0.5,
+          "cooldowns": [
+            15,
+            14.5,
+            14,
+            13.5,
+            12.5
+          ]
+        },
+        "cost": {
+          "manaCost": 60
+        },
+        "targeting": {
+          "castRange": 22,
+          "shape": "circle",
+          "self": false,
+          "aoe": 0.1,
+          "radius": 1
+        },
+        "damage": {
+          "baseDamage": [
+            20,
+            25,
+            30,
+            35,
+            40
+          ],
+          "abilityPowerRatio": 0.15
+        },
+        "display": {
+          "color": "#c89bff",
+          "animEnd": 0.6,
+          "animScale": 1.4,
+          "displayName195": "提喻",
+          "nativeAnimation195": "Skill_2_Begin"
+        },
+        "special": {
+          "assistWindow": 10
+        }
+      },
+      "mechanism": {
+        "table": "mechanics195",
+        "part": "e",
+        "values": {
+          "breakRange": 24,
+          "selfMoveMultiplier": 0.8,
+          "evolvedMRBonus": [
+            0.4,
+            0.45,
+            0.5,
+            0.55,
+            0.65
+          ],
+          "evolvedSlow": 0.15,
+          "slowDuration": 0.5,
+          "enhancedDrainMaxHPRatioPerSecond": 0.02
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "mana": "mana",
+          "duration": "duration"
+        },
+        "bind": {
+          "duration": "timing.duration",
+          "mana": "cost.manaCost",
+          "range": "targeting.castRange",
+          "interval": "timing.interval",
+          "base": "damage.baseDamage",
+          "ap": "damage.abilityPowerRatio",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "logosDelayedHorizon",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "延异视阈",
+      "kind": "logosR195",
+      "desc": "延异视阈：在自身前方展开半径18、240度扇形咒言力场，朝向以施放方向固定，跟随自身，持续{{modules.timing.duration}}秒并停止普攻。每{{modules.timing.interval}}秒优先最近至多3/3/4名可见敌方干员，各造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害。范围内敌方飞行道具速度降低80%，结束时清除范围内敌方飞行道具；友方飞弹、近战前摇、持续光束、已落地陷阱不受影响。演化后命中处决生命低于10%最大生命的干员。与E互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "duration": 6,
+          "interval": 0.6,
+          "cooldowns": [
+            75,
+            70,
+            65
+          ]
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": 18,
+          "shape": "cone",
+          "angleDegrees": 240,
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            85,
+            90,
+            100
+          ],
+          "abilityPowerRatio": 0.25
+        },
+        "display": {
+          "color": "#6f7bff",
+          "animEnd": 0.6,
+          "animScale": 1.4,
+          "displayName195": "延异视阈",
+          "nativeAnimation195": "Skill_3_Begin"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics195",
+        "part": "r",
+        "values": {
+          "angleDegrees": 240,
+          "maximumTargets": [
+            3,
+            3,
+            4
+          ],
+          "projectileSpeedMultiplier": 0.2,
+          "evolvedExecuteRatio": 0.1
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "mana": "mana",
+          "duration": "duration"
+        },
+        "bind": {
+          "duration": "timing.duration",
+          "mana": "cost.manaCost",
+          "range": "targeting.castRange",
+          "interval": "timing.interval",
+          "base": "damage.baseDamage",
+          "ap": "damage.abilityPowerRatio",
+          "cd": "timing.cooldowns"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "logosTalentLgEvolve",
+      "id": "lg_evolve",
+      "name": "语汇演化",
+      "desc": "语汇演化：法术穿透为{{owner.mechanics195.passive.penetrationByPassiveRank|percent}}加每1000最大法力1%，合计最多{{owner.mechanics195.passive.penetrationCap|percent}}。每实际消耗{{owner.mechanics195.passive.manaStep}}法力获得{{owner.mechanics195.passive.layersPerStep}}演化层数，每{{owner.mechanics195.passive.layersPerEvolution}}层获得1次主动技能演化选择；演化永久保留，全部3技能演化后获得{{owner.mechanics195.passive.completeAPBonus|percent}}总法强。黄色技能升级优先于同槽蓝色演化。Q开启强化下次E；E开启强化下次Q，成功施放才消费强化，阵亡清除强化。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "special": {
+          "skillPowerRatio": 0.55,
+          "basicPowerRatio": 0.35
+        }
+      }
+    },
+    {
+      "talentId": "logosTalentLgSoul",
+      "id": "lg_soul",
+      "name": "咒言相生",
+      "desc": "Q强化下一次E，E强化下一次Q。强化E额外吸取生命；强化Q增加咒言数量并附加减速。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "references": [
+          "mechanics195.q",
+          "mechanics195.e",
+          "mechanics195.decay"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "logosTalentLgEvolve"
+    },
+    {
+      "skillId": "logosDemise"
+    },
+    {
+      "skillId": "logosSynecdoche"
+    },
+    {
+      "skillId": "logosDelayedHorizon"
+    }
+  ]
+}

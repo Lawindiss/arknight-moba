@@ -799,7 +799,7 @@ namespace AshLan
                     if(hero=="hsguma" && slot==2)Shot(audio.shieldPulse,e,"pulse",x,z);
                     break;
                 case "skillPulse":
-                    if(!string.IsNullOrEmpty(p.pulse))Shot(e.index==6?ClipAt(p.attack,3):p.pulse,e,"pulse",x,z);
+                    if(!string.IsNullOrEmpty(p.pulse))Shot(e.final?ClipAt(p.attack,3):p.pulse,e,"pulse",x,z);
                     break;
                 case "v23heal":
                     if(hero=="mon3tr")Shot(audio.medicalHeal,e,"heal",e.x,e.z);

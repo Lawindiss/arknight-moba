@@ -1,0 +1,237 @@
+{
+  "ownerId": "ray",
+  "behaviors": [
+    "RayMagallanLee"
+  ],
+  "shared": {
+    "basicProjectile": {
+      "minFlightTime": 0.08,
+      "projectileSpeed": 55
+    }
+  },
+  "skills": [
+    {
+      "skillId": "rayPatrol",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "kind": "ray2090",
+      "name": "巡哨伙伴",
+      "desc": "部署沙地兽巡逻10秒，以6单位半径提供真视。对其视野内敌人伤害提高20%，普攻射程从12.5延至16.5。再次使用召回，返身后可朝指定方向翻滚7单位并立即装填2发子弹。冷却{{modules.timing.cooldowns}}秒。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            14,
+            12.5,
+            11,
+            9.5,
+            8
+          ]
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "targeting": {
+          "castRange": 10,
+          "shape": "circle",
+          "self": false,
+          "radius": 6,
+          "rangeBonus": 4
+        },
+        "display": {
+          "color": "#e4a465"
+        },
+        "special": {
+          "patrolDuration": 10,
+          "rollDistance": 7,
+          "rollAmmo": 2,
+          "rollWindow": 2,
+          "patrolAngularSpeed": 1.35,
+          "patrolRadius": 1.65
+        },
+        "movement": {
+          "returnSpeed": 34
+        },
+        "damage": {
+          "damageMultiplier": 1.2
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "rayAwareness",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "kind": "ray2091",
+      "name": "广域警觉",
+      "desc": "伙伴扑咬视野内的敌人，优先干员，造成{{modules.damage.baseDamage}}＋85%额外攻击力物理伤害，减速{{modules.control.slowRatio|percent}}持续2秒。5秒后或猎物死亡时带回射出的子弹，移速＋20%持续1.5秒。无伙伴可在最近10秒亲手击杀的普通野怪尸体上设置30秒诱饵。冷却{{modules.timing.cooldowns}}秒。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            12,
+            11.2,
+            10.4,
+            9.6,
+            8.8
+          ],
+          "duration": 5,
+          "revealDuration": 1.5
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "targeting": {
+          "castRange": 10,
+          "shape": "circle",
+          "self": false,
+          "radius": 2
+        },
+        "display": {
+          "color": "#e4a465"
+        },
+        "damage": {
+          "baseDamage": [
+            70,
+            105,
+            140,
+            175,
+            210
+          ],
+          "bonusAttackDamageRatio": 0.85
+        },
+        "control": {
+          "slowRatio": 0.4,
+          "slowDuration": 2
+        },
+        "special": {
+          "corpseDuration": 10,
+          "corpsePickRadius": 3,
+          "mimicDuration": 30,
+          "speedDuration": 1.5
+        },
+        "modifiers": {
+          "speedMultiplier": 1.2
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "slowRatio": "slow"
+      }
+    },
+    {
+      "skillId": "rayLight",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "kind": "ray2092",
+      "name": "得见光芒",
+      "desc": "连续普攻同目标，每层增伤6%/7%/8%，最多2层。开启装满弹匣，10秒内再指定敌人，瞄准0.75秒发射可被阻挡的子弹。常规射程{{modules.targeting.castRange}}，伤害{{modules.damage.baseDamage}}＋额外攻击力；沙地兽视野内射程不限，伤害200/350/500＋150%额外攻击力并束缚1秒。随后10秒装填加倍，射速1.8/2/2.2。冷却{{modules.timing.cooldowns}}秒。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            75,
+            65,
+            55
+          ],
+          "duration": 10,
+          "reloadInterval": 0.5
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "targeting": {
+          "castRange": 14,
+          "shape": "line",
+          "self": false,
+          "radius": 2
+        },
+        "display": {
+          "color": "#e4a465"
+        },
+        "special": {
+          "attackSpeed": [
+            1.8,
+            2,
+            2.2
+          ],
+          "aimDuration": 0.75,
+          "selectDuration": 10,
+          "enhancedBaseDamage": [
+            200,
+            350,
+            500
+          ],
+          "enhancedBonusAttackDamageRatio": 1.5
+        },
+        "stacks": {
+          "maxStacks": 2,
+          "damageRatioPerStack": [
+            0.06,
+            0.07,
+            0.08
+          ]
+        },
+        "damage": {
+          "baseDamage": [
+            150,
+            250,
+            350
+          ],
+          "bonusAttackDamageRatio": 1
+        },
+        "projectile": {
+          "projectileSpeed": 48,
+          "projectileRadius": 0.8
+        },
+        "control": {
+          "rootDuration": 1
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "rayTalentRay209",
+      "id": "ray209",
+      "name": "猎手本能",
+      "desc": "{{entry.ammoCap}}发弹匣，有弹每秒1.5击，空匣每秒1击。停火每秒装填1发，每1%额外装备攻速转为0.6攻击力。",
+      "innate": true,
+      "on": true,
+      "modules": {
+        "cost": {
+          "ammoCap": 10
+        },
+        "special": {
+          "emptyAttackSpeed": 1,
+          "attackDamagePerAttackSpeed": 60,
+          "reloadDelay": 0.04
+        },
+        "timing": {
+          "reloadInterval": 1
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "rayTalentRay209"
+    },
+    {
+      "skillId": "rayPatrol"
+    },
+    {
+      "skillId": "rayAwareness"
+    },
+    {
+      "skillId": "rayLight"
+    }
+  ]
+}

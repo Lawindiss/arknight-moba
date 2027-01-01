@@ -1,0 +1,303 @@
+{
+  "ownerId": "mudrock",
+  "behaviors": [
+    "Mudrock"
+  ],
+  "shared": {
+    "mechanics1512": {
+      "guard": {
+        "interval": 12,
+        "max": 3,
+        "healLow": 0.04,
+        "healHigh": 0.06,
+        "cdRefund": 1,
+        "pressure": 2,
+        "initialShields": 1,
+        "healMaxLevel": 18
+      },
+      "kin": {
+        "normal": 0.08,
+        "sarkaz": 0.18,
+        "sarkazHeroes": [
+          "wisdel",
+          "logos",
+          "surtr",
+          "ascln",
+          "mudrock"
+        ],
+        "pressureMax": 4,
+        "hitGate": 0.5,
+        "hitCdRefund": 0.4,
+        "pressurePerHit": 1
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "mudrockDefense",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "防御力强化·γ型",
+      "kind": "buff",
+      "desc": "补充1层石盾（最多3层），防御提高40/45/50/55/60%，持续{{modules.timing.duration}}秒。不能在R蓄势期间使用。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "self",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "duration": 6
+        },
+        "display": {
+          "anim": "Idle",
+          "color": "#d5bd86"
+        },
+        "cost": {
+          "manaCost": 45
+        },
+        "targeting": {
+          "castRange": 7.5,
+          "shape": "self",
+          "self": true
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "q",
+        "values": {
+          "armor": [
+            0.4,
+            0.45,
+            0.5,
+            0.55,
+            0.6
+          ],
+          "shieldGain": 1
+        },
+        "links": {
+          "cd": "cd.0"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "duration": "timing.duration"
+        }
+      }
+    },
+    {
+      "skillId": "mudrockQuake",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "岩崩锤",
+      "kind": "circle",
+      "desc": "短暂挥锤后，对自身周围10范围内敌人造成{{modules.damage.baseDamage}}＋125%攻击力＋20%防御力的物理伤害，并减速{{modules.control.slowRatio|percent}}，持续0.8秒。命中至少1名敌方干员或野怪时恢复3/3.5/4/4.5/5%最大生命；仅命中小兵时回复减半。若施放时碎岩为4层，消耗全部碎岩，伤害提高20%，并将减速升级为0.7秒眩晕。未命中不回血。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            8,
+            7.5,
+            7,
+            6.5,
+            6
+          ],
+          "windup": 0.24
+        },
+        "targeting": {
+          "radius": 10,
+          "castRange": 10,
+          "shape": "selfCircle",
+          "self": true
+        },
+        "damage": {
+          "baseDamage": [
+            70,
+            100,
+            130,
+            160,
+            190
+          ],
+          "attackDamageRatio": 1.25
+        },
+        "control": {
+          "stunDuration": 0.7,
+          "slowRatio": 0.3
+        },
+        "display": {
+          "anim": "Skill_1",
+          "color": "#d0aa6c"
+        },
+        "cost": {
+          "manaCost": 50
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "e",
+        "values": {
+          "armor": 0.2,
+          "heal": [
+            0.03,
+            0.035,
+            0.04,
+            0.045,
+            0.05
+          ],
+          "empowerDamage": 1.2,
+          "slowDuration": 0.8,
+          "minionHealMultiplier": 0.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "radius": "radius"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "windup": "timing.windup",
+          "radius": "targeting.radius",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "stun": "control.stunDuration",
+          "slow": "control.slowRatio"
+        }
+      }
+    },
+    {
+      "skillId": "mudrockBloodline",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "秽壤的血脉",
+      "kind": "buff",
+      "desc": "蓄势2秒：无法行动、无敌，周围11范围内敌人减速{{modules.control.slowRatio|percent}}。结束后造成{{modules.damage.baseDamage}}＋90%攻击力的周身物理伤害并眩晕1/1.2/1.4秒，随后强化8/9/10秒：攻击力提高40/55/70%，防御提高35/45/55%，攻速提高30%，普攻额外击中主目标附近5范围内至多4个敌人，造成75%当前攻击力的物理伤害。起身时E立刻冷却完成。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 起身伤害的90%攻击力使用已经获得R攻击增益后的当前攻击力。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            95,
+            85,
+            75
+          ],
+          "windup": 2,
+          "duration": [
+            8,
+            9,
+            10
+          ]
+        },
+        "targeting": {
+          "radius": 11,
+          "castRange": 11,
+          "shape": "selfCircle",
+          "self": true
+        },
+        "damage": {
+          "baseDamage": [
+            120,
+            180,
+            240
+          ],
+          "attackDamageRatio": 0.9
+        },
+        "control": {
+          "stunDuration": [
+            1,
+            1.2,
+            1.4
+          ],
+          "slowRatio": 0.5
+        },
+        "display": {
+          "anim": "Skill_2_Begin",
+          "color": "#cdb080"
+        },
+        "cost": {
+          "manaCost": 100
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "r",
+        "values": {
+          "attack": [
+            0.4,
+            0.55,
+            0.7
+          ],
+          "armor": [
+            0.35,
+            0.45,
+            0.55
+          ],
+          "as": 0.3,
+          "splashRadius": 5,
+          "splashAd": 0.75,
+          "splashExtraTargets": 4,
+          "slowRefresh": 0.15
+        },
+        "links": {
+          "cd": "cd.0",
+          "radius": "radius"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "windup": "timing.windup",
+          "radius": "targeting.radius",
+          "duration": "timing.duration",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "stun": "control.stunDuration",
+          "slow": "control.slowRatio"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "mudrockTalentMudrockGuard1512",
+      "id": "mudrockGuard1512",
+      "name": "沃土予身",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。登场与复活获得{{owner.mechanics1512.guard.initialShields}}层石盾，每{{owner.mechanics1512.guard.interval}}秒补1层，最多{{owner.mechanics1512.guard.max}}层。每层抵挡一次敌方伤害并恢复{{owner.mechanics1512.guard.healLow|percent}}～{{owner.mechanics1512.guard.healHigh|percent}}最大生命（随1～18级成长），同时减少E冷却{{owner.mechanics1512.guard.cdRefund}}秒并获得2层碎岩。石盾不是生命护盾，不受破盾装备影响。",
+      "modules": {
+        "references": [
+          "mechanics1512.guard"
+        ]
+      }
+    },
+    {
+      "talentId": "mudrockTalentMudrockKin1512",
+      "id": "mudrockKin1512",
+      "name": "手足相惜",
+      "innate": true,
+      "on": true,
+      "desc": "1级生效。受到的非真实伤害减少{{owner.mechanics1512.kin.normal|percent}}；来自萨卡兹干员的伤害减免提高至{{owner.mechanics1512.kin.sarkaz|percent}}。与其他减伤合计最高65%。受到敌方干员或精英野怪有效伤害时获得1层碎岩并减少E冷却0.4秒，每0.5秒最多触发1次；碎岩最多4层。",
+      "modules": {
+        "references": [
+          "mechanics1512.kin"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "mudrockTalentMudrockGuard1512",
+      "suffix": "\n1级生效。受到的非真实伤害减少8%；来自萨卡兹干员的伤害减免提高至18%。与其他减伤合计最高65%。受到敌方干员或精英野怪有效伤害时获得1层碎岩并减少E冷却0.4秒，每0.5秒最多触发1次；碎岩最多4层。"
+    },
+    {
+      "skillId": "mudrockDefense"
+    },
+    {
+      "skillId": "mudrockQuake"
+    },
+    {
+      "skillId": "mudrockBloodline"
+    }
+  ]
+}

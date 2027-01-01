@@ -1,0 +1,250 @@
+{
+  "ownerId": "dionysus",
+  "behaviors": [
+    "ChallengeVolleyAndNeuro"
+  ],
+  "shared": {
+    "mechanics1511": {
+      "qRounds": 3,
+      "qWavesPerRound": 2,
+      "qRoundDamage": [
+        1,
+        0.5,
+        0.5
+      ],
+      "eRadius": 11.5,
+      "eActiveDuration": 3.45,
+      "eTotalDuration": 4.05,
+      "rCd": [
+        95,
+        85,
+        75
+      ]
+    },
+    "modeOverrides": {
+      "unity": {
+        "base": {
+          "hp": 820,
+          "ad": 82,
+          "armor": 26
+        },
+        "skills": [
+          {
+            "range": 16
+          }
+        ],
+        "textRules": [
+          {
+            "find": "距离{skills.0.range}"
+          },
+          {
+            "find": "长度{skills.0.range}"
+          },
+          {
+            "find": "长{skills.0.range}"
+          }
+        ]
+      }
+    },
+    "basicProjectile": {
+      "minFlightTime": 0.08,
+      "projectileSpeed": 55
+    }
+  },
+  "skills": [
+    {
+      "skillId": "dionysusEcho",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q · 暗夜回声",
+      "name": "暗夜回声",
+      "desc": "最多3轮手动连段，每轮保留原来的双声波：第二波延迟0.2秒，共用该轮瞄准方向。第一轮每波造成20→60 + 40%S源石技艺伤害；第二轮保持50%伤害，第三轮也是第一轮的50%。每波积累15点神经损伤，同一英雄被本轮两波命中束缚0.6秒。每轮首波实际命中敌方干员才解锁下一轮；第三轮不再续段。延续原法力与冷却条件：成功解锁下一轮时返还本轮法力、立即清空冷却，下一轮仍需有45法力；未解锁或第三轮进入10→8秒冷却。距离14、宽度{{modules.targeting.width}}。阵亡清除未使用连段。 每轮向瞄准方向发出长14的双波，同轮起点和方向固定；横向命中容差为半宽0.9加1，不命中身后或长度14以外的敌人。",
+      "kind": "line",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            10,
+            9.5,
+            9,
+            8.5,
+            8
+          ],
+          "interval": 0.2
+        },
+        "cost": {
+          "manaCost": 45,
+          "neuroGain": 15
+        },
+        "targeting": {
+          "castRange": 14,
+          "width": 1.8,
+          "radius": 1.8,
+          "self": false,
+          "hitTolerance": 1
+        },
+        "damage": {
+          "ad": 1,
+          "baseDamage": [
+            20,
+            30,
+            40,
+            50,
+            60
+          ],
+          "attackDamageRatio": 0.4
+        },
+        "special": {
+          "dmg": 0
+        },
+        "control": {
+          "rootDuration": 0.6
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "dionysusDelirium",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E · 群体性谵妄",
+      "name": "群体性谵妄",
+      "desc": "在距离12内放置剧场诱饵，0.6秒预告后将半径{{modules.targeting.radius}}内敌方干员向中心诱导0.4秒，仅触发一次且遵守墙体寻路。有效区域持续3.45秒（含预告共4.05秒），每秒造成18→54 + 32%S源石技艺伤害，积累8点神经损伤并减速{{modules.control.slowRatio|percent}}；末次不足1秒按剩余持续时间结算伤害。冷却{{modules.timing.cooldowns|arrow}}秒；法力{{modules.cost.manaCost}}。诱饵不提供视野。技能到期、施法者阵亡或重新施放E时旧猫与旧区域一并清除。 末次0.45秒脉冲造成45%单次伤害，神经积累仍为8点。",
+      "kind": "circle",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            18,
+            17,
+            16,
+            15,
+            14
+          ],
+          "interval": 1
+        },
+        "cost": {
+          "manaCost": 70,
+          "neuroGain": 8
+        },
+        "targeting": {
+          "castRange": 12,
+          "width": 4,
+          "radius": 11.5,
+          "self": false
+        },
+        "damage": {
+          "ad": 1,
+          "baseDamage": [
+            18,
+            27,
+            36,
+            45,
+            54
+          ],
+          "attackDamageRatio": 0.32
+        },
+        "special": {
+          "dmg": 0,
+          "charmDuration": 0.4,
+          "resistedCharmDuration": 0.32
+        },
+        "control": {
+          "slowDuration": 1,
+          "slowRatio": 0.2
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "dionysusTheater",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R · 空剧场",
+      "name": "空剧场",
+      "desc": "指定位置生成持续 {{modules.timing.duration}} 秒的剧场，前摇 {{modules.timing.windup}} 秒；区域内每秒造成 {{modules.damage.baseDamage}} + 38%S源石技艺伤害，并积累 10 点神经损伤。离开范围立即停止累积。 冷却95/85/75秒；法力 {{modules.cost.manaCost}}；施法距离 {{modules.targeting.castRange}}、半径 {{modules.targeting.radius}}。每目标一次 R 最多触发一次损伤爆发；不缩短 8 秒免疫窗口。",
+      "kind": "circle",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldown": 95,
+          "windup": 0.6,
+          "duration": 6,
+          "interval": 1
+        },
+        "cost": {
+          "manaCost": 100,
+          "neuroGain": 10
+        },
+        "targeting": {
+          "castRange": 13,
+          "width": 6,
+          "radius": 18,
+          "self": false
+        },
+        "damage": {
+          "ad": 1,
+          "baseDamage": [
+            30,
+            48,
+            66
+          ],
+          "attackDamageRatio": 0.38
+        },
+        "special": {
+          "dmg": 0
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "dionysusTalentDionysus23",
+      "id": "dionysus23",
+      "name": "形为心役／堕梦",
+      "desc": "1级自动生效。每个非建筑敌人有独立{{entry.threshold}}点神经计量；普攻实际命中增加{{entry.basicGain}}点，Q每段15点、E每次8点、R每次10点，含护盾吸收与致死命中，空挥、无敌和未造成实际伤害不计且不刷新衰减时间。满值造成40 +每级被动强化8 +30%S源石技艺伤害，英雄另受0.5秒眩晕；该目标8秒内不再积累。3秒未受本人有效伤害后每秒衰减20点。小兵和野怪同样计量及受爆发伤害，但不受爆发眩晕。 技能及神经爆发中的S为等级基础攻击力（含每级被动强化+2与艾雅法拉团队加成）+55%源石技艺强度，装备攻击力不参与；常态普攻为同一基础值+35%源石技艺强度。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "special": {
+          "fx": {},
+          "skillPowerRatio": 0.55,
+          "basicPowerRatio": 0.35,
+          "immunity": 8,
+          "basicGain": 10
+        },
+        "stacks": {
+          "threshold": 100,
+          "decayDelay": 3,
+          "decayPerSecond": 20
+        },
+        "damage": {
+          "baseDamage": 40,
+          "damageGrowth": 8,
+          "attackDamageRatio": 0.3
+        },
+        "control": {
+          "stunDuration": 0.5
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "dionysusTalentDionysus23"
+    },
+    {
+      "skillId": "dionysusEcho"
+    },
+    {
+      "skillId": "dionysusDelirium"
+    },
+    {
+      "skillId": "dionysusTheater"
+    }
+  ]
+}

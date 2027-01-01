@@ -1,0 +1,376 @@
+{
+  "ownerId": "gladiia",
+  "behaviors": [
+    "Gladiia"
+  ],
+  "shared": {
+    "abyssalHunter171": true,
+    "mechanics171": {
+      "talents": {
+        "aegir": {
+          "name": "阿戈尔的波涛",
+          "selfMaxHpPerSecond": 0.01,
+          "otherAbyssalMaxHpPerSecond": 0.005,
+          "scope": "全图；本人存活时生效",
+          "selfReceivesAllyBonus": false,
+          "currentOtherEligibleHeroIds": [
+            "ulpian"
+          ],
+          "futureEligibility": "只读取正式深海猎人阵营标签，不能按种族阿戈尔泛化。",
+          "stacking": "同名天赋只取最高；其他角色自有回复照常生效。",
+          "sourceType": "被动生命回复；每0.25秒累计结算，受当前重伤规则影响，不触发施法治疗返还／治疗装备连锁。",
+          "rounding": "保留小数累计，不逐帧向上取整；死亡单位不回复。",
+          "interval": 0.25
+        },
+        "survival": {
+          "name": "弱肉强食",
+          "perLevelDamageBonus": 0.07,
+          "maxBonus": 0.35,
+          "formula": "1 + min(0.35, max(0, casterLevel - targetCombatLevel) * 0.07)",
+          "scope": "自己的普攻及Q/E/R原生物理、源石技艺伤害；不重复放大装备伤害、召唤物伤害或真实伤害。",
+          "targetLevels": {
+            "hero": "目标当前level",
+            "neutral": "已有level163；沿用出生／重生时的快照，不把野怪视为1级。",
+            "minion": "出生时记录 min(18, 1 + floor(matchTime / 90))；对应现有90秒兵线成长节奏，不改小兵原有属性。",
+            "ownedCombatSummon": "出生时记录拥有者等级；没有拥有者等级的单位不享受等级差加成。",
+            "building": "不适用；建筑没有战斗等级。",
+            "boss": "若有有效level163则正常按级差计算，上限仍为35%；免疫拖拽与伤害加成是两条独立规则。",
+            "missing": "没有有效战斗等级则按无级差处理，不回退为1级。"
+          },
+          "examples": [
+            {
+              "levelDelta": 0,
+              "bonus": 0
+            },
+            {
+              "levelDelta": 1,
+              "bonus": 0.07
+            },
+            {
+              "levelDelta": 3,
+              "bonus": 0.21
+            },
+            {
+              "levelDelta": 5,
+              "bonus": 0.35
+            },
+            {
+              "levelDelta": 9,
+              "bonus": 0.35
+            }
+          ],
+          "rankScaling": "固定天赋；不随被动加点再次提高。"
+        }
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "gladiiaHook",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "缺水的大洋裂断",
+      "kind": "gladiiaQ171",
+      "aggro170": "direction",
+      "desc": "向前方20距离挥出宽{{modules.targeting.width}}的钩索，{{modules.timing.windup}}秒后造成65/95/125/155/185＋100%攻击力物理伤害。敌方干员、小兵和普通或精英野怪向自己牵引最多8，停在身前2.5。首领免疫牵引，墙体阻挡攻击和牵引。储存2次，串行充能14/13/12/11/10秒，施放间隔至少0.65秒，法力{{modules.cost.manaCost}}。",
+      "modules": {
+        "targeting": {
+          "castRange": 20,
+          "width": 4.4,
+          "shape": "line"
+        },
+        "timing": {
+          "windup": 0.25,
+          "recharge": [
+            14,
+            13,
+            12,
+            11,
+            10
+          ],
+          "cooldown": 14
+        },
+        "cost": {
+          "charges": 2,
+          "manaCost": 40
+        },
+        "display": {
+          "animation": "Attack",
+          "color": "#7bbfc7"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics171",
+        "part": "q",
+        "values": {
+          "name": "缺水的大洋裂断",
+          "damageType": "physical",
+          "ranks": 5,
+          "damageBase": [
+            65,
+            95,
+            125,
+            155,
+            185
+          ],
+          "damageAD": 1,
+          "rechargeMode": "串行充能，受技能急速影响",
+          "recastGate": 0.65,
+          "hit": "直线穿过单位；线内每个合法敌人各受一次伤害，墙体阻断攻击线。",
+          "pull": {
+            "eligible": "敌方干员、小兵与普通／精英野怪（含鸭爵）；不拖召唤物、建筑、大小龙或其他首领。",
+            "distance": 8,
+            "speed": 24,
+            "stopDistanceToCaster": 2.5,
+            "direction": "命中时向歌蕾蒂娅当时位置牵引",
+            "control": "只有实际位移期间强制移动；不额外附加眩晕。",
+            "multiple": "同一条线可牵引多名合格目标。",
+            "collision": "逐段扫掠，首次墙体碰撞即停止；不绕墙、不穿墙、不跨地图边界。"
+          },
+          "eRefund": "每次Q施放最多触发一次；一次穿过多名干员仍只计一次。"
+        },
+        "links": {
+          "range": "range",
+          "mana": "mana",
+          "width": "width",
+          "recharge": "recharge.0",
+          "charges": "charges"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "windup": "timing.windup",
+          "charges": "cost.charges",
+          "recharge": "timing.recharge",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "gladiiaAdvance",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "缺水的掌握怒海",
+      "kind": "gladiiaE171",
+      "aggro170": "direction",
+      "desc": "0.25秒内向前突进6，沿途造成55/80/105/130/155＋85%攻击力物理伤害并减速{{modules.control.slowRatio|percent}}，持续1.25秒。不能穿墙。结束后3秒内，Q或R对敌方干员造成伤害时返还本次E总冷却的20%。每次Q、每轮R各限1次，最多返还60%。冷却14/13/12/11/10秒，法力{{modules.cost.manaCost}}。",
+      "modules": {
+        "targeting": {
+          "castRange": 6,
+          "width": 3,
+          "shape": "line"
+        },
+        "timing": {
+          "duration": 0.25,
+          "cooldown": 14
+        },
+        "control": {
+          "slowRatio": 0.3
+        },
+        "cost": {
+          "manaCost": 55
+        },
+        "display": {
+          "animation": "Skill_2_Begin",
+          "color": "#82b6c1"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics171",
+        "part": "e",
+        "values": {
+          "name": "缺水的掌握怒海",
+          "subtitle": "MOBA突进改编",
+          "damageType": "physical",
+          "ranks": 5,
+          "damageBase": [
+            55,
+            80,
+            105,
+            130,
+            155
+          ],
+          "damageAD": 0.85,
+          "slowDuration": 1.25,
+          "cooldown": [
+            14,
+            13,
+            12,
+            11,
+            10
+          ],
+          "terrain": "不穿墙；碰墙提前结束；每目标每次突进只结算一次伤害。",
+          "followup": {
+            "window": 3,
+            "windowStarts": "突进实际结束时（含撞墙或受控提前停止）",
+            "eligible": "自己的Q或R对敌方干员造成有效原生伤害，护盾吸收算命中；无敌／不可选中导致的无效命中不算。",
+            "refundFractionOfCastCooldown": 0.2,
+            "denominator": "本次E释放时，已计技能急速后的总冷却快照；每次从剩余冷却中扣除该值20%。",
+            "maxTriggersPerE": 3,
+            "maxRefundFraction": 0.6,
+            "qGate": "每次Q最多1次；两次Q可分别触发。",
+            "rGate": "整次R最多1次；只在窗口内某次伤害脉冲命中时触发。初始束缚、最终拖拽和其他脉冲不追加。",
+            "other": "普攻、E本体、小兵／野怪／召唤物、装备特效不触发；不能把剩余冷却减至负值。"
+          }
+        },
+        "links": {
+          "range": "range",
+          "mana": "mana",
+          "width": "width"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "duration": "timing.duration",
+          "slow": "control.slowRatio",
+          "mana": "cost.manaCost"
+        }
+      }
+    },
+    {
+      "skillId": "gladiiaWhirlpool",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "缺水的碎漩狂舞",
+      "kind": "gladiiaR171",
+      "aggro170": "targetedChannel",
+      "desc": "锁定22内可见的敌方战斗单位，不能选防御塔或核心。0.4秒后在目标原位置形成半径{{modules.targeting.radius}}的漩涡，持续{{modules.timing.duration}}秒。束缚圈内主目标1.2秒，圈内减速35/40/45%。每1.5秒造成70/105/140＋80%攻击力源石技艺伤害并向中心拉4，共3次。结束时向身前牵引最多14，不追加伤害。首领免控。引导可移动，不能普攻或施法。眩晕、击飞、沉默、压制或死亡会打断，受伤、减速和束缚不会。结束或中断后冷却90/80/70秒，法力{{modules.cost.manaCost}}。",
+      "modules": {
+        "targeting": {
+          "castRange": 22,
+          "radius": 6,
+          "aoe": 6,
+          "shape": "circle"
+        },
+        "timing": {
+          "windup": 0.4,
+          "duration": 4.5,
+          "cooldown": 90
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "control": {
+          "slowRatio": [
+            0.35,
+            0.4,
+            0.45
+          ]
+        },
+        "display": {
+          "animation": "Skill_3_Begin",
+          "color": "#6fa9be"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics171",
+        "part": "r",
+        "values": {
+          "name": "缺水的碎漩狂舞",
+          "damageType": "arts",
+          "scalingStat": "AD（不读取AP或施法强度S）",
+          "ranks": 3,
+          "cooldown": [
+            90,
+            80,
+            70
+          ],
+          "cooldownStarts": "结束或被打断后",
+          "target": "施放时选择22范围内可见、可选中的敌方战斗单位；建筑、棋子与纯辅助装置无效。首领可作为漩涡落点，但不受任何控制。",
+          "center": "锁定施放时目标位置；0.4秒预警后形成固定漩涡，之后不随目标或施法者移动。",
+          "initialRoot": 1.2,
+          "initialRootCondition": "只有最初选中目标仍存活、可选中且在漩涡圈内时施加；首领免疫。其他敌人不会获得初始束缚。",
+          "slowCondition": "圈内持续生效，出圈即移除；不向圈外残留减速。",
+          "pulseTimes": [
+            1.5,
+            3,
+            4.5
+          ],
+          "pulseDamageBase": [
+            70,
+            105,
+            140
+          ],
+          "pulseDamageAD": 0.8,
+          "pulsePull": {
+            "distance": 4,
+            "speed": 18,
+            "direction": "朝固定中心",
+            "eligible": "圈内敌方战斗单位，首领与建筑除外",
+            "control": "只在实际位移期间强制移动；没有附加眩晕。"
+          },
+          "finalPull": {
+            "after": "4.5秒第三次伤害／中心牵引后，同帧结算一次终结牵引",
+            "catchRadius": 6,
+            "destination": "以结束时自身指向漩涡中心的方向，在自己身前2.5距离处落位。",
+            "maxDistance": 14,
+            "speed": 28,
+            "damage": 0,
+            "overRange": "向身前落点牵引最多14；超出距离不会瞬移到位。",
+            "casterAtCenter": "自身与中心几乎重合时，使用施放时保存方向。",
+            "stopDistanceToCaster": 2.5
+          },
+          "actions": {
+            "move": "允许正常移动，仍受减速／束缚等控制影响。",
+            "basicAttack": false,
+            "otherSkills": false,
+            "summoners": false,
+            "restore": false,
+            "activeItems": false,
+            "manualCancel": false
+          },
+          "interrupt": "死亡、眩晕、击飞、沉默或压制打断；受伤、减速与束缚本身不打断。打断立即消散，不执行终结牵引，已耗法力不返还，进入完整冷却。",
+          "collision": "所有中心／终结牵引逐段检查墙体和边界；被墙挡住就停，不沿导航路径绕墙。",
+          "boss": "首领正常受伤害，但免疫束缚、减速、中心牵引与终结牵引。",
+          "eRefund": "一次R最多1次，不能依靠3次伤害脉冲连减3次E。",
+          "targetRadius": 4
+        },
+        "links": {
+          "range": "range",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "radius": "targeting.radius",
+          "windup": "timing.windup",
+          "duration": "timing.duration",
+          "mana": "cost.manaCost",
+          "slow": "control.slowRatio"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "gladiiaTalentGladiiaTides",
+      "id": "gladiiaTides",
+      "name": "阿戈尔的波涛",
+      "desc": "存活时自身每秒回复{{owner.mechanics171.talents.aegir.selfMaxHpPerSecond|percent}}最大生命，全图其他深海猎人额外回复{{owner.mechanics171.talents.aegir.otherAbyssalMaxHpPerSecond|percent}}最大生命／秒；自己不重复获得队友档回复。",
+      "modules": {
+        "references": [
+          "mechanics171.talents.aegir"
+        ]
+      }
+    },
+    {
+      "talentId": "gladiiaTalentGladiiaLevelAdvantage",
+      "id": "gladiiaLevelAdvantage",
+      "name": "弱肉强食",
+      "desc": "自己的普攻与Q/E/R原生伤害对更低等级目标每领先1级提高{{owner.mechanics171.talents.survival.perLevelDamageBonus|percent}}，最多{{owner.mechanics171.talents.survival.maxBonus|percent}}；同级或落后不增伤。",
+      "modules": {
+        "references": [
+          "mechanics171.talents.survival"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    "持续回复、直线牵引与定点漩涡；推荐上路／打野。",
+    "Q最多储存2次，E后3秒内Q或R命中干员可返还E冷却。",
+    "R不能锁定防御塔或核心。引导期间可移动，不能普攻或施法，会被硬控或沉默打断。"
+  ]
+}

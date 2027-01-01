@@ -22,13 +22,17 @@ function ashBeginContract35(options){
        m.players.length!==2||p.hero!==(d?'duke234':'theresis')||m.map.id!=='prts-duel149h'||m.result||m.cc35)
         throw Error('CC35 missing local trial proof');
     const cc={code,v,boss:p,player:h,attempt:ticket.matchId,points:v.reduce((n,i)=>n+Math.abs(i),0),duke:d,
-        sword:3.2+v[5]*.4,fog:4.5+v[5]*.4,column:2.4+Math.max(0,-v[11])*.4};
+        get sword(){const q=m.c.heroes.theresis.skills[0];return q.width+v[5]*q.trial.widthPerLevel},
+        get fog(){const q=m.c.heroes.duke234.skills[0];return q.radius+v[5]*q.trial.radiusPerLevel},
+        get column(){const r=m.c.heroes.duke234.skills[2];return r.width+Math.max(0,-v[11])*r.trial.widthPerLevel}};
     Object.defineProperty(m,'cc35',{value:cc});
     ashInstall35(m,cc);
     return reply;
 }
 function ashInstall35(m,c){
     const {v,boss:p,player:h,duke:d}=c;
+    const kit=m.c.heroes[d?'duke234':'theresis'];
+    const [q,e,r]=kit.skills.map(skill=>skill.trial),[passive,edict]=kit.talents.map(t=>t.trial);
     let flag=null,feast=null,halfLife=-1,nextBlood=0,nextTrace=0,flagId=0;
     const wards=new Map(),queue=[],hits=[],struck=new WeakMap();
     const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -37,15 +41,15 @@ function ashInstall35(m,c){
     const pos=u=>({x:u.x,z:u.z});
     const usable=u=>u.alive&&u.hp>0;
     const blood=n=>{p.mp=Math.min(p.maxMp,p.mp+n)};
-    const amber=u=>u.kind==='amber234'&&u.ownerId===p.id&&usable(u)&&near(p,u)<=12+1e-7;
+    const amber=u=>u.kind==='amber234'&&u.ownerId===p.id&&usable(u)&&near(p,u)<=edict.feastRadius+1e-7;
     const icon=(type,u,r,until,status={})=>({type,x:u.x,z:u.z,r,until,...status});
     const old={};
     function hook(name,fn){old[name]=m[name].bind(m);m[name]=fn}
     c.frame=rows=>{
         const visible=new Set(rows.filter(u=>u.alive).map(u=>u.id)),markers=[];
-        if(flag?.alive&&visible.has(flag.id))markers.push(icon('flag',flag,7,flag.until35,{count:flag.hp}));
+        if(flag?.alive&&visible.has(flag.id))markers.push(icon('flag',flag,passive.flagRadius,flag.until35,{count:flag.hp}));
         for(const [tower,s] of wards)if(s.left>0&&tower.alive&&s.end>m.t&&visible.has(tower.id))
-            markers.push(icon('shield',tower,2.5,s.end,{count:Math.ceil(s.left),max:s.max}));
+            markers.push(icon('shield',tower,e.towerShieldRadius,s.end,{count:Math.ceil(s.left),max:s.max}));
         if(feast)for(const a of feast.list)if(a.alive&&visible.has(a.id))markers.push(icon('feast',a,1,feast.end));
         for(const e of queue) for(const z of e.zones)
             if(e.public||m.visible('A',{...z,kind:'minion',team:'E',alive:true})||near(h,z)<=(z.length||z.r)+1)
@@ -60,7 +64,7 @@ function ashInstall35(m,c){
     const blast=(type,zones,wait,n,group=null)=> {
         if(zones.length)queue.push({type,zones,end:m.t+wait,n,group,public:m.visible('A',p)});
     };
-    c.burst=list=>{if(d&&v[10]>0)blast('burst',list.map(a=>({...pos(a),r:2.6})),.9,(.15+.30*v[10])*p.ap)};
+    c.burst=list=>{if(d&&v[10]>0)blast('burst',list.map(a=>({...pos(a),r:e.burstRadius})),e.burstDelay,(e.burstAbilityPowerRatio+e.burstRatioPerLevel*v[10])*p.ap)};
     if(!c.points)return;
     const core=m.units.find(u=>u.id==='baseA');if(!core)throw Error('CC35 missing home core');
     if(v[3])core.hp=core.maxHp=Math.round(core.maxHp*(1-.2*v[3]));
@@ -82,7 +86,7 @@ function ashInstall35(m,c){
     function tune(u){
         if(!u||u.team!=='E')return;
         if(v[1]&&wave(u))u.ad*=1+.08*v[1];
-        if(d&&v[6]&&u.kind==='amber234'&&u.ownerId===p.id)u.hp=u.maxHp=Math.round(u.maxHp*(1+.2*v[6]));
+        if(d&&v[6]&&u.kind==='amber234'&&u.ownerId===p.id)u.hp=u.maxHp=Math.round(u.maxHp*(1+edict.amberHealthRatioPerLevel*v[6]));
     }
     m.units.forEach(tune);
     hook('add',function(...args){const u=old.add(...args);tune(u);return u});
@@ -93,26 +97,26 @@ function ashInstall35(m,c){
         flag=null;
     }
     function half(){
-        if(!v[9]||!living()||p.hp>p.maxHp*.5||halfLife===p.deaths)return;
+        if(!v[9]||!living()||p.hp>p.maxHp*(d?edict.feastHealthThreshold:passive.flagHealthThreshold)||halfLife===p.deaths)return;
         halfLife=p.deaths;
         if(d){
             const list=m.units.filter(amber).sort((a,b)=>near(p,a)-near(p,b)).slice(0,v[9]);
-            if(list.length)feast={list,end:m.t+2};
+            if(list.length)feast={list,end:m.t+edict.feastDelay};
         }else{
             removeFlag();
             flag=m.add({id:'standard35-'+(++flagId),kind:'trialFlag35',name:'王庭战旗',team:'E',...pos(p),
-                maxHp:3,armor:0,mr:0,range:0,ad:0,cd:0,atkCd:1,speed:0,noBounty149f:true,items:[],buffs:{},until35:m.t+2+3*v[9]});
+                maxHp:passive.flagHealth,armor:0,mr:0,range:0,ad:0,cd:0,atkCd:1,speed:0,noBounty149f:true,items:[],buffs:{},until35:m.t+passive.flagDuration+passive.flagDurationPerLevel*v[9]});
         }
     }
     hook('damage',function(source,u,n,...args){
         if(u?.kind==='trialFlag35')return; // Explicit launch arrivals below count once, not per splash, DoT or on-hit.
-        if(flag?.alive&&u&&u.team==='E'&&wave(u)&&near(u,flag)<=7)n*=.65;
-        const above=u&&u.hp>u.maxHp*.5;
+        if(flag?.alive&&u&&u.team==='E'&&wave(u)&&near(u,flag)<=passive.flagRadius)n*=passive.flagDamageMultiplier;
+        const above=!d&&u&&u.hp>u.maxHp*e.towerHealthThreshold;
         const result=old.damage(source,u,n,...args);
         if(u===p){half();if(!living()){removeFlag();feast=null}}
-        if(!d&&v[8]&&above&&u?.team==='E'&&u.kind==='tower'&&usable(u)&&u.hp<=u.maxHp*.5&&!wards.has(u)){
-            const max=Math.round(u.maxHp*(.02+.06*v[8]));
-            wards.set(u,{max,left:max,end:m.t+6});
+        if(!d&&v[8]&&above&&u?.team==='E'&&u.kind==='tower'&&usable(u)&&u.hp<=u.maxHp*e.towerHealthThreshold&&!wards.has(u)){
+            const max=Math.round(u.maxHp*(e.towerShieldRatio+e.towerShieldRatioPerLevel*v[8]));
+            wards.set(u,{max,left:max,end:m.t+e.towerShieldDuration});
         }
         return result;
     });
@@ -123,21 +127,21 @@ function ashInstall35(m,c){
         }
         if(d){
             if(v[8]&&e.type==='structureHit154'&&e.dukePool234&&e.to===h.id&&living()&&m.t+1e-7>=nextBlood){
-                blood(1+3*v[8]);nextBlood=m.t+2;
+                blood(passive.poolBlood+passive.poolBloodPerLevel*v[8]);nextBlood=m.t+passive.poolInterval;
             }
         }else if(e.from===p.id){
             if(v[10]&&e.type==='theresisQ'&&e.phase==='launch'&&!e.clone&&m.t+1e-7>=nextTrace){
                 const a=e.fromPoint,b=e.toPoint,angle=Math.atan2(b.z-a.z,b.x-a.x),split=v[10]<0;
-                const length=split?16:22,r=split?.9:1.6;
-                const zones=(split?[-24,24]:[0]).map(deg=>{
+                const length=split?q.splitRange:q.traceRange,r=(split?q.splitWidth:q.traceWidth)/2;
+                const zones=(split?[-q.splitAngle,q.splitAngle]:[0]).map(deg=>{
                     const t=angle+deg*Math.PI/180;return {...pos(a),r,length,dx:Math.cos(t),dz:Math.sin(t)};
                 });
-                blast('trace',zones,split?.7:.9,p.ad*(split?.10-.25*v[10]:.15+.30*v[10]));
-                nextTrace=m.t+6;
+                blast('trace',zones,split?q.splitDelay:q.traceDelay,p.ad*(split?q.splitAttackDamageRatio-q.splitRatioPerLevel*v[10]:q.traceAttackDamageRatio+q.traceRatioPerLevel*v[10]));
+                nextTrace=m.t+q.traceCooldown;
             }
             if(v[11]<0&&e.type==='theresisR'&&e.phase==='cloneEnd'&&e.reason==='defeated'&&
                m.units.some(u=>u.kind==='theresisClone'&&u.owner===p.id&&u.id!==e.cloneId&&u.alive&&u.theresisClone.group===e.group))
-                blast('fall',[{...pos(e),r:3}],1,p.ad*(.2-.35*v[11]),e.group);
+                blast('fall',[{...pos(e),r:r.fallRadius}],r.fallDelay,p.ad*(r.fallAttackDamageRatio-r.fallRatioPerLevel*v[11]),e.group);
         }
         return result;
     });
@@ -154,7 +158,7 @@ function ashInstall35(m,c){
             if(!usable(u)||u.team!=='A'||(u!==h&&(e.type==='burst'||!wave(u)))||!e.zones.some(z=>inside(u,z)))continue;
             if(e.type==='fall'){
                 if((struck.get(u)||0)>m.t+1e-7)continue;
-                struck.set(u,m.t+1);
+                struck.set(u,m.t+r.fallTargetCooldown);
             }
             m.damage(source,u,e.n,e.type==='burst',false,null,true);
         }
@@ -171,7 +175,7 @@ function ashInstall35(m,c){
             if(hit.flag===flag&&flag?.alive&&--flag.hp<=0){removeFlag();break}
         }
         if(feast&&m.t+1e-7>=feast.end){
-            for(const a of feast.list)if(amber(a)){a.alive=false;a.hp=0;m.heal(p,p.maxHp*.03,p,'ability');blood(6)}
+            for(const a of feast.list)if(amber(a)){a.alive=false;a.hp=0;m.heal(p,p.maxHp*edict.feastHealRatio,p,'ability');blood(edict.feastBlood)}
             feast=null;
         }
         for(let i=queue.length-1;i>=0;i--){
@@ -193,45 +197,45 @@ function ashInstall35(m,c){
 ";
 static readonly string[] Anchors={
 @"factor=Math.pow(1.2,r.killCount);",
-@"function addStack(table,id,t) {",
-@"Math.min(20,a.stacks+1);a.lastHit=t",
-@"addStack(state(p).offense,u.id,m.t)",
+@"function addStack(table,id,t,rule) {",
+@"Math.min(rule.maxStacks,a.stacks+1);a.lastHit=t",
+@"addStack(state(m,p).offense,u.id,m.t,SkillKit.talent(m,HERO,0))",
 @"range:V.q.range,width:V.q.width,windup:V.q.windup",
 @"projection(u,a,z,V.q.width)",
 @"value=p.maxHp*V.e.shield[lv-1]",
 @"until:m.t+V.r.duration,rank:lv,hpRatio:V.r.hp[lv-1],adRatio:V.r.ad[lv-1]",
 @"/* THERESIS_SHIELD_ABSORB */",
-@"b.stacks=Math.min(5,b.stacks+1);b.end=this.t+4;",
-@"near(u,at)>4.5){z.entry.delete(u)",
-@"effect(m,p,'q',at,5,4.5);",
-@"near(at,u)<=4.5)fogEntry235(m,zone,u)",
+@"b.stacks=Math.min(badBlood(this).maxStacks,b.stacks+1);b.end=this.t+badBlood(this).duration;",
+@"near(u,at)>q.radius){z.entry.delete(u)",
+@"effect(m,p,'q',at,Q(m).duration,Q(m).radius);",
+@"near(at,u)<=Q(m).radius)fogEntry235(m,zone,u)",
 @"function convert(m,p,lv,available,n){",
 @"summon(m,p,at,lv);",
-@"Math.min(lv+1,list.length):Math.ceil(lv/2));",
-@"let best=null,ratio=(25+lv*5)/100;",
+@"Math.min(E(m).conversionLimit[lv-1],list.length):E(m).forceSummonCount[lv-1]);",
+@"let best=null,ratio=R(m).targetHealthPercent[lv-1]/100;",
 @"const skill=m.c.heroes[hero].skills[2],sight=m.visionSources(p.team);",
-@"effect(m,p,'r',at,.35,m.c.heroes[hero].skills[2].width/2);",
+@"effect(m,p,'r',at,R(m).windup,m.c.heroes[hero].skills[2].width/2);",
 };
 static readonly string[] Changes={
 @"factor=Math.pow(1.2,r.killCount)*(m.cc35?.player===owner?1-.15*m.cc35.v[2]:1);",
-@"function addStack(table,id,t,inc=1) {",
-@"Math.min(20,a.stacks+inc);a.lastHit=t",
-@"addStack(state(p).offense,u.id,m.t,m.cc35?.boss===p&&m.cc35.player===u?1+m.cc35.v[4]:1)",
+@"function addStack(table,id,t,rule,inc=1) {",
+@"Math.min(rule.maxStacks,a.stacks+inc);a.lastHit=t",
+@"addStack(state(m,p).offense,u.id,m.t,SkillKit.talent(m,HERO,0),m.cc35?.boss===p&&m.cc35.player===u?1+SkillKit.talent(m,HERO,0).trial.extraStacksPerLevel*m.cc35.v[4]:1)",
 @"range:V.q.range,width:!b.clone&&m.cc35?.boss===source?m.cc35.sword:V.q.width,windup:V.q.windup",
 @"projection(u,a,z,!b.clone&&m.cc35?.boss===source?m.cc35.sword:V.q.width)",
-@"value=p.maxHp*(V.e.shield[lv-1]+(m.cc35?.boss===p?0.03*m.cc35.v[6]:0))",
-@"until:m.t+V.r.duration+(m.cc35?.boss===p?2*m.cc35.v[7]:0),rank:lv,hpRatio:V.r.hp[lv-1],adRatio:V.r.ad[lv-1]+(m.cc35?.boss===p?0.05*Math.max(0,m.cc35.v[11]):0)",
+@"value=p.maxHp*(V.e.shield[lv-1]+(m.cc35?.boss===p?V.e.trial.shieldRatioPerLevel*m.cc35.v[6]:0))",
+@"until:m.t+V.r.duration+(m.cc35?.boss===p?V.r.trial.durationPerLevel*m.cc35.v[7]:0),rank:lv,hpRatio:V.r.hp[lv-1],adRatio:V.r.ad[lv-1]+(m.cc35?.boss===p?V.r.trial.cloneDamageRatioPerLevel*Math.max(0,m.cc35.v[11]):0)",
 @"if(this.cc35&&u.kind===""tower""){const shield35=this.cc35.absorb(u,dmg);dmg-=shield35;absorbed171+=shield35;}/* THERESIS_SHIELD_ABSORB */",
-@"b.stacks=Math.min(5,b.stacks+1);b.end=this.t+4+(this.cc35?.boss===p&&!p.court234.body?this.cc35.v[4]:0);",
-@"near(u,at)>(m.cc35?.boss===p&&!z.body?m.cc35.fog:4.5)){z.entry.delete(u)",
-@"effect(m,p,'q',at,5,m.cc35?.boss===p&&!s.body?m.cc35.fog:4.5);",
-@"near(at,u)<=(m.cc35?.boss===p&&!s.body?m.cc35.fog:4.5))fogEntry235(m,zone,u)",
+@"b.stacks=Math.min(badBlood(this).maxStacks,b.stacks+1);b.end=this.t+badBlood(this).duration+(this.cc35?.boss===p&&!p.court234.body?badBlood(this).trial.durationPerLevel*this.cc35.v[4]:0);",
+@"near(u,at)>(m.cc35?.boss===p&&!z.body?m.cc35.fog:q.radius)){z.entry.delete(u)",
+@"effect(m,p,'q',at,Q(m).duration,m.cc35?.boss===p&&!s.body?m.cc35.fog:Q(m).radius);",
+@"near(at,u)<=(m.cc35?.boss===p&&!s.body?m.cc35.fog:Q(m).radius))fogEntry235(m,zone,u)",
 @"function convert(m,p,lv,available,n){if(m.cc35?.boss===p)m.cc35.burst(available.slice(0,n));",
-@"const child35=summon(m,p,at,lv);if(m.cc35?.boss===p&&child35)child35.expires234+=2*m.cc35.v[7];",
-@"Math.min(lv+1,list.length):Math.ceil(lv/2)+(m.cc35?.boss===p?Math.max(0,-m.cc35.v[10]):0));",
-@"let best=null,ratio=(25+lv*5+(m.cc35?.boss===p?3*Math.max(0,m.cc35.v[11]):0))/100;",
+@"const child35=summon(m,p,at,lv);if(m.cc35?.boss===p&&child35)child35.expires234+=E(m).trial.durationPerLevel*m.cc35.v[7];",
+@"Math.min(E(m).conversionLimit[lv-1],list.length):E(m).forceSummonCount[lv-1]+(m.cc35?.boss===p?E(m).trial.extraSummonsPerLevel*Math.max(0,-m.cc35.v[10]):0));",
+@"let best=null,ratio=(R(m).targetHealthPercent[lv-1]+(m.cc35?.boss===p?R(m).trial.targetHealthPercentPerLevel*Math.max(0,m.cc35.v[11]):0))/100;",
 @"const column35=m.c.heroes[hero].skills[2],skill=m.cc35?.boss===p?{...column35,width:m.cc35.column}:column35,sight=m.visionSources(p.team);",
-@"effect(m,p,'r',at,.35,(m.cc35?.boss===p?m.cc35.column:m.c.heroes[hero].skills[2].width)/2);",
+@"effect(m,p,'r',at,R(m).windup,(m.cc35?.boss===p?m.cc35.column:m.c.heroes[hero].skills[2].width)/2);",
 };
 internal static byte[] Prepare(byte[] input) {
     string s=Encoding.UTF8.GetString(input);

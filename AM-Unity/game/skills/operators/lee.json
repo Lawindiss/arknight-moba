@@ -1,0 +1,220 @@
+{
+  "ownerId": "lee",
+  "behaviors": [
+    "RayMagallanLee"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "leeCharm",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "kind": "lee2090",
+      "name": "驱凶辟邪",
+      "desc": "向前扇形掷出3枚黄符，每枚附着在首个命中的敌人身上，3秒后造成{{modules.damage.baseDamage}}＋80%额外攻击力的物理伤害，减速{{modules.control.slowRatio|percent}}持续1.5秒。普攻使目标已有的黄符伤害提高10%，最多50%。每8秒普攻可接近目标最多3单位并贴符。自身最多同时贴3枚，可叠在同一目标上。消耗50/55/60/65/70法力，冷却{{modules.timing.cooldowns}}秒。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            10,
+            9,
+            8,
+            7,
+            6
+          ],
+          "duration": 3
+        },
+        "cost": {
+          "manaRanks": [
+            50,
+            55,
+            60,
+            65,
+            70
+          ]
+        },
+        "targeting": {
+          "castRange": 14,
+          "shape": "line",
+          "self": false,
+          "radius": 2
+        },
+        "display": {
+          "color": "#ecc469"
+        },
+        "special": {
+          "maxMarks": 3,
+          "anglesRadians": [
+            -0.14,
+            0,
+            0.14
+          ],
+          "empowerInterval": 8
+        },
+        "damage": {
+          "baseDamage": [
+            70,
+            100,
+            130,
+            160,
+            190
+          ],
+          "bonusAttackDamageRatio": 0.8
+        },
+        "stacks": {
+          "damageRatioPerStack": 0.1,
+          "maxStacks": 5
+        },
+        "control": {
+          "slowRatio": 0.3,
+          "slowDuration": 1.5
+        },
+        "projectile": {
+          "projectileSpeed": 37,
+          "projectileRadius": 0.85
+        },
+        "movement": {
+          "dashDistance": 3,
+          "stopDistance": 0.8
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0",
+        "mana": "cost.manaRanks.0"
+      },
+      "engineKeys": {
+        "slowRatio": "slow"
+      }
+    },
+    {
+      "skillId": "leeVanish",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "kind": "lee2091",
+      "name": "瞒天过海",
+      "desc": "消失0.3秒后在9单位内的指定位置现身，击退半径{{modules.targeting.radius}}内的敌人3单位，并立即引爆其身上的黄符。位移本身不造成伤害。冷却{{modules.timing.cooldowns}}秒。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ]
+        },
+        "cost": {
+          "manaCost": 60
+        },
+        "targeting": {
+          "castRange": 9,
+          "shape": "circle",
+          "self": false,
+          "radius": 3.5
+        },
+        "display": {
+          "color": "#ecc469"
+        },
+        "special": {
+          "blinkDuration": 0.3
+        },
+        "control": {
+          "knockbackDistance": 3,
+          "stunDuration": 0.2
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "leeSanctuary",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "kind": "lee2092",
+      "name": "贵客盈门",
+      "desc": "选择28单位内生命低于70%的另一名友方干员，吟唱3秒后传送至其身边，展开半径{{modules.targeting.radius}}的法阵，持续{{modules.timing.duration}}秒。阵内普攻射程变为8，剑气对目标造成普通攻击伤害，并震退阵内敌人，间隔0.5秒。在阵内引爆黄符可为目标重新贴1枚符，间隔2秒。冷却{{modules.timing.cooldowns}}秒。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            120,
+            100,
+            80
+          ],
+          "duration": 6
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": 28,
+          "shape": "circle",
+          "self": false,
+          "radius": 8,
+          "attackRange": 8
+        },
+        "display": {
+          "color": "#ecc469"
+        },
+        "special": {
+          "targetHealthThreshold": 0.7,
+          "channelDuration": 3,
+          "retagInterval": 2,
+          "knockbackInterval": 0.5
+        },
+        "control": {
+          "knockbackDistance": 1,
+          "stunDuration": 0.15
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "leeTalentLee209",
+      "id": "lee209",
+      "name": "生财有道",
+      "desc": "脱战{{entry.outOfCombatDelay}}秒后每秒回复{{entry.healMaxHealthRatioPerSecond|percent}}最大生命。战中随等级提高10%至20%攻击力和15%至30%攻速。低于35%生命时提升20%移速并有15%概率闪避物理伤害，持续3秒，冷却20秒。",
+      "innate": true,
+      "on": true,
+      "modules": {
+        "timing": {
+          "outOfCombatDelay": 3
+        },
+        "special": {
+          "healMaxHealthRatioPerSecond": 0.015,
+          "attackDamageMultiplier": 1.1,
+          "attackDamageGrowth": 0.1,
+          "evadeHealthThreshold": 0.35,
+          "evadeSpeedMultiplier": 1.2,
+          "evadeChance": 0.15,
+          "evadeDuration": 3,
+          "evadeCooldown": 20
+        },
+        "modifiers": {
+          "attackSpeedMultiplier": 1.15,
+          "attackSpeedGrowth": 0.15
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "leeTalentLee209"
+    },
+    {
+      "skillId": "leeCharm"
+    },
+    {
+      "skillId": "leeVanish"
+    },
+    {
+      "skillId": "leeSanctuary"
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "ownerId": "skadi",
+  "behaviors": [
+    "Skadi"
+  ],
+  "shared": {
+    "mechanics210": {
+      "passive": {
+        "hunters": [
+          "skadi",
+          "gladiia",
+          "ulpian"
+        ],
+        "physical": 1.07,
+        "ap": 1.07,
+        "respawn": 0.8
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "skadiFearless",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "kind": "skadi2100",
+      "name": "猎人的无畏",
+      "desc": "最多2秒内获得60%逐渐衰减的移速，免疫控制，所受物理和法术伤害降低35%。下一次普攻距离提升至10.5，跃向目标，造成50/75/100/125/150＋110%攻击力物理伤害，额外伤害不暴击，减速{{modules.control.slowRatio|percent}}持续1.5秒。孤立目标额外眩晕0.65秒。命中后姿态最多保留0.5秒，结束后开始冷却。",
+      "modules": {
+        "timing": {
+          "duration": 2,
+          "cooldowns": [
+            11,
+            10.5,
+            10,
+            9.5,
+            9
+          ]
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "targeting": {
+          "speed": 1.6,
+          "shape": "self",
+          "castRange": 0,
+          "self": true,
+          "radius": 0
+        },
+        "display": {
+          "color": "#69baca"
+        },
+        "special": {
+          "guardAfterStrike": 0.5,
+          "isolatedStunDuration": 0.65
+        },
+        "movement": {
+          "stopDistance": 1.5
+        },
+        "control": {
+          "slowRatio": 0.4,
+          "slowDuration": 1.5
+        }
+      },
+      "mechanism": {
+        "table": "mechanics210",
+        "part": "q",
+        "values": {
+          "incoming": 0.65,
+          "damage": [
+            50,
+            75,
+            100,
+            125,
+            150
+          ],
+          "adRatio": 1.1,
+          "range": 10.5,
+          "step": 3.2
+        },
+        "links": {
+          "cd": "cd.0",
+          "cooldowns": "cd",
+          "mana": "mana"
+        },
+        "bind": {
+          "duration": "timing.duration",
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost",
+          "speed": "targeting.speed"
+        }
+      },
+      "engineKeys": {
+        "slowRatio": "slow"
+      }
+    },
+    {
+      "skillId": "skadiWave",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "kind": "skadi2101",
+      "name": "跃浪击",
+      "desc": "连续三斩，每次重置普攻间隔，后摇0.2秒，1.5秒内可接下一斩。前两斩踏进3.2，对半径{{modules.targeting.radius}}、120°扇形造成40/60/80/100/120＋45%攻击力物理伤害。第三斩跃进4.5，可跨薄墙，对半径7、80°扇形造成65/95/125/155/185＋65%攻击力物理伤害并击飞0.5秒。命中干员或野怪降低5%护甲，持续3.5秒，最多3层。每段每命中一名干员回复5%已损生命（最多3名），野怪另加15/20/25/30/35（最多2只），小兵仅回复2%已损生命（最多2名）。首段耗蓝，连段结束开始冷却。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            12,
+            11,
+            10,
+            9,
+            8
+          ]
+        },
+        "cost": {
+          "manaCost": 55
+        },
+        "targeting": {
+          "radius": 6.5,
+          "shape": "cone",
+          "castRange": 6.5,
+          "self": false
+        },
+        "display": {
+          "color": "#69baca"
+        },
+        "special": {
+          "armorReductionPerStack": 0.05,
+          "armorReductionDuration": 3.5,
+          "heroHealCap": 3,
+          "monsterHealCap": 2,
+          "monsterHeal": [
+            15,
+            20,
+            25,
+            30,
+            35
+          ],
+          "minionHealCap": 2,
+          "minionHealMissingHealthRatio": 0.02
+        },
+        "stacks": {
+          "maxStacks": 3
+        },
+        "control": {
+          "airborneDuration": 0.5
+        }
+      },
+      "mechanism": {
+        "table": "mechanics210",
+        "part": "e",
+        "values": {
+          "damage": [
+            40,
+            60,
+            80,
+            100,
+            120
+          ],
+          "adRatio": 0.45,
+          "halfAngle": 60,
+          "step": 3.2,
+          "recovery": 0.2,
+          "window": 1.5,
+          "heal": 0.05,
+          "stages": 3,
+          "final": {
+            "damage": [
+              65,
+              95,
+              125,
+              155,
+              185
+            ],
+            "adRatio": 0.65,
+            "radius": 7,
+            "halfAngle": 40,
+            "step": 4.5
+          }
+        },
+        "links": {
+          "cd": "cd.0",
+          "cooldowns": "cd",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost",
+          "radius": "targeting.radius"
+        }
+      }
+    },
+    {
+      "skillId": "skadiTidalStance",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "kind": "skadi2102",
+      "name": "涌潮悲歌",
+      "desc": "向指定位置跃击，最远16/18/20，飞行0.55秒，免疫位移打断，仍受伤害。落地对半径{{modules.targeting.radius}}内敌人造成100/175/250＋75%攻击力物理伤害并减速{{modules.control.slowRatio|percent}}，持续1.2秒。进入涌潮姿态8秒，最大生命提高20%/28%/35%，当前生命同步等比变化。攻击力提高25/40/55＋15%额外攻击力，双抗各提高25/40/55，普攻距离提升至9.5。每次参与击杀敌方干员延长2秒，最多延长2次，结束后开始冷却。",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            80,
+            70,
+            60
+          ],
+          "duration": 0.55
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": [
+            16,
+            18,
+            20
+          ],
+          "radius": 6.5,
+          "shape": "circle",
+          "self": false
+        },
+        "display": {
+          "color": "#69baca"
+        },
+        "damage": {
+          "bonusAttackDamageRatio": 0.15
+        },
+        "control": {
+          "slowRatio": 0.4,
+          "slowDuration": 1.2
+        },
+        "special": {
+          "maxExtensions": 2,
+          "extensionDuration": 2
+        }
+      },
+      "mechanism": {
+        "table": "mechanics210",
+        "part": "r",
+        "values": {
+          "damage": [
+            100,
+            175,
+            250
+          ],
+          "adRatio": 0.75,
+          "hp": [
+            0.2,
+            0.28,
+            0.35
+          ],
+          "stats": [
+            25,
+            40,
+            55
+          ],
+          "stance": 8,
+          "reach": 9.5
+        },
+        "links": {
+          "cd": "cd.0",
+          "cooldowns": "cd",
+          "range": "range.0",
+          "mana": "mana",
+          "radius": "radius"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "mana": "cost.manaCost",
+          "range": "targeting.castRange",
+          "duration": "timing.duration",
+          "radius": "targeting.radius"
+        }
+      },
+      "engineKeys": {
+        "slowRatio": "slow"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "skadiTalentSkadiDream",
+      "id": "skadiDream",
+      "name": "往日残梦",
+      "desc": "【单挑态·孤立增伤】当目标半径 {{entry.isolationRadius}} 码内无其他敌方干员或敌方防御塔（不计小兵与野怪）时，视为处于孤立状态，斯卡蒂对其造成的普通攻击与技能原生伤害提高 10%（不放大装备附带伤害）。【混战态·承压续航】当斯卡蒂自身半径 8 码内存在 ≥2 名敌方干员时，每秒回复 1.5% 已损生命值。【掠食刷新】参与击杀敌方干员后，立即刷新 Q·猎人的无畏 冷却时间，并回复自身 8% 已损生命值。",
+      "innate": true,
+      "on": true,
+      "modules": {
+        "special": {
+          "isolationRadius": 7,
+          "isolatedDamageMultiplier": 1.1,
+          "combatRadius": 8,
+          "enemyThreshold": 2,
+          "healMissingHealthRatio": 0.015,
+          "takedownWindow": 10,
+          "takedownHealMissingHealthRatio": 0.08
+        },
+        "sustain": {
+          "healInterval": 1
+        }
+      }
+    },
+    {
+      "talentId": "skadiTalentSkadi210",
+      "id": "skadi210",
+      "name": "迅捷掠食者",
+      "desc": "自身复活时间缩短{{owner.mechanics210.passive.respawn|reduction}}。本队深海猎人干员（斯卡蒂、歌蕾蒂娅、乌尔比安）的物理伤害与法术强度提高7%。同名被动全队只生效一次。",
+      "innate": true,
+      "on": true,
+      "modules": {
+        "references": [
+          "mechanics210.passive"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "skadiTalentSkadiDream",
+      "suffix": " 自身复活时间缩短20%。本队深海猎人干员（斯卡蒂、歌蕾蒂娅、乌尔比安）的物理伤害与法术强度提高7%。同名被动全队只生效一次。"
+    },
+    {
+      "skillId": "skadiFearless"
+    },
+    {
+      "skillId": "skadiWave"
+    },
+    {
+      "skillId": "skadiTidalStance"
+    }
+  ]
+}

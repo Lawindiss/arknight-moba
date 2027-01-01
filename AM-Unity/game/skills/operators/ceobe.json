@@ -1,0 +1,249 @@
+{
+  "ownerId": "ceobe",
+  "behaviors": [
+    "Ceobe"
+  ],
+  "shared": {
+    "mechanics149w": {
+      "passive": {
+        "step": 0.05,
+        "max": 0.5,
+        "reset": 5
+      },
+      "basic": {
+        "ap": 0.35,
+        "speed": 55,
+        "minimumFlight": 0.08
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "ceobeIceAxe",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "很冰的斧",
+      "kind": "line",
+      "desc": "向指定方向投出冰斧，距离21、宽{{modules.targeting.width}}、速度55；命中首个非建筑敌人造成{{modules.damage.baseDamage}} + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.5秒。命中干员后在命中点留下6秒冰斧，0.25秒后刻俄柏走到2.6范围内拾取，立即刷新Q；敌方无法拾取。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "targeting": {
+          "castRange": 21,
+          "width": 2.2,
+          "speed": 55,
+          "shape": "line",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            125,
+            160,
+            195,
+            230,
+            265
+          ],
+          "attackDamageRatio": 0,
+          "abilityPowerRatio": 1.05
+        },
+        "control": {
+          "slowRatio": 0.5
+        },
+        "timing": {
+          "cooldowns": [
+            8,
+            7.5,
+            7,
+            6.5,
+            6
+          ]
+        },
+        "display": {
+          "anim": "Skill_1",
+          "color": "#84e1ff"
+        },
+        "cost": {
+          "manaCost": 40
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149w",
+        "part": "q",
+        "values": {
+          "slowDuration": 0.5,
+          "axeDuration": 6,
+          "pickupDelay": 0.25,
+          "pickupRadius": 2.6,
+          "hitPadding": 1
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "speed": "targeting.speed",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "ap": "damage.abilityPowerRatio",
+          "slow": "control.slowRatio",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "ceobeHotKnives",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "很热的刀",
+      "kind": "buff",
+      "desc": "进入8秒投刀状态，施放时按当前攻速倍率装填弹药：floor(10×当前攻速/基础攻速)，至少10发、最多20发；+50%攻速15发，+100%攻速20发。弹匣上限施放时锁定，期间攻速变化仅影响射速，不补弹。移速提高15%，本人直接伤害提高15%；基础攻击间隔0.20秒，受攻速影响但不低于0.12秒。实际发射才耗弹，空挥不消耗。持续结束或弹药耗尽后开始冷却{{modules.timing.cooldowns}}秒；炎国字汇仅返还一次、最多6发，剩余弹药不超过本次弹匣上限、时间不延长。法力{{modules.cost.manaCost}}。每发飞刀造成100%攻击力+35%源石技艺强度的源石技艺伤害，再乘15%直接伤害增益。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "duration": 8,
+          "interval": 0.2,
+          "cooldowns": [
+            22,
+            21,
+            20,
+            19,
+            18
+          ]
+        },
+        "display": {
+          "anim": "Skill_2_Begin",
+          "color": "#ff9f3c"
+        },
+        "cost": {
+          "manaCost": 65
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149w",
+        "part": "e",
+        "values": {
+          "ammo": 10,
+          "moveBonus": 0.15,
+          "damageBonus": 0.15,
+          "minimumInterval": 0.12,
+          "ammoCap194": 20,
+          "ammoByCastAttackSpeed194": true,
+          "ammoPerRatio": 10
+        },
+        "links": {
+          "cd": "cd.0"
+        },
+        "bind": {
+          "duration": "timing.duration",
+          "interval": "timing.interval",
+          "cd": "timing.cooldowns"
+        }
+      }
+    },
+    {
+      "skillId": "ceobeHeavySpear",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "很重的枪",
+      "kind": "line",
+      "desc": "前摇{{modules.timing.windup}}秒后向指定方向投出全图长枪，速度140、宽{{modules.targeting.width}}，穿过小兵、野怪、建筑和墙体，仅命中首位敌方干员。造成{{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}}攻击力 + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的物理伤害，再附加命中前已损生命16%的真实伤害；两段合计只触发一次剥壳。施法前摇内死亡或被眩晕会打断，冷却与法力仍消耗。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。 实际飞行长度取240与地图对角线加4中的较大值。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "windup": 0.45,
+          "cooldowns": [
+            70,
+            60,
+            50
+          ]
+        },
+        "targeting": {
+          "castRange": 240,
+          "width": 2.6,
+          "speed": 140,
+          "shape": "line",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            180,
+            300,
+            420
+          ],
+          "attackDamageRatio": 1.8,
+          "abilityPowerRatio": 0.55
+        },
+        "display": {
+          "anim": "Skill_3",
+          "color": "#ffe0a0"
+        },
+        "cost": {
+          "manaCost": 100
+        }
+      },
+      "mechanism": {
+        "table": "mechanics149w",
+        "part": "r",
+        "values": {
+          "missingHp": 0.16,
+          "mapPadding": 4,
+          "hitPadding": 1
+        },
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "windup": "timing.windup",
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "speed": "targeting.speed",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "ap": "damage.abilityPowerRatio",
+          "cd": "timing.cooldowns"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "ceobeTalentCeobeShell149w",
+      "id": "ceobeShell149w",
+      "name": "剥壳",
+      "innate": true,
+      "on": true,
+      "desc": "1级自动生效。本人普攻或技能实际命中非建筑敌人时，额外造成目标当前防御力{{owner.mechanics149w.passive.step|percent}}的源石技艺伤害；5秒内连续命中同一目标，每次增加5个百分点，首击5%、第10击及以后50%。改打其他目标或5秒未命中后从5%重新开始；额外伤害本身、装备伤害、空挥不叠层。R的物理与真实两段合计只触发一次。 常态普攻造成100%攻击力+35%源石技艺强度的源石技艺伤害。",
+      "modules": {
+        "references": [
+          "mechanics149w.passive"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "ceobeTalentCeobeShell149w"
+    },
+    {
+      "skillId": "ceobeIceAxe"
+    },
+    {
+      "skillId": "ceobeHotKnives"
+    },
+    {
+      "skillId": "ceobeHeavySpear"
+    }
+  ]
+}

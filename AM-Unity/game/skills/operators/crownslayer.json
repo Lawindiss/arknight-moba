@@ -1,0 +1,481 @@
+{
+  "ownerId": "crownslayer",
+  "behaviors": [
+    "QiubaiHellagurChongyueCrownslayer"
+  ],
+  "shared": {
+    "modeOverrides": {
+      "unity": {
+        "base": {
+          "hp": 1160,
+          "hpPer": 88,
+          "ad": 84,
+          "adPer": 4.1,
+          "armor": 32,
+          "mr": 32
+        },
+        "skills": [
+          {
+            "baseDamage": [
+              28,
+              33,
+              38,
+              43,
+              48
+            ],
+            "bonusAdRatio": 0.4,
+            "finisher": {
+              "baseDamage": [
+                80,
+                115,
+                150,
+                185,
+                220
+              ],
+              "bonusAdRatio": 0.9,
+              "damagePerStack": [
+                18,
+                23,
+                28,
+                33,
+                38
+              ],
+              "adRatioPerStack": 0.16
+            }
+          },
+          {
+            "activeAdRatio": [
+              0.85,
+              0.9,
+              0.95,
+              1,
+              1.05
+            ],
+            "jumpBonusAdRatio": 0.73
+          },
+          {
+            "baseDamage": [
+              230,
+              400,
+              570
+            ],
+            "activeApRatio": 1.4
+          }
+        ],
+        "extraSkill202": {
+          "baseDamage": [
+            23,
+            46,
+            69,
+            92,
+            115
+          ],
+          "activeAdRatio": [
+            0.8,
+            0.9,
+            1,
+            1.1,
+            1.2
+          ],
+          "bonusAdRatio": 0.4
+        },
+        "textRules": [
+          {
+            "find": "{skills.0.baseDamage}＋{skills.0.bonusAdRatio:pct}"
+          },
+          {
+            "find": "{skills.0.finisher.baseDamage}＋{skills.0.finisher.bonusAdRatio:pct}"
+          },
+          {
+            "find": "{skills.0.finisher.damagePerStack}＋{skills.0.finisher.adRatioPerStack:pct}"
+          },
+          {
+            "find": "{skills.1.activeAdRatio:pct}攻击力＋{skills.1.jumpBonusAdRatio:pct}"
+          },
+          {
+            "find": "{skills.2.baseDamage}＋{skills.2.activeApRatio:pct}"
+          },
+          {
+            "find": "{extraSkill202.baseDamage}＋{extraSkill202.activeAdRatio:pct}攻击力＋{extraSkill202.bonusAdRatio:pct}"
+          }
+        ]
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "crownslayerSmoke",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "烟尘蔽目",
+      "kind": "crownslayerQ250",
+      "aggro170": "direction",
+      "desc": "隐身0.5秒，加速25%持续3秒。5秒内前三次普攻、跳跃或吞咽苦厄命中附加{{modules.damage.baseDamage}}＋35%额外攻击力物理伤害，强化普攻加速30%。再按免费收刀，造成70/100/130/160/190＋80%额外攻击力的物理伤害，每层追加15/20/25/30/35＋15%攻击力。首名干员依消耗次数受到减速、定身或眩晕。",
+      "modules": {
+        "display": {
+          "color": "#cb819a"
+        },
+        "targeting": {
+          "shape": "line",
+          "castRange": 10,
+          "width": 2.2
+        },
+        "timing": {
+          "cooldowns": [
+            8,
+            7.5,
+            7,
+            6.5,
+            6
+          ],
+          "duration": 5
+        },
+        "cost": {
+          "manaRanks": [
+            30,
+            35,
+            40,
+            45,
+            50
+          ]
+        },
+        "special": {
+          "hideDuration": 0.5,
+          "moveSpeedRatio": 0.25,
+          "finisher": {
+            "baseDamage": [
+              70,
+              100,
+              130,
+              160,
+              190
+            ],
+            "bonusAdRatio": 0.8,
+            "damagePerStack": [
+              15,
+              20,
+              25,
+              30,
+              35
+            ],
+            "adRatioPerStack": 0.15,
+            "secondaryMultiplier": [
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              1
+            ],
+            "controls": [
+              {
+                "type": "slow",
+                "slowRatio": 0.1,
+                "duration": 0.1
+              },
+              {
+                "type": "slow",
+                "slowRatio": 0.9,
+                "duration": 0.55
+              },
+              {
+                "type": "root23",
+                "duration": 0.55
+              },
+              {
+                "type": "stun",
+                "duration": 0.75
+              }
+            ],
+            "recovery": 0.2
+          },
+          "aiHideWindow": 0.2
+        },
+        "modifiers": {
+          "hasteDuration": 3,
+          "attackSpeedMultiplier": 1.3
+        },
+        "stacks": {
+          "maxHits": 3
+        },
+        "damage": {
+          "baseDamage": [
+            24,
+            28,
+            32,
+            36,
+            40
+          ],
+          "bonusAttackDamageRatio": 0.35
+        },
+        "ai": {
+          "aiFinishWindow": 0.5
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0",
+        "mana": "cost.manaRanks.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "manaRanks": "manaRanks250",
+        "bonusAttackDamageRatio": "bonusAdRatio"
+      }
+    },
+    {
+      "skillId": "crownslayerLeap",
+      "maxRank": 5,
+      "key": "Space",
+      "label": "空格",
+      "name": "硝烟震爆",
+      "kind": "crownslayerW250",
+      "aggro170": "direction",
+      "desc": "跃向指定地点，对落点{{entry.radius}}范围造成{{entry.activeAdRatio|percent}}攻击力＋{{entry.jumpBonusAdRatio|percent}}额外攻击力的物理伤害。被控制打断则不结算。脱离敌方干员视野可刷新一次，脱战{{entry.refreshDelay}}秒后恢复资格。",
+      "modules": {
+        "display": {
+          "color": "#cb819a"
+        },
+        "targeting": {
+          "shape": "circle",
+          "castRange": 10.5,
+          "radius": 4.5,
+          "speed": 44
+        },
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "minDuration": 0.01
+        },
+        "cost": {
+          "manaCost": 50
+        },
+        "damage": {
+          "jumpBonusAdRatio": 0.65,
+          "attackDamageRatio": [
+            0.8,
+            0.85,
+            0.9,
+            0.95,
+            1
+          ],
+          "onHitRatio": 1.25
+        },
+        "special": {
+          "interruptDistance": 0.5,
+          "minionOnHitRatio": 1,
+          "refreshDelay": 4
+        },
+        "ai": {
+          "aiMinRange": 6,
+          "aiPursuitMargin": 2.5
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "attackDamageRatio": "activeAdRatio"
+      }
+    },
+    {
+      "skillId": "crownslayerDetonate",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "烽烟行刑场",
+      "kind": "crownslayerR250",
+      "aggro170": "direction",
+      "desc": "消耗当前生命10%，{{modules.timing.windup}}秒后在脚下布下5秒烟幕，每秒消耗当前生命2%。烟内隐身，造成伤害后显形0.75秒。再按引爆，造成{{modules.damage.baseDamage}}＋125%法强的法术伤害并使敌方干员失明2秒。草丛起手离草后可先迁移一次。",
+      "modules": {
+        "display": {
+          "color": "#cb819a"
+        },
+        "targeting": {
+          "shape": "self",
+          "castRange": 12,
+          "self": true
+        },
+        "timing": {
+          "cooldowns": [
+            65,
+            55,
+            45
+          ],
+          "duration": 5,
+          "windup": 0.5,
+          "interval": 1
+        },
+        "cost": {
+          "manaCost": 100,
+          "healthCostRatio": 0.1,
+          "healthCostPerTick": 0.02
+        },
+        "damage": {
+          "baseDamage": [
+            200,
+            350,
+            500
+          ],
+          "abilityPowerRatio": 1.25
+        },
+        "control": {
+          "blindDuration": 2
+        },
+        "special": {
+          "exposureDuration": 0.75,
+          "aiMargin": 1
+        },
+        "ai": {
+          "aiFinishWindow": 1
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "abilityPowerRatio": "activeApRatio"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "crownslayerTalentCrownslayer250",
+      "id": "crownslayer250",
+      "name": "弑君者威名",
+      "innate": true,
+      "on": true,
+      "desc": "敌方干员或大型野怪失去对你的视野{{entry.sightLossDelay}}秒后，下次直接命中时首段物理伤害无视护甲，同次装备伤害无视{{entry.itemArmorMultiplier|reduction}}护甲。回复{{entry.baseHeal}}＋{{entry.healPerLevel}}×（等级－1）＋{{entry.activeApRatio|percent}}法强＋8%自身已损生命，每{{entry.bonusAdStep}}额外攻击力使已损生命系数增加1%。每目标冷却{{entry.internalCooldown}}秒，每招最多回复一次。",
+      "modules": {
+        "special": {
+          "minMonsterHealth": 1300,
+          "monsterSight": 16,
+          "sightLossDelay": 0.3,
+          "itemArmorMultiplier": 0.67,
+          "healBonusStep": 0.01,
+          "bonusAdStep": 90
+        },
+        "timing": {
+          "internalCooldown": 6
+        },
+        "sustain": {
+          "baseHeal": 20,
+          "healPerLevel": 5
+        },
+        "damage": {
+          "abilityPowerRatio": 0.35,
+          "sourceMissingHealthRatio": 0.08
+        }
+      },
+      "engineKeys": {
+        "abilityPowerRatio": "activeApRatio"
+      }
+    }
+  ],
+  "extra202": {
+    "skillId": "crownslayerEdge",
+    "maxRank": 5,
+    "key": "KeyE",
+    "label": "E",
+    "name": "吞咽苦厄",
+    "kind": "crownslayerE250",
+    "aggro170": "target",
+    "desc": "攻击可见目标，造成{{modules.damage.baseDamage}}＋75/85/95/105/115%攻击力＋35%额外攻击力的物理伤害并重置普攻。对方看不见你时可突进，反之仅限普攻距离。对建筑造成75%伤害，不能突进。自动成长。",
+    "autoLevels": [
+      1,
+      5,
+      9,
+      13,
+      17
+    ],
+    "modules": {
+      "display": {
+        "color": "#cb819a"
+      },
+      "targeting": {
+        "shape": "target",
+        "castRange": 12
+      },
+      "timing": {
+        "cooldowns": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "recovery": 0.5
+      },
+      "cost": {
+        "manaRanks": [
+          20,
+          25,
+          30,
+          35,
+          40
+        ]
+      },
+      "special": {
+        "command": "skill",
+        "i": 3,
+        "structureMultiplier": 0.75,
+        "dashStopDistance": 1.35,
+        "dashHitDistance": 2.5
+      },
+      "damage": {
+        "baseDamage": [
+          20,
+          40,
+          60,
+          80,
+          100
+        ],
+        "attackDamageRatio": [
+          0.75,
+          0.8500000000000001,
+          0.9500000000000001,
+          1.05,
+          1.15
+        ],
+        "bonusAttackDamageRatio": 0.35,
+        "onHitRatio": 0.65
+      },
+      "modifiers": {
+        "criticalMultiplier": 1.55
+      }
+    },
+    "derive": {
+      "cd": "timing.cooldowns.0",
+      "mana": "cost.manaRanks.0"
+    },
+    "engineKeys": {
+      "cooldowns": "cdRanks250",
+      "manaRanks": "manaRanks250",
+      "attackDamageRatio": "activeAdRatio",
+      "bonusAttackDamageRatio": "bonusAdRatio"
+    }
+  },
+  "summary": [
+    {
+      "skillId": "crownslayerTalentCrownslayer250"
+    },
+    {
+      "skillId": "crownslayerSmoke"
+    },
+    {
+      "skillId": "crownslayerLeap"
+    },
+    {
+      "skillId": "crownslayerEdge"
+    },
+    {
+      "skillId": "crownslayerDetonate"
+    }
+  ]
+}

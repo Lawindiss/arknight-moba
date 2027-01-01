@@ -1,0 +1,242 @@
+{
+  "ownerId": "hellagur",
+  "behaviors": [
+    "QiubaiHellagurChongyueCrownslayer"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "hellagurNewMoon",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "新月",
+      "kind": "hellagurQ250",
+      "aggro170": "direction",
+      "desc": "每普攻命中3次，下一次替换为双击，每击造成{{modules.damage.baseDamage}}＋55%攻击力＋自身已损生命2.5%的物理伤害。主动冲锋8单位，对长9.5、宽{{modules.targeting.width}}的路径斩击一次，命中积累1次计数。",
+      "modules": {
+        "display": {
+          "color": "#efbb72"
+        },
+        "targeting": {
+          "shape": "line",
+          "castRange": 9.5,
+          "width": 4,
+          "speed": 17
+        },
+        "timing": {
+          "cooldowns": [
+            10,
+            9.5,
+            9,
+            8.5,
+            8
+          ]
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "damage": {
+          "attackDamageRatio": 0.55,
+          "baseDamage": [
+            10,
+            15,
+            20,
+            25,
+            30
+          ],
+          "sourceMissingHealthRatio": 0.025,
+          "onHitRatio": 0.75
+        },
+        "special": {
+          "dashRange": 8
+        },
+        "stacks": {
+          "triggerHits": 3,
+          "tickCount": 2
+        },
+        "modifiers": {
+          "criticalMultiplier": 1.45
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "attackDamageRatio": "activeAdRatio"
+      }
+    },
+    {
+      "skillId": "hellagurCrescent",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "弦月",
+      "kind": "hellagurE250",
+      "aggro170": "direction",
+      "desc": "消耗1层充能获得额外新月，1秒内移速降低30%，格挡来自非建筑的普攻和物理伤害。格挡成功后6秒内下次新月或满月减速45/50/55/60/65%持续{{modules.timing.duration}}秒。储存2层，两次施放间隔5/4.5/4/3.5/3秒，参与击败干员回复1层。",
+      "modules": {
+        "display": {
+          "color": "#efbb72"
+        },
+        "targeting": {
+          "shape": "self",
+          "castRange": 8,
+          "self": true
+        },
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "castInterval": [
+            5,
+            4.5,
+            4,
+            3.5,
+            3
+          ],
+          "duration": 1
+        },
+        "cost": {
+          "manaCost": 0,
+          "charges": 2
+        },
+        "modifiers": {
+          "moveSpeedMultiplier": 0.7
+        },
+        "special": {
+          "counterDuration": 6,
+          "perTargetCooldown": 6
+        },
+        "control": {
+          "slowDuration": 1,
+          "slowRatio": [
+            0.45,
+            0.5,
+            0.55,
+            0.6000000000000001,
+            0.65
+          ]
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250"
+      }
+    },
+    {
+      "skillId": "hellagurFullMoon",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "满月",
+      "kind": "hellagurR250",
+      "aggro170": "direction",
+      "desc": "获得一次额外新月。向前斩击，每段造成{{modules.damage.baseDamage}}＋95%攻击力＋目标已损生命3%的物理伤害。每损失15%生命多斩一次，取近3秒最高档，最多4段。每段间隔0.15秒，连斩期间移速降低45%。",
+      "modules": {
+        "display": {
+          "color": "#efbb72"
+        },
+        "targeting": {
+          "shape": "line",
+          "castRange": 11,
+          "width": 4
+        },
+        "timing": {
+          "cooldowns": [
+            50,
+            45,
+            40
+          ],
+          "interval": 0.15,
+          "windup": 0.35
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "damage": {
+          "baseDamage": [
+            15,
+            30,
+            45
+          ],
+          "attackDamageRatio": 0.95,
+          "targetMissingHealthRatio": 0.03,
+          "onHitRatio": 0.25
+        },
+        "modifiers": {
+          "criticalMultiplier": 1.3,
+          "moveSpeedMultiplier": 0.55
+        },
+        "special": {
+          "lossStep": 0.15,
+          "peakDuration": 3,
+          "minWindup": 0.2,
+          "aiMinHits": 2
+        },
+        "stacks": {
+          "maxHits": 4
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "cooldowns": "cdRanks250",
+        "attackDamageRatio": "activeAdRatio"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "hellagurTalentHellagur250",
+      "id": "hellagur250",
+      "name": "星盈月亏",
+      "innate": true,
+      "on": true,
+      "desc": "每损失{{entry.lossStep|percent}}生命提高{{entry.attackSpeedPerStack|percent}}攻速，最多45%。普攻、新月或满月每组命中回复{{entry.baseHeal}}＋{{entry.healPerLevel}}×（等级－1）＋3%自身已损生命。首次回复后4秒内减半，非干员再减半。",
+      "modules": {
+        "special": {
+          "lossStep": 0.02,
+          "attackSpeedPerStack": 0.015,
+          "repeatMultiplier": 0.5
+        },
+        "stacks": {
+          "maxStacks": 30
+        },
+        "sustain": {
+          "baseHeal": 14,
+          "healPerLevel": 3
+        },
+        "damage": {
+          "sourceMissingHealthRatio": 0.03,
+          "nonHeroMultiplier": 0.5
+        },
+        "timing": {
+          "internalCooldown": 4
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "hellagurTalentHellagur250"
+    },
+    {
+      "skillId": "hellagurNewMoon"
+    },
+    {
+      "skillId": "hellagurCrescent"
+    },
+    {
+      "skillId": "hellagurFullMoon"
+    }
+  ]
+}

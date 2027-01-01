@@ -1,0 +1,327 @@
+{
+  "ownerId": "patriot",
+  "behaviors": [
+    "Patriot"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "patriotPhalanx",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "破阵",
+      "kind": "patriotAura",
+      "desc": "行军 · 破阵  持戟 5 秒，使半径 {{modules.targeting.radius}} 内的敌人护甲降低 20/23/26/29/32%，减速 {{modules.control.slowRatio|percent}}。\n毁灭 · 急行军  向前突刺 15，造成 145/165/185/205/225% 攻击力物理伤害。远端戟尖伤害 ×1.5 并眩晕 0.8 秒，近端戟尾伤害 ×0.7。",
+      "modules": {
+        "targeting": {
+          "shape": "self",
+          "castRange": 0,
+          "radius": 11
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#e7bc78"
+        },
+        "timing": {
+          "cooldowns": [
+            10,
+            9.25,
+            8.5,
+            7.75,
+            7
+          ],
+          "duration": 5,
+          "recovery": 0.24
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "special": {
+          "armorReduction": [
+            0.2,
+            0.23,
+            0.26,
+            0.29000000000000004,
+            0.32
+          ],
+          "thrust": {
+            "range": 15,
+            "width": 4.2,
+            "windup": 0.15,
+            "activeAdRatio": [
+              1.45,
+              1.65,
+              1.85,
+              2.05,
+              2.25
+            ],
+            "tipDistance": 10,
+            "haftDistance": 5,
+            "tipMultiplier": 1.5,
+            "haftMultiplier": 0.7,
+            "tipStun": 0.8,
+            "backReach": 0.12
+          },
+          "aiAuraMargin": 1
+        },
+        "control": {
+          "slowRatio": 0.16
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "patriotStanceSwitch",
+      "maxRank": 5,
+      "key": "KeyW",
+      "label": "W",
+      "name": "切换姿态",
+      "kind": "line",
+      "desc": "成功释放时立即补充 1 次「游击」，最多储备 3 次。向前冲锋 13，可穿越薄墙。造成 105/120/135/150/165% 攻击力物理伤害并眩晕 {{modules.control.stunDuration}} 秒，抵达后切换姿态，获得 2.5 秒护盾。\n行军 · 双抗 +25%　毁灭 · 双抗 −25%，攻击力 +30%。",
+      "modules": {
+        "targeting": {
+          "shape": "line",
+          "castRange": 13,
+          "width": 4.8,
+          "radius": 2.4,
+          "speed": 39
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#c1edf5"
+        },
+        "timing": {
+          "cooldowns": [
+            11,
+            10,
+            9,
+            8,
+            7
+          ],
+          "minDuration": 0.16
+        },
+        "cost": {
+          "manaCost": 45
+        },
+        "special": {
+          "grantCharges": 1,
+          "maxWallThickness": 5.2,
+          "frontReach": 0.8,
+          "backReach": 1,
+          "marchDefenseMultiplier": 1.25,
+          "destroyDefenseMultiplier": 0.75,
+          "destroyAttackMultiplier": 1.3
+        },
+        "damage": {
+          "attackDamageRatio": [
+            1.05,
+            1.2,
+            1.35,
+            1.5,
+            1.65
+          ]
+        },
+        "control": {
+          "stunDuration": 0.65
+        },
+        "sustain": {
+          "shieldHpRatio": [
+            0.08,
+            0.09,
+            0.1,
+            0.11,
+            0.12
+          ],
+          "baseShield": [
+            40,
+            55,
+            70,
+            85,
+            100
+          ],
+          "shieldDuration": 2.5
+        },
+        "ai": {
+          "aiMinRange": 5,
+          "aiPursuitMargin": 3
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "activeAdRatio",
+        "stunDuration": "stun"
+      }
+    },
+    {
+      "skillId": "patriotCommand",
+      "maxRank": 3,
+      "key": "KeyE",
+      "label": "E",
+      "name": "统御号令",
+      "kind": "patriotCall",
+      "desc": "行军 · 统御号令  引导 {{entry.order.windup}} 秒后召唤 {{entry.order.guardCount}} 名盾卫，持续 {{entry.order.duration}} 秒。每名存活的盾卫提供 {{entry.order.damageReduction|percent}} 减伤。立即获得 {{entry.order.grantCharges}} 次游击。\n毁灭 · 毁灭之戟  按下立即蓄力，镜头逐渐拉高，视野从 26 扩大至 50，移速与射程同步提高。2 秒蓄满，再次施放即可投戟，最多瞄准 2.5 秒后自动投出。宽 7.2，射程 23 至 48。穿透路径上的敌方干员、兵线、野怪与召唤物。造成 230/275/320% 攻击力的物理伤害，蓄满提升至 460/550/640%，眩晕 1.2 秒。\n首名干员承受全额伤害，之后每名递减 15 个百分点，最低 40%。兵线、野怪和召唤物承受全额伤害，不计入递减。击杀干员返还 8 秒冷却，每次投掷限一次。受控打断返还一半冷却。",
+      "modules": {
+        "targeting": {
+          "shape": "self",
+          "castRange": 0,
+          "radius": 6
+        },
+        "display": {
+          "anim": "Attack",
+          "color": "#ff6b42"
+        },
+        "timing": {
+          "cooldowns": [
+            34,
+            29,
+            24
+          ]
+        },
+        "cost": {
+          "manaCost": 85
+        },
+        "special": {
+          "interruptCooldownRatio": 0.5,
+          "order": {
+            "windup": 0.6,
+            "duration": 10,
+            "grantCharges": 2,
+            "damageReduction": [
+              0.06,
+              0.06999999999999999,
+              0.08
+            ],
+            "guardCount": 4,
+            "formationRadius": 5.35,
+            "effectRadius": 4.6,
+            "guards": {
+              "baseHealth": [
+                85,
+                125,
+                165
+              ],
+              "sourceMaxHealthRatio": [
+                0.21,
+                0.235,
+                0.26
+              ],
+              "baseAttack": 12,
+              "activeAdRatio": [
+                0.39,
+                0.44,
+                0.49
+              ],
+              "defenseRatio": 0.55,
+              "range": 4.2,
+              "attackInterval": 1.25,
+              "firstAttackDelay": 0.24,
+              "stagger": 0.11,
+              "minSpeed": 15,
+              "speedRatio": 1.25,
+              "windup": 0.4,
+              "recovery": 0.6,
+              "contactMargin": 0.75,
+              "attackMargin": 0.35,
+              "aggroRange": 6.8,
+              "leashRange": 10,
+              "flankOffset": 3.45,
+              "flankRange": 11,
+              "pivotRange": 10.8,
+              "pivotWindow": 0.85,
+              "pivotThreshold": 0.72,
+              "pivotSpeedRatio": 0.58,
+              "homeTolerance": 0.55,
+              "chaseRange": 7,
+              "teleportRange": 18
+            }
+          },
+          "spear": {
+            "chargeDuration": 2,
+            "autoRelease": 2.5,
+            "recastDelay": 0.14,
+            "recovery": 0.32,
+            "minRange": 23,
+            "maxRange": 48,
+            "width": 7.2,
+            "speed": 62,
+            "activeAdRatio": [
+              2.3,
+              2.75,
+              3.1999999999999997
+            ],
+            "chargeBonus": 1,
+            "stun": 1.2,
+            "minDamageRatio": 0.4,
+            "lossPerHero": 0.15,
+            "killRefund": 8,
+            "moveSpeedRatio": 0.4,
+            "visionRange": 26,
+            "maxVisionRange": 50,
+            "aiMinRange": 14,
+            "aiMaxRange": 26,
+            "targetKinds": [
+              "hero",
+              "minion",
+              "camp",
+              "crab",
+              "summon",
+              "construct",
+              "sentry",
+              "hexKnight206"
+            ]
+          }
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "patriotTalentLastNorth",
+      "id": "lastNorth",
+      "name": "最后的温迪戈",
+      "innate": true,
+      "on": true,
+      "desc": "参与击败敌方干员，永久获得 {{entry.attackPerStack}} 攻击力，最多 {{entry.maxStacks}} 层。",
+      "modules": {
+        "stacks": {
+          "maxStacks": 8,
+          "attackPerStack": 5
+        }
+      }
+    },
+    {
+      "talentId": "patriotTalentMarcher",
+      "id": "marcher",
+      "name": "游击",
+      "innate": true,
+      "on": true,
+      "desc": "没有储备时，每 6 秒恢复 1 次「游击」。切换姿态补充 1 次，统御号令补充 2 次，最多 3 次。强化普攻命中非建筑敌人时造成 {{modules.damage.attackDamageRatio|percent}} 攻击力的物理伤害，恢复自身 4% 最大生命值。",
+      "modules": {
+        "cost": {
+          "initialCharges": 1,
+          "maxCharges": 3
+        },
+        "timing": {
+          "recharge": 6
+        },
+        "damage": {
+          "attackDamageRatio": 1.55
+        },
+        "special": {
+          "sourceMaxHealthRatio": 0.04
+        }
+      },
+      "engineKeys": {
+        "attackDamageRatio": "activeAdRatio"
+      }
+    }
+  ]
+}

@@ -55,16 +55,27 @@ namespace AshLan
                     if(slot<2)s.radius=1.25f;
                     break;
                 case "skadi":
+                    var wave=me.skadi210;
                     if(slot==1)
                     {
-                        bool final=me.skadi210?.eStage==2 && me.skadi210.eWindowRemaining>0;
                         s.area=SkillArea.Sector;s.fixedLength=true;
-                        s.reach=s.radius=final?7f:6.5f;s.angle=final?80:120;
+                        if(wave?.eStages>0)
+                        {
+                            s.reach=s.radius=wave.eRadius;
+                            s.angle=wave.eAngle;
+                        }
+                        else
+                        {
+                            // Match the original sector in older recordings.
+                            bool final=wave?.CanContinue==true && wave.eStage+1==wave.StageCount;
+                            s.reach=s.radius=final?7f:6.5f;s.angle=final?80:120;
+                        }
                     }
                     else if(slot==2)
                     {
-                        s.area=SkillArea.Disk;s.radius=6.5f;
-                        s.reach=16+2*Mathf.Clamp((me.skillLv?.Length>2?me.skillLv[2]:1)-1,0,2);
+                        s.area=SkillArea.Disk;
+                        s.radius=wave?.eStages>0?wave.rRadius:6.5f;
+                        s.reach=wave?.eStages>0?wave.rRange:16+2*Mathf.Clamp((me.skillLv?.Length>2?me.skillLv[2]:1)-1,0,2);
                     }
                     else s.area=SkillArea.Self;
                     break;

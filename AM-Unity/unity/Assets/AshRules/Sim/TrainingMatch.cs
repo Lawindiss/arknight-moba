@@ -53,7 +53,7 @@ namespace AshRules
         (bool Ground, double X, double Z)? bufferedMove;
         readonly double heroHp, ad, attackInterval, attackRange, acquisitionRange, maxMp, mpRegen;
         readonly double qCost, qWindup, qCooldown, qDamage, qRange, passiveInterval, bonusPerStack;
-        readonly int maxStacks;
+        readonly int maxStacks, stacksPerHit;
         // Keep the baseline's binary64 accumulated time for due-callback comparisons.
         // Tick is the authoritative integer for snapshots, replay inputs and event cursors.
         double t, dummyX, dummyZ, damageDealt, mp, passiveProgress;
@@ -96,6 +96,7 @@ namespace AshRules
             passiveInterval = (double)passive["interval"];
             bonusPerStack = (double)passive["physicalPerStack"];
             maxStacks = (int)passive["max"];
+            stacksPerHit = (int?)passive["stacksPerHit"] ?? 1;
         }
 
         bool CanOrder(string seatId) => !ended && seatId == seat && navigation != null;
@@ -323,13 +324,13 @@ namespace AshRules
             double damage = Math.Floor(baseDamage * (1 + stacks * bonusPerStack) + .5);
             damageDealt += Math.Min(DummyMaxHp, damage);
             Emit("hit", to: dummyId, amount: damage, swing: swing);
-            GainStack();
+            GainStack(stacksPerHit);
         }
 
-        void GainStack()
+        void GainStack(int amount = 1)
         {
-            if (stacks >= maxStacks) return;
-            stacks++;
+            if (stacks >= maxStacks || amount <= 0) return;
+            stacks += Math.Min(maxStacks - stacks, amount);
             if (stacks == maxStacks) passiveProgress = 0;
             Emit("chen152", "sword");
         }

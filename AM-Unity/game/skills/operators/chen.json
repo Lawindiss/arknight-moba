@@ -1,0 +1,273 @@
+{
+  "ownerId": "chen",
+  "behaviors": [
+    "Chen"
+  ],
+  "shared": {
+    "mechanics152": {
+      "passive": {
+        "max": 15,
+        "interval": 2,
+        "physicalPerStack": 0.015,
+        "stacksPerHit": 1
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "chenScabbardStrike",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "鞘击",
+      "kind": "cone",
+      "desc": "向指定方向施放半径{{entry.range}}、{{entry.angle}}°扇形鞘击，{{modules.timing.windup}}秒后对范围内所有敌人造成{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。每个实际命中的敌人提供{{owner.mechanics152.passive.stacksPerHit}}层剑意。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            9,
+            8.5,
+            8,
+            7.5,
+            7
+          ],
+          "windup": 0.12
+        },
+        "targeting": {
+          "castRange": 9,
+          "angleRadians": 1.5707963267948966,
+          "shape": "cone"
+        },
+        "damage": {
+          "baseDamage": [
+            70,
+            100,
+            130,
+            160,
+            190
+          ],
+          "attackDamageRatio": 0.85
+        },
+        "control": {
+          "stunDuration": 0.7
+        },
+        "display": {
+          "anim": "Skill_1",
+          "color": "#ee4d4d"
+        },
+        "cost": {
+          "manaCost": 40
+        }
+      },
+      "mechanism": {
+        "table": "mechanics152",
+        "part": "q",
+        "values": {},
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "angle": {
+            "op": "degrees",
+            "from": "angle"
+          }
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "windup": "timing.windup",
+          "range": "targeting.castRange",
+          "angle": "targeting.angleRadians",
+          "base": "damage.baseDamage",
+          "ad": "damage.attackDamageRatio",
+          "stun": "control.stunDuration"
+        }
+      }
+    },
+    {
+      "skillId": "chenBladeDraw",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "赤霄·拔刀",
+      "kind": "line",
+      "desc": "{{modules.timing.windup}}秒后对前方长{{modules.targeting.castRange}}、宽{{modules.targeting.width}}的区域内所有敌人造成一次{{modules.damage.physical}} +{{modules.damage.physicalAd|percent}}攻击力物理伤害和一次{{modules.damage.magic}} +{{modules.damage.magicAd|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度源石技艺伤害，每一段实际命中分别获得{{owner.mechanics152.passive.stacksPerHit}}层剑意。若施放时剑意已满，命中的敌人额外减速{{modules.control.slowRatio|percent}}，持续{{modules.control.slowDuration}}秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            13,
+            12,
+            11,
+            10,
+            9
+          ],
+          "windup": 0.28
+        },
+        "targeting": {
+          "castRange": 12,
+          "width": 7,
+          "shape": "line"
+        },
+        "damage": {
+          "physical": [
+            60,
+            90,
+            120,
+            150,
+            180
+          ],
+          "physicalAd": 0.8,
+          "magic": [
+            60,
+            90,
+            120,
+            150,
+            180
+          ],
+          "magicAd": 0.7,
+          "abilityPowerRatio": 0.3
+        },
+        "control": {
+          "slowRatio": 0.3,
+          "slowDuration": 1
+        },
+        "display": {
+          "anim": "Skill_2",
+          "color": "#f76b51"
+        },
+        "cost": {
+          "manaCost": 60
+        }
+      },
+      "mechanism": {
+        "table": "mechanics152",
+        "part": "e",
+        "values": {},
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "cd": "timing.cooldowns",
+          "windup": "timing.windup",
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "physical": "damage.physical",
+          "physicalAd": "damage.physicalAd",
+          "magic": "damage.magic",
+          "magicAd": "damage.magicAd",
+          "ap": "damage.abilityPowerRatio",
+          "slow": "control.slowRatio",
+          "slowTime": "control.slowDuration"
+        }
+      }
+    },
+    {
+      "skillId": "chenAbsoluteSlash",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "赤霄·绝影",
+      "kind": "line",
+      "desc": "仅在{{owner.mechanics152.passive.max}}层剑意时可施放，消耗所有剑意。{{modules.sequence.windup}}秒后对前方长{{modules.targeting.castRange}}、宽{{modules.targeting.width}}区域连续进行{{modules.sequence.tickCount}}次斩击，每{{modules.sequence.interval}}秒一段；前{{modules.sequence.tickCount|previous}}段每段造成{{modules.damage.physical}} +{{modules.damage.physicalAd|percent}}攻击力物理伤害，最后一段造成{{modules.damage.magic}} +{{modules.damage.magicAd|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度源石技艺伤害。施法全程{{modules.sequence.duration}}秒无敌、免疫控制，无法移动、普攻或施放其他技能；R伤害不获得剑意。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "sequence": {
+          "tickCount": 10,
+          "windup": 0.3,
+          "interval": 0.12,
+          "duration": 1.5
+        },
+        "timing": {
+          "cooldowns": [
+            70,
+            60,
+            50
+          ]
+        },
+        "targeting": {
+          "castRange": 14,
+          "width": 8,
+          "shape": "line"
+        },
+        "damage": {
+          "physical": [
+            14.4,
+            24,
+            33.6
+          ],
+          "physicalAd": 0.216,
+          "magic": [
+            180,
+            288,
+            396
+          ],
+          "magicAd": 1.62,
+          "abilityPowerRatio": 0.54
+        },
+        "display": {
+          "anim": "Skill_3",
+          "color": "#f8424e"
+        },
+        "cost": {
+          "manaCost": 100
+        }
+      },
+      "mechanism": {
+        "table": "mechanics152",
+        "part": "r",
+        "values": {},
+        "links": {
+          "cd": "cd.0",
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "windup": "sequence.windup",
+          "interval": "sequence.interval",
+          "duration": "sequence.duration",
+          "hits": "sequence.tickCount",
+          "cd": "timing.cooldowns",
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "physical": "damage.physical",
+          "physicalAd": "damage.physicalAd",
+          "magic": "damage.magic",
+          "magicAd": "damage.magicAd",
+          "ap": "damage.abilityPowerRatio"
+        }
+      },
+      "sequenceOutput": false
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "chenTalentChen152",
+      "id": "chen152",
+      "name": "屏息凝神",
+      "innate": true,
+      "on": true,
+      "desc": "1级自动生效。最多储存{{owner.mechanics152.passive.max}}层剑意，初始0层，每{{owner.mechanics152.passive.interval}}秒自然获得1层；普攻、Q和E每对一名敌人造成一段实际伤害（含护盾吸收）获得{{owner.mechanics152.passive.stacksPerHit}}层，Q命中3名敌人获得3层，E两段均命中3名敌人获得6层。每层使造成的物理伤害提高{{owner.mechanics152.passive.physicalPerStack|percent}}，满层提高22.5%。剑意无持续时间，阵亡保留已有层数，阵亡及R施法期间暂停自然积累；空挥、未命中、装备额外伤害及R伤害不回剑意。 剑意的物理增伤也作用于装备物理附加伤害，装备附伤本身仍不获得剑意。",
+      "modules": {
+        "references": [
+          "mechanics152.passive"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "chenTalentChen152"
+    },
+    {
+      "skillId": "chenScabbardStrike"
+    },
+    {
+      "skillId": "chenBladeDraw"
+    },
+    {
+      "skillId": "chenAbsoluteSlash"
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "ownerId": "jian",
+  "behaviors": [
+    "Jian",
+    "JianCombo"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "jianPureForce",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "纯粹的武力",
+      "kind": "buff",
+      "desc": "强化下一次普攻，持续{{modules.timing.duration}}秒：攻击距离增加100码（5.33单位），横扫前方120°。本次强化普攻的原伤害整包乘50%，主目标与横扫目标一致；原基础加成为{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力。命中减速{{modules.control.slowRatio|percent}}+25%当前暴击率，持续1秒。冷却{{modules.timing.cooldowns}}秒，最高5级。",
+      "maxLevel": 5,
+      "modules": {
+        "display": {
+          "anim": "Skill_1",
+          "color": "#d8d2c4",
+          "animation": "Skill_1"
+        },
+        "timing": {
+          "cooldowns": [
+            8,
+            7.5,
+            7,
+            6.5,
+            6
+          ],
+          "duration": 5
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "targeting": {
+          "castRange": 0,
+          "angleDegrees": 120,
+          "shape": "self",
+          "self": true,
+          "rangeBonus": 5.333333333333333
+        },
+        "damage": {
+          "baseDamage": [
+            20,
+            30,
+            40,
+            50,
+            60
+          ],
+          "attackDamageRatio": 1
+        },
+        "control": {
+          "slowRatio": 0.25,
+          "slowDuration": 1
+        },
+        "special": {
+          "critSlow": 0.25,
+          "sweepMultiplier": 0.5
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "slowRatio": "slow"
+      }
+    },
+    {
+      "skillId": "jianSilentMockery",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "无声的嘲笑",
+      "kind": "target",
+      "desc": "自动锁定275码内的敌人（干员优先），向其突进至多275码（14.67单位）；路径斩击两次，抵达目标身边后补终点斩。每段基础30/45/60/75/90+{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害，必定暴击，并叠加0.35/0.4/0.45/0.5/0.55秒战栗。同一次施放连续命中同一目标时，首段100%，后续各段20%伤害；不同目标分别计算。命中敌方干员（包括终点斩）回充1次，上限2次；施法间隔2.5秒，最高5级。突进不能穿墙。",
+      "maxLevel": 5,
+      "modules": {
+        "display": {
+          "anim": "Skill_2",
+          "color": "#b9c6d8",
+          "animation": "Skill_2"
+        },
+        "timing": {
+          "cooldown": 20,
+          "castInterval": 2.5,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 50,
+          "charges": 2,
+          "initialCharges": 1
+        },
+        "targeting": {
+          "castRange": 14.666666666666666,
+          "shape": "target",
+          "width": 2.2
+        },
+        "damage": {
+          "baseDamage": [
+            30,
+            45,
+            60,
+            75,
+            90
+          ],
+          "attackDamageRatio": 0.4,
+          "repeatDamageMultiplier": 0.2
+        },
+        "control": {
+          "shiverDuration": [
+            0.35,
+            0.4,
+            0.45,
+            0.5,
+            0.55
+          ]
+        },
+        "movement": {
+          "dashDistance": 14.666666666666666,
+          "behindDistance": 1.5
+        },
+        "special": {
+          "endRadius": 8,
+          "pathHits": 2,
+          "legacyDashCap": 8,
+          "rechargeAmount": 1
+        }
+      }
+    },
+    {
+      "skillId": "jianSilence",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "归于宁静",
+      "kind": "point",
+      "desc": "向指定方向闪烁至多400码，0.3秒内不可选中，动作锁定0.5秒后引爆路径上的3道斩击；每道基础60/90/120+{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害并叠加0.5秒战栗。同一次施放连续命中同一目标时，首段100%，后续各段20%伤害；每次再次施放独立计算。首次施放后6秒内最多免费再次施放3次，不延长窗口。",
+      "maxLevel": 3,
+      "modules": {
+        "display": {
+          "anim": "Skill_3_Begin",
+          "color": "#e8e2d6",
+          "animation": "Skill_3_Begin"
+        },
+        "timing": {
+          "recastWindow": 6,
+          "cooldowns": [
+            140,
+            133,
+            126
+          ]
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": 21.333333333333332,
+          "shape": "point",
+          "width": 2.2
+        },
+        "damage": {
+          "baseDamage": [
+            60,
+            90,
+            120
+          ],
+          "attackDamageRatio": 0.25,
+          "repeatDamageMultiplier": 0.2
+        },
+        "special": {
+          "untargetableDuration": 0.3,
+          "lockDuration": 0.5,
+          "recastCount": 3,
+          "hitCount": 3
+        },
+        "control": {
+          "shiverDuration": 0.5
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0",
+        "range": {
+          "op": "round",
+          "from": "targeting.castRange",
+          "digits": 2
+        }
+      },
+      "engineKeys": {
+        "castRange": "effectiveRange"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "jianTalentJian186",
+      "id": "jian186",
+      "name": "天生的武者",
+      "innate": true,
+      "on": true,
+      "desc": "1 级自动生效。基础暴击率 +{{entry.critMin|percent}}~{{entry.critMax|percent}}（随等级）。普攻暴击命中时使目标战栗 0.6 秒；重复触发不叠加、不刷新持续时间。攻击被自身战栗的目标时无视其 10%~20% 防御力。",
+      "modules": {
+        "special": {
+          "critMin": 0.1,
+          "critMax": 0.25,
+          "ignoreMin": 0.1,
+          "ignoreMax": 0.2
+        },
+        "control": {
+          "shiverDuration": 0.6
+        }
+      }
+    }
+  ]
+}

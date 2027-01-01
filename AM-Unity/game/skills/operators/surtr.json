@@ -1,0 +1,304 @@
+{
+  "ownerId": "surtr",
+  "behaviors": [
+    "Surtr",
+    "SurtrRecovery",
+    "SurtrMolten"
+  ],
+  "shared": {
+    "mechanics170": {
+      "passive": {
+        "unlock": 6,
+        "penetration": [
+          0.07,
+          0.21
+        ],
+        "duration": 5,
+        "speed": 0.15,
+        "magicDamage": 0.1,
+        "penetrationMaxLevel": 18
+      }
+    },
+    "molten171": {
+      "max": 5,
+      "duration": 30,
+      "basicHits": 5,
+      "q": {
+        "apPerStack": 0.2,
+        "fullAP": 0.5,
+        "healPerStack": 0.2,
+        "fullHeal": 1
+      },
+      "e": {
+        "range": 10,
+        "width": 4,
+        "base": [
+          70,
+          100,
+          130,
+          160,
+          190
+        ],
+        "ap": 0.6,
+        "slow": 0.3,
+        "slowDuration": 1,
+        "recast": 3,
+        "minRecast": 0.25
+      },
+      "r": {
+        "damagePerStack": 0.08
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "surtrFlameSword",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q · 烈焰魔剑",
+      "name": "烈焰魔剑",
+      "kind": "surtrQ170",
+      "aggro170": "direction",
+      "desc": "朝指定方向斩击前方9范围、120°扇形敌人，造成{{modules.damage.baseDamage}}＋80%源石技艺强度伤害；每层目标熔火使技艺倍率增加20个百分点，满5层额外增加50个百分点（满层230%）。每命中1名敌人回复20/25/30/35/40＋5%技艺生命，该目标每层使此次治疗提高20%，满5层额外提高100%（满层3倍）。按每个目标分别结算，命中后消费其全部熔火；未命中不消费。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "modules": {
+        "targeting": {
+          "castRange": 9,
+          "shape": "cone",
+          "self": false
+        },
+        "damage": {
+          "baseDamage": [
+            80,
+            115,
+            150,
+            185,
+            220
+          ],
+          "abilityPowerRatio": 0.8
+        },
+        "display": {
+          "animation": "Attack",
+          "color": "#ff7a3c",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "timing": {
+          "cooldown": 7,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 35
+        }
+      },
+      "mechanism": {
+        "table": "mechanics170",
+        "part": "q",
+        "values": {
+          "angle": 120,
+          "heal": [
+            20,
+            25,
+            30,
+            35,
+            40
+          ],
+          "healAP": 0.05
+        },
+        "links": {
+          "range": "range",
+          "angle": "angle"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "base": "damage.baseDamage",
+          "ap": "damage.abilityPowerRatio"
+        }
+      }
+    },
+    {
+      "skillId": "surtrMoltenShadow",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E · 熔核巨影",
+      "name": "熔核巨影",
+      "kind": "surtrE171",
+      "aggro170": "direction",
+      "desc": "原地向指定方向斩击前方长{{modules.targeting.castRange}}、宽{{modules.targeting.width}}的直线区域，造成70/100/130/160/190＋60%源石技艺强度伤害，并减速{{modules.control.slowRatio|percent}}持续1秒。第一段有效命中任意敌人后，3秒内可再次按E释放第二段（至少间隔0.25秒，不额外耗蓝），每段命中各叠加1层熔火。自身不位移，不再刷新Q或直接治疗。冷却从第一段起计算，为18/17.1/16.2/15.3/14.4秒，法力{{modules.cost.manaCost}}。",
+      "modules": {
+        "targeting": {
+          "castRange": 10,
+          "width": 4,
+          "shape": "line",
+          "self": false
+        },
+        "control": {
+          "slowRatio": 0.3
+        },
+        "display": {
+          "animation": "Skill_2",
+          "color": "#ff9d5c",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "timing": {
+          "cooldown": 18,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 60
+        },
+        "damage": {
+          "baseDamage": 70,
+          "abilityPowerRatio": 0.6,
+          "attackDamageRatio": 0
+        },
+        "special": {
+          "damage171": {
+            "base": [
+              70,
+              100,
+              130,
+              160,
+              190
+            ],
+            "ap": 0.6,
+            "source": "molten171.e"
+          }
+        }
+      },
+      "mechanism": {
+        "table": "mechanics170",
+        "part": "e",
+        "values": {
+          "base": [
+            70,
+            100,
+            130,
+            160,
+            190
+          ],
+          "ap": 0.6,
+          "slowDuration": 1,
+          "recast": 3,
+          "minRecast": 0.25
+        },
+        "links": {
+          "range": "range",
+          "width": "width"
+        },
+        "bind": {
+          "range": "targeting.castRange",
+          "width": "targeting.width",
+          "slow": "control.slowRatio"
+        }
+      },
+      "engineKeys": {
+        "baseDamage": "base",
+        "abilityPowerRatio": "ap",
+        "attackDamageRatio": "ad"
+      }
+    },
+    {
+      "skillId": "surtrTwilight",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R · 黄昏",
+      "name": "黄昏",
+      "kind": "surtrR170",
+      "aggro170": "basicBuff",
+      "desc": "进入黄昏10秒：最大生命+30%、源石技艺强度+20%、移速+20%、受治疗+50%，普攻射程提升至15，使用原版黄昏攻击动作。普攻额外造成10%自身源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.7秒。期间每次击杀敌方干员刷新Q；全程没有击杀干员时，结束立刻进入余烬锁血5秒并最终阵亡。已在余烬时不重置计时。不可提前关闭；开启不直接恢复生命。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。黄昏期间对带有自身熔火标记的敌人造成的直接伤害每层提高8%，最多40%；不消耗标记，不放大物品附伤。",
+      "modules": {
+        "timing": {
+          "duration": 10,
+          "cooldown": 60,
+          "cooldownReductionPerRank": 0.05
+        },
+        "damage": {
+          "abilityPowerRatio": 0.2
+        },
+        "targeting": {
+          "speed": 0.2,
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "control": {
+          "slowRatio": 0.3
+        },
+        "display": {
+          "animation": "Skill_3_Begin",
+          "color": "#ff5a2c",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "cost": {
+          "manaCost": 120
+        }
+      },
+      "mechanism": {
+        "table": "mechanics170",
+        "part": "r",
+        "values": {
+          "range": 15,
+          "hp": 0.3,
+          "healing": 0.5,
+          "attackAP": 0.1,
+          "slowDuration": 0.7,
+          "attackWindupRatio": 0.3,
+          "maxRecovery": 0.24
+        },
+        "bind": {
+          "duration": "timing.duration",
+          "ap": "damage.abilityPowerRatio",
+          "speed": "targeting.speed",
+          "slow": "control.slowRatio"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "surtrTalentSuEmber170",
+      "id": "su_ember170",
+      "name": "余烬不熄",
+      "on": true,
+      "innate": true,
+      "desc": "普攻造成源石技艺伤害，初始获得{{owner.mechanics170.passive.penetration.0|percent}}技艺穿透，随等级线性成长，{{owner.mechanics170.passive.penetrationMaxLevel}}级达到{{owner.mechanics170.passive.penetration.1|percent}}。6级解锁当前这条命的余烬；此后每次复活重新装填。受到致命伤害时生命不低于1，锁血5秒，期间移速+15%、源石技艺伤害+10%，结束立刻阵亡。每条命只触发一次，击杀不延长锁血，凝滞与复活装备不能推迟余烬结束时的阵亡。",
+      "modules": {
+        "references": [
+          "mechanics170.passive"
+        ]
+      }
+    },
+    {
+      "talentId": "surtrTalentSuMolten171",
+      "id": "su_molten171",
+      "name": "熔火",
+      "on": true,
+      "innate": true,
+      "desc": "熔火标记：E每段有效命中为各目标叠加1层；连续{{owner.molten171.basicHits}}次普攻有效命中同一目标叠加1层，切换命中目标重新计数。每位史尔特尔独立记录，最多5层，30秒未叠层消失。Q按目标层数增强并消费该目标全部标记；R期间对有标记目标的直接伤害每层提高8%。",
+      "modules": {
+        "references": [
+          "molten171"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "surtrTalentSuEmber170"
+    },
+    {
+      "skillId": "surtrTalentSuMolten171"
+    },
+    {
+      "skillId": "surtrFlameSword"
+    },
+    {
+      "skillId": "surtrMoltenShadow"
+    },
+    {
+      "skillId": "surtrTwilight"
+    }
+  ]
+}

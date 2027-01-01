@@ -1,0 +1,214 @@
+{
+  "ownerId": "texas2",
+  "behaviors": [
+    "Texas"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "texas2Drizzle",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "细雨无声",
+      "kind": "cone",
+      "desc": "向前方半径10、120°扇形横斩，起手0.22秒后造成{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，最外侧2单位内的敌人额外沉默1秒。起手阶段输入移动或攻击指令，斩击完成后朝该方向短冲刺5单位，不能穿墙。冷却{{modules.timing.cooldown}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "display": {
+          "anim": "Attack",
+          "color": "#d34140"
+        },
+        "timing": {
+          "cooldown": 5,
+          "windup": 0.22
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "targeting": {
+          "castRange": 10,
+          "angleDegrees": 120,
+          "shape": "cone"
+        },
+        "damage": {
+          "baseDamage": [
+            75,
+            100,
+            125,
+            150,
+            175
+          ],
+          "attackDamageRatio": 0.3,
+          "abilityPowerRatio": 0.6
+        },
+        "special": {
+          "edgeDistance": 8,
+          "silenceDuration": 1,
+          "edgeBodyRadiusRatio": 0.25
+        },
+        "movement": {
+          "dashDistance": 5
+        }
+      }
+    },
+    {
+      "skillId": "texas2Downpour",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "阵雨连绵",
+      "kind": "line",
+      "desc": "锁定14单位内的可见敌人，突进至其身后1.8单位，沿途宽{{modules.targeting.width}}单位造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并削弱15%源石技艺抗性1.5秒。首次施放后6秒内参与击杀敌方干员，显形28单位内敌方干员4秒，并获得8秒内一次免费再施放；再施放不刷新该奖励。突进可穿墙，落点避开墙体和地图边界。冷却{{modules.timing.cooldown}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "display": {
+          "anim": "Start_2",
+          "color": "#d34140"
+        },
+        "timing": {
+          "cooldown": 12,
+          "revealDuration": 4,
+          "recastWindow": 8
+        },
+        "cost": {
+          "manaCost": 60
+        },
+        "targeting": {
+          "castRange": 14,
+          "width": 3,
+          "shape": "line"
+        },
+        "damage": {
+          "baseDamage": [
+            85,
+            105,
+            125,
+            145,
+            165
+          ],
+          "abilityPowerRatio": 0.75
+        },
+        "movement": {
+          "behindDistance": 1.8
+        },
+        "special": {
+          "magicResistReduction": 0.15,
+          "resistReductionDuration": 1.5,
+          "killWindow": 6,
+          "revealRange": 28,
+          "assistWindow": 10
+        }
+      }
+    },
+    {
+      "skillId": "texas2SwordRain",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "剑雨滂沱",
+      "kind": "circle",
+      "desc": "向指定位置突进至多16单位，落地半径{{modules.targeting.radius}}内造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并眩晕{{modules.control.stunDuration}}秒。之后剑雨跟随自身，每秒对半径9内敌人造成30/50/70+10%源石技艺强度的源石技艺伤害，持续{{modules.timing.duration}}秒、共5轮；每名目标承受的五轮剑雨合计上限600（含技艺强度加成，减伤前计算，不含落地伤害）。突进可穿墙，落点避开墙体和地图边界；阵亡结束剑雨。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "direction",
+      "modules": {
+        "display": {
+          "anim": "Start_3",
+          "color": "#d34140"
+        },
+        "timing": {
+          "duration": 5,
+          "cooldowns": [
+            60,
+            50,
+            45
+          ],
+          "tickInterval": 1
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "targeting": {
+          "castRange": 16,
+          "radius": 7,
+          "aoe": 6,
+          "shape": "circle"
+        },
+        "damage": {
+          "baseDamage": [
+            175,
+            225,
+            275
+          ],
+          "abilityPowerRatio": 0.8
+        },
+        "control": {
+          "stunDuration": 1.5
+        },
+        "special": {
+          "rainDamage": [
+            30,
+            50,
+            70
+          ],
+          "rainAbilityPowerRatio": 0.1,
+          "rainRadius": 9,
+          "ticks": 5,
+          "rainDamageCap": 600
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "texas2TalentTexas193",
+      "id": "texas193",
+      "name": "德克萨斯剑术",
+      "innate": true,
+      "on": true,
+      "desc": "每次成功施放技能强化下一次普攻，最多储存2层。每次普攻命中消耗1层，额外造成{{modules.damage.baseDamage}}（等级1/7/13）+{{modules.damage.attackDamageRatio|percent}}攻击力+{{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害；持有强化时攻击速度提高80%。强化不随时间过期，阵亡清空。",
+      "autoLevels": [
+        1,
+        7,
+        13
+      ],
+      "modules": {
+        "damage": {
+          "baseDamage": [
+            55,
+            65,
+            75
+          ],
+          "attackDamageRatio": 0.3,
+          "abilityPowerRatio": 0.7
+        },
+        "stacks": {
+          "maxStacks": 2
+        },
+        "special": {
+          "attackSpeedBonus": 0.8
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "texas2TalentTexas193",
+      "prefix": "天赋："
+    },
+    {
+      "skillId": "texas2Drizzle",
+      "prefix": "Q · 细雨无声："
+    },
+    {
+      "skillId": "texas2Downpour",
+      "prefix": "E · 阵雨连绵："
+    },
+    {
+      "skillId": "texas2SwordRain",
+      "prefix": "R · 剑雨滂沱："
+    }
+  ]
+}

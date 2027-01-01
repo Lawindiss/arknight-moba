@@ -1,0 +1,186 @@
+{
+  "ownerId": "magallan",
+  "behaviors": [
+    "RayMagallanLee"
+  ],
+  "shared": {
+    "basicProjectile": {
+      "minFlightTime": 0.08,
+      "projectileSpeed": 55
+    }
+  },
+  "skills": [
+    {
+      "skillId": "magallanModule",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "kind": "magallan2090",
+      "name": "多模式切换",
+      "desc": "依次切换制冷、激光、武装。切换时回收全部无人机，沿返航路线定身{{entry.returnRootDuration}}秒。制冷每{{entry.frostInterval}}秒减速{{entry.frostSlow|percent}}；激光随普攻追加30＋{{entry.laserAbilityPowerRatio|percent}}法强；武装自动轰击造成{{entry.armedMaxHealthRatio|percent}}目标最大生命的物理溅射。切换间隔基础1秒，每升一级在急速结算后再减0.05秒，最低0.05秒。",
+      "modules": {
+        "timing": {
+          "cooldown": 1,
+          "minCooldown": 0.05,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 0
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true,
+          "radius": 2,
+          "returnRadius": 1
+        },
+        "display": {
+          "color": "#83daf6"
+        },
+        "movement": {
+          "returnSpeed": 27
+        },
+        "special": {
+          "returnRootDuration": 0.2,
+          "frostInterval": 5,
+          "frostRadius": 8,
+          "frostDurationPerLevel": 0.01,
+          "frostSlow": 0.15,
+          "laserRange": 12,
+          "laserDamage": 30,
+          "laserAbilityPowerRatio": 0.25,
+          "armedRange": 10,
+          "armedInterval": 1.5,
+          "armedRetryInterval": 0.2,
+          "armedRadius": 2,
+          "armedMaxHealthRatio": 0.01
+        },
+        "control": {
+          "frostDuration": 1
+        }
+      }
+    },
+    {
+      "skillId": "magallanDrone",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "kind": "magallan2091",
+      "name": "专业无人机操作",
+      "desc": "向选点部署当前模块。每{{entry.rechargeInterval}}秒补充1架，最多储备{{entry.charges}}架，最多同时部署{{entry.summonCap}}架。制冷和激光隐身{{entry.stealthDuration}}秒，武装隐身5秒。部署间隔基础3秒，每升一级在急速结算后再减0.05秒，最低0.05秒，不影响补充。",
+      "modules": {
+        "timing": {
+          "cooldown": 3,
+          "minCooldown": 0.05,
+          "cooldownReductionPerRank": 0.05,
+          "rechargeInterval": 15,
+          "stealthDuration": 10
+        },
+        "cost": {
+          "manaCost": 50,
+          "charges": 3
+        },
+        "targeting": {
+          "castRange": 12,
+          "shape": "circle",
+          "self": false,
+          "radius": 2,
+          "visionRadius": 6
+        },
+        "display": {
+          "color": "#83daf6"
+        },
+        "summon": {
+          "summonCap": 2
+        },
+        "special": {
+          "armedStealthDuration": 5
+        }
+      }
+    },
+    {
+      "skillId": "magallanBloom",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "kind": "magallan2092",
+      "name": "花啊，绽放吧！",
+      "desc": "三模块独立冷却。制冷使减速改为定身，持续{{entry.frostDuration}}秒后冷却15秒；激光短暂蓄力穿透，{{entry.laserSyncRange}}单位内无人机同步射击并定身{{entry.laserRootDuration}}秒，冷却{{entry.laserCooldown}}秒；武装隐身、攻速翻倍、扩大溅射，造成2%最大生命物伤并无视20%护甲，{{entry.armedDuration}}秒后毁机，冷却{{entry.armedCooldown}}秒。以上冷却为一级基础值，每升一级在急速结算后再减0.05秒，最低0.05秒，持续时间不变。",
+      "modules": {
+        "timing": {
+          "cooldown": 15,
+          "minCooldown": 0.05,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 80
+        },
+        "targeting": {
+          "castRange": 16,
+          "shape": "line",
+          "self": false,
+          "radius": 2
+        },
+        "display": {
+          "color": "#83daf6"
+        },
+        "control": {
+          "frostDuration": 15
+        },
+        "special": {
+          "laserWindup": 0.22,
+          "laserCooldown": 6,
+          "laserSyncRange": 12,
+          "laserRadius": 0.85,
+          "laserDamage": 60,
+          "laserAbilityPowerRatio": 0.5,
+          "droneLaserDamage": 100,
+          "droneLaserAbilityPowerRatio": 0.7,
+          "laserRootDuration": 0.3,
+          "armedDuration": 10,
+          "armedCooldown": 20,
+          "armedInterval": 0.75,
+          "armedRadius": 3,
+          "armedMaxHealthRatio": 0.02,
+          "armedArmorIgnore": 0.2
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "magallanTalentMagallan209",
+      "id": "magallan209",
+      "name": "支援无人机·龙腾",
+      "desc": "部署无人机使自身和{{entry.allyRange}}单位内最近友方干员隐身{{entry.stealthDuration}}秒。每次成功控制敌方干员，为自身及{{entry.allyRange}}单位内当前生命最低的另一友方单位治疗{{entry.baseHeal}}＋各自{{entry.healMaxHealthRatio|percent}}最大生命。",
+      "innate": true,
+      "on": true,
+      "modules": {
+        "special": {
+          "allyRange": 12
+        },
+        "sustain": {
+          "baseHeal": 20,
+          "healMaxHealthRatio": 0.05
+        },
+        "timing": {
+          "stealthDuration": 1.5
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "magallanTalentMagallan209"
+    },
+    {
+      "skillId": "magallanModule"
+    },
+    {
+      "skillId": "magallanDrone"
+    },
+    {
+      "skillId": "magallanBloom"
+    }
+  ]
+}

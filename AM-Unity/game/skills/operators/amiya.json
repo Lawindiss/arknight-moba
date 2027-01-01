@@ -1,0 +1,695 @@
+{
+  "ownerId": "amiya",
+  "behaviors": [
+    "AmiyaForms"
+  ],
+  "shared": {
+    "mechanics1512": {
+      "qCd": [
+        14,
+        13,
+        12,
+        11,
+        10
+      ],
+      "eCd": [
+        18,
+        17,
+        16,
+        15,
+        14
+      ],
+      "rCd": [
+        100,
+        90,
+        80
+      ],
+      "shift": {
+        "cd": 16,
+        "mana": 30,
+        "cast": 0.75,
+        "relayDuration": 5,
+        "cancelRefund": 0.5,
+        "cancelCooldown": 6,
+        "casterDamage": 30,
+        "casterApRatio": 0.2,
+        "casterSlow": 0.25,
+        "casterSlowDuration": 1,
+        "guardShield": 50,
+        "guardApRatio": 0.35,
+        "guardDuration": 2,
+        "medicMana": 15,
+        "medicCooldownRefund": 1
+      },
+      "basic": {
+        "caster": {
+          "ad": 1,
+          "ap": 0.35,
+          "projectileSpeed": 48,
+          "minimumFlight": 0.08
+        },
+        "guard": {
+          "ad": 1.1,
+          "ap": 0.25,
+          "flight": 0.12
+        },
+        "medic": {
+          "ad": 0.85,
+          "ap": 0.3,
+          "projectileSpeed": 48,
+          "minimumFlight": 0.08
+        }
+      }
+    }
+  },
+  "skills": [
+    {
+      "skillId": "amiyaChant",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "战术咏唱·γ型",
+      "kind": "buff",
+      "desc": "持续5秒，攻击速度提高45/55/65/75/85%。共享Q冷却14/13/12/11/10秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "self",
+      "modules": {
+        "targeting": {
+          "shape": "buff",
+          "self": true,
+          "castRange": 14
+        },
+        "timing": {
+          "cooldown": 14
+        },
+        "cost": {
+          "manaCost": 40
+        },
+        "display": {
+          "color": "#a1d8e2",
+          "anim": "Skill_Begin",
+          "animation": "Skill_Begin"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "q",
+        "values": {
+          "caster": {
+            "duration": 5,
+            "as": [
+              0.45,
+              0.55,
+              0.65,
+              0.75,
+              0.85
+            ]
+          },
+          "guard": {
+            "duration": 6,
+            "hit": [
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75
+            ],
+            "reduction": [
+              0.25,
+              0.3,
+              0.35,
+              0.4,
+              0.45
+            ],
+            "hits": 2,
+            "attackSpeedBonus": 0.05,
+            "hitInterval": 0.06
+          },
+          "medic": {
+            "duration": 6,
+            "as": [
+              0.35,
+              0.45,
+              0.55,
+              0.65,
+              0.75
+            ],
+            "heal": [
+              0.2,
+              0.24,
+              0.28,
+              0.32,
+              0.36
+            ],
+            "radius": 10
+          }
+        }
+      }
+    },
+    {
+      "skillId": "amiyaSpiritBurst",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "精神爆发",
+      "kind": "buff",
+      "desc": "持续4秒，普攻变为6连发源石技艺弹，每弹造成普通攻击伤害的28/31/34/37/40%，优先当前目标，其余按敌人列表及普攻序号依次轮转分配至范围内敌人；攻击速度乘0.75。结束后疲劳0.5秒，期间不能移动、普攻或施法。法力{{modules.cost.manaCost}}，共享E冷却18/17/16/15/14秒。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "targeting": {
+          "shape": "buff",
+          "self": true,
+          "castRange": 14
+        },
+        "timing": {
+          "cooldown": 18
+        },
+        "cost": {
+          "manaCost": 65
+        },
+        "display": {
+          "color": "#a1d8e2",
+          "anim": "Skill_2_Begin",
+          "animation": "Skill_2_Begin"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "e",
+        "values": {
+          "caster": {
+            "duration": 4,
+            "hits": 6,
+            "hit": [
+              0.28,
+              0.31,
+              0.34,
+              0.37,
+              0.4
+            ],
+            "as": 0.75,
+            "fatigue": 0.5,
+            "hitInterval": 0.06
+          },
+          "guard": {
+            "range": 7,
+            "width": 3,
+            "base": [
+              60,
+              85,
+              110,
+              135,
+              160
+            ],
+            "ad": 0.85,
+            "ap": 0.35,
+            "slow": 0.3,
+            "slowDuration": 1.2,
+            "hasteDuration": 2,
+            "moveBonus": 0.15
+          },
+          "medic": {
+            "range": 18,
+            "radius": 7,
+            "base": [
+              45,
+              60,
+              75,
+              90,
+              105
+            ],
+            "ad": 0.15,
+            "ap": 0.2,
+            "pulses": 3,
+            "slow": 0.25,
+            "slowDuration": 1.2,
+            "interval": 1
+          }
+        }
+      }
+    },
+    {
+      "skillId": "amiyaChimera",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "奇美拉",
+      "kind": "buff",
+      "desc": "持续8/10/12秒，攻击力提高35/50/65%，普攻转为真实伤害，攻击范围+4，获得20%最大生命护盾。结束后1.25秒不能移动、普攻或施法，随后减速35%持续2秒。强化期间不可切形态或开启其他技能。法力{{modules.cost.manaCost}}，三形态R共享100/90/80秒冷却。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "duration": [
+            8,
+            10,
+            12
+          ],
+          "cooldown": 100
+        },
+        "targeting": {
+          "shape": "buff",
+          "self": true,
+          "castRange": 18
+        },
+        "cost": {
+          "manaCost": 110
+        },
+        "display": {
+          "color": "#a1d8e2",
+          "anim": "Skill_Begin",
+          "animation": "Skill_Begin"
+        }
+      },
+      "mechanism": {
+        "table": "mechanics1512",
+        "part": "r",
+        "values": {
+          "caster": {
+            "ad": [
+              0.35,
+              0.5,
+              0.65
+            ],
+            "shield": 0.2,
+            "rangeAdd": 4,
+            "fatigue": 1.25,
+            "slow": 0.35,
+            "slowDuration": 2,
+            "slowRefresh": 0.1
+          },
+          "guard": {
+            "range": 11,
+            "cast": 0.35,
+            "interval": 0.15,
+            "small": [
+              20,
+              28,
+              36
+            ],
+            "smallAd": 0.2,
+            "smallAp": 0.08,
+            "final": [
+              90,
+              150,
+              210
+            ],
+            "finalAd": 0.8,
+            "finalAp": 0.35,
+            "duration": 6,
+            "tickCount": 10,
+            "killCap": 3,
+            "attackPerKill": 0.1,
+            "magicResistPerKill": 8,
+            "retargetRadius": 7,
+            "landingOffset": 2,
+            "minimumAimCosine": -0.15
+          },
+          "medic": {
+            "range": 13,
+            "base": [
+              80,
+              140,
+              200
+            ],
+            "ad": 0.8,
+            "ap": 0.55,
+            "regen": [
+              0.005,
+              0.0075,
+              0.01
+            ],
+            "shot": 0.7,
+            "extraTargets": 1,
+            "heroCap": 5,
+            "attackPerHero": 0.05,
+            "slowDuration": 2.5,
+            "slow": 0.35,
+            "attackSlow": 0.25,
+            "regenInterval": 0.25
+          }
+        },
+        "bind": {
+          "duration": "timing.duration"
+        }
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "amiyaTalentAmiyaEmotion1512",
+      "id": "amiyaEmotion1512",
+      "name": "情绪吸收",
+      "innate": true,
+      "on": true,
+      "desc": "实际对敌人造成伤害后回复{{entry.mana}}+{{entry.manaPerLevel}}×等级法力，每{{entry.triggerInterval}}秒最多一次。击败干员额外回复{{entry.heroMana}}法力，其他非召唤单位回复{{entry.unitMana}}；空A、无敌、打友方不会触发。",
+      "modules": {
+        "timing": {
+          "triggerInterval": 0.5
+        },
+        "cost": {
+          "manaCost": 2
+        },
+        "special": {
+          "manaPerLevel": 0.15,
+          "heroMana": 20,
+          "unitMana": 5
+        }
+      }
+    },
+    {
+      "talentId": "amiyaTalentAmiyaForms1512",
+      "id": "amiyaForms1512",
+      "name": "同行之愿",
+      "innate": true,
+      "on": true,
+      "desc": "初始术师。{{entry.unlockLevel}}级首次升级R后解锁近卫和医疗，无需额外技能点。近卫提升{{entry.guardArmor}}护甲/{{entry.guardMagicResist}}抗性并让12范围友方攻击、防御+3%（仅Q或R期间提高至6%，E期间仍为3%）；医疗让13范围友方最大生命+3%，普攻实际伤害的50%治疗最低生命比例的友方（攻击野怪/小兵按25%）。三形态共享技能等级和Q/E/R冷却。",
+      "modules": {
+        "special": {
+          "unlockLevel": 6,
+          "guardArmor": 20,
+          "guardMagicResist": 10,
+          "guardRadius": 12,
+          "guardAura": 0.03,
+          "guardEmpoweredAura": 0.06,
+          "medicRadius": 13,
+          "medicAura": 0.03,
+          "heroHealRatio": 0.5,
+          "unitHealRatio": 0.25
+        }
+      }
+    }
+  ],
+  "forms": {
+    "caster": [
+      {
+        "skillId": "amiyaCasterChant",
+        "maxRank": 5,
+        "key": "KeyQ",
+        "label": "Q",
+        "name": "战术咏唱·γ型",
+        "kind": "buff",
+        "desc": "持续5秒，攻击速度提高45/55/65/75/85%。共享Q冷却14/13/12/11/10秒，法力{{modules.cost.manaCost}}。",
+        "aggro170": "self",
+        "modules": {
+          "targeting": {
+            "shape": "buff",
+            "self": true,
+            "castRange": 14
+          },
+          "timing": {
+            "cooldown": 14
+          },
+          "cost": {
+            "manaCost": 40
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_Begin",
+            "animation": "Skill_Begin"
+          },
+          "references": [
+            "mechanics1512.q.caster",
+            "mechanics1512.qCd"
+          ]
+        }
+      },
+      {
+        "skillId": "amiyaCasterBurst",
+        "maxRank": 5,
+        "key": "KeyE",
+        "label": "E",
+        "name": "精神爆发",
+        "kind": "buff",
+        "desc": "持续4秒，普攻变为6连发源石技艺弹，每弹造成普通攻击伤害的28/31/34/37/40%，优先当前目标，其余按敌人列表及普攻序号依次轮转分配至范围内敌人；攻击速度乘0.75。结束后疲劳0.5秒，期间不能移动、普攻或施法。法力{{modules.cost.manaCost}}，共享E冷却18/17/16/15/14秒。",
+        "aggro170": "basicBuff",
+        "modules": {
+          "targeting": {
+            "shape": "buff",
+            "self": true,
+            "castRange": 14
+          },
+          "timing": {
+            "cooldown": 18
+          },
+          "cost": {
+            "manaCost": 65
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_2_Begin",
+            "animation": "Skill_2_Begin"
+          },
+          "references": [
+            "mechanics1512.e.caster",
+            "mechanics1512.eCd"
+          ]
+        }
+      },
+      {
+        "skillId": "amiyaCasterChimera",
+        "maxRank": 3,
+        "key": "KeyR",
+        "label": "R",
+        "name": "奇美拉",
+        "kind": "buff",
+        "desc": "持续8/10/12秒，攻击力提高35/50/65%，普攻转为真实伤害，攻击范围+4，获得20%最大生命护盾。结束后1.25秒不能移动、普攻或施法，随后减速35%持续2秒。强化期间不可切形态或开启其他技能。法力{{modules.cost.manaCost}}，三形态R共享100/90/80秒冷却。",
+        "aggro170": "basicBuff",
+        "modules": {
+          "targeting": {
+            "shape": "buff",
+            "self": true,
+            "castRange": 18
+          },
+          "timing": {
+            "cooldown": 100
+          },
+          "cost": {
+            "manaCost": 110
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_Begin",
+            "animation": "Skill_Begin"
+          },
+          "references": [
+            "mechanics1512.r.caster",
+            "mechanics1512.rCd"
+          ]
+        }
+      }
+    ],
+    "guard": [
+      {
+        "skillId": "amiyaGuardNight",
+        "maxRank": 5,
+        "key": "KeyQ",
+        "label": "Q",
+        "name": "影霄·奔夜",
+        "kind": "buff",
+        "desc": "持续{{owner.mechanics1512.q.guard.duration}}秒，普攻变为两次斩击，每次造成当前攻击伤害的{{owner.mechanics1512.q.guard.hit|percent}}；受到源石技艺伤害减少{{owner.mechanics1512.q.guard.reduction|percent}}，与其他常规减伤合计最高65%。 期间另提高5%攻速。",
+        "aggro170": "basicBuff",
+        "modules": {
+          "targeting": {
+            "shape": "buff",
+            "self": true,
+            "castRange": 5.2
+          },
+          "timing": {
+            "cooldown": 14
+          },
+          "cost": {
+            "manaCost": 40
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_1",
+            "animation": "Skill_1"
+          },
+          "references": [
+            "mechanics1512.q.guard",
+            "mechanics1512.qCd"
+          ]
+        }
+      },
+      {
+        "skillId": "amiyaGuardShadow",
+        "maxRank": 5,
+        "key": "KeyE",
+        "label": "E",
+        "name": "影霄·踏影",
+        "kind": "line",
+        "desc": "改编技能。向指定方向突进最多{{owner.mechanics1512.e.guard.range}}距离，可穿墙；对路径敌人造成{{owner.mechanics1512.e.guard.base}} +85%攻击力 +35%源石技艺强度的源石技艺伤害，并减速{{owner.mechanics1512.e.guard.slow|percent}}持续1.2秒。命中干员后获得15%移速持续2秒。",
+        "aggro170": "direction",
+        "modules": {
+          "targeting": {
+            "shape": "line",
+            "self": false,
+            "castRange": 7,
+            "width": 3
+          },
+          "timing": {
+            "cooldown": 18
+          },
+          "cost": {
+            "manaCost": 65
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_2",
+            "animation": "Skill_2"
+          },
+          "references": [
+            "mechanics1512.e.guard",
+            "mechanics1512.eCd"
+          ]
+        }
+      },
+      {
+        "skillId": "amiyaGuardSlash",
+        "maxRank": 3,
+        "key": "KeyR",
+        "label": "R",
+        "name": "影霄·绝影",
+        "kind": "circle",
+        "desc": "寻找指定方向{{owner.mechanics1512.r.guard.range}}范围内生命比例最低的可见干员（没有干员则可选营地野怪，包含普通野怪），{{owner.mechanics1512.r.guard.cast}}秒起手接1.5秒十连斩，起手和斩击期间无敌。前九斩每次{{owner.mechanics1512.r.guard.small}} +20%攻击力 +8%源石技艺强度源石技艺伤害；末斩{{owner.mechanics1512.r.guard.final}} +80%攻击力 +35%源石技艺强度真实伤害。斩击击败干员后，余下斩击转为真实伤害并获得10%攻击力、8抗性，最多3层持续至6秒技能结束。",
+        "aggro170": "targetedCombo",
+        "modules": {
+          "targeting": {
+            "shape": "circle",
+            "self": false,
+            "castRange": 11,
+            "radius": 3
+          },
+          "timing": {
+            "cooldown": 100
+          },
+          "cost": {
+            "manaCost": 110
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_2",
+            "animation": "Skill_2"
+          },
+          "references": [
+            "mechanics1512.r.guard",
+            "mechanics1512.rCd"
+          ]
+        }
+      }
+    ],
+    "medic": [
+      {
+        "skillId": "amiyaMedicEmpathy",
+        "maxRank": 5,
+        "key": "KeyQ",
+        "label": "Q",
+        "name": "哀恸共情",
+        "kind": "buff",
+        "desc": "持续{{owner.mechanics1512.q.medic.duration}}秒，攻速提高{{owner.mechanics1512.q.medic.as|percent}}。每次普攻实际命中敌人时，额外治疗自身10范围内友方干员{{owner.mechanics1512.q.medic.heal|percent}}当前攻击伤害的生命；空A不治疗。",
+        "aggro170": "basicBuff",
+        "modules": {
+          "targeting": {
+            "shape": "buff",
+            "self": true,
+            "castRange": 13
+          },
+          "timing": {
+            "cooldown": 14
+          },
+          "cost": {
+            "manaCost": 40
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_1_Begin",
+            "animation": "Skill_1_Begin"
+          },
+          "references": [
+            "mechanics1512.q.medic",
+            "mechanics1512.qCd"
+          ]
+        }
+      },
+      {
+        "skillId": "amiyaMedicEcho",
+        "maxRank": 5,
+        "key": "KeyE",
+        "label": "E",
+        "name": "诚挚回响",
+        "kind": "circle",
+        "desc": "改编技能。对18距离内半径{{modules.targeting.radius}}区域的友方干员立即及1、2秒后各治疗45/60/75/90/105 +15%攻击力 +20%源石技艺强度生命。第一波使圈内敌人减速25%持续1.2秒。",
+        "aggro170": "support",
+        "modules": {
+          "targeting": {
+            "shape": "circle",
+            "self": false,
+            "castRange": 18,
+            "radius": 7
+          },
+          "timing": {
+            "cooldown": 18
+          },
+          "cost": {
+            "manaCost": 65
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_1_Begin",
+            "animation": "Skill_1_Begin"
+          },
+          "references": [
+            "mechanics1512.e.medic",
+            "mechanics1512.eCd"
+          ]
+        }
+      },
+      {
+        "skillId": "amiyaMedicMercy",
+        "maxRank": 3,
+        "key": "KeyR",
+        "label": "R",
+        "name": "慈悲愿景",
+        "kind": "buff",
+        "desc": "立即对{{owner.mechanics1512.r.medic.range}}范围内敌人造成{{owner.mechanics1512.r.medic.base}} +80%攻击力 +55%源石技艺强度源石技艺伤害，并降低35%移速与25%攻速，持续{{owner.mechanics1512.r.medic.slowDuration}}秒。持续8/10/12秒，普攻同时攻击最多2名敌人，每目标伤害乘0.7并转为真实伤害；按起手范围内敌方干员数量获得每名5%攻击力（最多25%），不要求该干员最终实际承伤。期间13范围友方每秒回复0.5/0.75/1%最大生命。同名恢复只取最高。",
+        "aggro170": "area",
+        "modules": {
+          "targeting": {
+            "shape": "buff",
+            "self": true,
+            "castRange": 13
+          },
+          "timing": {
+            "cooldown": 100
+          },
+          "cost": {
+            "manaCost": 110
+          },
+          "display": {
+            "color": "#a1d8e2",
+            "anim": "Skill_2_Begin",
+            "animation": "Skill_2_Begin"
+          },
+          "references": [
+            "mechanics1512.r.medic",
+            "mechanics1512.rCd"
+          ]
+        }
+      }
+    ]
+  },
+  "summary": [
+    {
+      "skillId": "amiyaTalentAmiyaEmotion1512",
+      "suffix": "\n初始术师。6级首次升级R后解锁近卫和医疗，无需额外技能点。近卫提升20护甲/10抗性并让12范围友方攻击、防御+3%（仅Q或R期间提高至6%，E期间仍为3%）；医疗让13范围友方最大生命+3%，普攻实际伤害的50%治疗最低生命比例的友方（攻击野怪/小兵按25%）。三形态共享技能等级和Q/E/R冷却。"
+    },
+    {
+      "skillId": "amiyaChant"
+    },
+    {
+      "skillId": "amiyaSpiritBurst"
+    },
+    {
+      "skillId": "amiyaChimera"
+    }
+  ]
+}

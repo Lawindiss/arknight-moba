@@ -1,0 +1,279 @@
+{
+  "ownerId": "theresis",
+  "behaviors": [
+    "Theresis",
+    "TheresisVisibility"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "theresisInstantStrike",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "瞬杀",
+      "kind": "line",
+      "desc": "射程{{modules.targeting.castRange}}、剑气宽度{{modules.targeting.width}}。贯穿剑气造成240/260/280/300/320%攻击力物理伤害及目标3/3.5/4/4.5/5%最大生命真实伤害。2充能，16/15/14/13/12秒回充，间隔0.75秒。E专属盾存在时全部为真实伤害。",
+      "modules": {
+        "display": {
+          "anim": "Attack",
+          "color": "#dc1235"
+        },
+        "timing": {
+          "cooldowns": [
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "castInterval": 0.75,
+          "windup": 0.45,
+          "recovery": 0.6
+        },
+        "cost": {
+          "manaCost": 50,
+          "charges": 2
+        },
+        "targeting": {
+          "castRange": 22,
+          "width": 3.2,
+          "shape": "line"
+        },
+        "damage": {
+          "attackDamageRatio": [
+            2.4,
+            2.6,
+            2.8,
+            3,
+            3.2
+          ]
+        },
+        "special": {
+          "targetMaxHealthRatio": [
+            0.03,
+            0.035,
+            0.04,
+            0.045,
+            0.05
+          ],
+          "trial": {
+            "widthPerLevel": 0.4,
+            "traceCooldown": 6,
+            "traceRange": 22,
+            "traceWidth": 3.2,
+            "traceDelay": 0.9,
+            "traceAttackDamageRatio": 0.15,
+            "traceRatioPerLevel": 0.3,
+            "splitRange": 16,
+            "splitWidth": 1.8,
+            "splitAngle": 24,
+            "splitDelay": 0.7,
+            "splitAttackDamageRatio": 0.1,
+            "splitRatioPerLevel": 0.25
+          },
+          "aimDuration": 0.5
+        },
+        "projectile": {
+          "projectileSpeed": 36
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "theresisProtection",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "卫护",
+      "kind": "self",
+      "desc": "获得{{entry.shield|percent}}最大生命护盾{{entry.duration}}秒，期间每次本体有效攻击回复1/1.5/2/2.5/3%最大生命。击杀敌方干员后6秒内可发能量球：友方恢复12/14/16/18/20%最大生命和法力并刷新最长剩余技能CD；敌方承受100/120/140/160/180%攻击力真实伤害。",
+      "modules": {
+        "display": {
+          "anim": "Idle",
+          "color": "#bcbbc1"
+        },
+        "timing": {
+          "cooldowns": [
+            24,
+            22.8,
+            21.6,
+            20.4,
+            19.2
+          ],
+          "duration": 8,
+          "recastWindow": 6
+        },
+        "cost": {
+          "manaCost": 70
+        },
+        "targeting": {
+          "castRange": 18,
+          "shape": "self",
+          "width": 1.1
+        },
+        "sustain": {
+          "shield": [
+            0.3,
+            0.35,
+            0.4,
+            0.45,
+            0.5
+          ]
+        },
+        "special": {
+          "selfHealRatio": [
+            0.01,
+            0.015,
+            0.02,
+            0.025,
+            0.03
+          ],
+          "allyRestoreRatio": [
+            0.12,
+            0.14,
+            0.16,
+            0.18,
+            0.2
+          ],
+          "trial": {
+            "shieldRatioPerLevel": 0.03,
+            "towerHealthThreshold": 0.5,
+            "towerShieldRatio": 0.02,
+            "towerShieldRatioPerLevel": 0.06,
+            "towerShieldDuration": 6,
+            "towerShieldRadius": 2.5
+          }
+        },
+        "damage": {
+          "attackDamageRatio": [
+            1,
+            1.2,
+            1.4,
+            1.6,
+            1.8
+          ]
+        },
+        "projectile": {
+          "projectileSpeed": 22
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "theresisSovereignEcho",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "尊主残影",
+      "kind": "self",
+      "desc": "15秒召唤3个随动残影并恢复1次Q，最多临时储存3次。残影30/35/40%本体最大生命，同步Q造成30/40/50%本体攻击力物理伤害。本体Q击杀干员在原地生成固定残影；全部被击败则本体眩晕{{modules.control.stunDuration}}秒。",
+      "modules": {
+        "display": {
+          "anim": "Idle",
+          "color": "#713d51"
+        },
+        "timing": {
+          "cooldowns": [
+            100,
+            95,
+            90
+          ],
+          "duration": 15
+        },
+        "cost": {
+          "manaCost": 120
+        },
+        "targeting": {
+          "castRange": 3.2,
+          "shape": "self"
+        },
+        "special": {
+          "hp": [
+            0.3,
+            0.35,
+            0.4
+          ],
+          "cloneCount": 3,
+          "bonusCharges": 1,
+          "storedChargeCap": 3,
+          "cloneBodySize": 1.1,
+          "trial": {
+            "durationPerLevel": 2,
+            "cloneDamageRatioPerLevel": 0.05,
+            "fallRadius": 3,
+            "fallDelay": 1,
+            "fallAttackDamageRatio": 0.2,
+            "fallRatioPerLevel": 0.35,
+            "fallTargetCooldown": 1
+          }
+        },
+        "damage": {
+          "attackDamageRatio": [
+            0.3,
+            0.4,
+            0.5
+          ]
+        },
+        "control": {
+          "stunDuration": 3
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "engineKeys": {
+        "attackDamageRatio": "ad"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "theresisTalentTheresisOffense",
+      "id": "theresisOffense",
+      "name": "卡兹戴尔的摄政王",
+      "innate": true,
+      "on": true,
+      "desc": "对同一目标每次有效攻击后，使下次伤害提高{{entry.damageRatioPerStack|percent}}，最多{{entry.maxStacks}}层；{{entry.decayDelay}}秒未命中后每秒衰减1层。",
+      "modules": {
+        "stacks": {
+          "maxStacks": 20,
+          "damageRatioPerStack": 0.015,
+          "decayDelay": 5,
+          "decayInterval": 1
+        },
+        "special": {
+          "trial": {
+            "extraStacksPerLevel": 1,
+            "flagHealth": 3,
+            "flagRadius": 7,
+            "flagDuration": 2,
+            "flagDurationPerLevel": 3,
+            "flagDamageMultiplier": 0.65,
+            "flagHealthThreshold": 0.5
+          }
+        }
+      }
+    },
+    {
+      "talentId": "theresisTalentTheresisDefense",
+      "id": "theresisDefense",
+      "name": "双子·双生",
+      "innate": true,
+      "on": true,
+      "desc": "被同一来源每次有效命中后，使该来源下次伤害降低{{entry.damageRatioPerStack|percent}}，最多{{entry.maxStacks}}层；{{entry.decayDelay}}秒未被命中后每秒衰减1层。",
+      "modules": {
+        "stacks": {
+          "maxStacks": 20,
+          "damageRatioPerStack": 0.015,
+          "decayDelay": 5,
+          "decayInterval": 1
+        }
+      }
+    }
+  ]
+}

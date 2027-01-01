@@ -1,0 +1,218 @@
+{
+  "ownerId": "zuole",
+  "behaviors": [
+    "StandardCasts",
+    "MultiStrike",
+    "ZuoleShield",
+    "LegacyTalents"
+  ],
+  "shared": {
+    "mechanicsE154": {
+      "hpCost": 0.5,
+      "shieldRatio": 0.23,
+      "attackBonus": 0.5,
+      "duration": 6,
+      "splashRadius": 4.5,
+      "maxTargets": 3,
+      "shieldRatios": [
+        0.23,
+        0.26,
+        0.29,
+        0.32,
+        0.35
+      ],
+      "attackBonuses": [
+        0.5,
+        0.54,
+        0.58,
+        0.62,
+        0.65
+      ]
+    }
+  },
+  "skills": [
+    {
+      "skillId": "zuoleSwiftSlash",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_1_Begin",
+      "kind": "zlq",
+      "desc": "最多储存{{entry.charges}}次，消耗1次与35法力，立即重置普攻间隔并强化下一次普攻，待命至命中或阵亡。命中时生命不低于{{entry.healthThresholds.1|percent}}为1段共{{entry.strikeRatios.2|percent}}攻击力，{{entry.healthThresholds.0|percent}}至不足{{entry.healthThresholds.1|percent}}为2段共145%，低于{{entry.healthThresholds.0|percent}}为3段共180%；仅回复一次{{entry.missingHealthRatio|percent}}已损生命。E期间最多击中3名有效敌人且仍只回血一次。逐次充能{{modules.timing.cooldown|cooldowns}}秒，待命时不能重复消耗。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldown": 8,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 35,
+          "charges": 2
+        },
+        "display": {
+          "color": "#ffd166",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "special": {
+          "missingHealthRatio": 0.08,
+          "healthThresholds": [
+            0.5,
+            0.8
+          ],
+          "strikeRatios": [
+            1.8,
+            1.45,
+            1.1
+          ],
+          "strikeCounts": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "effects": [
+        "primeStrike"
+      ]
+    },
+    {
+      "skillId": "zuoleBloodShield",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_2_Begin",
+      "kind": "zle",
+      "desc": "消耗当前生命的{{owner.mechanicsE154.hpCost|percent}}，获得最大生命值{{owner.mechanicsE154.shieldRatios|percentEach}}的护盾，随E技能等级成长，持续{{owner.mechanicsE154.duration}}秒；期间攻击力额外提高{{owner.mechanicsE154.attackBonuses|percentEach}}，普攻命中后对主目标周围{{owner.mechanicsE154.splashRadius}}范围内最多{{owner.mechanicsE154.maxTargets}}名有效敌人造成物理伤害（含主目标）。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldown": 21,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 60
+        },
+        "display": {
+          "color": "#ff9d5c",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        }
+      },
+      "effects": [
+        "bloodShield"
+      ]
+    },
+    {
+      "skillId": "zuoleSevenSlashes",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill_3",
+      "kind": "zlr",
+      "desc": "{{modules.sequence.duration}}秒内获得{{modules.sustain.damageReduction|percent}}普通伤害减免。{{modules.sequence.windup}}秒起连续{{modules.sequence.tickCount}}段斩击，此后每{{modules.sequence.interval}}秒一段，末段{{modules.damage.finalWeight|multiple}}。前方半径{{entry.range}}、{{entry.angle}}°扇形共造成220%/280%/340%施法时攻击力的物理伤害，周围半径{{modules.targeting.auraRadius}}内可见敌方干员受到60%/80%/100%攻击力物理伤害。重叠区域只结算较高伤害。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            60,
+            50,
+            40
+          ]
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "color": "#ff6b4a",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 8.1,
+          "shape": "cone",
+          "angleDegrees": 120,
+          "self": false,
+          "auraRadius": 11.7
+        },
+        "sequence": {
+          "tickCount": 7,
+          "windup": 0.15,
+          "interval": 0.12,
+          "duration": 3
+        },
+        "damage": {
+          "finalWeight": 2,
+          "coneAdRatio": 2.2,
+          "coneAdGrowth": 0.6,
+          "outerAdRatio": 0.6,
+          "outerAdGrowth": 0.2
+        },
+        "sustain": {
+          "damageReduction": 0.2
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "effects": [
+        "multiSlash",
+        "guard"
+      ]
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "zuoleTalentZlFury",
+      "id": "zl_fury",
+      "name": "残血狂暴",
+      "desc": "普攻命中回复生命，受到友方治疗减半。生命低于{{entry.lowHealthRatio|percent}}时获得{{entry.damageReduction|percent}}减伤，生命越低攻速与冷却缩减越高，上限分别为{{entry.attackSpeedRatio|percent}}与{{entry.cooldownReduction|percent}}。普攻命中有{{entry.refundChance|percent}}概率减少{{entry.refundDuration}}秒Q冷却，生命低于50%时概率提升至{{entry.lowHealthRefundChance|percent}}，每{{entry.refundInterval}}秒最多触发一次。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "sustain": {
+          "lowHealthRatio": 0.5,
+          "attackHealRatio": 0.12,
+          "damageReduction": 0.15,
+          "allyHealRatio": 0.5
+        },
+        "special": {
+          "refundChance": 0.15,
+          "lowHealthRefundChance": 0.25
+        },
+        "timing": {
+          "refundInterval": 0.5,
+          "refundDuration": 1
+        },
+        "modifiers": {
+          "attackSpeedRatio": 0.3,
+          "cooldownReduction": 0.25
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "zuoleTalentZlFury"
+    },
+    {
+      "skillId": "zuoleSwiftSlash"
+    },
+    {
+      "skillId": "zuoleBloodShield"
+    },
+    {
+      "skillId": "zuoleSevenSlashes"
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "ownerId": "ines",
+  "behaviors": [
+    "Ines"
+  ],
+  "shared": {
+    "mechanics149q": {
+      "eDuration": 7,
+      "eRangeBonus": 3,
+      "eProjectileScale": 0.75,
+      "walkPickupShield": false,
+      "rPickupShield": false,
+      "pickupQCooldownRefund195": 0.2
+    },
+    "pickupQCooldownRefund195": 0.2
+  },
+  "skills": [
+    {
+      "skillId": "inesSentry",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "淬影投哨",
+      "kind": "line",
+      "desc": "最多储存 3 次，每 14/13/12/11/10 秒补充 1 次。向前投出影哨，路径上的每个敌人受到一次 60/85/110/135/160 + 80% 攻击力的物理伤害；对非建筑单位每次命中回复团队 1 费，每次施法最多 3 费。影哨落在可行走位置，持续 60 秒，生命 250 + 放置时伊内丝最大生命值的 30%，半径 {{modules.targeting.radius}}，反隐并减速 25%；场上最多 3 个，新影哨替换最早的影哨。 步行或 R 拾取影哨均不提供护盾；影哨生命、拾取回血与攻击强化保持原效果；拾取返还20%的Q充能冷却。",
+      "aggro170": "direction",
+      "modules": {
+        "display": {
+          "anim": "Attack",
+          "color": "#c74e60"
+        },
+        "timing": {
+          "cooldowns": [
+            14,
+            13,
+            12,
+            11,
+            10
+          ]
+        },
+        "cost": {
+          "manaCost": 30,
+          "maxCharges": 3,
+          "teamCostCap": 3,
+          "teamCostPerHit": 1
+        },
+        "targeting": {
+          "castRange": 18,
+          "shape": "line",
+          "width": 3.6,
+          "radius": 10.5,
+          "self": false
+        },
+        "damage": {
+          "pathAdRatio": 0.8
+        },
+        "special": {
+          "damage": [
+            60,
+            85,
+            110,
+            135,
+            160
+          ]
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "inesAmbush",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "暗夜突袭",
+      "kind": "line",
+      "desc": "向前突进最多 7，可穿过墙体，落点必须可行走且在地图边界内。沿途造成 35/55/75/95/115 + 65% 攻击力物理伤害，并眩晕 {{modules.control.stunDuration}} 秒；每个有效命中回复团队 1 费，单次最多 3 费。获得 40/45/50/55/60% 攻速与 3 攻击距离，持续 {{modules.timing.duration}} 秒。期间普攻命中敌方干员，偷取其本次 E 首次命中时攻击力的 2%，同一目标最多 5 层，合计最多自身开启 E 时攻击力的 30%；技能结束或任一方阵亡后返还。强化期间每 2 秒最多通过命中敌方干员回复 1 费。冷却 {{modules.timing.cooldowns}} 秒。",
+      "aggro170": "direction",
+      "modules": {
+        "display": {
+          "anim": "Skill_2_Begin",
+          "color": "#a881be"
+        },
+        "timing": {
+          "duration": 7,
+          "cooldowns": [
+            13,
+            12,
+            11,
+            10,
+            9
+          ]
+        },
+        "cost": {
+          "manaCost": 45,
+          "teamCostCap": 3,
+          "teamCostPerHit": 1
+        },
+        "targeting": {
+          "castRange": 7,
+          "shape": "line",
+          "width": 3.6,
+          "self": false,
+          "rangeBonus149q": 3
+        },
+        "control": {
+          "stunDuration": 0.5
+        },
+        "damage": {
+          "pathAdRatio": 0.65
+        },
+        "special": {
+          "damage": [
+            35,
+            55,
+            75,
+            95,
+            115
+          ],
+          "attackSpeedPerRank": 0.05,
+          "stealCapRatio": 0.3,
+          "stealRatio": 0.02,
+          "maxStealStacks": 5,
+          "teamCostPerAttack": 1,
+          "teamCostInterval": 2,
+          "attackWindup": 0.12,
+          "flightLimit": 0.45
+        },
+        "modifiers": {
+          "attackSpeedRatio": 0.4
+        },
+        "projectile": {
+          "projectileSpeed": 36
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    },
+    {
+      "skillId": "inesRecall",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "独影归途",
+      "kind": "buff",
+      "desc": "传送至 45/55/65 范围内最早放置的己方影哨并拾取。抵达时对该影哨半径 10.5 内的敌方干员、小兵、野怪和召唤物造成一次 80/130/180 + 100% 当前攻击力的物理伤害，不伤害建筑；伤害取本次拾取强化生效前的攻击力。步行拾取不触发范围伤害。步行或 R 拾取均返还20%的Q充能冷却，恢复自身 5% 最大生命值。两种拾取方式均获得 15/20/25% 攻击力，持续 {{modules.timing.duration}} 秒；步行与 R 拾取均不提供技能护盾。范围内没有影哨时不会消耗法力或进入冷却；不会拾取其他伊内丝的影哨。最多储存 2 次，每 30/24/18 秒逐次补充 1 次，受技能急速影响；每次使用消耗 1 次。",
+      "aggro170": "area",
+      "modules": {
+        "display": {
+          "anim": "Start_Skill",
+          "color": "#db6576"
+        },
+        "timing": {
+          "cooldowns": [
+            30,
+            24,
+            18
+          ],
+          "duration": 6
+        },
+        "cost": {
+          "manaCost": 70,
+          "maxCharges": 2
+        },
+        "targeting": {
+          "castRange": 45,
+          "shape": "self",
+          "self": true
+        },
+        "special": {
+          "arrivalBase": [
+            80,
+            130,
+            180
+          ],
+          "arrivalAd": 1,
+          "rangePerRank": 10,
+          "attackPerRank": 0.05
+        },
+        "damage": {
+          "attackRatio": 0.15
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      }
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "inesTalentInesShadow149",
+      "id": "inesShadow149",
+      "name": "影织",
+      "innate": true,
+      "on": true,
+      "desc": "1 级生效。同一目标连续 {{entry.triggerInterval}} 秒未受到伊内丝伤害时，下次有效伤害使其定身 {{entry.rootDuration}} 秒；每级被动强化增加 {{entry.rootPerRank}} 秒，最多 1 秒。建筑与影哨不触发。击杀敌方干员额外回复团队 {{entry.heroCost}} 费，补刀小兵额外 1 费，击杀野怪额外 1 费。",
+      "modules": {
+        "timing": {
+          "triggerInterval": 8
+        },
+        "control": {
+          "rootDuration": 0.75
+        },
+        "special": {
+          "rootPerRank": 0.05,
+          "heroCost": 4,
+          "unitCost": 1,
+          "attackDelay": 0.16
+        }
+      }
+    },
+    {
+      "talentId": "inesTalentInesSentry149",
+      "id": "inesSentry149",
+      "name": "影哨",
+      "innate": true,
+      "on": true,
+      "desc": "影哨持续 60 秒，以自身为中心提供半径 10.5 的团队共享视野与反隐，并使其中的敌人减速 {{modules.control.slowRatio|percent}}。可被敌方普攻或技能摧毁；场上最多 3 个。阵亡后在原地留下影哨。落地 0.4 秒后走近至 3.2 内可自动拾取，也可通过 R 拾取；每次返还20%的Q充能冷却、恢复自身 5% 最大生命值，并获得拾取强化。 每次拾取扣除当前Q回复周期20%的时间；没有学R时步行拾取仍获得15%攻击力，持续6秒。步行与R拾取均不提供护盾。",
+      "modules": {
+        "special": {
+          "lifetime": 60,
+          "baseHealth": 250,
+          "ownerHealthRatio": 0.3,
+          "pickupDelay": 0.4,
+          "pickupRadius": 3.2,
+          "maxActive": 3,
+          "killReward": 10
+        },
+        "sustain": {
+          "healMaxHealthRatio": 0.05
+        },
+        "control": {
+          "slowDuration": 0.2,
+          "slowRatio": 0.25
+        },
+        "timing": {
+          "revealDuration": 0.12
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "inesTalentInesShadow149",
+      "suffix": "\n影哨持续 60 秒，以自身为中心提供半径 10.5 的团队共享视野与反隐，并使其中的敌人减速 25%。可被敌方普攻或技能摧毁；场上最多 3 个。阵亡后在原地留下影哨。落地 0.4 秒后走近至 3.2 内可自动拾取，也可通过 R 拾取；每次返还20%的Q充能冷却、恢复自身 5% 最大生命值，并获得拾取强化。 每次拾取扣除当前Q回复周期20%的时间；没有学R时步行拾取仍获得15%攻击力，持续6秒。步行与R拾取均不提供护盾。"
+    },
+    {
+      "skillId": "inesSentry"
+    },
+    {
+      "skillId": "inesAmbush"
+    },
+    {
+      "skillId": "inesRecall"
+    }
+  ]
+}

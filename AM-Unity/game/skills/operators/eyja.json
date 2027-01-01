@@ -1,0 +1,266 @@
+{
+  "ownerId": "eyja",
+  "behaviors": [
+    "StandardCasts",
+    "Eyja"
+  ],
+  "shared": {
+    "modeOverrides": {
+      "unity": {
+        "skills": [
+          {},
+          {},
+          {
+            "range": 18,
+            "radius": 2.1,
+            "self": false,
+            "shape": "line",
+            "aggro170": "area",
+            "springRide": {
+              "speed": 16,
+              "baseDamage": [
+                120,
+                190,
+                260
+              ],
+              "artsRatio": 0.85,
+              "stun": [
+                0.75,
+                0.9,
+                1.05
+              ],
+              "duration": 5,
+              "speedAndReductionRatio": [
+                0.25,
+                0.3,
+                0.35
+              ],
+              "guard": {
+                "duration": 5,
+                "range": 8,
+                "maxHp": [
+                  420,
+                  590,
+                  760
+                ],
+                "sourceMaxHealthRatio": 0.2,
+                "baseDamage": [
+                  50,
+                  75,
+                  100
+                ],
+                "artsRatio": 0.32,
+                "armor": 22,
+                "mr": 22,
+                "attackInterval": 1.15,
+                "firstAttackDelay": 0.32,
+                "windup": 0.33,
+                "botMountDelay": 0.65
+              },
+              "volcano": {
+                "radius": 16,
+                "maxHits": 10,
+                "maxTargets": 4,
+                "firstDelay": 0.05,
+                "interval": 0.5,
+                "flightTime": 0.15,
+                "baseDamage": [
+                  42,
+                  58,
+                  74
+                ],
+                "artsRatio": 0.32
+              }
+            }
+          }
+        ]
+      }
+    },
+    "basicProjectile": {
+      "minFlightTime": 0.15,
+      "projectileSpeed": 65
+    }
+  },
+  "skills": [
+    {
+      "skillId": "eyjaIgnition",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_Start",
+      "kind": "eyjq",
+      "desc": "持续{{modules.timing.duration}}秒，普攻伤害乘1.25，攻击间隔乘0.8；只强化普攻，不直接提高技能伤害。召唤一只星术师7秒，生命为300+自身最大生命20%，每1.4秒造成30+35%技能强度S的源石技艺伤害，数值在召唤时确定。Q/E星术师各最多1只，可共存。R期间不能开启Q。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldown": 14,
+          "cooldownReductionPerRank": 0.05,
+          "duration": 7
+        },
+        "cost": {
+          "manaCost": 50
+        },
+        "display": {
+          "color": "#ff9d3c",
+          "animEnd": 0.9,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true
+        },
+        "damage": {
+          "attackDamageRatio": 1.25
+        },
+        "modifiers": {
+          "attackIntervalMultiplier": 0.8
+        }
+      },
+      "effects": [
+        "timedBuff"
+      ]
+    },
+    {
+      "skillId": "eyjaLava",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_Loop",
+      "kind": "eyje",
+      "desc": "指定19.8距离内位置，对半径{{modules.targeting.radius}}造成250/280/310/340/370%技能强度S的源石技艺伤害，并在落点召唤一只星术师7秒；属性与Q星术师相同，新E替换旧E星术师，可与Q或R共存。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}，无额外充能。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldown": 8,
+          "cooldownReductionPerRank": 0.05
+        },
+        "cost": {
+          "manaCost": 60
+        },
+        "damage": {
+          "baseDamage": 0,
+          "attackDamageRatio": 2.5,
+          "ratioGrowth": 0.12
+        },
+        "display": {
+          "color": "#ff5a3c",
+          "animEnd": 0.8,
+          "animScale": 1.5
+        },
+        "targeting": {
+          "castRange": 19.8,
+          "shape": "circle",
+          "aoe": 4.5,
+          "radius": 5.4
+        },
+        "special": {
+          "companion159F": {
+            "duration": 7,
+            "maxPerSlot": 1,
+            "offset": 4,
+            "baseHealth": 300,
+            "ownerHealthRatio": 0.2,
+            "baseAttack": 30,
+            "powerRatio": 0.35,
+            "armor": 20,
+            "magicResist": 20,
+            "attackRangeBonus": 6,
+            "moveMultiplier": 1.1,
+            "attackInterval": 1.4,
+            "firstAttackDelay": 0.3,
+            "leashRange": 24,
+            "followDistance": 1.5,
+            "minimumFlight": 0.22,
+            "maximumFlight": 0.48,
+            "projectileSpeed": 36
+          }
+        }
+      },
+      "engineKeys": {
+        "baseDamage": "base",
+        "attackDamageRatio": "ad"
+      },
+      "effects": [
+        "artsArea"
+      ]
+    },
+    {
+      "skillId": "eyjaVolcano",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill_Start",
+      "kind": "eyjr",
+      "desc": "持续{{modules.timing.duration}}秒，普攻伤害乘1.9，攻击间隔乘0.65，攻击射程18、落点半径6.3。开启时结束Q并移除Q星术师，保留E星术师。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "basicBuff",
+      "modules": {
+        "timing": {
+          "cooldown": 50,
+          "cooldownReductionPerRank": 0.05,
+          "duration": 10
+        },
+        "cost": {
+          "manaCost": 110
+        },
+        "display": {
+          "color": "#ff6a2c",
+          "animEnd": 1,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true,
+          "attackRange": 20,
+          "splashRadius": 7
+        },
+        "damage": {
+          "attackDamageRatio": 1.9
+        },
+        "modifiers": {
+          "attackIntervalMultiplier": 0.65
+        }
+      },
+      "effects": [
+        "endIgnition",
+        "timedBuff"
+      ]
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "eyjaTalentEyjaPassive",
+      "id": "eyja_passive",
+      "name": "火山学者",
+      "desc": "在场时为友方提供 +{{entry.attackBonus|percent}} 攻击力；自身释放技能后随机减少 {{entry.cooldownRefundMin|percent}}~15% 技能冷却 本人的技能强度S为等级基础攻击力（含被动强化与自身团队增益）+55%源石技艺强度，普攻基础伤害为同一基础值+35%源石技艺强度；装备攻击力不参与。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "modifiers": {
+          "attackBonus": 0.1
+        },
+        "special": {
+          "cooldownRefundMin": 0.05,
+          "cooldownRefundSpread": 0.1,
+          "skillPowerRatio": 0.55,
+          "basicPowerRatio": 0.35
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "eyjaTalentEyjaPassive"
+    },
+    {
+      "skillId": "eyjaIgnition"
+    },
+    {
+      "skillId": "eyjaLava"
+    },
+    {
+      "skillId": "eyjaVolcano"
+    }
+  ]
+}

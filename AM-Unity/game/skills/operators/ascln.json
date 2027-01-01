@@ -1,0 +1,239 @@
+{
+  "ownerId": "ascln",
+  "behaviors": [
+    "StandardCasts",
+    "LegacyTalents"
+  ],
+  "shared": {},
+  "skills": [
+    {
+      "skillId": "asclnPulse",
+      "maxRank": 5,
+      "key": "KeyQ",
+      "label": "Q",
+      "name": "Skill_1",
+      "kind": "ascq",
+      "desc": "对自身半径{{modules.targeting.radius}}内敌人造成{{modules.damage.baseDamage}}＋85%攻击力物理伤害，移速提高25%持续1.5秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            7,
+            6.6,
+            6.2,
+            5.8,
+            5.5
+          ]
+        },
+        "cost": {
+          "manaCost": 30
+        },
+        "display": {
+          "color": "#9be15d",
+          "animEnd": 0.6,
+          "animScale": 1.5
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true,
+          "radius": 7.2
+        },
+        "damage": {
+          "pulseAdRatio": 0.85,
+          "baseDamage": [
+            55,
+            85,
+            115,
+            145,
+            175
+          ]
+        },
+        "special": {
+          "moveBonus": 0.25
+        },
+        "modifiers": {
+          "hasteDuration": 1.5
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "effects": [
+        "physicalArea",
+        "rush"
+      ]
+    },
+    {
+      "skillId": "asclnShadowStep",
+      "maxRank": 5,
+      "key": "KeyE",
+      "label": "E",
+      "name": "Skill_2",
+      "kind": "asce",
+      "desc": "朝指定方向位移最多4.5，遇墙停下。对落点半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋80%攻击力物理伤害，眩晕{{modules.control.stunDuration}}秒、减速2秒。随后5秒普攻伤害乘1.1，与R不叠加。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldown": 14,
+          "cooldownReductionPerRank": 0.05,
+          "duration": 5
+        },
+        "cost": {
+          "manaCost": 55
+        },
+        "display": {
+          "color": "#6fd3ff",
+          "animEnd": 0.7,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 4.5,
+          "shape": "line",
+          "width": 3.15,
+          "self": false,
+          "radius": 6.3
+        },
+        "damage": {
+          "baseDamage": [
+            60,
+            90,
+            120,
+            150,
+            180
+          ],
+          "attackDamageRatio": 0.8,
+          "basicMultiplier": 1.1
+        },
+        "control": {
+          "stunDuration": 0.65,
+          "slowDuration": 2
+        }
+      },
+      "effects": [
+        "poisonDash",
+        "timedBuff"
+      ]
+    },
+    {
+      "skillId": "asclnJudgement",
+      "maxRank": 3,
+      "key": "KeyR",
+      "label": "R",
+      "name": "Skill_3_Begin",
+      "kind": "ascr",
+      "desc": "对自身半径{{modules.targeting.radius}}内敌人造成{{modules.damage.baseDamage}}＋100%攻击力物理伤害。强化6秒，普攻伤害乘1.25，攻击间隔乘0.85，普通伤害减免10%，闪避率提高至20%/22.5%/25%，闪避成功恢复4%最大生命，内置冷却1.5秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "aggro170": "area",
+      "modules": {
+        "timing": {
+          "cooldowns": [
+            65,
+            50,
+            45
+          ],
+          "duration": 6
+        },
+        "cost": {
+          "manaCost": 100
+        },
+        "display": {
+          "color": "#c46bff",
+          "animEnd": 0.6,
+          "animScale": 1.4
+        },
+        "targeting": {
+          "castRange": 0,
+          "shape": "self",
+          "self": true,
+          "radius": 9
+        },
+        "modifiers": {
+          "dodgeChance": 0.2,
+          "attackIntervalMultiplier": 0.85
+        },
+        "special": {
+          "dodgeChancePerRank": 0.025,
+          "dodgeHealMaxHealthRatio": 0.04
+        },
+        "damage": {
+          "baseDamage": [
+            140,
+            200,
+            260
+          ],
+          "attackDamageRatio": 1,
+          "basicMultiplier": 1.25
+        },
+        "sustain": {
+          "damageReduction": 0.1
+        }
+      },
+      "derive": {
+        "cd": "timing.cooldowns.0"
+      },
+      "effects": [
+        "timedBuff",
+        "physicalArea",
+        "guard"
+      ]
+    }
+  ],
+  "talents": [
+    {
+      "talentId": "asclnTalentAscJudge",
+      "id": "asc_judge",
+      "name": "死亡拘审",
+      "desc": "普攻命中敌方干员附加持续{{modules.timing.duration}}秒的毒和减速，每层每秒造成10%攻击力的源石技艺伤害并减速{{modules.control.slowRatio|percent}}，最多3层。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "timing": {
+          "duration": 6,
+          "interval": 1,
+          "revealDuration": 1.5
+        },
+        "stacks": {
+          "maxStacks": 3
+        },
+        "damage": {
+          "attackRatio": 0.1
+        },
+        "control": {
+          "slowRatio": 0.06
+        }
+      }
+    },
+    {
+      "talentId": "asclnTalentAscPhantom",
+      "id": "asc_phantom",
+      "name": "噬光残影",
+      "desc": "攻速提高{{entry.attackSpeedRatio|percent}}。有{{entry.dodgeChance|percent}}概率闪避普攻与非持续伤害，无法闪避真实伤害和防御塔攻击。R期间概率提高至20%/22.5%/25%，闪避成功回复4%最大生命。每1.5秒最多闪避一次。",
+      "on": true,
+      "innate": true,
+      "modules": {
+        "modifiers": {
+          "attackSpeedRatio": 0.15,
+          "dodgeChance": 0.1
+        },
+        "special": {
+          "dodgeInterval": 1.5
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "asclnTalentAscJudge",
+      "suffix": " 攻速提高15%。有10%概率闪避普攻与非持续伤害，无法闪避真实伤害和防御塔攻击。R期间概率提高至20%/22.5%/25%，闪避成功回复4%最大生命。每1.5秒最多闪避一次。"
+    },
+    {
+      "skillId": "asclnPulse"
+    },
+    {
+      "skillId": "asclnShadowStep"
+    },
+    {
+      "skillId": "asclnJudgement"
+    }
+  ]
+}

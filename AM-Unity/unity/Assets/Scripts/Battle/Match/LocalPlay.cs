@@ -1609,7 +1609,7 @@ namespace AshLan
             }
             if(m.type=="skillMismatch")
             {
-                notice="有玩家使用旧版技能，请全员更新至 2.5.10 同步版";
+                notice="有玩家使用旧版技能，请全员更新至 2.5.12 同步版";
                 return;
             }
             if(m.type=="welcome" || m.type=="lobby")

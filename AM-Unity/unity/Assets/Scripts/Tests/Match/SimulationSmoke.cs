@@ -93,10 +93,13 @@ namespace AshLan
                 }
                 double loadMs=(Time.realtimeSinceStartupAsDouble-start)*1000;
                 // A saved shop preference can queue one order in CommitLocalView.
-                // No live ticks have collected the opening order yet.
+                // The desktop solo entry point advances exactly 1 ms in ashFinishSolo87
+                // to initialize lane units. No regular 50 ms simulation tick may have run.
+                const double soloInitialTime=0.001;
                 bool shopSync=orderResults.Count==1 && orderResults.Peek().type=="autoEquip171";
                 SimulationCheck(deployment==null && !frontTransition && loadingRoot==null && loadingArena==null &&
-                    openingOperator==null && !openingOverlay && localView?.time==0 && (orderResults.Count==0 || shopSync) &&
+                    openingOperator==null && !openingOverlay && localView!=null &&
+                    Math.Abs(localView.time-soloInitialTime)<1e-7 && (orderResults.Count==0 || shopSync) &&
                     Array.FindAll(localView.roster,u=>u.team=="A").Length==5 &&
                     Array.FindAll(localView.roster,u=>u.team=="E").Length==5 &&
                     Array.Exists(localView.units,u=>u.id==LocalId && u.team==side && u.hero==options.hero),

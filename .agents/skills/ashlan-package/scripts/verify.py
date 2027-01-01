@@ -25,15 +25,39 @@ def digest(stream):
     return result.hexdigest()
 
 
+FRPC_SHA256 = "64234a5178af28df1a91d416d5cd26012447eb74d0856d06febfb1c8606b0b5f"
+HOST_SHA256 = "b2b27b691188db77808c3c70ad84839df1f61cee0488312fed42ea1968206e91"
+
+
+def verify_room_relay(directory):
+    expected = {"AshRoomHost.exe": HOST_SHA256, "frpc.exe": FRPC_SHA256}
+    require({p.name for p in directory.iterdir()} == set(expected), "Unexpected RoomRelay contents")
+    for name, checksum in expected.items():
+        path = directory / name
+        require(path.is_file() and not path.is_symlink(), f"Expected regular file: {name}")
+        with path.open("rb") as stream:
+            require(digest(stream) == checksum, f"Unexpected prebuilt binary: {name}")
+    print("OK prebuilt RoomRelay")
+
+
 def verify_windows(archive, version, directory):
     names = set(archive.namelist())
     for name in names:
         require(name.startswith("AshLAN/") and ".." not in name.split("/") and "\\" not in name
                 and ":" not in name, f"Unexpected ZIP path: {name}")
     data = "AshLAN/AshLAN_Data/"
-    relay = {n for n in names if n.startswith("AshLAN/RoomRelay/") and not n.endswith("/")}
+    relay = {n for n in names if "roomrelay" in n.casefold().split("/") and not n.endswith("/")}
+    for name in names:
+        require(name.casefold().split("/")[-1] not in {"am-tunnel.id", "am-relay.port", "sakuraroomhost.exe",
+                "sakurafrp.ini", "frpc.ini", "frpc.toml", "amrelay.txt"}, f"Local relay file: {name}")
     require(relay == {"AshLAN/RoomRelay/AshRoomHost.exe", "AshLAN/RoomRelay/frpc.exe"},
             "Missing or unexpected RoomRelay files")
+    with archive.open("AshLAN/RoomRelay/frpc.exe") as client:
+        require(digest(client) == FRPC_SHA256, "Unexpected packaged frpc.exe")
+    # Framework csc regenerates the module ID when compiling from source.
+    host = archive.read("AshLAN/RoomRelay/AshRoomHost.exe")
+    require(host.startswith(b"MZ") and b"AshRoomHost" in host and b"SakuraRoomHost" in host,
+            "Invalid room host assembly")
     required = {"AshLAN/AshLAN.exe", "AshLAN/UnityPlayer.dll", data + "Managed/Assembly-CSharp.dll"}
     required.update(data + "Plugins/x86_64/" + dll + ".dll" for dll in ("ashmatch", "PuertsCore", "PapiV8"))
     for name in required | relay:
@@ -85,14 +109,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("windows", "pc-dir", "apk", "tools", "previous-apk"):
         parser.add_argument("--" + option, type=Path)
+    parser.add_argument("--room-relay", type=Path, help="Check the pinned prebuilt RoomRelay directory")
     parser.add_argument("--java", default="java")
     args = parser.parse_args()
-    if not (args.windows or args.apk) or (args.pc_dir and not args.windows):
-        parser.error("Supply --windows with optional --pc-dir, or --apk, or both platforms")
+    if not (args.windows or args.apk or args.room_relay) or (args.pc_dir and not args.windows):
+        parser.error("Supply --room-relay, --windows or --apk. Use --pc-dir only with --windows")
     if args.windows and args.apk and args.windows.resolve() == args.apk.resolve():
         parser.error("Specify distinct ZIP and APK files")
     if (args.apk and not args.tools) or (args.previous_apk and not args.apk):
         parser.error("APK checks require --apk and --tools")
+    if args.room_relay:
+        verify_room_relay(args.room_relay)
+        if not (args.windows or args.apk):
+            return
     settings = Path("AM-Unity/unity/ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8")
     version = field(r"^  bundleVersion: (\S+)", settings)
     for path in (args.windows, args.apk):

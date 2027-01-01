@@ -1,6 +1,6 @@
 ---
 name: ashlan-package
-description: 打包或复核 AshLAN 十人联机版 Unity 客户端。适用于 Windows x64 ZIP、Android ARM64 APK、双端版本核对、签名检查及原位替换旧包。
+description: 打包或复核 AshLAN 十人联机版 Unity 客户端。适用于 Windows x64 ZIP、Android ARM64 APK、Windows 开房助手补包及验收、双端版本核对、签名检查及原位替换旧包。
 ---
 
 # AshLAN 十人版打包
@@ -18,8 +18,23 @@ description: 打包或复核 AshLAN 十人联机版 Unity 客户端。适用于 
 从相同源码复制 AM-Unity 到独立的空目录，保留 tools/room-relay，排除旧 Builds、Library、Logs、Temp、obj 和 UserSettings。双端并行时各用一份工程。检查工程盘、输出盘和系统缓存盘空间。增量重建只复用来源明确的同平台缓存，输出和日志要能区分本次构建。
 
 - 两端按 AM-Unity/tools/room-relay/README.md 准备被忽略的 unity/Assets/Resources/AMRelay.txt，只包含同一公开节点。缺少配置时从可信的本机配置补齐。不要携带个人隧道配置、令牌或私钥。
-- Windows 核实 Assets/Plugins/x86_64 下 ashmatch、PapiV8、PuertsCore 三个 DLL。仓库可能只有 .meta，按项目说明构建或从匹配的可信产物补齐。确认本机 .NET Framework 编译器和 %LOCALAPPDATA%/AMUnity/RoomRelay/frpc.exe 可用，保留构建器的哈希校验。
+- Windows 核实 Assets/Plugins/x86_64 下 ashmatch、PapiV8、PuertsCore 三个 DLL。仓库可能只有 .meta，按项目说明构建或从匹配的可信产物补齐。确认本机 .NET Framework 64 位编译器可用。复制工程时保留 tools/room-relay 下的源码和 RoomRelay 子目录。
 - 安卓核对 Assets/Plugins/Android/arm64-v8a 的对应三个 lib*.so。区分调试签名与正式签名，更新包与已发布证书比对。
+
+## Windows 开房助手
+
+从仓库根目录核对预编译文件。单独补齐同版本助手时，先确认客户端已退出，再将这两个文件放入 AshLAN.exe 同级的 RoomRelay 子目录。已有目录包含额外配置时先检查来源，保留用户数据。安卓无需 EXE。
+
+~~~powershell
+$relay = 'AM-Unity/tools/room-relay/RoomRelay'
+python .agents/skills/ashlan-package/scripts/verify.py --room-relay $relay
+if ($LASTEXITCODE) { throw 'Check RoomRelay contents and hashes' }
+~~~
+
+- TenWindows 以 AshRoomHost 为入口，用 Framework64/v4.0.30319/csc.exe 编译 AshRoomHost.cs 和 SakuraRoomHost.cs，引用 System.Web.Extensions.dll。每次编译的模块 ID 可能不同，正式包使用本轮编译结果。预编译哈希只约束仓库内的助手副本。
+- frpc.exe 优先取自上述目录。缺失时可从同版本可信 ZIP 恢复，构建器也支持回退到 %LOCALAPPDATA%/AMUnity/RoomRelay/frpc.exe。哈希不符时先核实来源，保留校验。固定房主的 SakuraRoomHost.exe、am-tunnel.id、am-relay.port 和启动器配置均不随包发布。
+- 更新预编译助手时仅从已验收的 Windows 输出提取 AshRoomHost.exe，确认来源提交和源码一致后更新 verify.py 的 HOST_SHA256。升级 frpc 时同步核对 Install-Relay.ps1、SakuraRoomHost.cs、BuildLanClient.cs 及 verify.py 的版本或哈希。
+- ZIP 的 AshLAN/RoomRelay 只放 AshRoomHost.exe 和 frpc.exe。使用下方 --windows 校验包内文件，再用 --pc-dir 比对本轮构建目录。个人中继实测需要房主登录，可能创建隧道并使用流量。离线验收无需运行 Install-Relay.ps1 或开启公网房间。
 
 ## 调用 Unity
 

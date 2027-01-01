@@ -10,7 +10,15 @@
 
 个人房号包含固定前缀 8、1 位游戏节点编号、5 位公网端口和 7 位随机数。房主用自己的樱花隧道完成回连验证后才能复制房号。PC 和安卓队员只连接内置列表里的国内节点，首次加入和重连均无需向普通中继查询地址。双方通过房号验证后才会发送游戏数据。无需打开「尝试 UDP 直连」。房号会透露该游戏隧道的公网端点，只发给信任的队友。
 
-打包 Windows 时执行 `BuildLanClient.TenWindows`，使用本机 .NET Framework 编译房主程序，并从房主电脑复制通过哈希校验的官方 frpc。请保留输出目录中的 `RoomRelay/AshRoomHost.exe` 和 `RoomRelay/frpc.exe`。不要把启动器账号配置、访问密钥或本机隧道 ID 放进安装包。安卓对应 `BuildLanClient.TenAndroid`。若官方调整免费游戏节点，同时更新 `AshRoomHost.cs` 和 [RoomPersonal.cs](../../unity/Assets/Scripts/Networking/Transport/RoomPersonal.cs) 的节点列表。
+## 开房助手
+
+[RoomRelay](RoomRelay/) 提供 2.5.12 Windows x64 包中的两个文件。若同版本客户端缺失助手，先退出游戏，将整个 RoomRelay 文件夹复制到 AshLAN.exe 旁。通过游戏的「个人中继 · 樱花」启动助手。安卓无需这些程序。
+
+- AshRoomHost.exe 由 AshRoomHost.cs 与 SakuraRoomHost.cs 编译，入口为 AshRoomHost。修改源码后须同步刷新预编译文件。
+- frpc.exe 为 SakuraFrp 官方 Windows x64 客户端 0.51.0-sakura-15.1。来源地址和 SHA-256 见 [Install-Relay.ps1](Install-Relay.ps1)。更新依赖时一起核对构建器、运行时和打包技能里的哈希。
+- 固定端点使用安装脚本在房主电脑生成的 SakuraRoomHost.exe，与随包分发的个人开房助手分开管理。
+
+打包 Windows 时执行 BuildLanClient.TenWindows，使用本机 .NET Framework 从源码重新编译助手。优先使用仓库 RoomRelay 中的 frpc.exe，仅在文件缺失时回退到本机已安装版本。任一来源校验失败都会中止构建。请保留输出目录中的 `RoomRelay/AshRoomHost.exe` 和 `RoomRelay/frpc.exe`。不要把启动器账号配置、访问密钥或本机隧道 ID 放进安装包。安卓对应 `BuildLanClient.TenAndroid`。若官方调整免费游戏节点，同时更新 `AshRoomHost.cs` 和 [RoomPersonal.cs](../../unity/Assets/Scripts/Networking/Transport/RoomPersonal.cs) 的节点列表。
 
 ## 旧版地址邀请脚本（新版不需要）
 
@@ -33,7 +41,7 @@
 
 新版房主从 `%LOCALAPPDATA%\AMUnity\RoomRelay\am-relay.port` 读取本机端口。旧安装没有此文件时沿用 48838。若端口被占用或被系统保留，使用 `netsh interface ipv4 show excludedportrange protocol=tcp` 检查保留范围，选择可用端口，同时修改专用隧道的本地端口和该文件，重新建房即可。只改本地端口无需重打客户端包。只允许转发到 127.0.0.1。
 
-在仓库根目录执行以下 PowerShell 命令，输入管理面板显示的隧道数字 ID、节点域名和分配的外部端口。
+在仓库的 AM-Unity 目录执行以下 PowerShell 命令，输入管理面板显示的隧道数字 ID、节点域名和分配的外部端口。
 
 ```powershell
 $roomId = [int](Read-Host '隧道 ID')
@@ -42,6 +50,6 @@ $serverPort = [int](Read-Host '远程端口')
 .\tools\room-relay\Install-Relay.ps1 -TunnelId $roomId -NodeHost $serverName -RemotePort $serverPort -LocalPort 8838
 ```
 
-脚本固定官方 Windows 客户端版本和哈希，并通过本机 .NET Framework 编译房主辅助程序。隧道 ID 只存放在房主本机。`unity/Assets/Resources/AMRelay.txt` 仅包含公开的节点域名和端口，不提交 Git。通过 `BuildLanClient.FiveWindows` 和 `BuildLanClient.FiveAndroid` 分别重建 5v5 测试包。没有该文件的检出仍可用普通公网房间。
+脚本固定官方 Windows 客户端版本和哈希，并通过本机 .NET Framework 编译房主辅助程序。隧道 ID 只存放在房主本机。`unity/Assets/Resources/AMRelay.txt` 仅包含公开的节点域名和端口，不提交 Git。通过 BuildLanClient.TenWindows 和 BuildLanClient.TenAndroid 分别重建十人联机包。没有该文件的检出仍可用普通公网房间。
 
 可选验收方法 `UnityRoomSmoke.VerifyDomestic` 会打开该专用隧道并走真实节点测试。另一个方法 `UnityRoomSmoke.VerifyRouteRecovery` 用同一隧道配合本机回环 UDP，连续模拟客机和房主端的直连失效。请勿在房主使用该隧道对战时运行。

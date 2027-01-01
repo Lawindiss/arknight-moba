@@ -63,8 +63,10 @@ public static class BuildLanClient
         var source=System.IO.Path.GetFullPath("../tools/room-relay");
         var compiler=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.Windows),
             @"Microsoft.NET\Framework64\v4.0.30319\csc.exe");
-        var client=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
-            "AMUnity","RoomRelay","frpc.exe");
+        var client=System.IO.Path.Combine(source,"RoomRelay","frpc.exe");
+        if(!System.IO.File.Exists(client))
+            client=System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
+                "AMUnity","RoomRelay","frpc.exe");
         System.IO.Directory.CreateDirectory(folder);
         string exe=System.IO.Path.Combine(folder,"AshRoomHost.exe");
         using(var csc=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(compiler,

@@ -503,6 +503,12 @@ function farmTowerHit(f,u){
 
 // Estimate one unempowered basic hit, with neither crit rolls nor on-hit procs.
 // Read only. A HUD sampling pass must not consume ammo, roll damage or create buffs.
+// The sight is a persistent attack mode. The white bar must follow the
+// same primary arrow as combat, without counting E, crit or target debuffs.
+const typhonFarScale=[1.1,1.14,1.18,1.22,1.25];
+function typhonBasicScale(p){
+ return p.typhonFar?typhonFarScale[Math.max(0,p.skillLv[0]-1)]:.8;
+}
 function farmBasic(m,p){
  const id=p.hero,kit=m.c.heroes[id],ap=p.ap||0,stats=p.itemStats160||{};
  let magic=['eyja','logos','surtr','silence2','duke234','gdglow','dusk','dionysus','wang','ceobe','haruka','amiya'].includes(id);
@@ -518,6 +524,7 @@ function farmBasic(m,p){
  }else if(id==='dusk'||id==='gdglow'){
   const v=(id==='dusk'?kit.mechanics1517:kit.mechanics1516).basic;amount=p.ad*v.ad+ap*v.ap;
  }
+ if(id==='typhon')amount*=typhonBasicScale(p);
  if(!magic&&m.skadiHunter210(p))amount*=m.c.heroes.skadi.mechanics210.passive.physical;
  const relic=p.items?.includes(magic?'relic_emperor':'relic_photo') ? .85 : 1;
  const pen=magic?1-(stats.magicPenPct||0):1-(stats.armorPen||0);
@@ -543,6 +550,7 @@ function farmHints(m,view,team){
  for(let i=0;i<m.players.length;i++){
   const p=m.players[i];
   if(p.team===team&&p.alive&&p.hp>0&&!p.bot&&!p.court234?.body&&p.hero!=='kaltsit'&&
+    !(p.hero==='typhon'&&p.buffs?.typhon2)&&
     !(m.c.pcOffline256&&p.hero==='silence2'&&p.silence1512?.qEnd>m.t))
    hits.push({bit:1<<i,id:p.id,hit:farmBasic(m,p)});
  }
@@ -795,7 +803,7 @@ class Match{
    if(b.ulpian1){n*=1.4;if(--b.ulpian1.charges<=0)delete b.ulpian1;}
    if(b.wisdel0){n*=1.8;delete b.wisdel0;}if(b.wisdel1){n*=1.35;cd*=.8;}if(b.wisdel2){n*=2.8;cd+=1.5;if(this.consumeAmmo149m(p,2,1,b.wisdel2)<=0)delete b.wisdel2;}
    if(b.eyja0){n*=1.25;cd*=.8;}if(b.eyja2){n*=1.9;cd*=.65;}
-   if(h==='typhon')n*=p.typhonFar?[1.1,1.14,1.18,1.22,1.25][Math.max(0,p.skillLv[0]-1)]:.8;
+   if(h==='typhon')n*=typhonBasicScale(p);
    if(b.logos2)n*=2.3;if(b.logos0)n*=1.45;if(p.hero==='surtr'&&this.surtrRActive170(p))n+=(p.ap||0)*this.c.heroes.surtr.mechanics170.r.attackAP;if(b.ascln1&&!b.ascln2)n*=1.1;if(b.ascln2){n*=1.25;cd*=.85;}if(b.hsguma0)n*=1.5;
    if(zq){n*=qHit.mul;delete b.zuole0;}if(b.red){if(!this.opBlock250(p,u))u.slow=1.5;n+=18;}
   }

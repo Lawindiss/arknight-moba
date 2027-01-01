@@ -245,6 +245,24 @@ for(const id of Object.keys(lanCfg.heroes).filter(x=>x!=='amiya')){
   report.basics.push([id,armor,mr,ap,lo,hit.n]);
  }
 }
+// Test the threshold on either side of the actual damage boundary. During
+// a hunt, the unit cannot basic attack, so it must not be offered a last hit.
+for(const [far,lv,mult] of [[false,0,.8],[false,5,.8],[true,1,1.10],[true,3,1.18],[true,5,1.25]]){
+ const m=new lan.Match({...lanCfg},[makeSeat('local','A','typhon')],{fillAI:false});
+ const p=m.players[0],u=spawn(m,'E').melee;m.t=65;
+ near(p,u,1);p.skillLv[0]=lv;p.typhonFar=far;m.stats(p);p.critChance=0;u.armor=10;u.shield=0;
+ const expected=Math.round(p.ad*mult*100/110);
+ const ready=hp=>{u.hp=hp;m.tickNo++;return !!(m.snapshot('A').units.find(v=>v.id===u.id).farmReady&1);};
+ assert(ready(expected)&&!ready(expected+1),'Typhon basic threshold, far='+far+' Q='+lv);
+ p.buffs.typhon2={charges:4,t:7};
+ assert(!ready(1),'hunting Typhon has no basic attack');
+ delete p.buffs.typhon2;assert(ready(expected),'hunting ended');
+ u.hp=u.maxHp;m.tickNo++;m.attack(p,u);advanceImpacts(m,m.t+2);
+ const hit=m.events.find(e=>e.type==='hit'&&e.from===p.id&&e.to===u.id);
+ // The first arrow pierces 7% armor. The indicator deliberately ignores temporary debuffs.
+ assert.equal(hit?.n,Math.round(p.ad*mult*100/(100+10*.93)),'Typhon first arrow, far='+far+' Q='+lv);
+ assert(hit.n>=expected,'white bar cannot overstate damage');
+}
 // Other members of a hunter team use Skadi's shared multiplier too.
 {
  const seats=[makeSeat('local','A','ulpian'),makeSeat('skadi','A','skadi'),makeSeat('other','E','chen')];

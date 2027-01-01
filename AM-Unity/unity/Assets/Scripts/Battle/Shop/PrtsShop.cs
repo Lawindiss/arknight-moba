@@ -418,6 +418,7 @@ namespace AshLan
             bool changed=shopCatalog.Search(query);
             if(changed)
             {
+                marketPressed=false;
                 storeScroll=Vector2.zero;
                 Array.Clear(foldedQuality,0,foldedQuality.Length);
                 foreach(var group in shopGroups)group.Clear();
@@ -562,6 +563,45 @@ namespace AshLan
             return Mathf.Clamp(room/Mathf.Max(1,Mathf.FloorToInt(room/min)),min,min+12);
         }
 
+        bool marketPressed,marketDragged;
+        Vector2 marketOrigin;
+        float marketScrollStart;
+
+        // Resolve the primary touch in panel coordinates, before the nested
+        // scroll view changes the event's coordinate system. The scrollbar
+        // keeps its own gestures. Never turn the end of a drag into a sale.
+        bool ReadMarketGesture(Rect view,out Vector2 release)
+        {
+            release=default;
+            var e=Event.current;
+            if(!TouchInterface || e.type==EventType.Ignore)
+            {
+                marketPressed=false;
+                return false;
+            }
+            if(e.button!=0)return false;
+            if(e.type==EventType.MouseDown)
+            {
+                marketPressed=GUIUtility.hotControl==0 && view.Contains(e.mousePosition);
+                if(!marketPressed)return false;
+                marketDragged=false;
+                marketOrigin=e.mousePosition;
+                marketScrollStart=storeScroll.y;
+                GUIUtility.keyboardControl=0;
+                e.Use();
+                return false;
+            }
+            if(!marketPressed || (e.type!=EventType.MouseDrag && e.type!=EventType.MouseUp))return false;
+            bool up=e.type==EventType.MouseUp;
+            if(up)marketPressed=false;
+            release=e.mousePosition;
+            var travel=marketOrigin-release;
+            marketDragged|=travel.sqrMagnitude>=64;
+            if(marketDragged)storeScroll.y=marketScrollStart+travel.y;
+            e.Use();
+            return up && !marketDragged && view.Contains(release);
+        }
+
         void DrawMarketGrid(Rect view,Unit me,string[] recommended)
         {
             if(DrawStatMenu(shopCatalog,view))return;
@@ -579,6 +619,12 @@ namespace AshLan
             float priceHeight=touch?23:18;
             float size=Mathf.Floor(Mathf.Min(w/cols-11,rowHeight-priceHeight-7));
             float cell=w/cols,height=0;
+            bool tap=ReadMarketGesture(new Rect(view.x,view.y,w,view.height),out var release);
+#if UNITY_STANDALONE_WIN
+            if(lobbyFolder!=null && touch)
+                shopSmokePoint=new Vector2(view.x+cell*.5f,view.y+MarketHeader+
+                    Mathf.Min(2,Mathf.FloorToInt((view.height-MarketHeader-size)/rowHeight))*rowHeight+size*.5f+3);
+#endif
             for(int k=shopGroups.Length-1;k>=0;k--)
             {
                 int count=shopGroups[k].Count;
@@ -587,7 +633,9 @@ namespace AshLan
                 // Only the visible portion of a header can receive a tap.
                 float top=view.y+height-storeScroll.y;
                 float start=Mathf.Max(view.y,top),endY=Mathf.Min(view.yMax,top+MarketHeader);
-                if(GroupByQuality && endY>start && GUI.Button(new Rect(view.x,start,w,endY-start),GUIContent.none,GUIStyle.none))
+                var header=new Rect(view.x,start,w,endY-start);
+                if(GroupByQuality && endY>start && (GUI.Button(header,GUIContent.none,GUIStyle.none) ||
+                    (tap && header.Contains(marketOrigin) && header.Contains(release))))
                 {
                     foldedQuality[k]=!foldedQuality[k];
                     UiSound(UiCue.Toggle);
@@ -598,6 +646,8 @@ namespace AshLan
             storeScroll.y=Mathf.Clamp(storeScroll.y,0,Mathf.Max(0,height-view.height));
             bool inside=view.Contains(Event.current.mousePosition);
             storeScroll=GUI.BeginScrollView(view,storeScroll,new Rect(0,0,w,height),false,true);
+            var pressInGrid=marketOrigin-view.position+new Vector2(0,marketScrollStart);
+            var upInGrid=release-view.position+storeScroll;
             float y=0;
             for(int k=shopGroups.Length-1;k>=0;k--)
             {
@@ -621,14 +671,17 @@ namespace AshLan
                     if(inside && ActiveBook127 && Event.current.type==EventType.MouseDown && Event.current.button==1 &&
                         icon.Contains(Event.current.mousePosition)){OpenBook127(e.id);Event.current.Use();}
 #endif
-                    if(GUI.Button(icon,GUIContent.none,GUIStyle.none))
+                    if(GUI.Button(icon,GUIContent.none,GUIStyle.none) ||
+                        (tap && icon.Contains(pressInGrid) && icon.Contains(upInGrid)))
                     {
                         bagSlot=-1;
                         if(editingBuild)PickEquipment(e,!(me.customBuild171?.Length>0));
                         else OpenRecipe(shopCatalog,e.id);
                     }
                     var quote=QuoteShopCard(e,me,out int cost,out bool blocked);
-                    if(GUI.Button(buy,GUIContent.none,GUIStyle.none))RequestShopPurchase(e,me,cost,blocked);
+                    if(GUI.Button(buy,GUIContent.none,GUIStyle.none) ||
+                        (tap && buy.Contains(pressInGrid) && buy.Contains(upInGrid)))
+                        RequestShopPurchase(e,me,cost,blocked);
                     if(Event.current.type!=EventType.Repaint)continue;
                     bool hovered=inside && !TouchInterface && card.Contains(Event.current.mousePosition);
                     bool selected=!editingBuild && recipePage?.current.id==e.id;

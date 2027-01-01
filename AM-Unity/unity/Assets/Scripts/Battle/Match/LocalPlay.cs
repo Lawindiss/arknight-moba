@@ -70,6 +70,7 @@ namespace AshLan
         {
             waitingCast=null;
             CancelPointerDrag();
+            marketPressed=false;
             panelFinger=-1;
             if(TouchInterface){EndTouchPan();mobileTouches.Reset(Input.touchCount>0);ResetTouchAttack();}
             if(dockMenu && buttonDraft!=null)EndButtonEdit();

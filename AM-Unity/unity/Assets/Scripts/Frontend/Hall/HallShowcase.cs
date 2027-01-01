@@ -7,7 +7,8 @@ namespace AshLan
     {
         static readonly string[] ShowcaseIds={"chen","texas2","wisdel","exusiai"};
         static readonly string[] ShowcaseNames={"CH'EN","TEXAS","WIŠ'ADEL","EXUSIAI"};
-        static readonly string[] ShowcaseRoles={"近卫    /    上路","特种    /    打野","狙击    /    下路","狙击    /    下路"};
+        string previewHero;
+        ContentEntry ShowcaseHero=>RosterHero(previewHero)??RosterHero(options.hero);
         string showcaseId,showcaseName,showcaseRole;
         int showcaseIndex;
         float showcaseWidth;
@@ -15,53 +16,12 @@ namespace AshLan
         void HallBackdrop(Rect screen)
         {
             if(Event.current.type!=EventType.Repaint)return;
-            if(hallPage==HallPage.Terminal)
+            if(hallPage!=HallPage.Home || JoinedRoom || editingSeat)
             {
-                if(boardCity==null)boardCity=Resources.Load<Texture2D>(HallArt+"Board");
-                GUI.DrawTexture(screen,boardCity,ScaleMode.ScaleAndCrop);
+                BoardBackdrop(screen);
                 return;
             }
-            if(hallCity==null)hallCity=Resources.Load<Texture2D>(HallArt+"City");
-            if(hallShade==null)hallShade=Resources.Load<Texture2D>(HallArt+"Shade");
-            GUI.DrawTexture(screen,hallCity,ScaleMode.ScaleAndCrop);
-            var hero=RosterHero(options.hero);
-            var texture=HallPortrait(hero);
-            var safe=MobileSafe(screen);
-            if(texture!=null)
-            {
-                bool chen=texture==titlePortrait;
-                bool compact=!chen && texture!=firstPortrait && texture!=activeCover;
-                float w=screen.width,h=screen.height;
-                float size=Mathf.Min(safe.width,safe.height*1.92f);
-                float width=size*(chen?1.32f:compact?.67f:.98f);
-                float height=width*texture.height/texture.width;
-                float center=safe.x+safe.width*.338f;
-                float x=center-width*(chen?.48f:.5f);
-                float y=h*(chen?.365f:.42f)-height*(chen?.4f:.42f);
-                if(compact)
-                {
-                    width=Mathf.Min(w*.73f,h*1.32f);
-                    height=h;
-                    x=0;y=0;
-                }
-                if(texture==firstPortrait)x-=width*.145f;
-                var poster=new Rect(x,y,width,height);
-                if(!chen && HallEffects())
-                {
-                    var uv=new Rect(0,0,1,1);
-                    if(compact)
-                    {
-                        float aspect=width*texture.height/(height*texture.width);
-                        uv.width=Mathf.Min(1,aspect);
-                        uv.height=Mathf.Min(1,1/aspect);
-                        uv.center=new Vector2(.5f,.5f);
-                    }
-                    hallSurface.SetVector("_Region",new Vector4(uv.x+.58f*uv.width,uv.xMax,0,0));
-                    HallSurface(poster,texture,uv,0);
-                }
-                else GUI.DrawTexture(poster,texture,ScaleMode.ScaleAndCrop);
-            }
-            GUI.DrawTexture(screen,hallShade);
+            DrawPoster(screen,HallPortrait(ShowcaseHero));
             if(!hallMotion || hallHidden)return;
             for(int i=0;i<28;i++)
             {
@@ -104,6 +64,10 @@ namespace AshLan
             }
 
             if(HallHit(ui.Settings)){Navigate(HallPage.Settings);return;}
+            if(HallHit(ui.Sound))ToggleSound();
+            DeployFill(ui.Sound,SkyOver(ui.Sound)?HallBlue:new Color32(7,21,36,225));
+            Glass(ui.Sound,Opacity(Color.white,.35f),0,1);
+            DrawMark(SkySquare(ui.Sound.center,28),soundMuted?Mark.Mute:Mark.Sound,Color.white);
             if(HallHit(ui.Mail))
             {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_ANDROID
@@ -120,9 +84,31 @@ namespace AshLan
             if(HallTile(ui.Battle,"Battle")){Navigate(HallPage.Terminal);return;}
             if(HallTile(ui.Loadout,"Loadout")){Navigate(HallPage.Loadout);return;}
             if(HallTile(ui.Operators,"Operators")){Navigate(HallPage.Operators);return;}
-            if(HallTile(ui.Shop,"Shop")){OpenHallDialog(HallDialog.Shop);return;}
-            if(HallTile(ui.Comms,"Comms")){OpenHallDialog(HallDialog.Comms);return;}
-            if(HallHit(ui.Operator) || HallHit(ui.Portrait(4))){Navigate(HallPage.Operators);return;}
+            if(HallTile(ui.Shop,"Shop")){Navigate(HallPage.Equipment);return;}
+            var network=ui.Network;
+            if(HallHit(network)){OpenHallDialog(HallDialog.Network);return;}
+            HallPlate(InsetHorizontal(network,4),.08f,SkyOver(network)?HallBlue:new Color32(0,172,217,250));
+            DrawMark(SkySquare(new Vector2(network.x+43,network.center.y),37),Mark.Squad,Color.white);
+            SkyText(new Rect(network.x+78,network.y,180,network.height),"联机组队",27,Color.white,LeftText);
+            TerminalArrow(new Vector2(network.xMax-30,network.center.y),Color.white,7);
+            if(HallHit(ui.Summary)){Navigate(HallPage.Rules);return;}
+            if(HallHit(ui.HomeQuick)){QuickBattle();return;}
+            HallPlate(ui.Summary,.0875f,SkyOver(ui.Summary)?HallBlue:Opacity(HallInk,.87f));
+            HallPlate(ui.HomeQuick,.0875f,SkyOver(ui.HomeQuick)?HallBlue:Opacity(HallInk,.9f));
+            DrawMark(SkySquare(new Vector2(ui.Summary.x+23,ui.Summary.center.y),19),Mark.Edit,Color.white);
+            var label=GameSummary()+"  ·  "+RosterHero(options.hero)?.LobbyName;
+            SkyText(new Rect(ui.Summary.x+43,ui.Summary.y,362,ui.Summary.height),label,
+                Mathf.Clamp(360/Mathf.Max(1,label.Length),13,17),Color.white,LeftText);
+            SkyText(ui.HomeQuick,"快速开战",18,SkyOver(ui.HomeQuick)?Color.white:HallCyan);
+            if(HallHit(ui.Operator))
+            {
+                var id=ShowcaseHero?.id;
+                Navigate(HallPage.Operators);
+                inspectedHero=id;
+                albumDetails=true;
+                return;
+            }
+            if(HallHit(ui.Portrait(4))){Navigate(HallPage.Operators);return;}
             DrawShowcase(ui);
             if(HallHit(ui.ViewArt)){hallHidden=true;return;}
             if(HallHit(ui.Guide)){ShowControls();return;}
@@ -130,7 +116,13 @@ namespace AshLan
             HallSprite(new Rect(68,y-11,62,23),"Art");
             HallSprite(new Rect(181,y-11,96,23),"Guide");
             DeployFill(new Rect(155,y-10,1,20),Opacity(Color.white,.45f));
-            DeployFill(new Rect(301,y,ui.width-592,1),Opacity(Color.white,.26f));
+            for(int i=0;i<HallToolNames.Length;i++)
+            {
+                var link=ui.HomeTool(i);
+                if(HallHit(link)){OpenHallTool(i);return;}
+                SkyText(link,HallToolNames[i],17,SkyOver(link)?HallCyan:Color.white,shadow:true);
+            }
+            DeployFill(new Rect(735,y,ui.width-1026,1),Opacity(Color.white,.26f));
             HallSprite(new Rect(ui.width-266,y-30,210,61),"Logo");
             if(SkyOver(ui.ViewArt) || SkyOver(ui.Guide))
             {
@@ -142,7 +134,7 @@ namespace AshLan
 
         void DrawShowcase(HallLayout ui)
         {
-            var hero=RosterHero(options.hero);
+            var hero=ShowcaseHero;
             if(hero==null)return;
             var title=hero.LobbyName;
             if(showcaseId!=hero.id)
@@ -150,14 +142,14 @@ namespace AshLan
                 showcaseId=hero.id;
                 showcaseIndex=Array.IndexOf(ShowcaseIds,hero.id);
                 showcaseName=showcaseIndex>=0?ShowcaseNames[showcaseIndex]:hero.id.ToUpperInvariant();
-                showcaseRole=showcaseIndex>=0?ShowcaseRoles[showcaseIndex]:hero.role;
+                showcaseRole=hero.role??"";
                 int font=title.Length>2?55:82;
                 showcaseWidth=TerminalText(font,Color.white,true).CalcSize(new GUIContent(title)).x;
             }
             var area=ui.Operator;
             float y=area.y;
             HallSprite(new Rect(68,y+7,27,27),"Sword");
-            SkyText(new Rect(103,y,635,40),showcaseRole,19,Color.white,LeftText,shadow:true);
+            SkyText(new Rect(103,y,635,40),showcaseRole+(hero.id==options.hero?"     当前出战":"     立绘预览"),19,Color.white,LeftText,shadow:true);
             SkyText(new Rect(67,y+25,630,106),title,title.Length>2?55:82,Color.white,LeftText,shadow:true);
             SkyText(new Rect(85+showcaseWidth,y+86,460,42),showcaseName,26,Color.white,LeftText,shadow:true);
             for(int i=0;i<4;i++)
@@ -168,10 +160,7 @@ namespace AshLan
                 bool selected=choice.id==hero.id;
                 if(HallHit(r) && !selected)
                 {
-                    options.hero=choice.id;
-                    options.scrim=null;
-                    inspectedHero=null;
-                    SaveSelection();
+                    previewHero=choice.id;
                     media?.PlaySelection(choice.id);
                     return;
                 }

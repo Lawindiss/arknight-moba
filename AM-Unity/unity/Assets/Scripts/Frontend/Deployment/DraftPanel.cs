@@ -39,8 +39,12 @@ namespace AshLan
         }
 #endif
 
+        bool MayCancelDraft=>draftView!=null && draftView.phase!="complete" &&
+            (nativeRoom?.CanCancelDraft==true || room?.phase=="draft" && LobbyHost && connected);
+
         void DrawDraft(float width,float height)
         {
+            PickBackground(width,height);
             var draft=draftView;
             bool done=draft.phase=="complete";
             bool confirming=draft.phase=="confirm" || done;
@@ -60,7 +64,7 @@ namespace AshLan
             var tint=seconds<=5?LobbyRed:team==null?Cobalt:TeamColor(team);
             countdownText??=TerminalText(27,Color.white,true,TextAnchor.MiddleCenter);
             draftCall??=TerminalText(16,Color.white,true);
-            DeployFill(new Rect(0,0,width,58),Ink);
+            DeployFill(new Rect(0,0,width,58),PickBar);
             DeployFill(new Rect(edge,11,4,32),Signal);
             GUI.Label(new Rect(edge+12,4,166,28),phase,depTitle);
             string progress=confirming?draft.seats.Count(s=>s.confirmed)+" / "+draft.seats.Length+" 已确认":
@@ -91,8 +95,7 @@ namespace AshLan
                 GUI.Label(new Rect(edge+247,29,w-459,21),caution,depTag);
             DeployFill(new Rect(0,55,width,3),HeaderBlue);
             if(!done)DeployFill(new Rect(0,55,width*Mathf.Clamp01(seconds/Mathf.Max(.1f,duration)),3),seconds<=5?LobbyRed:Signal);
-            bool canCancel=nativeRoom?.CanCancelDraft==true || room!=null && LobbyHost;
-            if(canCancel && !done && DeckTab(new Rect(width-edge-204,11,98,33),"取消禁选"))ShowLeave(true);
+            if(MayCancelDraft && DeckTab(new Rect(width-edge-204,11,98,33),"取消禁选"))ShowLeave(true);
             if(DeckTab(new Rect(width-edge-98,11,98,33),JoinedRoom?"离开房间":"退出禁选"))ShowLeave(false);
             if(MenuEscape() && !leavePrompt)
             {
@@ -100,7 +103,7 @@ namespace AshLan
                 if(draftDetails)draftDetails=false;else ShowLeave(false);
             }
 
-            float side=Mathf.Clamp(w*.186f,137,228);
+            float side=PickSide(w);
             float h=height-136;
             var center=new Rect(edge+side+9,67,w-2*(side+9),h);
             DrawDraftTeam(new Rect(edge,67,side,h),"A",confirming);
@@ -109,7 +112,7 @@ namespace AshLan
             else if(draftDetails && draftPick!=null)DrawDeployProfile(center,RosterHero(draftPick));
             else DrawRosterBrowser(center,frontCatalog);
 
-            DeployFill(new Rect(0,height-60,width,60),Ink);
+            DeployFill(new Rect(0,height-60,width,60),PickBar);
             float buttonW=Mathf.Clamp(w*.235f,179,268);
             var footer=new Rect(edge,height-50,w-buttonW-10,40);
             var button=new Rect(width-edge-buttonW,footer.y,buttonW,40);
@@ -150,12 +153,14 @@ namespace AshLan
         {
             var draft=draftView;
             bool ours=DraftMine?.team==team;
-            var color=TeamColor(team);
+            var color=team=="A"?PickBlue:PickRed;
             var seats=Array.FindAll(draft.seats,s=>s.team==team);
             int cap=Mathf.Max(1,draft.banCount);
-            DeployFill(r,Card);
-            DeployFill(new Rect(r.x,r.y,r.width,30),color);
-            GUI.Label(new Rect(r.x+8,r.y,r.width-14,30),TeamName(team)+(ours?"   /   我方":"   /   对方"),depWhite);
+            DeployFill(r,Opacity(color,.085f));
+            DeployFill(new Rect(r.x,r.y,r.width,30),Opacity(color,.16f));
+            DeployFill(new Rect(r.x,r.y+29,r.width,2),color);
+            DrawMark(new Rect(r.x+8,r.y+7,16,16),team=="A"?Mark.Triangle:Mark.Diamond,color);
+            SkyText(new Rect(r.x+30,r.y,r.width-34,30),TeamName(team)+(ours?"   /   我方":"   /   对方"),14,color,LeftText);
             var bans=draft.bans?.For(team)??Array.Empty<string>();
             GUI.Label(new Rect(r.x+6,r.y+32,r.width-12,20),"禁用   "+bans.Length+" / "+cap,depFine);
             float bw=(r.width-12)/cap;
@@ -195,7 +200,7 @@ namespace AshLan
                 bool current=draft.turn?.Includes(s.id)==true;
                 bool me=s.id==LocalId;
                 var line=new Rect(r.x+4,top+step*i,r.width-8,step-3);
-                DeployFill(line,current?WarmSelection:Paper);
+                DeployFill(line,current?WarmSelection:Opacity(color,me?.22f:.09f));
                 if(me || current)DeployFill(new Rect(line.x,line.y,3,line.height),current?Signal:color);
                 var h=RosterHero(s.hero);
                 string name=me?"我  ·  "+s.name:s.bot?"AI  "+(i+1):s.name;
@@ -225,7 +230,7 @@ namespace AshLan
                 if(icon==null)GUI.Label(avatar,(i+1).ToString("00"),depButton);
                 else GUI.DrawTexture(avatar,icon,ScaleMode.ScaleAndCrop);
                 float x=avatar.xMax+6;
-                if(confirming && h!=null)name=h.name;
+                if(confirming && h!=null)state=h.name+(s.confirmed?" · 已确认":" · 确认中");
                 GUI.Label(new Rect(x,line.center.y-19,line.xMax-x-2,20),name,sideName);
                 if(exchange)DrawSwapButton(new Rect(x,line.center.y-1,line.xMax-x-3,Mathf.Min(24,line.height*.5f)),s,draft.revision);
                 else GUI.Label(new Rect(x,line.center.y,line.xMax-x-2,19),state,depFine);

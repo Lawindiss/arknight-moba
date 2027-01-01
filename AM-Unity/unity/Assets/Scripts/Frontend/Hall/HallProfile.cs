@@ -56,10 +56,22 @@ namespace AshLan
         {
             string clean=CleanAlias(profileAlias);
             if(string.IsNullOrEmpty(clean)){notice="请先填写代号";return;}
+            var avatar=RosterHero(profileAvatar);
+            if(avatar==null || avatar.unavailable){notice="该头像暂不可用，请重新选择";return;}
+            try
+            {
+                PlayerPrefs.SetString(HallPref("portrait"),profileAvatar);
+                if(terminalRemember)PlayerPrefs.SetString(terminalKey,clean);
+                else PlayerPrefs.DeleteKey(terminalKey);
+                PlayerPrefs.Save();
+            }
+            catch(PlayerPrefsException)
+            {
+                notice="未能保存本机资料，请检查存储空间后重试";
+                return;
+            }
             terminalDraft=terminalAlias=clean;
             avatarChoice=profileAvatar;
-            PlayerPrefs.SetString(HallPref("portrait"),avatarChoice);
-            PersistAlias();
             PreviousPage();
         }
 
@@ -68,7 +80,7 @@ namespace AshLan
             float w=Mathf.Clamp(r.width*.39f,272,392);
             var left=new Rect(r.x,r.y,w,r.height);
             var right=new Rect(left.xMax+12,r.y,r.width-w-12,r.height);
-            SkySurface(left);
+            HallPanel(left,true);
             float imageH=Mathf.Clamp(left.height*.41f,144,222);
             var art=new Rect(left.x+1,left.y+1,left.width-2,imageH);
             var profileCard=RosterHero(profileAvatar);
@@ -92,13 +104,13 @@ namespace AshLan
             DrawUtilityIcon(new Vector2(id.xMax-16,id.center.y),Mark.Copy,SkyOver(id)?Gilt:Body);
 
             float x=left.x+18,y=art.yMax+11;
-            SkyText(new Rect(x,y,w-36,24),"玩家代号",14,Gilt,LeftText);
+            SkyText(new Rect(x,y,w-36,24),"玩家代号",14,HallCyan,LeftText);
             SkyText(new Rect(x,y,w-36,24),profileAlias.Length+" / 16",11,Muted,RightText);
             profileAlias=DeckInput(new Rect(x,y+30,w-36,39),profileAlias,16,"hall-name");
             SkyText(new Rect(x,y+73,w-36,26),"联机队友可见，头像仅在本机显示",12,Muted,LeftText,false);
-            if(SkyCommand(new Rect(x,left.yMax-61,w-36,43),"保存资料")){SaveProfile();return;}
+            if(HallButton(new Rect(x,left.yMax-61,w-36,43),"保存资料",HallOrange,Color.white,16)){SaveProfile();return;}
 
-            SkySurface(right);
+            HallPanel(right);
             OptionHeading(new Rect(right.x,right.y,right.width,40),"选择头像","已解锁   "+avatarCards.Count);
             float step=Mathf.Min((right.width-36)/5,(right.height-105)/3);
             float start=right.center.x-step*2.5f;
@@ -114,11 +126,11 @@ namespace AshLan
                 var portrait=media?.Icon(hero.id);
                 if(portrait!=null)GUI.DrawTexture(InsetBox(cell,4),portrait,ScaleMode.ScaleAndCrop);
                 bool selected=profileAvatar==hero.id;
-                Glass(InsetBox(cell,3),selected?Gilt:SkyOver(cell)?Frost:Bevel,2,selected?2:1);
+                Glass(InsetBox(cell,3),selected?HallBlue:SkyOver(cell)?Frost:Bevel,2,selected?2:1);
                 if(selected)
                 {
                     var check=new Rect(cell.xMax-21,cell.yMax-21,18,18);
-                    DeployFill(check,Gilt);
+                    DeployFill(check,HallCyan);
                     DrawMark(InsetBox(check,2),Mark.Check,Ink);
                 }
             }
@@ -126,7 +138,7 @@ namespace AshLan
             float mid=right.center.x,footer=right.yMax-46;
             if(DeployButton(new Rect(mid-146,footer,92,34),"上一页"))avatarPage=(avatarPage+pages-1)%pages;
             if(DeployButton(new Rect(mid+54,footer,92,34),"下一页"))avatarPage=(avatarPage+1)%pages;
-            SkyText(new Rect(mid-50,footer,100,34),(avatarPage+1)+" / "+pages,14,Gilt);
+            SkyText(new Rect(mid-50,footer,100,34),(avatarPage+1)+" / "+pages,14,HallInk);
         }
     }
 }

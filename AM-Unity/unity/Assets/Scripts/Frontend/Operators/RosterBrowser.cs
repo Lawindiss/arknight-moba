@@ -33,7 +33,7 @@ namespace AshLan
             if(!Favorites.Remove(id))Favorites.Add(id);
             PlayerPrefs.SetString(favoritePrefsKey,string.Join(",",Favorites));
             PlayerPrefs.Save();
-            if(onlyFavorites)rosterSource=null;
+            rosterSource=null;
         }
         float nextRosterWheel;
         string rosterQuery = "", appliedQuery;
@@ -78,6 +78,7 @@ namespace AshLan
             profileSection=profileSkill=profileForm=0;
             notice="";
             inspectedHero=hero.id;
+            if(PickOpen && hero.unavailable)pickDetails=true;
             if(CardBlock(hero)==null)media?.PlaySelection(hero.id);
             else media?.StopSelection();
             if(draftView!=null){draftPick=hero.id;PlayDraftCue("select");}
@@ -97,6 +98,7 @@ namespace AshLan
         {
             media?.StopSelection();
             inspectedHero=null;
+            pickDetails=false;
             profileSection=profileSkill=profileForm=0;
             dossierScroll=Vector2.zero;
             rosterSource=null;
@@ -167,14 +169,18 @@ namespace AshLan
                    string.Equals(hero.id,term,StringComparison.OrdinalIgnoreCase)))rosterMatches.Insert(0,hero);
                 else rosterMatches.Add(hero);
             }
-            // Pin only an explicitly confirmed shortlist. Searches, BP and
-            // room seat changes always retain their normal ordering.
-            if(hallRosterEdited && hallPage==HallPage.Pick && !editingSeat && draftView==null && term.Length==0)
-                for(int i=hallRoster.Count-1;i>=0;i--)
+            // Stable catalogue order within both groups. A favorite never reserves a seat.
+            if(hallPage==HallPage.Pick && !editingSeat && draftView==null && term.Length==0)
+            {
+                int first=0;
+                for(int i=0;i<rosterMatches.Count;i++)
                 {
-                    var pin=RosterHero(hallRoster[i]);
-                    if(rosterMatches.Remove(pin))rosterMatches.Insert(0,pin);
+                    var hero=rosterMatches[i];
+                    if(!Favorites.Contains(hero.id))continue;
+                    rosterMatches.RemoveAt(i);
+                    rosterMatches.Insert(first++,hero);
                 }
+            }
             selectScroll = Vector2.zero;
         }
 
@@ -190,7 +196,7 @@ namespace AshLan
             }
             rosterName = Centered(12,Color.white,true);
             rosterChosenName = Centered(12,Ink,true);
-            rosterSelected = Centered(12,Signal,true);
+            rosterSelected = Centered(12,HallCyan,true);
             rosterTag = Centered(10,Color.white,true);
             rosterEdit = DeployStyle(12,Body);
             rosterEdit.wordWrap = false;
@@ -242,8 +248,8 @@ namespace AshLan
                 if(e.type!=EventType.Repaint)continue;
                 if(rosterRole==i)
                 {
-                    Glass(tab,WarmSelection,3);
-                    DeployFill(new Rect(tab.x+5,tab.yMax-2,tab.width-10,2),Signal);
+                    Glass(tab,CoolSelection,3);
+                    DeployFill(new Rect(tab.x+5,tab.yMax-2,tab.width-10,2),HallCyan);
                 }
                 else if(!TouchInterface && tab.Contains(e.mousePosition))Glass(tab,Line,3);
                 GUI.Label(tab,RosterRoles[i],rosterRole==i?rosterSelected:rosterName);
@@ -290,17 +296,19 @@ namespace AshLan
             DrawRosterFilters(new Rect(area.x,area.y,area.width,bar));
             FilterRoster(catalog.cards??catalog.heroes);
             var view=new Rect(area.x,area.y+bar+6,area.width,Mathf.Max(1,area.height-bar-6));
-            // The collection has larger portrait cards. Draft and quick play
-            // keep a dense grid to minimize paging during a timed turn.
+            // The same eight portraits occupy the directory and both pick screens.
+            // The seat editor retains the denser grid beside its permanent details pane.
             float gap=view.width>=620?7:5;
             bool tall=(view.height-34)>.59f*view.width;
             // At the minimum width a draft has two team rails. Six columns
             // keep six-character names readable without shrinking a label to 8px.
-            int columns=gallery || tall || view.width<466?6:8;
-            int pageSize=gallery?18:24;
+            bool selection=PickOpen || draftView!=null && !editingSeat;
+            int columns=selection || gallery?4:tall || view.width<466?6:8;
+            int pageSize=selection || gallery?8:24;
             int pages=Mathf.Max(1,(rosterMatches.Count+pageSize-1)/pageSize);
             var pager=new Rect(view.x,view.yMax-28,view.width,28);
             view.height-=34;
+            if(gallery)DeployFill(pager,HallInk);
             DrawRosterPager(pager,view,pages);
             if(rosterMatches.Count==0)
             {
@@ -321,9 +329,10 @@ namespace AshLan
             bool few=count<=4;
             int rows=few?1:Mathf.Max(2,Mathf.CeilToInt((float)count/columns));
             int minimum=few?Mathf.Max(3,Mathf.CeilToInt(view.width/170)):Mathf.Max(5,Mathf.CeilToInt(view.width/116));
-            columns=Mathf.Min(columns,Mathf.Max(minimum,Mathf.CeilToInt((float)count/rows)));
+            if(selection || gallery)rows=2;
+            else columns=Mathf.Min(columns,Mathf.Max(minimum,Mathf.CeilToInt((float)count/rows)));
             float step=(view.width+gap)/columns;
-            float stride=Mathf.Min(step*1.55f,(view.height+gap)/rows);
+            float stride=selection || gallery?(view.height+gap)/rows:Mathf.Min(step*1.55f,(view.height+gap)/rows);
             for(int i=first;i<end;i++)
             {
                 var hero=rosterMatches[i];
@@ -434,9 +443,10 @@ namespace AshLan
             var caption=new Rect(card.x,card.yMax-h,card.width,h);
             var image=new Rect(card.x,card.y,card.width,Mathf.Min(card.height,card.height-h+9));
             bool pending=chosen && draftView!=null;
-            var frame=pending && draftView.phase=="ban"?BattleRed:chosen?Signal:focused?Frost:Body;
+            bool selection=PickOpen || draftView!=null || BrowsingCollection;
+            var frame=pending && draftView.phase=="ban"?PickRed:chosen?(selection?HallCyan:Signal):focused?Frost:Body;
             Glass(card,chosen?WarmSelection:HeaderBlue,3);
-            var portrait=media?.Icon(hero.id);
+            var portrait=selection?PortraitOf(hero):media?.Icon(hero.id);
             if(portrait!=null)GUI.DrawTexture(image,portrait,ScaleMode.ScaleAndCrop,true,0,Color.white,0,3);
             if(block!=null)DeployFill(image,new Color32(6,15,25,(byte)(draftView!=null?161:73)));
             // The name overlays a soft shade so wide tiles retain the face.

@@ -139,7 +139,7 @@ namespace AshLan
             terminalWhite=TerminalText(14,Color.white,true);
             terminalWhiteSmall=TerminalText(10,Body,true);
             terminalCenter=TerminalText(12,Signal,true,TextAnchor.MiddleCenter);
-            terminalField=TerminalText(14,Color.white,true);
+            terminalField=TerminalText(14,HallInk,true);
             terminalField.padding=new RectOffset(11,35,1,1);
         }
 
@@ -180,13 +180,12 @@ namespace AshLan
             float left=center-w*.5f;
             float y=height*.5f-174;
             bool deploying=frontTransition && frontCatalog!=null;
-            float emblem=w*.206f;
-            float wordStart=left+emblem+w*.06f;
-            int titleSize=Mathf.RoundToInt(w*.14f);
-            DrawMark(SkySquare(new Vector2(left+emblem*.5f,y+68),emblem),Mark.Brand,Gilt);
-            SkyText(new Rect(wordStart-1,y+31,w*.76f,48),"灰 烬 交 汇",titleSize,Ivory,LeftText);
-            SkyText(new Rect(wordStart,y+81,w*.74f,20),"ASH CONVERGENCE",Mathf.RoundToInt(w*.052f),Frost,LeftText,false);
-            DeployFill(new Rect(left,y+128,w,1),Bevel);
+            float logo=Mathf.Min(w,232);
+            HallSprite(new Rect(left,y+28,logo,logo*.29f),"Logo");
+            var surface=new Rect(left-17,y+123,w+34,login?226:199);
+            HallShadow(surface);
+            DeployFill(surface,new Color32(11,31,48,236));
+            DeployFill(new Rect(surface.x,surface.y,surface.width,3),HallCyan);
             if(login)
             {
                 const string field="ash-terminal-alias";
@@ -195,32 +194,33 @@ namespace AshLan
                     string.IsNullOrEmpty(Input.compositionString);
                 if(enter)Event.current.Use();
                 var caption=new Rect(left,y+144,w,28);
-                SkyText(caption,"玩家代号",14,Ivory,LeftText);
-                SkyText(caption,"联机时队友可见",11,Muted,RightText,false);
+                SkyText(caption,"本机登录",17,Ivory,LeftText);
+                SkyText(caption,"LOCAL PROFILE",11,Body,RightText,false);
                 var box=new Rect(left,y+180,w,44);
                 bool focused=GUI.GetNameOfFocusedControl()==field;
-                DeployFill(box,Ink);
-                DeployFill(new Rect(left,box.yMax-2,w,2),focused?Gilt:SkyOver(box)?Frost:Line);
+                DeployFill(box,Color.white);
+                DeployFill(new Rect(left,box.yMax-2,w,2),focused?HallCyan:SkyOver(box)?Frost:Line);
                 GUI.SetNextControlName(field);
                 terminalDraft=GUI.TextField(box,terminalDraft,16,terminalField);
                 if(terminalDraft.Length==0 && !focused)
-                    SkyText(new Rect(left+11,box.y,w-46,box.height),"留空将使用「博士」",13,Muted,LeftText,false);
-                DrawMark(SkySquare(new Vector2(box.xMax-19,box.center.y),16),Mark.Edit,focused?Gilt:Muted);
+                    SkyText(new Rect(left+11,box.y,w-46,box.height),"输入代号，留空使用「博士」",13,HallGray,LeftText,false);
+                DrawMark(SkySquare(new Vector2(box.xMax-19,box.center.y),16),Mark.Edit,focused?HallBlue:HallGray);
                 var check=new Rect(left,y+229,w,39);
                 if(GUI.Button(check,GUIContent.none,GUIStyle.none))terminalRemember=!terminalRemember;
                 var square=new Rect(left,check.center.y-8,16,16);
                 if(terminalRemember)
                 {
-                    DeployFill(square,Gilt);
+                    DeployFill(square,HallCyan);
                     DrawMark(InsetBox(square,1),Mark.Check,Ink);
                 }
-                else Glass(square,SkyOver(check)?Gilt:Muted,1,1.4f);
+                else Glass(square,SkyOver(check)?HallCyan:Muted,1,1.4f);
                 SkyText(new Rect(left+24,check.y,w-24,check.height),"在本机记住代号，下次直接进入",12,Body,LeftText,false);
-                if(SkyCommand(new Rect(left,y+282,w,48),"进入大厅",true,19) || enter)EnterTerminal();
+                if(HallButton(new Rect(left,y+282,w,48),"进入大厅    ›",HallOrange,Color.white,19) || enter)EnterTerminal();
             }
             else if(preview)
             {
-                SkyCommand(new Rect(left,y+216,w,47),"进入大厅",true,19,true);
+                DeployFill(new Rect(left,y+216,w,47),HallOrange);
+                SkyText(new Rect(left,y+216,w,47),"进入大厅    ›",19,Color.white);
                 SkyText(new Rect(left,y+273,w,25),"在 Unity 中按 Play 运行",12,Body,bold:false);
             }
             else
@@ -229,13 +229,13 @@ namespace AshLan
                 int percent=Mathf.Clamp(Mathf.RoundToInt(loadFraction*100),0,100);
                 if(terminalPercent!=percent){terminalPercent=percent;progressCaption=percent+"%";}
                 SkyText(new Rect(left,y,w-48,26),loadFailure==null?loadStage:"载入未完成",14,Ivory,LeftText);
-                SkyText(new Rect(left+w-46,y,46,26),progressCaption,14,Gilt,RightText);
+                SkyText(new Rect(left+w-46,y,46,26),progressCaption,14,HallCyan,RightText);
                 DeployFill(new Rect(left,y+38,w,3),Line);
-                DeployFill(new Rect(left,y+38,w*percent/100,3),Gilt);
+                DeployFill(new Rect(left,y+38,w*percent/100,3),HallCyan);
                 if(loadFailure!=null)
                 {
                     SkyText(new Rect(left,y+52,w,22),loadFailure,12,BattleRed);
-                    if(SkyCommand(new Rect(left,y+84,w,36),"重新载入"))StartCoroutine(LoadFrontEnd());
+                    if(HallButton(new Rect(left,y+84,w,36),"重新载入",HallOrange,Color.white,16))StartCoroutine(LoadFrontEnd());
                 }
                 else SkyText(new Rect(left,y+54,w,25),deploying?"准备进入战场":"正在准备本机资源",12,Body,bold:false);
             }

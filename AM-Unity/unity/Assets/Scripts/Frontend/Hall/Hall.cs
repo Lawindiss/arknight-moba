@@ -6,17 +6,81 @@ namespace AshLan
 {
     public sealed partial class LanClient
     {
-        enum HallPage { Home, Terminal, Modes, Rules, Squad, Operators, Pick, Loadout, Practice, Settings, Profile }
+        enum HallPage { Home, Terminal, Modes, Rules, Squad, Operators, Pick, Loadout, Practice, Settings, Profile, Equipment }
         readonly Stack<HallPage> hallParents=new Stack<HallPage>();
         HallPage hallPage;
         bool hallHidden;
 
+        // The rule editor borrows the live options for map and lineup validation.
+        // Restore only the fields it edits. Network/session state never belongs to this draft.
+        sealed class RuleSnapshot
+        {
+            readonly string map,team,hero;
+            readonly string[] spells,lineup;
+            readonly bool training,draft,hex;
+            public RuleSnapshot(MatchOptions source)
+            {
+                map=source.map;team=source.team;hero=source.hero;
+                spells=(string[])source.summons.Clone();
+                lineup=source.scrim;
+                training=source.training;draft=source.draft;hex=source.hexMode;
+            }
+            public void Restore(MatchOptions target)
+            {
+                target.map=map;target.team=team;target.hero=hero;
+                target.summons=spells;target.scrim=lineup;
+                target.training=training;target.draft=draft;target.hexMode=hex;
+            }
+        }
+        RuleSnapshot ruleSnapshot,pickSnapshot;
+        bool ruleRecording;
+        void BeginRules()
+        {
+            if(ruleSnapshot!=null)return;
+            ruleSnapshot=new RuleSnapshot(options);
+            ruleRecording=options.record;
+        }
+
+        void FinishRules(bool save)
+        {
+            if(ruleSnapshot==null)return;
+            if(!save)ruleSnapshot.Restore(options);
+            else if(ruleRecording!=options.record)ToggleRecording();
+            ruleSnapshot=null;
+        }
+
+        static readonly Color HallPaper=new Color32(246,249,250,251);
+        void HallPanel(Rect area,bool dark=false)
+        {
+            HallShadow(area,.65f);
+            DeployFill(area,dark?HallInk:HallPaper);
+            DeployFill(new Rect(area.x,area.y,area.width,2),dark?HallBlue:HallInk);
+        }
+
+        string HallSection()
+        {
+            switch(hallPage)
+            {
+                case HallPage.Modes:return "MODES";
+                case HallPage.Rules:return "MATCH RULES";
+                case HallPage.Squad:return "MULTIPLAYER";
+                case HallPage.Operators:return albumDetails?"DOSSIER":"OPERATORS";
+                case HallPage.Loadout:return "LOADOUT";
+                case HallPage.Practice:return "TRAINING";
+                case HallPage.Settings:return "SETTINGS";
+                default:return "PROFILE";
+            }
+        }
+
         void ResetHall()
         {
+            FinishRules(false);
+            pickSnapshot=null;
             hallParents.Clear();
             ReleaseModePreviews();
             CloseHallDialog();
-            terminalMode=1;
+            terminalMode=selectedMode=1;
+            previewHero=null;
             hallPage=HallPage.Home;
             hallHidden=trialPrompt=internetSetup=lanSetup=webSetup=false;
             media?.StopSelection();
@@ -45,10 +109,17 @@ namespace AshLan
                 else hallParents.Push(hallPage);
             }
             hallPage=next;
+            if(next==HallPage.Terminal){ReadFavorites();PreviewMode(selectedMode);}
+            if(entering && next==HallPage.Equipment)OpenEquipment();
             dragPane=0;
             // Returning from settings must not silently discard a loadout,
             // search or detail view the player was still working on.
-            if(entering && next==HallPage.Rules)setupScroll=Vector2.zero;
+            if(next==HallPage.Rules)
+            {
+                BeginRules();
+                if(entering)setupScroll=Vector2.zero;
+            }
+            if(entering && next==HallPage.Pick && pickSnapshot==null)pickSnapshot=new RuleSnapshot(options);
             if(entering && (next==HallPage.Operators || next==HallPage.Pick))
             {
                 ResetRosterBrowser();
@@ -64,6 +135,12 @@ namespace AshLan
 
         void PreviousPage()
         {
+            if(hallPage==HallPage.Rules)FinishRules(false);
+            if(hallPage==HallPage.Pick)
+            {
+                pickSnapshot?.Restore(options);
+                pickSnapshot=null;
+            }
             Navigate(hallParents.Count>0?hallParents.Pop():HallPage.Home,false);
         }
 
@@ -72,12 +149,12 @@ namespace AshLan
             switch(hallPage)
             {
                 case HallPage.Modes: return "单人对战";
-                case HallPage.Rules: return "对战规则";
+                case HallPage.Rules: return "地图与规则";
                 case HallPage.Squad: return "联机组队";
-                case HallPage.Operators: return "干员档案";
+                case HallPage.Operators: return albumDetails?"干员档案":"干员图鉴";
                 case HallPage.Pick: return "选择干员";
                 case HallPage.Loadout: return "备战配置";
-                case HallPage.Practice: return "训练营";
+                case HallPage.Practice: return "训练中心";
                 case HallPage.Settings: return "设置";
                 case HallPage.Profile: return "个人资料";
                 default: return "大厅";
@@ -87,12 +164,17 @@ namespace AshLan
         bool HallHeader(float width)
         {
             float edge=MenuEdge(width);
-            DeployFill(new Rect(0,0,width,45),Graphite);
-            DeployFill(new Rect(edge,44,48,2),Gilt);
-            if(UtilityButton(new Rect(edge-6,1,50,42),Mark.Back)){PreviousPage();return true;}
-            DeployFill(new Rect(edge+46,12,1,20),Bevel);
-            SkyText(new Rect(edge+61,0,180,43),HallTitle(),20,Ivory,LeftText,shadow:true);
+            var back=new Rect(0,6,edge+90,39);
+            if(HallHit(back)){PreviousPage();return true;}
+            DeployFill(back,SkyOver(back)?HallBlue:HallInk);
+            DrawMark(SkySquare(new Vector2(edge+9,back.center.y),18),Mark.Back,Color.white);
+            SkyText(new Rect(edge+27,back.y,57,back.height),"返回",15,Color.white);
+            SkyText(new Rect(edge+106,5,155,41),HallTitle(),20,HallInk,LeftText);
+            float tag=edge+115+HallTitle().Length*21;
+            SkyText(new Rect(tag,10,178,37),HallSection(),11,HallGray,LeftText);
             float right=width-edge;
+            DeployFill(new Rect(right-(hallPage==HallPage.Settings || hallPage==HallPage.Profile?44:90),6,
+                hallPage==HallPage.Settings || hallPage==HallPage.Profile?44:90,35),HallInk);
             if(hallPage!=HallPage.Settings && hallPage!=HallPage.Profile)
             {
                 if(UtilityButton(new Rect(right-44,1,44,42),Mark.Gear))
@@ -103,8 +185,13 @@ namespace AshLan
                 right-=46;
             }
             if(UtilityButton(new Rect(right-44,1,44,42),Mark.Home)){Navigate(HallPage.Home);return true;}
-            DeployFill(new Rect(right-50,12,1,20),Bevel);
-            SkyText(new Rect(right-296,0,230,44),TerminalAlias,13,Body,RightText);
+            if(hallPage==HallPage.Rules)
+            {
+                var workshop=new Rect(right-172,6,121,35);
+                if(HallButton(workshop,"地图工坊",HallPaper,HallInk,14))
+                {if(EnsureLocalEngine())OpenWorkshop();return true;}
+            }
+            else SkyText(new Rect(right-296,0,230,44),TerminalAlias,13,HallInk,RightText);
             return false;
         }
 
@@ -113,11 +200,10 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(frontPlan86!=null)
             {
-                if(MenuEscape()){frontPlan86=null;GUI.FocusControl(null);Event.current.Use();return;}
                 if(DrawPlanEntry86(width,height,MenuEdge(width)))return;
             }
 #endif
-            if(hallPage==HallPage.Home || hallPage==HallPage.Terminal)
+            if(hallPage==HallPage.Home || hallPage==HallPage.Terminal || hallPage==HallPage.Equipment)
             {
                 DrawHallScreen(width,height);
                 return;
@@ -126,9 +212,11 @@ namespace AshLan
             {
                 Event.current.Use();
                 if(!string.IsNullOrEmpty(GUI.GetNameOfFocusedControl()))GUI.FocusControl(null);
+                else if(hallPage==HallPage.Pick && pickDetails)pickDetails=false;
                 else PreviousPage();
                 return;
             }
+            if(hallPage==HallPage.Pick){DrawPickPage(width,height);return;}
             if(HallHeader(width))return;
             float edge=MenuEdge(width),w=width-edge*2;
             var area=new Rect(edge,53,w,height-120);
@@ -140,8 +228,9 @@ namespace AshLan
                 else DrawProfilePage(area);
                 return;
             }
-            DeployFill(new Rect(0,height-59,width,59),Opacity(Ink,.92f));
-            DeployFill(new Rect(0,height-59,width,1),Bevel);
+            DeployFill(new Rect(edge,height-61,w,1),Opacity(HallInk,.22f));
+            if(hallPage==HallPage.Squad || hallPage==HallPage.Practice)
+                DeployFill(new Rect(0,height-58,width,58),HallInk);
             switch(hallPage)
             {
                 case HallPage.Modes: DrawModeGallery(area,footer);break;
@@ -150,13 +239,6 @@ namespace AshLan
                 case HallPage.Loadout: DrawLoadout(area,footer);break;
                 case HallPage.Operators: DrawCollection(area,footer);break;
                 case HallPage.Rules: DrawMatchOptions(area); DrawLocalActions(footer);break;
-                default:
-                    var body=area;
-                    body.height-=51;
-                    DrawOperatorPicker(body);
-                    DrawDeploySupport(new Rect(edge,body.yMax+8,w,43),options.summons);
-                    DrawLocalActions(footer);
-                    break;
             }
         }
 

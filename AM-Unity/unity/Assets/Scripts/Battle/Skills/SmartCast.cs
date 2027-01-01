@@ -22,7 +22,7 @@ namespace AshLan
                 var patient=RescueTarget(me,spec.reach,onlyId,true);
                 if(patient!=null)return patient;
             }
-            if(spec.pick==SkillLock.Operator && (me.hero=="skadi" || me.hero=="lee"))
+            if(spec.pick==SkillLock.Operator && me.hero=="lee")
                 return RescueTarget(me,spec.reach,onlyId);
             bool smite=spell=="smite";
             bool charge=spell==null && slot==2 && SunCharge.Ready(me);

@@ -20,9 +20,9 @@ namespace AshLan
     {
         // Only -lobbySmoke injects input, inside this player's own OnGUI. The
         // host binds an ephemeral loopback port and never contacts a relay.
-        enum SmokeInput { None, Up, Tap, Down, Escape }
+        enum SmokeInput { None, Up, Tap, Down, Drag, Escape }
         SmokeInput smokeTap;
-        Vector2 tapPosition;
+        Vector2 tapPosition,shopSmokePoint;
         string lobbyFolder;
         NativeRoom smokePeer;
 
@@ -61,7 +61,7 @@ namespace AshLan
                 e.type=EventType.KeyDown;e.keyCode=KeyCode.Escape;smokeTap=SmokeInput.None;
                 return;
             }
-            e.type=smokeTap==SmokeInput.Up?EventType.MouseUp:EventType.MouseDown;
+            e.type=smokeTap==SmokeInput.Up?EventType.MouseUp:smokeTap==SmokeInput.Drag?EventType.MouseDrag:EventType.MouseDown;
             e.button=0;e.clickCount=1;e.mousePosition=tapPosition;
             smokeTap=smokeTap==SmokeInput.Tap?SmokeInput.Up:SmokeInput.None;
         }
@@ -400,7 +400,7 @@ namespace AshLan
                 float menuTime=localView.time;
                 yield return LobbyShot("03b-menu");
                 LobbyCheck(localView.time==menuTime,"local menu pause");
-                yield return LobbyClick(new BattleMenuLayout(area,false).leave);
+                yield return LobbyClick(MenuGeometry(area,false).leave);
                 LobbyCheck(ExitPromptOpen && !BattlePointerReady && !dockMenu,"exit prompt");
             }
 
@@ -435,10 +435,28 @@ namespace AshLan
                     yield return LobbyWait(()=>PlanReady() && PageReady(),"first shop viewport",5);
                     yield return LobbyShot("02c-shop-loaded");
                     Debug.Log("SHOP_ART_PASS recommended slots and visible store icons");
-                    var start=new Vector2(60,112+ShopCatalog.RowHeight*2-18);
+                    // Old x=60 is now the merchant art. Drag from an actual
+                    // equipment tile and check movement before and after release.
+                    var start=shopSmokePoint;
+                    var beforeRecipe=recipePage?.current.id;
+                    var beforePlan=shopDraft.ToArray();
+                    var delta=Vector2.up*ShopCatalog.RowHeight;
                     yield return LobbyInput(SmokeInput.Down,start);
-                    yield return LobbyInput(SmokeInput.Up,start-Vector2.up*ShopCatalog.RowHeight);
-                    LobbyCheck(storeScroll.y>90 && !draftEdited,"shop swipe was lost or edited purchase plan");
+                    yield return LobbyInput(SmokeInput.Drag,start-delta*.5f);
+                    LobbyCheck(storeScroll.y>40,"shop swipe did not track finger");
+                    yield return LobbyInput(SmokeInput.Up,start-delta);
+                    LobbyCheck(storeScroll.y>90 && !draftEdited && beforePlan.SequenceEqual(shopDraft) &&
+                        recipePage?.current.id==beforeRecipe,"shop swipe was lost or edited purchase plan");
+                    yield return LobbyInput(SmokeInput.Down,start-delta);
+                    yield return LobbyInput(SmokeInput.Drag,start);
+                    yield return LobbyInput(SmokeInput.Up,start);
+                    LobbyCheck(storeScroll.y<1 && !draftEdited && beforePlan.SequenceEqual(shopDraft) &&
+                        recipePage?.current.id==beforeRecipe,"shop reverse swipe");
+                    yield return LobbyInput(SmokeInput.Down,start);
+                    yield return LobbyInput(SmokeInput.Up,start+Vector2.right*2);
+                    LobbyCheck(recipePage?.current.id!=beforeRecipe && !draftEdited && beforePlan.SequenceEqual(shopDraft) &&
+                        storeScroll.y<1,"cannot inspect item after shop swipe");
+                    Debug.Log("SHOP_SWIPE_PASS drag, release, reverse, inspect without editing");
                     touchLayoutSmoke=false;
                 }
                 if(panel==BattlePanel.Tactics)
@@ -451,14 +469,14 @@ namespace AshLan
                 LobbyCheck(!score && !store && !tactics && BattlePointerReady && !ExitPromptOpen,
                     panel+" must return to play");
             }
-            var settings=new BattleMenuLayout(area,false);
+            var settings=MenuGeometry(area,false);
             var dock=BattleDock(area);
             yield return LobbyTap(dock.x+650,dock.yMax-28);
             bool muted=soundMuted,reduced=LessFlash;
             for(int i=0;i<2;i++)
             {
-                yield return LobbyClick(settings.Cell(1,0,2));
-                yield return LobbyClick(settings.Cell(1,1,2));
+                yield return LobbyClick(BattleMenuLayout.Choice(settings.Cell(1,0,2),!soundMuted));
+                yield return LobbyClick(BattleMenuLayout.Choice(settings.Cell(1,1,2),!LessFlash));
                 LobbyCheck(dockMenu && !ExitPromptOpen && soundMuted==(i==0?!muted:muted) &&
                     LessFlash==(i==0?!reduced:reduced),"quick settings toggles");
             }
@@ -486,11 +504,11 @@ namespace AshLan
             yield return LobbyShot("05-touch");
             LobbyCheck(!Finger(TouchPhase.Began) && Finger(TouchPhase.Ended) && dockMenu,"touch menu");
             yield return LobbyShot("06-menu");
-            var touchMenu=new BattleMenuLayout(area,false);
-            for(int i=0;i<3;i++)yield return LobbyClick(touchMenu.Cell(2,i,3));
+            var touchMenu=MenuGeometry(area,false);
+            for(int i=0;i<3;i++)yield return LobbyClick(BattleMenuLayout.Choice(touchMenu.Cell(2,i,3),i==0?mobileTouches.FixedStick:i==1?!mobileTouches.CompactAim:!fastTouchPan));
             LobbyCheck(mobileTouches.FixedStick && mobileTouches.CompactAim && fastTouchPan &&
                 lessonTouch.FixedStick && lessonTouch.CompactAim,"apply touch options in battle");
-            for(int i=0;i<3;i++)yield return LobbyClick(touchMenu.Cell(2,i,3));
+            for(int i=0;i<3;i++)yield return LobbyClick(BattleMenuLayout.Choice(touchMenu.Cell(2,i,3),i==0?mobileTouches.FixedStick:i==1?!mobileTouches.CompactAim:!fastTouchPan));
             LobbyCheck(!mobileTouches.FixedStick && !mobileTouches.CompactAim && !fastTouchPan,"restore touch defaults");
             yield return LobbyClick(touchMenu.leave);
             LobbyCheck(ExitPromptOpen,"touch exit");

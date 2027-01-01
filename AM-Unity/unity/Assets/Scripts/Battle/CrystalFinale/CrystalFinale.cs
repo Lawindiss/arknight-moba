@@ -20,6 +20,7 @@ namespace AshLan
             try
             {
                 finale257=Battlefield.CrystalFinale.Open(battlefield,view,options.team);
+                if(finale257!=null)finale257.CaptionStyle(DarkLayout,LargeLayout);
                 finale257?.Begin(media?.BattleLevel??0);
             }
             catch(Exception e){EndCrystal257();Debug.LogWarning("Core finale skipped: "+e.Message);}

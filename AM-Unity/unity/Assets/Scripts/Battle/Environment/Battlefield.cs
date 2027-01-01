@@ -1390,6 +1390,17 @@ namespace AshLan
             if(player && guestMotion?.Active==true)return;
             var t=a.root.transform;
             var target=new Vector3(u.x,Height(u.x,u.z)+(a.image==null && a.standing==null && a.red==null?t.localScale.y:0),u.z);
+            if(u.skadi210?.channelRemaining>0)
+            {
+                // Interpolate only the telegraphed jump. Target selection still uses the server unit.
+                var leap=u.skadi210;
+                float progress=Mathf.Clamp01(1-leap.channelRemaining/.55f);
+                target.x=Mathf.Lerp(u.x,leap.landingX,progress);
+                target.z=Mathf.Lerp(u.z,leap.landingZ,progress);
+                target.y+=Mathf.Sin(progress*Mathf.PI)*2.8f;
+                a.remote=null;a.blendDuration=0;t.position=target;
+                return;
+            }
             if(!player && PlaceRemote(a,u,span,target))return;
             a.remote=null;
             if(SmoothMovement && span>=0 && span<=.151f && u.alive && a.unit!=null && a.unit.alive
@@ -1568,6 +1579,7 @@ namespace AshLan
             scale=scale>0?scale:1;
             if(rideFrame>=0)scale=RideSpan125/actor.baseScale.x;
             else if(calciumFrame>=0)scale=1.5917358f;
+            if(actor.unit?.skadi210?.tideRemaining>elapsed)scale*=1.10f;
             if(actor.drawnScale!=scale)
             {
                 actor.drawnScale=scale;
@@ -2425,7 +2437,7 @@ namespace AshLan
         public void Overlay(Rect area,string team,string self,string selected,bool targetAll,Action<Point,Unit> command,
             AimShape guide=null,bool groundOnly=false,Rect blocked=default,Rect minimap=default,Vector2? touchAim=null,int skillSlot=-1,string summon=null,
             bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null,bool lostTarget=false,
-            string wardKindP0=null,Vector2? wardTouchP0=null,Vector2? aimPointer=null)
+            string wardKindP0=null,Vector2? wardTouchP0=null,Vector2? aimPointer=null,bool previewCalcium=false)
         {
             touchControls|=Application.isMobilePlatform;
             var e=Event.current;
@@ -2451,6 +2463,13 @@ namespace AshLan
                 DrawWardAimP0(area,scout.unit,wardKindP0,touchControls?wardTouchP0:preview?e.mousePosition:(Vector2?)null);
             else if(lostTarget)
                 IndicatorHint=LostAim;
+            else if(previewCalcium && !targetAll && !pulse && !attackStick.HasValue &&
+                actors.TryGetValue(self,out var medic) && CalciumState.PreviewArea(medic.unit))
+            {
+                // R2 casts in place on key down. Display it without synthesizing
+                // an input, and never retain the pulse after it was interrupted.
+                DrawSkillIndicator(area,medic,2,null,default,true,null,false,touchControls,null);
+            }
             else if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
             {
                 var pointer=suggestion==null?touchAim??cursor:GroundScreen(area,suggestion.x,suggestion.z);

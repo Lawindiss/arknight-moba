@@ -50,6 +50,29 @@ namespace AshLan
             Check(Pick("haruka",0,7)==ally && Pick("haruka",0,11)==me,"shield fallback");
             Check(Pick("exusiai",1,11)==ally,"link priority");
             ally.hp=200;
+            var medic=new Unit{hero="saria",kind="hero",alive=true,saria1511=new SariaCharges{charges=2}};
+            var drug=SkillFootprint.For(medic,1,null);
+            var punch=SkillFootprint.For(medic,2,null);
+            Check(drug.area==SkillArea.Aura && drug.reach==11.7f && drug.dual &&
+                punch.area==SkillArea.Strip && punch.reach==6 && punch.radius==2.3f,"medic self and punch areas");
+            var phase=new CalciumState{phase="brace",reach=12,remaining=.75f};
+            medic.saria1511.fist=phase;
+            Check(!CalciumState.PreviewArea(medic) && SkillFootprint.For(medic,2,null).reach==12,"charge follows distance");
+            phase.phase="drive";
+            Check(!CalciumState.PreviewArea(medic),"no second circle during travel");
+            foreach(var stateName in new[]{"ready","ground"})
+            {
+                phase.phase=stateName;
+                var area=SkillFootprint.For(medic,2,null);
+                Check(CalciumState.PreviewArea(medic) && area.area==SkillArea.Aura && area.dual &&
+                    area.reach==14.4f,"calcium preview "+stateName);
+            }
+            medic.stun=.1f;
+            Check(!CalciumState.PreviewArea(medic),"interrupt clears channel preview");
+            medic.stun=0;phase.remaining=0;
+            Check(!CalciumState.PreviewArea(medic),"timeout clears second cast preview");
+            medic.saria1511.fist=null;
+            Check(!CalciumState.PreviewArea(medic),"no residual circle after cast");
             var dart=Skill("saria",0);
             Check(dart.area==SkillArea.Strip && dart.fixedLength && dart.dual && !dart.NeedsTarget &&
                 Inside("saria",0,13.5f,1.2f,13.5f) && !Inside("saria",0,13.51f,1,13.5f),"injector shape");
@@ -130,7 +153,10 @@ namespace AshLan
             second.hp=700;
             Check(SmartTarget(me,2,rescue,null,second.id)==null,"Lee 70% cutoff");
             me.hero="skadi";
-            Check(SmartTarget(me,2,rescue,null,second.id)==second,"Skadi ignores Lee cutoff");
+            me.skillLv=new[]{1,1,3};
+            var leap=SkillFootprint.For(me,2,rescue);
+            Check(!OperatorTargeting.Locked(me,2) && leap.area==SkillArea.Disk &&
+                leap.reach==20 && leap.radius==6.5f,"Skadi ground leap");
             me.hero="swire2";
             Check(CoinHeal(me,14)==me && CoinHeal(me,14,new Vector2(ally.x+2.5f,0))==ally,"coin heal manual or self");
             me.hp=me.maxHp;

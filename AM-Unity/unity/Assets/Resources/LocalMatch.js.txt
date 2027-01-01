@@ -594,6 +594,10 @@ function ashPresentationRows(rows,visible,side) {
             if(result===rows)result=rows.slice();
             u=result[i]={...u,autoShop:undefined,autoEquip171:undefined,customBuild171:undefined,customBuildHero171:undefined};
         }
+        if(u?.Attributes && (!visible || (side && side!==u.team) || u.visible===false)) {
+            if(result===rows)result=rows.slice();
+            u=result[i]={...u,Attributes:undefined};
+        }
         if(u && (u.beacon1512 || u.beaconIncoming1512)) {
             if(result===rows)result=rows.slice();
             const friendly=!!(visible && side && u.team===side && u.kind==='hero' && u.visible!==false);
@@ -704,6 +708,9 @@ function ashSkillState28(u,now) {
     }
     let s;
     switch(u.hero){
+    case 'typhon':
+        if(u.typhonShotsP0>0)again(2);
+        break;
     case 'cqbw':
         s=u.cqbw1514;
         if(s)saved(0,s.qCharges,s.qRecharge,s.qReadyGap);
@@ -810,6 +817,7 @@ function ashLocalUnit(u,units,side,now) {
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, ownerId:u.kind==="spawn234" || u.kind==="amber234"?u.ownerId:undefined, anim:u.anim, role:u.role, camp:u.camp,
         x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, spellFlags:u.spellFlags, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
         attackReachP0:u.attackReachP0, rayMarkedReachP0:u.rayMarkedReachP0, typhonShotsP0:u.typhonShotsP0,
+        typhonFar:u.typhonFar, typhonRemaining:u.typhonRemaining,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
         level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
         chess23:u.chess23, color167:u.color167, trainingDummy176:u.trainingDummy176, nearlSun167:u.nearlSun167,
@@ -850,6 +858,7 @@ function ashLocalUnit(u,units,side,now) {
         }
     }
     if(teamShop && u.kind==='hero' && u.visible!==false) {
+        if(u.Attributes)row.Attributes=u.Attributes;
         if(u.healCd>0)row.healCd=u.healCd;
       // Keep the numbers in sync with the skill implementation, including the 20-stack upgrade.
       const actor=battle?.players?.find(p=>p.id===u.id);
@@ -985,7 +994,8 @@ function unitySkillStock(u,side,visible) {
             if((s=u.schwarz149m)&&s.aiming)return {ammo:s.ammo,ammoMax:s.max,rActive:true};
             break;
         case 'exusiai':
-            if((s=u.beacon1512))return {beacons:s.charges,beaconMax:s.max,beaconDelay:s.cooldown};
+            if((s=u.buffs)&&(s.exusiai0||s.exusiai2))return {qWindow:s.exusiai0?.t||0,rWindow:s.exusiai2?.t||0,rActive:!!s.exusiai2,
+                q:s.exusiai0?.charges||0,qMax:s.exusiai0?.maxCharges||0,r:s.exusiai2?.charges||0,rMax:s.exusiai2?.maxCharges||0};
             break;
     }
 }
@@ -1058,7 +1068,7 @@ function ashLocalView(view,side) {
           .map(({owner,target,remaining})=>({owner,target,remaining})):undefined,
         ...unityOrdnance(view),trioSummons209:view.trioSummons209,
         dukeCompletion234:battle?.dukeCompletion234,
-        vision:view.vision, fields23:view.fields23, wards160:view.wards160,
+        vision:view.vision, typhonFields:view.typhonFields, fields23:view.fields23, wards160:view.wards160,
         boards167:view.boards167?.length ? view.boards167 : undefined,
         hexMode:view.hex206?.enabled || undefined, hexFields206:view.hexFields206,
         gdglowMarks1516:view.gdglowMarks1516,

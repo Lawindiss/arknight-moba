@@ -128,24 +128,24 @@ namespace AshLan
             float w=Mathf.Min(width-36,798),x=Mathf.Round((width-w)*.5f);
             float h=PracticeHeight27-4;
             float y=Mathf.Max(39,Mathf.Floor((height-h-58)*.5f)-5);
-            DeployFill(new Rect(0,34,width,height-34),PrtsBlack);
-            PrtsShade(new Rect(0,34,width,height-34),new Color32(50,59,64,150));
+            DeployFill(new Rect(0,34,width,height-34),LayoutCanvas);
+            DeployFill(new Rect(x-6,y-3,w+12,45),PanelNavy);
             GUI.Label(new Rect(x,y,54,39),"PRTS",prLogo);
             DeployFill(new Rect(x,y+31,43,2),PrtsCyan);
             GUI.Label(new Rect(x+54,y+1,150,21),"训练面板",labTitle109);
             GUI.Label(new Rect(x+54,y+21,154,15),"COMBAT  /  TRAINING",prSub);
-            if(BattleButton(new Rect(x+w-248,y+3,94,32),"战术指令"))
+            if(LayoutAction(new Rect(x+w-248,y+3,94,32),"战术指令"))
             {
                 ui.advanced=false;ui.editing=false;GUI.FocusControl(null);
             }
             DeployFill(new Rect(x+w-143,y+10,32,19),PrtsPale);
             GUI.Label(new Rect(x+w-143,y+10,32,19),"Esc",prLight);
-            if(BattleButton(new Rect(x+w-104,y+3,104,32),"返回战场",true))
+            if(LayoutAction(new Rect(x+w-104,y+3,104,32),"返回战场",true))
                 SwitchPanel(BattlePanel.None);
             y+=47;
             const int nav=142;
             var rail=new Rect(x,y,nav,h);
-            DeployFill(rail,new Color32(25,29,33,249));
+            DeployFill(rail,PanelNavy);
             PrtsShade(new Rect(x,y,nav,58),new Color32(29,156,200,80),true);
             if(Event.current.type==EventType.Repaint)
             {
@@ -163,7 +163,7 @@ namespace AshLan
                 }
                 bool active=ui.tab==i;
                 var ink=active?Ink:Color.white;
-                DeployFill(slot,active?PrtsPale:slot.Contains(Event.current.mousePosition)?BattleHover:PrtsGrey);
+                DeployFill(slot,active?Color.white:slot.Contains(Event.current.mousePosition)?PanelTeal:PanelNavy);
                 if(active)DeployFill(new Rect(slot.x,slot.y,4,38),PrtsCyan);
                 BattleLabel(new Rect(x+8,slot.y,26,38),LabKeys109[i],tacticLabel,active?Ink:PrtsCyan);
                 BattleLabel(new Rect(x+41,slot.y,91,38),PracticeTabs27[i],tacticText,ink);

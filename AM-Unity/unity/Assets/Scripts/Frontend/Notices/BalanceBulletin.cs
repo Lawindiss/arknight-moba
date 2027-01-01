@@ -239,9 +239,9 @@ namespace AshLan
             void Layout()
             {
                 layoutEdition=edition;layoutTopic=topic;blocks.Clear();topics.Clear();
-                float tx=L,ty=168;
+                float tx=L,ty=168;bool compact=Cards.Count>20;
                 foreach(var a in Cards){
-                    float w=Mathf.Max(66,Mathf.Ceil(Font(15,Ink,true).CalcSize(new GUIContent(TabName(a))).x/scale)+28);
+                    float w=Mathf.Max(compact?56:66,Mathf.Ceil(Font(15,Ink,true).CalcSize(new GUIContent(TabName(a))).x/scale)+(compact?18:28));
                     if(tx+w>R+.1f){tx=L;ty+=37;}
                     topics.Add(new Rect(tx,ty,w,31));tx+=w+6;
                 }

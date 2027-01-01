@@ -272,10 +272,13 @@ test('Ray aims privately and the shot ends on the first blocker',()=>{
     ticks(m,4);
     const aimState=caster(m).trio209;
     assert.equal(aimState.targetId,enemy.id);
-    assert(aimState.aimRemaining>0&&aimState.aimRemaining<1);
+    assert(Math.abs(aimState.aimRemaining-.55)<1e-6);
     const opponent=caster(m,'E').trio209;
     for(const key of ['targetId','selectRemaining','aimRemaining'])assert.equal(opponent[key],undefined);
-    ticks(m,16);
+    ticks(m,10);
+    assert.equal(caster(m).trio209.shots.length,0);
+    ticks(m,1);
+    assert.equal(caster(m).trio209.ammo,9);
     const shot=caster(m).trio209.shots[0];
     assert(shot.x>0&&shot.x<blocker.x&&shot.dx===1&&!shot.end);
     ticks(m,4);

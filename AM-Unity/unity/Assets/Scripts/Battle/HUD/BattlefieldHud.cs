@@ -755,11 +755,17 @@ namespace AshLan
                 HudLabel(outline,plate.name,heroNameStyle,HudNameShadow);
             }
             HudLabel(name,plate.name,heroNameStyle,Color.white);
+            if(u.hero=="typhon" && u.typhonShotsP0==0 && plate.priority==0)
+            {
+                var stance=new Rect(frame.xMax+2*scale,frame.y,48*scale,frame.height);
+                HudRect(stance,HudFrame);
+                HudLabel(stance,u.typhonFar?"远视眼":"近视眼",heroLevelStyle,u.typhonFar?HudGold:Color.white);
+            }
             if(u.typhonShotsP0>0)
             {
                 // Only the visible shooter projects this state. Never consult a hidden target.
                 var rounds=new Rect(frame.xMax+2*scale,frame.y,48*scale,frame.height);
-                bool firing=u.attack188?.phase=="windup";
+                bool firing=u.typhonRemaining>0 && u.typhonRemaining<=1.5f;
                 HudRect(rounds,firing?HudGold:HudFrame);
                 HudLabel(rounds,"重弹 "+HudNumber(u.typhonShotsP0),heroLevelStyle,firing?HudFrame:HudGold);
             }

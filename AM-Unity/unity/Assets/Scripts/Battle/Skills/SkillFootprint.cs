@@ -26,7 +26,8 @@ namespace AshLan
             {
                 s.area=SkillArea.Lock;
                 s.pick=SkillLock.Operator;
-                s.dual=me.hero=="talulah" || me.hero=="lee" || me.hero=="skadi";
+                if(me.hero=="typhon"){s.reach=23;s.radius=3.2f;}
+                s.dual=me.hero=="talulah" || me.hero=="lee";
                 return s;
             }
             switch(me.hero)
@@ -53,7 +54,21 @@ namespace AshLan
                     // starts at its own position and has a separate hit test.
                     if(slot<2)s.radius=1.25f;
                     break;
-                case "ray":case "magallan":case "lee":case "skadi":
+                case "skadi":
+                    if(slot==1)
+                    {
+                        bool final=me.skadi210?.eStage==2 && me.skadi210.eWindowRemaining>0;
+                        s.area=SkillArea.Sector;s.fixedLength=true;
+                        s.reach=s.radius=final?7f:6.5f;s.angle=final?80:120;
+                    }
+                    else if(slot==2)
+                    {
+                        s.area=SkillArea.Disk;s.radius=6.5f;
+                        s.reach=16+2*Mathf.Clamp((me.skillLv?.Length>2?me.skillLv[2]:1)-1,0,2);
+                    }
+                    else s.area=SkillArea.Self;
+                    break;
+                case "ray":case "magallan":case "lee":
                 case "duke234":case "qiubai":case "hellagur":case "chongyue":case "crownslayer":
                     s.Catalogue(guide);
                     if(s.area==SkillArea.Sector && s.angle<=0)
@@ -144,6 +159,12 @@ namespace AshLan
                     if(slot==1){s.area=SkillArea.Lock;s.pick=SkillLock.Decay;}
                     if(slot==2){s.area=SkillArea.Sector;s.fixedLength=true;}
                     break;
+                case "typhon":
+                    if(slot==2){s.area=SkillArea.Self;break;}
+                    s.area=SkillArea.Empower;
+                    int scope=me.skillLv?.Length>0?me.skillLv[0]:1;
+                    s.reach=slot==0?(me.typhonFar?13:18.5f+.5f*Mathf.Clamp(scope-1,0,4)):me.range;
+                    break;
                 case "schwarz":
                     if(slot==0){s.area=SkillArea.Capsule;s.reach=Mathf.Max(me.range,s.reach);s.radius=2;s.fixedLength=true;}
                     if(slot==1)s.area=SkillArea.Dash;
@@ -164,9 +185,6 @@ namespace AshLan
                     s.Catalogue(guide);
                     // These casts use dimensions from the rule implementation
                     // that differ from the catalogue or describe movement only.
-                    if(me.hero=="typhon" && slot==1)s.reach=18.9f;
-                    if(me.hero=="typhon" && me.attackReachP0>0 && (slot==0 || slot==2 && me.typhonShotsP0>0))
-                    {s.area=SkillArea.Empower;s.reach=me.attackReachP0;}
                     if(me.hero=="ascln")
                     {
                         if(slot==1){s.area=SkillArea.Disk;s.fixedLength=false;s.radius=6.3f;}

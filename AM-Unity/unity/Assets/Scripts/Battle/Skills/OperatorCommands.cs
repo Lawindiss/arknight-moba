@@ -57,8 +57,8 @@ namespace AshLan
     [Serializable] public sealed class SkadiState
     {
         public int eStage;
-        public string targetId;
         public float qRemaining,eNextIn,eWindowRemaining,channelRemaining;
+        public float landingX,landingZ,tideRemaining;
     }
     [Serializable] public sealed class DukeState
     {
@@ -129,8 +129,9 @@ namespace AshLan
             switch(me?.hero)
             {
                 case "talulah":case "crownslayer":return slot==3;
-                case "lee":case "skadi":return slot==2;
+                case "lee":return slot==2;
                 case "qiubai":return slot==1;
+                case "typhon":return slot==2 && me.typhonShotsP0==0;
                 case "ray":return slot==2 && me.trio209?.rPhase=="select";
                 default:return false;
             }
@@ -161,8 +162,8 @@ namespace AshLan
         internal static Unit Find(Snapshot frame,Unit me,float reach,float x,float z,bool heroesOnly,string preferred=null)
         {
             if(frame?.units==null || me==null)return null;
-            bool allyCast=me.hero=="lee" || me.hero=="skadi";
-            float snap=me.hero=="skadi"?2.5f:me.hero=="talulah"?3.5f:
+            bool allyCast=me.hero=="lee";
+            float snap=me.hero=="talulah"?3.5f:
                 me.hero=="ray" || me.hero=="lee"?3:3.25f;
             float nearest=snap*snap+.0001f;
             Unit best=null;
@@ -179,6 +180,7 @@ namespace AshLan
                 }
                 else
                 {
+                    if(me.hero=="typhon" && (u.kind!="hero" || u.team=="N"))continue;
                     if(allyCast || heroesOnly && u.kind!="hero")continue;
                     if(me.hero!="crownslayer" && (u.kind=="base" || u.kind=="tower" || u.kind=="building"))continue;
                     if(me.hero=="talulah" && u.kind=="construct")continue;
@@ -216,8 +218,8 @@ namespace AshLan
             switch(id)
             {
                 case "lee":return "请选择生命低于 70% 的友方干员";
-                case "skadi":return "请选择范围内的另一名友方干员";
                 case "talulah":return "请选择范围内的友方干员或可见敌人";
+                case "typhon":return "请选择23码内可见的敌方干员";
                 default:return "请选择范围内的可见敌人";
             }
         }
@@ -256,6 +258,7 @@ namespace AshLan
             if(me.hero=="talulah" && i==1 && !(me.talulah202?.wRemaining>0))return SelfCast;
             if(me.hero=="kaltsit" && i==3)return PetDeployed(me)?PetRecall:PetPlacement;
             if(me.hero=="duke234" && i==0 && me.duke234?.controlled==true)return SelfCast;
+            if(me.hero=="exusiai" && i==2 && me.skillStock?.rActive==true)return SelfCast;
             if(me.hero=="logos" && me.logos195?.Active(i)==true)return SelfCast;
             if(me.hero=="viviana" && i==2 && me.viviana196?.rCharge?.serial>0)return SelfCast;
             if(me.hero=="magallan" && i==2 && me.trio209?.mode!="laser")return SelfCast;
@@ -480,7 +483,8 @@ namespace AshLan
                     case "wisdel":return stock.rActive?$"爆裂黎明    ·    剩余 {stock.ammo} 发":
                         $"储备弹药  {stock.reserve*.25f:0.##} / {stock.reserveMax*.25f:0.#}    ·    残影充能 {stock.q} / {stock.qMax}";
                     case "mon3tr":return (stock.meltdown?"熔毁":"医疗")+$"    ·    能量 {stock.energy:0} / 100";
-                    case "exusiai" when stock.beaconDelay>0:return $"信标 {stock.beacons} / {stock.beaconMax}    ·    冷却 {stock.beaconDelay:0.0} 秒";
+                    case "exusiai" when stock.rActive:return $"使命必达！    ·    {stock.r} / {stock.rMax} 轮    ·    再按 R 收起";
+                    case "exusiai" when stock.qWindow>0:return $"强化弹    ·    {stock.q} / {stock.qMax} 发    ·    {stock.qWindow:0.0} 秒";
                 }
                 if(stock.ammoMax>0)return $"弹药  {stock.ammo} / {stock.ammoMax}";
                 if(stock.qNext>0 && stock.q<stock.qMax)return $"充能  {stock.q} / {stock.qMax}    ·    下次补充 {stock.qNext:0.0} 秒";
@@ -507,18 +511,19 @@ namespace AshLan
                     if(pendingPetSkill>=0)return "Mon3tr    再按一次该技能可冲回";
                     return "Mon3tr  "+(PetDeployed(me)?"驻守":"跟随")+(TouchInterface?"    拖动技能部署":"    Shift + 技能部署    X 调遣")+"    ·    点击受伤友方治疗";
                 case "ray" when pet!=null:
-                    if(pet.aiming && pet.aimRemaining>0)return $"弹药  {pet.ammo} / 8    ·    瞄准 {pet.aimRemaining:0.0} 秒";
+                    if(pet.aiming && pet.aimRemaining>0)return $"弹药  {pet.ammo} / 10    ·    瞄准 {pet.aimRemaining:0.0} 秒";
                     if(pet.rPhase=="select" && pet.selectRemaining>0)return $"再次施放锁定目标    ·    剩余 {pet.selectRemaining:0.0} 秒";
                     string phase=pet.rPhase=="select"?"再次施放选择目标":pet.aiming?"瞄准中":
                         pet.qPhase=="roll"?"可翻滚":pet.qPhase=="recall"?"可召回沙地兽":pet.qPhase=="return"?"沙地兽返回中":"可部署沙地兽";
-                    return "弹药  "+pet.ammo+" / 8    ·    "+phase;
+                    return "弹药  "+pet.ammo+" / 10    ·    "+phase;
                 case "magallan" when pet!=null:
                     string mode=pet.mode=="laser"?"激光":pet.mode=="armed"?"武装":"冰霜";
                     return "无人机  "+mode+"    ·    库存  "+pet.charges+(pet.rechargeIn>0?$"    ·    补充 {pet.rechargeIn:0.0} 秒":"")+
                         (TouchInterface?"":"    ·    Q 切换模式");
                 case "lee" when pet?.channelRemaining>0:return $"贵客盈门    引导 {pet.channelRemaining:0.0} 秒";
                 case "lee" when pet?.fieldRemaining>0:return $"贵客盈门    领域剩余 {pet.fieldRemaining:0.0} 秒";
-                case "skadi" when me.skadi210?.channelRemaining>0:return $"救援引导    {me.skadi210.channelRemaining:0.0} 秒";
+                case "skadi" when me.skadi210?.channelRemaining>0:return $"跃击中    {me.skadi210.channelRemaining:0.0} 秒";
+                case "skadi" when me.skadi210?.tideRemaining>0 && me.skadi210.eWindowRemaining<=0:return $"涌潮姿态    {me.skadi210.tideRemaining:0.0} 秒";
                 case "qiubai" when op?.slashes?.Length>0:return $"剑痕    {op.slashes.Length} / 5    ·    穿过无标记目标收刀";
                 case "skadi" when me.skadi210?.eWindowRemaining>0:
                     return $"跃浪击    {me.skadi210.eStage} 段    ·    连招窗口 {me.skadi210.eWindowRemaining:0.0} 秒";
@@ -544,7 +549,7 @@ namespace AshLan
             {
                 var help=TouchInterface?"拖动指挥冲锋，驻守时双击冲回。":"Shift + 技能指挥冲锋，X 部署或召回。";
                 BattleLabel(new Rect(area.x,area.y,area.width,area.height-36),
-                    "前两个技能点按原地施放。"+help,battleSmall,BattleWhite);
+                    "前两个技能点按原地施放。"+help,battleSmall,LayoutInk);
                 if(BattleButton(button,PetDeployed(me)?"召回 Mon3tr":"部署 Mon3tr"))
                 { tactics=false; BattleHotkey("skill",3); }
                 return true;
@@ -571,7 +576,7 @@ namespace AshLan
             }
             if(me.hero=="exusiai")
             {
-                if(BattleButton(button,"向友方干员部署信标")){tactics=false;Aim("beacon1512",0);}
+                BattleLabel(area,"新约信标　开启 R 时自动缩短 1 名阵亡队友的复活时间。期间新阵亡的队友同享，每人一次。",battleSmall,LayoutInk);
                 return true;
             }
             if(me.viviana196?.rCharge?.serial>0)

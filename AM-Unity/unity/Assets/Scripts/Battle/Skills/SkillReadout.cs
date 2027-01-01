@@ -35,6 +35,8 @@ namespace AshLan
 
         FollowUp NextCast(Unit me,int i)
         {
+            if(me?.hero=="typhon" && i==2 && me.typhonShotsP0>0)
+                return new FollowUp("结束狩猎",me.typhonRemaining,12);
             switch(me?.hero)
             {
                 case "saria" when i==2 && CalciumState.Read(me) is CalciumState fist:
@@ -56,6 +58,10 @@ namespace AshLan
                     float duration=windup.hold && !windup.releaseQueued?windup.max:windup.min;
                     return new FollowUp(windup.hold && !windup.releaseQueued?"释放":"蓄力",
                         Mathf.Max(0,duration-windup.elapsed),duration);
+                case "exusiai" when i==0 && me.skillStock?.qWindow>0:
+                    return new FollowUp("强化中",me.skillStock.qWindow,7);
+                case "exusiai" when i==2 && me.skillStock?.rActive==true:
+                    return new FollowUp("收起",me.skillStock.rWindow,12);
                 case "wisdel" when i==1 && me.skillStock?.eActive==true || i==2 && me.skillStock?.rActive==true:
                 case "ceobe" when i==1 && me.skillStock?.eActive==true:
                 case "schwarz" when i==2 && me.skillStock?.rActive==true:
@@ -76,7 +82,7 @@ namespace AshLan
                     break;
                 case "skadi" when i==1 && me.skadi210?.eWindowRemaining>0:
                     var wave=me.skadi210;
-                    return new FollowUp(wave.eStage==1?"二段":"三段",wave.eWindowRemaining,1.32f);
+                    return new FollowUp(wave.eStage==1?"二段":"三段",wave.eWindowRemaining,1.5f);
                 case "chongyue" when i==3 && me.op250?.activeE>0:
                     return new FollowUp("收势",me.op250.activeE,4);
                 case "crownslayer" when me.op250!=null:
@@ -116,10 +122,12 @@ namespace AshLan
         {
             if(me==null || me.maxMp<=0 || (uint)i>3 || me.hero=="duke234")return 0;
             if(i==2 && me.hero=="saria" && CalciumState.Read(me)!=null)return 0;
+            if(me.hero=="typhon" && i==2 && me.typhonShotsP0>0)return 0;
             int level=OperatorRank(me,i);
             if(level<1)return 0;
             float price=guide?.mana??0;
             bool follow=NextCast(me,i).label!=null && me.hero!="dionysus";
+            if(follow && me.hero=="exusiai")return 0;
             float needed=follow?0:price;
             if(!follow)
             {
@@ -169,16 +177,24 @@ namespace AshLan
         {
             if(me==null || (uint)i>3)return null;
             if(!me.alive)return "阵亡时无法施放技能";
+            if(me.hero=="typhon" && i<2 && me.typhonShotsP0>0)return "永恒狩猎期间无法施放";
             if(i<3 && me.skillLv?.Length>i && me.skillLv[i]==0)
                 return me.points>0?"技能尚未学习，请先点 + 升级":"技能尚未学习";
             if(me.hero=="saria" && CalciumState.Read(me) is CalciumState fist && fist.phase!="ready" &&
                 !(i==2 && fist.phase=="brace"))return fist.phase=="ground"?"正在引导钙质化":"正在施展重拳";
-            if(me.talulah202?.channelRemaining>0 || me.skadi210?.channelRemaining>0 ||
+            if(me.hero=="skadi" && me.skadi210!=null)
+            {
+                if(me.skadi210.channelRemaining>0)return "正在跃击";
+                if(i==0 && me.skadi210.qRemaining>0)return "无畏冲阵已生效";
+                if(i==2 && me.skadi210.tideRemaining>0)return "涌潮姿态已生效";
+            }
+            if(me.talulah202?.channelRemaining>0 ||
                me.hero=="lee" && me.trio209?.channelRemaining>0)return "正在引导技能";
             switch(me.hero)
             {
                 case "chen" when i==2 && me.chen152?.max>0 && me.chen152.stacks<me.chen152.max:
                     return "需要满剑意才能施放赤霄·绝影";
+                case "exusiai" when i==0 && me.skillStock?.qWindow>0:return "强化弹尚未用完";
                 case "wang" when i==0 && me.skillStock?.q==0:return "黑棋不足，等待补充";
                 case "wang" when i==1 && me.skillStock?.e==0:return "白棋不足，等待补充";
                 case "dusk" when i==0 && me.skillStock?.edgeTime>0:return "普攻已强化，请先攻击";
@@ -269,7 +285,7 @@ namespace AshLan
                 Glass(rect,DockMint,touch?100:3,2);
             if(cooldown<=0)
             {
-                var block=SkillBlocked(me,i,guide);
+                var block=me.hero=="exusiai" && i==0 && me.skillStock?.qWindow>0?null:SkillBlocked(me,i,guide);
                 if(block!=null)
                 {
                     bool low=block=="法力不足";

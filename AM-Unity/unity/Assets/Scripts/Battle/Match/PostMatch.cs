@@ -412,7 +412,10 @@ namespace AshLan
             var accent=postTints259[d.theme];
             var tone=d.Won?new Color32(255,226,178,255):new Color32(247,153,132,255);
             if(matchCity259!=null)GUI.DrawTexture(new Rect(0,0,1600,900),matchCity259,ScaleMode.ScaleAndCrop);
-            Band259(0,0,1600,900,new Color32(3,11,21,224));
+            Band259(0,0,1600,900,DarkLayout?new Color32(3,11,21,236):LayoutCanvas);
+            Band259(0,0,1600,128,PanelNavy);
+            Band259(0,128,1600,3,DarkLayout?PanelCyan:accent);
+            Band259(0,841,1600,59,PanelNavy);
             Band259(0,0,1600,128,new Color(accent.r,accent.g,accent.b,.046f));
             if(crests259!=Texture2D.whiteTexture)
                 Sheet259(new Rect(506,3,588,128),d.Won?0:800,1160,800,192,Color.white);
@@ -430,11 +433,11 @@ namespace AshLan
             bool before=GUI.enabled;
             GUI.enabled=!d.rules;
             if(Key35(new Rect(1191,43,144,51),"详细战绩",postInk259,postPaper259,18,UiCue.Select))d.legacy=true;
-            if(Key35(new Rect(1352,43,169,51),"返回大厅",accent,postInk259,20,UiCue.Back))
+            if(Key35(new Rect(1352,43,169,51),"返回大厅",PanelOrange,Color.white,20,UiCue.Back))
             {GUI.enabled=before;ExitBattle();return;}
             hint259=null;
             Profile259(d,accent);
-            Band259(484,137,1038,702,new Color32(10,24,36,242));
+            Band259(484,137,1038,702,DarkLayout?new Color32(10,24,36,242):PanelNavy);
             Rail259(484,137,1038,702,postLine259);
             for(int i=0;i<3;i++)
             {

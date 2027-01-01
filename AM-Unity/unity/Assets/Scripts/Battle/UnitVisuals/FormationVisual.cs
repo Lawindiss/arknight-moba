@@ -45,7 +45,7 @@ namespace AshLan
          if(Number.isInteger(reserveQuarters))row.ew195={reserveQuarters,reserveMaxQuarters,Ractive,Rammo};
        }break;
        case 'bagpipe':break; // duo149y is already present in the original row.
-       case 'typhon':mag(row,u,'typhon2');break;
+       case 'typhon':mag(row,u,'typhon1');mag(row,u,'typhon2');break;
        case 'schwarz':mag(row,u,'schwarz2');break;
        case 'ceobe':mag(row,u,'ceobe1');break;
        case 'exusiai':mag(row,u,'exusiai0');mag(row,u,'exusiai2');break;

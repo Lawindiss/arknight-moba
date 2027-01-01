@@ -44,7 +44,7 @@ namespace AshLan
             if((me.hero=="haruka" || me.hero=="swire2") && slot==0)return PickTarget(area,pointer,me.team,true,desktop);
             if(OperatorTargeting.Locked(me,slot))
             {
-                bool friendly=me.hero=="lee" || me.hero=="skadi" || me.hero=="talulah";
+                bool friendly=me.hero=="lee" || me.hero=="talulah";
                 var hit=PickTarget(area,pointer,me.team,friendly,desktop);
                 return hit!=null && hit.id!=me.id && !hit.VisualCompanion?hit:null;
             }
@@ -490,6 +490,16 @@ namespace AshLan
             {
                 int power=Mathf.RoundToInt(100*(CalciumState.Read(me)?.charge??0));
                 IndicatorHint="重拳    "+power+"%    "+(blocked?"遇墙停止":"松开冲锋")+"    距离 "+end.magnitude.ToString("0.0");
+                return true;
+            }
+            if(me.hero=="saria" && spec.area==SkillArea.Aura)
+            {
+                var follow=slot==2?CalciumState.Read(me):null;
+                if(follow!=null)
+                    IndicatorHint=follow.phase=="ground"
+                        ?$"钙质化    引导 {follow.remaining:0.0} 秒    半径 14.4"
+                        :$"钙质化    可再次施放 {follow.remaining:0.0} 秒    半径 14.4";
+                else IndicatorHint="药物配置    半径 11.7    治疗友方、伤害并减速敌方";
                 return true;
             }
             if(injector)

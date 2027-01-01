@@ -61,7 +61,7 @@ namespace AshLan
       for(let j=0;j<n;j++){
         const target=m.units[j];
         if(!target.alive||!m.neutralShape170(c,target)||!m.neutralLegal170(u,target))continue;
-        m.damage(u,target,u.ad*.20,true,false,null);
+        m.damageOverTime(u,target,u.ad*.20,true,false,null);
         if(!u.alive||u.cinder258!==zone||u.spawnVersion163!==life)return;
       }
     }});
@@ -93,9 +93,9 @@ namespace AshLan
         for(let j=0;j<row.length;j++){
           const v=row[j].v;
           const damage=u.ad*(j===0?.30:.15);
-          m.damage(u,v,damage,false,false,null);
+          m.damageOverTime(u,v,damage,false,false,null);
           if(!valid(m,u,c,life))return;
-          if(v.alive&&m.neutralLegal170(u,v))m.damage(u,v,damage,true,false,null);
+          if(v.alive&&m.neutralLegal170(u,v))m.damageOverTime(u,v,damage,true,false,null);
           if(!valid(m,u,c,life))return;
         }
       }
@@ -108,7 +108,7 @@ namespace AshLan
         if(c.skill258==='tide')m.damage(u,v,u.ad,false,true,null);
         else{
           const before=v.hp+(v.shield||0);
-          m.damage(u,v,u.ad*.40,true,false,null);
+          m.damageOverTime(u,v,u.ad*.40,true,false,null);
           if(!pulse&&v.alive&&v.hp+(v.shield||0)<before&&valid(m,u,c,life))m.control23(v,'stun',.75);
         }
         if(!valid(m,u,c,life))return;

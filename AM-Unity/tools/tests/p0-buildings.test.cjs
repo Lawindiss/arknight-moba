@@ -480,14 +480,23 @@ test('Typhon R cannot stun towers, preserves damage, ordinary ratios and early p
   m.wave=1e6;
   Object.assign(p,{level:6,skillLv:[2,2,1]});
   m.stats(p);p.hp=p.maxHp;p.mp=p.maxMp;
-  assert.ok(m.intent(p.id,{type:'skill',i:2,p:{x:t.x,z:t.z}}));
+  // Hunting is a hero lock. A tower cannot start it, and a legal shot
+  // cannot transfer the three arrow hits to a tower inside the landing disk.
+  const mp=p.mp;
+  assert.equal(m.intent(p.id,{type:'skill',i:2,target:t.id,p:{x:t.x,z:t.z}}),false);
+  assert.equal(p.mp,mp);assert(!p.buffs.typhon2);
+  const prey=m.players.find(v=>v.team!==p.team);
+  Object.assign(prey,{x:t.x-1,z:t.z-1});
+  assert(m.visible(p.team,prey));
   const events=shots(m);
-  for(let i=0;i<600;i++){
+  assert.ok(m.intent(p.id,{type:'skill',i:2,target:prey.id,p:{x:prey.x,z:prey.z}}));
+  for(let i=0;i<30;i++){
     api.ashLocalTick();
     assert.equal(t.stun,0);
   }
-  assert.equal(events.filter(e=>e.type==='hit'&&e.to===t.id).length,10);
-  assert.equal(t.maxHp-t.hp,10*21); // Each 140-damage hit is reduced by 85%.
+  assert.equal(events.filter(e=>e.type==='hit'&&e.from===p.id&&e.to===prey.id).length,3);
+  assert.equal(events.filter(e=>e.type==='hit'&&e.to===t.id).length,0);
+  assert.equal(t.hp,t.maxHp);
   assert.equal(events.filter(e=>e.type==='attack'&&e.from===t.id).length,0);
 });
 

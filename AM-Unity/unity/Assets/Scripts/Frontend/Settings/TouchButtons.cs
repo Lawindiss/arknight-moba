@@ -59,7 +59,7 @@ namespace AshLan
             bool Hits(Rect r)
             {
                 if(r.Overlaps(toolbar) || r.Overlaps(layout.Mini) || r.Overlaps(layout.Zoom) ||
-                   r.Overlaps(layout.Follow) || r.Overlaps(layout.Reinforce) || r.Overlaps(layout.Shop) ||
+                   r.Overlaps(layout.Follow) || r.Overlaps(layout.Reinforce) || r.Overlaps(layout.Shop) || r.Overlaps(layout.Attributes) ||
                    r.Overlaps(layout.Menu) || r.Overlaps(layout.Signal) || r.Overlaps(layout.Expand) ||
                    r.Overlaps(layout.Score))return true;
                 for(int j=0;j<5;j++)if(Collides(r,layout.Portrait(j)))return true;
@@ -171,6 +171,7 @@ namespace AshLan
                 Reserve(layout.Zoom,"＋");
                 Reserve(layout.Follow,"跟随");
                 Reserve(layout.Shop,"商店");
+                Reserve(layout.Attributes,"属性");
                 Reserve(layout.Reinforce,"增援");
                 Reserve(layout.Signal,"信号");
                 Reserve(layout.Expand,"战绩");

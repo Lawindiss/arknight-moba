@@ -410,7 +410,7 @@ namespace AshLan
         }
 
         bool BattlePointerReady => battlefield != null && localView != null && string.IsNullOrEmpty(localView.winner) &&
-            !store && !tactics && !score && !dockMenu && !MonitorOpen && !BlockBattleInput && !frontTransition && rulesTraining == null && playingReplay == null &&
+            !store && !tactics && !score && !dockMenu && !attributesOpen && !MonitorOpen && !BlockBattleInput && !frontTransition && rulesTraining == null && playingReplay == null &&
             rawMap == null && !library && draftView == null;
 
         // Only a confirmed ground movement can capture a drag.

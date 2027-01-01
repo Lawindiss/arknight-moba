@@ -10,7 +10,7 @@ namespace AshLan
         public int q,qMax,e,eMax,r,rMax,ammo,ammoMax,reserve,reserveMax,beacons,beaconMax;
         public int nextRound;
         public TargetMark[] marks;
-        public float qNext,eNext,rNext,eGate,eDelay,eWindow,edgeTime,lockEnd,rEnd,energy,beaconDelay;
+        public float qNext,eNext,rNext,eGate,eDelay,eWindow,qWindow,rWindow,edgeTime,lockEnd,rEnd,energy,beaconDelay;
         public bool returnReady,shadowLimit,meltdown,eActive,rActive;
     }
 

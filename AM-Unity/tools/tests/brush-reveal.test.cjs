@@ -6,7 +6,8 @@ const { create, BRUSH9, step, skill }=require('./brush-fixture.cjs');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const MAP='sanctuary-forest-185';
-function match(hero='typhon',distance=10){
+// Eyja E is an instant ground hit. Typhon E now arms attacks, tested separately below.
+function match(hero='eyja',distance=10){
   const s=create(hero,MAP),{m,p,u}=s;
   const {x,z}=m.map.brushes[1],q={x,z};
   Object.assign(p,{x:x-distance,z});
@@ -195,4 +196,12 @@ test('Separate stealth still applies while brush sight is active',()=>{
   cast(s);visible(m,u,true);
   u.trioStealthUntil209=m.t+.4;advance(m);assert(!m.visible('A',u));
   advance(m,9);visible(m,u,true);advance(m,10);visible(m,u,false);
+});
+
+test('Typhon · Q and E cannot probe a bush and R cannot lock a hidden enemy',()=>{
+  const s=match('typhon'),{m,p,u,q}=s,hp=u.hp;
+  cast(s,0);cast(s,1);advance(m,2);
+  assert.equal(m.skill(p,2,{...q,id:u.id}),false);
+  assert.equal(u.hp,hp);visible(m,u,false);
+  assert.equal(m.brushHitsFor('A','local').length,0);
 });

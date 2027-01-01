@@ -115,7 +115,7 @@ namespace AshLan
 
         void ApplyMobileTouches(Rect area,MobileBattleLayout layout,BattleTouch[] samples,int count)
         {
-            if(store || score || tactics || dockMenu || cancelMovement || mobileGate.Blocked)
+            if(store || score || tactics || attributesOpen || dockMenu || cancelMovement || mobileGate.Blocked)
             {
                 battlefield?.CancelMapPing();
                 EndTouchPan();

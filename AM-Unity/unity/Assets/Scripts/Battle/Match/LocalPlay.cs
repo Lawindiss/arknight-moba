@@ -64,17 +64,22 @@ namespace AshLan
         bool store,tactics,score;
         const string ShopSearchControl="battle-shop-search";
         bool storeTextFocused,releasePanelFocus;
-        enum BattlePanel { None, Store, Score, Tactics, Network, Menu }
+        enum BattlePanel { None, Store, Score, Tactics, Network, Menu, Attributes }
 
         void SwitchPanel(BattlePanel panel)
         {
             waitingCast=null;
             CancelPointerDrag();
+            marketPressed=false;
             panelFinger=-1;
             if(TouchInterface){EndTouchPan();mobileTouches.Reset(Input.touchCount>0);ResetTouchAttack();}
             if(dockMenu && buttonDraft!=null)EndButtonEdit();
             dockMenu=panel==BattlePanel.Menu && !dockMenu;
-            if(dockMenu)
+            attributesOpen=panel==BattlePanel.Attributes && !attributesOpen;
+            attributeShortcut=default;
+            nextStatSample=0;
+            attributePress=default;
+            if(dockMenu || attributesOpen)
             {
                 aiming=null;
                 DismissDesktopAim(Time.frameCount);
@@ -109,7 +114,7 @@ namespace AshLan
             if(practiceUi27?.editing==true){releasePanelFocus=true;practiceUi27.editing=false;}
 #endif
             if(tactics)tacticsScroll=Vector2.zero;
-            if(store || score || tactics || MonitorOpen){aiming=null;emoteOpen=false;}
+            if(store || score || tactics || attributesOpen || MonitorOpen){aiming=null;emoteOpen=false;}
             if(storeTextFocused)releasePanelFocus=true;
             storeTextFocused=false;
         }
@@ -583,6 +588,8 @@ namespace AshLan
         {
             if(!focused)
             {
+                attributeShortcut=default;
+                attributePress=default;
                 if(FistHeld)EndFist(false);
                 exitPress=default;
                 battlefield?.CancelMapPing();
@@ -757,7 +764,7 @@ namespace AshLan
             }
 #endif
             if(emoteOpen && Input.GetKeyDown(KeyCode.Escape)){emoteOpen=false;return;}
-            if(!dockMenu && !MonitorOpen && ReadHexKeys())
+            if(!dockMenu && !MonitorOpen && !attributesOpen && ReadHexKeys())
             {
                 CancelPointerDrag();
                 ResetCursorAttack();
@@ -769,11 +776,11 @@ namespace AshLan
             bool escape=Input.GetKeyDown(KeyCode.Escape);
             ReadPanelKeys(escape,Input.GetKeyDown(KeyCode.Tab),
                 Input.GetKeyDown(MouseScheme ? KeyCode.P : KeyCode.B));
-            bool panelTap=false;
-            if(Application.isMobilePlatform && !store && !tactics && !dockMenu && !MonitorOpen && !cancelMovement && !mobileGate.Blocked && !escape)
+            bool panelTap=ReadAttributesInput(escape);
+            if(Application.isMobilePlatform && !attributesOpen && !panelTap && !store && !tactics && !dockMenu && !MonitorOpen && !cancelMovement && !mobileGate.Blocked && !escape)
                 panelTap=ReadBattleTouches();
             else panelFinger=-1;
-            bool blocked=store || tactics || score || dockMenu || MonitorOpen || cancelMovement || mobileGate.Blocked || panelTap ||
+            bool blocked=store || tactics || score || dockMenu || attributesOpen || MonitorOpen || cancelMovement || mobileGate.Blocked || panelTap ||
                 (Application.isMobilePlatform && escape);
             UpdatePetTap(blocked || escape);
             ReadBattleCamera(blocked || escape);
@@ -894,12 +901,13 @@ namespace AshLan
         // Exusiai Q is catalogued as an ammo buff, but starts with a directed dash.
         static readonly AimShape SpringSelf125=new AimShape {shape="self"};
         static readonly AimShape SpringLine125=new AimShape {shape="line",range=18,radius=2.1f};
-        static readonly AimShape ExusiaiDashGuide=new AimShape {shape="line",range=5};
+        static readonly AimShape ExusiaiDashGuide=new AimShape {shape="line",range=5,mana=40};
         static readonly AimShape UlpianThrowGuide=new AimShape {shape="capsule",range=21.6f,radius=3.15f};
 
         static readonly AimShape Echo126=new AimShape { shape="line", range=16, radius=1.9f };
         static AimShape VisibleSkillGuide(ContentEntry hero,int index,Unit unit,string team)
         {
+            if(index==2 && hero?.id=="typhon" && unit?.typhonShotsP0>0)return SpringSelf125;
             if(index==0 && unit?.dioReach126==16 && hero?.id=="dionysus")return Echo126;
             if(hero?.id=="eyja" && index==2 && unit?.spring125!=null)
                 return unit.spring125.phase==2?SpringSelf125:SpringLine125;
@@ -1145,7 +1153,7 @@ namespace AshLan
                 if(index==1 && (me.hero=="bagpipe" || me.hero=="haruka"))
                     return Mathf.Max(stock.eDelay,Remaining(me.skillCd,index));
                 if(me.hero=="wisdel" && (index==1 && stock.eActive || index==2 && stock.rActive) ||
-                    me.hero=="schwarz" && index==2 && stock.rActive ||
+                    (me.hero=="schwarz" || me.hero=="exusiai") && index==2 && stock.rActive ||
                     me.hero=="ceobe" && index==1 && stock.eActive)return 0;
             }
             if(me.hero=="logos" && me.logos195?.Active(index)==true)return 0;
@@ -1456,6 +1464,11 @@ namespace AshLan
             var hero=ActiveOperator(me);
             bool finished=!string.IsNullOrEmpty(localView.winner);
             PrepareBattleStyles();
+            if(attributesOpen && !finished)
+            {
+                DrawAttributes(new Rect(0,0,width,height),me,hero);
+                return;
+            }
             if(dockMenu && !finished)
             {
                 DrawBattleMenu(new Rect(0,0,width,height),me,hero);
@@ -1577,7 +1590,8 @@ namespace AshLan
                 worldAim,DesktopBattleClick,guide,DesktopPointerGroundOnly(),dock,mini,touchAim,worldAim && aiming=="skill"?slot:-1,
                 TouchInterface && CancellingTouch(area)?null:AimedSummoner,TouchInterface,
                 TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,suggested,lostTarget,
-                AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null,aimPointer);
+                AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null,aimPointer,
+                !worldAim && playingReplay==null && !score && !dockMenu && CalciumState.PreviewArea(me));
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             Rect practiceBounds=options.training?PracticeBounds27(mini,dock):default;
             if(practiceBounds.width>0)

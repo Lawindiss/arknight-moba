@@ -50,7 +50,7 @@ namespace AshLan
             bool paint=false;
             if(e.hero=="typhon")
             {
-                if(e.type=="skill"&&e.slot==0)s.loaded=e.time+8;
+                if(e.type=="skill"&&e.slot==1)s.loaded=e.time+6;
                 paint=e.type=="attack"&&e.slot==2&&e.attackLaunched188&&e.flight40>0&&
                     !string.IsNullOrEmpty(e.to)&&string.IsNullOrEmpty(e.hexProjectile206);
             }
@@ -140,6 +140,43 @@ namespace AshLan
             }
         }
         float Side257(Unit u)=>u.face<0?-1:1;
+        // Ground cues carry only a frozen point and deadline, even for an unseen archer.
+        void DrawHunterFields(float now)
+        {
+            if(snapshot?.typhonFields==null)return;
+            foreach(var field in snapshot.typhonFields)
+            {
+                float left=field.end-now;
+                if(left<=0)continue;
+                var p=Ground(new Vector2(field.x,field.z));
+                if(!OnScreen(p,5))continue;
+                float r=field.mark?4.5f:3.2f;
+                float a=field.mark?Mathf.Clamp01(left*3):1;
+                Ring257(p,r,r,0,Tau124,Plum,.27f*a,48,true);
+                Ring257(p,r,.19f,0,Tau124,Shadow,.94f*a,48);
+                Ring257(p,r,.083f,0,Tau124,field.mark?Lilac:Gold,a,48);
+                if(field.mark)
+                {
+                    for(int k=0;k<4;k++)
+                    {
+                        float angle=k*1.5707963f+.32f*now;
+                        Ring257(p,4.22f,.12f,angle,.96f,Iris,a,9);
+                        var v=Polar257(angle);
+                        low124.Gem(p+v*4.22f,v*.36f,new Vector3(v.z,0,-v.x)*.14f,Gold,a);
+                    }
+                    continue;
+                }
+                float t=1-Mathf.Clamp01(left/.35f);
+                Reticle257(p,t);
+                if(t<.34f)continue;
+                float height=8*(1-t)*(1-t);
+                for(int k=-1;k<=1;k++)
+                {
+                    Vector3 tip=p+up124*height+right124*(k*.79f);
+                    FeatherBolt257(tip,-up124,right124,3.4f,.54f,.98f,2);
+                }
+            }
+        }
         void DrawVolley257(float now)
         {
             foreach(var s in archers257.Values)
@@ -219,8 +256,6 @@ namespace AshLan
             if(c.hero=="typhon")
             {
                 if(c.hit)ShardHit257(p,Billboard(c.direction),t,c.evt.audioSlot);
-                else if(c.slot==1)Arrow124(c.origin,c.direction,b.style.range,t,
-                    Mathf.Abs(c.direction.x)<.001f?Side257(u):Mathf.Sign(c.direction.x));
                 else Quiver257(Place124(u),t,c.slot==2);
             }
             if(c.hero=="mudrock")Quarry257(b,p,u,age,t);

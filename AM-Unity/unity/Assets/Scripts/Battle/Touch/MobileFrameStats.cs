@@ -115,7 +115,7 @@ namespace AshLan
             }
             if(mobileGate.Blocked)return;
             int touches=Input.touchCount;
-            bool panel=store || score || tactics || dockMenu || MonitorOpen || ExitPromptOpen;
+            bool panel=store || score || tactics || attributesOpen || dockMenu || MonitorOpen || ExitPromptOpen;
             if(mobileBudget.TryReduce(Screen.width,Screen.height,panel || touches>0 || aiming!=null ||
                 mobileTouches.Attacking || mobileTouches.CapturingSkill || mobileTouches.Move!=Vector2.zero ||
                 battlefield.ChoosingMapPing || touchPanning,out int width,out int height))

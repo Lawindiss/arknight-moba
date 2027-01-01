@@ -551,7 +551,7 @@ namespace AshLan
             else DrawLocal(pane.width,pane.height);
             if(battleUi && localView!=null && playingReplay==null)
             {
-                if(!touchScore && !dockMenu && ShowBattleNotice && battleKey!=null && Event.current.type==EventType.Repaint)
+                if(!touchScore && !dockMenu && !attributesOpen && ShowBattleNotice && battleKey!=null && Event.current.type==EventType.Repaint)
                 {
                     float y=onField ? BattleDock(pane).y-32 : pane.height-28;
                     DeployFill(new Rect((pane.width-320)/2,y,320,25),BattlePaper);

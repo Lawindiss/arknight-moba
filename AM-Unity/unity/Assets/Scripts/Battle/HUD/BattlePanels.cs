@@ -176,8 +176,8 @@ namespace AshLan
         // Full-screen panels retain a top navigation bar.
         void DrawBattleHeader(float width,float height,Unit me,ContentEntry hero)
         {
-            DeployFill(new Rect(0,0,width,height),store?ShopNight:BattlePaper);
-            DeployFill(new Rect(0,0,width,34),BattleBand);
+            DeployFill(new Rect(0,0,width,height),store?ShopNight:LayoutCanvas);
+            DeployFill(new Rect(0,0,width,34),store?BattleBand:PanelNavy);
             SkyRule(new Rect(0,32,width,4),DockLine);
             DeployFill(new Rect(0,0,3,34),options.team=="A"?BattleBlue:BattleRed);
             float left=width-302;
@@ -205,9 +205,9 @@ namespace AshLan
         void DrawSettlement(float width,float height,Unit me,ContentEntry hero)
         {
             bool won=localView.winner==options.team;
-            DeployFill(new Rect(0,0,width,height),BattlePaper);
+            DeployFill(new Rect(0,0,width,height),LayoutCanvas);
             var top=new Rect(0,0,width,73);
-            DeployFill(top,HeaderBlue);
+            DeployFill(top,PanelNavy);
             DeployFill(new Rect(0,0,5,top.height),won?Gilt:BattleRed);
             DrawMark(new Rect(22,14,45,45),won?Mark.Trial:Mark.Battle,won?Gilt:BattleRed);
             SkyText(new Rect(83,6,132,38),won?"作战胜利":"作战失败",24,won?Gilt:BattleRed,LeftText,shadow:true);
@@ -226,7 +226,7 @@ namespace AshLan
                 SkyText(new Rect(middle-100,44,200,20),clockText,13,Ivory,shadow:true);
             }
             SkyRule(new Rect(0,71,width,4),Bevel);
-            if(SkyCommand(new Rect(width-166,17,150,39),JoinedRoom?"离开房间":"返回大厅") && !busy)
+            if(LayoutAction(new Rect(width-166,17,150,39),JoinedRoom?"离开房间":"返回大厅",true) && !busy)
                 FinishBattleExit(ExitDestination.Deployment);
         }
 
@@ -238,7 +238,7 @@ namespace AshLan
             var style=dockBadge;
             if(u.bounty1953.Shown>0)
                 style=rect.height>=32 ? dockValue : (bountyCaption35??=TerminalText(10,Color.white,true,TextAnchor.MiddleCenter));
-            BattleLabel(rect,u.bounty1953.Score(ScoreTotalGold(u).ToString()),style,BattleGold);
+            BattleLabel(rect,u.bounty1953.Score(ScoreTotalGold(u).ToString()),style,LayoutAccent);
         }
 
         int ScoreTotalGold(Unit row)
@@ -317,7 +317,14 @@ namespace AshLan
             var roster=localView.roster??Array.Empty<Unit>();
             const float heading=30;
             float top=string.IsNullOrEmpty(localView.winner)?43:82;
-            var area=new Rect(9,top,width-18,height-top-8);
+            float reserve=0;
+#if UNITY_STANDALONE_WIN
+            if(details35 && report35!=null)reserve=44;
+#if !UNITY_EDITOR
+            if(ActiveMatch259 && result259.legacy)reserve=44;
+#endif
+#endif
+            var area=new Rect(9,top,width-18,height-top-8-reserve);
             float row=Mathf.Clamp((area.height-2*heading-10)/Mathf.Max(1,roster.Length),27,58);
             float total=2*heading+10+roster.Length*row;
             var view=DeckScrollTrack(area,total,ref scoreScroll,7);
@@ -339,7 +346,7 @@ namespace AshLan
                     int kills=0;
                     foreach(var u in roster)if(u.team==team)kills+=u.kills;
                     var band=new Rect(0,y,w,heading);
-                    DeployFill(band,BattleBand);
+                    DeployFill(band,PanelNavy);
                     Fade(new Rect(band.x,band.y,w*.32f,heading),Opacity(TeamColor(team),.48f));
                     DeployFill(new Rect(0,y+4,3,heading-8),tint);
                     BattleLabel(new Rect(12,y,w*.26f,heading),TeamName(team)+"    "+kills+" 击杀",battleText,tint);
@@ -353,12 +360,12 @@ namespace AshLan
                     {
                         if(u.team!=team)continue;
                         bool self=u.id==LocalId;
+                        DeployFill(new Rect(0,y,w,row-1),self?LayoutTile:LayoutPaper);
                         if(self)
                         {
-                            DeployFill(new Rect(0,y,w,row-1),WarmSelection);
                             DeployFill(new Rect(0,y,3,row-1),BattleGold);
                         }
-                        Color color=self?BattleGold:u.alive?Color.white:BattleDim;
+                        Color color=self?LayoutAccent:u.alive?LayoutInk:LayoutSub;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
                         if(choosingNearlTarget && score && InputCaster() is Unit picker &&
                             picker.hero=="nearl2" && RosterTarget52(picker,u))
@@ -380,7 +387,7 @@ namespace AshLan
                         DrawRespawn257E(face,u,tint);
                         float x=face.xMax+8;
                         BattleLabel(new Rect(x,y,w*.205f-x,row),BattleHero(u.hero)?.name??u.hero,dockName,color);
-                        BattleLabel(Column(.205f,.27f,row),"Lv."+u.level,dockValue,BattleDim);
+                        BattleLabel(Column(.205f,.27f,row),"Lv."+u.level,dockValue,LayoutSub);
                         BattleLabel(Column(.27f,.46f,row),$"{u.kills}  /  {u.deaths}  /  {u.assists}",battleCenter,color);
                         BattleLabel(Column(.46f,.54f,row),u.cs.ToString(),dockBadge,color);
                         BattleLabel(Column(.54f,.63f,row),((int)u.gold).ToString(),dockBadge,color);

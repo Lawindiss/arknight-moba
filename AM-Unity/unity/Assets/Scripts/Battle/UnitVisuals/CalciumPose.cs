@@ -16,6 +16,12 @@ namespace AshLan
             return string.IsNullOrEmpty(f?.phase)?null:f;
         }
 
+        internal static bool PreviewArea(Unit caster)
+        {
+            var state=Read(caster);
+            return state!=null && state.remaining>0 && (state.phase=="ready" || state.phase=="ground");
+        }
+
         internal bool Posing=>phase=="brace" || phase=="drive" || phase=="ground";
         internal bool FacingLeft(Camera camera)=>Vector3.Dot(camera.transform.right,new Vector3(dx,0,dz))<0;
     }

@@ -492,6 +492,16 @@ namespace AshLan
                 IndicatorHint="重拳    "+power+"%    "+(blocked?"遇墙停止":"松开冲锋")+"    距离 "+end.magnitude.ToString("0.0");
                 return true;
             }
+            if(me.hero=="saria" && spec.area==SkillArea.Aura)
+            {
+                var follow=slot==2?CalciumState.Read(me):null;
+                if(follow!=null)
+                    IndicatorHint=follow.phase=="ground"
+                        ?$"钙质化    引导 {follow.remaining:0.0} 秒    半径 14.4"
+                        :$"钙质化    可再次施放 {follow.remaining:0.0} 秒    半径 14.4";
+                else IndicatorHint="药物配置    半径 11.7    治疗友方、伤害并减速敌方";
+                return true;
+            }
             if(injector)
             {
                 IndicatorHint=invalid?"激素枪    请选择发射方向":target==null?"激素枪    首个有效目标    射程 13.5":

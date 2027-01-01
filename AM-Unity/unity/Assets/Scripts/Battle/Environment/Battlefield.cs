@@ -2425,7 +2425,7 @@ namespace AshLan
         public void Overlay(Rect area,string team,string self,string selected,bool targetAll,Action<Point,Unit> command,
             AimShape guide=null,bool groundOnly=false,Rect blocked=default,Rect minimap=default,Vector2? touchAim=null,int skillSlot=-1,string summon=null,
             bool touchControls=false,Vector2? attackStick=null,Unit suggestion=null,bool lostTarget=false,
-            string wardKindP0=null,Vector2? wardTouchP0=null,Vector2? aimPointer=null)
+            string wardKindP0=null,Vector2? wardTouchP0=null,Vector2? aimPointer=null,bool previewCalcium=false)
         {
             touchControls|=Application.isMobilePlatform;
             var e=Event.current;
@@ -2451,6 +2451,13 @@ namespace AshLan
                 DrawWardAimP0(area,scout.unit,wardKindP0,touchControls?wardTouchP0:preview?e.mousePosition:(Vector2?)null);
             else if(lostTarget)
                 IndicatorHint=LostAim;
+            else if(previewCalcium && !targetAll && !pulse && !attackStick.HasValue &&
+                actors.TryGetValue(self,out var medic) && CalciumState.PreviewArea(medic.unit))
+            {
+                // R2 casts in place on key down. Display it without synthesizing
+                // an input, and never retain the pulse after it was interrupted.
+                DrawSkillIndicator(area,medic,2,null,default,true,null,false,touchControls,null);
+            }
             else if((pulse || (guide!=null || summon!=null) && preview) && actors.TryGetValue(self,out var aimingActor) && aimingActor.unit.alive)
             {
                 var pointer=suggestion==null?touchAim??cursor:GroundScreen(area,suggestion.x,suggestion.z);

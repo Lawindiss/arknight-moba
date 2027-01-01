@@ -1577,7 +1577,8 @@ namespace AshLan
                 worldAim,DesktopBattleClick,guide,DesktopPointerGroundOnly(),dock,mini,touchAim,worldAim && aiming=="skill"?slot:-1,
                 TouchInterface && CancellingTouch(area)?null:AimedSummoner,TouchInterface,
                 TouchInterface && ShowAttackGuide?mobileTouches.AttackDrag:(Vector2?)null,suggested,lostTarget,
-                AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null,aimPointer);
+                AimingWardP0?itemAim30.active:null,AimingWardP0 && TouchInterface?mobileTouches.FieldPreviewP0:null,aimPointer,
+                !worldAim && playingReplay==null && !score && !dockMenu && CalciumState.PreviewArea(me));
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             Rect practiceBounds=options.training?PracticeBounds27(mini,dock):default;
             if(practiceBounds.width>0)

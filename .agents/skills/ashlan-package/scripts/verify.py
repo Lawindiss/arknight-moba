@@ -1,6 +1,7 @@
 """Read-only verification of AshLAN ten-player release artifacts."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -25,12 +26,15 @@ def digest(stream):
     return result.hexdigest()
 
 
-FRPC_SHA256 = "64234a5178af28df1a91d416d5cd26012447eb74d0856d06febfb1c8606b0b5f"
-HOST_SHA256 = "b2b27b691188db77808c3c70ad84839df1f61cee0488312fed42ea1968206e91"
+def relay_hashes():
+    manifest = Path(__file__).resolve().parents[4] / "tools/room-relay-sha256.json"
+    hashes = json.loads(manifest.read_text(encoding="utf-8"))
+    require(set(hashes) == {"AshRoomHost.exe", "frpc.exe"}, "Invalid relay manifest")
+    return hashes
 
 
 def verify_room_relay(directory):
-    expected = {"AshRoomHost.exe": HOST_SHA256, "frpc.exe": FRPC_SHA256}
+    expected = relay_hashes()
     require({p.name for p in directory.iterdir()} == set(expected), "Unexpected RoomRelay contents")
     for name, checksum in expected.items():
         path = directory / name
@@ -53,7 +57,7 @@ def verify_windows(archive, version, directory):
     require(relay == {"AshLAN/RoomRelay/AshRoomHost.exe", "AshLAN/RoomRelay/frpc.exe"},
             "Missing or unexpected RoomRelay files")
     with archive.open("AshLAN/RoomRelay/frpc.exe") as client:
-        require(digest(client) == FRPC_SHA256, "Unexpected packaged frpc.exe")
+        require(digest(client) == relay_hashes()["frpc.exe"], "Unexpected packaged frpc.exe")
     # Framework csc regenerates the module ID when compiling from source.
     host = archive.read("AshLAN/RoomRelay/AshRoomHost.exe")
     require(host.startswith(b"MZ") and b"AshRoomHost" in host and b"SakuraRoomHost" in host,

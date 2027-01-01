@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { rootFiles, isForbidden, inspectGame } = require('./repository.cjs');
@@ -26,6 +27,24 @@ function filesIn(folder) {
     return entry.isFile() ? [file] : [];
   });
 }
+// Only these two exact Windows dependencies belong in the Unity relay folder.
+const relayDir = path.join('AM-Unity', 'tools', 'room-relay', 'RoomRelay');
+const relayNames = ['AshRoomHost.exe', 'frpc.exe'];
+function checkRelay() {
+  const hashes = require('./room-relay-sha256.json');
+  const folder = path.join(root, relayDir);
+  const entries = fs.readdirSync(folder, { withFileTypes: true });
+  if (entries.length !== relayNames.length || Object.keys(hashes).length !== relayNames.length ||
+      entries.some(entry => !entry.isFile() || !relayNames.includes(entry.name))) {
+    throw Error('Unexpected RoomRelay contents');
+  }
+  for (const name of relayNames) {
+    const bytes = fs.readFileSync(path.join(folder, name));
+    if (createHash('sha256').update(bytes).digest('hex') !== hashes[name]) {
+      throw Error('RoomRelay SHA-256 mismatch: ' + name);
+    }
+  }
+}
 function check() {
   const game = path.join(root, 'game');
   const { manifest } = inspectGame(game);
@@ -37,12 +56,16 @@ function check() {
     if (!entry.isFile() || !Object.hasOwn(manifest, entry.name)) throw Error('Resource is absent from manifest: assets/' + entry.name);
   }
   const files = filesIn(root);
+  // Portable web builds omit the Unity tree entirely.
+  if (fs.existsSync(path.join(root, 'AM-Unity'))) checkRelay();
   let bytes = 0;
   for (const file of files) {
     const relative = path.relative(root, file);
     const size = fs.statSync(file).size;
     bytes += size;
-    if (isForbidden(relative)) throw Error('Forbidden repository path: ' + relative);
+    if (isForbidden(relative) && !(path.dirname(relative) === relayDir && relayNames.includes(path.basename(relative)))) {
+      throw Error('Forbidden repository path: ' + relative);
+    }
     if (size > 100 * 1024 * 1024) throw Error('File exceeds 100 MiB: ' + relative);
     if (textExtensions.has(path.extname(file).toLowerCase())) {
       const content = fs.readFileSync(file, 'utf8');

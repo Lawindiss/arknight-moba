@@ -15,7 +15,7 @@
 [RoomRelay](RoomRelay/) 提供 2.5.12 Windows x64 包中的两个文件。若同版本客户端缺失助手，先退出游戏，将整个 RoomRelay 文件夹复制到 AshLAN.exe 旁。通过游戏的「个人中继 · 樱花」启动助手。安卓无需这些程序。
 
 - AshRoomHost.exe 由 AshRoomHost.cs 与 SakuraRoomHost.cs 编译，入口为 AshRoomHost。修改源码后须同步刷新预编译文件。
-- frpc.exe 为 SakuraFrp 官方 Windows x64 客户端 0.51.0-sakura-15.1。来源地址和 SHA-256 见 [Install-Relay.ps1](Install-Relay.ps1)。更新依赖时一起核对构建器、运行时和打包技能里的哈希。
+- frpc.exe 为 SakuraFrp 官方 Windows x64 客户端 0.51.0-sakura-15.1。来源地址和 SHA-256 见 [Install-Relay.ps1](Install-Relay.ps1)。更新依赖时一起核对构建器、运行时和[仓库校验清单](../../../tools/room-relay-sha256.json)里的哈希。
 - 固定端点使用安装脚本在房主电脑生成的 SakuraRoomHost.exe，与随包分发的个人开房助手分开管理。
 
 打包 Windows 时执行 BuildLanClient.TenWindows，使用本机 .NET Framework 从源码重新编译助手。优先使用仓库 RoomRelay 中的 frpc.exe，仅在文件缺失时回退到本机已安装版本。任一来源校验失败都会中止构建。请保留输出目录中的 `RoomRelay/AshRoomHost.exe` 和 `RoomRelay/frpc.exe`。不要把启动器账号配置、访问密钥或本机隧道 ID 放进安装包。安卓对应 `BuildLanClient.TenAndroid`。若官方调整免费游戏节点，同时更新 `AshRoomHost.cs` 和 [RoomPersonal.cs](../../unity/Assets/Scripts/Networking/Transport/RoomPersonal.cs) 的节点列表。

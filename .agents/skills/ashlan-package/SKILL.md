@@ -33,7 +33,7 @@ if ($LASTEXITCODE) { throw 'Check RoomRelay contents and hashes' }
 
 - TenWindows 以 AshRoomHost 为入口，用 Framework64/v4.0.30319/csc.exe 编译 AshRoomHost.cs 和 SakuraRoomHost.cs，引用 System.Web.Extensions.dll。每次编译的模块 ID 可能不同，正式包使用本轮编译结果。预编译哈希只约束仓库内的助手副本。
 - frpc.exe 优先取自上述目录。缺失时可从同版本可信 ZIP 恢复，构建器也支持回退到 %LOCALAPPDATA%/AMUnity/RoomRelay/frpc.exe。哈希不符时先核实来源，保留校验。固定房主的 SakuraRoomHost.exe、am-tunnel.id、am-relay.port 和启动器配置均不随包发布。
-- 更新预编译助手时仅从已验收的 Windows 输出提取 AshRoomHost.exe，确认来源提交和源码一致后更新 verify.py 的 HOST_SHA256。升级 frpc 时同步核对 Install-Relay.ps1、SakuraRoomHost.cs、BuildLanClient.cs 及 verify.py 的版本或哈希。
+- 更新预编译助手时仅从已验收的 Windows 输出提取 AshRoomHost.exe，确认来源提交和源码一致后更新 tools/room-relay-sha256.json 中对应的哈希。升级 frpc 时同步核对 Install-Relay.ps1、SakuraRoomHost.cs、BuildLanClient.cs 及上述清单的版本或哈希。提交前从仓库根目录运行 npm run check，确认助手目录恰好包含这两个文件且哈希匹配。
 - ZIP 的 AshLAN/RoomRelay 只放 AshRoomHost.exe 和 frpc.exe。使用下方 --windows 校验包内文件，再用 --pc-dir 比对本轮构建目录。个人中继实测需要房主登录，可能创建隧道并使用流量。离线验收无需运行 Install-Relay.ps1 或开启公网房间。
 
 ## 调用 Unity

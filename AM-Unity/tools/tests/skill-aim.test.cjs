@@ -41,6 +41,7 @@ test('The local profile follows match rules across replacements and resets witho
     const [q] = profile().skills;
     assert.equal(q.range, 24);
     assert.equal(q.width, 6);
+    assert.equal(q.width + 2 * profile().previewLineAllowance, 7.8);
     assert.equal(q.markDistance, before.skills[0].markDistance);
     assert.equal(game.ashSkillState28(player, match.t).cost[0], 31);
     assert.equal(game.ashHero('ulpian', edited).aim[0].range, 24);

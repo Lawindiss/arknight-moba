@@ -931,7 +931,7 @@ namespace AshLan
                 if (UlpianRecast.Ready(unit,team)) return null;
                 if (unit.ulpianR == 1 && guide != null)
                 {
-                    float radius = guide.width * .5f + SkillFootprint.LineAllowance;
+                    float radius = guide.width * .5f + (data?.LinePadding ?? SkillFootprint.LineAllowance);
                     if (data != null) return data.Variant(guide,"capsule",guide.range,radius);
                     var result = guide.Copy();
                     result.shape = "capsule";

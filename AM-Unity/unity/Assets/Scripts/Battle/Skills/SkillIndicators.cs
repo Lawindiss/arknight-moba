@@ -258,7 +258,9 @@ namespace AshLan
                 end=CrossingLanding(origin,end);
             else if(spell==null && me.hero=="mon3tr" && slot==1 && me.skillStock?.meltdown==true)
                 end=CrossingLanding(origin,end);
-            else if(spell==null && (me.hero=="bagpipe" && slot>0 || me.hero=="hellagur" && slot==0))
+            else if(spell==null && me.hero=="hellagur" && slot==0)
+                end=SkillLanding(origin,end,false,.14f);
+            else if(spell==null && me.hero=="bagpipe" && slot>0)
                 end=SkillLanding(origin,end,false,.2f);
             else if(spell==null && me.hero=="ines" && slot==1)
                 end=SkillLanding(origin,end,true,.1f);
@@ -304,6 +306,11 @@ namespace AshLan
                 spec.texas && slot!=0 && end.magnitude<.05f;
             bool capped=!pulse && !spec.fixedLength && !spec.NeedsTarget && spec.area!=SkillArea.Self &&
                 spec.area!=SkillArea.Aura && spec.area!=SkillArea.Empower && delta.magnitude>spec.reach+.01f;
+            // An existing smoke field retains its confirmed position after the
+            // caster moves. Never predict an unconfirmed relocation.
+            var smoke=spell==null && me.hero=="crownslayer" && slot==2?me.op250?.smoke:null;
+            var auraCenter=smoke==null?origin:new Vector2(smoke.x,smoke.z);
+            if(smoke?.r>0)spec.reach=smoke.r;
             bool healing=spell=="heal" || spell==null && (spec.area==SkillArea.Aura && me.hero=="saria" ||
                 spec.pick==SkillLock.Shield || (injector || spec.NeedsTarget) && target!=null && target.team==me.team);
             var color=invalid?AimRed:lance?(Color)new Color32(255,216,130,246):healing?AimMint:HitBlue;
@@ -367,7 +374,7 @@ namespace AshLan
                     bool bearing=!tapRange && end.sqrMagnitude>.001f && spec.area!=SkillArea.Self &&
                         spec.area!=SkillArea.Aura && spec.area!=SkillArea.Empower;
                     Color dial=invalid?AimRed:lance?color:blocked?AimAmber:healing?AimMint:DialCyan;
-                    DrawCastReach(area,from,spec.reach,bearing?dir:Vector2.zero,dial);
+                    DrawCastReach(area,smoke==null?from:auraCenter,spec.reach,bearing?dir:Vector2.zero,dial);
                 }
                 if(tapRange)
                 {
@@ -436,7 +443,9 @@ namespace AshLan
                                 Arc(to,spec.radius,color,.16f);
                             break;
                         case SkillArea.Aura:case SkillArea.Empower:
-                            Arc(from,spec.reach,color,.14f);
+                            Arc(smoke==null?from:auraCenter,spec.reach,color,.14f);
+                            if(me.hero=="nearl2" && slot==1 && parameters?.Mechanism?["auraRadius"]!=null)
+                                Arc(from,(float)parameters.Mechanism["auraRadius"],AimAmber,0,360,true);
                             break;
                         case SkillArea.Self:
                             Arc(from,2,AimMint,.11f);
@@ -480,6 +489,10 @@ namespace AshLan
                                     Boundary(At(from+normal),At(to+normal),AimAmber);
                                 }
                             }
+                            if(inesSweep && slot==0 && parameters?.Skill?["radius"]!=null)
+                                Arc(to,(float)parameters.Skill["radius"],AimAmber,0,360,true);
+                            if(spell==null && me.hero=="hellagur" && slot==0 && parameters?.Skill?["dashRange"]!=null)
+                                Arc(from+dir*Mathf.Min(end.magnitude,(float)parameters.Skill["dashRange"]),.55f,AimMint,.22f);
                             if(lance)
                             {
                                 Arc(to,radius,color,.18f,180);
@@ -526,11 +539,12 @@ namespace AshLan
                         if(spell=="heal" && !ally)continue;
                         bool convert=spell==null && me.hero=="duke234" && slot==1 && u.kind=="amber234";
                         if(!convert && (ally?(!spec.dual || u.kind!="hero"):!SkillEnemy(u,me)))continue;
-                        var offset=SkillPosition(u)-origin;
+                        var offset=SkillPosition(u)-auraCenter;
                         if(bottles?!grid.Contains(SkillPosition(u)):
                             paths.Count>0?!paths.Contains(u):!spec.Contains(offset,end,dir,u))continue;
                         if(spell==null && (me.hero=="silence2" && !ally ||
-                            me.hero=="kaltsit" && slot==3 || me.hero=="wisdel" && slot==0 ||
+                            me.hero=="kaltsit" && (slot==3 || slot<2 && !paths.fromPet) || me.hero=="wisdel" && slot==0 ||
+                            me.hero=="ray" && slot==1 ||
                             me.hero=="magallan" && slot==1 && me.trio209?.mode!="frost" ||
                             me.hero=="duke234" && slot==1 && !convert && u.kind!="hero" && u.kind!="minion" &&
                             u.kind!="camp" && u.kind!="crab" && u.kind!="spawn234" ||
@@ -604,6 +618,9 @@ namespace AshLan
             if(projectile && tracked && intercept!=null && intercept.id!=target?.id)state="预计被拦截";
             if(placement && !invalid && !capped && (me.hero=="kaltsit" && slot==3 || me.hero=="wisdel" && slot==0 ||
                 me.hero=="magallan" && slot==1 && me.trio209?.mode!="frost"))state="部署";
+            if(spell==null && me.hero=="ray" && slot==1 && spec.area==SkillArea.Disk)state="请选择残骸";
+            if(me.hero=="kaltsit" && slot<2 && !paths.fromPet)state="等待 Mon3tr";
+            if(smoke!=null)state=$"现有烟雾内 {hits}";
             IndicatorHint=SkillIndicatorText.Hint(me,slot,spec,paths,end,state);
             return true;
         }

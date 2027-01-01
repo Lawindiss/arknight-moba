@@ -63,7 +63,7 @@ namespace AshLan
         static readonly Color DockTile=new Color32(224,234,242,24);
         static readonly Color DockOver=new Color32(215,232,239,54);
         static readonly Color DockMint=new Color32(120,215,244,255);
-        GUIStyle dockValue,dockName,dockTime,dockHint,dockBadge;
+        GUIStyle dockValue,dockName,dockTime,dockHint,dockWrappedHint,dockBadge;
         GUIStyle skillBody;
         string iconOwner;
         readonly string[] dockIcons=new string[4];
@@ -78,6 +78,7 @@ namespace AshLan
             dockBadge=TerminalText(12,Color.white,true,TextAnchor.MiddleCenter);
             dockTime=TerminalText(14,Color.white,true,TextAnchor.MiddleCenter);
             dockHint=TerminalText(11,Color.white,false,TextAnchor.MiddleCenter);
+            dockWrappedHint=new GUIStyle(dockHint){wordWrap=true};
         }
 
         static void Glass(Rect r,Color color,float radius=4,float border=0)
@@ -603,7 +604,10 @@ namespace AshLan
             if(hint==null && !dockMenu)hint=OperatorStatus(me);
             if(string.IsNullOrEmpty(hint) || ShowBattleNotice)return;
             dockTip.text=hint;
-            float width=Mathf.Min(dock.width,Mathf.Ceil(dockHint.CalcSize(dockTip).x)+25);
+            float desired=Mathf.Ceil(dockHint.CalcSize(dockTip).x)+25;
+            float width=Mathf.Min(dock.width,desired);
+            bool wrap=desired>dock.width;
+            float height=wrap?Mathf.Max(23,Mathf.Ceil(dockWrappedHint.CalcHeight(dockTip,Mathf.Max(1,width-16)))+8):23;
             Color tone=default;
             var price=aiming=="skill" && !dockMenu && nativeRoom?.Reconnecting!=true && hint!="松开取消"?
                 AimResource(me,hero,slot,out tone):null;
@@ -614,13 +618,14 @@ namespace AshLan
                 span=Mathf.Ceil(dockHint.CalcSize(dockTip).x)+18;
             }
             bool stack=width+span>dock.width;
-            var bubble=new Rect(dock.center.x-(width+(stack?0:span))*.5f,dock.y-29,width,23);
+            var bubble=new Rect(dock.center.x-(width+(stack?0:span))*.5f,dock.y-6-height,width,height);
             if(bubble.Overlaps(buffs))bubble.y=buffs.y-bubble.height-4;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             nearlHintTop258=bubble.y;
 #endif
             Glass(bubble,DockInk);
-            BattleLabel(bubble,hint,dockHint,aiming!=null?BattleGold:Color.white);
+            var label=wrap?new Rect(bubble.x+8,bubble.y,width-16,height):bubble;
+            BattleLabel(label,hint,wrap?dockWrappedHint:dockHint,aiming!=null?BattleGold:Color.white);
             if(price!=null)
             {
                 var chip=new Rect(stack?dock.center.x-span*.5f:bubble.xMax+3,stack?bubble.y-25:bubble.y,span-3,23);

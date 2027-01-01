@@ -258,7 +258,13 @@ namespace AshLan
         {
             if(draftMusicFade>=1 || !draftMusic || !draftMusic.isPlaying)return;
             // Follow actual playback so a slow first load cannot skip the fade.
-            draftMusicFade=Mathf.SmoothStep(0,1,draftMusic.timeSamples/(float)draftMusic.clip.frequency);
+            float seconds=draftMusic.timeSamples/(float)draftMusic.clip.frequency;
+            // Radiant has a short accent at 2.9 s. Ease it down during the
+            // opening fade and release before restoring the normal mix.
+            float attack=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.78f,2.91f,seconds));
+            float release=1-Mathf.InverseLerp(2.92f,3.55f,seconds);
+            float accentGain=1-.59f*attack*release*release;
+            draftMusicFade=Mathf.SmoothStep(0,1,seconds/4f)*accentGain;
             draftMusic.volume=DraftMusicGain*selectionGain*draftMusicFade;
         }
 

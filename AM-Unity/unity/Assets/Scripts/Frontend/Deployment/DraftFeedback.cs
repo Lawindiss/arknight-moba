@@ -5,7 +5,10 @@ namespace AshLan
     public sealed partial class LanClient
     {
         // BP notifications play independently of the selected operator's voice.
-        AudioSource draftCue;
+        AudioSource draftCue, fadingDraftCue;
+        float draftCueGain, draftCueAttack, fadingDraftGain;
+        double draftFadeStart;
+        const float DraftReleaseSeconds=.09f;
         DraftAudioState heardDraft;
         float draftTurnDue;
         int draftTurnRevision;
@@ -16,17 +19,60 @@ namespace AshLan
         {
             if(cancelTurn)draftTurnDue=0;
             draftCuePlaying=false;
-            if(!draftCue)return;
-            draftCue.Stop();
-            draftCue.clip=null;
+            ClearDraftSource(draftCue);
+            ClearDraftSource(fadingDraftCue);
+        }
+
+        static void ClearDraftSource(AudioSource source)
+        {
+            if(!source)return;
+            source.Stop();
+            source.clip=null;
+        }
+
+        // Match the louder ban and turn sounds to the quieter pick sounds.
+        static float DraftCueGain(string key)
+        {
+            switch(key)
+            {
+                case "yourBan": case "yourPick": case "banComplete": return .23f;
+                case "enemyBan": case "lock": return .27f;
+                case "allyBan": case "finish": return .35f;
+                case "allyPick": case "enemyPick": return .62f;
+                case "select": return .36f;
+                default: return 1f;
+            }
+        }
+
+        void UpdateDraftGain()
+        {
+            float attack=draftCueAttack>0 ? Mathf.SmoothStep(0,1,
+                draftCue.timeSamples/(draftCue.clip.frequency*draftCueAttack)) : 1;
+            draftCue.volume=UiLevel19A*draftCueGain*attack;
+            if(!fadingDraftCue || !fadingDraftCue.clip)return;
+            float elapsed=(float)(AudioSettings.dspTime-draftFadeStart);
+            if(elapsed>=DraftReleaseSeconds || !fadingDraftCue.isPlaying)
+                ClearDraftSource(fadingDraftCue);
+            else fadingDraftCue.volume=UiLevel19A*fadingDraftGain*
+                Mathf.SmoothStep(1,0,elapsed/DraftReleaseSeconds);
         }
 
         void PlayDraftCue(string key)
         {
             if(!DraftAudible)return;
-            StopDraftCue(key!="select" && key!="tick");
+            if(key!="select" && key!="tick")draftTurnDue=0;
             var clip=Resources.Load<AudioClip>("DraftCues/"+key);
             if(!clip)return;
+            // Reuse two voices so replacing a notification never cuts its main transient.
+            ClearDraftSource(fadingDraftCue);
+            if(draftCue && draftCue.isPlaying)
+            {
+                var spare=fadingDraftCue;
+                fadingDraftCue=draftCue;
+                fadingDraftGain=Mathf.Clamp01(draftCue.volume/UiLevel19A);
+                draftFadeStart=AudioSettings.dspTime;
+                draftCue=spare;
+            }
             if(!draftCue)
             {
                 draftCue=gameObject.AddComponent<AudioSource>();
@@ -34,7 +80,9 @@ namespace AshLan
                 draftCue.spatialBlend=0;
             }
             draftCue.clip=clip;
-            draftCue.volume=UiLevel19A;
+            draftCueGain=DraftCueGain(key);
+            draftCueAttack=key=="select" || key=="tick" || key=="cancel" ? 0 : .12f;
+            draftCue.volume=draftCueAttack>0 ? 0 : UiLevel19A*draftCueGain;
             draftCue.Play();
             draftCuePlaying=true;
         }
@@ -81,7 +129,7 @@ namespace AshLan
                 {
                     StopDraftCue(false);
                 }
-                else draftCue.volume=UiLevel19A;
+                else UpdateDraftGain();
             }
             if(draftView==null)
             {

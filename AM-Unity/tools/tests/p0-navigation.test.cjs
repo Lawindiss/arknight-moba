@@ -607,44 +607,66 @@ test('operator fields preserve public standings without exposing observers, shad
  assert.equal(typeof unit(classic.snapshot('A'),classic.players[0]).theresisBrush250.hidden,'boolean');
 });
 
-test('normal waves preserve legal slots and all four sanctuary corner towers are passed on approach',()=>{
- for(const map of [arena,forest]){
-  const {m,grid,dt}=begin(map);
-  const add=m.add;
-  m.add=function(o,...args){
-   if(o.kind==='minion')assert.ok(m.nav.walkClear24(o.x,o.z));
-   return add.call(this,o,...args);
+test('scheduled columns leave the crystal shield-first and open camps at first contact',()=>{
+ for(const map of [arena,forest])for(const solo of [true,false]){
+  const {m,dt,step}=begin(map,solo);
+  const camps=m.units.filter(u=>u.kind==='camp'&&!u.epic163&&u.neutral163);
+  const objectives=m.units.filter(u=>u.epic163||u.kind==='crab');
+  assert.ok(camps.length&&objectives.length);
+  const lanes=JSON.stringify(m.map.lanes),departures=[],engaged=new Set(),anchors=new Map();
+  const add=m.add,attack=m.attack;
+  let contact,opened;
+  m.attack=function(p,u,...args){
+   if(p.firstWave93&&u.firstWave93&&p.kind==='minion'&&u.kind==='minion')contact??=m.t;
+   return attack.call(this,p,u,...args);
   };
-  m.t=7;m.spawnWave();
-  const wave=m.units.filter(q=>q.kind==='minion');
-  assert.equal(wave.length,24);
-  assert.ok(grid.current());
-  for(const team of ['A','E'])for(const lane of ['top','mid','bot']){
-   const rows=wave.filter(q=>q.team===team&&q.lane===lane);
-   assert.equal(rows.length,4);
-   rows.forEach((p,i)=>checkSlot(m,p,9-2*i));
-   if(map!==forest||lane==='mid')continue;
-   const [first,last]=[rows[0],rows[3]];
-   assert.equal(m.nav.walkClear24(first.route[1].x,first.route[1].z),false);
-   const start={x:first.x,z:first.z};
-   m.laneAdvance176(first,dt);
-   assert.equal(first.routeIndex,2);
-   assert.ok(distance(start,first)<=first.speed*dt+1e-6);
-   m.laneAdvance176(last,dt);
-   assert.equal(last.routeIndex,1);
+  m.add=function(o,...args){
+   const p=add.call(this,o,...args);
+   if(p.kind==='minion'){
+    checkSlot(m,p,8);
+    departures.push({p,at:m.t});
+   }
+   return p;
+  };
+  for(let i=0;i<53/dt;i++){
+   step();
+   if(camps.some(u=>u.alive))opened??=m.t;
+   if(opened&&m.t>opened+dt/2)assert.ok(camps.every(u=>u.alive));
+   for(const {p} of departures){
+    if(!p.firstWave93||engaged.has(p))continue;
+    assert.ok(m.nav.walkClear24(p.x,p.z));
+    if(p.target){
+     if(![...engaged].some(v=>v.lane===p.lane&&v.team===p.team))assert.equal(p.role,'siege');
+     engaged.add(p);continue;
+    }
+    for(const q of anchors.keys()){
+     if(q!==p&&!engaged.has(q)&&!q.target&&q.team===p.team&&q.lane===p.lane)
+      assert.ok(distance(p,q)>=p.bodyRadius189+q.bodyRadius189-1e-6,'body overlap '+p.id+' '+q.id);
+    }
+    const a=anchors.get(p);
+    if(!a||distance(a,p)>1)anchors.set(p,{x:p.x,z:p.z,at:m.t});
+    else assert.ok(m.t-a.at<2,'stalled '+map+' '+p.id+' '+coords(p));
+   }
+  }
+  assert.equal(engaged.size,24);
+  assert.ok(Math.abs(opened-contact)<=dt+1e-6);
+  assert.ok(objectives.every(u=>!u.alive));
+  assert.equal(JSON.stringify(m.map.lanes),lanes);
+  for(const team of ['A','E'])for(const lane of m.map.lanes){
+   const rows=departures.filter(({p})=>p.team===team&&p.lane===lane.id);
+   assert.deepEqual(rows.map(r=>r.p.role),['siege','melee','melee','ranged','siege','melee','melee','ranged']);
+   assert.ok(Math.abs(rows[0].at-7)<dt);
+   assert.equal(round(rows[4].at-rows[0].at),30);
+   for(let i=1;i<4;i++)assert.ok((rows[i].at-rows[i-1].at)*rows[i].p.speed>=4.55);
   }
  }
 });
 
 function checkSlot(m,p,offset){
- const [a,b]=p.route,d=distance(a,b),dx=(b.x-a.x)/d,dz=(b.z-a.z)/d;
- const q={x:a.x+dx*offset,z:a.z+dz*offset};
- if(m.nav.walkClear24(q.x,q.z))assert.equal(distance(p,q),0);
- else {
-  assert.ok(m.nav.walkClear24(p.x,p.z));
-  assert.ok(Math.abs((p.x-q.x)*dx+(p.z-q.z)*dz)<1e-6);
-  assert.ok(distance(p,q)<=6.000001);
- }
+ const core=m.units.find(u=>u.kind==='base'&&u.team===p.team);
+ assert.equal(distance(p.route[0],core),0);
+ assert.ok(m.nav.walkClear24(p.x,p.z));
+ assert.ok(Math.abs(distance(core,p)-offset)<1e-6);
 }
 
 test('lateral motion at E8 cannot conceal a loop or release the body separation constraint',()=>{
@@ -973,13 +995,14 @@ test('the allied A4 corner has a walking exit even when the grid start is hidden
 });
 
 test('after chasing and killing a minion, the attacker returns to its original waypoint',()=>{
- // Real formation slots and native acquisition. Only the one-HP enemy is placed.
+ // Replay the original starting coordinates so the encounter occurs at the recorded frame.
  for(const [solo,team,frames,x,z,index] of [
   [true,'E',164,41.05620082209935,23.38387411075847,4],
   [false,'A',1187,46.508280806328365,65.0984071678529,13]
  ]){
   const {m,unit,place,tick,next,dt}=lateArenaP0(solo);
   const p=unit(team,'mid','melee'),enemy=unit(team==='E'?'A':'E','mid','melee');
+  Object.assign(p,team==='E'?{x:64.07897320797441,z:68.68381724967307}:{x:-59.05543434301696,z:-72.72425692702828});
   place(p);
   for(let j=0;j<frames;j++)tick(p);
   Object.assign(enemy,{x,z,hp:1});
@@ -1376,7 +1399,7 @@ test('all paid tiers retain cost, composition, attack and legal locations on bot
     rows.forEach((p,i)=>{
      const stats=m.costStats147(p.role);
      for(const key of ['ad','maxHp','armor','mr','atkCd','range','speed','gold'])assert.equal(p[key],stats[key]);
-     checkSlot(m,p,11+i*2.1);
+     checkSlot(m,p,8+i*5);
     });
    }
    m.units=m.units.filter(p=>p.kind!=='minion');
@@ -1384,6 +1407,166 @@ test('all paid tiers retain cost, composition, attack and legal locations on bot
   }
  }
 });
+
+test('melee behind two attacking allies does not oscillate between their spacing zones',()=>{
+ // Actual 5v5 positions at 80.90s on Sanctuary and 70.70s on the arena.
+ for(const [map,index,coords] of [
+  [forest,10,[[112.0968,-118.4988],[115.9131,-120.0047],[114.8472,-116.4964],[118.8247,-117.2039]]],
+  [arena,7,[[84.6433,-88.8966],[88.7488,-90.3656],[87.4906,-86.913],[91.5003,-87.4073]]]
+ ])for(const solo of [true,false]){
+  const {m,dt}=begin(map,solo);
+  m.spawnWave();
+  const wave=m.units.filter(u=>u.kind==='minion'&&u.lane==='top');
+  const [front,other,p,,enemy]=wave;
+  const units=[p,front,other,enemy];
+  m.units=units;
+  units.forEach((u,i)=>{
+   const [x,z]=coords[i];
+   Object.assign(u,{x,z,routeIndex:index,target:i===3?front.id:enemy.id});
+  });
+  // Keep the two front units in attack range. The rear soldier has
+  // physical clearance but cannot satisfy both extra friendly gaps.
+  const start={x:p.x,z:p.z};
+  for(let i=0;i<1/dt;i++){
+   m.tickNo++;m.t+=dt;m.separateMinions189(dt);
+   assert.ok(distance(p,start)<1e-6,'idle lateral push '+map+' '+1/dt);
+  }
+  // A real overlap must still be resolved, even with a combat target.
+  p.x+=(other.x-p.x)*.04;p.z+=(other.z-p.z)*.04;
+  const before=distance(p,other);
+  m.separateMinions189(dt);
+  assert.ok(distance(p,other)>before);
+  m.units=[p,enemy];
+  m.tickNo++;m.t+=dt;
+  const gap=distance(p,enemy);
+  m.minionTick170(p,dt);
+  assert.ok(distance(p,enemy)<gap);
+ }
+});
+
+test('blocked melee approaches wait for a clear path instead of alternating tangents',()=>{
+ for(const solo of [true,false]){
+  const {m,dt}=begin(forest,solo);
+  m.spawnWave();
+  const lane=m.units.filter(u=>u.kind==='minion'&&u.lane==='bot');
+  const [front,blocker,p,,enemy]=lane;
+  m.units=[front,blocker,p,enemy];
+  Object.assign(front,{x:-127.2809,z:106.3846,routeIndex:9});
+  Object.assign(blocker,{x:-123.4777,z:106.2471,routeIndex:9});
+  Object.assign(p,{x:-124.5945,z:103.02,routeIndex:9,target:enemy.id});
+  Object.assign(enemy,{x:-117.7681,z:116.5064,routeIndex:11});
+  let previous=null;
+  for(let i=0;i<4/dt&&distance(p,enemy)>4.08;i++){
+   const before={x:p.x,z:p.z};
+   m.tickNo++;m.t+=dt;
+   m.move(p,enemy.x,enemy.z,dt);
+   const dx=p.x-before.x,dz=p.z-before.z;
+   assert.ok(m.nav.walkLine24(before,p)&&distance(before,p)<=p.speed*dt+1e-6);
+   assert.ok(distance(p,front)>=3.55-1e-6&&distance(p,blocker)>=3.4-1e-6);
+   if(previous)assert.ok(dx*previous.dx+dz*previous.dz>=-.003,'reversed approach');
+   previous={dx,dz};
+  }
+  assert.ok(distance(p,enemy)<=4.08,'attacker never reached the target');
+ }
+});
+
+test('melee following a shield at the enemy mid tower keeps its approach and reaches attack range',()=>{
+ for(const solo of [true,false]){
+  const {m,dt}=begin(arena,solo);
+  m.spawnWave();
+  const [shield,p,other,rear]=m.units.filter(u=>u.kind==='minion'&&u.lane==='mid'&&u.team==='A');
+  const tower=m.units.find(u=>u.id==='towerE5');
+  const coords=[[23.5401,16.8584],[20.7092,14.5521],[17.4662,16.8578],[15.2,12.9529]];
+  const column=[shield,p,other,rear];
+  column.forEach((u,i)=>Object.assign(u,{x:coords[i][0],z:coords[i][1],routeIndex:9,target:tower.id,laneTarget170:tower.id}));
+  m.units=[tower,...column];
+  let last=null,turns=0;
+  for(let i=0;i<8/dt&&distance(p,tower)>4.08;i++){
+   const before={x:p.x,z:p.z};
+   m.tickNo++;m.t+=dt;
+   // The other soldiers are also walking to their own firing positions.
+   for(const u of column)if(distance(u,tower)>u.range+.08)m.move(u,tower.x,tower.z,dt);
+   m.separateMinions189(dt);
+   const dx=p.x-before.x,dz=p.z-before.z;
+   if(last&&dx*last.dx+dz*last.dz<-.003)turns++;
+   last={dx,dz};
+   assert.ok(m.nav.walkLine24(before,p)&&distance(p,shield)>=3.55-1e-6);
+  }
+  assert.ok(turns<3,'tower approach reversed '+turns+' times');
+  assert.ok(distance(p,tower)<=4.08,'never reached tower');
+ }
+});
+
+// Recreate the late-game Windows stress scene without changing combat stats.
+// Mid has four waves on each side. Both side lanes push four waves into a tower.
+function stackLateWaves(m){
+ m.t=1500;m.wave=1e6;m.waveNo93=50;
+ for(const hero of m.players)hero.bot=false;
+ const troops=[];
+ for(let i=0;i<4;i++){
+  const n=m.units.length;
+  m.spawnWave();
+  for(const p of m.units.splice(n))if(p.kind==='minion'&&(p.team==='A'||p.lane==='mid'))troops.push(p);
+ }
+
+ const placed=[];
+ for(const lane of ['mid','top','bot'])for(const team of ['A','E']){
+  const tower=m.units.find(v=>v.id===(lane==='top'?'towerE10':'towerE2'));
+  const dir=team==='A'?1:-1;
+  const dx=lane==='mid'?dir*Math.SQRT1_2:lane==='top'?0:1,dz=lane==='mid'?dir*Math.SQRT1_2:lane==='top'?1:0;
+  const origin=lane==='mid'?{x:0,z:0}:tower;
+  const rank={siege:0,melee:1,ranged:2};
+  let j=0;
+  for(const p of troops.filter(u=>u.team===team&&u.lane===lane).sort((a,b)=>rank[a.role]-rank[b.role])){
+   let pos;
+   for(;j<200&&!pos;j++){
+    const across=[0,-4.6,4.6][j%3], back=(lane==='mid'?5:9)+Math.floor(j/3)*4.7;
+    const q={x:origin.x-dx*back-dz*across,z:origin.z-dz*back+dx*across};
+    if(m.nav.walkClear24(q.x,q.z)&&placed.every(u=>distance(u,q)>4.55))pos=q;
+   }
+   if(!pos)throw Error('no slot');
+   const route=p.route;
+   let k=route.reduce((n,q,i)=>distance(pos,q)<distance(pos,route[n])?i:n,0);
+   if((route[k].x-pos.x)*dx+(route[k].z-pos.z)*dz<1)k++;
+   Object.assign(p,pos,{routeIndex:Math.max(1,Math.min(route.length-1,k)),target:null});
+   placed.push(p);
+  }
+ }
+ m.units.push(...placed);
+ assert.equal(placed.length,64);
+ return placed;
+}
+
+// P0_NAV_STACK=1 runs through the second tower at both simulation rates.
+for(const map of [forest,arena])for(const solo of [true,false]){
+ test('four late waves hold formation in combat and around towers '+map+' '+(solo?20:40)+' Hz',()=>{
+  const {m,dt}=begin(map,solo),troops=stackLateWaves(m);
+  const full=process.env.P0_NAV_STACK==='1',hz=Math.round(1/dt);
+  const history=new Map(troops.map(p=>[p,{x:p.x,z:p.z,turns:[]}]));
+  const tower=i=>m.units.find(u=>u.id==='towerE'+i);
+  const inner=[tower(1),tower(9)],initial=inner.map(u=>u.hp);
+  for(let tick=0;tick<(full?40:6)*hz;tick++){
+   m.tick(dt);
+   for(const p of troops){
+    if(!p.alive)continue;
+    const a=history.get(p),dx=p.x-a.x,dz=p.z-a.z;
+    if(dx*a.dx+dz*a.dz<-.003*(20*dt)**2)a.turns.push(tick);
+    while(a.turns.length&&tick-a.turns[0]>=hz-1)a.turns.shift();
+    assert.ok(a.turns.length<3,'repeated reversal '+p.id+' at '+m.t);
+    assert.ok(m.nav.walkClear24(p.x,p.z));
+    Object.assign(a,{x:p.x,z:p.z,dx,dz});
+    for(const q of troops)if(q.alive&&p.id<q.id)
+     assert.ok(distance(p,q)>=p.bodyRadius189+q.bodyRadius189-1e-5,'overlap '+p.id+' '+q.id);
+   }
+  }
+  if(full){
+   assert.ok(!tower(2).alive&&!tower(10).alive);
+   inner.forEach((u,i)=>assert.ok(u.hp<initial[i],'no follow-up pressure '+u.id));
+   for(const p of troops)if(p.alive&&p.lane!=='mid')
+    assert.ok(distance(p,tower(p.lane==='top'?10:2))>20,'stranded at demolished tower '+p.id);
+  }
+ });
+}
 
 // Local congestion fixtures. Use the actual P0 lane rules and hard body radii.
 // A held position is still a stop. These cases expect an actual way out or shot.
@@ -1736,7 +1919,7 @@ function simulate(map,solo,seconds=310){
   step();
   if(m.waveNo93>waves){
    waves++;
-   if(waves<=window)assert.equal(issued.size,24*waves);
+   if(waves<=window)assert.equal(issued.size,24*(waves-1)+6);
   }
   for(const p of m.units){
    if(!p.alive||p.kind!=='minion'||!issued.has(p.id))continue;

@@ -372,14 +372,32 @@ function trialHeroBasesR1(config){
 }
 // Start at the actual crystal, then rejoin the lane at its old first waypoint.
 // Lane points belong to the map. Each soldier still owns a separate mutable route.
-function crystalExit(m, team, lane, count, extra = false, paid = false) {
- // The two 5v5 maps have precomputed lane origins and collision-aware slots.
+const columnSpacing=5; // larger than two siege radii plus the friendly gap
+const waveInterval=m=>m.c.balanceP0?30:26;
+function crystalExit(m, team, lane, count, extra = false) {
  if(m.c.balanceP0){
-  const points=team==='A'?lane.points:lane.points.slice().reverse();
-  const [a,b=a]=points,L=dist(a,b)||1;
+  const route=clone(team==='A'?lane.points:lane.points.slice().reverse());
+  const core=m.units.find(u=>u.kind==='base'&&u.team===team);
+  const origin={x:core.x,z:core.z},nav=m.nav;
+  nav.syncLaneGeometry176(m.map,m.t);
+  const gate=route[0],angle=Math.atan2(gate.z-core.z,gate.x-core.x);
+  // Replace only the old launch point, preserving the map's lane indices.
+  route[0]=origin;
+  // A clear ray keeps each file on its own side of the nexus turrets.
+  const edge=8;
+  let point;
+  for(const turn of [0,-5,5,-10,10,-15,15,-20,20,-25,25]){
+   const theta=angle+turn*Math.PI/180;
+   const at=r=>({x:core.x+Math.cos(theta)*r,z:core.z+Math.sin(theta)*r});
+   if(!nav.walkClear24(at(edge).x,at(edge).z))continue;
+   if(!point)point=at;
+   if(nav.walkLine24(at(edge),at(edge+columnSpacing*3))&&nav.walkLine24(at(edge),gate)){point=at;break;}
+  }
   return j=>{
-   const route=clone(points),i=paid?count-1-j:j,off=extra?7-i*2.5:paid?11+i*2.1:9-i*2;
-   return {...m.laneSpawnPointP0(route,i,a.x+(b.x-a.x)/L*off,a.z+(b.z-a.z)/L*off),route,routeIndex:1,lane:lane.id};
+   const r=edge+columnSpacing*(extra?count-j:count-1-j);
+   const q=point?point(r):origin;
+   const pos=m.laneSpawnPointP0(route,j,q.x,q.z);
+   return {...pos,route:clone(route),routeIndex:1,lane:lane.id};
   };
  }
  const route = team === 'A' ? lane.points.slice() : lane.points.slice().reverse();
@@ -662,13 +680,16 @@ class Match{
   const growth147=laneGrowth147(this.t),pending149p=scheduled149p?(this.costPending149p||{}):{};
   for(const lane of this.map.lanes)for(const team of ['A','E']){
    if(pending149p[team])continue;
-   const exit=crystalExit(this,team,lane,4);
+   const stagger=scheduled149p&&this.c.balanceP0;
+   const exit=crystalExit(this,team,lane,stagger?1:4);
    for(let j=0;j<4;j++){
-    const role=j<2?'melee':j===2?'ranged':'siege';
-    this.add(stockBase2510(DukeTrial234.lane(this.c,{id:'m'+ ++this.seq,kind:'minion',role,team,...exit(j),
+    const role=j===0?'siege':j===3?'ranged':'melee';
+    const unit=stockBase2510(DukeTrial234.lane(this.c,{id:'m'+ ++this.seq,kind:'minion',role,team,...exit(stagger?0:j),
      maxHp:growth147.hp*(role==='siege'?2.1:1),ad:growth147.ad*(role==='siege'?1.5:1),
      armor:growth147.armor+(role==='siege'?18:0),mr:growth147.mr,range:role==='ranged'?11:4,
-     atkCd:1.15,cd:0,speed:JUNGLE6.minionSpeed,gold:role==='siege'?60:role==='ranged'?20:24,firstWave93:fwv93})));
+     atkCd:1.15,cd:0,speed:JUNGLE6.minionSpeed,gold:role==='siege'?60:role==='ranged'?20:24,firstWave93:fwv93}));
+    if(stagger&&j)this.pending13.push({at:this.t+j*columnSpacing/unit.speed,run:()=>this.add(unit)});
+    else this.add(unit);
    }
   }
   if(scheduled149p)this.flushCostPending149p(fwv93);
@@ -695,7 +716,7 @@ class Match{
   }
  }
  navigate(p,goal,dt){if(!p.path||this.t>(p.pathTime||0)||dist(goal,p.pathGoal||p)>5){p.path=this.nav.path(p,goal);p.pathTime=this.t+1.2;p.pathGoal={x:goal.x,z:goal.z};}while(p.path.length>1&&dist(p,p.path[0])<2)p.path.shift();const dest=p.path[0]||goal;this.move(p,dest.x,dest.z,dt,p.speed*(p.buffs?.haste?1.4:1));}
- tick(dt=.05){if(this.result)return;this.t+=dt;if(this.c.balanceP0)this.advanceShieldsP0();this.updateFlying195?.();for(let j=this.pending13.length-1;j>=0;j--)if(this.pending13[j]&&this.pending13[j].at<=this.t){const p=this.pending13.splice(j,1)[0];p.run();}this.wave-=dt;if(this.wave<=0){this.wave=26;if(this.units.filter(u=>u.kind==='minion'&&u.alive).length<160)this.spawnScheduled149p();}
+ tick(dt=.05){if(this.result)return;this.t+=dt;if(this.c.balanceP0)this.advanceShieldsP0();this.updateFlying195?.();for(let j=this.pending13.length-1;j>=0;j--)if(this.pending13[j]&&this.pending13[j].at<=this.t){const p=this.pending13.splice(j,1)[0];p.run();}this.wave-=dt;if(this.wave<=1e-8){this.wave=waveInterval(this);if(this.units.filter(u=>u.kind==='minion'&&u.alive).length<160)this.spawnScheduled149p();}
   const order=(++this.tickNo%2)?this.units:this.units.slice().reverse();for(const p of order){
    if(p.kind==='hero'&&p.dest)reconcileChase200(p);
    /* Silence is a duration. Keep it ticking through stun. The deployed
@@ -1291,7 +1312,7 @@ function installCost(Match){
   const T=TIERS.find(t=>t.cost===tier);if(!T||!['A','E'].includes(team)||this.result)return false;
   const size=T.mix.reduce((sum,pair)=>sum+pair[1],0);
   for(const lane of this.map.lanes){
-   const exit=crystalExit(this,team,lane,size,false,true);let k=size;
+   const exit=crystalExit(this,team,lane,size);let k=size;
    // Later entries in the old cost formation started ahead of earlier ones.
    for(const [role,count] of T.mix)for(let i=0;i<count;i++){
     this.add({id:'c'+ ++this.seq,kind:'minion',role,team,costWave:true,costElite:role,costName:ROLE[role].name,
@@ -1609,7 +1630,7 @@ function installDev(Match){
    if(c.clearMinions)for(const u of this.units)if(u.kind==='minion'){u.hp=0;u.alive=false;}
    if(c.freezeWave!==undefined){
     this.devFreezeWave101=!!c.freezeWave;
-    if(this.devFreezeWave101)this.wave=1e9;else if(this.wave>26)this.wave=26;
+    if(this.devFreezeWave101)this.wave=1e9;else this.wave=Math.min(this.wave,waveInterval(this));
    }
    if(c.respawnCamps)for(const u of this.units)if(u.kind==='camp'||u.kind==='crab'){
     u.alive=true;u.hp=u.maxHp;u.respawn=0;
@@ -3880,7 +3901,7 @@ const campGraceSeconds=u=>u.kind==='crab'?1.6:3.2;
   const u=base.add.call(this,o);if(active(this))hookControl(this,u);if(!active(this)||u.team!=='N'||!['camp','crab'].includes(u.kind))return u;
   const st=state(this);u.neutral163=true;
   if(u.boss23){const defs=this.map.objectives||[],def=defs.find(d=>d.id===u.id),i=defs.indexOf(def);u.epic163=def?.epic163||(/baron|大龙|男爵/i.test(u.id+' '+u.name)||i===0?'baron':'dragon');u.camp='epic';}
-  u.first163=u.epic163==='baron'?1200:u.epic163==='dragon'?300:u.kind==='crab'?175:['gromp','golem'].includes(u.camp)?67:55;
+  u.first163=u.epic163==='baron'?1200:u.epic163==='dragon'?300:u.kind==='crab'?175:!this.c.balanceP0&&['gromp','golem'].includes(u.camp)?67:55;
   u.repop163=u.epic163==='baron'?360:u.epic163==='dragon'?300:u.kind==='crab'?150:['red','blue'].includes(u.camp)?300:135;
   this.neutralStats163(u);u.alive=false;u.respawn=Math.max(.05,u.first163-this.t);u.waiting163=true;return u;
  };
@@ -4621,7 +4642,16 @@ installPerformanceCore167(Match);
    if(D(p,origin)>r.minionChase||D(u,origin)>r.minionSense){ignored[u.id]=true;u=null;p.helpTarget170=null;p.helpUntil170=0;p.helpOrigin170=null;}
   }else p.heroPursuit170=null;
   p.laneTarget170=u?.id||null;p.target=u?.id||null;
-  if(u){if(this.rangedSpacing190?.(p,u,dt))return;if(this.minionAttackDistance193(p,u)<=(this.minionReach193?.(p,u)??p.range+.08))this.attack(p,u);else this.move(p,u.x,u.z,dt);return;}
+  // Use the first real contact on any lane. Keep the opening timeout if
+  // champions intercept the entire first wave before it meets its peers.
+  const inRange=u&&this.minionAttackDistance193(p,u)<=(this.minionReach193?.(p,u)??p.range+.08);
+  if(inRange&&this.c.balanceP0&&!this.campsOpened&&p.firstWave93&&u.firstWave93&&u.kind==='minion'){
+   this.campsOpened=true;
+   for(const camp of this.units)if(camp.kind==='camp'&&camp.neutral163&&!camp.epic163&&camp.waiting163&&!camp.alive&&camp.first163>this.t){
+    camp.first163=this.t;camp.respawn=.001;
+   }
+  }
+  if(u){if(this.rangedSpacing190?.(p,u,dt))return;if(inRange)this.attack(p,u);else this.move(p,u.x,u.z,dt);return;}
   this.laneAdvance176(p,dt);
  };
  P.neutralRadius170=function(u){return u.leash163||campLeashRadius(u);};
@@ -5804,6 +5834,7 @@ const ReplayStatic173=(()=>{
  // Wider bodies plus soft allied personal space for the oversized sprites.
  // Ordinary/siege opponents still fit inside their existing 4-unit melee range.
  const radius=u=>u.role==='harvester'||u.role==='harvester171'||u.harvester171?2.15:u.role==='siege'||u.costElite?1.85:1.7;
+ const frontline=(m,p)=>m.c.balanceP0&&(p.role==='melee'||p.role==='siege');
  const attackReach193=(p,u,margin=.08)=>Math.max(p.range+margin,body(u)?radius(p)+radius(u)+margin:0);
  const order=(a,b)=>String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0;
  const key=(x,z)=>Math.floor(x/CELL)+','+Math.floor(z/CELL);
@@ -6158,6 +6189,10 @@ const ReplayStatic173=(()=>{
   // A solid tower footprint can put the next valid waypoint slightly
   // farther from the centre. Allow that path while retaining all segment,
   // body and speed checks. Movable enemies keep the no-orbit rule.
+  // While chasing a visible minion, blind 90-degree steps can alternate
+  // every tick. Only take a local step that closes the gap. The detour
+  // planner below can still take lateral steps on a checked route.
+  const closing=frontline(this,p)&&body(target)&&Math.hypot(tx-target.x,tz-target.z)<EPS;
   const contact=target&&this.minionAttackDistance193(p,target)<=attackReach193(p,target)+.42&&
    !(this.c.balanceP0&&target.kind==='tower'&&!this.nav.walkLine24(p,target));
   const tower=this.c.balanceP0&&target?.kind==='tower';
@@ -6171,11 +6206,15 @@ const ReplayStatic173=(()=>{
    if(state.lastTick!==this.tickNo){state.stall=distance<state.lastDistance-.015?0:state.stall+Math.min(.1,Math.max(0,this.t-state.lastTime));state.lastDistance=distance;state.lastTime=this.t;state.lastTick=this.tickNo;}
    const active=followDetour193(this,c,p,target,state,step,dt,speed);if(active!==null)return active;
    // Tower centres lie inside collision. Only plan to a firing position
-   // after the current approach has failed to close the distance for 2.5 s.
-   if(!tower||this.t-state.towerAt>=2.5-1e-8&&this.t>=state.retryAt){
+   // immediately if an ally is fighting at the same tower within the
+   // preferred spacing, otherwise after 2.5 s without closing the gap.
+   const crowdedTower=tower&&frontline(this,p)&&neighbors.some(u=>u.team===p.team&&frontline(this,u)&&u.target===target.id&&
+    Math.hypot(u.x-p.x,u.z-p.z)<radius(u)+radius(p)+ALLY_GAP);
+   state.crowdedTower=crowdedTower;
+   if(!tower||(crowdedTower||this.t-state.towerAt>=2.5-1e-8)&&this.t>=state.retryAt){
     const routeNeighbors=near(c,p,(tower?distance+(this.c.aggro170?.minionSense??18):Math.min(24,distance))+radius(p)+MAX_RADIUS),reach=strict?p.range-.15:attackReach193(p,target,.04),travel=Math.max(0,distance-reach),approach={x:p.x+(target.x-p.x)/distance*travel,z:p.z+(target.z-p.z)/distance*travel};
     const blockers=routeNeighbors.filter(u=>u.team===p.team&&!clearSegment(p,approach,[u]));
-    if(blockers.length>=2||blockers.length&&(tower||state.stall>=.2)||(target.kind==='base'||(!tower&&target.kind==='tower'))&&state.stall>=.2){
+    if(crowdedTower||blockers.length>=2||blockers.length&&(tower||state.stall>=.2)||(target.kind==='base'||(!tower&&target.kind==='tower'))&&state.stall>=.2){
      if(this.t>=state.retryAt&&planDetour193(this,p,target,routeNeighbors,state)){const walked=followDetour193(this,c,p,target,state,step,dt,speed);if(walked!==null)return walked;}
      if(this.c.balanceP0&&!state.path&&state.retryAt>this.t&&state.stall>=(tower?2.5:.25))askForRoomP0(this,p,target,c,blockers,state);
      // Do not enter a multi-body pocket while waiting for a planning slot.
@@ -6241,9 +6280,14 @@ const ReplayStatic173=(()=>{
     angles.push(Math.atan2(az,ax)+turn*Math.PI/2-Math.atan2(dz,dx));
    }
   }
+  // Near a tower, avoid immediately undoing a sidestep. Direct steps and
+  // checked detours still take precedence. State is per attacker and target.
+  const steering=tower&&frontline(this,p)&&detours193.get(p);
   for(let k=0;k<angles.length;k++){
    const angle=angles[k];
    const cs=Math.cos(angle),sn=Math.sin(angle),vx=(dx*cs-dz*sn)/d,vz=(dx*sn+dz*cs)/d,q={x:p.x+vx*walkStep,z:p.z+vz*walkStep};
+   if(reverses(this,p,vx,vz))continue;
+   if(k&&steering?.crowdedTower&&steering.holdUntil>this.t&&vx*steering.vx+vz*steering.vz<-.1)continue;
    const along=march?vx*march.x+vz*march.z:0;
    // The exact lane tangent and the waypoint tangent can be slightly
    // different. Alternating them can undo a full step on every tick.
@@ -6259,10 +6303,13 @@ const ReplayStatic173=(()=>{
       this.nav.walkLine24(p,{x:p.x+(a*march.x-b*march.z)*Math.max(1,walkStep),z:p.z+(a*march.z+b*march.x)*Math.max(1,walkStep)})))continue;
    }
    // At the contact edge, wait rather than orbit sideways around the opponent.
-   if(contact&&Math.hypot(q.x-target.x,q.z-target.z)>=Math.hypot(p.x-target.x,p.z-target.z)-EPS)continue;
+   if((contact||closing)&&Math.hypot(q.x-target.x,q.z-target.z)>=Math.hypot(p.x-target.x,p.z-target.z)-EPS)continue;
    if(!this.nav.walkLine24(p,q)||!clearSegment(p,q,neighbors))continue;
    const used=p.walkTick24===this.tickNo?(p.walkUsed24||0):0,x=p.x,z=p.z;
    const result=O.move.call(this,p,x+vx*(walkStep+used),z+vz*(walkStep+used),dt,speed);
+   if(steering&&Math.hypot(p.x-x,p.z-z)>EPS){
+    steering.vx=vx;steering.vz=vz;steering.holdUntil=this.t+.2;
+   }
    if(slide&&along< -EPS){
     slide.queueFloor??=x*march.x+z*march.z-1;
     slide.contactBack=(slide.contactBack||0)+Math.max(0,(x-p.x)*march.x+(z-p.z)*march.z);
@@ -6270,6 +6317,37 @@ const ReplayStatic173=(()=>{
    update(c,p);return result;
   }return false;
  };
+ // Use the completed step, including separation, to avoid flipping between
+ // two equally blocked sides of a formation. A pause lets the unit replan.
+ const columnMotion=new WeakMap();
+ function reverses(m,p,x,z){
+  const last=columnMotion.get(p);
+  if(!last||last.x*x+last.z*z>=-EPS)return false;
+  // A packed rank can rock between two positions with pauses between
+  // steps. Keep the approach side across those pauses, but release it
+  // promptly on a real change of target or waypoint.
+  const sameGoal=last.target===p.target&&last.index===p.routeIndex;
+  if(m.t-last.at>=(sameGoal ? .55 : .15))return false;
+  // A lone walker can backtrack around a wall. If the front of a queue
+  // clears the corner first, keep the rear stable until it passes the
+  // same waypoint. A new target or route ends that queue.
+  const goal=!p.target&&p.route?.[p.routeIndex];
+  if(goal&&last.queueGoal===goal)return true;
+  const range=m.c.aggro170?.minionSense??18;
+  if(!near(grid(m),p,range).some(u=>u.team===p.team&&Math.hypot(p.x-u.x,p.z-u.z)<=range))return false;
+  last.queueGoal=goal;
+  return true;
+ }
+ function rememberStep(m,p,start){
+  if(!start||!(p.role==='melee'||p.role==='siege'||p.role==='ranged'))return;
+  const x=p.x-start.x,z=p.z-start.z;
+  if(Math.hypot(x,z)<.01)return;
+  const motion=columnMotion.get(p)||{};
+  if(p.target||motion.queueGoal!==p.route?.[p.routeIndex])motion.queueGoal=null;
+  motion.x=x;motion.z=z;motion.at=m.t;
+  motion.target=p.target;motion.index=p.routeIndex;
+  columnMotion.set(p,motion);
+ }
  function push(m,c,u,dx,dz,amount,budgets,soft){
   const n=Math.min(amount,budgets.get(u)||0);if(n<=EPS)return 0;
   // A planned sidestep already respects hard bodies. Comfort separation must
@@ -6277,6 +6355,10 @@ const ReplayStatic173=(()=>{
   if(soft&&!u.target&&!u.laneTarget170&&pinchedP0.get(u)===m.tickNo)return 0;
   const detour=soft&&detours193.get(u);if(detour?.path&&m.t<detour.expires)return 0;
   const enemy=u.target&&m.units.find(v=>v.id===u.target&&v.alive),target=soft&&enemy;
+  // Behind two fighting allies the extra gap can push a melee unit to
+  // opposite sides on alternating ticks. Let combat steering choose the
+  // approach while keeping hard body correction and detours active.
+  if(target&&frontline(m,u)&&(body(target)||detour?.id===target.id&&detour.crowdedTower))return 0;
   // Personal space must not make engaged minions back off or shuffle mid-attack.
   if(target&&m.minionAttackDistance193(u,target)<=attackReach193(u,target))return 0;
   // Hard overlap correction is not an exception to post-combat forward motion.
@@ -6290,6 +6372,7 @@ const ReplayStatic173=(()=>{
     const length=Math.hypot(q.x-u.x,q.z-u.z);if(length<=EPS||!m.nav.walkLine24(u,q)||(soft&&!clearSegment(u,q,neighbors)))continue;
     // Keep the complete movement + separation step outside sharp wall corners.
     const origin=tickStarts198.get(m)?.get(u);if(origin&&m.nav.walkClear24(origin.x,origin.z)&&!m.nav.walkLine24(origin,q))continue;
+    if(soft&&origin&&reverses(m,u,q.x-origin.x,q.z-origin.z))continue;
     if(forward&&(q.x-u.x)*forward.x+(q.z-u.z)*forward.z<-EPS)continue;
     u.x=q.x;u.z=q.z;budgets.set(u,Math.max(0,(budgets.get(u)||0)-length));update(c,u);
     if(u.anim!=='attack'&&!m.attackMovementLocked153?.(u)){u.anim='move';u.animUntil=0;}
@@ -6319,7 +6402,13 @@ const ReplayStatic173=(()=>{
    if(!changed||!c.rows.some(u=>(budgets.get(u)||0)>EPS))break;
   }
   // Sample the final position once. Separation must never receive the walking exception.
-  if(this.c.balanceP0)for(const p of c.rows)this.observeLaneProgressP0(p);
+  if(this.c.balanceP0){
+   const starts=tickStarts198.get(this);
+   for(const p of c.rows){
+    rememberStep(this,p,starts?.get(p));
+    this.observeLaneProgressP0(p);
+   }
+  }
  };
  P.tick=function(...args){const before=this.t;tickStarts198.set(this,new Map(this.units.filter(body).map(u=>[u,{x:u.x,z:u.z}])));try{const result=O.tick.apply(this,args);if(this.t>before&&!this.result)this.separateMinions189(this.t-before);return result;}finally{tickStarts198.delete(this);}};
  P.snapshot=function(...args){const out=O.snapshot.apply(this,args);for(const row of out.units)if(row.kind==='minion')row.bodyRadius189=radius(row);return out;};

@@ -67,6 +67,13 @@ namespace AshLan
             Unit Smart()=>SmartTarget(me,1,line,null);
             Sync(new Snapshot{time=33,units=new[]{me,ally,healthy,creep,camp,foe,far}},"A",me.id);
             Check(Smart()==foe && SmartTarget(me,0,null,"smite")==camp,"hero priority and smite filter");
+            Check(SummonerTarget(me,"ignite",SkillPosition(creep),creep)==foe &&
+                SmartTarget(me,0,null,"ignite")==foe && SmartTarget(me,0,null,"ignite",camp.id)==null,
+                "ignite ignores non-operators under pointer and stale locks");
+            foe.x=12.61f;
+            Check(SummonerTarget(me,"ignite",SkillPosition(camp),camp)==null &&
+                SmartTarget(me,0,null,"ignite")==null && SummonerTarget(me,"exhaust",SkillPosition(camp),camp)==camp,
+                "no ignite fallback to lane or jungle");
             foe.x=10.1f;
             Check(Smart()==camp,"neutral over low minion");
             HeroesOnly=true;

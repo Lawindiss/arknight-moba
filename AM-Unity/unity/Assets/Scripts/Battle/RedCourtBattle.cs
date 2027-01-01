@@ -19,6 +19,9 @@ namespace AshLan
             public MeshRenderer renderer;
             public float height,visualHeight,birth,started;
             public string action;
+            public bool stunned;
+            public float stunStart;
+            public int interruptedAttack=-1;
             public int last;
 #if UNITY_STANDALONE_WIN
             public MeshRenderer ink;
@@ -26,7 +29,7 @@ namespace AshLan
             public float fireAt;
             public bool columnActive;
 #endif
-            public void Reset(){action=null;last=0;birth=float.NaN;}
+            public void Reset(){action=null;last=0;birth=float.NaN;stunned=false;interruptedAttack=-1;}
             public void Dispose(){model.Dispose();}
         }
 
@@ -319,10 +322,21 @@ namespace AshLan
                 string clip=move?"move":"idle";
                 float progress=Mathf.Repeat(age*(move?1.25f:.63f),1);
                 var attack=u.attack188;
-                if(u.kind=="amber234" && age<.5f){clip="start";progress=age*2;}
+                var angle=camera.transform.rotation;
+                bool controlled=u.kind=="hero" && StunFeedback.Active(u);
+                if(controlled)
+                {
+                    if(!p.stunned || now<p.stunStart)p.stunStart=now;
+                    p.action=null;
+                    if(attack!=null && attack.id>0)p.interruptedAttack=attack.id;
+                    clip="idle";
+                    progress=Mathf.Repeat((now-p.stunStart)*.31f,1);
+                    angle*=StunFeedback.Sway(now-p.stunStart,u.stun-Mathf.Max(0,now-current.time),u.face<0);
+                }
+                else if(u.kind=="amber234" && age<.5f){clip="start";progress=age*2;}
                 else if(p.action!=null && p.action!="attack" && now-p.started<.85f)
                 {clip=p.action;progress=(now-p.started)/.85f;}
-                else if(attack!=null && attack.endAt>attack.startedAt && now>=attack.startedAt && now<attack.endAt)
+                else if(attack!=null && attack.id!=p.interruptedAttack && attack.endAt>attack.startedAt && now>=attack.startedAt && now<attack.endAt)
                 {clip="attack";progress=(now-attack.startedAt)/(attack.endAt-attack.startedAt);}
                 else if(u.anim=="attack" && u.kind=="spawn234")
                 {clip="attack";progress=Mathf.Repeat(age*2,1);}
@@ -330,7 +344,8 @@ namespace AshLan
                 {clip="attack";progress=(now-p.started)/.35f;}
                 int order=BodyOrder(u);
                 if(a.sortOrder!=order)p.renderer.sortingOrder=a.sortOrder=order;
-                p.model.Show(a.root.transform.position,camera.transform.rotation,clip,progress,u.face<0);
+                p.stunned=controlled;
+                p.model.Show(a.root.transform.position,angle,clip,progress,u.face<0);
             }
         }
     }

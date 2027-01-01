@@ -1,4 +1,3 @@
-#if UNITY_STANDALONE_WIN
 using UnityEngine;
 
 namespace AshLan
@@ -12,8 +11,24 @@ namespace AshLan
             !(u.equipment160?.stasis > 0) && !(u.gear30?.stasis > 0) && !string.IsNullOrEmpty(u.id);
 
         public static bool HasTime(Unit u) => u.stun > .001f && !float.IsInfinity(u.stun);
+
+        public static bool Active(Unit u) => u != null && HasTime(u) && Eligible(u);
+
+        // For rigs without an authored stun. Recoil once, settle into a
+        // forward slump, and recover just before the projected stun expires.
+        // Use the match clock so pause, rewind and low frame rates agree.
+        public static Quaternion Sway(float elapsed, float left, bool facingLeft)
+        {
+            float t = Mathf.Max(0, elapsed);
+            float flinch = 6.5f * Mathf.Exp(-10f * t) * Mathf.Sin(24f * t);
+            float settle = Mathf.SmoothStep(0, 1, t / .23f);
+            float slump = settle * (6f + 2.4f * Mathf.Sin(7.4f * t) + .8f * Mathf.Sin(12.1f * t));
+            float angle = (flinch - slump) * Mathf.SmoothStep(0, 1, left / .13f);
+            return Quaternion.AngleAxis(facingLeft ? -angle : angle, Vector3.forward);
+        }
     }
 
+#if UNITY_STANDALONE_WIN
     public sealed partial class Battlefield
     {
         // Kept on each actor, so staggered hits don't restart the orbit. Presentation
@@ -25,8 +40,8 @@ namespace AshLan
 
             public void Sample(Unit u, float now, bool ended)
             {
-                if (ended || !StunFeedback.Eligible(u) || !StunFeedback.HasTime(u)) { active = false; return; }
-                if (!active) start = now;
+                if (ended || !StunFeedback.Active(u)) { active = false; return; }
+                if (!active || now < start) start = now;
                 active = true;
             }
         }
@@ -110,5 +125,5 @@ namespace AshLan
             }
         }
     }
-}
 #endif
+}

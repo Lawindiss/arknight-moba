@@ -9,8 +9,11 @@ namespace AshLan
     {
         public bool destroy;
         public int charges,stacks,guards;
+        public float throwLimit,fullPower;
         public float ready,plate,plateEnd,reduction,orderEnd,aura,begin,last,until,dx,dz;
         public string channel,action;
+        public float Power(float now)=>Mathf.Clamp01((now-begin)/(fullPower>0?fullPower:2f));
+        public float Remaining(float now)=>Mathf.Max(0,begin+(throwLimit>0?throwLimit:2f)-now);
     }
     public partial class Unit
     {

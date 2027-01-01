@@ -86,6 +86,8 @@ namespace AshLan
         float sinceDeath=-100,moveStart,lastMove=-10,walk,oldTime=-1,oldX,oldZ,attack=-10,fire,back;
         float lastTick,phase;
         int swing;
+        bool stunned;
+        float stunStart;
         public readonly float height;
         internal NorthRig(Transform anchor,Unit unit)
         {
@@ -127,10 +129,14 @@ namespace AshLan
                     lastMove=now;
                 }
             }
+            bool controlled=!guard && StunFeedback.Active(unit);
+            if(controlled && (!stunned || now<oldTime))stunStart=now;
+            stunned=controlled;
             if(!unit.alive || unit.stun>.0001f)attack=-10;
             moving=now-lastMove<.075f;
             var a=unit.attack188;
-            if(a!=null && a.phase=="cancelled")attack=-10;
+            if(a!=null && stunned)swing=a.id;
+            else if(a!=null && a.phase=="cancelled")attack=-10;
             else if(a!=null && a.id!=swing && a.phase!="cancelled" && now<a.endAt+.05f)
             {
                 swing=a.id;attack=a.startedAt;fire=Mathf.Max(a.launchAt,attack+.07f);back=Mathf.Max(fire+.2f,Mathf.Min(fire+.5f,a.endAt));
@@ -193,7 +199,7 @@ namespace AshLan
             }
             var s=u.PatriotState;
             bool rage=s?.destroy==true;
-            if(u.stun>0){Loop(rage?"Reel_2":"Reel_1",now);return;}
+            if(stunned){Loop(rage?"Reel_2":"Reel_1",now-stunStart);return;}
             if(s!=null && !string.IsNullOrEmpty(s.action) && s.last>attack-.0001f)
             {
                 float t=Mathf.Clamp01((now-s.last)/Mathf.Max(.01f,s.until-s.last));

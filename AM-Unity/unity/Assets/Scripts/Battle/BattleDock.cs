@@ -132,6 +132,7 @@ namespace AshLan
 
         Texture2D OperatorSkillIcon(ContentEntry hero,int index)
         {
+            if(index<0 || index>=FourthSkill.Count(hero?.id))return null;
             if(hero?.id=="patriot")return NorthAssets.Skill(index,InputCaster()?.PatriotState?.destroy==true);
             if(string.IsNullOrEmpty(hero?.id))return null;
             if(iconOwner!=hero.id)

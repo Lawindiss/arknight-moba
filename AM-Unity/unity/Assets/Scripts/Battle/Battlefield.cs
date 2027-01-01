@@ -89,7 +89,7 @@ namespace AshLan
             public OperatorStride stride;
             public float walkDistance;
             public float blendDuration;
-            public bool shadowAlive=true;
+            public bool shadowAlive=true,stunTilt;
             public float troopDeathAt=float.NegativeInfinity;
             public float heroDeathAt=float.NegativeInfinity;
             public bool observedLivingHero;
@@ -763,6 +763,7 @@ namespace AshLan
 #endif
             ResetRed();
             ClearHover();HeroesOnly=false;
+            aimingSpear=null;aimLens=returnLens=0;
             hudPlates.Clear();current=null;nextFog=0;lastTeam=null;followedActor=null;attackRangeUntil=0;lastCursorShot=float.NegativeInfinity;
             hits.Clear();shieldBreaks.Clear();hitIds.Clear();hudHitsDirty=true;minimapDirty=true;effects.Reset();skills.Reset();impacts.Reset();leashPool.Reset();
             mapDeaths.Clear();
@@ -1066,6 +1067,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             chestPrefix123=TrialChestPrefix123(view,team,self,replayPerspective,pcItems117);
 #endif
+            SetSpearCamera(me,view,!string.IsNullOrEmpty(replayPerspective),previousTime);
             selfDead=me?.kind=="hero" && !me.alive;
             UpdateDeathView();
             minimapDirty=true;
@@ -1277,6 +1279,7 @@ namespace AshLan
 #endif
             DrawImpacts(view.time);
             lastAnimatedElapsed=0;
+            spellsPending=true;
         }
 
         // Positions used by abilities and orders always remain authoritative.
@@ -1322,6 +1325,7 @@ namespace AshLan
 
         float poseReceivedAt;
         float lastAnimatedElapsed;
+        bool spellsPending;
         public void AnimateOperators(float? replayTime)
         {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -1334,7 +1338,16 @@ namespace AshLan
             // At most the remainder of one preceding segment and one current
             // segment are pending. Let them reach their endpoint on a lost feed.
             elapsed=Mathf.Clamp(elapsed,0,.31f);
-            if(elapsed==lastAnimatedElapsed)return;
+            // A new authoritative tick may land at exactly the rendered clock
+            // (20 Hz, replay step, or a slow frame). Present its cast immediately,
+            // without advancing other animations or re-submitting a paused frame.
+            if(elapsed==lastAnimatedElapsed)
+            {
+                if(spellsPending)skills.DrawSpells(current.time+elapsed,this);
+                spellsPending=false;
+                return;
+            }
+            spellsPending=false;
             float poseElapsed=Mathf.Min(elapsed,.15f);
             lastAnimatedElapsed=elapsed;
 #if UNITY_STANDALONE_WIN
@@ -1344,12 +1357,14 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(epicCount258>0)PaintEpicFx258(current.time+poseElapsed);
 #endif
+            bool lensMoved=AdvanceSpearCamera(current.time+poseElapsed);
             if(followedActor!=null && followedActor.blendDuration>0)
             {
                 BlendActor(followedActor,elapsed+firstFrame);
                 followPoint=followedActor.root.transform.position;
-                if(CameraLocked && !Overview)FrameCamera();
+                if(CameraLocked)lensMoved=true;
             }
+            if(lensMoved && !Overview)FrameCamera();
             foreach(var a in actors.Values)
             {
                 if(a!=followedActor && a.blendDuration>0)BlendActor(a,elapsed+firstFrame);
@@ -1358,6 +1373,7 @@ namespace AshLan
             }
             PaintDepartures(current.time+poseElapsed);
             DrawNorthEffects(current.time+poseElapsed);
+            skills.DrawSpells(current.time+poseElapsed,this);
             DrawRed(current.time+poseElapsed);
             AnimateCompanions(elapsed,poseElapsed);
             DrawImpacts(current.time+poseElapsed);
@@ -1437,6 +1453,23 @@ namespace AshLan
                     actor.shadow.transform.localPosition=Quaternion.Inverse(viewAngle)*new Vector3(.16f,.085f,.08f)*inverse;
                 }
             }
+            // Sprite and idle mesh share this foot pivot. Keep the ground
+            // shadow horizontal and independent of the body's roll.
+            bool sway=actor.motion.Stunned && actor.unit.kind=="hero" && !sheet.hasStun;
+            if(sway || actor.stunTilt)
+            {
+                actor.stunTilt=sway;
+                var rotation=viewAngle;
+                if(sway)rotation*=StunFeedback.Sway(current.time+elapsed-actor.motion.StunStart,
+                    actor.unit.stun-elapsed,actor.stride.Left);
+                actor.root.transform.rotation=rotation;
+                if(actor.shadow!=null)
+                {
+                    var inverse=Quaternion.Inverse(rotation);
+                    actor.shadow.transform.localRotation=inverse*Quaternion.Euler(90,0,0);
+                    actor.shadow.transform.localPosition=inverse*new Vector3(.16f,.085f,.08f)/Mathf.Max(.01f,actor.baseScale.x*scale);
+                }
+            }
             if(actor.shadow!=null && actor.shadowAlive!=actor.unit.alive)
                 actor.shadow.enabled=actor.shadowAlive=actor.unit.alive;
             actor.lastDrawnRow=row;actor.lastDrawnFrame=frame;
@@ -1450,7 +1483,7 @@ namespace AshLan
                 {
                     Vector2 tip=SkillPresentation.Tips125[rideFrame];
                     if(actor.image.flipX)tip.x=-tip.x;
-                    rider.wandDraw125=rider.ramDraw125+viewAngle*new Vector3(tip.x,tip.y,0);
+                    rider.wandDraw125=rider.ramDraw125+actor.root.transform.rotation*new Vector3(tip.x,tip.y,0);
                 }
             }
 #endif

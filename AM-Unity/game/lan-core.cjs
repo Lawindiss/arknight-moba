@@ -62,6 +62,26 @@ const FOUNTAIN18={
  contains(map,team,p){const f=this.center(map,team);return Math.hypot(p.x-f.x,p.z-f.z)<=this.radius28(map,team)+1e-6;}
 };
 
+// Remember who could see the instant of a cast. The normal per-view ID
+// filter still applies on every snapshot. Metadata is never put on the wire.
+const summonerSight=new WeakMap();
+function commitSummonerCue(m,p,e,target,originSeen=true){
+ const rival=p.team==='A'?'E':'A';
+ const sight={rival,originSeen,seen:m.visible(rival,p)&&(!target||m.visible(rival,target))};
+ if(e.hitTargets?.length&&sight.seen){
+  sight.patients=e.hitTargets.filter(id=>{
+   const ally=m.units.find(u=>u.id===id);
+   return ally&&m.visible(rival,ally);
+  });
+ }
+ summonerSight.set(e,sight);
+ m.emit(e);
+}
+function summonerVisible(e,team){
+ if(e.type!=='summon'||!team)return true;
+ const sight=summonerSight.get(e);
+ return !sight||sight.rival!==team||sight.seen;
+}
 const SYSTEMS={
  version:'2026-10-01-systems3',vision:{hero:26,minion:18,tower:25,base:32},
  xpNeed(level){return level>=18?0:280+100*(level-1);},
@@ -319,13 +339,29 @@ class Match{
  summon(p,i,point,targetId){if(!p.alive||p.stun>0)return false;if(!Number.isInteger(i)||i<0||i>1||p.sumCd[i]>0)return false;const kind=p.summons[i];const cds={flash:90,heal:90,ghost:75,barrier:80,ignite:85,exhaust:80,smite:JUNGLE6.smiteCd};if(!cds[kind])return false;
   if(kind==='smite'){
    const check=this.smiteCheck(p,i,point,targetId);if(check.error)return false;const u=check.target;this.cancelRecall(p,'携带技能');
-   this.damage(p,u,this.itemSmiteDamage160(p),false,true,null,true);this.heal(p,this.itemSmiteHeal160(p));p.sumCd[i]=JUNGLE6.smiteCd;this.emit({type:'summon',kind,from:p.id,to:u.id,x:p.x,z:p.z,tx:u.x,tz:u.z});return true;
+   this.damage(p,u,this.itemSmiteDamage160(p),false,true,null,true);this.heal(p,this.itemSmiteHeal160(p));p.sumCd[i]=JUNGLE6.smiteCd;commitSummonerCue(this,p,{type:'summon',kind,from:p.id,to:u.id,x:p.x,z:p.z,tx:u.x,tz:u.z},u);return true;
   }
-  if(kind==='flash'){if(!validPoint(point))return false;const d=dist(p,point)||1,l=Math.min(reach(10),d),r=this.nav.resolve(p.x+(point.x-p.x)/d*l,p.z+(point.z-p.z)/d*l);p.x=r.x;p.z=r.z;}
-  else if(kind==='heal')for(const q of this.friends(p,reach(14)))this.heal(q,q.maxHp*.2,p);
-  else if(kind==='ghost')p.buffs.haste={t:6};else if(kind==='barrier'){p.shield=this.shieldAmountFang1511(p,p.maxHp*.22);p.buffs.shield={t:5};}
-  else{const u=this.enemies(p,reach(14)).filter(u=>kind!=='smite'||u.team==='N'||u.kind==='minion').sort((a,b)=>dist(a,point||p)-dist(b,point||p))[0];if(!u)return false;if(kind==='exhaust'){u.slow=4;this.recordHeroDebuff170(p,u,4,1);}else this.damage(p,u,kind==='smite'?650:230,false,true);}
-  p.sumCd[i]=cds[kind];this.emit({type:'summon',from:p.id,x:p.x,z:p.z,kind});return true;
+  // Only send locations confirmed by the simulation, after collision and targeting.
+  const cue={};let target=null,originSeen=false;
+  if(kind==='flash'){if(!validPoint(point))return false;const d=dist(p,point)||1,l=Math.min(reach(10),d),r=this.nav.resolve(p.x+(point.x-p.x)/d*l,p.z+(point.z-p.z)/d*l);cue.originX=p.x;cue.originZ=p.z;cue.team=p.team;originSeen=this.visible(p.team==='A'?'E':'A',p);p.x=r.x;p.z=r.z;}
+  else if(kind==='heal'){
+   cue.radius=reach(14);cue.hitTargets=[];
+   for(const q of this.friends(p,cue.radius))if(this.heal(q,q.maxHp*.2,p)>0)cue.hitTargets.push(q.id);
+  }
+  else if(kind==='ghost')p.buffs.haste={t:6,duration:6,spell:'ghost'};else if(kind==='barrier'){p.shield=this.shieldAmountFang1511(p,p.maxHp*.22);p.buffs.shield={t:5,duration:5,spell:'barrier'};}
+  else{
+   // An explicit Ignite lock cannot jump to a neighbour when its target dies or disappears.
+   // Pointer-only commands choose the closest visible enemy operator to the cursor.
+   const ignite=kind==='ignite',lock=targetId||point?.target;
+   const candidates=this.enemies(p,reach(14));
+   const u=(ignite?candidates.filter(v=>v.kind==='hero'&&v.team!=='N'&&(!lock||v.id===lock)):candidates)
+    .sort((a,b)=>dist(a,point||p)-dist(b,point||p))[0];
+   if(!u)return false;
+   target=u;cue.to=u.id;cue.tx=u.x;cue.tz=u.z;
+   if(kind==='exhaust'){u.slow=4;this.recordHeroDebuff170(p,u,4,1);}
+   else this.damage(p,u,230,false,true);
+  }
+  p.sumCd[i]=cds[kind];commitSummonerCue(this,p,{type:'summon',from:p.id,x:p.x,z:p.z,kind,...cue},target,originSeen);return true;
  }
  skill(p,i,point){if(this.opIs250(p))return this.opSkill250(p,i,point);if(this.skadiIs210(p))return this.skadiSkill210(p,i,point);if(this.trioIs209(p))return this.trioSkill209(p,i,point);if(!Number.isInteger(i)||i<0||i>2||!p.alive||p.stun>0)return false;const h=this.c.heroes[p.hero],sk=h.skills[i];if(!sk||!p.skillLv[i])return false;
   if(p.hero==='ulpian'&&i===2&&p.anchor){p.x=p.anchor.x;p.z=p.anchor.z;p.anchor=null;this.area(p,p,reach(7),2.6*p.ad,false,i);p.skillCd[i]=ZUOLE_Q11.recharge(sk.cd,p.skillLv[i],p.haste);this.emit({type:'skill',from:p.id,hero:p.hero,slot:i,x:p.x,z:p.z});return true;}
@@ -341,7 +377,7 @@ class Match{
    case 'wisdel':if(i===1)delete p.buffs.wisdel2;if(i===2)delete p.buffs.wisdel1;buff(i===0?8:i===1?10:22,{charges:i===0?1:i===2?6:99});break;
    case 'eyja':if(i===1)area(pt,reach(6),ad*2.5,true);else{if(i===2)delete p.buffs.eyja0;buff(i===0?7:10);}break;
    case 'saria':if(i===0){const q=this.friends(p,reach(10)).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(q)this.heal(q,ad*2.1,p);}else if(i===1){heal(reach(13),ad*1.4);area(p,reach(13),ad*3.3,true);for(const u of this.enemies(p,reach(13)))u.slow=3;}else buff(10);break;
-   case 'ascln':if(i===0){area(p,reach(8),ad*1.8,false);p.buffs.haste={t:2};}else if(i===1){const to=this.ascalonDash199(p,point,true);for(const u of this.enemies(p,reach(7),p,true)){if(u.kind==='tower'||u.kind==='base')continue;if(u.kind==='hero'&&u.team!==p.team){const priorF02=this.asclnControlF02;this.asclnControlF02=u;try{this.withHeroSource170(p,()=>{this.control23(u,'stun',JUNGLE6.stun);this.control23(u,'slow',2);});}finally{if(priorF02===undefined)delete this.asclnControlF02;else this.asclnControlF02=priorF02;}}else{u.stun=Math.max(u.stun||0,JUNGLE6.stun);u.slow=Math.max(u.slow||0,2);this.cancelRecall(u,'眩晕中断');}this.damage(p,u,ad*1.6,false,false,i);}buff(8);}else{buff(8);area(p,reach(10),ad*2.5,false);p.buffs.guard={t:8};}break;
+   case 'ascln':if(i===0){area(p,reach(8),ad*1.8,false);p.buffs.haste={t:2,skillIcon:0};}else if(i===1){const to=this.ascalonDash199(p,point,true);for(const u of this.enemies(p,reach(7),p,true)){if(u.kind==='tower'||u.kind==='base')continue;if(u.kind==='hero'&&u.team!==p.team){const priorF02=this.asclnControlF02;this.asclnControlF02=u;try{this.withHeroSource170(p,()=>{this.control23(u,'stun',JUNGLE6.stun);this.control23(u,'slow',2);});}finally{if(priorF02===undefined)delete this.asclnControlF02;else this.asclnControlF02=priorF02;}}else{u.stun=Math.max(u.stun||0,JUNGLE6.stun);u.slow=Math.max(u.slow||0,2);this.cancelRecall(u,'眩晕中断');}this.damage(p,u,ad*1.6,false,false,i);}buff(8);}else{buff(8);area(p,reach(10),ad*2.5,false);p.buffs.guard={t:8};}break;
    case 'hsguma':if(i===0){buff(6);p.shield=this.shieldAmountFang1511(p,this.amount149k(p,0,'shield',p.maxHp*.18));p.buffs.shield={t:6};}else if(i===1){buff(10);p.buffs.guard={t:10};}else{this.cone(p,point,reach(8),Math.PI/2,ad*1.95,false,i);buff(7);p.fieldTick=.5;}break;
    case 'typhon':if(i===0)buff(8);else if(i===1){this.cone(p,point,reach(21),Math.PI/3,ad*2.4,false,i);const aim=Math.atan2(point.z-p.z,point.x-p.x);for(const u of this.enemies(p,reach(21))){const delta=Math.atan2(u.z-p.z,u.x-p.x)-aim;if(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))<=Math.PI/6&&lineDistance(u,p,pt)<reach(4))tryTyphonStun35(this,p,u,.35);}}else{const u=this.enemies(p,reach(30),pt).sort((a,b)=>dist(a,pt)-dist(b,pt))[0];buff(16,{charges:10,target:u?.id,ends259:this.t+16});p.range=this.range149k(p,27)*SKILL_SCALE;p.target=u?.id;p.attackUntil=this.t+16;}break;
    case 'logos':if(i===0){area(pt,reach(6),ad*2.4,true);for(const u of this.enemies(p,reach(6),pt))if(u.kind!=='hero'&&u.hp<u.maxHp*.12)this.damage(p,u,ad*2,true,true,i);p.buffs.logos0={t:Infinity,duration:Infinity,slot:0,permanent:true,mpPerSec:(sk.mpPerSec||15)};}else if(i===1){const u=this.enemies(p,reach(24)).filter(u=>this.logosTarget169(p,u,reach(24))).sort((a,b)=>dist(a,pt)-dist(b,pt))[0];buff(6,{target:u?.id});}else{delete p.buffs.logos0;buff(8);}break;
@@ -442,7 +478,23 @@ else if(this.t-(p.inputTime||0)<.8&&Math.hypot(p.input.x,p.input.z)>.05)this.mov
   }
   this.units=this.units.filter(u=>u.alive||u.kind!=='minion');
  }
- snapshot(team){const sources=team?this.visionSources(team):null,visible=this.units.filter(u=>this.visible(team,u,sources)),ids=new Set(visible.map(u=>u.id));return {time:this.t,winner:this.result,vision:sources||[],roster:this.players.map(p=>({id:p.id,team:p.team,hero:p.hero,name:p.name,level:p.level,gold:p.gold,kills:p.kills,deaths:p.deaths,assists:p.assists||0,alive:p.alive,connected:p.connected,bot:p.bot,cs:p.cs||0,summons:p.summons.slice(),items:p.items.slice()})),units:visible.map(u=>{const o={};for(const k of ['id','kind','inner','team','hero','name','bot','connected','x','z','face','hp','maxHp','mp','maxMp','alive','anim','level','xp','gold','kills','deaths','assists','items','skillLv','points','zlQCharges','skillCd','sumCd','healCd','buffs','shield','range','ad','armor','mr','as','haste','speed','respawn','role','dukeWave234','camp','aiState','target','summons','anchor','recall','scales','passiveLv','cs','stun','brushRevealedUntil'])if(u[k]!==undefined)o[k]=u[k]&&typeof u[k]==='object'?clone(u[k]):u[k];return o;}),events:this.events.filter(e=>this.t-e.time<1.2&&(!team||e.type==='heroKill36'||e.type==='towerDestroyed'||(e.type==='gold'||e.type==='level'||e.type==='lastHit'||e.type==='xp'?e.team===team:(!e.from||ids.has(e.from))&&(!e.to||ids.has(e.to)))))};}
+ snapshot(team){const sources=team?this.visionSources(team):null,visible=this.units.filter(u=>this.visible(team,u,sources)),ids=new Set(visible.map(u=>u.id));return {time:this.t,winner:this.result,vision:sources||[],roster:this.players.map(p=>({id:p.id,team:p.team,hero:p.hero,name:p.name,level:p.level,gold:p.gold,kills:p.kills,deaths:p.deaths,assists:p.assists||0,alive:p.alive,connected:p.connected,bot:p.bot,cs:p.cs||0,summons:p.summons.slice(),items:p.items.slice()})),units:visible.map(u=>{const o={};for(const k of ['id','kind','inner','team','hero','name','bot','connected','x','z','face','hp','maxHp','mp','maxMp','alive','anim','level','xp','gold','kills','deaths','assists','items','skillLv','points','zlQCharges','skillCd','sumCd','healCd','buffs','shield','range','ad','armor','mr','as','haste','speed','respawn','role','dukeWave234','camp','aiState','target','summons','anchor','recall','scales','passiveLv','cs','stun','brushRevealedUntil'])if(u[k]!==undefined)o[k]=u[k]&&typeof u[k]==='object'?clone(u[k]):u[k];
+  // The visible row reports only whether a timed visual still applies. No hidden source,
+  // duration, remote position or extra simulation clock is added to a replay.
+  if(u.kind==='hero'||u.slow>0){
+   const haste=u.buffs?.haste,shield=u.buffs?.shield;
+   o.spellFlags=8|(haste?.spell==='ghost'&&haste.t>0?1:0)|(shield?.spell==='barrier'&&shield.t>0&&u.shield>0?2:0)|(u.slow>0?4:0);
+  }
+  return o;}),events:this.events.filter(e=>this.t-e.time<1.2&&summonerVisible(e,team)&&(!team||e.type==='heroKill36'||e.type==='towerDestroyed'||(e.type==='gold'||e.type==='level'||e.type==='lastHit'||e.type==='xp'?e.team===team:(!e.from||ids.has(e.from))&&(!e.to||ids.has(e.to))))).map(e=>{
+  if(!team||e.type!=='summon')return e;
+  const sight=summonerSight.get(e);
+  if(e.kind==='flash'&&team!==e.team&&!sight?.originSeen)return {type:e.type,kind:e.kind,from:e.from,id:e.id,time:e.time,x:e.x,z:e.z};
+  if(e.hitTargets){
+   const recipients=team===sight?.rival?sight.patients||[]:e.hitTargets;
+   return {...e,hitTargets:recipients.filter(id=>ids.has(id))};
+  }
+  return e;
+ })};}
 }
 function validPoint(p,map){return p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<1000&&Math.abs(p.z)<1000&&(!map?.duel149h||duelPoint149h(p,map.duel149h));}
 function lineDistance(p,a,b){const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(p.x-a.x-t*dx,p.z-a.z-t*dz);}
@@ -2810,7 +2862,73 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
  const has=(p,id)=>p?.items?.includes('arena_'+id),active=(m,p,k)=>!!p&&state(p).buff[k]?.end>m.t;
  const ready=(m,p,k,cd)=>{const s=state(p);if((s.cd[k]||0)>m.t)return false;s.cd[k]=m.t+cd;return true;};
  const stat=(p,k)=>p?.itemStats160?.[k]||0,baseAD=(m,p)=>{const b=m.base149k(p);return (b.ad||0)+(b.adPer||0)*(p.level-1);},bonusAD=(m,p)=>Math.max(0,p.ad-baseAD(m,p)),bonusHP=(m,p)=>Math.max(0,p.maxHp-(m.base149k(p).hp||0)-(m.base149k(p).hpPer||0)*(p.level-1)),bonusMP=(m,p)=>Math.max(0,p.maxMp-(m.base149k(p).mp||0)-(m.base149k(p).mpPer||0)*(p.level-1));
- const buff=(m,p,k,d,data={})=>{state(p).buff[k]={end:m.t+d,...data};};
+ // Keep the icon source on the proc itself. A shared aura can outlive its
+ // caster or a consumed item, and several unrelated items use "move".
+ const itemForStatus=(m,owner,effect,variant)=>{
+  if(!owner||!effect)return;
+  let pick,score=-1;
+  for(const it of m.items160(owner).list){
+   const strength=it.effects160?.[effect];
+   if(!strength || (variant!=null&&strength!==variant))continue;
+   const rank=typeof strength==='number'?strength:1;
+   if(rank>score){pick=it.id;score=rank;}
+  }
+  return pick;
+ };
+ const buff=(m,p,k,d,data={},source)=>{
+  const item=source||itemForStatus(m,p,k);
+  state(p).buff[k]={end:m.t+d,duration:d,...data,item};
+ };
+ const familiarStatus=new Set(['red','blue','fountainSpeed159g','haste','shield','guard','sprint23','coop23','double23','reconstruct23','tenacity23','diffusion23','mlynarEmp38','m3Regen41','bagpipeArmor149y','harukaSpeed149y','boss23']);
+ const itemStatus=new Set(['sweep','potion','ironElixir','artsElixir','wrathElixir','move','flatMove','force','guinsoo','ardent','pipesAura','hexplate','yuntal','fiend','hunger','maw','terminus','protoplasm','optics','actualize','celestial','dream','shojin','zeke','titanic','hurtRegen','hubris','water']);
+ const stackedItem=new Set(['force','guinsoo','fiend','terminus','shojin']);
+ const elementalStatus=['fire','electric','earth','ice','water'];
+ const statusAliases={sprint23:['mlynar',0],double23:['mlynar',1],mlynarEmp38:['mlynar',1],m3Regen41:['mon3tr',1],reconstruct23:['mon3tr',1],bagpipeArmor149y:['bagpipe',2],harukaSpeed149y:['haruka',0]};
+ function friendlyStatuses(m,p,s){
+  const out=[],b=p.buffs||{};
+  // The order in the HUD stays stable as timers tick. Only attach item IDs
+  // that came from actual resolved equipment, never a guess from the loadout.
+  for(const k in b){
+   const v=b[k];if(!(v?.t>0))continue;
+   const t=v.t,duration=v.duration||v.dur||0;
+   if(k==='teamBoss101'||k==='epicBless163'){
+    if(v.key)out.push({key:v.key,t,duration});continue;
+   }
+   if(k.startsWith(p.hero)&&k.length===p.hero.length+1){
+    const slot=Number(k.slice(-1));
+    if(Number.isInteger(slot)&&slot>=0&&slot<4){
+     out.push({key:'skill',slot,t:v.permanent||t>=900?0:t,duration,stacks:Math.max(0,v.charges||0)});continue;
+    }
+   }
+   if(!familiarStatus.has(k) || (k==='shield'&&!(p.shield>0)))continue;
+   // Defensive secondary states inherit the icon of their actual skill.
+   if(k==='guard'&&!v.item&&!v.spell&&b[p.hero+(p.hero==='hsguma'?1:2)]?.t>0)continue;
+   if(k==='shield'&&!v.item&&!v.spell&&p.hero==='hsguma'&&b.hsguma0?.t>0)continue;
+   const alias=k==='coop23'?(v.rate===.08?['exusiai',1]:['mon3tr',0]):statusAliases[k];
+   const value=k==='shield'?Math.ceil(p.shield):v.armor||Math.round((v.bonus||v.rate||v.amount||0)*100);
+   const key=k==='shield'&&v.item?'item_shield':k;
+   const entry={key,t:t>=900?0:t,duration,value};
+   if(v.item)entry.item=v.item;
+   if(v.spell)entry.spell=v.spell;
+   if(v.skillIcon!=null){entry.sourceHero=p.hero;entry.slot=v.skillIcon;}
+   if(alias){entry.sourceHero=alias[0];entry.slot=alias[1];}
+   out.push(entry);
+  }
+  if(s.stasis>m.t)out.push({key:'stasis',item:s.stasisItem,t:s.stasis-m.t,duration:2.5});
+  if(s.magicShield?.end>m.t&&s.magicShield.n>0){
+   const v=s.magicShield;
+   out.push({key:'item_magicShield',item:v.item,value:Math.ceil(v.n),t:v.duration>=900?0:v.end-m.t,duration:v.duration});
+  }
+  for(const k in s.buff){
+   const v=s.buff[k];if(!(v?.end>m.t)||!itemStatus.has(k))continue;
+   const stacks=stackedItem.has(k)?v.n||0:0;
+   const value=k==='hubris'?15+2*(s.slain||0):v.rate!=null?Math.round(v.rate*100):v.heal||v.n||0;
+   out.push({key:'item_'+k,item:v.item,t:v.end-m.t,duration:v.duration,stacks,value});
+  }
+  const team=m.jungle163?.teams?.[p.team];
+  if(team)for(const k of elementalStatus)if(team[k]>0)out.push({key:k,stacks:team[k],t:0});
+  return out;
+ }
  const wrapPending=(m,old,c)=>{for(const task of m.pending13||[])if(!old.has(task)&&typeof task.run==='function'&&!task.itemWrapped160){const run=task.run;task.itemWrapped160=true;task.run=function(...a){const save=m.basicItem160,seen=new Set(m.pending13||[]);m.basicItem160=c;try{return run.apply(this,a);}finally{wrapPending(m,seen,c);m.basicItem160=save;}};}};
  P.items160=function(p){if(!hero(p))return {list:[],fx:{}};const sig=p.items.join('|');if(p.itemCache160?.sig===sig)return p.itemCache160;const list=p.items.map(id=>this.c.items.find(i=>i.id===id)).filter(Boolean),fx={};for(const i of list)for(const[k,v]of Object.entries(i.effects160||{}))if(k!=='text')fx[k]=typeof v==='number'?Math.max(fx[k]||0,v):v;return p.itemCache160={sig,list,fx};};
  P.stats=function(p){const oldMax=p.maxHp,out=O.stats.call(this,p);if(!hero(p)||!this.c.shop160)return out;const s=state(p),{list,fx}=this.items160(p),v={};for(const i of list)for(const k of ['msPct','lifesteal','omni','tenacity','hpRegen','mpRegen','healPower','lethality','armorPen','magicPen','magicPenPct'])v[k]=(v[k]||0)+(i[k]||0);v.omni=(v.omni||0)+(fx.omni||0);v.armorPen=cl(v.armorPen||0,0,.65);v.magicPenPct=cl(v.magicPenPct||0,0,.65);p.itemStats160=v;
@@ -2837,15 +2955,17 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
  P.itemIncoming160=function(p,u,n,trueDmg){if(trueDmg)return n;const fx=this.items160(u).fx,c=this.basicItem160,basic=c?.from===p?.id&&c.primary===u.id&&!this.itemProcDepth160;if(basic){n*=1-(fx.basicReduction||0);if(fx.warden)n=Math.max(n*.8,n-(5+u.maxHp*.0035));}if(this.critContext1517?.critical&&this.critContext1517.currentHit)n*=1-(fx.critReduction||0);return n;};
  P.equipmentResist160=function(p,u,magic){let r=(magic?u.mr:u.armor)||0;if(building(u))return r;const v=p.itemStats160||{},s=state(u);if(magic){if(s.bloodEnd>this.t)r*=1-.05*(s.bloodStacks||0);if(active(this,u,'malignance'))r-=10;r*=1-(v.magicPenPct||0);r-=v.magicPen||0;}else{if(s.cleaveEnd>this.t)r*=1-.06*(s.cleaveStacks||0);r*=1-(v.armorPen||0);r-=v.lethality||0;}return Math.max(0,r);};
  P.itemProc160=function(p,u,n,magic=false,trueDmg=false){if(!u?.alive||n<=0)return;const prev=this.itemProcDepth160||0,crit=this.critContext1517,extra=this.extra23;this.itemProcDepth160=prev+1;this.critContext1517=null;this.extra23=true;try{return this.damage(p,u,n,magic,trueDmg,3,true);}finally{this.itemProcDepth160=prev;this.critContext1517=crit;this.extra23=extra;}};
- P.itemShield160=function(p,u,n,t=3,magic=false){if(!u.alive||n<=0)return;const receiver=this.items160(u).fx,source=this.items160(p).fx,rate=1+this.itemHealPower160(p);n=this.shieldAmountFang1511(u,n*rate*(1+(receiver.spirit||0)));if(magic){state(u).magicShield={n:Math.max(n,state(u).magicShield?.n||0),end:this.t+t};}else {u.shield=Math.max(u.shield||0,n);u.buffs.shield={t};}this.itemSupport160(p,u,n,true);this.emit({type:'equipment160',kind:'shield',from:p.id,to:u.id,x:u.x,z:u.z,n:Math.round(n),duration:t});};
+ P.itemShield160=function(p,u,n,t=3,magic=false,effect){if(!u.alive||n<=0)return;const receiver=this.items160(u).fx,source=this.items160(p).fx,rate=1+this.itemHealPower160(p);n=this.shieldAmountFang1511(u,n*rate*(1+(receiver.spirit||0)));const item=effect==='locket'?itemForStatus(this,p,'active','locket'):itemForStatus(this,p,effect);
+  if(magic){const old=state(u).magicShield;state(u).magicShield={n:Math.max(n,old?.n||0),end:this.t+t,duration:t,item:old?.n>n?old.item:item};}
+  else {const last=u.buffs.shield;const strongest=u.shield>n?last:null;u.shield=Math.max(u.shield||0,n);u.buffs.shield={t,duration:t,item:strongest?strongest.item:item,spell:strongest?.spell};}this.itemSupport160(p,u,n,true);this.emit({type:'equipment160',kind:'shield',from:p.id,to:u.id,x:u.x,z:u.z,n:Math.round(n),duration:t});};
  P.itemHealPower160=function(p){if(!hero(p))return 0;let n=stat(p,'healPower');if(this.items160(p).fx.circlet)n+=.08+.00005*bonusMP(this,p);if(active(this,p,'actualize'))n+=.15+.00005*bonusMP(this,p);return n;};
- P.heal=function(u,n,source=u,kind='ability',...a){if(!u?.alive||n<=0)return 0;const fx=this.items160(u).fx,s=state(u),ability=!['fountain','itemRegen','itemChain'].includes(kind);if(kind!=='fountain')n*=1+(fx.spirit||0);if(ability)n*=1+this.itemHealPower160(source);if((s.grievous||0)>this.t)n*=.6;const wanted=n,out=O.heal.call(this,u,n,source,kind,...a)||0;if(out>0&&ability)this.itemSupport160(source,u,out,false);if(kind==='lifesteal'&&fx.bloodshield){const excess=wanted-out;if(excess>0)this.itemShield160(u,u,Math.min(165+150*(u.level-1)/17,(u.shield||0)+excess),8);}return out;};
+ P.heal=function(u,n,source=u,kind='ability',...a){if(!u?.alive||n<=0)return 0;const fx=this.items160(u).fx,s=state(u),ability=!['fountain','itemRegen','itemChain'].includes(kind);if(kind!=='fountain')n*=1+(fx.spirit||0);if(ability)n*=1+this.itemHealPower160(source);if((s.grievous||0)>this.t)n*=.6;const wanted=n,out=O.heal.call(this,u,n,source,kind,...a)||0;if(out>0&&ability)this.itemSupport160(source,u,out,false);if(kind==='lifesteal'&&fx.bloodshield){const excess=wanted-out;if(excess>0)this.itemShield160(u,u,Math.min(165+150*(u.level-1)/17,(u.shield||0)+excess),8,false,'bloodshield');}return out;};
  P.shield23=function(p,u,n,t){const fx=this.items160(u).fx,out=O.shield23.call(this,p,u,n*(1+this.itemHealPower160(p))*(1+(fx.spirit||0)),t);this.itemSupport160(p,u,n,true);return out;};
- P.itemSupport160=function(p,u,n,shield){if(!hero(p)||!hero(u)||p===u||n<=0||this.supportProc160)return;const fx=this.items160(p).fx;this.supportProc160=true;try{if(fx.ardent){buff(this,p,'ardent',6);buff(this,u,'ardent',6);}if(fx.water){buff(this,p,'water',6);buff(this,u,'water',6);}if(fx.dream&&ready(this,p,'dream',8))buff(this,u,'dream',8,{n:80,attack:50});if(fx.helia&&!shield&&state(p).helia>0){const h=state(p).helia;state(p).helia=0;this.heal(u,h,p,'itemChain');}if(fx.moonstone){const q=this.friends(p,14).filter(q=>q!==u).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(q){if(shield)this.itemShield160(p,q,n*.35,3);else this.heal(q,n*.3,p,'itemChain');}}if(fx.manaflow)this.itemMana160(p,true);}finally{this.supportProc160=false;}};
+ P.itemSupport160=function(p,u,n,shield){if(!hero(p)||!hero(u)||p===u||n<=0||this.supportProc160)return;const fx=this.items160(p).fx;this.supportProc160=true;try{if(fx.ardent){buff(this,p,'ardent',6);buff(this,u,'ardent',6,undefined,itemForStatus(this,p,'ardent'));}if(fx.water){buff(this,p,'water',6);buff(this,u,'water',6,undefined,itemForStatus(this,p,'water'));}if(fx.dream&&ready(this,p,'dream',8))buff(this,u,'dream',8,{n:80,attack:50},itemForStatus(this,p,'dream'));if(fx.helia&&!shield&&state(p).helia>0){const h=state(p).helia;state(p).helia=0;this.heal(u,h,p,'itemChain');}if(fx.moonstone){const q=this.friends(p,14).filter(q=>q!==u).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(q){if(shield)this.itemShield160(p,q,n*.35,3,false,'moonstone');else this.heal(q,n*.3,p,'itemChain');}}if(fx.manaflow)this.itemMana160(p,true);}finally{this.supportProc160=false;}};
  P.itemMana160=function(p,isHero){const s=state(p);if(!ready(this,p,'manaflow',3)||s.mana>=360)return;s.mana=Math.min(360,s.mana+(isHero?8:4));if(s.mana===360){const pairs={3003:3040,3004:3042,3119:3121};for(const[k,v]of Object.entries(pairs))if(has(p,k)){p.items[p.items.indexOf('arena_'+k)]='arena_'+v;s.mana=0;this.emit({type:'equipment160',kind:'evolve',from:p.id,x:p.x,z:p.z,item:'arena_'+v});break;}}this.stats(p);};
  P.itemBurn160=function(p,u,key,duration,dps){this.burns160||(this.burns160=new Map);const id=p.id+'|'+u.id+'|'+key;let b=this.burns160.get(id);if(!b){b={p:p.id,u:u.id,key,next:this.t+1};this.burns160.set(id,b);}if(key==='debt'){const left=b.remaining||0;b.remaining=left+dps*duration;b.n=b.remaining/3;b.ticks=3;b.next=this.t+1;}else b.n=dps;b.end=this.t+duration;};
  P.itemSlow160=function(u,pct,t){u.slow=Math.max(u.slow||0,t);u.slowPct23=Math.max(u.slowPct23||0,pct);};
- P.itemControl160=function(p,u){if(!hero(p)||!hero(u)||p.team===u.team)return;const fx=this.items160(p).fx;if(fx.pipes){buff(this,p,'flatMove',8,{n:1.1});for(const q of this.friends(p,14))buff(this,q,'pipesAura',4,{rate:this.baseRange149k(p)>9?.2:.3});}if(fx.winter===2&&ready(this,p,'winter',8))this.itemShield160(p,p,(100+.045*p.mp)*(this.enemies(p,10).filter(hero).length>1?1.8:1),3);if(fx.sleigh&&ready(this,p,'sleigh',20))for(const q of [p,...this.friends(p,14).filter(q=>q!==p).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp).slice(0,1)]){this.heal(q,100,p);buff(this,q,'move',3,{rate:.2});}if(fx.imperial&&ready(this,p,'imperial-'+u.id,9))state(u).imperial={from:p.id,end:this.t+4};};
+ P.itemControl160=function(p,u){if(!hero(p)||!hero(u)||p.team===u.team)return;const fx=this.items160(p).fx;if(fx.pipes){buff(this,p,'flatMove',8,{n:1.1},itemForStatus(this,p,'pipes'));for(const q of this.friends(p,14))buff(this,q,'pipesAura',4,{rate:this.baseRange149k(p)>9?.2:.3},itemForStatus(this,p,'pipes'));}if(fx.winter===2&&ready(this,p,'winter',8))this.itemShield160(p,p,(100+.045*p.mp)*(this.enemies(p,10).filter(hero).length>1?1.8:1),3,false,'winter');if(fx.sleigh&&ready(this,p,'sleigh',20))for(const q of [p,...this.friends(p,14).filter(q=>q!==p).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp).slice(0,1)]){this.heal(q,100,p);buff(this,q,'move',3,{rate:.2},itemForStatus(this,p,'sleigh'));}if(fx.imperial&&ready(this,p,'imperial-'+u.id,9))state(u).imperial={from:p.id,end:this.t+4};};
  P.control23=function(u,k,t){const last=state(u),source=this.damageSource160||(this.t-(last.lastDamageAt||-99)<.5?this.players.find(p=>p.id===last.lastDamageOwner):null);if(source&&hero(u)&&this.asclnControlF02!==u)this.itemControl160(source,u);const tenacity=cl(stat(u,'tenacity'),0,.6);return O.control23.call(this,u,k,t*(1-tenacity));};
  P.itemLethal160=function(u){if(!hero(u)||!has(u,3026)||u.hp>0||!ready(this,u,'revive',300))return false;u.hp=1;state(u).stasis=this.t+4;state(u).reviving=true;u.input={x:0,z:0};u.dest=null;u.target=null;u.attackUntil=0;u.stun=4;u.anim='die';this.emit({type:'equipment160',kind:'revive',from:u.id,x:u.x,z:u.z,duration:4});return true;};
  P.damage=function(p,u,n,magic=false,trueDmg=false,slot=null,fixed=false){if(!u?.alive||!p||n<=0)return;const us=state(u),ps=state(p),fx=this.items160(p).fx,ufx=this.items160(u).fx,proc=!!this.itemProcDepth160,basic=this.basicItem160?.from===p.id&&this.basicItem160.primary===u.id&&slot!==3&&!proc,both=hero(p)&&hero(u),spell=slot!==null&&slot!==3&&!proc;
@@ -2864,8 +2984,8 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
   if(ufx.celestial&&both&&!proc&&ready(this,u,'celestial',20))buff(this,u,'celestial',3);if(!trueDmg&&active(this,u,'celestial'))n*=.75;if(active(this,u,'dream')){n=Math.max(0,n-(us.buff.dream.n||0));us.buff.dream.n=0;}
   if(hero(u)&&u.hp-n*(trueDmg?1:100/(100+this.equipmentResist160(p,u,magic)))<u.maxHp*.3){
    if(ufx.protoplasm&&ready(this,u,'protoplasm',90)){buff(this,u,'protoplasm',5,{heal:(200+200*(u.level-1)/17+2.5*u.armor+2.5*u.mr)/5});this.stats(u);}
-   if(ufx.sterak&&ready(this,u,'lifeline',90))this.itemShield160(u,u,bonusHP(this,u)*.45,4.5);if(ufx.shieldbow&&ready(this,u,'lifeline',90))this.itemShield160(u,u,400+300*(u.level-1)/17,3);
-   if(ufx.archangel===2&&ready(this,u,'lifeline',90))this.itemShield160(u,u,200+.2*u.mp,3);if(ufx.maw&&magic&&ready(this,u,'lifeline',90)){this.itemShield160(u,u,ufx.maw===2?200+1.5*bonusAD(this,u):150+.6*bonusAD(this,u),3,true);if(ufx.maw===2)buff(this,u,'maw',8);}
+   if(ufx.sterak&&ready(this,u,'lifeline',90))this.itemShield160(u,u,bonusHP(this,u)*.45,4.5,false,'sterak');if(ufx.shieldbow&&ready(this,u,'lifeline',90))this.itemShield160(u,u,400+300*(u.level-1)/17,3,false,'shieldbow');
+   if(ufx.archangel===2&&ready(this,u,'lifeline',90))this.itemShield160(u,u,200+.2*u.mp,3,false,'archangel');if(ufx.maw&&magic&&ready(this,u,'lifeline',90)){this.itemShield160(u,u,ufx.maw===2?200+1.5*bonusAD(this,u):150+.6*bonusAD(this,u),3,true,'maw');if(ufx.maw===2)buff(this,u,'maw',8);}
   }
   if(!trueDmg&&magic&&us.magicShield?.end>this.t){const factor=100/(100+this.equipmentResist160(p,u,true)),absorb=Math.min(n*factor,us.magicShield.n);us.magicShield.n-=absorb;this.trainingShield176?.(p,u,absorb);n=Math.max(0,n-absorb/factor);}
   if(ufx.deathsdance&&!proc&&both&&!trueDmg){const share=this.baseRange149k(u)>9?.1:.3;this.itemBurn160(p,u,'debt',3,n*share/3*100/(100+this.equipmentResist160(p,u,magic)));n*=1-share;}
@@ -2875,23 +2995,23 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
   if(!landed)return out;
   if(!proc&&hero(p)){
    if(fx.grievous&&(fx.grievous==='magic'?magic:!magic&&!trueDmg))us.grievous=this.t+3;
-   if(fx.cleaver&&!magic&&!trueDmg){us.cleaveStacks=us.cleaveEnd>this.t?Math.min(5,(us.cleaveStacks||0)+1):1;us.cleaveEnd=this.t+6;buff(this,p,'flatMove',2,{n:1.1});}
+   if(fx.cleaver&&!magic&&!trueDmg){us.cleaveStacks=us.cleaveEnd>this.t?Math.min(5,(us.cleaveStacks||0)+1):1;us.cleaveEnd=this.t+6;buff(this,p,'flatMove',2,{n:1.1},itemForStatus(this,p,'cleaver'));}
    if(fx.bloodletter&&magic){us.bloodStacks=us.bloodEnd>this.t?Math.min(6,(us.bloodStacks||0)+1):1;us.bloodEnd=this.t+6;}
    if(fx.serpent&&u.shield>0){const rate=this.baseRange149k(p)>9?.35:.5;if(!(us.serpentEnd>this.t))u.shield*=1-rate;us.serpentEnd=this.t+3;us.serpentRate=rate;}
    if(fx.manaflow)this.itemMana160(p,hero(u));if(fx.helia&&both)ps.helia=Math.min(200,(ps.helia||0)+actual*.3);
    if(stat(p,'omni')>0)this.heal(p,actual*stat(p,'omni'),p,'lifesteal');if(basic&&stat(p,'lifesteal')>0)this.heal(p,actual*stat(p,'lifesteal'),p,'lifesteal');
    if(fx.support===1&&both)this.supportQuest160(p);if(fx.alternator&&both&&ready(this,p,'alternator',40))this.itemProc160(p,u,50,true);
-   if(fx.eclipse&&both){if(ps.eclipse?.target===u.id&&ps.eclipse.end>this.t&&ready(this,p,'eclipse',6)){this.itemProc160(p,u,u.maxHp*(this.baseRange149k(p)>9?.04:.06));this.itemShield160(p,p,160+.4*bonusAD(this,p),2);ps.eclipse=null;}else ps.eclipse={target:u.id,end:this.t+2};}
+   if(fx.eclipse&&both){if(ps.eclipse?.target===u.id&&ps.eclipse.end>this.t&&ready(this,p,'eclipse',6)){this.itemProc160(p,u,u.maxHp*(this.baseRange149k(p)>9?.04:.06));this.itemShield160(p,p,160+.4*bonusAD(this,p),2,false,'eclipse');ps.eclipse=null;}else ps.eclipse={target:u.id,end:this.t+2};}
    if(fx.horizon&&spell&&both&&dist(p,u)>=10){us.horizon={from:p.id,end:this.t+6};u.revealed=u.revealed||{};u.revealed[p.team]=this.t+6;}
-   if(fx.cosmic&&magic&&both)buff(this,p,'flatMove',4,{n:1.1});
+   if(fx.cosmic&&magic&&both)buff(this,p,'flatMove',4,{n:1.1},itemForStatus(this,p,'cosmic'));
    if(fx.stormsurge&&both){const key='surge'+u.id;if(!ps[key]||ps[key].end<this.t)ps[key]={n:0,end:this.t+2};ps[key].n+=actual;if(ps[key].n>=u.maxHp*.25&&ready(this,p,'stormsurge',30)){const pt={x:u.x,z:u.z},actor201=this.kaltsitUnwrap201?.(p)||p,victim201=this.kaltsitUnwrap201?.(u)||u;this.pending13.push({at:this.t+2,run:()=>{if(victim201.alive)this.itemProc160(actor201,victim201,125+.1*actor201.ap,true);else {if(!victim201.trainingDummy176)actor201.gold+=30;for(const v of this.enemies(actor201,6,pt,true))this.itemProc160(actor201,v,125+.1*actor201.ap,true);}}});}}
    if(spell&&!building(u))this.itemSpellHit160(p,u,slot,magic);
    if(basic){if(active(this,p,'fiend')&&this.basicItem160.naturalCrit)this.itemProc160(p,u,p.ad*.15,false,true);const c=this.basicItem160;if(!c.done.has(u.id)){c.done.add(u.id);this.itemOnhit160(p,u);}}
    for(const q of this.players)if(q.alive&&q!==p&&q.team===p.team&&has(q,3109)&&state(q).partner===p.id&&near(q,p,20)&&hero(u))this.heal(q,actual*.12,p);
    if(fx.collector&&u.alive&&!building(u)&&u.hp/u.maxHp<.05)this.itemProc160(p,u,u.hp+1,false,true);
   }
-  if(hero(u)){if(ufx.thorns&&basic){ps.grievous=this.t+3;this.itemProc160(u,p,(20+.1*u.armor)*ufx.thorns,true);}if(ufx.force&&magic){const n=active(this,u,'force')?us.buff.force.n:0;buff(this,u,'force',7,{n:Math.min(8,n+1)});}if((ufx.starterTank||ufx.regenCombat)&&hero(p))buff(this,u,'hurtRegen',ufx.regenCombat?10:8,{n:ufx.regenCombat?5:3});if(ufx.eternity)u.mp=Math.min(u.maxMp,u.mp+actual*.1);if(ufx.vow&&us.partner&&this.players.some(q=>q.id===us.partner&&q.alive)&&!proc){} }
-  if(us.imperial?.end>this.t&&us.imperial.from!==p.id&&p.team===this.players.find(q=>q.id===us.imperial.from)?.team){const owner=this.players.find(q=>q.id===us.imperial.from);us.imperial=null;this.itemProc160(owner,u,u.hp*.08,true);buff(this,p,'move',2,{rate:.25});buff(this,owner,'move',2,{rate:.25});}
+  if(hero(u)){if(ufx.thorns&&basic){ps.grievous=this.t+3;this.itemProc160(u,p,(20+.1*u.armor)*ufx.thorns,true);}if(ufx.force&&magic){const n=active(this,u,'force')?us.buff.force.n:0;buff(this,u,'force',7,{n:Math.min(8,n+1)});}if((ufx.starterTank||ufx.regenCombat)&&hero(p))buff(this,u,'hurtRegen',ufx.regenCombat?10:8,{n:ufx.regenCombat?5:3},itemForStatus(this,u,ufx.regenCombat?'regenCombat':'starterTank'));if(ufx.eternity)u.mp=Math.min(u.maxMp,u.mp+actual*.1);if(ufx.vow&&us.partner&&this.players.some(q=>q.id===us.partner&&q.alive)&&!proc){} }
+  if(us.imperial?.end>this.t&&us.imperial.from!==p.id&&p.team===this.players.find(q=>q.id===us.imperial.from)?.team){const owner=this.players.find(q=>q.id===us.imperial.from);us.imperial=null;this.itemProc160(owner,u,u.hp*.08,true);buff(this,p,'move',2,{rate:.25},itemForStatus(this,owner,'imperial'));buff(this,owner,'move',2,{rate:.25},itemForStatus(this,owner,'imperial'));}
   if(!u.alive&&beforeHP>0&&!us.rewardedDeath){us.rewardedDeath=true;this.itemKill160(p,u);}
   return out;
  };
@@ -2905,9 +3025,9 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
  P.itemSpellHit160=function(p,u,slot,magic){const fx=this.items160(p).fx,s=state(p);if(fx.liandry)this.itemBurn160(p,u,'liandry',3,Math.min(u.kind==='camp'||u.kind==='crab'?50:Infinity,u.maxHp*.02));if(fx.blackfire)this.itemBurn160(p,u,'blackfire',3,10+.04*p.ap);else if(fx.ashes)this.itemBurn160(p,u,'ashes',3,10+(u.team==='N'?20:0));const asclnHitF02=p.hero==='ascln'&&slot===1&&hero(u)&&u.team!==p.team;if(fx.rylai){this.itemSlow160(u,.3,1);if(!asclnHitF02)this.itemControl160(p,u);}if(fx.grudge&&!magic&&u.hp<u.maxHp*.5){this.itemSlow160(u,.3,1);if(!asclnHitF02)this.itemControl160(p,u);}if((u.stun>0||u.root23>0||u.slow>0)&&hero(u))this.itemControl160(p,u);if(fx.shojin){const n=active(this,p,'shojin')?s.buff.shojin.n:0;buff(this,p,'shojin',6,{n:Math.min(4,n+1)});}if(fx.breaker&&(hero(u)||u.boss23)&&ready(this,p,'breaker',3))this.itemProc160(p,u,30+1.5*stat(p,'lethality'),false,true);if(fx.manamune===2&&hero(u)&&ready(this,p,'manamune-'+u.id,.5))this.itemProc160(p,u,p.maxMp*.03);if(fx.luden&&ready(this,p,'luden',10)){const pool=[u,...this.enemies(p,8,u,true).filter(v=>v!==u&&!building(v))].slice(0,6);for(let i=0;i<6;i++)this.itemProc160(p,pool[i%pool.length],(60+.04*p.ap)*(i>=pool.length?.2:1),true);this.emit({type:'equipment160',kind:'chain',from:p.id,to:u.id,x:u.x,z:u.z});}if(fx.zazzak&&hero(u)&&ready(this,p,'zazzak',10))for(const v of this.enemies(p,4,u,true))this.itemProc160(p,v,10+.2*p.ap+u.maxHp*.03,true);if(fx.malignance&&slot===2&&hero(u)&&ready(this,p,'malignance-'+u.id,3)){this.fields160||(this.fields160=[]);this.fields160.push({kind:'malignance',from:p.id,x:u.x,z:u.z,r:4,end:this.t+3,next:this.t});}};
  P.itemOnhit160=function(p,u,repeat=false){if(!u?.alive)return;const {fx}=this.items160(p),s=state(p),ranged=this.baseRange149k(p)>9,monster=u.team==='N',ba=baseAD(this,p),bonus=bonusAD(this,p),lev=(p.level-1)/17;
   if(fx.onhitFlat)this.itemProc160(p,u,fx.onhitFlat);if(fx.nashor)this.itemProc160(p,u,15+.15*p.ap,true);if(fx.wits)this.itemProc160(p,u,40+40*lev,true);if(fx.guinsoo)this.itemProc160(p,u,30,true);if(fx.terminus)this.itemProc160(p,u,30,true);if(active(this,p,'ardent'))this.itemProc160(p,u,20,true);if(fx.quiver&&(monster||u.kind==='minion'))this.itemProc160(p,u,20);if((fx.starterTank||fx.doranRing)&&u.kind==='minion')this.itemProc160(p,u,5);if(fx.bork&&!building(u))this.itemProc160(p,u,Math.min(monster?100:Infinity,u.hp*(ranged?.05:.08)));if(fx.manamune===2&&hero(u))this.itemProc160(p,u,p.maxMp*.012);
-  if(repeat)return;s.shots++;s.energy=Math.min(100,(s.energy||0)+10);if(fx.cull)this.heal(p,3,p,'itemRegen');if(fx.essence)p.mp=Math.min(p.maxMp,p.mp+15+.1*p.ad);if(fx.phantom)buff(this,p,'move',3,{rate:.08});if(fx.yuntal){if(hero(u)&&ready(this,p,'yuntal',30))buff(this,p,'yuntal',6);s.cd.yuntal=Math.max(this.t,(s.cd.yuntal||0)-(this.critContext1517?.critical?2:1));}if(fx.guinsoo){const n=active(this,p,'guinsoo')?s.buff.guinsoo.n:0;buff(this,p,'guinsoo',3,{n:Math.min(4,n+1)});if(n>=4&&s.shots%3===0)this.itemOnhit160(p,u,true);}if(fx.terminus){const n=active(this,p,'terminus')?s.buff.terminus.n:0;buff(this,p,'terminus',5,{n:Math.min(6,n+1)});}if(fx.navori){p.skillCd[0]*=.85;p.skillCd[1]*=.85;}
+  if(repeat)return;s.shots++;s.energy=Math.min(100,(s.energy||0)+10);if(fx.cull)this.heal(p,3,p,'itemRegen');if(fx.essence)p.mp=Math.min(p.maxMp,p.mp+15+.1*p.ad);if(fx.phantom)buff(this,p,'move',3,{rate:.08},itemForStatus(this,p,'phantom'));if(fx.yuntal){if(hero(u)&&ready(this,p,'yuntal',30))buff(this,p,'yuntal',6);s.cd.yuntal=Math.max(this.t,(s.cd.yuntal||0)-(this.critContext1517?.critical?2:1));}if(fx.guinsoo){const n=active(this,p,'guinsoo')?s.buff.guinsoo.n:0;buff(this,p,'guinsoo',3,{n:Math.min(4,n+1)});if(n>=4&&s.shots%3===0)this.itemOnhit160(p,u,true);}if(fx.terminus){const n=active(this,p,'terminus')?s.buff.terminus.n:0;buff(this,p,'terminus',5,{n:Math.min(6,n+1)});}if(fx.navori){p.skillCd[0]*=.85;p.skillCd[1]*=.85;}
   if(fx.kraken&&s.shots%3===0)this.itemProc160(p,u,(150+100*lev)*(1+.5*(1-u.hp/u.maxHp)));if(fx.bork&&hero(u)&&s.shots%3===0&&ready(this,p,'bork',15)){this.itemSlow160(u,.3,1);this.itemControl160(p,u);}if(fx.slingshot&&ready(this,p,'slingshot',40))this.itemProc160(p,u,40,true);
-  if(fx.spellblade&&s.spellbladeEnd>this.t&&ready(this,p,'spellblade',1.5)){s.spellbladeEnd=0;const k=fx.spellblade,n=k==='trinity'?ba*2:k==='lich'?ba*.75+p.ap*.4:k==='iceborn'?ba*1.5:k==='dusk'?ba+.1*p.ap:ba;this.itemProc160(p,u,n,['lich','dusk'].includes(k));if(k==='trinity')buff(this,p,'flatMove',2,{n:1.1});if(k==='dusk')this.itemOnhit160(p,u,true);if(k==='bloodsong')buff(this,u,'bloodsong',6);if(k==='iceborn'){this.fields160||(this.fields160=[]);this.fields160.push({kind:'iceborn',from:p.id,x:u.x,z:u.z,r:4,end:this.t+2,next:this.t});}}
+  if(fx.spellblade&&s.spellbladeEnd>this.t&&ready(this,p,'spellblade',1.5)){s.spellbladeEnd=0;const k=fx.spellblade,n=k==='trinity'?ba*2:k==='lich'?ba*.75+p.ap*.4:k==='iceborn'?ba*1.5:k==='dusk'?ba+.1*p.ap:ba;this.itemProc160(p,u,n,['lich','dusk'].includes(k));if(k==='trinity')buff(this,p,'flatMove',2,{n:1.1},itemForStatus(this,p,'spellblade','trinity'));if(k==='dusk')this.itemOnhit160(p,u,true);if(k==='bloodsong')buff(this,u,'bloodsong',6);if(k==='iceborn'){this.fields160||(this.fields160=[]);this.fields160.push({kind:'iceborn',from:p.id,x:u.x,z:u.z,r:4,end:this.t+2,next:this.t});}}
   if(fx.sundered&&hero(u)&&ready(this,p,'sundered-'+u.id,8)){this.itemProc160(p,u,p.ad*.5);this.heal(p,ba*1.2+(p.maxHp-p.hp)*.06,p);}
   if(fx.heartsteel&&hero(u)&&this.t-(s.targets['heartNear'+u.id]??this.t)>=3&&ready(this,p,'heart-'+u.id,30)){const n=70+p.maxHp*.06;this.itemProc160(p,u,n);s.heart+=n*.1;this.stats(p);}
   if(fx.hull&&s.shots%5===0)this.itemProc160(p,u,(ba*1.2+p.maxHp*.05)*(building(u)?2:1));
@@ -2915,13 +3035,13 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
   if(active(this,p,'titanic')){s.buff.titanic.end=0;this.itemProc160(p,u,p.maxHp*.06);}
   if(fx.hurricane&&ranged&&!building(u))for(const v of this.enemies(p,p.range+1).filter(v=>v!==u&&!building(v)).slice(0,2)){this.itemProc160(p,v,p.ad*.4);this.itemOnhit160(p,v,true);this.emit({type:'equipment160',kind:'bolt',from:p.id,to:v.id,x:v.x,z:v.z,ox:p.x,oz:p.z});}
   if(fx.statikk&&s.shots%3===0){for(const v of [u,...this.enemies(p,8,u,true).filter(v=>v!==u&&!building(v))].slice(0,5))this.itemProc160(p,v,60,true);this.emit({type:'equipment160',kind:'chain',from:p.id,to:u.id,x:u.x,z:u.z});}
-  if((fx.energized||fx.deadman)&&s.energy>=100){s.energy=0;this.itemProc160(p,u,fx.energized==='rfc'?40:100,['rfc','stormrazor'].includes(fx.energized));if(fx.energized==='voltaic')this.itemSlow160(u,.99,.5);if(fx.deadman)this.itemSlow160(u,.5,1);if(fx.energized==='stormrazor')buff(this,p,'move',1.5,{rate:.45});}
+  if((fx.energized||fx.deadman)&&s.energy>=100){s.energy=0;this.itemProc160(p,u,fx.energized==='rfc'?40:100,['rfc','stormrazor'].includes(fx.energized));if(fx.energized==='voltaic')this.itemSlow160(u,.99,.5);if(fx.deadman)this.itemSlow160(u,.5,1);if(fx.energized==='stormrazor')buff(this,p,'move',1.5,{rate:.45},itemForStatus(this,p,'energized','stormrazor'));}
   if(active(this,p,'dream')&&s.buff.dream.attack){this.itemProc160(p,u,s.buff.dream.attack,true);s.buff.dream.attack=0;}
   if(fx.breaker&&s.breakerEnd>this.t&&(building(u)||u.boss23)){s.breakerEnd=0;this.itemBurn160(p,u,'breaker',3,(300+25*stat(p,'lethality'))/3);}
   if(fx.jungle===1&&s.jungle>=20&&hero(u)&&ready(this,p,'jungleFire',10)){this.itemBurn160(p,u,'jungleFire',3,u.maxHp*.01);this.itemSlow160(u,.3,1);}
  };
  P.supportQuest160=function(p){const s=state(p);if(s.quest>=1000||s.tributes<=0)return;const ally=this.friends(p,16).filter(q=>q!==p).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(!ally)return;s.tributes--;s.quest+=20;p.gold+=20;ally.gold+=20;for(const n of [500,1000])if(s.quest>=n){const id=n===500?3865:3866,to=n===500?3866:3867;if(has(p,id))p.items[p.items.indexOf('arena_'+id)]='arena_'+to;}this.stats(p);};
- P.itemKill160=function(p,u){const owner=(u.kind==='hero'?this.creditedHero170(p,u):this.costOwner149g?.(p))||p;if(!hero(owner)||u.noBounty149f||u.chess23)return;const s=state(owner),fx=this.items160(owner).fx;if(u.kind==='minion'){if(fx.cull&&s.cull<100){s.cull++;owner.gold++;if(s.cull===100)owner.gold+=350;}if(fx.support===1)this.supportQuest160(owner);}if(['minion','camp','crab'].includes(u.kind)&&fx.verdant)s.verdant=(s.verdant||0)+1;if(u.team==='N'&&fx.jungle){s.jungle++;this.heal(owner,owner.maxHp*.08,owner);if(fx.jungle===2&&s.jungle>=20)buff(this,owner,'move',3,{rate:.2});s.cd.jungleFire=0;}
+ P.itemKill160=function(p,u){const owner=(u.kind==='hero'?this.creditedHero170(p,u):this.costOwner149g?.(p))||p;if(!hero(owner)||u.noBounty149f||u.chess23)return;const s=state(owner),fx=this.items160(owner).fx;if(u.kind==='minion'){if(fx.cull&&s.cull<100){s.cull++;owner.gold++;if(s.cull===100)owner.gold+=350;}if(fx.support===1)this.supportQuest160(owner);}if(['minion','camp','crab'].includes(u.kind)&&fx.verdant)s.verdant=(s.verdant||0)+1;if(u.team==='N'&&fx.jungle){s.jungle++;this.heal(owner,owner.maxHp*.08,owner);if(fx.jungle===2&&s.jungle>=20)buff(this,owner,'move',3,{rate:.2},itemForStatus(this,owner,'jungle',2));s.cd.jungleFire=0;}
   if(fx.radiance&&!this.itemProcDepth160)for(const q of this.enemies(owner,4,u,true))this.itemProc160(owner,q,20+owner.maxHp*.035,true);
   if(hero(u)){const participants=this.players.filter(q=>q.team===owner.team&&(q===owner||this.t-(u.deathCredit170?.damageBy?.[q.id]??u.damageBy?.[q.id]??-99)<10));for(const q of participants){const qs=state(q),qfx=this.items160(q).fx;qs.slain++;if(qfx.seal)qs.glory=Math.min(qfx.seal===2?25:10,qs.glory+(q===owner?(qfx.seal===2?4:2):(qfx.seal===2?2:1)));if(qfx.hunger)buff(this,q,'hunger',8);if(qfx.hubris)buff(this,q,'hubris',90);if(qfx.optics)buff(this,q,'optics',8);if(qfx.breaker)qs.breakerEnd=this.t+90;if(qfx.statikk)qs.shots=Math.ceil(qs.shots/3)*3+2;if(qfx.deathsdance){for(const[k,b]of this.burns160||[])if(b.u===q.id&&b.key==='debt')this.burns160.delete(k);this.heal(q,bonusAD(this,q)*.5,q);}if(qfx.cryptbloom&&ready(this,q,'cryptbloom',60))for(const ally of this.friends(q,14))this.heal(ally,50+q.ap*.5,q);if(qfx.axiom){const max=this.c.heroes[q.hero].skills[2]?.cd||60;q.skillCd[2]=Math.max(0,q.skillCd[2]-max*(.1+stat(q,'lethality')*.0015));}this.stats(q);}if(fx.collector)owner.gold+=25;const us=state(u),ufx=this.items160(u).fx;if(ufx.seal)us.glory=Math.max(0,us.glory-(ufx.seal===2?10:5));}
  };
@@ -2930,14 +3050,14 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
  P.summon=function(p,i,...args){const out=O.summon.call(this,p,i,...args);if(out&&this.items160(p).fx.summonHaste)p.sumCd[i]*=100/(100+this.items160(p).fx.summonHaste);return out;};
  P.itemActive160=function(p,slot,point=p,targetId){if(slot===6)return false;const s=state(p),id=slot===6?s.trinket||null:p.items?.[slot],it=this.c.items.find(i=>i.id===id),fx=it?.effects160,k=fx?.active;if(!k||(!p.alive&&k!=='redemption')||s.stasis>this.t||((p.stun||0)>0&&!['cleanse','mikael'].includes(k))||(s.cd[id]||0)>this.t)return false;const pt=validPoint(point)?point:p,allies=this.friends(p,20),target=this.players.find(q=>q.id===targetId&&q.team===p.team&&q.alive&&near(q,p,20))||allies.sort((a,b)=>dist(a,pt)-dist(b,pt))[0]||p,enemy=this.enemies(p,20,pt).filter(hero).sort((a,b)=>dist(a,pt)-dist(b,pt))[0];if(k==='refill'&&s.refill<=0)return false;if(k==='vow'&&target===p)return false;if(k==='gunblade'&&!enemy)return false;if(k.endsWith('Elixir')&&p.level<9)return false;if(k==='farWard'&&p.level<9)return false;
   s.cd[id]=this.t+(fx.cd||1);if(['ward','controlWard','supportWard','farWard'].includes(k)){const range=k==='farWard'?500:16,l=Math.min(range,dist(p,pt)),d=dist(p,pt)||1,q=this.nav.resolve(p.x+(pt.x-p.x)/d*l,p.z+(pt.z-p.z)/d*l);this.wards160||(this.wards160=[]);const own=this.wards160.filter(w=>w.owner===p.id&&w.kind===k&&!w.dead);if(own.length>=(k==='controlWard'?1:3))own[0].dead=true;this.wards160.push({id:'ward160-'+ ++this.seq,owner:p.id,team:p.team,x:q.x,z:q.z,hp:3,kind:k,end:this.t+(k==='controlWard'?120:k==='farWard'?60:90),r:k==='farWard'?9:12});}
-  else if(k==='sweep')buff(this,p,'sweep',10);else if(k==='potion'||k==='refill'){if(k==='refill')s.refill--;buff(this,p,'potion',k==='potion'?15:12,{heal:k==='potion'?8:100/12});}else if(k.endsWith('Elixir')){for(const x of ['ironElixir','artsElixir','wrathElixir'])delete s.buff[x];buff(this,p,k,180);}
-  else if(k==='stasis'){s.stasis=this.t+2.5;p.input={x:0,z:0};p.dest=null;p.target=null;p.attackUntil=0;this.cancelRecall(p,'凝滞');if(fx.breaks)p.items[slot]='arena_2421';}
-  else if(k==='rally')for(const q of this.friends(p,16))buff(this,q,'move',4,{rate:.3});else if(k==='actualize')buff(this,p,'actualize',8);
-  else if(k==='vow')s.partner=target.id;else if(k==='cleanse'||k==='mikael'){const q=k==='cleanse'?p:target;q.stun=0;q.root23=0;q.slow=0;delete q.slowPct23;delete q.air149y;delete q.charm23;if(k==='mikael')this.heal(q,100+150*(p.level-1)/17,p);if(num(id)===3139)buff(this,p,'move',3,{rate:.5});}
-  else if(k==='ghostblade')buff(this,p,'move',6,{rate:.2});else if(k==='randuin')for(const u of this.enemies(p,12))this.itemSlow160(u,.7,2);else if(k==='locket')for(const q of this.friends(p,14))this.itemShield160(p,q,290+70*(p.level-1)/17,2.5);
+  else if(k==='sweep')buff(this,p,'sweep',10,undefined,id);else if(k==='potion'||k==='refill'){if(k==='refill')s.refill--;buff(this,p,'potion',k==='potion'?15:12,{heal:k==='potion'?8:100/12},id);}else if(k.endsWith('Elixir')){for(const x of ['ironElixir','artsElixir','wrathElixir'])delete s.buff[x];buff(this,p,k,180,undefined,id);}
+  else if(k==='stasis'){s.stasisItem=id;s.stasis=this.t+2.5;p.input={x:0,z:0};p.dest=null;p.target=null;p.attackUntil=0;this.cancelRecall(p,'凝滞');if(fx.breaks)p.items[slot]='arena_2421';}
+  else if(k==='rally')for(const q of this.friends(p,16))buff(this,q,'move',4,{rate:.3},id);else if(k==='actualize')buff(this,p,'actualize',8,undefined,id);
+  else if(k==='vow')s.partner=target.id;else if(k==='cleanse'||k==='mikael'){const q=k==='cleanse'?p:target;q.stun=0;q.root23=0;q.slow=0;delete q.slowPct23;delete q.air149y;delete q.charm23;if(k==='mikael')this.heal(q,100+150*(p.level-1)/17,p);if(num(id)===3139)buff(this,p,'move',3,{rate:.5},id);}
+  else if(k==='ghostblade')buff(this,p,'move',6,{rate:.2},id);else if(k==='randuin')for(const u of this.enemies(p,12))this.itemSlow160(u,.7,2);else if(k==='locket')for(const q of this.friends(p,14))this.itemShield160(p,q,290+70*(p.level-1)/17,2.5,false,'locket');
   else if(k==='redemption'){const at={x:pt.x,z:pt.z};this.pending13.push({at:this.t+2.5,run:()=>{for(const q of this.players.filter(q=>q.alive&&near(q,at,8))){if(q.team===p.team)this.heal(q,150+200*(p.level-1)/17,p);else this.itemProc160(p,q,q.maxHp*.1,false,true);}this.emit({type:'equipment160',kind:'healArea',from:p.id,x:at.x,z:at.z,radius:8,equip212:true});}});}
   else if(k==='gunblade'){this.itemProc160(p,enemy,175+.3*p.ap,true);this.itemSlow160(enemy,.4,2);}else if(k==='rocket'){const from={x:p.x,z:p.z},to=JUNGLE6.dash(p,pt,this.nav,this.map.halfX);p.x=to.x;p.z=to.z;for(const u of this.enemies(p,12))if(lineDistance(u,from,to)<3)this.itemProc160(p,u,100+.1*p.ap,true);}
-  else if(k==='titanic'){buff(this,p,'titanic',8);p.cd=0;}else {let count=0;for(const u of this.enemies(p,7).filter(u=>!building(u))){const old=u.hp;this.itemProc160(p,u,p.ad*(k==='tiamat'?.6:k==='profane'&&u.hp/u.maxHp<.5?1.2:.8));if(k==='ravenous')this.heal(p,Math.max(0,old-u.hp)*.2,p);if(k==='stride'){this.itemSlow160(u,.35,3);if(hero(u))count++;}}if(k==='stride')buff(this,p,'move',3,{rate:count*.1});}
+  else if(k==='titanic'){buff(this,p,'titanic',8,undefined,id);p.cd=0;}else {let count=0;for(const u of this.enemies(p,7).filter(u=>!building(u))){const old=u.hp;this.itemProc160(p,u,p.ad*(k==='tiamat'?.6:k==='profane'&&u.hp/u.maxHp<.5?1.2:.8));if(k==='ravenous')this.heal(p,Math.max(0,old-u.hp)*.2,p);if(k==='stride'){this.itemSlow160(u,.35,3);if(hero(u))count++;}}if(k==='stride')buff(this,p,'move',3,{rate:count*.1},id);}
   if(fx.consume)p.items.splice(slot,1);this.stats(p);// Describe the resolved action, after command validation and application. The cursor
   // is not the impact of a missile, the end of a collision-limited dash, or a self cast.
   const recipient212=k==='gunblade'?enemy:['vow','mikael'].includes(k)?target:null;
@@ -2965,7 +3085,7 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
    if(s.stasis<=this.t||!s.stasis){let healing=(stat(p,'hpRegen')*p.maxHp*.001)+(active(this,p,'potion')?s.buff.potion.heal:0)+(active(this,p,'hurtRegen')?s.buff.hurtRegen.n:0)+(active(this,p,'protoplasm')?s.buff.protoplasm.heal:0);if(fx.warmog&&bonusHP(this,p)>=2000&&this.t-(p.lastHit??-99)>=8)healing+=p.maxHp*.05;if(healing>0)this.heal(p,healing*step,p,'itemRegen');p.mp=Math.min(p.maxMp,p.mp+step*(stat(p,'mpRegen')*2+(fx.doranRing?1:0)+(active(this,p,'artsElixir')?3:0)));}
    if(fx.circlet&&s.mana>=360){const q=this.friends(p,14).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(q)this.heal(q,bonusMP(this,p)*.008*step,p);}
    if(active(this,p,'actualize')){p.skillCd[0]=Math.max(0,p.skillCd[0]-step*.3);p.skillCd[1]=Math.max(0,p.skillCd[1]-step*.3);}
-   if((fx.kaenic||fx.jungle===3&&s.jungle>=20)&&this.t-(p.lastHit??-99)>=8&&ready(this,p,'passiveShield',8)){if(fx.kaenic)this.itemShield160(p,p,p.maxHp*.15,999,true);else this.itemShield160(p,p,180+180*(p.level-1)/17,999);}
+   if((fx.kaenic||fx.jungle===3&&s.jungle>=20)&&this.t-(p.lastHit??-99)>=8&&ready(this,p,'passiveShield',8)){if(fx.kaenic)this.itemShield160(p,p,p.maxHp*.15,999,true,'kaenic');else this.itemShield160(p,p,180+180*(p.level-1)/17,999,false,'jungle');}
    if(fx.blackfire)s.burning=new Set([...(this.burns160?.values()||[])].filter(b=>b.p===p.id&&b.key==='blackfire'&&b.end>=this.t).map(b=>b.u)).size;
    if(ready(this,p,'itemPulse',1)){
     if(fx.immolate||active(this,p,'zeke'))for(const u of this.enemies(p,5,p,true).filter(u=>!building(u))){if(fx.immolate)this.itemProc160(p,u,(15+bonusHP(this,p)*.0175)*fx.immolate*(u.team==='N'?2:1)*(has(p,3068)?1+Math.min(.6,Math.max(0,this.t-(s.combatStart||this.t))*.1):1),true);if(active(this,p,'zeke')){this.itemProc160(p,u,30,true);this.itemSlow160(u,.3,1.1);}}
@@ -2981,7 +3101,9 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
  };
  P.tick=function(dt=.05){const out=O.tick.call(this,dt);if(!this.result&&this.c.shop160)this.itemUpdate160(dt);return out;};
  P.visionSources=function(team){const out=O.visionSources.call(this,team);for(const w of this.wards160||[])if(w.team===team&&!w.dead&&w.end>this.t)out.push({x:w.x,z:w.z,r:w.r,detectR:w.kind==='controlWard'?w.r:0});for(const p of this.players)if(p.team===team&&p.alive){const fx=this.items160(p).fx;if(active(this,p,'sweep')||fx.umbral)out.push({x:p.x,z:p.z,r:15,detectR:active(this,p,'sweep')?15:8});}return out;};
- P.snapshot=function(team){const out=O.snapshot.call(this,team);for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(!p)continue;const s=state(p);row.ap=p.ap||0;row.equipment160={cooldowns:Object.fromEntries([...p.items,s.trinket||null].map(id=>[id,Math.max(0,(s.cd[id]||0)-this.t)])),trinket:s.trinket||null,mana:s.mana,quest:s.quest,glory:s.glory,refill:s.refill,jungle:s.jungle,magicShield:s.magicShield?.end>this.t?s.magicShield.n:0,stasis:Math.max(0,(s.stasis||0)-this.t)};}out.wards160=(this.wards160||[]).filter(w=>this.itemWardVisible160(team,w)).map(w=>({...w}));
+ P.snapshot=function(team){const out=O.snapshot.call(this,team);for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(!p)continue;const s=state(p);
+  if(p.alive&&(!team||p.team===team))row.statusBuffs=friendlyStatuses(this,p,s);
+  row.ap=p.ap||0;row.equipment160={cooldowns:Object.fromEntries([...p.items,s.trinket||null].map(id=>[id,Math.max(0,(s.cd[id]||0)-this.t)])),trinket:s.trinket||null,mana:s.mana,quest:s.quest,glory:s.glory,refill:s.refill,jungle:s.jungle,magicShield:s.magicShield?.end>this.t?s.magicShield.n:0,stasis:Math.max(0,(s.stasis||0)-this.t)};}out.wards160=(this.wards160||[]).filter(w=>this.itemWardVisible160(team,w)).map(w=>({...w}));
   if(team)out.events=out.events.filter(e=>{
     if(!e.equip212||!['redemption','healArea','ward','controlWard','farWard','supportWard'].includes(e.kind))return true;
     const source=this.players.find(u=>u.id===e.from);

@@ -5,7 +5,10 @@ let walkGrid, replayOffset=0;
 let previousDelta, deltaSequence=0;
 function ashHero(key,hero){
     // Eyja E resolves reach(6) at the core's 0.9 scale. Its legacy aoe is 4.5.
-    return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),aim:hero.skills.map(s=>({
+    return {id:key,name:hero.name,build:module.exports.AutoEquip171.plan({c:settings},{hero:key}),skills:hero.skills.map(s=>s.name),
+        // Project descriptions once, including the optional fourth slot, not on every snapshot.
+        skillDescriptions:hero.skills.map(s=>s.desc||'').concat(hero.extraSkill202?[hero.extraSkill202.desc||'']:[]),
+        aim:hero.skills.map(s=>({
         shape:s.shape||s.kind||'point',color:s.color,range:Number(s.range)||0,
         radius:s.kind==='eyje'?5.4:Number(s.radius)||0,angle:Number(s.angle)||0}))};
 }
@@ -693,7 +696,7 @@ function ashLocalUnit(u,units,side,now) {
         // The public lineup already contains the selected spells. Forward them only for the opening cards.
         summons:units==null && battle?.t===0 ? u.summons : undefined,
         id:u.id, team:u.team, name:u.name, hero:u.hero, kind:u.kind, ownerId:u.kind==="spawn234" || u.kind==="amber234"?u.ownerId:undefined, anim:u.anim, role:u.role, camp:u.camp,
-        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
+        x:u.x, z:u.z, hp:u.hp, maxHp:u.maxHp, shield:u.shield, spellFlags:u.spellFlags, face:u.face, speed:u.speed, range:u.range, alive:u.alive, inner:u.inner, protectedObjective:u.protectedObjective||undefined,
         equipment160:u.equipment160 && {magicShield:u.equipment160.magicShield},
         level:u.level, mp:u.mp, maxMp:u.maxMp, gold:u.gold, points:u.points, kills:u.kills,
         chess23:u.chess23, color167:u.color167, trainingDummy176:u.trainingDummy176, nearlSun167:u.nearlSun167,

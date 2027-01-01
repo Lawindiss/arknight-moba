@@ -40,7 +40,7 @@ namespace AshLan
                 case "heal": return "治疗";
                 case "ghost": return "疾跑";
                 case "barrier": return "屏障";
-                case "ignite": return "引燃";
+                case "ignite": return "点燃";
                 case "exhaust": return "虚弱";
                 default: return "不可用";
             }
@@ -78,7 +78,7 @@ namespace AshLan
                 notice = "";
                 return;
             }
-            if (!rulesDuel.HasLanes && (spell == "ignite" || spell == "exhaust") && rulesDuel.Enemy?.Alive != true)
+            if ((spell == "ignite" || !rulesDuel.HasLanes && spell == "exhaust") && rulesDuel.Enemy?.Alive != true)
             { notice = "视野内没有可攻击的敌人"; return; }
             DuelOrder(new BattleOrder { type = "summon", i = slot });
         }

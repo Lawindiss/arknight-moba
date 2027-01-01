@@ -56,6 +56,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             autumnParent=parent;
 #endif
+            spellParent=parent;
             pool=new BattleEffectPool(parent,"Skill effect",overlay:true);
             this.camera=camera;
             this.height=height;
@@ -146,6 +147,7 @@ namespace AshLan
         public void PrepareRenderer(Vector3 center)
         {
             if(snapshot!=null)return;
+            WarmSpells();
             var sample=new Burst {
                 style=new Style(),
                 cue=new Cue { hit=true, target=new Vector2(center.x,center.z) }
@@ -374,6 +376,7 @@ namespace AshLan
                 }
 #endif
             team=observer;
+            SyncSpells();
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             SyncInk124(pcItems117);
             Sync4(view);
@@ -1127,6 +1130,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
             contacts46.Clear();
 #endif
+            ClearSpells();
             router.Reset();
 #if UNITY_STANDALONE_WIN
 #if !UNITY_EDITOR
@@ -1180,6 +1184,7 @@ namespace AshLan
             ReleaseElement();
             Release4();
 #endif
+            DisposeSpells();
             pool.Dispose();
             foreach(var edge in boundaries)edge.Dispose();
             boundaries.Clear();

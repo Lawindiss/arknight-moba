@@ -37,8 +37,9 @@ namespace AshLan
             Vector3 Edge(int j)=>new Vector3(
                 (unchecked((short)Short257(clip.bytes,j))+unchecked((short)Short257(clip.bytes,j+4)))*side,
                 (unchecked((short)Short257(clip.bytes,j+2))+unchecked((short)Short257(clip.bytes,j+6)))*scale,0);
-            var pommel=feet+viewAngle*Edge(first);
-            tip=feet+viewAngle*Edge(first+8);
+            var rotation=a.root.transform.rotation;
+            var pommel=feet+rotation*Edge(first);
+            tip=feet+rotation*Edge(first+8);
             guard=Vector3.Lerp(pommel,tip,.625f);
             order=a.sortOrder;
             return true;

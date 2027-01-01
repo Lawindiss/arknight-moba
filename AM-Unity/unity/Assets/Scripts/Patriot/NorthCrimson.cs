@@ -10,6 +10,39 @@ namespace AshLan
             CWine=new Color32(167,0,21,255),CRed=new Color32(245,9,27,255),
             CScar=new Color32(255,38,48,255),CLight=new Color32(255,116,103,255),
             CIce=new Color32(255,225,188,255),CBrass=new Color32(240,137,52,255);
+        // An open, broken mantle behind the armor. The gap at the front leaves the
+        // gold charge markers exposed. No independent emitter can outlive a stance.
+        void DestructionMantle(Vector3 feet,float time,float charge)
+        {
+            var h=viewAngle*Vector3.right;
+            var v=viewAngle*Vector3.up;
+            float wave=.5f+.5f*Mathf.Sin(time*3.16f);
+            float energy=.78f+.19f*wave+.26f*charge;
+            float radius=3.10f+.10f*wave;
+            under.Stamp(18,feet,Vector3.right*10.7f,Vector3.forward*8.1f,NScale(CBlood,energy*.94f));
+            under.Stamp(18,feet+v*.44f,h*9.74f,v*4.1f,NScale(CRed,energy*.53f));
+            for(int k=-1;k<=1;k+=2)
+            {
+                float angle=k==1?-.88f:Mathf.PI-1.37f;
+                under.Arc(feet,radius,.88f,angle,2.25f,NScale(CBlood,energy*.82f),true,true);
+                under.Arc(feet,radius,.22f,angle,2.14f,NScale(CRed,energy),false,true);
+                under.Arc(feet,radius+.26f,.08f,angle+.18f,.83f,NScale(CScar,energy*.94f),false,true);
+                var shoulder=feet+h*k*(2.68f+.11f*wave)+v*1.65f;
+                under.Stamp(18,shoulder,h*5.3f,v*6.25f,NScale(CRed,energy*.85f));
+                for(int j=0;j<4;j++)
+                {
+                    float progress=Mathf.Repeat(time*(.49f+.092f*j)+j*.35f+.17f*k,1);
+                    float alpha=energy*Mathf.Sin(progress*Mathf.PI);
+                    float height=progress*(3.45f+.38f*j+charge*.46f);
+                    var s=feet+h*k*(2.82f+.21f*j-.52f*progress+.37f*Mathf.Sin(progress*5+j))+v*height;
+                    var d=v*(.66f+j*.16f)+h*k*(.23f+.15f*wave);
+                    under.Stamp(18,s,h*1.96f,v*2.58f,NScale(CScar,alpha*.7f));
+                    under.Strip(s-d*.78f,s+d,h,.205f,.01f,NScale(CRed,alpha*.89f),EdgeZero(CScar));
+                    under.Strip(s-d*.17f,s+d*.52f,h,.087f,0,NScale(CLight,alpha),NScale(CRed,.2f*alpha));
+                    if(j==2||j==3)above.Diamond(s+h*k*.27f,d*.19f,h*.071f,NScale(CScar,alpha));
+                }
+            }
+        }
         void NScreen(Vector3 d,out Vector3 axis,out Vector3 side)
         {
             Vector3 right=viewAngle*Vector3.right,up=viewAngle*Vector3.up;

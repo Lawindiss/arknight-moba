@@ -1193,7 +1193,7 @@ namespace AshLan
                     if(enemy==null)
                     {
                         aiming=null;
-                        cooldownTip=spell=="smite"?"请选择范围内的可见野怪":"范围内无有效目标";
+                        cooldownTip=spell=="smite"?"请选择范围内的可见野怪":spell=="ignite"?"范围内无可见敌方干员":"范围内无有效目标";
                         cooldownTipUntil=Time.unscaledTime+.9f;
                         return;
                     }

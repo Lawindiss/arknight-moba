@@ -26,7 +26,9 @@
  };
  const stop=p=>{p.target=null;p.autoAttackChase200=null;p.attackUntil=0;p.input={x:0,z:0};p.dest=p.path=p.pathGoal=null;};
  const cd=(p,i,r)=>[10-r*.75,11-r,34-r*5][i]*100/(100+(p.haste||0));
- const ratio=(m,s)=>s.channel==='throw'?Math.min(1,Math.max(0,(m.t-s.begin)/2)):0;
+ // Full damage keeps the original cadence. The last half second is aim time only.
+ const fullPower=2,throwLimit=2.5,guardCount=4;
+ const ratio=(m,s)=>s.channel==='throw'?Math.min(1,Math.max(0,(m.t-s.begin)/fullPower)):0;
  const paint=(m,p,name,d,duration)=>{
     const s=p.north;s.action=name;s.last=m.t;s.until=m.t+duration;s.aim=d;
     p.face=(Math.abs(d.z)>.001?d.z:d.x)>=0?1:-1;
@@ -73,8 +75,8 @@
     s.charges=Math.min(3,s.charges+2);s.orderEnd=m.t+10;s.reduction=.06+.01*r;
     for(const old of s.guards){old.alive=false;old.hp=0;}
     s.guards=[];
-    for(let i=0;i<3;i++){
-       const angle=(p.team==='A'?Math.PI*.25:Math.PI*1.25)+(i-1)*Math.PI*2/3;
+    for(let i=0;i<guardCount;i++){
+       const angle=(p.team==='A'?Math.PI*.25:Math.PI*1.25)+i*Math.PI*2/guardCount;
        const offset={x:Math.cos(angle),z:Math.sin(angle)};
        const pt=spawnPoint(m,p,offset);
        const hp=Math.round(p.maxHp*(.21+.025*r)+85+40*r);
@@ -113,7 +115,7 @@
     const home=spawnPoint(m,p,g.offset),enemies=m.enemies(g,6.8).filter(u=>valid(m,g,u)&&dist2(u,p)<=10)
       .sort((a,b)=>Number(b.kind==='hero')-Number(a.kind==='hero')||dist2(a,g)-dist2(b,g));
     const u=enemies[0],remain=dist2(home,g);
-    // Three separate faces of the guard line. Keep an even arc rather than
+    // Four separate faces of the guard line. Keep an even arc rather than
     // steering the whole squad to a single pixel on the engaged opponent.
     const flank=u&&at(u,g.offset,3.45),pivot=u&&dist2(g,p)<11&&dist2(flank,p)<10.8&&
        m.nav.walkClear24(flank.x,flank.z)&&m.nav.walkLine24(g,flank)?flank:null;
@@ -254,7 +256,7 @@
     }else{
        stop(p);s.fullCD=cd(p,i,r);s.r=r;s.begin=m.t;
        if(s.destroy){
-          s.channel='throw';p.skillCd[2]=0;paint(m,p,'hold',d,2);emit(m,p,'charge',d,{slot:2});
+          s.channel='throw';p.skillCd[2]=0;paint(m,p,'hold',d,throwLimit);emit(m,p,'charge',d,{slot:2});
        }else{
           s.channel='order';paint(m,p,'standard',d,.60);emit(m,p,'order',d,{slot:2});
        }
@@ -450,7 +452,7 @@
           }else{
             if(s.channel&&controlled(this,p))interrupt(this,p);
             if(s.channel==='order'&&this.t>=s.begin+.6-1e-6)command(this,p,s.r);
-            if(s.channel==='throw'&&this.t>=s.begin+2-1e-6)release(this,p,s.aim);
+            if(s.channel==='throw'&&this.t>=s.begin+throwLimit-1e-6)release(this,p,s.aim);
             if(s.dash)dash(this,p);
             if(s.stroke&&this.t>=s.stroke.at-1e-6){strike(this,p,s.stroke);s.stroke=null;}
           }
@@ -467,7 +469,7 @@
              row.shield=(row.shield||0)+s.plate;
              row.north={destroy:s.destroy,charges:s.charges,stacks:s.stacks,ready:s.ready,plate:s.plate,plateEnd:s.plateEnd,
                 guards:s.guards.filter(g=>g.alive).length,reduction:s.reduction,orderEnd:s.orderEnd,aura:s.aura,
-                channel:s.channel,begin:s.begin,action:s.until>this.t?s.action:'',last:s.last,until:s.until,dx:s.aim.x,dz:s.aim.z};
+                channel:s.channel,begin:s.begin,throwLimit,fullPower,action:s.until>this.t?s.action:'',last:s.last,until:s.until,dx:s.aim.x,dz:s.aim.z};
           }
           if(p?.northGuard){row.northGuard=true;row.guardEnd=p.guardEnd;row.guardAttack=p.guardAttack||0;row.guardX=p.guardDir?.x||0;row.guardZ=p.guardDir?.z||0;row.owner=p.owner;}
           if(p?.northFracture)row.northFracture=p.northFracture;

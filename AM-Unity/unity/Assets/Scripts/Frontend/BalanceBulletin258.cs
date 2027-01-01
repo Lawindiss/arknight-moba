@@ -18,7 +18,7 @@ namespace AshLan
             if(balanceFailed258)return false;
             try
             {
-                if(bulletin258==null)bulletin258=new BalanceReader258(BalanceArchive258.Payload);
+                if(bulletin258==null)bulletin258=new BalanceReader258(BalanceArchive258.Payload,summonerIds);
                 bulletin258.Reset();
                 balanceShown258=true;
                 GUI.FocusControl(null);
@@ -108,8 +108,10 @@ namespace AshLan
             const int Visible=5;
             JToken Version=>editions[edition];
             JArray Cards=>(JArray)Version["cards"];
-            public BalanceReader258(string json)
+            readonly string[] spellKeys;
+            public BalanceReader258(string json,string[] spells)
             {
+                spellKeys=spells;
                 editions=JArray.Parse(json);
                 if(editions.Count==0 || editions[0].Value<string>("version")!=BalanceArchive258.Version ||
                    editions.Any(x=>!(x["cards"] is JArray a)||a.Count==0))throw new FormatException("Empty archive");
@@ -292,6 +294,11 @@ namespace AshLan
                     }
                     string a=(string)row["before"],b=(string)row["after"],delta=(string)row["delta"];
                     string icon=(string)row["icon"];
+                    if(icon==null && (string)card["scope"]=="携带技能")
+                    {
+                        int spell=System.Array.IndexOf(SupportNames,key);
+                        if(spell>=0 && spell<spellKeys.Length)icon="FrontEnd/"+spellKeys[spell];
+                    }
                     float keyWidth=icon!=null?77:Mathf.Clamp(26+key.Length*14,55,96);
                     float space=242-keyWidth;
                     float extra=string.IsNullOrEmpty(delta)?0:22;

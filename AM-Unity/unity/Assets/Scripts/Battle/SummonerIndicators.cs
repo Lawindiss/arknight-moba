@@ -34,7 +34,7 @@ namespace AshLan
 #else
                 case "flash":return "闪现    最远 9    选择落点";
 #endif
-                case "ignite":return "点燃    射程 12.6    对单个敌人造成伤害";
+                case "ignite":return "点燃    射程 12.6    仅限可见敌方干员";
                 case "exhaust":return "虚弱    射程 12.6    减速 4 秒";
                 case "smite":return "惩戒    射程 10.8    仅限可见野怪";
                 case "heal":return "治疗    半径 12.6    治疗自己和友方干员";
@@ -43,6 +43,9 @@ namespace AshLan
                 default:return "";
             }
         }
+
+        // All pointer, touch and smart-cast paths must agree with the match.
+        static bool IgniteTarget(Unit unit)=>unit.kind=="hero" && unit.team!="N";
 
         // Both the preview and the confirmed order use this selection. Smite
         // rejects an explicit invalid target rather than hitting a nearby camp.
@@ -61,6 +64,7 @@ namespace AshLan
                 if(smite && (u.team!="N" || u.kind!="camp" && u.kind!="crab" ||
                     pointed!=null && pointed.id!=u.id))continue;
                 if(HeroesOnly && u.kind!="hero")continue;
+                if(spell=="ignite" && !IgniteTarget(u))continue;
                 float distance=(SkillPosition(u)-cursor).sqrMagnitude;
                 if(distance>=nearest)continue;
                 best=u;nearest=distance;
@@ -83,7 +87,7 @@ namespace AshLan
             if(spell=="heal")return $"治疗    半径 12.6    范围内 {hits} 人";
             if(spell=="ghost" || spell=="barrier")return SummonerHelp(spell);
             string label=spell=="smite"?"惩戒":spell=="ignite"?"点燃":"虚弱";
-            string status=target==null?(spell=="smite"?"请选择范围内的野怪":"范围内无有效目标"):
+            string status=target==null?(spell=="smite"?"请选择范围内的野怪":spell=="ignite"?"范围内无可见敌方干员":"范围内无有效目标"):
                 target.kind=="hero"?"已锁定干员":target.team=="N"?"已锁定野怪":"已锁定敌方单位";
             return $"{label}    射程 {SummonerArea(spell).reach:0.#}    {status}";
         }

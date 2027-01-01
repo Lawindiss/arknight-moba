@@ -13,14 +13,16 @@ namespace AshLan.Editor
             var texture = (TextureImporter)assetImporter;
             texture.textureType = TextureImporterType.Default;
             texture.npotScale = TextureImporterNPOTScale.None;
-            texture.wrapMode = TextureWrapMode.Clamp;
+            bool summoner = assetPath.StartsWith("Assets/Resources/SkillFX/Summoner/", StringComparison.Ordinal);
+            bool flow = summoner && assetPath.EndsWith("/Flow.png", StringComparison.Ordinal);
+            texture.wrapMode = flow ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             texture.filterMode = FilterMode.Bilinear;
             texture.mipmapEnabled = false;
             bool trio = assetPath.StartsWith("Assets/Resources/SkillFX/Trio32/", StringComparison.Ordinal);
-            texture.sRGBTexture = trio;
+            texture.sRGBTexture = trio || (summoner && !flow);
             // Direct RGBA sheets. The other legacy banks pack coverage
             // beside RGB and intentionally ignore their PNG alpha channel.
-            bool focus = trio || assetPath.StartsWith("Assets/Resources/SkillFX/Focus15/", StringComparison.Ordinal)
+            bool focus = summoner || trio || assetPath.StartsWith("Assets/Resources/SkillFX/Focus15/", StringComparison.Ordinal)
                       || assetPath.StartsWith("Assets/Resources/SkillFX/Four17/", StringComparison.Ordinal)
                       || assetPath.StartsWith("Assets/Resources/SkillFX/Qiubai18/", StringComparison.Ordinal)
                       || assetPath.StartsWith("Assets/Resources/SkillFX/Native19/", StringComparison.Ordinal);
@@ -34,7 +36,7 @@ namespace AshLan.Editor
                 pc.overridden = true;
                 pc.name = "Standalone";
                 pc.maxTextureSize = 4096;
-                pc.format = trio || assetPath.StartsWith("Assets/Resources/SkillFX/Native19/", StringComparison.Ordinal)
+                pc.format = flow || trio || assetPath.StartsWith("Assets/Resources/SkillFX/Native19/", StringComparison.Ordinal)
                     ? TextureImporterFormat.RGBA32 : TextureImporterFormat.BC7;
                 pc.compressionQuality = 75;
                 texture.SetPlatformTextureSettings(pc);

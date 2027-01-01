@@ -21,8 +21,8 @@ namespace AshLan
     [Serializable] public partial class AudioBuffs { public TimedAudioBuff eyja0,eyja2,saria2,red,blue,ines1; }
     [Serializable] public sealed class StatusBuff
     {
-        public string key;
-        public float t;
+        public string key,item,sourceHero,spell;
+        public float t,duration;
         public int stacks,slot;
         public float value;
     }

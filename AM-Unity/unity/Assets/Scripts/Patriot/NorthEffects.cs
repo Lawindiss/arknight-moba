@@ -395,17 +395,18 @@ namespace AshLan
                     }
                 }
                 if(s==null)continue;
+                if(s.destroy)DestructionMantle(p,now,s.channel=="throw"?s.Power(now):0);
                 if(a.north!=null&&a.north.swingLight>0)NPrime(a.north.weaponPoint,a.north.swingLight,s.destroy,s.charges>0);
                 if(s.aura>now)MarchZone(p,s.aura-now,now);
                 if(s.plate>0)NBarrier(p,s.plateEnd-now,s.destroy);
-                if(s.channel=="throw")NSight(p,new Vector3(s.dx,0,s.dz),Mathf.Clamp01((now-s.begin)*.5f),u.team=="E",a.north);
+                if(s.channel=="throw")NSight(p,new Vector3(s.dx,0,s.dz),s.Power(now),u.team=="E",a.north);
                 if(s.channel=="order"){
                     float f=Mathf.Clamp01((now-s.begin)/.6f);
                     under.Arc(p,5.35f,.24f,0,PiN,NScale(InkN,.87f));
                     under.Arc(p,5.35f,.13f,0,PiN*f,PaleN);
-                    for(int i=0;i<3;i++)
+                    for(int i=0;i<4;i++)
                     {
-                        var d=RadialN((u.team=="A"?.25f:1.25f)*Mathf.PI+PiN*i/3);
+                        var d=RadialN((u.team=="A"?.25f:1.25f)*Mathf.PI+PiN*i/4);
                         NMark(p+d*5.35f,d,1.52f,1,HotN);
                     }
                 }

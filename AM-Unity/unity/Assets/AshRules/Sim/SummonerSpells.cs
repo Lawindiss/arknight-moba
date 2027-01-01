@@ -75,6 +75,11 @@ namespace AshRules
                     cooldown = 80;
                     break;
                 case "ignite":
+                    // Only the other seat is an operator, even with lanes or companions enabled.
+                    if (p.Distance > 12.6 || !p.Enemy.Alive || !SeesOpponent(p)) return false;
+                    Damage(p, 230, false, trueDamage: true);
+                    cooldown = 85;
+                    break;
                 case "exhaust":
                     const double reach = 12.6;
                     var target = lanes != null ? lanes.SummonTarget(p.Pawn, reach, x, z) : SummonCompanionTarget(p, reach, x, z);
@@ -82,12 +87,10 @@ namespace AshRules
                     if (target == null || target.Hero)
                     {
                         if (p.Distance > reach || !p.Enemy.Alive || !SeesOpponent(p)) return false;
-                        if (kind == "ignite") Damage(p, 230, false, trueDamage: true);
-                        else p.Enemy.SlowTime = 4;
+                        p.Enemy.SlowTime = 4;
                     }
-                    else if (kind == "ignite") DamageUnit(p, target, 230, trueDamage: true);
                     else target.Slow = 4;
-                    cooldown = kind == "ignite" ? 85 : 80;
+                    cooldown = 80;
                     break;
                 case "smite":
                     // Smite targeting is not offered in either training mode.

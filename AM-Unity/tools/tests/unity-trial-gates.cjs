@@ -14,8 +14,9 @@ const catalog = JSON.parse(game.ashCatalog(config));
 const bosses = ['theresis','duke234'];
 const normal = {hero:'ulpian', team:'A', map:'prts-duel149h', summons:['flash','ignite']};
 const battle = () => vm.runInContext('battle', game);
-assert.equal(Object.keys(config.heroes).length, 45);
-assert.equal(catalog.heroes.length, 42);
+assert.equal(Object.keys(config.heroes).length, 46);
+assert.equal(catalog.heroes.length, 43);
+assert(catalog.heroes.some(h => h.id==='patriot'), 'Patriot is available by default');
 assert.deepEqual(Object.keys(config.heroes).filter(id => !catalog.heroes.some(h => h.id===id)).sort(), ['amiya',...bosses].sort());
 for (const id of bosses) assert.equal(JSON.parse(game.ashUnlockedHero(id)).id, id);
 
@@ -83,4 +84,4 @@ for (const dukeTrial of [false,true]) for (const side of ['A','E']) {
         assert.equal(JSON.parse(game.ashStep(0)).dukeCompleted234,false);
     }
 }
-console.log('UNITY-MIG-01 R1/R3 PASS: 45 records, 42 default, 4 unlock/Draft combinations, 2 trials win+loss, stale+invalid denied.');
+console.log('UNITY-MIG-01 R1/R3 PASS: 46 records, 43 default, 4 unlock/Draft combinations, 2 trials win+loss, stale+invalid denied.');

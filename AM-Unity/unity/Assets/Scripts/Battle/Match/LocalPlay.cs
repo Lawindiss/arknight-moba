@@ -390,6 +390,9 @@ namespace AshLan
 
         void CloseLocal()
         {
+#if UNITY_EDITOR_WIN
+            StopTrainingBalance();
+#endif
             fistGesture=FistGesture.None;
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if(practiceUi27?.editing==true)releasePanelFocus=true;
@@ -631,6 +634,9 @@ namespace AshLan
             if(!foreground && battlefield!=null)cancelMovement=true;
 #endif
             if (deployment!=null) return;
+#if UNITY_EDITOR_WIN
+            PollTrainingBalance();
+#endif
 #if UNITY_STANDALONE_WIN
             if(selecting35)return;
 #endif

@@ -224,6 +224,9 @@ namespace AshLan
             }
             return view;
         });
+#if UNITY_EDITOR_WIN
+        internal TrainingBalance OpenTrainingBalance(string hero) => new TrainingBalance(this, hero, Call);
+#endif
         internal Task<bool> ScheduleOrder(string json) => owner.Submit(()=>Order(json));
 
         internal Task<bool> ScheduleRemoteOrder(string player,BattleOrder order,int sequence=0) =>

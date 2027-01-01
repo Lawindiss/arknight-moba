@@ -22,6 +22,7 @@ namespace AshLan
         void LoadHallPreferences()
         {
             LoadIdentity();
+            matchLayout=(MatchLayout)Mathf.Clamp(PlayerPrefs.GetInt(HallPref("matchLayout"),1),0,2);
             hallMotion=PlayerPrefs.GetInt(HallPref("motion"),1)!=0;
             soundMuted=PlayerPrefs.GetInt(HallPref("muted"),0)!=0;
             masterLevel=Mathf.Clamp01(PlayerPrefs.GetFloat(HallPref("level"),1));
@@ -119,6 +120,12 @@ namespace AshLan
 
             float step=Mathf.Clamp((body.height-72)/4,67,98);
             Rect Row(int i)=>new Rect(x,body.y+61+i*step,w,step);
+            if(settingsTab==SettingsTab.Display)
+            {
+                var picker=new Rect(body.xMax-pad-Mathf.Min(w-109,318),body.y+9,Mathf.Min(w-109,318),35);
+                if(picker.x-x>=177)SkyText(new Rect(picker.x-93,picker.y,86,picker.height),"对局界面",12,Body,RightText);
+                LayoutSelector(picker,picker.width>=218);
+            }
             switch(settingsTab)
             {
                 case SettingsTab.Match:

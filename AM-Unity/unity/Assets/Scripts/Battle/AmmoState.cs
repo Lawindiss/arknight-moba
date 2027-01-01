@@ -10,7 +10,7 @@ namespace AshLan
     }
     public partial class AudioBuffs
     {
-        public AmmoBuff typhon2,schwarz2,ceobe1,exusiai0,exusiai2;
+        public AmmoBuff typhon1,typhon2,schwarz2,ceobe1,exusiai0,exusiai2;
     }
     [System.Serializable] public struct WisdelAmmo
     {
@@ -73,7 +73,7 @@ namespace AshLan
                     // The original Ray snapshot has no max field. qPhase distinguishes it
                     // from an absent/default trio209 (also used by other operators).
                     var r=u.trio209;
-                    if(r!=null && !string.IsNullOrEmpty(r.qPhase))first=Stock("弹药",r.ammo,8);
+                    if(r!=null && !string.IsNullOrEmpty(r.qPhase))first=Stock("弹药",r.ammo,10);
                     break;
                 case "wisdel":
                     var w=u.ew195;
@@ -82,7 +82,9 @@ namespace AshLan
                     if(w.Ractive && w.Rammo!=w.reserveQuarters/4)return false;
                     first=Stock(w.Ractive?"R":"备弹",w.reserveQuarters/4,6,w.reserveQuarters%4*.25f);
                     break;
-                case "typhon":  if(u.buffs!=null)first=Active("R",u.buffs.typhon2);break;
+                case "typhon":
+                    if(u.buffs!=null)first=u.typhonShotsP0>0?Active("R",u.buffs.typhon2):Active("E",u.buffs.typhon1);
+                    break;
                 case "schwarz": if(u.buffs!=null)first=Active("R",u.buffs.schwarz2);break;
                 case "ceobe":   if(u.buffs!=null)first=Active("E",u.buffs.ceobe1);break;
                 case "exusiai":

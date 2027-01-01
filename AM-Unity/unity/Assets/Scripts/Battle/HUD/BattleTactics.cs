@@ -42,7 +42,7 @@ namespace AshLan
             float w = Mathf.Min(width-20, 940);
             var area = new Rect((width-w)/2, 44, w, height-54);
             float training = options.training ? 146 : 0;
-            float top = Mathf.Max(250, area.height-training);
+            float top = Mathf.Max(LargeLayout?365:327, area.height-training);
             var view = DeckScrollTrack(area, top+training, ref tacticsScroll, 8);
             bool scrolling=top+training>view.height+.1f;
             if(scrolling)
@@ -54,8 +54,9 @@ namespace AshLan
             float half = (view.width-10)/2;
             var operatorArea = new Rect(view.x,view.y,half,top);
             var teamArea = new Rect(view.x+half+10,view.y,half,top);
-            Glass(operatorArea,BattleBand,5);
-            Glass(teamArea,BattleBand,5);
+            DeployFill(operatorArea,LayoutPaper);
+            DeployFill(teamArea,LayoutPaper);
+            DeployFill(new Rect(teamArea.x,teamArea.y,teamArea.width,3),PanelCyan);
             DrawTacticalOperator(me,operatorArea);
             DrawReinforcements(teamArea);
             if (options.training) DrawTrainingTools(new Rect(view.x,view.y+top+10,view.width,training-10));
@@ -65,53 +66,46 @@ namespace AshLan
         void DrawTacticalOperator(Unit me, Rect panel)
         {
             var hero = ActiveOperator(me);
-            bool compact = panel.height < 302;
-            float banner = Mathf.Clamp(panel.height-(compact?161:224),72,166);
-            OperatorBanner(new Rect(panel.x, panel.y, panel.width, banner),hero,TeamName(options.team)+"   /   Lv."+me.level);
-            float x=panel.x+12, y=panel.y+banner+5, w=panel.width-24;
-            BattleLabel(new Rect(x,y,w,25),"技能升级",battleText,BattleWhite);
-            BattleLabel(new Rect(x+w-103,y,103,25),"可用技能点  "+me.points,battleKey,me.points>0?BattleGold:BattleDim);
+            float row=LargeLayout?49:40;
+            float banner=Mathf.Clamp(panel.height-4*row-110,54,155);
+            OperatorBanner(new Rect(panel.x,panel.y,panel.width,banner),hero,TeamName(options.team)+"   /   Lv."+me.level);
+            float x=panel.x+12,y=panel.y+banner+3,w=panel.width-24;
+            BattleLabel(new Rect(x,y,w,25),"技能升级",battleText,LayoutInk);
+            BattleLabel(new Rect(x+w-119,y,119,25),"可用技能点  "+me.points,battleKey,me.points>0?LayoutAccent:LayoutSub);
             string keys=OperatorKeys(me.hero);
-            int columns=compact?4:2;
-            float step=(w+6)/columns, row=compact?47:54;
-            for(int i=0;i<4;i++)
+            for(int slot=0;slot<4;slot++)
             {
-                var r=new Rect(x+(i%columns)*step,y+29+i/columns*row,step-6,row-6);
+                // Passive is shown first. Keep the original order indices on the wire.
+                int i=(slot+3)%4;
+                var r=new Rect(x,y+28+slot*row,w,row-3);
                 int required=NextRankLevel(me,i);
                 bool unlocked=required>0 && me.level>=required;
                 bool learn=unlocked && me.points>0;
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none) && learn)
                     Order(new BattleOrder{type="learn",i=i});
                 if(Event.current.type!=EventType.Repaint)continue;
-                bool hover=learn && !TouchInterface && r.Contains(Event.current.mousePosition);
-                Glass(r,hover?BattleHover:learn?CoolSelection:DockInk,4);
-                Glass(r,learn?DockMint:DockLine,4,1);
+                bool hover=learn && SkyOver(r);
+                DeployFill(r,LayoutTile);
+                DeployFill(new Rect(r.x,r.y,3,r.height),learn?PanelCyan:LayoutLine);
                 int rank=i==3?me.passiveLv:OperatorRank(me,i);
                 var icon=i==3?null:OperatorSkillIcon(hero,i);
-                float size=compact?25:32;
-                if(icon!=null)GUI.DrawTexture(new Rect(r.x+5,r.center.y-size/2,size,size),icon,ScaleMode.ScaleToFit);
-                string key=i==3?"被动":TouchInterface?(compact?"技能":"技能 ")+(i+1):keys[i]=='空'?"空格":keys[i].ToString();
-                string action=learn?(compact?"+":"+  ")+key:unlocked?key:RankHint(required);
+                float size=r.height-6;
+                var plate=new Rect(r.x+7,r.y+3,size,size);
+                DeployFill(plate,PanelNavy);
+                if(icon!=null)GUI.DrawTexture(plate,icon,ScaleMode.ScaleToFit);
+                else DrawMark(new Rect(plate.x+4,plate.y+4,size-8,size-8),Mark.Trial,PanelCyan);
+                string key=i==3?"被动":TouchInterface?"技能 "+(i+1):keys[i]=='空'?"空格":keys[i].ToString();
+                string name=i==3?"被动强化":hero?.skills?.Length>i?ProfileSkillName(hero.skills[i],i):key;
                 int max=i==2?3:5;
-                if(compact)
-                {
-                    var info=new Rect(icon==null?r.x+2:r.x+32,r.y+3,icon==null?r.width-4:r.width-34,22);
-                    BattleLabel(info,action,dockValue,learn?DockMint:BattleDim);
-                    for(int n=0;n<max;n++)
-                        Glass(new Rect(info.center.x-max*3.5f+1+n*7,r.yMax-12,5,4),n<rank?BattleGold:Line,1);
-                }
-                else
-                {
-                    string name=i==3?"被动强化":hero?.skills?.Length>i?ProfileSkillName(hero.skills[i],i):key;
-                    float start=r.x+(icon==null?9:43);
-                    BattleLabel(new Rect(start,r.y+3,r.xMax-start-8,21),name,dockName,unlocked?BattleWhite:BattleDim);
-                    for(int n=0;n<max;n++)
-                        Glass(new Rect(start+n*10,r.yMax-16,8,4),n<rank?BattleGold:Line,1);
-                    var info=new Rect(r.xMax-63,r.yMax-25,61,21);
-                    BattleLabel(info,action,dockBadge,learn?DockMint:BattleDim);
-                }
+                float start=plate.xMax+8;
+                var action=new Rect(r.xMax-80,r.y+3,77,r.height-6);
+                BattleLabel(new Rect(start,r.y+1,action.x-start-3,r.height-10),name,dockName,unlocked?LayoutInk:LayoutSub);
+                for(int n=0;n<max;n++)
+                    DeployFill(new Rect(start+n*13,r.yMax-8,10,4),n<rank?LayoutAccent:LayoutLine);
+                if(learn)SlopedFill(action,4,hover?PanelOrange:PanelTeal);
+                SkyText(action,learn?"+  "+key:unlocked?key:RankHint(required),12,learn?Color.white:LayoutSub);
             }
-            float foot=y+29+4/columns*row;
+            float foot=y+28+4*row;
             var extra=new Rect(x,foot,w,panel.yMax-foot-6);
             if(!DrawOperatorTactics(me,extra))
             {
@@ -126,7 +120,7 @@ namespace AshLan
                     extra.yMin=line.yMax+3;
                 }
                 BattleLabel(extra,status??(me.points>0?"选择高亮技能或被动进行升级。":"升级干员后可获得技能点。"),
-                    battleSmall,status==null?BattleDim:BattleGold);
+                    battleSmall,status==null?LayoutSub:LayoutAccent);
             }
         }
 
@@ -193,7 +187,7 @@ namespace AshLan
             var cost=localView.cost;
             if(cost==null)
             {
-                BattleLabel(panel,"本局未开启兵线购买",battleCenter,BattleDim);
+                BattleLabel(panel,"本局未开启兵线购买",battleCenter,LayoutSub);
                 return;
             }
             bool blue=options.team=="A";
@@ -203,8 +197,8 @@ namespace AshLan
             float row=Mathf.Clamp((panel.height-(compact?144:162))*.5f,52,88);
             float banner=compact?25:36;
             Glass(new Rect(x,y+6,3,16),BattleGold,1);
-            BattleLabel(new Rect(x+9,y,95,28),"购买兵线",battleText,BattleWhite);
-            BattleLabel(new Rect(x+w-178,y,92,28),"全队共享费用",dockBadge,BattleDim);
+            BattleLabel(new Rect(x+9,y,95,28),"购买兵线",battleText,LayoutInk);
+            BattleLabel(new Rect(x+w-178,y,92,28),"全队共享费用",dockBadge,LayoutSub);
             var funds=new Rect(x+w-82,y,82,28);
             Glass(funds,DockInk,4);
             BattleLabel(funds,state.pool+" 费",battleCenter,BattleGold);
@@ -259,7 +253,7 @@ namespace AshLan
             if(cost.aiEnabled159G!=null)
             {
                 bool current=blue?cost.aiEnabled159G.A:cost.aiEnabled159G.E;
-                if(TacticalToggle(new Rect(x,y,w,31),"允许本队 AI 使用共享费用",current))
+                if(TacticalToggle(new Rect(x,y,w,31),"允许本队 AI 使用共享费用",current,true))
                     Order(new BattleOrder{type="costAi159G",enabled=!current});
                 y+=34;
             }
@@ -280,15 +274,15 @@ namespace AshLan
             if(panel.yMax-y>=44)
             {
                 DeployFill(new Rect(x,y+3,w,1),Line);
-                BattleLabel(new Rect(x,y+6,w,panel.yMax-y-10),"费用随时间恢复，击杀敌人、摧毁防御塔也能获得。",battleSmall,BattleDim);
+                BattleLabel(new Rect(x,y+6,w,panel.yMax-y-10),"费用随时间恢复，击杀敌人、摧毁防御塔也能获得。",battleSmall,LayoutSub);
             }
         }
 
-        bool TacticalToggle(Rect r,string label,bool on)
+        bool TacticalToggle(Rect r,string label,bool on,bool themed=false)
         {
             bool pressed=GUI.Button(r,GUIContent.none,GUIStyle.none);
             if(Event.current.type!=EventType.Repaint)return pressed;
-            BattleLabel(new Rect(r.x,r.y,r.width-40,r.height),label,dockName,Color.white);
+            BattleLabel(new Rect(r.x,r.y,r.width-40,r.height),label,dockName,themed?LayoutInk:Color.white);
             var track=new Rect(r.xMax-34,r.center.y-8,32,16);
             Glass(track,on?DockMint:Line,8);
             Glass(new Rect(track.x+(on?18:2),track.y+2,12,12),on?Ink:Body,6);

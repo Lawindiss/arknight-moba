@@ -134,7 +134,8 @@ namespace AshLan
             GUI.DrawTexture(frame,ink35,ScaleMode.StretchToFill,false);GUI.color=tint;
             if(GUI.Button(full35?new Rect(0,0,1600,900):frame,GUIContent.none,GUIStyle.none)){full35=!full35;return;}
             if(full35)return;
-            DeployFill(new Rect(0,834,1600,66),new Color32(26,29,33,255));
+            DeployFill(new Rect(0,834,1600,66),PanelNavy);
+            DeployFill(new Rect(0,834,1600,3),DarkLayout?PanelCyan:LayoutLine);
             if(Key35(new Rect(22,845,140,44),"返回大厅",dark35,paper35,18,UiCue.Back)){ExitBattle();return;}
             if(Key35(new Rect(170,845,144,44),"详细战绩",dark35,paper35,18,UiCue.Select)){details35=true;return;}
             var label=status35??(report35.win?(trialResult29??"试炼通过"):"未通关 · 本局仅记录挑战等级");
@@ -146,7 +147,7 @@ namespace AshLan
                 if(Key35(new Rect(925+i*122,845,117,44),i==0?"横版  HD":i==1?"竖版  4:5":"横版  4K",
                     current?paper35:dark35,current?night35:paper35,17))Format35(i);
             }
-            if(Key35(new Rect(1318,842,260,50),writing35!=null?"保存中…":"保存战报   ↓",red35,paper35,22,UiCue.Confirm))
+            if(Key35(new Rect(1318,842,260,50),writing35!=null?"保存中…":"保存战报   ↓",PanelOrange,Color.white,22,UiCue.Confirm))
                 SaveReport35();
             GUI.enabled=enabled;
         }

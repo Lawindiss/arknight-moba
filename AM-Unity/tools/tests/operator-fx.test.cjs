@@ -111,17 +111,19 @@ for(const room of [false,true])test('Logos Q/E/R effects and ongoing channel sta
 
 test('Ray keeps the target selection and aiming phases when projecting ammunition',()=>{
     const {game,duel}=require('./windows-match-fixture.cjs');
-    const {learn,cast}=duel('ray');
+    const {learn,cast,m,p}=duel('ray');
     const state=()=>JSON.parse(game.ashStep(2)).units.find(u=>u.id==='local').trio209;
     learn(2);
     cast(2);
     const select=state();
-    assert.equal(select.ammo,8);
+    assert.equal(select.ammo,10);
     assert.equal(select.rPhase,'select');
     assert.ok(select.selectRemaining>0);
     cast(2);
+    assert.ok(Math.abs(p.trioState209.aim.end-m.t-.75)<1e-6);
     const aim=state();
+    assert.equal(aim.ammo,10);
     assert.equal(aim.rPhase,'aim');
     assert.equal(aim.targetId,'enemy');
-    assert.ok(aim.aimRemaining>0);
+    assert.ok(aim.aimRemaining>0 && aim.aimRemaining<=.75);
 });

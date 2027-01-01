@@ -376,7 +376,10 @@ namespace AshLan
                     var s=u.skadi210;
                     if(s.qRemaining>elapsed)Badge(Mark.Shield,at,6.8f,Glacier,.92f,s.qRemaining-elapsed,now);
                     if(s.channelRemaining>elapsed)
-                        Rescue(u,s.targetId,Glacier,(s.channelRemaining-elapsed)/2,now);
+                        Disk(Mark.Ring,new Vector2(s.landingX,s.landingZ),6.5f,
+                            u.team==team?Glacier:Amber,.98f,(s.channelRemaining-elapsed)/.55f,now);
+                    else if(s.tideRemaining>elapsed)
+                        Disk(Mark.Ring,at,3.2f,Glacier,.68f,Mathf.Clamp01((s.tideRemaining-elapsed)/8),now);
                     break;
                 case "qiubai" when op!=null:
                     if(op.activeR>elapsed)Disk(Mark.Ring,at,3,Glacier,.8f,(op.activeR-elapsed)/10,now);
@@ -572,7 +575,10 @@ namespace AshLan
                     if(cue.slot==3)Segment(Mark.Path,a,z,3.2f,Amber,strength,t,now);
                     break;
                 case "skadi" when cue.slot==1:
-                    Blade(a,cue.direction,6,110,Glacier,t,now,cue.evt.stage=="2");
+                    Blade(a,cue.direction,cue.evt.stage=="3"?7:6.5f,cue.evt.stage=="3"?80:120,Glacier,t,now,cue.evt.stage=="2");
+                    break;
+                case "skadi" when cue.slot==2 && cue.evt.action=="rEnd":
+                    Disk(Mark.Ring,z,6.5f,Glacier,strength,t,now);
                     break;
                 case "kaltsit" when cue.slot==1 && cue.evt.mode=="tap":
                     Blade(a,cue.direction,4.5f,120,Jade,t,now);

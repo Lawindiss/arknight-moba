@@ -116,6 +116,8 @@ namespace AshLan
         public float x, z, hp, maxHp, shield, face, speed, range;
         public float attackReachP0, rayMarkedReachP0;
         public int typhonShotsP0;
+        public bool typhonFar;
+        public float typhonRemaining;
         public ShieldEquipment equipment160;
         public float TotalShield => hp>0 ? Math.Max(0,shield)+Math.Max(0,equipment160?.magicShield ?? 0) : 0;
         // The authority resolves station prerequisites. Old frames omit the
@@ -172,8 +174,14 @@ namespace AshLan
         public float time,x,z,dx,dz;
         public bool area,located;
     }
+    [Serializable] public sealed class HunterField
+    {
+        public float x,z,end;
+        public bool mark;
+    }
     [Serializable] public partial class Snapshot
     {
+        public HunterField[] typhonFields;
         public BrushHit[] brushHits;
         public bool balanceP0,fieldHints2510;
         public Unit[] units,roster; public TrainingView training176; public CombatEvent[] events; public float time; public string winner;

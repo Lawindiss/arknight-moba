@@ -73,8 +73,8 @@ namespace AshLan
             if(now>=monitorRefresh)RefreshMonitor(now);
             float w=Mathf.Min(safe.width,920),h=Mathf.Min(safe.height,508);
             GUI.BeginGroup(new Rect(safe.center.x-w/2,safe.center.y-h/2,w,h));
-            DeployFill(new Rect(0,0,w,h),Paper);
-            DeployFill(new Rect(0,0,w,51),Ink);
+            DeployFill(new Rect(0,0,w,h),localView==null?Paper:LayoutCanvas);
+            DeployFill(new Rect(0,0,w,51),localView==null?Ink:PanelNavy);
             DeployFill(new Rect(12,12,4,27),Signal);
             GUI.Label(new Rect(24,0,148,51),"房主网络监控",depTitle);
             GUI.Label(new Rect(183,0,w-300,51),monitorSummary,depWhite);
@@ -82,6 +82,11 @@ namespace AshLan
             float width=w-24;
             Rect Cell(int j,float top,float height)=>new Rect(12+width*MonitorCols[j],top,
                 width*(MonitorCols[j+1]-MonitorCols[j]),height);
+            if(localView!=null)
+            {
+                DeployFill(new Rect(12,51,width,32),PanelNavy);
+                DeployFill(new Rect(0,h-56,w,56),PanelNavy);
+            }
             for(int j=0;j<8;j++)GUI.Label(Cell(j,52,31),MonitorHead[j],depTab);
             float row=(h-145)/9;
             for(int i=0;i<monitorCount;i++)
@@ -103,7 +108,7 @@ namespace AshLan
                     GUI.Label(Cell(j,y,row-2),monitorCells[i,j],j==7?emphasis:bad?monitorBad:depButton);
                 }
             }
-            if(monitorCount==0)GUI.Label(new Rect(12,90,width,h-160),"等待队友加入房间",depTab);
+            if(monitorCount==0)SkyText(new Rect(12,90,width,h-160),"等待队友加入房间",14,localView==null?Ivory:LayoutInk);
             DeployFill(new Rect(12,h-56,width,1),Muted);
             GUI.Label(new Rect(16,h-54,w-32,24),"时间单位 ms    ·    TCP 抖动为相邻两次往返差值    ·    更新峰值为客机最近一次采样中最长的战场画面更新间隔",depFine);
             GUI.Label(new Rect(16,h-30,w-32,23),"约每秒采样    ·    UDP 往返仅显示公网直连    ·    — 表示暂无数据    ·    蓝红色条对应阵营",depFine);

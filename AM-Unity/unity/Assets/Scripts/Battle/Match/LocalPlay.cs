@@ -900,12 +900,13 @@ namespace AshLan
         // Exusiai Q is catalogued as an ammo buff, but starts with a directed dash.
         static readonly AimShape SpringSelf125=new AimShape {shape="self"};
         static readonly AimShape SpringLine125=new AimShape {shape="line",range=18,radius=2.1f};
-        static readonly AimShape ExusiaiDashGuide=new AimShape {shape="line",range=5};
+        static readonly AimShape ExusiaiDashGuide=new AimShape {shape="line",range=5,mana=40};
         static readonly AimShape UlpianThrowGuide=new AimShape {shape="capsule",range=21.6f,radius=3.15f};
 
         static readonly AimShape Echo126=new AimShape { shape="line", range=16, radius=1.9f };
         static AimShape VisibleSkillGuide(ContentEntry hero,int index,Unit unit,string team)
         {
+            if(index==2 && hero?.id=="typhon" && unit?.typhonShotsP0>0)return SpringSelf125;
             if(index==0 && unit?.dioReach126==16 && hero?.id=="dionysus")return Echo126;
             if(hero?.id=="eyja" && index==2 && unit?.spring125!=null)
                 return unit.spring125.phase==2?SpringSelf125:SpringLine125;
@@ -1151,7 +1152,7 @@ namespace AshLan
                 if(index==1 && (me.hero=="bagpipe" || me.hero=="haruka"))
                     return Mathf.Max(stock.eDelay,Remaining(me.skillCd,index));
                 if(me.hero=="wisdel" && (index==1 && stock.eActive || index==2 && stock.rActive) ||
-                    me.hero=="schwarz" && index==2 && stock.rActive ||
+                    (me.hero=="schwarz" || me.hero=="exusiai") && index==2 && stock.rActive ||
                     me.hero=="ceobe" && index==1 && stock.eActive)return 0;
             }
             if(me.hero=="logos" && me.logos195?.Active(index)==true)return 0;

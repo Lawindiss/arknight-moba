@@ -9,6 +9,12 @@ namespace AshLan
         internal sealed partial class CrystalFinale
         {
             GUIStyle title,sub,skipHint;
+            bool sideCaption,largeCaption;
+            internal void CaptionStyle(bool sidebar,bool large)
+            {
+                sideCaption=sidebar;
+                largeCaption=large;
+            }
             float LabelIn=>Ease(Result-.05f,Result+.37f,time);
             float LabelOut=>1-Ease(End-.25f,End,time);
             float UnitSize=>Min(span,wide*.83f);
@@ -121,7 +127,7 @@ namespace AshLan
                 {
                     title=Type(font,RoundToInt(u*.096f),FontStyle.Bold);
                     sub=Type(font,RoundToInt(u*.024f),FontStyle.Bold);
-                    skipHint=Type(font,Clamp(RoundToInt(h*.017f),12,26),FontStyle.Normal);
+                    skipHint=Type(font,Clamp(RoundToInt(h*(largeCaption?.021f:.018f)),13,28),FontStyle.Normal);
                 }
                 try
                 {
@@ -137,7 +143,7 @@ namespace AshLan
                             var box=new Rect(x-u*.08f,y-u*.078f,u*.16f,u*.16f);
                             GUI.color=A(Color.black,.91f*k*fly);GUI.Label(box,letters[i],title);
                             box.y-=u*.005f;
-                            GUI.color=A(Hex(won?0xfff4dc:0xffece4),k*fly);GUI.Label(box,letters[i],title);
+                            GUI.color=A(Hex(won?(sideCaption?0xe4fbff:0xfff4dc):0xffece4),k*fly);GUI.Label(box,letters[i],title);
                         }
                         GUI.color=A(Hex(won?0xffd17e:0xff9183),k*Ease(.14f,.44f,dt));
                         GUI.Label(new Rect(0,h*.5f+.073f*u,w,.06f*u),
@@ -145,9 +151,15 @@ namespace AshLan
                     }
                     if(CanSkip)
                     {
-                        GUI.color=A(Color.white,.75f*Ease(Impact+.32f,Impact+.53f,time)*LabelOut);
-                        float boxWidth=skipHint.fontSize*12f;
-                        GUI.Label(new Rect(w-boxWidth-h*.017f,h*.9475f,boxWidth,h*.0525f),Application.isMobilePlatform?"点击跳过  »":"空格 / 点击跳过  »",skipHint);
+                        float opacity=Ease(Impact+.32f,Impact+.53f,time)*LabelOut;
+                        float bw=skipHint.fontSize*12f;
+                        var strip=new Rect(w-bw-h*.024f,h*.925f,bw,h*.055f);
+                        GUI.color=A(Hex(0x0f2230),.84f*opacity);
+                        GUI.DrawTexture(strip,Texture2D.whiteTexture);
+                        GUI.color=A(Hex(sideCaption?0x00c4e8:0xf5ac45),opacity);
+                        GUI.DrawTexture(new Rect(strip.x,strip.y,Max(2,h*.003f),strip.height),Texture2D.whiteTexture);
+                        GUI.color=A(Color.white,opacity);
+                        GUI.Label(strip,Application.isMobilePlatform?"点击跳过  »":"空格 / 点击跳过  »",skipHint);
                     }
                 }
                 finally {GUI.color=old;GUI.contentColor=oldText;}

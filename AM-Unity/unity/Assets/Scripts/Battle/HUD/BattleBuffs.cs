@@ -256,8 +256,6 @@ namespace AshLan
                 if(slot==1)return text.Replace("100/140/180/220/260","110/150/190/230/270").Replace("22/21/20/19/18秒","20/19/18/17/16秒");
             }
             if(!standard)return text;
-            if(hero.id=="typhon" && slot==2)
-                return text.Replace("每发主目标至少眩晕0.4秒","重弹按强化普攻结算。主目标基础眩晕0.4秒，受韧性影响，建筑免控");
             if(hero.id=="silence2" && slot==0)
                 return text.Replace("需要普攻指令，空A不恢复、移动时不普攻。","站定自动治疗受伤友方干员（含自身），普攻可指定目标，移动时暂停。");
             if(hero.id=="viviana")

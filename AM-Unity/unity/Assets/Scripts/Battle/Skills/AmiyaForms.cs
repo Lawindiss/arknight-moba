@@ -75,7 +75,7 @@ namespace AshLan
                 s.shiftCd > 0 ? $"冷却  {s.shiftCd:0.0} 秒" :
                 s.fatigue > 0 ? "疲劳中" : me.mp < 30 ? "法力不足" : null;
             BattleLabel(new Rect(area.x,area.y,area.width,area.height-37),
-                FormNames[s.Index]+"    "+(hint??"切换消耗 30 法力，三形态共享冷却"),battleSmall,BattleWhite);
+                FormNames[s.Index]+"    "+(hint??"切换消耗 30 法力，三形态共享冷却"),battleSmall,LayoutInk);
             bool enabled=GUI.enabled;
             float step=(area.width+5)/FormKeys.Length;
             for (int i = 0; i < FormKeys.Length; i++)

@@ -5,8 +5,15 @@ namespace AshLan
 {
     public sealed partial class LanClient
     {
-        GUIStyle hexTitle,hexCopy,hexSmall,hexName,hexCode,hexCenter,hexWhite,hexIndex;
-        static readonly Color HexPaper=new Color32(231,235,236,255);
+        GUIStyle hexSection,hexTitle,hexCopy,hexSmall,hexName,hexCode,hexCenter,hexWhite,hexIndex;
+        bool HexAction(Rect box,string caption,bool available=true)
+        {
+            bool enabled=GUI.enabled;
+            GUI.enabled=enabled && available;
+            bool clicked=LayoutAction(box,caption,available);
+            GUI.enabled=enabled;
+            return clicked;
+        }
         static readonly Color HexSignal=new Color32(255,206,55,255);
         static readonly string[] HexSteps={"开局","3 分","6 分","9 分","12 分","15 分"};
         static readonly string[] HexDigits={"1","2","3","4","5","6"};
@@ -17,6 +24,7 @@ namespace AshLan
         {
             if(hexTitle!=null)return;
             DeploymentStyles();InitPrts();
+            hexSection=DeployStyle(12,Color.white,true);
             hexTitle=DeployStyle(19,Color.white,true);
             hexCopy=DeployStyle(12,PrtsGrey);
             hexCopy.alignment=TextAnchor.UpperLeft;
@@ -100,22 +108,22 @@ namespace AshLan
         {
             var c=HexCatalog254.Get(h.cards[i]);
             if(c==null)return;
-            DeployFill(r,Color.white);
+            DeployFill(r,LayoutPaper);
             DeployFill(new Rect(r.x,r.y,r.width,4),HexCatalog254.Hue(c));
             HexArt(Mathf.Round(r.center.x-84),r.y+12,c);
             GUI.Label(new Rect(r.x+9,r.y+237,r.width-18,73),c.description,hexCopy);
-            if(PrtsButton(new Rect(r.x+9,r.yMax-40,50,31),"详情"))ToggleHex(true,c.id);
-            if(PrtsButton(new Rect(r.x+62,r.yMax-40,r.width-71,31),HexRecovering?"重连中":HexPending(h)?"正在确认":HexConfirm[i],!HexRecovering))
+            if(LayoutAction(new Rect(r.x+9,r.yMax-40,50,31),"详情"))ToggleHex(true,c.id);
+            if(HexAction(new Rect(r.x+62,r.yMax-40,r.width-71,31),HexRecovering?"重连中":HexPending(h)?"正在确认":HexConfirm[i],!HexRecovering))
                 ChooseHex(h,i);
         }
         void HexDetails(Rect r,Unit me,Card254 c)
         {
             var h=me.hex254;
-            DeployFill(r,Color.white);
+            DeployFill(r,LayoutPaper);
             HexArt(r.x+31,r.y+54,c);
             float x=r.x+229,w=r.width-252;
             DeployFill(new Rect(x,r.y+24,w,3),HexCatalog254.Hue(c));
-            GUI.Label(new Rect(x,r.y+34,w,25),c.Category+"    /    "+HexCatalog254.Grade(c).roman+"    /    "+c.name,hexName);
+            BattleLabel(new Rect(x,r.y+34,w,25),c.Category+"    /    "+HexCatalog254.Grade(c).roman+"    /    "+c.name,hexSection,LayoutInk);
             string conflict=c.category=="active"?"同类只保留一项，更高阶会替换原技能。\n":c.category=="projectile"?"同类只保留一项，更高阶会替换原投掷物。\n":"";
             string copy=conflict+c.description+"\n\n"+string.Join("\n\n",c.rules??System.Array.Empty<string>());
             var scroll=new Rect(x,r.y+71,w,r.height-135);
@@ -123,15 +131,15 @@ namespace AshLan
             var inner=new Rect(0,0,w-22,height);
             hexScroll=GUI.BeginScrollView(scroll,hexScroll,inner);
             GUI.Label(inner,copy,hexCopy);GUI.EndScrollView();
-            if(PrtsButton(new Rect(x,r.yMax-48,102,32),"返回"))ToggleHex(true);
+            if(LayoutAction(new Rect(x,r.yMax-48,102,32),"返回"))ToggleHex(true);
             int pick=HasOffer(h)?System.Array.IndexOf(h.cards,c.id):-1;
             if(pick>=0)
             {
-                if(PrtsButton(new Rect(x+w-170,r.yMax-48,170,32),HexRecovering?"重连中":"确认强化",!HexRecovering))ChooseHex(h,pick);
+                if(HexAction(new Rect(x+w-170,r.yMax-48,170,32),HexRecovering?"重连中":"确认强化",!HexRecovering))ChooseHex(h,pick);
             }
             else if(c.category=="active" && HasHex(h,c.id))
             {
-                if(PrtsButton(new Rect(x+w-170,r.yMax-48,170,32),HexRecovering?"重连中":"使用技能",!HexRecovering))HexUse(me,c.id);
+                if(HexAction(new Rect(x+w-170,r.yMax-48,170,32),HexRecovering?"重连中":"使用技能",!HexRecovering))HexUse(me,c.id);
             }
         }
         void HexInventory(Rect r,HexSeat254 h)
@@ -140,12 +148,12 @@ namespace AshLan
             {
                 var tile=new Rect(r.x+i%2*(r.width+8)/2,r.y+i/2*119,(r.width-8)/2,111);
                 var c=i<(h.selected?.Length??0)?HexCatalog254.Get(h.selected[i]):null;
-                DeployFill(tile,c==null?PrtsPale:Color.white);
+                DeployFill(tile,c==null?PrtsPale:LayoutPaper);
                 if(c==null){GUI.Label(tile,"—     待强化     —",hexCenter);continue;}
                 DeployFill(new Rect(tile.x,tile.y,4,tile.height),HexCatalog254.Hue(c));
                 if(c.category=="covenant")DeployFill(new Rect(tile.x+10,tile.y+24,63,63),PrtsGrey);
                 HexTex(new Rect(tile.x+11,tile.y+25,61,61),c.icon);
-                GUI.Label(new Rect(tile.x+82,tile.y+9,tile.width-90,19),HexDigits[i]+"   "+c.name+"   /   "+c.Category,hexName);
+                BattleLabel(new Rect(tile.x+82,tile.y+9,tile.width-90,19),HexDigits[i]+"   "+c.name+"   /   "+c.Category,hexSection,LayoutInk);
                 GUI.Label(new Rect(tile.x+82,tile.y+33,tile.width-90,72),c.description,hexCopy);
                 if(tile.Contains(Event.current.mousePosition))PrtsFrame(tile,PrtsCyan,2);
                 if(GUI.Button(tile,GUIContent.none,GUIStyle.none))ToggleHex(true,c.id);
@@ -163,8 +171,9 @@ namespace AshLan
             var focus=HexCatalog254.Get(hexFocus);
             var p=new Rect(Mathf.Round(a.center.x-358),Mathf.Round(a.center.y-224),716,448);
             DeployFill(a,new Color(.025f,.045f,.065f,.62f));
-            DeployFill(p,HexPaper);
-            DeployFill(new Rect(p.x,p.y,p.width,60),PrtsBlack);
+            DeployFill(p,LayoutCanvas);
+            hexCopy.normal.textColor=LayoutInk;
+            DeployFill(new Rect(p.x,p.y,p.width,60),PanelNavy);
             DeployFill(new Rect(p.x,p.y,4,60),PrtsCyan);
             GUI.Label(new Rect(p.x+15,p.y+6,230,15),"PRTS     /     HEX  PROTOCOL",hexCode);
             GUI.Label(new Rect(p.x+15,p.y+20,265,32),focus!=null?"强化详情":offer?"第 "+(h.round+1)+" 次强化选择":"我的强化   "+h.round+" / 6",hexTitle);
@@ -186,7 +195,7 @@ namespace AshLan
                     HexOption(new Rect(body.x+235*i,body.y,226,body.height),h,i);
             }
             else HexInventory(body,h);
-            GUI.Label(new Rect(p.x+13,p.yMax-27,687,25),HexRecovering?"正在重连房主，恢复后可提交选择或施放技能。按 H 收起或重新展开。":offer?"选择一项强化    /    对局持续进行，可按 H 收起或重新展开":"点击查看详情    /    按对应数字键使用额外技能",hexSmall);
+            BattleLabel(new Rect(p.x+13,p.yMax-27,687,25),HexRecovering?"正在重连房主，恢复后可提交选择或施放技能。可收起后重新展开。":offer?"选择一项强化    /    对局持续进行，可收起后重新展开":"点击查看详情    /    按对应数字键使用额外技能",hexWhite,LayoutInk);
         }
     }
 }

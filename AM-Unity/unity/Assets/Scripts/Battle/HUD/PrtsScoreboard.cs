@@ -47,14 +47,14 @@ namespace AshLan
             float left=(width-w)*.5f;
             float available=Mathf.Max(1,height-59);
             float heading=roster.Length>6?23:32;
-            float row=Mathf.Clamp(Mathf.Floor((available-2*heading-7)/Mathf.Max(1,roster.Length)),29,68);
+            float row=Mathf.Clamp(Mathf.Floor((available-2*heading-7)/Mathf.Max(1,roster.Length)),LargeLayout && TouchInterface?39:30,LargeLayout?74:68);
             float content=2*heading+7+roster.Length*row;
             float top=51+Mathf.Max(0,(available-content)*.5f);
             var viewport=new Rect(left,top,w,Mathf.Min(available,content));
             if(Event.current.type==EventType.Repaint)
             {
-                DeployFill(new Rect(0,0,width,height),PrtsBlack);
-                PrtsShade(new Rect(0,0,width,height),new Color32(50,59,64,130));
+                DeployFill(new Rect(0,0,width,height),LayoutCanvas);
+                DeployFill(new Rect(0,0,width,46),PanelNavy);
             }
             viewport=DeckScrollTrack(viewport,content,ref scoreScroll,7);
             w=viewport.width;
@@ -109,7 +109,7 @@ namespace AshLan
                     bool blue=side==0;
                     string team=blue?"A":"E";
                     Color tint=blue?ScoreBlue:ScoreRed;
-                    DeployFill(new Rect(0,y,w,heading),PrtsGrey);
+                    DeployFill(new Rect(0,y,w,heading),PanelNavy);
                     PrtsShade(new Rect(0,y,w*.38f,heading),new Color(tint.r,tint.g,tint.b,.34f),true);
                     DeployFill(new Rect(0,y,4,heading),tint);
                     GUI.Label(new Rect(12,y,88,heading),blue?"蓝方  /  BLUE":"红方  /  RED",prName);
@@ -159,13 +159,16 @@ namespace AshLan
         void DrawPrtsScoreEntry(Unit u,ref ScoreEntry entry,float w,float y,float row,Color tint,bool selectable)
         {
             bool self=u.id==LocalId;
-            Color color=self?BattleGold:selectable?PrtsCyan:u.alive?Color.white:ScoreMuted;
-            DeployFill(new Rect(0,y,w,row-1),self?new Color32(66,58,41,255):new Color32(34,39,44,255));
+            Color color=self || selectable?LayoutAccent:u.alive?LayoutInk:LayoutSub;
+            DeployFill(new Rect(0,y,w,row-1),self?LayoutTile:LayoutPaper);
             DeployFill(new Rect(0,y,2,row-1),self?BattleGold:tint);
             float size=Mathf.Min(48,row-4);
             var portrait=new Rect(7,y+(row-size)*.5f,size,size);
             DeployFill(portrait,PrtsGrey);
             var avatar=media.VisibleIcon(u.hero);
+            if(avatar==null && RosterHero(u.hero) is ContentEntry hero)
+                operatorPortraits.TryGetValue(hero.art??hero.id,out avatar);
+            if(avatar==null)DrawMark(portrait,Mark.Squad,ScoreMuted);
             if(avatar!=null)GUI.DrawTexture(portrait,avatar,ScaleMode.ScaleAndCrop);
             DrawRespawn257E(portrait,u,tint);
             float label=portrait.xMax+6;
@@ -177,15 +180,15 @@ namespace AshLan
                 GUI.Label(tag,"YOU",scoreTag);
             }
             BattleLabel(new Rect(w*.198f,y,w*.088f,row*.5f+2),entry.level.Get(u.level,"Lv."),prTab,color);
-            BattleLabel(new Rect(w*.198f,y+row*.5f-2,w*.088f,row*.5f+2),u.alive?"存活":"阵亡",scoreCaption,u.alive?BattleBlue:BattleRed);
+            BattleLabel(new Rect(w*.198f,y+row*.5f-2,w*.088f,row*.5f+2),u.alive?"存活":"阵亡",scoreCaption,u.alive?LayoutAccent:LayoutDanger);
             BattleLabel(new Rect(w*.29f,y,w*.058f,row),entry.kills.Get(u.kills),scoreValue,color);
-            BattleLabel(new Rect(w*.345f,y,w*.06f,row),entry.deaths.Get(u.deaths),scoreValue,ScoreMuted);
+            BattleLabel(new Rect(w*.345f,y,w*.06f,row),entry.deaths.Get(u.deaths),scoreValue,LayoutSub);
             BattleLabel(new Rect(w*.402f,y,w*.058f,row),entry.assists.Get(u.assists),scoreValue,color);
             BattleLabel(new Rect(w*.46f,y,w*.066f,row),entry.cs.Get(u.cs),scoreValue,color);
             BattleLabel(new Rect(w*.526f,y,w*.088f,row),entry.gold.Get((int)u.gold),scoreValue,color);
             var worth=new Rect(w*.614f,y,w*.09f,row);
             if(u.bounty1953.Shown>0)ScoreWorth35(worth,u);
-            else BattleLabel(worth,entry.worth.Get(entry.total),scoreValue,BattleGold);
+            else BattleLabel(worth,entry.worth.Get(entry.total),scoreValue,LayoutAccent);
             int slots=Mathf.Max(6,u.items?.Length??0);
             float pitch=Mathf.Min(row,w*.28f/slots);
             float iconSize=pitch-4;

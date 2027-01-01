@@ -157,20 +157,24 @@ namespace AshLan
             if(seals124.Count>=32)seals124.RemoveAt(0);
             seals124.Add(e);
         }
+        bool hunterInk;
         void BeginInk124()
         {
-            if(!inkSolo124 && !springActive125)return;
+            hunterInk=snapshot?.typhonFields?.Length>0;
+            if(!inkSolo124 && !springActive125 && !hunterInk)return;
+            if(hunterInk && !pigment124)PrepareInk124("typhon");
             low124?.Clear();high124?.Clear();
             ornament257=0;
             right124=camera.transform.right;up124=camera.transform.up;
         }
         void FlushInk124(float now,float elapsed)
         {
-            if(!inkSolo124 && !springActive125)return;
+            if(!inkSolo124 && !springActive125 && !hunterInk)return;
             if(inkSolo124)DrawDawnState124(now);
             if(!pigment124)return;
             if(springActive125)DrawSpring125(now);
             DrawVolley257(now);
+            if(hunterInk)DrawHunterFields(now);
             if(hasInk124)
             {
                 foreach(var k in scripts124.Values)

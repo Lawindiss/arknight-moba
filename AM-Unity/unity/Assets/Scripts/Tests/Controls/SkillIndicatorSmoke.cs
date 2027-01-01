@@ -153,7 +153,10 @@ namespace AshLan
             second.hp=700;
             Check(SmartTarget(me,2,rescue,null,second.id)==null,"Lee 70% cutoff");
             me.hero="skadi";
-            Check(SmartTarget(me,2,rescue,null,second.id)==second,"Skadi ignores Lee cutoff");
+            me.skillLv=new[]{1,1,3};
+            var leap=SkillFootprint.For(me,2,rescue);
+            Check(!OperatorTargeting.Locked(me,2) && leap.area==SkillArea.Disk &&
+                leap.reach==20 && leap.radius==6.5f,"Skadi ground leap");
             me.hero="swire2";
             Check(CoinHeal(me,14)==me && CoinHeal(me,14,new Vector2(ally.x+2.5f,0))==ally,"coin heal manual or self");
             me.hp=me.maxHp;

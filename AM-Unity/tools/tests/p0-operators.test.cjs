@@ -4,61 +4,7 @@
 // directly so this suite can verify a worktree before the Unity import step.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const read = name => fs.readFileSync(path.join(__dirname,'../..',name),'utf8').replace(/^\uFEFF/,'');
-const local = name => read('unity/Assets/Resources/'+name);
-const client = name => read('unity/Assets/Scripts/'+name);
-const config = JSON.parse(local('Match/Config.bytes'));
-const spring = client('Battle/Skills/SpringRules.cs').match(/Source=@"([\s\S]*?)"; } }/)[1].replaceAll('""','"');
-const host = read('game/lan-server.cjs');
-const draft = host.slice(host.indexOf('const createDraft149s=function'),host.indexOf('/* DRAFT_PREVIEW149X server */'))
-    .replaceAll("require('./lan-core.cjs').TheresisTrial",'module.exports.TheresisTrial');
-const math = Object.create(Math);
-let seed;
-math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-const g = new Function('module','Math',[read('game/lan-core.cjs'),draft,local('Match/Studio.bytes'),
-    local('LocalMatch.js.txt'),spring,
-    'return {ashEditMap,ashValidateMap,ashCatalog,ashOrder,ashRemoteOrder,ashBeginRoom,ashBeginSolo87,ashUnitySeatView,ashLocalTick,ashStartDraft,match:()=>battle,bp:()=>draft,AI_POOL167,AI_POOL_P0,SYSTEMS,api:module.exports}']
-    .join('\n;\n'))({exports:{}},math);
-const ids = JSON.parse(g.ashCatalog(config)).heroes.map(h=>h.id);
-const unlocked = g.api.Match.theresisTrialRules.humanPool(config.heroes,[{theresisTrialUnlocked:true,dukeTrialUnlocked:true}]);
-const sanctuary='sanctuary-forest-185', arena='summoners-rift-14-1';
-const close=(actual,expected,tolerance=1e-6)=>assert(Math.abs(actual-expected)<=tolerance,String(actual)+' ≠ '+expected);
-const team=(side,heroes,summons)=>[...new Set([...heroes,'chen','bagpipe','logos','typhon','haruka','ines','zuole'])]
-    .slice(0,5).map((hero,i)=>({id:side==='A'&&i===0?'local':side+i,name:hero,hero,team:side,summons,
-        theresisTrialUnlocked:true,dukeTrialUnlocked:true}));
-const aim = u => ({x:u.x,z:u.z,target:u.id});
-function upgrade(m,p,level) {
-    for(let n=p.level;n<=level;n++){
-        if(n>p.level){p.xp=g.SYSTEMS.xpNeed(p.level);m.levelUp(p);}
-        while(p.points>0)assert([2,0,1,3].some(i=>m.learn(p,i)),p.hero+' learn '+n);
-    }
-    assert.equal(p.level,level);m.stats(p);p.hp=p.maxHp;p.mp=p.maxMp;m.stats(p);
-}
-function open(id,{enemy='chen',map=sanctuary,solo=false,summons=['flash','heal'],allies=[],enemies=[],options={},catalog=config}={}){
-    seed=79527;g.ashCatalog(catalog);
-    const seats=[...team('A',[id,...allies],summons),...team('E',[enemy,...enemies],summons)];
-    g[solo?'ashBeginSolo87':'ashBeginRoom']({map,grandSanctuary:true,team:'A',hero:id,summons,seats,...options});
-    const m=g.match(),dt=solo?.05:.025,p=m.players.find(q=>q.id==='local'),u=m.players.find(q=>q.id==='E0');
-    assert.equal(p.hero,id);
-    const step=seconds=>{for(let i=0;i<Math.round(seconds/dt);i++)m.tick(dt);};
-    const frame=()=>JSON.parse(g.ashUnitySeatView({team:'A',player:'local'}));
-    const row=()=>frame().units.find(q=>q.id===p.id);
-    const order=cmd=>assert.equal(g.ashOrder(cmd),'ok',id+' '+JSON.stringify(cmd));
-    const skill=(i,target=u)=>order({type:'skill',i,p:aim(target),target:target.id});
-    return {m,p,u,step,dt,skill,row,frame,order};
-}
-function duel(id,options={}){
-    const x=open(id,options),{m,p,u,dt}=x;
-    assert(m.c.balanceP0&&m.players.length===10&&m.players.every(q=>!q.bot));
-    m.tick(dt);m.t=30;m.wave=9999;
-    for(const q of [p,u])upgrade(m,q,options.level??6);
-    for(const code of options.defense||[]){u.gold+=10000;assert(m.purchase(u,'arena_'+code));}
-    p.x=p.z=u.z=0;u.x=options.distance??6;
-    m.tick(dt);m.events.length=0;
-    return x;
-}
+const {local,ids,g,duel,open,unlocked,arena,aim,upgrade,config,team,sanctuary,close,client}=require('./operator-duel.cjs');
 function finite(p,stage) {
     for(const key of ['hp','maxHp','ad','ap','armor','mr','as','atkCd','range','speed','haste','maxMp','mp'])
         assert(Number.isFinite(p[key]),[p.hero,stage,key,p[key]].join(' '));
@@ -94,17 +40,21 @@ test('all 45 ordinary and unlocked operators have finite stats at spawn, tick, u
     p.hp=0;m.stats(p);assert.equal(p.hp,0);
 });
 test('ordinary rank-up controls, explicit sources, cap, immunity, cleanse and fixed motion',()=>{
-    for(const [hero,i,seconds] of [['ascln',1,1],['chen',0,.7],['typhon',1,.5]]){
+    for(const [hero,i,seconds] of [['ascln',1,.65],['chen',0,.7],['typhon',1,.6]]){
         for(const [defense,tenacity] of [[[],0],[[3111],.3],[[3111,3053],.5]]){
-            const {u,skill,step,dt}=duel(hero,{defense});
+            const {m,p,u,skill,step,dt}=duel(hero,{defense});
             skill(i);
-            for(let n=0;n<10&&!(u.stun>0);n++)step(dt);
+            if(hero==='typhon'){
+                for(let j=0;j<3;j++){assert(m.attack(p,u));step(1.2);assert(!u.stun);}
+                assert(m.attack(p,u));
+            }
+            for(let n=0;n<30&&!(u.stun>0);n++)step(dt);
             close(u.itemStats160.tenacity||0,tenacity);
             close(u.stun,seconds*(1-tenacity),dt+1e-7);
         }
     }
     for(const solo of [false,true]){
-        // A near miss outside the damage cone must not stun or use the shared stun lock.
+        // Arming a double shot must not hit a nearby enemy before an attack is released.
         const isolated=duel('typhon',{solo,defense:[3111]});
         isolated.u.x=2;isolated.u.z=3;
         isolated.order({type:'skill',i:1,p:{x:15,z:0}});
@@ -166,60 +116,43 @@ test('Nearl landing reads the per-match shield fraction at both cadences, cancel
     assert(!p.shield&&!m.events.some(e=>e.action==='rArrival'));
     close(config.heroes.nearl2.mechanics167.r.shield,.25);
 });
-test('Typhon opener and heavy shot share a per-target stun window without suppressing damage',()=>{
+test('Typhon E and R share the slow opener per enemy, without suppressing hits',()=>{
     for(const solo of [false,true]){
-        const {m,p,u,skill,step,dt}=duel('typhon',{solo,distance:5});
-        skill(2);
-        m.damage(p,u,2,false,false,0);
-        close(u.stun,.5);
-        u.stun=0;
+        const {m,p,u,skill,step}=duel('typhon',{solo,distance:5});
+        skill(1);
+        assert(m.attack(p,u));step(.6);close(u.slowPct23,.2);assert(!u.stun);
+        step(1);
         const v=m.players.find(q=>q.id==='E1');
-        m.damage(p,v,2,false,false,0);
-        close(v.stun,.5);
+        v.x=u.x+1;v.z=u.z;
         const before=u.hp;
-        assert(m.attack(p,u));
-        for(let n=0;n<1/dt && !(u.hp<before);n++)step(dt);
-        assert(u.hp<before);
-        assert(!u.stun);
+        skill(2);step(.5);
+        assert(u.hp<before && !u.slow && !u.stun);
+        close(v.slowPct23,.2);assert(!v.stun);
     }
 });
 
-test('Typhon heavy shot has one effective range, visible ammo, distinct settlement and visual slots',()=>{
+test('Typhon locks a visible hero at 23, warns at a static point, and splashes with no stun',()=>{
     for(const solo of [false,true])for(const map of [sanctuary,arena]){
-        const {m,p,u,skill,row,step,frame,dt}=duel('typhon',{solo,map,distance:25.31,defense:[3111]});
-        // Aim down the unobstructed mid lane on both maps. Keep the target
-        // visible on either side of the 25.3-unit attack boundary.
-        u.x=u.z=25.31/Math.SQRT2;
-        close(Math.hypot(u.x-p.x,u.z-p.z),25.31);
-        assert(m.visible(p.team,u));
-        close(row().range,16.5);close(row().attackReachP0,17.5);
-        skill(2);step(dt);
-        close(p.range,24.3);close(row().range,24.3);close(row().attackReachP0,25.3);
-        assert.equal(row().typhonShotsP0,10);
-        assert(!p.attack188||p.attack188.phase!=='windup');
-        assert.equal(m.attack(p,u),false);
+        const {m,p,u,skill,row,step,frame,dt}=duel('typhon',{solo,map,distance:23.1,defense:[3111]});
+        const ally=m.players.find(q=>q.id==='A1');ally.x=21;ally.z=0;
+        assert(m.visible(p.team,u));assert(!m.skill(p,2,u));
+        close(row().range,13);close(row().attackReachP0,13);u.x=23;
+        skill(2);close(row().typhonShotsP0,5);u.x=26.1;step(dt);
+        close(p.range,26);close(row().range,26);close(row().attackReachP0,26);
+        close(row().typhonShotsP0,5);assert(!m.attack(p,u));
         const v=m.players.find(q=>q.id==='E1');
-        v.x=u.x=u.z=25.3/Math.SQRT2;v.z=u.z+1;
-        close(Math.hypot(u.x-p.x,u.z-p.z),25.3);
-        // Prime both targets and let their shared control window expire without advancing combat.
-        for(const target of [u,v]){m.damage(p,target,2,false,false,0);assert(target.stun>0);target.stun=0;}
-        m.t+=1.5;
-        m.events.length=0;
-        p.buffs.typhon2.charges=1;
-        assert(m.attack(p,u));step(.5);
-        close(row().range,16.5);close(row().attackReachP0,17.5);
-        assert(!row().typhonShotsP0);
-        for(let n=0;n<20&&!(u.stun>0);n++)step(dt);
-        close(u.stun,.2*.7,dt+1e-7);
-        const hits=frame().events.filter(e=>e.type==='hit'&&e.from===p.id);
-        const hit=hits.find(e=>e.to===u.id);
-        assert.equal(hit.hitKindP0,'empowered');assert.equal(hit.audioSlot,2);assert.equal(hit.settlementSlotP0,-1);
-        assert(hits.some(e=>e.to===v.id&&e.hitKindP0==='splash'&&e.settlementSlotP0===-1));
-        assert(!v.stun);
+        v.x=u.x=26;v.z=u.z+1;step(dt);
+        close(frame().typhonFields[0].x,26);close(row().typhonShotsP0,4);
+        step(.25);assert(!m.events.some(e=>e.type==='hit'&&e.from===p.id));
+        step(.15);const hits=frame().events.filter(e=>e.type==='hit'&&e.from===p.id);
+        for(const target of [u,v]){
+            const shot=hits.filter(e=>e.to===target.id);
+            assert.equal(shot.length,3);
+            assert(shot.every(e=>e.hitKindP0==='skill'&&e.audioSlot===2&&e.settlementSlotP0===2));
+            assert(!target.stun);
+        }
+        p.mp=0;skill(2);assert(!row().typhonShotsP0);close(row().range,13);close(p.skillCd[2],70);
     }
-    const {m,p,u,skill,step,row}=duel('typhon');skill(1);
-    const hit=m.events.find(e=>e.type==='hit'&&e.to===u.id);assert.equal(hit.hitKindP0,'skill');
-    assert.equal(hit.settlementSlotP0,1);skill(2);p.buffs.typhon2.t=.01;step(.05);close(row().range,16.5);
 });
 
 test('all 42 AI choices have a route, with fixed seats, quick fill, BP and both sides covered',()=>{
@@ -322,7 +255,7 @@ test('stun/root/silence clear on time, Skadi is immune and Nearl can self-cleans
         assert(m.skill(u,0,aim(u))&&m.skadiGuard210(u));
         for(const k of ['stun','root23','silence23']){assert(!m.control23(u,k,1,p));assert(!u[k]);}
         m.air149y(p,u,.8);assert(!u.air149y);
-        step(1.1);
+        step(1.1);assert(m.skadiGuard210(u));step(1);assert(!m.skadiGuard210(u));
         u.items=['arena_3111'];m.stats(u);
         for(const k of ['stun','root23','silence23'])assert(m.control23(u,k,1,p));
         step(.7-dt);
@@ -351,24 +284,22 @@ test('dedicated shields, shield reduction and stunned recipients preserve ordina
         step(1);close(p.shield,after-75);step(1);assert(!p.shield&&!p.buffs.shield);
     }
 });
-test('ordinary, charged and heavy attack limits follow the same snapshot for cursor attacks and automatic pursuit',()=>{
+test('Typhon basic, charged and hunting attack limits match the projected radius',()=>{
     for(const solo of [false,true])for(const auto of [false,true]){
-        const {m,p,u,order,skill,row,step,dt}=duel('typhon',{solo,distance:17.51});
+        const {m,p,u,order,skill,row,step,dt}=duel('typhon',{solo,distance:13.01});
         assert.equal(g.ashOrder({type:'attack',action:'cursorAttack',target:u.id,p:aim(u)}),'rejected');
         p.items=['arena_3094'];p.shop160.energy=100;m.stats(p);
-        close(row().attackReachP0,20.9);
-        p.items=[];p.shop160.energy=0;m.stats(p);close(row().attackReachP0,17.5);
-        u.x=25.3;skill(2);
-        assert.equal(row().typhonShotsP0,10);
+        close(row().attackReachP0,16.4);
+        p.items=[];p.shop160.energy=0;m.stats(p);close(row().attackReachP0,13);
+        skill(0);close(row().attackReachP0,19.5);
         const cmd=auto?{type:'attack',target199:u.id,autoAttack199:true,p:aim(u)}:
             {type:'attack',action:'cursorAttack',target:u.id,p:aim(u)};
         order(cmd);step(dt);
         assert.equal(p.attack188?.phase,'windup');assert.equal(p.attack188.target,u.id);
         close(p.x,0);close(p.z,0);
-        // Disabling the shooter cancels the unreleased swing. Cursor movement
-        // alone is deliberately buffered until release and is not a cancel.
-        m.control23(p,'stun',.5,u);step(.4);close(row().typhonShotsP0,10);
+        m.control23(p,'stun',.5,u);step(.4);
         assert.equal(m.events.filter(e=>e.type==='attack'&&e.from===p.id).length,0);
+        step(.2);skill(2);m.control23(p,'stun',.5,u);step(.4);close(row().typhonShotsP0,5);
     }
 });
 test('the heavy-shot status is visible on the field without projecting hidden units into the enemy roster',()=>{
@@ -397,35 +328,39 @@ test('all 45 operators use the projected basic attack limit against the correct 
     }
 });
 test('guest cursor attack uses Ray’s target-specific reach and cannot fall back to a chase',()=>{
-    const {m,p,u,step}=duel('ray',{distance:12.5});
+    const {m,p,u,step}=duel('ray',{distance:12.51});
     const cursor=()=>g.ashRemoteOrder({player:p.id,order:{type:'attack',action:'cursorAttack',target:u.id,p:aim(u)}});
     assert.equal(cursor(),'rejected');
     assert(m.skill(p,0,{x:9,z:0}));step(.35);
-    u.x=12.51;assert.equal(cursor(),'rejected');
-    u.x=12.5;assert.equal(cursor(),'ok');
+    const beast=p.trioState209.summons[0];
+    Object.assign(beast,{x:10.55,z:0}); // both probes lie within detection
+    u.x=16.51;assert.equal(cursor(),'rejected');
+    u.x=16.5;assert.equal(cursor(),'ok');
+    beast.anchor.x=10.55;
     step(1.15);
     assert(m.events.some(e=>e.from===p.id&&e.to===u.id&&e.type==='hit'));
 });
-test('Ray pursues to 8.5 and reaches 12.5 only inside the active sandbeast detection area',()=>{
+test('Ray pursues to 12.5 and reaches 16.5 only inside the active sandbeast detection area',()=>{
     for(const solo of [false,true]){
         for(const auto of [false,true]){
-            const {m,p,u,row,step,order}=duel('ray',{solo,distance:13.5});
-            close(row().attackReachP0,8.5);assert(!row().rayMarkedReachP0);
+            const {m,p,u,row,step,order}=duel('ray',{solo,distance:17.5});
+            close(row().attackReachP0,12.5);assert(!row().rayMarkedReachP0);
             order(auto?{type:'attack',target199:u.id,autoAttack199:true,p:aim(u)}:
                 {type:'attack',target:u.id,p:aim(u)});
             step(2);
-            assert(Math.hypot(p.x-u.x,p.z-u.z)<=8.5);
+            assert(Math.hypot(p.x-u.x,p.z-u.z)<=12.5);
             assert(m.events.some(e=>e.from===p.id&&e.to===u.id&&e.type==='hit'));
         }
-        const {m,p,u,row,step}=duel('ray',{solo,distance:12.5});
+        const {m,p,u,row,step}=duel('ray',{solo,distance:16.5});
         assert(m.skill(p,0,{x:9,z:0}));step(.35);
-        close(row().attackReachP0,8.5);close(row().rayMarkedReachP0,12.5);
-        u.x=-9;assert(!m.attack(p,u));
-        u.x=12.51;assert(!m.attack(p,u));
-        u.x=12.5;
+        close(row().attackReachP0,12.5);close(row().rayMarkedReachP0,16.5);
+        u.x=-13;assert(!m.attack(p,u));
         const beast=p.trioState209.summons[0];
-        beast.z=0;beast.x=6.49;assert(!m.attack(p,u));
-        beast.x=6.5;assert(m.attack(p,u));step(1.15);
+        Object.assign(beast,{x:10.55,z:0}); // inside detection, beyond shot range
+        u.x=16.51;assert(!m.attack(p,u));
+        u.x=16.5;
+        beast.x=10.49;assert(!m.attack(p,u));
+        beast.x=10.5;beast.anchor.x=10.5;assert(m.attack(p,u));step(1.15);
         assert(m.events.some(e=>e.from===p.id&&e.to===u.id&&e.type==='hit'));
         assert(m.skill(p,0,{x:0,z:0}));assert(!row().rayMarkedReachP0);
     }

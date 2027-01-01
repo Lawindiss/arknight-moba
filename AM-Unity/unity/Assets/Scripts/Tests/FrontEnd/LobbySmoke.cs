@@ -400,7 +400,7 @@ namespace AshLan
                 float menuTime=localView.time;
                 yield return LobbyShot("03b-menu");
                 LobbyCheck(localView.time==menuTime,"local menu pause");
-                yield return LobbyClick(new BattleMenuLayout(area,false).leave);
+                yield return LobbyClick(MenuGeometry(area,false).leave);
                 LobbyCheck(ExitPromptOpen && !BattlePointerReady && !dockMenu,"exit prompt");
             }
 
@@ -451,14 +451,14 @@ namespace AshLan
                 LobbyCheck(!score && !store && !tactics && BattlePointerReady && !ExitPromptOpen,
                     panel+" must return to play");
             }
-            var settings=new BattleMenuLayout(area,false);
+            var settings=MenuGeometry(area,false);
             var dock=BattleDock(area);
             yield return LobbyTap(dock.x+650,dock.yMax-28);
             bool muted=soundMuted,reduced=LessFlash;
             for(int i=0;i<2;i++)
             {
-                yield return LobbyClick(settings.Cell(1,0,2));
-                yield return LobbyClick(settings.Cell(1,1,2));
+                yield return LobbyClick(BattleMenuLayout.Choice(settings.Cell(1,0,2),!soundMuted));
+                yield return LobbyClick(BattleMenuLayout.Choice(settings.Cell(1,1,2),!LessFlash));
                 LobbyCheck(dockMenu && !ExitPromptOpen && soundMuted==(i==0?!muted:muted) &&
                     LessFlash==(i==0?!reduced:reduced),"quick settings toggles");
             }
@@ -486,11 +486,11 @@ namespace AshLan
             yield return LobbyShot("05-touch");
             LobbyCheck(!Finger(TouchPhase.Began) && Finger(TouchPhase.Ended) && dockMenu,"touch menu");
             yield return LobbyShot("06-menu");
-            var touchMenu=new BattleMenuLayout(area,false);
-            for(int i=0;i<3;i++)yield return LobbyClick(touchMenu.Cell(2,i,3));
+            var touchMenu=MenuGeometry(area,false);
+            for(int i=0;i<3;i++)yield return LobbyClick(BattleMenuLayout.Choice(touchMenu.Cell(2,i,3),i==0?mobileTouches.FixedStick:i==1?!mobileTouches.CompactAim:!fastTouchPan));
             LobbyCheck(mobileTouches.FixedStick && mobileTouches.CompactAim && fastTouchPan &&
                 lessonTouch.FixedStick && lessonTouch.CompactAim,"apply touch options in battle");
-            for(int i=0;i<3;i++)yield return LobbyClick(touchMenu.Cell(2,i,3));
+            for(int i=0;i<3;i++)yield return LobbyClick(BattleMenuLayout.Choice(touchMenu.Cell(2,i,3),i==0?mobileTouches.FixedStick:i==1?!mobileTouches.CompactAim:!fastTouchPan));
             LobbyCheck(!mobileTouches.FixedStick && !mobileTouches.CompactAim && !fastTouchPan,"restore touch defaults");
             yield return LobbyClick(touchMenu.leave);
             LobbyCheck(ExitPromptOpen,"touch exit");

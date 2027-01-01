@@ -44,7 +44,7 @@ namespace AshLan
             if((me.hero=="haruka" || me.hero=="swire2") && slot==0)return PickTarget(area,pointer,me.team,true,desktop);
             if(OperatorTargeting.Locked(me,slot))
             {
-                bool friendly=me.hero=="lee" || me.hero=="skadi" || me.hero=="talulah";
+                bool friendly=me.hero=="lee" || me.hero=="talulah";
                 var hit=PickTarget(area,pointer,me.team,friendly,desktop);
                 return hit!=null && hit.id!=me.id && !hit.VisualCompanion?hit:null;
             }

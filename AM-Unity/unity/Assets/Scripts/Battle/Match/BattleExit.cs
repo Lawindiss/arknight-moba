@@ -172,18 +172,18 @@ namespace AshLan
                 return;
             }
             exitTitle ??= TerminalText(22, Color.white, true);
-            exitText ??= DeployStyle(13, new Color32(210, 224, 233, 255));
+            exitText ??= DeployStyle(13, Color.white);
             exitTag ??= TerminalText(11, BattleGold, true);
             PrepareDock();
             DeployFill(screen, new Color32(1, 9, 26, 169));
             Glass(new Rect(box.x, box.y + 5, box.width, box.height), new Color32(0, 5, 14, 105), 3);
-            DeployFill(box,BattlePaper);
-            SkySurface(box);
+            DeployFill(box,LayoutPaper);
+            DeployFill(new Rect(box.x,box.y,box.width,36),PanelNavy);
             DeployFill(new Rect(box.x,box.y,box.width,3),BattleRed);
             float x = box.x + 19;
             if (webLeaving)
             {
-                GUI.Label(new Rect(x, box.y, box.width-38, box.height), "正在离开房间…", exitTitle);
+                BattleLabel(new Rect(x, box.y, box.width-38, box.height), "正在离开房间…", exitTitle,LayoutInk);
                 return;
             }
             bool net = LiveNetworkMatch;
@@ -206,11 +206,12 @@ namespace AshLan
             }
             string state = interrupted ? "连接已中断" : net ? "联机对局仍在进行" : "已暂停";
             GUI.Label(new Rect(x+24, box.y+10, box.width-61, 22), state, exitTag);
-            GUI.Label(new Rect(x, box.y+34, box.width-38, 34), question, exitTitle);
-            GUI.Label(new Rect(x, box.y+69, box.width-38, layout.stay.y-box.y-77), warning, exitText);
-            ActionPlate(layout.leave,2,false);
-            BattleLabel(layout.leave,host?"确认解散":"确认离开",dockTime,new Color32(255,201,193,255));
-            SkyCommand(layout.stay,training?"继续训练":"继续对局",true,16,true);
+            BattleLabel(new Rect(x, box.y+34, box.width-38, 34), question, exitTitle,LayoutInk);
+            BattleLabel(new Rect(x, box.y+69, box.width-38, layout.stay.y-box.y-77), warning, exitText,LayoutSub);
+            DeployFill(layout.leave,LayoutTile);
+            BattleLabel(layout.leave,host?"确认解散":"确认离开",dockTime,LayoutDanger);
+            SlopedFill(layout.stay,7,PanelOrange);
+            SkyText(layout.stay,training?"继续训练":"继续对局",16,Color.white);
         }
     }
 }

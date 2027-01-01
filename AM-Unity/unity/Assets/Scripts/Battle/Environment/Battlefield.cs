@@ -1390,6 +1390,17 @@ namespace AshLan
             if(player && guestMotion?.Active==true)return;
             var t=a.root.transform;
             var target=new Vector3(u.x,Height(u.x,u.z)+(a.image==null && a.standing==null && a.red==null?t.localScale.y:0),u.z);
+            if(u.skadi210?.channelRemaining>0)
+            {
+                // Interpolate only the telegraphed jump. Target selection still uses the server unit.
+                var leap=u.skadi210;
+                float progress=Mathf.Clamp01(1-leap.channelRemaining/.55f);
+                target.x=Mathf.Lerp(u.x,leap.landingX,progress);
+                target.z=Mathf.Lerp(u.z,leap.landingZ,progress);
+                target.y+=Mathf.Sin(progress*Mathf.PI)*2.8f;
+                a.remote=null;a.blendDuration=0;t.position=target;
+                return;
+            }
             if(!player && PlaceRemote(a,u,span,target))return;
             a.remote=null;
             if(SmoothMovement && span>=0 && span<=.151f && u.alive && a.unit!=null && a.unit.alive
@@ -1568,6 +1579,7 @@ namespace AshLan
             scale=scale>0?scale:1;
             if(rideFrame>=0)scale=RideSpan125/actor.baseScale.x;
             else if(calciumFrame>=0)scale=1.5917358f;
+            if(actor.unit?.skadi210?.tideRemaining>elapsed)scale*=1.10f;
             if(actor.drawnScale!=scale)
             {
                 actor.drawnScale=scale;

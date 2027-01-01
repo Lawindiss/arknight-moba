@@ -522,7 +522,8 @@ function unitySkillStock(u,side,visible) {
             if((s=u.schwarz149m)&&s.aiming)return {ammo:s.ammo,ammoMax:s.max,rActive:true};
             break;
         case 'exusiai':
-            if((s=u.beacon1512))return {beacons:s.charges,beaconMax:s.max,beaconDelay:s.cooldown};
+            if((s=u.buffs)&&(s.exusiai0||s.exusiai2))return {qWindow:s.exusiai0?.t||0,rWindow:s.exusiai2?.t||0,rActive:!!s.exusiai2,
+                q:s.exusiai0?.charges||0,qMax:s.exusiai0?.maxCharges||0,r:s.exusiai2?.charges||0,rMax:s.exusiai2?.maxCharges||0};
             break;
     }
 }

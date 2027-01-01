@@ -17,6 +17,8 @@ namespace AshLan
         struct Burst { public CombatEvent evt; public Vector3 source,impact; public string victimId; }
         readonly Dictionary<string,Clip> clips = new Dictionary<string,Clip>();
         readonly List<Burst> bursts = new List<Burst>();
+        readonly List<SkillBoundary> rings=new List<SkillBoundary>();
+        int usedRings;
         readonly List<SkillBoundary> charges=new List<SkillBoundary>();
         readonly HashSet<int> ids = new HashSet<int>();
         readonly Camera camera;
@@ -56,8 +58,8 @@ namespace AshLan
         }
         void Ring(Vector3 point,float radius,float width,Color color,float angle=0,bool arc=false)
         {
-            var rotation=Quaternion.AngleAxis(-angle,Vector3.up)*Quaternion.Euler(90,0,0);
-            pool.Draw(point+Vector3.up*.24f,rotation,2*radius,new Vector4(1,width/radius,arc?1:0,0),color);
+            if(usedRings==rings.Count)rings.Add(new SkillBoundary(ring:true));
+            rings[usedRings++].DrawRing(pool,point,radius,angle,new Vector4(1,width/radius,arc?1:0,0),color,height);
         }
         void Orb(Vector3 point,float height,float radius,int rgb,float alpha)=>
             pool.Draw(point+Vector3.up*height,camera.transform.rotation,2*radius,new Vector4(2,0,0,0),Shade(rgb,alpha));
@@ -76,7 +78,7 @@ namespace AshLan
                     {
                         float radius=Mathf.Clamp(e.radius==0?8:e.radius,1,12);
                         Ring(p,radius,.065f,Shade(e.final?0xffefd2:0xcfc2ef,(e.final?.38f:.2f)*(1-age/.28f)),
-                            Mathf.Atan2(e.dirZ,e.dirX)*Mathf.Rad2Deg,true);
+                            Mathf.Atan2(e.dirZ,e.dirX),true);
                     }
                     break;
                 case "eCast": Particles("vvana_skill_02_start_01",at,age); break;
@@ -99,6 +101,7 @@ namespace AshLan
         public void Sync(Snapshot view,string team)
         {
             if(!string.IsNullOrEmpty(view.winner)){Reset();return;}
+            usedRings=0;
             pool.Begin();
             foreach(var e in view.events??Array.Empty<CombatEvent>())
             {
@@ -165,6 +168,8 @@ namespace AshLan
             pool.Dispose();
             foreach(var edge in charges)edge.Dispose();
             charges.Clear();
+            foreach(var ring in rings)ring.Dispose();
+            rings.Clear();
         }
     }
 }

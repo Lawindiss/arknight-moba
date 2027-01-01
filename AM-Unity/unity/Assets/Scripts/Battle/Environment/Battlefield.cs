@@ -353,6 +353,8 @@ namespace AshLan
             fogLight=new float[FogSize*FogSize];
             fog=new Texture2D(FogSize,FogSize,TextureFormat.RGBA32,false);
             fog.wrapMode=TextureWrapMode.Clamp;
+            Camera.onPreRender+=PrepareHeroClearance;
+            Camera.onPostRender+=ClearHeroClearance;
             if(layout!=null)
                 atmosphere=ArenaAtmosphere.Create(scene.transform,map,layout,relief,fog);
             if(relief!=null)
@@ -2464,8 +2466,40 @@ namespace AshLan
             return new Vector2(area.x+p.x*area.width,area.y+(1-p.y)*area.height);
         }
 
+        // Upload final interpolated positions only for this battle camera.
+        readonly Vector4[] heroFeet=new Vector4[10];
+        static readonly int heroFeetId=Shader.PropertyToID("_AshHeroFeet");
+        static readonly int heroCountId=Shader.PropertyToID("_AshHeroCount");
+
+        void PrepareHeroClearance(Camera source)
+        {
+            if(source!=camera)return;
+            int count=0;
+            foreach(var actor in actors.Values)
+            {
+                var u=actor.unit;
+                if(u==null || u.kind!="hero" || !u.alive || !seen.Contains(u.id) ||
+                    !actor.root.activeInHierarchy)continue;
+                var p=actor.root.transform.position;
+                var view=source.WorldToViewportPoint(p);
+                if(view.z<=0 || view.x<-.1f || view.x>1.1f || view.y<-.2f || view.y>1.2f)continue;
+                heroFeet[count++]=new Vector4(p.x,p.y,p.z,Mathf.Clamp(BodyHeight(actor),3,10));
+                if(count==heroFeet.Length)break;
+            }
+            if(count>0)Shader.SetGlobalVectorArray(heroFeetId,heroFeet);
+            Shader.SetGlobalInt(heroCountId,count);
+        }
+
+        void ClearHeroClearance(Camera source)
+        {
+            if(source==camera)Shader.SetGlobalInt(heroCountId,0);
+        }
+
         public void Dispose()
         {
+            Camera.onPreRender-=PrepareHeroClearance;
+            Camera.onPostRender-=ClearHeroClearance;
+            ClearHeroClearance(camera);
             foreach(var a in retiredShields)a.north?.Dispose();
             retiredShields.Clear();
             ReleaseNorthEffects();

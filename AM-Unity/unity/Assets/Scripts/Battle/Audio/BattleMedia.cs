@@ -228,12 +228,35 @@ namespace AshLan
             return null;
         }
 
+        AudioSource draftMusic;
+        const float DraftMusicGain=.3f;
+
+        internal void SetDraftMusic(bool play)
+        {
+            if(!play)
+            {
+                if(draftMusic!=null)draftMusic.Stop();
+                return;
+            }
+            if(draftMusic==null)
+            {
+                draftMusic=source.gameObject.AddComponent<AudioSource>();
+                draftMusic.playOnAwake=false;
+                draftMusic.loop=true;
+                draftMusic.spatialBlend=0;
+                draftMusic.clip=Resources.Load<AudioClip>("Audio/Radiant");
+            }
+            draftMusic.volume=DraftMusicGain*selectionGain;
+            if(draftMusic.clip!=null)draftMusic.Play();
+        }
+
         AudioSource selection;
         float selectionGain=1;
 
         public void SetMix(float combat,float prompts)
         {
             selectionGain=prompts;
+            if(draftMusic!=null)draftMusic.volume=DraftMusicGain*selectionGain;
             if(selection!=null)selection.volume=.75f*selectionGain;
             SetBattleLevel(combat);
         }

@@ -125,6 +125,8 @@ namespace AshLan
                 mobileTouches.DropSkill();
             bool held=mobileTouches.CapturingSkill;
             var me=InputCaster();
+            if(me?.gear30?.vision!=null && localView?.balanceP0==true)
+                count=ReadVisionTouches(layout,samples,count,me);
             if(attackLock!=null && battlefield.LockedEnemy(me,attackLock)==null)ClearAttackLock();
             bool winding=me?.attack188?.phase=="windup";
             if(touchWindup && !winding && me?.alive==true)movement.RefreshHeldDirection();
@@ -299,6 +301,8 @@ namespace AshLan
             PrepareDock();
             var layout=TouchLayout(area);
             var me=InputCaster();
+            string unusedHint=null;
+            DrawVisionBar(TouchVisionBar(layout),me,true,ref unusedHint);
             if(me?.alive==false)return;
             DrawTouchPad(layout,mobileTouches,true);
             DrawTouchPortraits(me);

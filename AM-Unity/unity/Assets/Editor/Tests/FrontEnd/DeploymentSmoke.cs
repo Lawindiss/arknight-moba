@@ -158,6 +158,13 @@ public static class DeploymentSmoke
         host.DraftState("{}");
         Until(()=>guest.Drafting,"draft");
         Check(!guest.CanEditLobby && host.CanCancelDraft,"lock roster");
+        RoomMessage request=null;
+        host.Received=m=>{if(m.type=="swap")request=m;};
+        guest.DraftChoice(new RoomMessage{type="swap",draftId="test",player="invalid",
+            swapAction="accept",swapTarget=host.PlayerId,revision=17});
+        Until(()=>request!=null,"exchange packet");
+        Check(request.player==guest.PlayerId && request.swapAction=="accept" &&
+            request.swapTarget==host.PlayerId && request.revision==17,"authenticated exchange");
         guest.SetReady(false);
         host.CancelDraft();
         Until(()=>!guest.Drafting && !guest.Seats[1].ready,"return to lobby");
@@ -195,11 +202,35 @@ public static class DeploymentSmoke
                 draftId=state.id,revision=revision,player=player,summons=new[]{"ghost","heal"}})));
         Check(state.phase=="complete" && state.seats.All(s=>s.confirmed && s.summons[0]=="ghost"),"concurrent confirmations");
         Debug.Log("DRAFT_REVISION_PASS ban, pick, stale revision, confirm, team summary");
+        options.map="sanctuary-forest-185";
+        options.grandSanctuary=true;
+        options.seats[1].team="A";
+        state=State(game.BeginDraft(options));
+        while(state.phase=="pick" || state.phase=="ban")
+        {
+            var hero=state.available.First(id=>id!="theresis" && id!="duke234");
+            state=State(game.DraftUpdate(Pick(hero,state.revision)));
+        }
+        Seat Player(string id)=>state.seats.Single(s=>s.id==id);
+        void Exchange(string player,string target,string action)
+        {
+            state=State(game.DraftUpdate(JsonUtility.ToJson(new PickCommand{
+                player=player,draftId=state.id,revision=state.revision,swapTarget=target,swapAction=action})));
+        }
+        var original=Player("local");
+        var guest=Player("guest");
+        Exchange("local","guest","request");
+        Check(state.swaps.Single().to=="guest" && Player("local").hero==original.hero,"await consent");
+        Exchange("guest","local","accept");
+        Check(Player("local").hero==guest.hero && Player("guest").hero==original.hero &&
+            Player("local").lane163==original.lane163 && Player("guest").lane163==guest.lane163 &&
+            state.swaps.Length==0,"only heroes exchanged");
+        Debug.Log("DRAFT_SWAP_PASS");
     }
 
     [Serializable] sealed class PickCommand
     {
-        public string draftId,player,pick;
+        public string draftId,player,pick,swapTarget,swapAction;
         public int revision;
         public string[] summons;
     }

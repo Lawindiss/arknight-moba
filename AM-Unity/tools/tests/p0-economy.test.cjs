@@ -367,3 +367,58 @@ test('bot placement uses a legal brush, and the support upgrade cannot erase the
     assert.ok(!m.itemActive160(me,0,w));
   }
 });
+
+for(const solo of [false,true])for(const map of [sanctuary,arena]){
+ test('independent vision inventory '+map+' solo='+solo,()=>{
+  const {m,me,command,view}=setup({map,solo,index:0});
+  m.t=10;
+  const kit=(p=me)=>view(p).units.find(u=>u.id===p.id).gear30.vision;
+  const buy=id=>command({type:'buy',id:'arena_'+id});
+  const cast=(slot,p)=>command({type:'item160',slot,p});
+  const gold=me.gold,items=me.items.slice();
+  for(const actor of m.players)assert.equal(kit(actor).trinket,'arena_3340');
+  assert.notEqual(buy(3363),'ok');
+  assert.equal(buy(2055),'ok');assert.equal(buy(2055),'ok');assert.notEqual(buy(2055),'ok');
+  assert.equal(me.gold,gold-150);assert.equal(kit().controls,2);
+  assert.notEqual(cast(7),'ok');assert.equal(kit().controls,2);
+  const pt={x:me.x,z:me.z};
+  assert.equal(cast(6,pt),'ok');assert.equal(kit().trinketCd,90);
+  assert.equal(buy(3364),'ok');assert.equal(kit().trinketCd,90);assert.notEqual(cast(6),'ok');
+  assert.equal(cast(7,pt),'ok');assert.equal(kit().controls,1);
+  assert.notEqual(cast(7,pt),'ok');m.t+=1;
+  assert.equal(cast(7,pt),'ok');assert.equal(kit().controls,0);
+  assert.equal(view(me).wards160.filter(w=>w.kind==='controlWard').length,1);
+  m.t+=90;me.level=9;assert.equal(buy(3363),'ok');
+  assert.equal(cast(6,{x:0,z:0}),'ok');
+  const far=m.wards160.at(-1);
+  assert.equal(far.kind,'farWard');assert.equal(far.end-m.t,60);assert.equal(far.r,9);
+  assert.equal(kit().trinketCd,120);assert.equal(me.gold,gold-150);
+  assert.deepEqual(me.items,items);
+  Object.assign(me,{x:0,z:0});assert.notEqual(buy(3340),'ok');assert.notEqual(buy(2055),'ok');
+  assert.equal(kit().shop,false);
+ });
+}
+test('scanner and control wards reveal and suppress hidden wards without exposing inventory',()=>{
+ for(const id of ['arena_3364','arena_2055']){
+  const {m,me,command,view}=setup({index:0});
+  const enemy=m.players[5];
+  m.t=10;
+  assert.equal(command({type:'buy',id},enemy),'ok');
+  Object.assign(me,{x:0,z:0});Object.assign(enemy,{x:0,z:2});
+  assert.equal(command({type:'item160',slot:6,p:{x:0,z:1}}),'ok');
+  const w=m.wards160[0],hasVision=()=>m.visionSources(me.team).some(v=>v.x===w.x&&v.z===w.z&&v.r===12);
+  assert.ok(hasVision());assert.equal(view(enemy).wards160.length,0);
+  assert.ok(!view(enemy).units.find(u=>u.id===me.id)?.gear30?.vision);
+  assert.equal(command({type:'item160',slot:id==='arena_3364'?6:7,p:{x:0,z:2}},enemy),'ok');
+  assert.ok(view(enemy).wards160.some(u=>u.id===w.id));assert.ok(!hasVision());
+  if(id==='arena_3364')m.t+=10;else m.wards160[1].dead=true;
+  assert.ok(hasVision());assert.ok(!view(enemy).wards160.some(u=>u.id===w.id));
+ }
+});
+test('vision slots do not activate on training or hex maps',()=>{
+ for(const extra of [{training:true},{hexMode:true}]){
+  const {command}=setup({extra});
+  assert.notEqual(command({type:'buy',id:'arena_2055'}),'ok');
+  assert.notEqual(command({type:'item160',slot:6,p:{x:0,z:0}}),'ok');
+ }
+});

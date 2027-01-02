@@ -31,7 +31,7 @@
 ## 模式与显示
 
 - `shared.modeOverrides.local` 先应用，非标准模式再叠 `nonStandard`。加载 SpringRules 的单机和房间最后叠 `unity`。检查真实入口的 `balanceP0` 与 `unitySkills256`。不要把某一个模式的差异写进全局默认值。
-- 技能与天赋的覆盖数组按下标合并。未调整槽用 `{}`。普通数值曲线整组替换。`textRules` 中的 `find` 用基础值渲染，`replace` 用覆盖后数值渲染，未写 replace 时沿用 find。`when` 是可选的布尔路径。例如 `{skills.0.finisher.bonusAdRatio:pct}`。这个语法与构建时的双花括号模板分开。
+- 技能与天赋的覆盖数组按下标合并。未调整槽用 `{}`。普通数值曲线整组替换。正文直接从生效字段生成，机制改变时使用 [descVariants](../../ashlan-operator-text/references/templates.md#覆盖与验证)。禁止按中文句子替换数字。
 - 非标准模式的耀骑士临光 R 历史投影保留 0.28，实际结算按 `nonStandardShield` 的 0.25。修改前核对对局模式。试炼专属加成只走相应的试炼分支，不改常规对局。
 - 逐个检查说明、图标、状态、有效距离、范围、释放前摇、分段、音效和取消事件。体感、原生输入、动画与帧率需要 Unity 实机检查。手写范例、试炼说明和视觉常量须人工复核。
 

@@ -326,6 +326,16 @@ function fields(record) {
                     Array.isArray(value) &&
                     [
                         'baseDamage',
+                        'baseHeal',
+                        'baseShield',
+                        'heal',
+                        'healing',
+                        'shield',
+                        'healAdRatio',
+                        'shieldAdRatio',
+                        'shieldHpRatio',
+                        'healMaxHealthRatio',
+                        'healPerSecondRatio',
                         'attackDamageRatio',
                         'abilityPowerRatio',
                         'bonusAttackDamageRatio',
@@ -534,68 +544,269 @@ function bindShared(shared, bindings, modules) {
         parent[field] = value;
     }
 }
-function render(template, owner, entry, modules, maxRank) {
-    const scope = { owner, entry, modules };
-    const text = template.replace(
-        /\{\{([\w.]+)(?:\|(percent|degrees|previous|multiple|percentEach|range|arrow|cooldowns|reduction|scaledPercent|half|double|count|paddedRadius|rangeRanks|bonusRange|yards|round2))?\}\}/g,
-        (_, ref, how) => {
-            const raw = lookup(scope, ref);
-            if (how === 'multiple') return raw === 2 ? '双倍' : raw + '倍';
-            if (how === 'count') {
-                assert(Array.isArray(raw), 'Expected list at ' + ref);
-                return String(raw.length);
-            }
-            let values = [raw].flat();
-            if (how === 'half' || how === 'double' || how === 'yards' || how === 'round2') {
-                assert(values.every(number), 'Expected measurements at ' + ref);
-                // The original 400-yard skill has a reach of 64/3 world units.
-                values = values.map(v => how === 'round2' ? Number(v.toFixed(2)) :
-                    how === 'half' ? v / 2 : how === 'double' ? v * 2 : v * 18.75);
-            }
-            if (how === 'bonusRange' || how === 'paddedRadius') {
-                const extra = how === 'bonusRange' ? owner.range : modules.projectile?.hitPadding;
-                assert(number(extra) && number(raw), 'Invalid radius or reach at ' + ref);
-                values = [raw + extra];
-            }
-            if (how === 'rangeRanks') {
-                const step = entry.rangePerRank;
-                assert(number(step) && number(raw) && Number.isInteger(maxRank), 'Invalid range curve ' + ref);
-                values = Array.from({ length: maxRank }, (_, i) => raw + step * i);
-            }
-            if (how === 'reduction') values = values.map(v => 1 - v);
-            if (how === 'scaledPercent') {
-                const step = entry.ratioGrowth;
-                assert(number(step) && number(raw) && Number.isInteger(maxRank), 'Invalid scaling curve ' + ref);
-                values = Array.from({ length: maxRank }, (_, i) => raw * (1 + step * i));
-            }
-            if (how === 'cooldowns') {
-                const step = entry.cooldownReductionPerRank;
-                assert(number(step) && number(raw) && Number.isInteger(maxRank), 'Invalid cooldown curve ' + ref);
-                values = Array.from({ length: maxRank }, (_, i) => raw * (1 - step * i));
-            }
-            if (how === 'range' || how === 'arrow') values = [values[0], values[values.length - 1]];
-            const percent = ['percent','percentEach','scaledPercent','reduction'].includes(how);
-            return (
-                values
-                    .map(v => {
-                        assert(number(v), 'Expected number at ' + ref);
-                        const n = percent
-                            ? v * 100
-                            : how === 'degrees'
-                              ? (v * 180) / Math.PI
-                              : how === 'previous'
-                                ? v - 1
-                                : v;
-                        return Number(n.toFixed(8)) + (how === 'percentEach' ? '%' : '');
-                    })
-                    .join(how === 'range' ? '～' : how === 'arrow' ? '→' : '/') +
-                (percent && how !== 'percentEach' ? '%' : how === 'degrees' ? '°' : '')
-            );
+// This dependency-free factory is also embedded in the LAN / Unity core by
+// build-skills.cjs. It handles data paths and a closed set of operations only.
+const operatorLimits = Object.freeze({ damageReductionCap: 0.65, attackSpeedCap: 2.5, defaultSlow: 0.4, linePadding: 0.9, passiveAttack: 2, yanAmmoRatio: 0.3 });
+function createSkillText(limits) {
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const uid = row => row.skillId ?? row.talentId;
+    function check(ok, reason) {
+        if (!ok) throw Error(reason);
+    }
+    function read(scope, path) {
+        let value = scope;
+        for (const key of path.split('.')) {
+            check(/^\w+$/.test(key) && !['constructor', 'prototype', '__proto__'].includes(key) &&
+                value != null && own(value, key), 'Missing text field ' + path);
+            value = value[key];
         }
-    );
-    assert(!text.includes('{{') && !text.includes('}}'), 'Invalid description template');
-    return text;
+        return value;
+    }
+    function render(template, owner, entry, modules, maxRank, standard = true, globals = {}) {
+        const scope = { owner, entry, modules, mode: { standard }, global: { ...globals, ...limits } };
+        const text = template.replace(/\{\{([^{}]+)\}\}/g, (_, token) => {
+            const [ref, ...filters] = token.split('|');
+            let value = read(scope, ref);
+            let separator = '/', suffix = '', each = '', prefix = '', ending = '';
+            function nums(v) {
+                const list = Array.isArray(v) ? v : [v];
+                check(list.length && list.every(Number.isFinite), 'Expected numeric text value at ' + token);
+                return list;
+            }
+            function combine(arg, calc) {
+                const left = nums(value), right = nums(arg);
+                check(left.length === right.length || left.length === 1 || right.length === 1,
+                    'Incompatible text curves at ' + token);
+                value = Array.from({ length: Math.max(left.length, right.length) }, (_, i) =>
+                    calc(left[left.length === 1 ? 0 : i], right[right.length === 1 ? 0 : i]));
+            }
+            function ranks(step, calc) {
+                const values = nums(value);
+                check(Number.isInteger(maxRank) && maxRank > 0 && values.length === 1 && Number.isFinite(step),
+                    'Invalid rank curve at ' + token);
+                value = Array.from({ length: maxRank }, (_, i) => calc(values[0], i * step));
+            }
+            for (const filter of filters) {
+                const [op, param, other, ...rest] = filter.split(':');
+                const count = ['if', 'pick', 'nonzero'].includes(op) ? 2 :
+                    ['times', 'plus', 'minus', 'divide', 'ranks'].includes(op) ? 1 : 0;
+                check(!rest.length && (param !== undefined) === (count >= 1) && (other !== undefined) === (count === 2),
+                    'Invalid text operation ' + filter);
+                switch (op) {
+                    case 'if':
+                    case 'pick':
+                        check(typeof value === 'boolean', 'Expected boolean at ' + token);
+                        if (op === 'if') return value ? param : other;
+                        // Check both paths even if the current mode selects only one.
+                        value = [read(scope, param), read(scope, other)][value ? 0 : 1];
+                        break;
+                    case 'nonzero':
+                        if (nums(value).every(n => n === 0)) return '';
+                        prefix = param;
+                        ending = other;
+                        break;
+                    case 'compact': {
+                        const ns = nums(value);
+                        if (ns.every(v => v === ns[0])) value = ns[0];
+                        break;
+                    }
+                    case 'points': value = nums(value).map(n => n * 100); break;
+                    case 'names':
+                        check(Array.isArray(value), 'Expected operator IDs at ' + ref);
+                        return value.map(id => read(scope, 'global.names.' + id)).join('、');
+                    case 'count':
+                        check(Array.isArray(value), 'Expected list at ' + ref);
+                        value = value.length;
+                        break;
+                    case 'multiple':
+                        check(Number.isFinite(value), 'Expected multiplier at ' + ref);
+                        return value === 2 ? '双倍' : Number(value.toFixed(8)) + '倍';
+                    case 'ranks': ranks(read(scope, param), (a, b) => a + b); break;
+                    case 'rangeRanks': ranks(entry.rangePerRank, (a, b) => a + b); break;
+                    case 'cooldowns': ranks(entry.cooldownReductionPerRank, (a, b) => a * (1 - b)); break;
+                    case 'scaledPercent':
+                        ranks(entry.ratioGrowth, (a, b) => a * (1 + b));
+                        value = value.map(v => v * 100);
+                        suffix = '%';
+                        break;
+                    case 'times': combine(read(scope, param), (a, b) => a * b); break;
+                    case 'plus': combine(read(scope, param), (a, b) => a + b); break;
+                    case 'minus': combine(read(scope, param), (a, b) => a - b); break;
+                    case 'divide': combine(read(scope, param), (a, b) => a / b); break;
+                    case 'bonusRange': combine(owner.range, (a, b) => a + b); break;
+                    case 'paddedRadius': combine(modules?.projectile?.hitPadding ?? entry.hitPadding, (a, b) => a + b); break;
+                    case 'plusOne': value = nums(value).map(n => n + 1); break;
+                    case 'previous':
+                    case 'minusOne': value = nums(value).map(n => n - 1); break;
+                    case 'half': value = nums(value).map(n => n / 2); break;
+                    case 'double': value = nums(value).map(n => n * 2); break;
+                    case 'hundredth': value = nums(value).map(n => n / 100); break;
+                    case 'yards': value = nums(value).map(n => n * 18.75); break;
+                    case 'ceil': value = nums(value).map(Math.ceil); break;
+                    case 'floor': value = nums(value).map(Math.floor); break;
+                    case 'round2': value = nums(value).map(n => Number(n.toFixed(2))); break;
+                    case 'degrees': value = nums(value).map(n => n * 180 / Math.PI); suffix = '°'; break;
+                    case 'range':
+                    case 'arrow': {
+                        const ns = nums(value);
+                        value = [ns[0], ns[ns.length - 1]];
+                        separator = op === 'range' ? '～' : '→';
+                        break;
+                    }
+                    case 'reduction': value = nums(value).map(n => (1 - n) * 100); suffix = '%'; break;
+                    case 'percent': value = nums(value).map(n => n * 100); suffix = '%'; break;
+                    case 'percentEach': value = nums(value).map(n => n * 100); each = '%'; break;
+                    default: throw Error('Invalid text operation ' + op);
+                }
+            }
+            return prefix + nums(value).map(v => Number(v.toFixed(8)) + each).join(separator) + suffix + ending;
+        });
+        check(!/[{}]/.test(text), 'Invalid description template ' + template);
+        return text;
+    }
+
+    // Curves replace the whole array. Slots are sparse overlays by index.
+    function merge(base, patch) {
+        const result = { ...base };
+        for (const [key, value] of Object.entries(patch)) {
+            check(key !== 'textRules' && key !== 'desc' && key !== 'textBindings', 'Use bound text in mode overrides');
+            if (Array.isArray(value)) {
+                result[key] = ['skills', 'talents', 'extraSkills'].includes(key) && Array.isArray(base?.[key])
+                    ? base[key].map((row, i) => value[i] ? merge(row, value[i]) : row)
+                    : value.slice();
+            } else if (value && typeof value === 'object') result[key] = merge(base?.[key], value);
+            else result[key] = value;
+        }
+        return result;
+    }
+    function project(hero, standard = true, selected) {
+        const plan = hero.textBindings;
+        if (!plan?.rows) return hero;
+        const rendered = {};
+        function copy(entry) {
+            const id = uid(entry), rule = plan.rows[id];
+            check(rule, 'Missing description for ' + id);
+            const variant = rule.variants?.find(v => v.when.split('.').reduce((o, key) => o && own(o, key) ? o[key] : null, { owner: hero, entry }));
+            try {
+                if (variant && selected) selected.add(variant);
+                const desc = render(variant?.desc ?? rule.desc, hero, entry, null, rule.rank, standard, plan.globals);
+                rendered[id] = desc;
+                return { ...entry, desc };
+            } catch (e) {
+                throw Error(hero.key + '/' + id + ' ' + e.message);
+            }
+        }
+        const next = { ...hero, skills: hero.skills.map(copy), talents: hero.talents.map(copy) };
+        if (hero.extraSkill202) next.extraSkill202 = copy(hero.extraSkill202);
+        if (hero.extraSkills) next.extraSkills = hero.extraSkills.map(copy);
+        if (hero.forms1512) {
+            next.forms1512 = {};
+            for (const [key, form] of Object.entries(hero.forms1512))
+                next.forms1512[key] = { ...form, skills: form.skills.map(copy) };
+        }
+        next.desc = plan.summary.map(id => rendered[id]);
+        return next;
+    }
+    function applyLayer(hero, name, standard, selected) {
+        const patch = hero.modeOverrides?.[name];
+        return patch ? project(merge(hero, patch), standard, selected) : hero;
+    }
+    return { render, limits, project, applyLayer };
 }
+const SkillText = createSkillText(operatorLimits);
+const { render } = SkillText;
+
+// Resolve authoring paths once. A mode may change the actual mechanism field
+// even if the module value and the original Chinese sentence are unchanged.
+function bindTemplate(template, record) {
+    assert(typeof template === 'string' && template.trim(), 'Missing description');
+    const plain = template.replace(/\{\{([^{}]+)\}\}/g, (_, token) => {
+        const parts = token.split('|');
+        for (const [i, op] of parts.entries()) {
+            if (/^(if:|nonzero:|names$|multiple$)/.test(op))
+                assert(i === parts.length - 1, 'Expected terminal filter ' + op);
+        }
+        return parts.filter(op => /^(if:|nonzero:)/.test(op)).join('');
+    }).replace(/Mon3tr|M3\b/gi, '');
+    assert(!/[0-9０-９]/.test(plain), 'Bind literal numbers in ' + plain);
+    const m = record.mechanism;
+    function resolve(ref) {
+        const path = ref.slice('modules.'.length);
+        lookup(record.modules, path);
+        for (const [target, input] of Object.entries(m?.bind ?? {}))
+            if (path === input || path.startsWith(input + '.'))
+                return 'owner.' + m.table + '.' + m.part + '.' + target + path.slice(input.length);
+        const [group, key, ...tail] = path.split('.');
+        if (group === 'sequence' || group === 'placement') return 'entry.' + path;
+        return ['entry', record.engineKeys?.[key] ?? aliases[key] ?? key, ...tail].join('.');
+    }
+    return template.replace(/\{\{([^{}]+)\}\}/g, (_, token) =>
+        '{{' + token.replace(/\bmodules\.[\w.]+/g, resolve) + '}}');
+}
+
+function bindDescriptions(def, output, texts, context) {
+    const keys = new Set(), rows = {}, globals = {};
+    let needsNames = false, needsBeacon = false;
+    for (const [row, record] of texts) {
+        const id = row.skillId ?? row.talentId;
+        keys.add(id);
+        try {
+            const desc = bindTemplate(record.desc, record);
+            const plan = rows[id] = { desc };
+            if (record.maxRank) plan.rank = record.maxRank;
+            if (record.descVariants) {
+                assert(Array.isArray(record.descVariants) && record.descVariants.length && output.modeOverrides, 'Missing mode for variant');
+                plan.variants = record.descVariants.map(({ when, desc }) => {
+                    assert(/^(entry|owner)\.\w+(\.\w+)*$/.test(when), 'Invalid condition ' + when);
+                    return { when, desc: bindTemplate(desc, record) };
+                });
+            }
+            for (const text of [desc, ...(plan.variants ?? []).map(v => v.desc)]) {
+                needsNames ||= text.includes('|names');
+                needsBeacon ||= text.includes('global.features1512.beacon.');
+            }
+        } catch (e) {
+            throw Error(def.ownerId + '/' + id + ' ' + e.message, { cause: e });
+        }
+    }
+    const summary = def.summary?.map(item => {
+        assert(item?.skillId && Object.keys(item).length === 1 && keys.delete(item.skillId),
+            'Expected one stable ID per summary row in ' + def.ownerId);
+        return item.skillId;
+    });
+    assert(summary && !keys.size, 'Incomplete summary in ' + def.ownerId + ' ' + [...keys].join(','));
+    if (needsNames) globals.names = context.names;
+    if (needsBeacon) globals.features1512 = { beacon: { respawnReduction: context.features1512?.beacon?.respawnReduction } };
+    const plan = { version: 1, rows, summary };
+    if (needsNames || needsBeacon) plan.globals = globals;
+    output.textBindings = plan;
+    const selected = new Set();
+    const result = SkillText.project(output, true, selected);
+    if (output.modeOverrides) {
+        // Native guests have no local VM. Ship the two small sets of changed
+        // strings from the same renderer. Solo uses its own live projection.
+        plan.windows = {};
+        for (const standard of [true, false]) {
+            let view = SkillText.applyLayer(result, 'local', standard, selected);
+            if (!standard) view = SkillText.applyLayer(view, 'nonStandard', false, selected);
+            view = SkillText.applyLayer(view, 'unity', standard, selected);
+            const changed = {};
+            for (const [i, id] of summary.entries())
+                if (view.desc[i] !== result.desc[i]) changed[id] = view.desc[i];
+            plan.windows[standard ? 'standard' : 'practice'] = changed;
+        }
+        for (const [id, rule] of Object.entries(rows))
+            for (const variant of rule.variants ?? [])
+                assert(selected.has(variant), 'Unreachable description for ' + id + ' at ' + variant.when);
+    } else {
+        // Non-mode rows are rendered on each compile, including a live edit.
+        // No need to include their templates in a network profile.
+        delete plan.rows;
+        delete plan.summary;
+    }
+    return result;
+}
+
 // Level-one stats and per-level increments use the same units as Match.stats.
 // The build also writes these bounds into the standalone LAN / Unity runtime.
 const baseLimits = Object.freeze({
@@ -622,6 +833,12 @@ function checkBase(input, name, partial = false) {
 }
 function prepareBase(def) {
     const { base, shared, ownerId: id, resourceKind } = def;
+    if (id === 'chen') {
+        const { naturalGain, interval } = shared.mechanics152.passive;
+        assert(Number.isSafeInteger(naturalGain) && naturalGain >= 0 && interval > 1e-8, 'Invalid natural sword gain');
+    }
+    if (id === 'surtr') assert(Number.isFinite(shared.mechanics170.passive.emberHp) && shared.mechanics170.passive.emberHp > 0, 'Invalid ember health');
+    if (id === 'swire2') assert(nonnegative(shared.mechanics158.coins.assistWindow), 'Invalid assist window');
     checkBase(base, id);
     assert(['mana', 'none', 'blood'].includes(resourceKind), 'Invalid resourceKind in ' + id);
     function checkResource(values) {
@@ -661,7 +878,7 @@ function prepareBase(def) {
     }
 }
 
-function compileOperator(definition, base, ids = new Set()) {
+function compileOperator(definition, base, ids = new Set(), context = base.textBindings?.globals ?? {}) {
     const def = structuredClone(definition);
     const id = def.ownerId;
     assert.equal(base.key, id, 'Wrong owner');
@@ -690,6 +907,9 @@ function compileOperator(definition, base, ids = new Set()) {
         }
     }
     const output = { ...base, base: def.base, range: def.base.range, resourceKind: def.resourceKind };
+    // Rendered data is never a second authoring source, including after a round trip.
+    delete output.textBindings;
+    delete output.desc;
     // A removed rules table must not silently return from a previously built file.
     for (const key of Object.keys(output))
         if (/^mechanics\w+/.test(key) || ['modeOverrides', 'basicProjectile', 'molten171'].includes(key))
@@ -717,6 +937,7 @@ function compileOperator(definition, base, ids = new Set()) {
                 id: talentKey,
                 name,
                 desc,
+                descVariants,
                 modules,
                 engineKeys,
                 maxRank,
@@ -793,7 +1014,7 @@ function compileOperator(definition, base, ids = new Set()) {
                         'Missing cost, range or cooldown'
                     );
                 }
-                texts.push([row, desc, modules, maxRank]);
+                texts.push([row, record]);
                 return row;
             } catch (e) {
                 throw Error(id + '/' + kind + '/' + uid + ' ' + e.message, { cause: e });
@@ -813,21 +1034,7 @@ function compileOperator(definition, base, ids = new Set()) {
         }
     }
     for (const path of references) lookup(output, path);
-    for (const [row, desc, modules, maxRank] of texts) {
-        try {
-            row.desc = render(desc, output, row, modules, maxRank);
-        } catch (e) {
-            throw Error(id + '/' + (row.skillId ?? row.talentId) + ' ' + e.message, { cause: e });
-        }
-    }
-    if (def.summary)
-        output.desc = def.summary.map(t => {
-            if (typeof t === 'string') return t;
-            const pair = texts.find(([row]) => (row.skillId ?? row.talentId) === t.skillId);
-            assert(pair, 'Unresolved summary ' + t.skillId);
-            return (t.prefix || '') + pair[0].desc + (t.suffix || '');
-        });
-    return output;
+    return bindDescriptions(def, output, texts, context);
 }
 compileOperator.baseLimits = baseLimits;
-module.exports = { compileOperator, modules, aliases, effectInputs, render, baseLimits };
+module.exports = { compileOperator, modules, aliases, effectInputs, render, baseLimits, createSkillText, operatorLimits };

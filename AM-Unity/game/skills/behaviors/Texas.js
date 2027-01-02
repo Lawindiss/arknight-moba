@@ -489,7 +489,7 @@
         const V = rules(this);
         const out = O.stats.call(this, p, ...a);
         if (is(p) && state(p).stacks > 0) {
-            p.as = Math.min(2.5, p.as * (1 + V.passive.attackSpeedBonus));
+            p.as = Math.min(operatorLimits.attackSpeedCap, p.as * (1 + V.passive.attackSpeedBonus));
             p.atkCd = 1 / Math.max(0.25, p.as);
         }
         return out;

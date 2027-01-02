@@ -52,6 +52,30 @@ namespace AshLan
             Check(roster.aim[0].range == 1 && roster.skillDescriptions[0] == "lobby" &&
                 first.skillDescriptions[0] == "original" && edited.skillDescriptions[0] == "edited", "isolated cards");
 
+
+            var source = JObject.Parse(@"{
+                'key':'silence2',
+                'skills':[{'skillId':'q','desc':'每次治疗 45'}],
+                'talents':[{'talentId':'a','name':'光环','desc':'周围 8'}],
+                'extraSkills':[{'skillId':'drone','desc':'探机 5%'}],
+                'textBindings':{'windows':{
+                    'standard':{'q':'自动治疗 45','a':'周围 9'},
+                    'practice':{'q':'自动治疗 90','drone':'探机 7%'}
+                }}
+            }");
+            var profile = Card("silence2");
+            SkillPreview.Bind(profile, source);
+            var descriptions = profile.Descriptions;
+            Check(descriptions.Skill(0, "base", true, true) == "自动治疗 45" &&
+                descriptions.Skill(0, "base", false, true) == "自动治疗 90" &&
+                descriptions.Skill(0, "base", true, false) == "base", "Windows text layers");
+            Check(descriptions.Talent(0, "", true, true) == "光环　周围 9" &&
+                descriptions.AuxiliaryBody(descriptions.Auxiliary[0], false, true) == "探机 7%", "talent and auxiliary text");
+            source["skills"][0]["desc"] = "本局治疗 123";
+            var activeCard = SkillPreview.Project(profile, source);
+            Check(activeCard.Descriptions.Skill(0, activeCard.skillDescriptions[0], true, true) == "本局治疗 123" &&
+                descriptions.Skill(0, "base", true, true) == "自动治疗 45", "live text takes precedence over defaults");
+
             var lava = SkillPreview.Project(Card("eyja"), JObject.Parse(
                 @"{'key':'eyja','skills':[{}, {'shape':'circle','range':16,'radius':8.75}]}"));
             Check(SkillFootprint.For(new Unit { hero = "eyja" }, 1, lava.aim[1]).radius == 8.75f, "circle radius");

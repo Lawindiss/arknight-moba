@@ -1,6 +1,6 @@
 # 干员技能配置
 
-本目录负责 `AM-Unity` 的对战和 Unity 规则。仓库顶层的旧网页工程独立维护。新增干员请先读[制作 Skill](../../../.agents/skills/ashlan-operator/SKILL.md)、[字段与单位](../../../.agents/skills/ashlan-operator/references/fields.md)和[机制接入示例](../../../.agents/skills/ashlan-operator/references/mechanisms.md)。
+本目录负责 `AM-Unity` 的对战和 Unity 规则。仓库顶层的旧网页工程独立维护。新增干员请先读[制作 Skill](../../../.agents/skills/ashlan-operator/SKILL.md)、[字段与单位](../../../.agents/skills/ashlan-operator/references/fields.md)和[机制接入示例](../../../.agents/skills/ashlan-operator/references/mechanisms.md)。 调整技能、天赋和提示时参照[干员文案 Skill](../../../.agents/skills/ashlan-operator-text/SKILL.md)。
 
 查参数可在仓库根目录运行 `node .agents/skills/ashlan-operator/scripts/lookup.cjs 普攻射程 mon3tr`。将参数换成 `施法距离 kaltsit` 或 `段数 chenAbsoluteSlash`，定位不同类型的配置和投影。详见[制作 Skill](../../../.agents/skills/ashlan-operator/SKILL.md#先定位参数)。
 
@@ -52,6 +52,6 @@ node AM-Unity/tools/skill-sweep.cjs $record AM-Unity
 初次模块化基于团队 main `2a9082ad`，覆盖 46 名干员的 138 条常规技能、9 条形态技能、4 条额外技能和 68 条天赋。保留旧键和槽位，新增 219 个稳定 ID。优先审核定义、行为模块和测试。内联后的两份单文件脚本包含相同的生成内容，差异行数较多。
 
 - 已有协议字段和实际结算数值分开核对。锏 R 的显示范围保留 21.33，位移和 AI 采用完整精度。耀骑士临光在非标准模式的旧投影为 28%，原结算为 25%，按模式分别保留。阿斯卡纶的 Unity 闪避与回血说明改为读取实际配置。
-- 检查模式覆盖后的文本。151 条技能与 67 条带数值的天赋使用模板，逻各斯「咒言相生」只有机制说明。手写例子、部分历史摘要和试炼合约说明仍要人工核对。基础规则、装备、寻路、部分 AI 决策、旧回放兼容值和纯表现时间仍在代码中。
+- 运行 `node .agents/skills/ashlan-operator-text/scripts/check.cjs` 检查技能、天赋、形态与额外动作的正文和摘要。在命令后加干员 ID 或条目 ID 可查看引用和模式差异。所有可调数字从结算字段生成。新增机制时仍要以实际命中、模式和持续时间验证文案。
 - 对局回归覆盖逐级施放、典型受击与普攻场景。另有专项测试覆盖改参后的零值、低血、切换形态、重构体、召唤、支配、试炼和不同 tick。通用场景不能证明每个参数在全部条件下一定触发。
 - 实机验收优先检查 PC 与 Android 的技能按键和瞄准，陈与左乐的末段音画，斯卡蒂连段和旧回放，艾雅法拉骑乘，血魔大君支配后恢复，凯尔希召唤、两项试炼、房间与本地训练的 HUD。使用工程指定的 Unity 版本验收。

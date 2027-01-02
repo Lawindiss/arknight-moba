@@ -460,7 +460,7 @@ namespace AshLan
 
         // Reuse the label across UI passes for one snapshot only. A short
         // recast, a replay seek or a new owner can all arrive in one frame.
-        (Unit owner,string hero,float time,int petSkill,bool touch) statusStamp;
+        (Unit owner,string hero,float time,int petSkill,bool touch,int revision) statusStamp;
         string operatorHint;
         string OperatorStatus(Unit me)
         {
@@ -469,7 +469,7 @@ namespace AshLan
                 statusStamp=default;
                 return null;
             }
-            var key=(me,me.hero,localView.time,pendingPetSkill,TouchInterface);
+            var key=(me,me.hero,localView.time,pendingPetSkill,TouchInterface,me.AimRevision);
             if(statusStamp==key)return operatorHint;
             statusStamp=key;
             return operatorHint=OperatorStatusText(me);
@@ -479,7 +479,9 @@ namespace AshLan
         {
             var pet=me.trio209;
             var op=me.op250;
-            var rules=ActiveOperator(me)?.SkillSource;
+            var card = ActiveOperator(me);
+            var rules = card?.Descriptions?.Rules ?? card?.SkillSource;
+            int Charges(int index) => (int?)rules?["skills"]?[index]?["charges"] ?? 2;
             var stock=me.skillStock;
             if(me.hero=="viviana" && me.viviana196?.rCharge is Charge c && c.serial>0)
             {
@@ -548,11 +550,12 @@ namespace AshLan
                     if(pendingPetSkill>=0)return "Mon3tr    再按一次该技能可冲回";
                     return "Mon3tr  "+(PetDeployed(me)?"驻守":"跟随")+(TouchInterface?"    拖动技能部署":"    Shift + 技能部署    X 调遣")+"    ·    点击受伤友方治疗";
                 case "ray" when pet!=null:
-                    if(pet.aiming && pet.aimRemaining>0)return $"弹药  {pet.ammo} / 10    ·    瞄准 {pet.aimRemaining:0.0} 秒";
+                    int ammoLimit = (int?)rules?["talents"]?[0]?["ammoCap"] ?? 10;
+                    if(pet.aiming && pet.aimRemaining>0)return $"弹药  {pet.ammo} / {ammoLimit}    ·    瞄准 {pet.aimRemaining:0.0} 秒";
                     if(pet.rPhase=="select" && pet.selectRemaining>0)return $"再次施放锁定目标    ·    剩余 {pet.selectRemaining:0.0} 秒";
                     string phase=pet.rPhase=="select"?"再次施放选择目标":pet.aiming?"瞄准中":
                         pet.qPhase=="roll"?"可翻滚":pet.qPhase=="recall"?"可召回沙地兽":pet.qPhase=="return"?"沙地兽返回中":"可部署沙地兽";
-                    return "弹药  "+pet.ammo+" / 10    ·    "+phase;
+                    return $"弹药  {pet.ammo} / {ammoLimit}    ·    {phase}";
                 case "magallan" when pet!=null:
                     string mode=pet.mode=="laser"?"激光":pet.mode=="armed"?"武装":"冰霜";
                     return "无人机  "+mode+"    ·    库存  "+pet.charges+(pet.rechargeIn>0?$"    ·    补充 {pet.rechargeIn:0.0} 秒":"")+
@@ -561,16 +564,18 @@ namespace AshLan
                 case "lee" when pet?.fieldRemaining>0:return $"贵客盈门    领域剩余 {pet.fieldRemaining:0.0} 秒";
                 case "skadi" when me.skadi210?.channelRemaining>0:return $"跃击中    {me.skadi210.channelRemaining:0.0} 秒";
                 case "skadi" when me.skadi210?.tideRemaining>0 && me.skadi210.eWindowRemaining<=0:return $"涌潮姿态    {me.skadi210.tideRemaining:0.0} 秒";
-                case "qiubai" when op?.slashes?.Length>0:return $"剑痕    {op.slashes.Length} / 5    ·    穿过无标记目标收刀";
+                case "qiubai" when op?.slashes?.Length>0:
+                    int slashLimit = (int?)rules?["skills"]?[1]?["maxSlashes"] ?? 5;
+                    return $"剑痕    {op.slashes.Length} / {slashLimit}    ·    穿过无标记目标收刀";
                 case "skadi" when me.skadi210?.eWindowRemaining>0:
                     return $"跃浪击    {me.skadi210.eStage} 段    ·    连招窗口 {me.skadi210.eWindowRemaining:0.0} 秒";
                 case "duke234" when me.duke234!=null:
                     var d=me.duke234;
-                    return $"血液  {d.blood:0} / {d.maxBlood:0}    ·    血涌  {d.charges} / 2"+(d.unlocked?"    ·    可施放沉沦之殁":"");
+                    return $"血液  {d.blood:0} / {d.maxBlood:0}    ·    血涌  {d.charges} / {Charges(1)}"+(d.unlocked?"    ·    可施放沉沦之殁":"");
                 case "hellagur" when op!=null:
-                    return $"弦月  {op.charges} / 2    ·    满月  {op.slashesReady} 段";
+                    return $"弦月  {op.charges} / {Charges(1)}    ·    满月  {op.slashesReady} 段";
                 case "chongyue" when op!=null:
-                    return $"冲盈  {op.charges} / 2    ·    蓄势  {op.power:0} / {op.powerMax:0}    ·    "+(TouchInterface?"战术":"X")+" 强化"+(op.empower?"开":"关");
+                    return $"冲盈  {op.charges} / {Charges(0)}    ·    蓄势  {op.power:0} / {op.powerMax:0}    ·    "+(TouchInterface?"战术":"X")+" 强化"+(op.empower?"开":"关");
                 case "crownslayer" when op?.activeR>0:
                     return $"烟幕    {op.activeR:0.0} 秒    ·    再次施放"+(op.canMigrate?"移至脚下":"引爆");
                 case "crownslayer" when op?.activeQ>0:return $"烟尘蔽目    {op.activeQ:0.0} 秒内可再次施放";

@@ -34,7 +34,7 @@
       "label": "Q",
       "name": "瞬杀",
       "kind": "line",
-      "desc": "射程{{modules.targeting.castRange}}、剑气宽度{{modules.targeting.width}}。贯穿剑气造成240/260/280/300/320%攻击力物理伤害及目标3/3.5/4/4.5/5%最大生命真实伤害。2充能，16/15/14/13/12秒回充，间隔0.75秒。E专属盾存在时全部为真实伤害。",
+      "desc": "前摇{{entry.windup}}秒后，向指定方向发射射程{{entry.range}}、宽{{entry.width}}的贯穿剑气，每秒飞行{{entry.projectileSpeed}}单位。对沿途敌人造成发射时攻击力{{entry.attackDamageRatio|percent}}的物理伤害，再造成目标最大生命值{{entry.targetMaxHealthRatio|percent}}的真实伤害。命中时若卫护的专属护盾仍在，本体剑气的物理伤害转为真实伤害。最多储存{{entry.charges}}次，每次消耗{{entry.mana}}点法力值，逐次充能时间{{entry.cooldowns}}秒，施放间隔{{entry.castInterval}}秒。",
       "modules": {
         "display": {
           "anim": "Attack",
@@ -110,7 +110,7 @@
       "label": "E",
       "name": "卫护",
       "kind": "self",
-      "desc": "获得{{entry.shield|percent}}最大生命护盾{{entry.duration}}秒，期间每次本体有效攻击回复1/1.5/2/2.5/3%最大生命。击杀敌方干员后6秒内可发能量球：友方恢复12/14/16/18/20%最大生命和法力并刷新最长剩余技能CD；敌方承受100/120/140/160/180%攻击力真实伤害。",
+      "desc": "获得相当于自身最大生命值{{entry.shield|percent}}的专属护盾，持续{{entry.duration}}秒。护盾存在时，本体每次普通攻击或常规技能有效命中非建筑敌人时，回复自身最大生命值的{{entry.selfHealRatio|percent}}，同次攻击命中多个目标仅回复一次。期间本体以该方式首次击杀敌方干员后，即使护盾破裂，仍可在{{entry.recastWindow}}秒内免费向指定方向发射射程{{entry.range}}、宽{{entry.width}}的能量球，每秒飞行{{entry.projectileSpeed}}单位。能量球命中首个有效目标后消失。命中友方干员时，按其最大生命值与最大法力值分别回复{{entry.allyRestoreRatio|percent}}，并刷新剩余冷却时间最长的常规技能。若选中充能技能，只完成当前一次充能。命中敌人时，造成{{entry.attackDamageRatio|percent}}攻击力的真实伤害。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "modules": {
         "display": {
           "anim": "Idle",
@@ -192,7 +192,7 @@
       "label": "R",
       "name": "尊主残影",
       "kind": "self",
-      "desc": "15秒召唤3个随动残影并恢复1次Q，最多临时储存3次。残影30/35/40%本体最大生命，同步Q造成30/40/50%本体攻击力物理伤害。本体Q击杀干员在原地生成固定残影；全部被击败则本体眩晕{{modules.control.stunDuration}}秒。",
+      "desc": "在自身周围召唤{{entry.cloneCount}}个随动残影，持续{{entry.duration}}秒，并恢复{{entry.bonusCharges}}次瞬杀充能，最多储存{{entry.storedChargeCap}}次。残影继承本体{{entry.hp|percent}}最大生命值以及护甲和源石技艺抗性，随本体向同一位置施放瞬杀，每道剑气造成本体发射时攻击力{{entry.ad|percent}}的物理伤害，不继承本体的天赋和卫护效果。期间本体以瞬杀击杀敌方干员时，在击杀处生成固定残影。全部残影被击败时技能提前结束，本体眩晕{{entry.stunDuration}}秒。本体阵亡时残影消失。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "modules": {
         "display": {
           "anim": "Idle",
@@ -259,7 +259,7 @@
       "name": "卡兹戴尔的摄政王",
       "innate": true,
       "on": true,
-      "desc": "对同一目标每次有效攻击后，使下次伤害提高{{entry.damageRatioPerStack|percent}}，最多{{entry.maxStacks}}层；{{entry.decayDelay}}秒未命中后每秒衰减1层。",
+      "desc": "本体的普通攻击或技能有效命中非建筑目标后，后续对该目标造成的伤害每层提高{{entry.damageRatioPerStack|percent}}，最多{{entry.maxStacks}}层。同次攻击对同一目标仅叠加一次，残影与装备附加伤害不参与。{{entry.decayDelay}}秒未再次命中时开始逐层衰减，衰减间隔{{entry.decayInterval}}秒，复活时清空。",
       "modules": {
         "stacks": {
           "maxStacks": 20,
@@ -286,7 +286,7 @@
       "name": "双子·双生",
       "innate": true,
       "on": true,
-      "desc": "被同一来源每次有效命中后，使该来源下次伤害降低{{entry.damageRatioPerStack|percent}}，最多{{entry.maxStacks}}层；{{entry.decayDelay}}秒未被命中后每秒衰减1层。",
+      "desc": "受到非建筑敌人的普通攻击或常规技能有效命中后，该来源后续对自身造成的同类伤害每层降低{{entry.damageRatioPerStack|percent}}，最多{{entry.maxStacks}}层。不同来源分别计数，同次攻击仅叠加一次，装备附加伤害不参与。{{entry.decayDelay}}秒未被同一来源再次命中时开始逐层衰减，衰减间隔{{entry.decayInterval}}秒，复活时清空。",
       "modules": {
         "stacks": {
           "maxStacks": 20,
@@ -295,6 +295,23 @@
           "decayInterval": 1
         }
       }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "theresisTalentTheresisOffense"
+    },
+    {
+      "skillId": "theresisTalentTheresisDefense"
+    },
+    {
+      "skillId": "theresisInstantStrike"
+    },
+    {
+      "skillId": "theresisProtection"
+    },
+    {
+      "skillId": "theresisSovereignEcho"
     }
   ]
 }

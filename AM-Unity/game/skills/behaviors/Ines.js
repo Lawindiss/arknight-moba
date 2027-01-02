@@ -122,7 +122,7 @@ function installInes149(Match) {
                 .reduce((n, x) => n + x.amount, 0);
             if (p.buffs.ines1) {
                 p.as = Math.min(
-                    2.5,
+                    operatorLimits.attackSpeedCap,
                     p.as * (1 + (e.attackSpeedRatio ?? 0.4) + (e.attackSpeedPerRank ?? 0.05) * (p.skillLv[1] - 1))
                 );
                 p.range += e.rangeBonus149q ?? 3;

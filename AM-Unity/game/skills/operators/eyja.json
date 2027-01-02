@@ -110,7 +110,7 @@
       "label": "Q",
       "name": "Skill_Start",
       "kind": "eyjq",
-      "desc": "持续{{modules.timing.duration}}秒，普攻伤害乘1.25，攻击间隔乘0.8；只强化普攻，不直接提高技能伤害。召唤一只星术师7秒，生命为300+自身最大生命20%，每1.4秒造成30+35%技能强度S的源石技艺伤害，数值在召唤时确定。Q/E星术师各最多1只，可共存。R期间不能开启Q。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "普通攻击伤害提高至{{entry.attackDamageRatio|percent}}，攻击间隔缩短至{{entry.attackIntervalMultiplier|percent}}，持续{{entry.duration}}秒，不直接提高技能伤害。同时召唤持续至强化结束的星术师。\n星术师的生命值为{{owner.skills.1.companion159F.baseHealth}}（+{{owner.skills.1.companion159F.ownerHealthRatio|percent}}自身最大生命值），每{{owner.skills.1.companion159F.attackInterval}}秒造成{{owner.skills.1.companion159F.baseAttack}}（+{{owner.skills.1.companion159F.powerRatio|percent}}技能强度）源石技艺伤害，生命值与伤害在召唤时确定。星术师跟随施法者，以施法者为中心索敌，优先攻击施法者当前的目标。「点燃」和「熔岩」各自的星术师可共存，同一技能再次召唤时替换原有星术师。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -149,7 +149,7 @@
       "label": "E",
       "name": "Skill_Loop",
       "kind": "eyje",
-      "desc": "指定{{entry.range}}距离内位置，对半径{{modules.targeting.radius}}造成250/280/310/340/370%技能强度S的源石技艺伤害，并在落点召唤一只星术师7秒；属性与Q星术师相同，新E替换旧E星术师，可与Q或R共存。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}，无额外充能。",
+      "desc": "在{{entry.range}}单位内指定位置，对半径{{entry.radius}}内的敌人造成{{entry.ad|scaledPercent}}技能强度的源石技艺伤害。在落点召唤星术师，属性与「点燃」相同，以星术师为中心索敌，持续{{entry.companion159F.duration}}秒。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -213,7 +213,7 @@
       "label": "R",
       "name": "Skill_Start",
       "kind": "eyjr",
-      "desc": "持续{{modules.timing.duration}}秒，普攻伤害乘1.9，攻击间隔乘0.65，攻击射程18、落点半径6.3。开启时结束Q并移除Q星术师，保留E星术师。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "普通攻击伤害提高至{{entry.attackDamageRatio|percent}}，攻击间隔缩短至{{entry.attackIntervalMultiplier|percent}}，持续{{entry.duration}}秒。普通攻击命中时对周围敌人造成范围伤害，爆炸半径为{{entry.splashRadius|times:global.linePadding}}。施放时结束「点燃」并移除对应星术师，保留「熔岩」的星术师。期间不能施放「点燃」。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -246,6 +246,12 @@
       "effects": [
         "endIgnition",
         "timedBuff"
+      ],
+      "descVariants": [
+        {
+          "when": "entry.springRide",
+          "desc": "淘气包向前冲刺{{entry.range}}单位，遇墙停止。对路径两侧{{entry.radius}}单位内的每个敌人各造成一次{{entry.springRide.baseDamage}}（+{{entry.springRide.artsRatio|percent}}技能强度）源石技艺伤害，并使存活的目标眩晕{{entry.springRide.stun}}秒。首领与地图目标免疫该眩晕。\n淘气包停驻{{entry.springRide.guard.duration}}秒，拥有{{entry.springRide.guard.maxHp}}（+{{entry.springRide.guard.sourceMaxHealthRatio|percent}}自身最大生命值）点生命值，可被攻击。每{{entry.springRide.guard.attackInterval}}秒攻击{{entry.springRide.guard.range}}单位内的敌人，造成{{entry.springRide.guard.baseDamage}}（+{{entry.springRide.guard.artsRatio|percent}}技能强度）源石技艺伤害。\n停驻期间可免费再次施放，立即传送至淘气包处并骑乘{{entry.springRide.duration}}秒。定身或魅惑时无法骑乘，骑乘不会触发「火山学者」的冷却缩减。移动速度提高{{entry.springRide.speedAndReductionRatio|percent}}，受到的敌方非真实伤害降低{{entry.springRide.speedAndReductionRatio|percent}}，仅可移动。每{{entry.springRide.volcano.interval}}秒向半径{{entry.springRide.volcano.radius}}内至多{{entry.springRide.volcano.maxTargets}}个敌人发射火山弹，最多{{entry.springRide.volcano.maxHits}}轮，每轮重新选取目标，不攻击建筑。停驻攻击和火山弹均只锁定可见目标，优先选择干员，命中前丢失视野则不造成伤害。冲刺和停驻攻击按初次施放时的技能强度计算，火山弹每轮重新计算。每发造成{{entry.springRide.volcano.baseDamage}}（+{{entry.springRide.volcano.artsRatio|percent}}技能强度）源石技艺伤害。冲刺和骑乘都会结束「点燃」。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。"
+        }
       ]
     }
   ],
@@ -254,7 +260,7 @@
       "talentId": "eyjaTalentEyjaPassive",
       "id": "eyja_passive",
       "name": "火山学者",
-      "desc": "在场时为友方提供 +{{entry.attackBonus|percent}} 攻击力；自身释放技能后随机减少 {{entry.cooldownRefundMin|percent}}~15% 技能冷却 本人的技能强度S为等级基础攻击力（含被动强化与自身团队增益）+55%源石技艺强度，普攻基础伤害为同一基础值+35%源石技艺强度；装备攻击力不参与。",
+      "desc": "存活时，友方干员攻击力提高{{entry.attackBonus|percent}}。成功施放技能后，所有技能的剩余冷却时间随机缩短{{entry.cooldownRefundMin|percent}}～{{entry.cooldownRefundMin|plus:entry.cooldownRefundSpread|percent}}。\n技能强度等于等级基础攻击力加{{entry.skillPowerRatio|percent}}源石技艺强度，普通攻击改用{{entry.basicPowerRatio|percent}}源石技艺强度。基础部分计入每级被动强化的{{global.passiveAttack}}点攻击力及自身团队加成，不计装备攻击力。",
       "on": true,
       "innate": true,
       "modules": {

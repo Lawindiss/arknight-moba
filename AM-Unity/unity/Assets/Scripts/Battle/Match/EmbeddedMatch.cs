@@ -23,9 +23,8 @@ namespace AshLan
         [NonSerialized] public bool isNew;
         [NonSerialized] public ContentEntry[] forms;
         [NonSerialized] internal Newtonsoft.Json.Linq.JObject SkillSource;
-        [NonSerialized] internal SkillModeText BattleText;
+        [NonSerialized] internal OperatorText Descriptions;
         internal ContentEntry Copy() => (ContentEntry)MemberwiseClone();
-        [NonSerialized] public float nearlShieldP0;
         public bool unique;
         public string[] build;
         public int cost, teamSize;

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AshLAN 干员文案"
+  short_description: "核对技能和天赋实际效果，绑定数值字段，统一干员档案和局内说明"
+  default_prompt: "使用 $ashlan-operator-text 按实际结算统一干员说明，绑定可调参数并验证模式覆盖和数值恢复。"

@@ -25,17 +25,19 @@ test('Nearl projects cone radians and shares the sun radius with the deployed au
         d.skills[0].modules.targeting.castRange = 6;
         d.skills[0].modules.targeting.angleRadians = Math.PI/3;
         d.skills[1].modules.targeting.radius = 2;
-        d.skills[1].mechanism.values.auraRadius = 5;
+        d.skills[1].mechanism.values.auraRadius = 5; // AI placement threshold, not the deployed aura
+        d.skills[1].mechanism.values.reduction = 0.16;
     });
     const [q,e] = hero.skills;
     assert.equal(q.range, 6);
     assert.equal(q.radius, q.range);
     near(q.angle, 60, 'preview degrees');
     near(hero.mechanics167.q.angle, Math.PI/3, 'simulation radians');
-    assert.match(q.desc, /前方6距离、60°/);
+    assert.match(q.desc, /前方半径6、夹角60°/);
     assert.equal(e.aoe, 2);
+    assert.match(e.desc, /受到的非真实伤害降低16%/);
     assert.equal(e.radius, e.aoe);
-    assert.match(e.desc, /半径2内友方.*释放时半径2/);
+    assert.match(e.desc, /半径2内的友方.*施放时对半径2/s);
     const hp = u.hp;
     Object.assign(a, {x:1.9,z:0});
     assert.equal(m.skill(p,1,p), true);
@@ -54,7 +56,7 @@ test('Gladiia uses full hook width and independent whirlpool and finisher radii'
     assert.equal(hero.skills[2].aoe, 3);
     assert.equal(hero.mechanics171.r.radius, 3);
     assert.equal(hero.mechanics171.r.finalPull.catchRadius, 5);
-    assert.match(hero.skills[0].desc, /前方10距离挥出宽6/);
+    assert.match(hero.skills[0].desc, /前方挥出长10、宽6/);
     Object.assign(u,{x:4,z:2.6});
     Object.assign(v,{x:4,z:3.2});
     const hp = u.hp, outside = v.hp;
@@ -82,7 +84,7 @@ test('Viviana separates the retreat from the follow-up cone and projects charge 
     assert.equal(rules.e.angle, 72);
     assert.equal(r.radius, 9);
     assert.equal(rules.r.maximumRadius, 9);
-    assert.match(r.desc, /随蓄力由3增至9/);
+    assert.match(r.desc, /随蓄力从3增至9/);
     assert.equal(m.skill(p,1,{x:4,z:0}), true);
     near(p.x,-2,'retreat');
 });
@@ -104,7 +106,7 @@ test('The doctor and both pet commands use one deployment range, independent of 
     assert.equal(e.radius, rules.e.coneRange);
     assert.equal(rules.e.coneAngle, 40);
     assert.equal(e.angle, rules.e.coneAngle);
-    assert.match(e.desc, /40°、半径2/);
+    assert.match(e.desc, /半径2、夹角40°/);
     m.tick(.05);
     assert.equal(m.skill(p,0,{x:3.1,z:0,kaltsitMode:'deploy'}), false);
     assert.equal(m.skill(p,0,{x:2.9,z:0,kaltsitMode:'deploy'}), true);
@@ -125,7 +127,7 @@ test('Distance, angle and projectile count templates use their live sources', ()
         d.skills[2].modules.targeting.castRange = [10,11,15];
     });
     assert.equal(skadi.skills[1].range, 8);
-    assert.match(skadi.skills[1].desc, /半径8、66°.*半径9、42°/);
+    assert.match(skadi.skills[1].desc, /半径8、夹角66°.*半径9、夹角42°/);
     assert.match(skadi.skills[2].desc, /最远10\/11\/15/);
 });
 
@@ -137,8 +139,8 @@ test('Talulah rain dimensions reach the actual wave, and the extra slot has its 
         r.timing.channel = .1;
         d.extra202.modules.targeting.castRange = 3;
     });
-    assert.match(hero.skills[2].desc, /宽11、长9.*3列簇火.*爆炸半径0\.3/);
-    assert.match(hero.extraSkill202.desc, /范围3内/);
+    assert.match(hero.skills[2].desc, /长9、宽11.*每波分3列.*爆炸半径0\.3/);
+    assert.match(hero.extraSkill202.desc, /冲向3单位内/);
     assert.equal(m.intent(p.id,{type:'talulahExtra',target:u.id}), false);
     assert.equal(m.skill(p,2,{x:15,z:0}), true);
     Object.assign(v,{x:10,z:0});
@@ -155,7 +157,7 @@ test('Talulah rain dimensions reach the actual wave, and the extra slot has its 
 test('Self-centered damage, sword reach, dash length and post-dash punches use their own measurements', () => {
     for (const [id,slot,landing,label] of [
         ['duke234',1,0,/半径5内/], ['qiubai',0,0,/贯穿长5/],
-        ['hellagur',0,3,/冲锋3单位，对长5/], ['chongyue',0,2,/出拳，长2\.5/],
+        ['hellagur',0,3,/冲锋至多3单位，对长5/], ['chongyue',0,2,/突进至多2单位.*长2\.5/],
     ]) {
         const {m,p,u,v,hero} = setup(id,d=>{
             const {targeting,special} = d.skills[slot].modules;

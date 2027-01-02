@@ -51,7 +51,7 @@ node $lookup '*' amiyaGuardNight
 - 保留 `key` 和天赋 `id`。为每条主技能、额外技能、每个形态的技能和天赋分配全局唯一的 `skillId` 或 `talentId`。使用稳定的英文语义名，例 `chenAbsoluteSlash`。换键、换槽、改名都保留原 ID。使用 `maxRank` 表示可学等级，分开检查英雄等级、被动等级和技能等级。
 - 通用数值放 `modules`。同一含义只写一份，用 `derive`、`mechanism.bind`、`mechanism.links` 和 `modules.references` 传递已有值。跨技能资源及模式差异放 `shared`。全库检索同类效果，用现成参数和模块组合。出现无法表达的新语义时加有单位的参数、校验、独立行为模块、实际读取与改参测试。
 - 修改 `game/skills/shared/Runtime.js` 或 `game/skills/behaviors/*.js` 中的真实结算。干员的 `behaviors` 列出相关文件。爱国者沿用 `game/patriot/patriot.js` 和 `PatriotRules.cs`。保留无 require 的离线 VM、联机协议、Unity 平台宏与资源 GUID。只改 `lan-core.cjs` 中标记以外的公共逻辑或模块接入点，标记内代码由构建生成。
-- 用简明中文按触发条件、目标和范围、效果与段数、持续与结束、资源和冷却的顺序写 `desc`。优先引用字段生成数字，明确每段或总量、基础或额外攻击力、物理或源石技艺或真实伤害。把摘要关联到稳定 ID。人工检查手写示例、特殊模式文案及前端覆盖。
+- 按[干员文案 Skill](../ashlan-operator-text/SKILL.md)编写正文、模式差异和摘要。所有可调数字必须绑定实际结算字段。逐项验证主动、被动、形态、额外动作、增益、黄字和档案。
 - 修改事件时一并核对客户端反序列化、瞄准预览、HUD、音画、回放和训练副本。用事件中的末段标记、实际半径和计时驱动表现。对旧回放提供兼容读取。
 
 - 改动射程、宽度、半径、角度、消耗、充能或二段机制时，同步[技能选中时的预览](references/mechanisms.md#技能选中时的预览)。检查本局实际读数、黄字、轮廓、命中数和两种输入方式。覆盖修改与恢复，保留大厅和旧录像的独立状态。
@@ -61,6 +61,7 @@ node $lookup '*' amiyaGuardNight
 ```powershell
 node AM-Unity/tools/build-skills.cjs
 node AM-Unity/tools/build-skills.cjs --check
+node .agents/skills/ashlan-operator-text/scripts/check.cjs
 node .agents/skills/ashlan-operator/scripts/inspect.cjs . --strict
 node --test .agents/skills/ashlan-operator/scripts/lookup.test.cjs AM-Unity/tools/tests/operator-base.test.cjs
 node --test --test-concurrency=3 AM-Unity/tools/tests/*.test.cjs

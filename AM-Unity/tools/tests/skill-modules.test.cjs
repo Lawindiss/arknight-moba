@@ -71,7 +71,7 @@ test('Compile aliases, curves, description references and summary from a single 
     assert.equal(h.skills[0].range,7);
     assert.equal(h.mechanics152.q.range,7);
     assert.equal(h.mechanics152.q.base[0],1);
-    assert.match(h.skills[0].desc,/半径7、.*1\/100\/130\/160\/190.*冷却0\/8.5\/8\/7.5\/7秒，法力0/);
+    assert.match(h.skills[0].desc,/半径7、.*1\/100\/130\/160\/190.*消耗0点法力值，冷却时间0\/8\.5\/8\/7\.5\/7秒/);
     assert.equal(h.desc[1],h.skills[0].desc);
     q.damage.baseDamage[0]=99;
     assert.equal(h.mechanics152.q.base[0],1);
@@ -127,7 +127,7 @@ test('Chen uses the configured regular packet count, one final arts strike and r
     assert.equal(p.chen152.stacks,0);
     assert.deepEqual(calls.map(c=>c.magic),[false,false,false,true]);
     assert.deepEqual(Array.from(events('chen152').filter(e=>e.action==='slash'),e=>e.final),[false,false,false,true]);
-    assert.match(hero.skills[2].desc,/4次斩击.*前3段/);
+    assert.match(hero.skills[2].desc,/连续斩击4次.*除末段外，每段造成.*末段造成/s);
     assert.equal(p.chen152.cast,null);
 });
 
@@ -143,7 +143,7 @@ test('Zuo Le preserves total damage on a shorter sequence and tells the client w
     assert.equal(calls.length,3);
     near(calls[2].n,calls[0].n*3,'weighted final hit');
     near(calls.reduce((sum,c)=>sum+c.n,0),expected,'total cone damage');
-    assert.match(hero.skills[2].desc,/3段斩击.*末段3倍/);
+    assert.match(hero.skills[2].desc,/连续斩击3段.*末段.*3倍/);
 });
 
 test('Placement reuses the configured geometry and pays only for complete groups',()=>{

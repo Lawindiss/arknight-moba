@@ -58,7 +58,7 @@
       "label": "Q",
       "name": "火花四溅",
       "kind": "self",
-      "desc": "强化下次普攻，命中后0/0.1/0.2秒造成3段源石技艺伤害，每段20/30/40/50/60＋34%攻击力＋15%源石技艺强度，替代常态普攻伤害。首段有效命中减速{{modules.control.slowRatio|percent}}，持续0.5秒。强化保留6秒，不重置普攻计时。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "强化{{owner.mechanics1516.q.duration}}秒内发出的下一次普通攻击，不重置攻击间隔。强化攻击替代原伤害，从命中时起，在{{owner.mechanics1516.q.offsets}}秒时共造成{{owner.mechanics1516.q.offsets|count}}段伤害，每段造成{{owner.mechanics1516.q.base}}（+{{owner.mechanics1516.q.ad|percent}}攻击力，+{{owner.mechanics1516.q.ap|percent}}源石技艺强度）源石技艺伤害，分别计入精准导流。首次有效命中使目标减速{{owner.mechanics1516.q.slow|percent}}，持续{{owner.mechanics1516.q.slowDuration}}秒。消耗{{owner.mechanics1516.q.mana}}点法力值，冷却时间{{owner.mechanics1516.q.cd}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "damage": {
@@ -131,7 +131,7 @@
       "label": "E",
       "name": "电流翻涌",
       "kind": "self",
-      "desc": "进入5秒蓄电状态，获得15%最大生命护盾、30%移速和15%源石技艺强度；每0.5秒对半径{{modules.targeting.radius}}内敌人造成{{modules.damage.baseDamage}}＋7%源石技艺强度的源石技艺伤害。可移动、普攻和施放其他技能。本人击杀非建筑敌人刷新Q并将E续至5秒，不补盾、不叠加属性。状态结束后冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 续时及刷新Q也可由击杀小兵、野怪或符合目标资格的召唤物触发。",
+      "desc": "进入蓄电状态，持续{{owner.mechanics1516.e.duration}}秒。获得相当于自身最大生命值{{owner.mechanics1516.e.shield|percent}}的护盾，移动速度提高{{owner.mechanics1516.e.move|percent}}，源石技艺强度提高{{owner.mechanics1516.e.apBonus|percent}}。每{{owner.mechanics1516.e.tick}}秒对半径{{owner.mechanics1516.e.radius}}内的非建筑敌人造成{{owner.mechanics1516.e.base}}（+{{owner.mechanics1516.e.ap|percent}}源石技艺强度）源石技艺伤害。期间可以移动、普通攻击和施放其他技能。\n亲自击杀非建筑敌人（包括小兵、野怪和可被攻击的召唤物）时，立即刷新Q并重置蓄电状态及剩余护盾的持续时间，不补充护盾或叠加属性。消耗{{owner.mechanics1516.e.mana}}点法力值，状态结束后进入冷却，冷却时间{{owner.mechanics1516.e.cd}}秒。",
       "aggro170": "area",
       "modules": {
         "damage": {
@@ -198,7 +198,7 @@
       "label": "R",
       "name": "澄净闪耀",
       "kind": "self",
-      "desc": "全图标记施放时所有存活敌方干员，无视距离与视野。0.65秒后开始8轮放电、间隔0.5秒，每轮追踪当前标记点，对半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋7%源石技艺强度的源石技艺伤害。同轮重叠范围不重复结算，整次每目标最多眩晕{{modules.control.stunDuration}}秒一次。不会暴露视野外敌人坐标；标记目标阵亡移除，澄闪阵亡结束。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "标记全图当前存活的所有敌方干员，无视距离和视野。{{owner.mechanics1516.r.delay}}秒后开始放电，共{{owner.mechanics1516.r.pulses}}轮，间隔{{owner.mechanics1516.r.interval}}秒。每轮对各标记目标当前位置半径{{owner.mechanics1516.r.radius}}内的非建筑敌人造成{{owner.mechanics1516.r.base}}（+{{owner.mechanics1516.r.ap|percent}}源石技艺强度）源石技艺伤害。同轮重叠范围不重复造成伤害，每个敌人在本次施放中仅首次有效命中时眩晕{{owner.mechanics1516.r.stun}}秒。\n标记不暴露视野外敌人的位置，目标阵亡后移除标记，澄闪阵亡时结束放电。消耗{{owner.mechanics1516.r.mana}}点法力值，冷却时间{{owner.mechanics1516.r.cd}}秒。",
       "aggro170": "globalArea",
       "modules": {
         "damage": {
@@ -264,7 +264,7 @@
       "name": "精准导流",
       "innate": true,
       "on": true,
-      "desc": "1级生效。同一非建筑敌人受到本人{{owner.mechanics1516.passive.hits}}次普攻或技能有效伤害后，追加{{owner.mechanics1516.passive.base}}＋{{owner.mechanics1516.passive.perLevel}}×(等级−1)＋35%源石技艺强度的源石技艺伤害；目标独立计数，4秒未受本人直接伤害清空。追加伤害与装备触发不再次计数。初始7%源石技艺抗性穿透，每级＋0.6%，18级17.2%。澄闪购买源石技艺分类装备时，其基础攻击力加成转为等量源石技艺强度，不重复增加攻击力；装备独立被动维持原规则。",
+      "desc": "普通攻击造成{{owner.mechanics1516.basic.ad|percent}}攻击力（+{{owner.mechanics1516.basic.ap|percent}}源石技艺强度）源石技艺伤害。普通攻击或技能每对同一非建筑敌人直接造成{{owner.mechanics1516.passive.hits}}次伤害，额外造成{{owner.mechanics1516.passive.base}}（每次升级+{{owner.mechanics1516.passive.perLevel}}，+{{owner.mechanics1516.passive.ap|percent}}源石技艺强度）源石技艺伤害。每个目标独立计数，{{owner.mechanics1516.passive.timeout}}秒内未再次受到直接伤害则清空。追加伤害和装备效果不计入次数。\n对非建筑敌人的源石技艺穿透初始为{{owner.mechanics1516.passive.pen|percent}}，每次升级增加{{owner.mechanics1516.passive.penPerLevel|percent}}，上限为{{owner.mechanics1516.passive.maxPenetration|percent}}。带有技艺转换效果的装备将基础攻击力加成等量转为源石技艺强度。",
       "modules": {
         "references": [
           "mechanics1516.passive",

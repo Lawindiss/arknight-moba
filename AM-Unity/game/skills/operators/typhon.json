@@ -39,7 +39,7 @@
       "label": "Q",
       "name": "Skill_2_1_Begin",
       "kind": "typq",
-      "desc": "切换视界，冷却{{modules.timing.cooldown}}秒，不消耗法力。近视眼（默认）射程{{entry.nearRange}}，普攻造成80%攻击力伤害，攻速提高20/25/30/35/40%，前摇0.22秒。远视眼射程{{entry.farRange}}，普攻造成110/114/118/122/125%攻击力伤害，攻击间隔延长30%，前摇0.475秒。冰原秩序的主箭继承当前形态。永恒狩猎期间暂停形态效果，结束后恢复。",
+      "desc": "切换普通攻击形态。默认近视眼射程{{entry.nearRange}}单位，前摇{{entry.nearWindup}}秒，造成{{entry.nearAttackRatio|percent}}攻击力的物理伤害，攻击速度提高{{entry.nearAttackSpeedRatio|percent}}，最高每秒攻击{{entry.attackSpeedCap}}次。远视眼射程{{entry.farRange}}单位，前摇{{entry.farWindup}}秒，造成{{entry.farAttackRatio|percent}}攻击力的物理伤害，攻击间隔延长{{entry.farIntervalMultiplier|minusOne|percent}}。冰原秩序的主箭继承当前形态。永恒狩猎期间暂停形态效果，结束后恢复。冷却时间{{entry.cd}}秒，不受技能急速影响。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -103,7 +103,7 @@
       "label": "E",
       "name": "Skill_2_2_Loop",
       "kind": "type",
-      "desc": "6秒内强化接下来4次普攻。主箭正常暴击，每次攻击最多叠1层锐如兽牙，第4次主箭命中额外眩晕0.6秒。副箭攻击主目标{{entry.secondaryRange}}码内最近的另一名敌人，造成60/65/70/75/80%攻击力物理伤害。没有其他目标时改为追击主目标，造成45/50/55/60/65%攻击力物理伤害。副箭不可暴击，享受穿甲与吸血。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "在{{entry.duration}}秒内强化接下来{{entry.charges}}次普通攻击。主箭可暴击，最后一次强化攻击的主箭命中时额外使目标眩晕{{entry.finalStun}}秒。副箭攻击主目标周围{{entry.secondaryRange}}单位内距离最近的另一名可见非建筑敌人，造成{{entry.secondaryAdRatio|ranks:entry.arrowRatioPerRank|percent}}攻击力的物理伤害。若无其他目标，副箭改为攻击主目标，造成{{entry.repeatAdRatio|ranks:entry.arrowRatioPerRank|percent}}攻击力的物理伤害。副箭无法暴击，可触发护甲穿透和生命偷取。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -149,7 +149,7 @@
       "label": "R",
       "name": "Skill_3_Begin",
       "kind": "typr",
-      "desc": "锁定{{entry.range}}码内一名可见敌方干员并获得其视野，自身移速降低15%。12秒内每{{modules.timing.interval}}秒齐射3支重箭，共5轮。猎物超过{{entry.followRange}}码暂停开火，再按R可结束。预警0.35秒后，每支对落点{{entry.radius}}码内敌人造成{{modules.damage.baseDamage}}＋55/65/75%攻击力物理伤害。重箭不可暴击，享受穿甲与吸血。敌方干员每损失1%生命值，重箭伤害提高0.6%，上限45%。猎物阵亡时，若还有弹药，在原地留下半径{{entry.markRadius}}码的狩猎印记并获得圈内视野，最多8秒。自身距印记不超过{{entry.range}}码时，圈内敌方干员或史诗野怪可触发齐射。印记沿用剩余时长和弹药，不重复生成。技能结束后冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "锁定{{entry.range}}单位内的可见敌方干员并获得其视野，移动速度降低{{entry.moveSpeedMultiplier|reduction}}，无法普通攻击或施放其他技能。持续至多{{entry.duration}}秒，每{{entry.interval}}秒齐射{{entry.tickCount}}支重箭，最多{{entry.volleys}}轮。目标距离超过{{entry.followRange}}单位时暂停射击。每轮预警{{entry.windup}}秒后，每支重箭对落点半径{{entry.radius}}内的敌人造成{{entry.baseDamage}}（+{{entry.activeAdRatio|percent}}攻击力）物理伤害。每支对敌方干员的伤害按其已损失生命值比例的{{entry.missingHealthRatio|percent}}提高，最多提高{{entry.maxDamageBonus|percent}}。重箭无法暴击，可触发护甲穿透和生命偷取。猎物阵亡且仍有弹药时，在原地留下半径{{entry.markRadius}}的印记并获得范围内视野，沿用剩余时长和弹药，最多持续{{entry.markDuration}}秒。自身距印记不超过{{entry.range}}单位时，向圈内最靠近中心的敌方干员或史诗野怪齐射。消耗{{entry.mana}}点法力值，可再次施放提前结束，结束后进入冷却，冷却时间{{entry.cooldowns}}秒。",
       "aggro170": "target",
       "modules": {
         "timing": {
@@ -217,7 +217,7 @@
       "talentId": "typhonTalentTypFang",
       "id": "typ_fang",
       "name": "锐如兽牙",
-      "desc": "对同一非建筑目标连续造成普攻或技能伤害时，每次叠1层锐如兽牙，每层无视7%护甲，最多5层，持续{{modules.timing.duration}}秒。双箭每次普攻最多叠1层，重箭每轮最多叠3层。",
+      "desc": "普通攻击的主箭或永恒狩猎的重箭连续命中同一非建筑目标时叠加锐如兽牙，每层无视目标{{entry.armorPenPerStack|percent}}护甲，最多{{entry.maxStacks}}层，持续{{entry.duration}}秒。冰原秩序的副箭不叠加层数。重箭对每个目标独立叠加，每轮最多叠加{{owner.skills.2.tickCount}}层。",
       "on": true,
       "innate": true,
       "modules": {
@@ -236,7 +236,7 @@
       "talentId": "typhonTalentTypSilt",
       "id": "typ_silt",
       "name": "重如沼泥",
-      "desc": "冰原秩序或永恒狩猎期间，对每名敌人的首次伤害提高至125%，并使其减速{{modules.control.slowRatio|percent}}，持续1秒。同一目标每8秒至多触发一次。",
+      "desc": "每次施放冰原秩序或永恒狩猎后，首次命中每个非建筑目标时，伤害提高至原值的{{entry.openingMultiplier|percent}}，并使其减速{{entry.slowRatio|percent}}，持续{{entry.slowDuration}}秒。对同一目标的触发间隔为{{entry.internalCooldown}}秒，史诗野怪免疫此减速。若首次命中时仍在触发间隔内，本次施放后续命中不会补触发。",
       "on": true,
       "innate": true,
       "modules": {
@@ -255,8 +255,10 @@
   ],
   "summary": [
     {
-      "skillId": "typhonTalentTypFang",
-      "suffix": "\n冰原秩序或永恒狩猎期间，对每名敌人的首次伤害提高至125%，并使其减速20%，持续1秒。同一目标每8秒至多触发一次。"
+      "skillId": "typhonTalentTypFang"
+    },
+    {
+      "skillId": "typhonTalentTypSilt"
     },
     {
       "skillId": "typhonSight"

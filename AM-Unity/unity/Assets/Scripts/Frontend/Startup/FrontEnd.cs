@@ -141,7 +141,6 @@ namespace AshLan
                         };
                     }
                     var entry = Card(h);
-                    if(id=="nearl2")entry.nearlShieldP0=(float?)h["mechanics167"]?["r"]?["shield"]??0;
                     entry.art = id;
                     if (h["extraSkill202"] is JObject extra)
                     {

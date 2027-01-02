@@ -83,13 +83,7 @@
           "q": {
             "reward": 15
           }
-        },
-        "textRules": [
-          {
-            "find": "永久获得{mechanics167.q.reward}攻击力",
-            "replace": "永久获得{mechanics167.q.reward}点攻击力"
-          }
-        ]
+        }
       }
     }
   },
@@ -101,7 +95,7 @@
       "label": "Q",
       "name": "灿焰长刃",
       "kind": "cone",
-      "desc": "前方{{modules.targeting.castRange}}距离、{{modules.targeting.angleRadians|degrees}}扇形，{{modules.timing.windup}}秒后造成{{modules.damage.baseDamage}}＋90%攻击力物理伤害，并眩晕{{modules.control.stunDuration}}秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。学会Q后补刀小兵1点、普通野怪2点、红蓝与石像4点、史诗首领或亲自击杀干员8点；40点永久获得10攻击力及原版S1发光武器表现，整局只完成一次，阵亡保留。",
+      "desc": "{{owner.mechanics167.q.windup}}秒后，对前方半径{{owner.mechanics167.q.range}}、夹角{{owner.mechanics167.q.angle|degrees}}的扇形区域造成{{owner.mechanics167.q.base}}（+{{owner.mechanics167.q.ad|percent}}攻击力）物理伤害，并使有效命中后仍存活的敌人眩晕{{owner.mechanics167.q.stun}}秒。学会后启用天赋，积满{{owner.mechanics167.q.threshold}}点灿焰时永久获得{{owner.mechanics167.q.reward}}点攻击力。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics167.q.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "damage": {
@@ -179,7 +173,7 @@
       "label": "E",
       "name": "耀阳颔首",
       "kind": "selfCircle",
-      "desc": "原地召唤耀阳8秒，生命为自身最大生命25%，显示放大2倍；半径{{modules.targeting.radius}}内友方战斗单位受到的普通伤害降低10%。释放时半径{{modules.targeting.radius}}造成{{modules.damage.baseDamage}}＋80%攻击力物理伤害，对干员减半；半径{{modules.targeting.radius}}内野怪优先攻击耀阳，仍遵守营地仇恨边界。耀阳可被击败，不提供奖励。可在受控时释放并解除当前有效控制，仅实际解控时额外增加5秒冷却，无控制时不增加。基础冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "在原地召唤耀阳，持续{{owner.mechanics167.e.life}}秒，生命值为自身最大生命值的{{owner.mechanics167.e.hp|percent}}。耀阳使半径{{owner.mechanics167.e.radius}}内的友方战斗单位（不含耀阳、建筑和棋子）受到的非真实伤害降低{{owner.mechanics167.e.reduction|percent}}。\n施放时对半径{{owner.mechanics167.e.radius}}内的敌人造成{{owner.mechanics167.e.base}}（+{{owner.mechanics167.e.ad|percent}}攻击力）物理伤害，对干员造成其中的{{owner.mechanics167.e.heroMultiplier|percent}}。该范围内的野怪优先攻击耀阳，仍受营地边界限制。耀阳可被击败，不提供奖励。受控时可施放，成功解除控制时，在技能急速结算后额外增加{{owner.mechanics167.e.cleansePenalty}}秒冷却。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics167.e.cd}}秒。",
       "aggro170": "area",
       "modules": {
         "damage": {
@@ -246,7 +240,7 @@
       "label": "R",
       "name": "逐夜烁光",
       "kind": "circle",
-      "desc": "全图选择任意存活、可选中的敌方干员，无视距离和视野，预警{{owner.mechanics167.r.delay}}秒后传送到其附近。等待时可移动、普攻及施法；受到有效敌方攻击（含小兵、野怪、护盾吸收）取消并进入冷却。落地获得25%最大生命护盾，可立即移动、攻击和施法；落地起10秒内普攻额外造成目标最大生命3%的真实伤害，建筑除外，使用原版S2攻击动作与音效。目标阵亡、不可选中或无合法落点则取消。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}；{{owner.mechanics167.r.delay}}秒等待不计入冷却，成功落地或取消时才开始完整冷却。",
+      "desc": "全图锁定一名可选中的敌方干员，无视视野。预警{{owner.mechanics167.r.delay}}秒后传送至目标附近，等待期间可移动、普通攻击和施放技能。受到有效敌方攻击（含小兵、野怪和护盾吸收的伤害）、目标阵亡或不可选中、无合法落点时取消。消耗{{entry.mana}}点法力值，落地或取消后进入{{owner.mechanics167.r.cd}}秒冷却。\n落地时对半径{{owner.mechanics167.r.landingRadius}}内的敌人造成{{owner.mechanics167.r.landingBase}}（+{{owner.mechanics167.r.landingAd|percent}}攻击力）物理伤害，并眩晕{{owner.mechanics167.r.landingStun}}秒。获得相当于自身{{mode.standard|pick:owner.mechanics167.r.shield:owner.mechanics167.r.nonStandardShield|percent}}最大生命值的护盾，持续{{owner.mechanics167.r.empower}}秒。期间普通攻击命中非建筑目标时额外造成目标{{owner.mechanics167.r.trueDamage|percent}}最大生命值的真实伤害。\n落地收枪{{owner.mechanics167.r.landingLock}}秒后，可在{{owner.mechanics167.r.recastWindow}}秒内免费再次施放，定身期间无法突进。在{{owner.mechanics167.r.dashDuration}}秒内向指定方向突进最多{{owner.mechanics167.r.dashRange}}单位，遇墙或首名敌方干员停止，对拦截者造成{{owner.mechanics167.r.dashBase}}（+{{owner.mechanics167.r.dashAd|percent}}攻击力）物理伤害。",
       "aggro170": "targetedTeleport",
       "modules": {
         "timing": {
@@ -326,7 +320,7 @@
       "name": "灿焰积蓄",
       "innate": true,
       "on": true,
-      "desc": "Q学习后通过击杀累积{{owner.mechanics167.q.threshold}}点，永久获得{{owner.mechanics167.q.reward}}攻击力和原版S1发光武器；整局一次，进度与奖励阵亡保留。",
+      "desc": "学会「灿焰长刃」后，击杀小兵积累{{owner.mechanics167.q.minionCharge}}点灿焰，普通野怪提供{{owner.mechanics167.q.monsterCharge}}点，高普尼克、流泪小子和重装守卫各提供{{owner.mechanics167.q.eliteCharge}}点，敌方干员和史诗首领各提供{{owner.mechanics167.q.heroCharge}}点。积满{{owner.mechanics167.q.threshold}}点后永久获得{{owner.mechanics167.q.reward}}点攻击力，点亮长刃。每局仅可完成一次，阵亡保留进度和加成。",
       "modules": {
         "special": {
           "attackDelayCap": 0.22,
@@ -353,6 +347,8 @@
     {
       "skillId": "nearl2SunSummon"
     },
-    "全图选择任意存活、可选中的敌方干员，无视距离和视野，预警7秒后传送到其附近。等待时可移动、普攻及施法；受到有效敌方攻击（含小兵、野怪、护盾吸收）取消并进入冷却。落地获得25%最大生命护盾，并禁止移动、攻击和施法2秒；落地起10秒内普攻额外造成目标最大生命3%的真实伤害，建筑除外，使用原版S2攻击动作与音效。目标阵亡、不可选中或无合法落点则取消。冷却120/105/90秒，法力100。 7秒等待不计入冷却；成功落地或取消时才开始完整120/105/90秒冷却。10秒强化从落地起算，包含最初2秒行动锁定。"
+    {
+      "skillId": "nearl2Landing"
+    }
   ]
 }

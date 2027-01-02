@@ -105,7 +105,7 @@ test('Nearl landing reads the per-match shield fraction at both cadences, cancel
         catalog.heroes.nearl2.mechanics167.r.shield=ratio;
         const {m,p,step,skill}=duel('nearl2',{solo,catalog});
         const hero=m.c.heroes.nearl2;
-        assert(hero.skills[2].desc.includes(Math.round(100*ratio)+'%最大生命护盾'));
+        assert(hero.skills[2].desc.includes(Math.round(100*ratio)+'%最大生命值的护盾'));
         assert(hero.skills[2].desc.includes('110/95/80秒'));
         assert(hero.skills[0].desc.includes('80/110/140/170/200'));
         assert(hero.skills[1].desc.includes('110/150/190/230/270'));
@@ -231,20 +231,18 @@ test('an invalid explicit Ignite or Exhaust target never spends cooldown or redi
         v.x=100;v.z=100;
     }
 });
-test('P0 tooltip replacements track the runtime kit and the HUD uses the effective range',()=>{
+test('P0 bound tooltips track the runtime kit and the HUD uses the effective range',()=>{
     const {m}=open('eyja',{allies:['dionysus','silence2','crownslayer','viviana']});
     const ui=client('Battle/HUD/BattleBuffs.cs');
-    for(const key of ['silence2','viviana','crownslayer']){
-        const before=config.heroes[key],after=m.c.heroes[key];
-        const section=ui.split('if(hero.id=="'+key+'"')[1].split(';')[0];
-        const changes=[...section.matchAll(/\.Replace\("([^"]+)","([^"]+)"\)/g)];
-        assert(changes.length>0);
-        const patch=description=>changes.reduce((s,[,a,b])=>s.replaceAll(a,b),description);
-        assert.deepEqual(before.skills.map(sk=>patch(sk.desc)),after.skills.map(sk=>sk.desc));
-        if(before.extraSkill202)assert.equal(patch(before.extraSkill202.desc),after.extraSkill202.desc);
+    for(const key of ['silence2','viviana','crownslayer','eyja','dionysus','nearl2']){
+        const before=config.heroes[key],after=m.c.heroes[key],delta=before.textBindings.windows.standard;
+        const rows=h=>[...h.talents,...h.skills,...(h.extraSkill202?[h.extraSkill202]:[])];
+        assert.deepEqual(rows(after).map(r=>r.desc),rows(before).map(r=>delta[r.skillId??r.talentId]??r.desc),key);
     }
     assert.equal(m.c.heroes.eyja.skills[2].range,18);assert.equal(m.c.heroes.dionysus.skills[0].range,16);
-    assert(ui.includes('淘气包直冲18')&&ui.includes('距离16')&&ui.includes('hero.nearlShieldP0'));
+    assert.match(m.c.heroes.eyja.skills[2].desc,/冲刺18单位/);
+    assert.match(m.c.heroes.dionysus.skills[0].desc,/长度16/);
+    assert(ui.includes('hero.Descriptions?.Skill'));
     assert(client('Battle/Environment/Battlefield.cs').includes('me.attackReachP0>0?me.attackReachP0'));
     assert(client('Battle/HUD/BattlefieldHud.cs').includes('hit.BasicContactP0'));
     assert(client('Battle/Touch/MobileAttacks.cs').includes('AttackReach(me)'));

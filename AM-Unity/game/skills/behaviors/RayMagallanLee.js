@@ -497,7 +497,7 @@
             if (s.boost > m.t) return R(m).attackSpeed[Math.max(0, rank(p, 2) - 1)];
             if (s.ammo <= 0) return talent(m).emptyAttackSpeed;
             const base = m.base149k(p);
-            return Math.min(2.5, base.as + base.asPer * (p.level - 1));
+            return Math.min(operatorLimits.attackSpeedCap, base.as + base.asPer * (p.level - 1));
         }
         function cadence(m, p) {
             p.as = rate(m, p);
@@ -865,6 +865,7 @@
                     v = pet(m, p);
                 return {
                     ammo: s.ammo,
+                    ammoCap: talent(m).ammoCap,
                     aiming: !!s.aim,
                     qPhase: s.roll > m.t ? 'roll' : v ? (v.returning ? 'return' : 'recall') : 'deploy',
                     rPhase: s.aim ? 'aim' : s.selectUntil > m.t ? 'select' : s.boost > m.t ? 'boost' : 'ready',

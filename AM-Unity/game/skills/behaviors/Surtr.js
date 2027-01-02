@@ -140,7 +140,7 @@
         s.emberStart = this.t;
         s.emberEnd = this.t + cfg(this).passive.duration;
         s.attacker = source?.id || s.attacker;
-        p.hp = 1;
+        p.hp = Math.min(p.maxHp, cfg(this).passive.emberHp ?? 1);
         this.cancelRecall(p, '余烬不熄');
         this.stats(p);
         this.surtrEvent170(p, 'emberStart', { reason, duration: cfg(this).passive.duration, endsAt: s.emberEnd });
@@ -150,7 +150,7 @@
         if (!is(p) || this.surtrForceDeath170 || p.hp > 0) return false;
         const s = S(p);
         if (s.emberEnd > this.t) {
-            p.hp = 1;
+            p.hp = Math.min(p.maxHp, cfg(this).passive.emberHp ?? 1);
             return true;
         }
         if (p.level >= cfg(this).passive.unlock && !s.emberUsed) return this.surtrStartEmber170(p, source);

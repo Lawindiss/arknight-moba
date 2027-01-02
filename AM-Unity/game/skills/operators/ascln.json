@@ -34,7 +34,7 @@
       "label": "Q",
       "name": "Skill_1",
       "kind": "ascq",
-      "desc": "对自身半径{{modules.targeting.radius}}内敌人造成{{modules.damage.baseDamage}}＋85%攻击力物理伤害，移速提高25%持续1.5秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "对自身半径{{entry.radius}}内的敌人造成{{entry.baseDamage}}（+{{entry.pulseAdRatio|percent}}攻击力）物理伤害。自身移动速度提高{{entry.moveBonus|percent}}，持续{{entry.hasteDuration}}秒。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -92,7 +92,7 @@
       "label": "E",
       "name": "Skill_2",
       "kind": "asce",
-      "desc": "朝指定方向位移最多{{entry.range}}，遇墙停下。对落点半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋80%攻击力物理伤害，眩晕{{modules.control.stunDuration}}秒、减速2秒。随后5秒普攻伤害乘1.1，与R不叠加。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "向指定方向突进最多{{entry.range}}单位，遇墙停止。对落点半径{{entry.radius}}内的非建筑敌人造成{{entry.baseDamage}}（+{{entry.attackDamageRatio|percent}}攻击力）物理伤害，并使其眩晕{{entry.stunDuration}}秒，同时施加持续{{entry.slowDuration}}秒的减速，默认减速幅度为{{global.defaultSlow|percent}}。随后{{entry.duration}}秒内，普通攻击伤害变为原来的{{entry.basicMultiplier|percent}}，与R的普通攻击强化不叠加。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -143,7 +143,7 @@
       "label": "R",
       "name": "Skill_3_Begin",
       "kind": "ascr",
-      "desc": "对自身半径{{modules.targeting.radius}}内敌人造成{{modules.damage.baseDamage}}＋100%攻击力物理伤害。强化6秒，普攻伤害乘1.25，攻击间隔乘0.85，普通伤害减免10%，闪避率提高至20%/22.5%/25%，闪避成功恢复4%最大生命，内置冷却1.5秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "对自身半径{{entry.radius}}内的敌人造成{{entry.baseDamage}}（+{{entry.attackDamageRatio|percent}}攻击力）物理伤害。接下来{{entry.duration}}秒内，普通攻击伤害变为原来的{{entry.basicMultiplier|percent}}，攻击间隔缩短{{entry.attackIntervalMultiplier|reduction}}，受到的非真实伤害降低{{entry.damageReduction|percent}}。闪避概率提高至{{entry.dodgeChance|ranks:entry.dodgeChancePerRank|percent}}，每次成功闪避回复自身{{entry.dodgeHealMaxHealthRatio|percent}}最大生命值，仍受{{owner.talents.1.dodgeInterval}}秒的闪避间隔限制。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -204,7 +204,7 @@
       "talentId": "asclnTalentAscJudge",
       "id": "asc_judge",
       "name": "死亡拘审",
-      "desc": "普攻命中敌方干员附加持续{{modules.timing.duration}}秒的毒和减速，每层每秒造成10%攻击力的源石技艺伤害并减速{{modules.control.slowRatio|percent}}，最多3层。",
+      "desc": "普通攻击命中敌方干员时施加持续{{entry.duration}}秒的中毒，最多叠加{{entry.maxStacks}}层，再次命中刷新持续时间。每层使目标减速{{entry.slowRatio|percent}}，并每{{entry.interval}}秒造成相当于{{entry.attackRatio|percent}}攻击力的源石技艺伤害。施毒后自身在草丛中暴露{{entry.revealDuration}}秒，阵亡时清除中毒效果。",
       "on": true,
       "innate": true,
       "modules": {
@@ -228,7 +228,7 @@
       "talentId": "asclnTalentAscPhantom",
       "id": "asc_phantom",
       "name": "噬光残影",
-      "desc": "攻速提高{{entry.attackSpeedRatio|percent}}。有{{entry.dodgeChance|percent}}概率闪避普攻与非持续伤害，无法闪避真实伤害和防御塔攻击。R期间概率提高至20%/22.5%/25%，闪避成功回复4%最大生命。每1.5秒最多闪避一次。",
+      "desc": "攻击速度提高{{entry.attackSpeedRatio|percent}}。受到普通攻击或技能的直接伤害时，有{{entry.dodgeChance|percent}}概率闪避，每{{entry.dodgeInterval}}秒最多成功闪避一次。防御塔攻击、持续伤害、装备附加伤害和真实伤害无法闪避。R期间闪避概率提高，闪避成功时额外回复生命值。",
       "on": true,
       "innate": true,
       "modules": {
@@ -244,8 +244,10 @@
   ],
   "summary": [
     {
-      "skillId": "asclnTalentAscJudge",
-      "suffix": " 攻速提高15%。有10%概率闪避普攻与非持续伤害，无法闪避真实伤害和防御塔攻击。R期间概率提高至20%/22.5%/25%，闪避成功回复4%最大生命。每1.5秒最多闪避一次。"
+      "skillId": "asclnTalentAscJudge"
+    },
+    {
+      "skillId": "asclnTalentAscPhantom"
     },
     {
       "skillId": "asclnPulse"

@@ -62,7 +62,7 @@ public static class HandlingAimSmoke
             Check(!(bool)Call("ClaimDesktopPress", 0, false, frame), "IMGUI double fire");
             frame++;
             Poll(false, true, cursor);
-            Single("moveTo");
+            Check(Single("attack").target == enemy.id, "right click after spell confirmation");
             var edge = cursor + Vector2.right * 23;
             Unit expected = null;
             Check(field.IssuePoint(area, edge, "A", true, (p,u)=>expected=u, true, false), "cursor outside ground");
@@ -102,7 +102,7 @@ public static class HandlingAimSmoke
             Check(Get("aiming") == null && queue.Count == 0, "Escape leaked an attack or move");
             frame++;
             Poll(false, true, cursor);
-            Single("moveTo");
+            Check(Single("attack").target == enemy.id, "right click on the frame after Escape");
             Debug.Log("HANDLING_AIM_PASS manual switch, cancel, confirmation, desktop target, independent movement");
         }
         finally

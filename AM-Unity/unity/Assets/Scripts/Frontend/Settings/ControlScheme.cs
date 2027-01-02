@@ -166,7 +166,7 @@ namespace AshLan
             Binding(0,"移动",lol ? "右键点地或按住" : "WASD / 右键");
             Binding(1,"技能",lol ? "Q   /   W   /   E" : "Q   /   E   /   R");
             Binding(2,"召唤师技能",lol ? "D   /   F" : "F   /   G");
-            Binding(3,"普攻",lol ? "左键 / A / V" : "左键点敌 / V");
+            Binding(3,"普攻",lol ? "左右键 / A / V" : "左右键点敌 / V");
             var bar = new Rect(r.x,r.yMax-footer,r.width,footer);
             Glass(bar,chosen ? Signal : hover ? CoolSelection : Paper,3);
             var style = chosen ? controlActive : controlButton;
@@ -394,10 +394,11 @@ namespace AshLan
 
         // Unit-targeted equipment resolves its own legal target from the ground point.
         bool DesktopSamplesGround()=>(aiming=="item160" && PcItems30) || GroundOnly(aiming,slot);
+        bool RightClickGroundOnly => aiming != null || FistHeld;
         bool DesktopPointerGroundOnly()
         {
             var e = Event.current;
-            return (e != null && e.type == EventType.MouseDown && e.button == 1) || DesktopSamplesGround();
+            return (e != null && e.type == EventType.MouseDown && e.button == 1) ? RightClickGroundOnly : DesktopSamplesGround();
         }
 
         void ConsumePolledBattlePress(Rect area)
@@ -550,6 +551,7 @@ namespace AshLan
                  dragGate257E==DragGate257E.Cast && suppressLeftFrame==frame)))
 #endif
                 CancelPointerDrag();
+            bool groundOnly = button == 1 ? RightClickGroundOnly : DesktopSamplesGround();
             if (button==1) aiming=null;
             var mini = BattleMini(area);
             if (mini.Contains(cursor))
@@ -563,8 +565,8 @@ namespace AshLan
             if(button==0 && ConfirmSuggestion(cursor))return;
             if(button==0 && TryWardPressP0(area,cursor,true))return;
             bool handled = battlefield.IssuePoint(area, cursor, options.team, aiming != null,
-                (point, unit) => ApplyBattlePress(button, point, unit), true, button == 1 || DesktopSamplesGround(),
-                LocalId,aiming=="skill"?slot:-1);
+                (point, unit) => ApplyBattlePress(button, point, unit), true, groundOnly,
+                button == 0 ? LocalId : null,aiming=="skill"?slot:-1);
             // The sampled cursor can already be off terrain. Let MouseDown try its own position.
             if (!handled && button == 1) polledPressFrame[button] = -1;
         }
@@ -611,7 +613,7 @@ namespace AshLan
                 return;
             }
             // Ground steering can change the route without discarding a buffered A.
-            if (button == 1)
+            if (button == 1 && (enemy == null || aiming != null))
             {
                 SteerCursorAttack();
                 aiming=null;

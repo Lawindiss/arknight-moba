@@ -13,7 +13,12 @@ namespace AshLan
             if(me==null || !me.alive || spell==null && guide==null)return null;
             var spec=spell==null?SkillFootprint.For(me,slot,guide):SummonerArea(spell);
             if(me.hero=="swire2" && spec.pick==SkillLock.Shield)
-                return CoinHeal(me,spec.reach,onlyId:onlyId);
+                return CoinHeal(me,spec.reach,onlyId:onlyId,parameters:spec.parameters);
+            if(spec.pick==SkillLock.Nearest || spec.pick==SkillLock.Heal)
+            {
+                var selected=SkillTarget(me,spec,SkillPosition(me));
+                return onlyId==null || selected?.id==onlyId ? selected : null;
+            }
             if(spell!=null && spec.area!=SkillArea.Lock || spec.reach<=0 ||
                 spec.area==SkillArea.Aura || spec.area==SkillArea.Empower || spec.area==SkillArea.Self ||
                 spec.pick==SkillLock.Shield)return null;
@@ -23,10 +28,10 @@ namespace AshLan
                 if(patient!=null)return patient;
             }
             if(spec.pick==SkillLock.Operator && me.hero=="lee")
-                return RescueTarget(me,spec.reach,onlyId);
+                return RescueTarget(me,spec.reach,onlyId,parameters:spec.parameters);
             bool smite=spell=="smite";
             bool charge=spell==null && slot==2 && SunCharge.Ready(me);
-            bool heroOnly=HeroesOnly || charge || spec.pick==SkillLock.Decay || spec.pick==SkillLock.Link;
+            bool heroOnly=HeroesOnly || spec.heroesOnly || charge || spec.pick==SkillLock.Decay || spec.pick==SkillLock.Link;
             float reach=spec.reach+spec.Padding+(smite ? .001f : 0);
             var origin=SkillPosition(me);
             Unit best=null;
@@ -40,7 +45,7 @@ namespace AshLan
                 if(spell=="ignite" && !IgniteTarget(u))continue;
                 float d=(SkillPosition(u)-origin).sqrMagnitude;
                 if(d>reach*reach && !(me.hero=="ray" && spec.pick==SkillLock.Operator &&
-                    OperatorTargeting.Spotted(current,me,u)))continue;
+                    OperatorTargeting.Spotted(current,me,u,spec.parameters)))continue;
                 int rank;
                 if(u.team=="N" && NeutralMotion.IsNeutral(u))rank=1;
                 else if(smite)continue;
@@ -58,7 +63,7 @@ namespace AshLan
 
         // Prefer the ally with the lowest remaining health fraction. Keep
         // the same target through confirmation, even if another ally gets hit.
-        Unit RescueTarget(Unit me,float reach,string onlyId,bool injuredOnly=false)
+        Unit RescueTarget(Unit me,float reach,string onlyId,bool injuredOnly=false,SkillParameters parameters=null)
         {
             Unit best=null;
             float lowest=float.PositiveInfinity,nearest=float.PositiveInfinity;
@@ -66,7 +71,7 @@ namespace AshLan
             {
                 var ally=actor.unit;
                 if(onlyId!=null && ally.id!=onlyId || !SkillVisible(actor) ||
-                    !OperatorTargeting.Rescue(me,ally) || ally.maxHp<=0)continue;
+                    !OperatorTargeting.Rescue(me,ally,parameters) || ally.maxHp<=0)continue;
                 if(injuredOnly && (ally.id==me.id || ally.hp>=ally.maxHp))continue;
                 float distance=(SkillPosition(ally)-SkillPosition(me)).sqrMagnitude;
                 if(distance>reach*reach+.0001f)continue;

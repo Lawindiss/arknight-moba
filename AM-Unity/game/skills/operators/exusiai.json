@@ -20,7 +20,7 @@
       "key": "KeyQ",
       "label": "Q · 天空大扫除",
       "name": "天空大扫除",
-      "desc": "技能就绪且 Q 弹药未激活时，向目标方向位移最多 5 单位（不能穿墙）；冷却中或 Q 弹药激活时不可重复施放。随后攻击速度 +25%，装填 6 发强化弹，持续最多 {{modules.timing.duration}} 秒；每次普攻消耗 1 发，造成 {{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}} 当前攻击力物理伤害，发射时回复自身 4% 最大生命。发射 0.06 秒后，对目标发射时位置 2.5 单位内敌人（包含主目标）造成 25%/35%/45%/55%/65% 当前攻击力物理溅射伤害。主弹取消不会追回发射时的治疗。冷却 {{modules.timing.cooldowns}} 秒，弹药耗尽或到期后开始计时；法力 {{modules.cost.manaCost}}；沿用普攻距离 16。R 期间 Q 就绪且无原 Q 弹药时仅位移、不装填弹药。",
+      "desc": "技能就绪且 Q 弹药未激活时，向目标方向位移最多 {{entry.dash}} 单位（不能穿墙）；冷却中或 Q 弹药激活时不可重复施放。随后攻击速度 +25%，装填 6 发强化弹，持续最多 {{modules.timing.duration}} 秒；每次普攻消耗 1 发，造成 {{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}} 当前攻击力物理伤害，发射时回复自身 4% 最大生命。发射 0.06 秒后，对目标发射时位置 {{entry.splashRadius}} 单位内敌人（包含主目标）造成 25%/35%/45%/55%/65% 当前攻击力物理溅射伤害。主弹取消不会追回发射时的治疗。冷却 {{modules.timing.cooldowns}} 秒，弹药耗尽或到期后开始计时；法力 {{modules.cost.manaCost}}；沿用普攻距离 {{owner.range}}。R 期间 Q 就绪且无原 Q 弹药时仅位移、不装填弹药。",
       "kind": "buff",
       "aggro170": "basicBuff",
       "modules": {
@@ -80,7 +80,7 @@
       "key": "KeyE",
       "label": "E · 开火成瘾症",
       "name": "开火成瘾症",
-      "desc": "优先与距离 12 内一名友方英雄建立 5 秒协约，双方获得 68/94/120/146/172 + 40% 当前攻击力护盾；自己攻速 +15%/17.5%/20%/22.5%/25%，队友 +8%。没有友方英雄但有敌方干员时，改为与一名敌方干员建立协约：敌方攻速 -20%、攻击力 -10%；自己仍获得本技能的攻速加成，并额外获得敌方当前攻击力的 6%/8%/10%/12%/14%。敌方减益不叠加，后施加的协约覆盖；协约到期、任一方死亡或离线、敌方超出 18 距离时归还。友方超出 18 距离累计 1 秒后结束协约；护盾保留至原到期时间。冷却 {{modules.timing.cooldowns|arrow}} 秒；法力 {{modules.cost.manaCost}}。",
+      "desc": "优先与距离 {{entry.range}} 内一名友方英雄建立 5 秒协约，双方获得 68/94/120/146/172 + 40% 当前攻击力护盾；自己攻速 +15%/17.5%/20%/22.5%/25%，队友 +8%。没有友方英雄但有敌方干员时，改为与一名敌方干员建立协约：敌方攻速 -20%、攻击力 -10%；自己仍获得本技能的攻速加成，并额外获得敌方当前攻击力的 6%/8%/10%/12%/14%。敌方减益不叠加，后施加的协约覆盖；协约到期、任一方死亡或离线、敌方超出 {{entry.breakDistance}} 距离时归还。友方超出 {{entry.breakDistance}} 距离累计 1 秒后结束协约；护盾保留至原到期时间。冷却 {{modules.timing.cooldowns|arrow}} 秒；法力 {{modules.cost.manaCost}}。",
       "kind": "circle",
       "aggro170": "targetedDebuff",
       "modules": {
@@ -145,7 +145,7 @@
       "key": "KeyR",
       "label": "R · 使命必达！",
       "name": "使命必达！",
-      "desc": "向指定方向位移最多 5 单位，装填 10 轮弹药；每轮普通攻击改为五连发，每发造成 38%/42%/46% 当前攻击力物理伤害，五发合计只结算一次装备／被动判定。持续最多 {{modules.timing.duration}} 秒，再次按 R 提前结束，整轮攻击间隔最低 0.75 秒，攻击距离 17。冷却 {{modules.timing.cooldowns}} 秒，结束起算；法力 {{modules.cost.manaCost}}。R 开启不清除原 Q 弹药，R 攻击优先，原 Q 弹药计时继续；R 期间 Q 若就绪且无原 Q 弹药仅保留位移、不装填弹药。新约信标：开启时，使剩余复活时间最长的 1 名已阵亡队友的剩余时间缩短 20%/35%/50%。期间新阵亡的队友同样生效，每名队友每次 R 至多触发一次。",
+      "desc": "向指定方向位移最多 {{entry.dash}} 单位，装填 10 轮弹药；每轮普通攻击改为五连发，每发造成 38%/42%/46% 当前攻击力物理伤害，五发合计只结算一次装备／被动判定。持续最多 {{modules.timing.duration}} 秒，再次按 R 提前结束，整轮攻击间隔最低 0.75 秒，攻击距离 {{entry.attackRange}}。冷却 {{modules.timing.cooldowns}} 秒，结束起算；法力 {{modules.cost.manaCost}}。R 开启不清除原 Q 弹药，R 攻击优先，原 Q 弹药计时继续；R 期间 Q 若就绪且无原 Q 弹药仅保留位移、不装填弹药。新约信标：开启时，使剩余复活时间最长的 1 名已阵亡队友的剩余时间缩短 20%/35%/50%。期间新阵亡的队友同样生效，每名队友每次 R 至多触发一次。",
       "kind": "line",
       "aggro170": "basicBuff",
       "modules": {
@@ -163,7 +163,6 @@
           "maxCharges": 10
         },
         "targeting": {
-          "castRange": 5,
           "width": 2,
           "radius": 2,
           "self": false,
@@ -184,7 +183,8 @@
         }
       },
       "derive": {
-        "cd": "timing.cooldowns.0"
+        "cd": "timing.cooldowns.0",
+        "range": "targeting.dash"
       },
       "engineKeys": {
         "baseDamage": "dmg"
@@ -196,7 +196,7 @@
       "talentId": "exusiaiTalentExusiai23",
       "id": "exusiai23",
       "name": "火力电台／铳弹协约",
-      "desc": "1级自动生效。自己或14范围内队友实际消耗弹药的技能命中敌方英雄时获得1点火力（含弹药强化普攻、风笛E/R、黑R期间的Q及护盾吸收），每1秒至多一次；末发耗尽仍可计数，空挥、无敌、未命中、未消耗弹药及普通普攻不计。4点时在刚命中的目标位置预告0.45秒后轰炸，造成{{modules.damage.attackDamageRatio|percent}}攻击力物理范围伤害并治疗自身1.5%最大生命；每级被动强化使轰炸增加3个百分点，5级为50%。轰炸和装备伤害不积累火力。",
+      "desc": "1级自动生效。自己或{{entry.radius}}范围内队友实际消耗弹药的技能命中敌方英雄时获得1点火力（含弹药强化普攻、风笛E/R、黑R期间的Q及护盾吸收），每1秒至多一次；末发耗尽仍可计数，空挥、无敌、未命中、未消耗弹药及普通普攻不计。4点时在刚命中的目标位置预告0.45秒后轰炸，造成{{modules.damage.attackDamageRatio|percent}}攻击力物理范围伤害并治疗自身1.5%最大生命；每级被动强化使轰炸增加3个百分点，5级为50%。轰炸和装备伤害不积累火力。",
       "on": true,
       "innate": true,
       "modules": {

@@ -13,7 +13,7 @@
       "name": "留羽",
       "kind": "qiubaiQ250",
       "aggro170": "direction",
-      "desc": "剑气贯穿长16、宽{{modules.targeting.width}}的直线，造成{{modules.damage.baseDamage}}＋60%攻击力＋35%法强的法术伤害。定身首名敌人0.75秒，标记前两人。命中回复15法力。",
+      "desc": "剑气贯穿长{{modules.targeting.castRange}}、宽{{modules.targeting.width}}的直线，造成{{modules.damage.baseDamage}}＋60%攻击力＋35%法强的法术伤害。定身首名敌人0.75秒，标记前两人。命中回复15法力。",
       "modules": {
         "display": {
           "color": "#83d9fa"
@@ -71,7 +71,7 @@
       "name": "承影",
       "kind": "qiubaiE250",
       "aggro170": "target",
-      "desc": "直接命中消耗旧印记并刷新承影。突进至目标身后，造成{{modules.damage.baseDamage}}＋50%额外攻击力＋30%法强的物理伤害，非干员受60%。剑痕持续30秒。无印或满5道时归鞘，连线造成40/60/80/100/120＋40%额外攻击力物理伤害，每多命中一组增加25%。末段追加已损生命的3/3.3/3.6/3.9/4.2%乘剑痕数。",
+      "desc": "直接命中消耗旧印记并刷新承影。突进至目标身后，造成{{modules.damage.baseDamage}}＋50%额外攻击力＋30%法强的物理伤害，非干员受60%。剑痕持续{{entry.slashDuration}}秒。无印或满{{entry.maxSlashes}}道时归鞘，连线造成40/60/80/100/120＋40%额外攻击力物理伤害，每多命中一组增加25%。末段追加已损生命的3/3.3/3.6/3.9/4.2%乘剑痕数。",
       "modules": {
         "display": {
           "color": "#83d9fa"
@@ -149,7 +149,7 @@
       "name": "问雪",
       "kind": "qiubaiR250",
       "aggro170": "direction",
-      "desc": "10秒内射程{{modules.targeting.castRange}}，移速提高20/25/30%，攻速从40/45/50%在4秒内升至80/100/120%，归鞘冷却降至3秒。下一击额外对前方至多3人造成20/40/60＋30%额外攻击力＋20%法强的法术伤害并标记。结束时对周围9范围造成200/300/400＋100%额外攻击力＋80%法强的法术伤害并标记。",
+      "desc": "10秒内射程{{modules.targeting.castRange}}，移速提高20/25/30%，攻速从40/45/50%在4秒内升至80/100/120%，归鞘冷却降至3秒。下一击额外对前方至多{{entry.opening.maxTargets}}人造成20/40/60＋30%额外攻击力＋20%法强的法术伤害并标记。结束时对周围{{entry.finisher.radius}}范围造成200/300/400＋100%额外攻击力＋80%法强的法术伤害并标记。",
       "modules": {
         "display": {
           "color": "#83d9fa"

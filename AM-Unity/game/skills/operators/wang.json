@@ -37,7 +37,6 @@
         "lifetime": 30,
         "arm": 0.35,
         "contact": 2.5,
-        "aura": 3.5,
         "vision": 7,
         "slow": 0.08,
         "slowStacks": 3,
@@ -68,7 +67,7 @@
       "label": "Q",
       "name": "取势",
       "kind": "circle",
-      "desc": "指定30距离内位置放置1枚黑棋，持续30秒，0.35秒成型。每次额外部署1枚黑棋，附加棋伤害为主棋30%，不占主棋上限、不耗库存。每枚爆炸半径7.6；主棋造成28/40/52/64/76＋20%源石技艺强度伤害。本人击杀敌方干员恢复2枚黑棋，最多7枚。放置间隔0.35秒、法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约6.6中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持7以内连线，不足空位时减少附加棋，绝不重叠。",
+      "desc": "指定{{entry.range}}距离内位置放置1枚黑棋，持续30秒，0.35秒成型。每次额外部署1枚黑棋，附加棋伤害为主棋30%，不占主棋上限、不耗库存。每枚爆炸半径{{owner.mechanics167.black.radius}}；主棋造成28/40/52/64/76＋20%源石技艺强度伤害。本人击杀敌方干员恢复2枚黑棋，最多7枚。放置间隔0.35秒、法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约{{owner.mechanics167.q.extraOffset}}中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持{{owner.mechanics167.black.link}}以内连线，不足空位时减少附加棋，绝不重叠。",
       "aggro170": "summon",
       "modules": {
         "timing": {
@@ -103,7 +102,7 @@
       "label": "E",
       "name": "连星",
       "kind": "circle",
-      "desc": "指定24距离内位置放置1枚白棋，持续30秒，0.35秒成型；提供半径7普通团队视野（不反隐），周围3.5范围每枚施加8%减速、最多3层。敌人进入该棋子半径2.5时触发并使棋子消失，对该半径2.5内全部敌人造成40/55/70/85/100＋20%源石技艺强度伤害并眩晕0.8秒。放置间隔0.6秒、法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约6.6中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持7以内连线，不足空位时减少附加棋，绝不重叠。",
+      "desc": "指定{{entry.range}}距离内位置放置1枚白棋，持续30秒，0.35秒成型；提供半径{{owner.mechanics167.white.vision}}普通团队视野（不反隐），周围{{entry.radius}}范围每枚施加8%减速、最多3层。敌人进入该棋子半径{{owner.mechanics167.white.contact}}时触发并使棋子消失，对该半径{{owner.mechanics167.white.radius}}内全部敌人造成40/55/70/85/100＋20%源石技艺强度伤害并眩晕0.8秒。放置间隔0.6秒、法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约{{owner.mechanics167.r.extraOffset}}中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持{{owner.mechanics167.black.link}}以内连线，不足空位时减少附加棋，绝不重叠。",
       "aggro170": "summon",
       "modules": {
         "timing": {
@@ -121,6 +120,9 @@
         "display": {
           "color": "#d9e8df"
         }
+      },
+      "sharedBindings": {
+        "mechanics167.white.aura": "targeting.radius"
       }
     },
     {
@@ -130,7 +132,7 @@
       "label": "R",
       "name": "天下劫",
       "kind": "square",
-      "desc": "指定24距离内位置施法1秒，生成边长26的方形棋盘，持续6/7/8秒。敌方进入棋盘后在其存在期间无法离开，位移、闪现和回城也受边界限制；友方自由通行。立即补充5黑2白（不超过库存上限）。棋盘内主动放黑棋改为额外3黑棋（各30%伤害，爆炸半径7.6），主动放白棋额外3白棋（完整伤害、各50%眩晕时长，触发与群体伤害半径2.5），均不耗库存、不占主棋上限。棋盘消失后已放棋子保留至到期。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约6.6中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持7以内连线，不足空位时减少附加棋，绝不重叠。",
+      "desc": "指定{{entry.range}}距离内位置施法1秒，生成边长{{entry.radius|double}}的方形棋盘，持续6/7/8秒。敌方进入棋盘后在其存在期间无法离开，位移、闪现和回城也受边界限制；友方自由通行。立即补充5黑2白（不超过库存上限）。棋盘内主动放黑棋改为额外3黑棋（各30%伤害，爆炸半径{{owner.mechanics167.black.radius}}），主动放白棋额外3白棋（完整伤害、各50%眩晕时长，触发与群体伤害半径{{owner.mechanics167.white.radius}}），均不耗库存、不占主棋上限。棋盘消失后已放棋子保留至到期。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约{{owner.mechanics167.r.extraOffset}}中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持{{owner.mechanics167.black.link}}以内连线，不足空位时减少附加棋，绝不重叠。",
       "aggro170": "area",
       "modules": {
         "targeting": {
@@ -163,7 +165,6 @@
         "table": "mechanics167",
         "part": "r",
         "values": {
-          "half": 13,
           "black": 5,
           "white": 2,
           "extra": 3,
@@ -171,13 +172,15 @@
         },
         "links": {
           "cd": "cd.0",
-          "range": "range"
+          "range": "range",
+          "radius": "half"
         },
         "bind": {
           "range": "targeting.castRange",
           "windup": "timing.windup",
           "duration": "timing.duration",
-          "cd": "timing.cooldowns"
+          "cd": "timing.cooldowns",
+          "half": "targeting.radius"
         }
       }
     }
@@ -203,7 +206,7 @@
       "name": "连星",
       "innate": true,
       "on": true,
-      "desc": "黑棋相距{{owner.mechanics167.black.link}}以内且连线不穿墙时相连。连子至少{{owner.mechanics167.black.minGroupSize}}枚即激活；敌人触碰任一激活黑棋，整组同时引爆。每枚黑棋独立造成半径7.6的源石技艺伤害及20%减速0.8秒。",
+      "desc": "黑棋相距{{owner.mechanics167.black.link}}以内且连线不穿墙时相连。连子至少{{owner.mechanics167.black.minGroupSize}}枚即激活；敌人触碰任一激活黑棋，整组同时引爆。每枚黑棋独立造成半径{{owner.mechanics167.black.radius}}的源石技艺伤害及20%减速0.8秒。",
       "modules": {
         "references": [
           "mechanics167.black.link",
@@ -232,7 +235,7 @@
       "name": "料敌机先",
       "innate": true,
       "on": true,
-      "desc": "连锁爆炸每枚连子无视{{owner.mechanics167.black.penetration}}点源石技艺抗性，最多{{owner.mechanics167.black.maxPenetration}}点，只影响本次黑棋爆炸。白棋周围3.5范围持续施加8%减速，最多3层（24%）。",
+      "desc": "连锁爆炸每枚连子无视{{owner.mechanics167.black.penetration}}点源石技艺抗性，最多{{owner.mechanics167.black.maxPenetration}}点，只影响本次黑棋爆炸。白棋周围{{owner.mechanics167.white.aura}}范围持续施加8%减速，最多3层（24%）。",
       "modules": {
         "references": [
           "mechanics167.black.penetration",

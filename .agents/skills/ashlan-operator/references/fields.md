@@ -41,11 +41,15 @@ node -e "const {modules}=require('./AM-Unity/game/skills/Catalog.cjs');for(const
 ## 投影与共享
 
 - `castRange`、`manaCost`、`cooldown` 默认投影为 `range`、`mana`、`cd`。旧协议字段不同，用 `engineKeys`，例如 `{"abilityPowerRatio":"activeApRatio"}`。对新参数优先直接使用规范名称。
-- `derive` 在本条技能的 `modules` 内取值。`{"cd":"timing.cooldowns.0"}` 保留旧 UI 所需的一级 CD。`mechanism.table` 与 `part` 定位旧机制表。`bind` 将模块字段投影到表内，`values` 保存专属参数，`links` 从表值回填客户端字段。`computed` 用受限操作 `count`、`sumHits`、`degrees`、`round` 生成派生值。可对照陈 R、夕 Q、诗怀雅 E。
+- 用 `sharedBindings` 将本技能模块值写到 `shared` 的已有父表中。只允许新增数值或数值数组叶子，禁止覆盖、重复写入和创建缺失的父表。例见凯尔希 Q 的 `{"mechanics201.pet.deployRange":"targeting.castRange"}`。E 的 `derive.range` 用 `{"op":"shared","from":"mechanics201.pet.deployRange"}` 读取同一距离。所有绑定在技能编译前解析，与槽位顺序无关。
+- `scale` 通过正数 `factor` 换算全宽与半宽，`spreadRadians` 从多条弹道的方向角数组（度）求最大与最小的角差并转为弧度。例见塞雷娅 Q、爱国者切换姿态、W 的 R。乌尔比安 Q 的伤害全宽为 `width + 2 × 0.9`，标记全宽为 `2 × markDistance`。仅该结算使用的命中容差不能套用到其他弹道。
+- `derive` 默认在本条技能的 `modules` 内取值。`{"cd":"timing.cooldowns.0"}` 保留旧 UI 所需的一级 CD。`mechanism.table` 与 `part` 定位旧机制表。`bind` 将模块字段投影到表内，`values` 保存专属参数，`links` 从表值回填客户端字段。`computed` 用受限操作 `count`、`sumHits`、`degrees`、`round` 生成派生值。可对照陈 R、夕 Q、诗怀雅 E。
 - 锏 R 的 `derive.range` 用 `round` 将 `targeting.castRange` 保留两位小数给旧协议显示，实际位移和 AI 读取完整精度的 `effectiveRange`。
 - `modules.references` 是从该干员编译结果起算的路径，编译时检查引用存在。它只声明依赖。陈的剑意在 `shared.mechanics152.passive`，乌尔比安的「血脉的哺养」已计入 `base`，不可再次叠加。阿米娅的形态专属技能引用 `mechanics1512.<q/e/r>.<form>`。
 - 对无法复用的参数，先查 `special` 和 `mechanism.values` 中的同类项。确属单一机制才在相应定义新增，补上单位、校验、实际读取及至少一条变化断言。多处出现同一含义时提到共用组。在 `Catalog.cjs` 声明字段不等于运行时已经读取。
 
 ## 文案
+
+模板的 `half`、`double`、`count` 分别显示一半、两倍与数组长度。`paddedRadius` 加上 `projectile.hitPadding`，`bonusRange` 加上干员基础射程，`rangeRanks` 按 `rangePerRank` 展开。`yards` 用于锏的码数换算，`round2` 只对显示值保留两位小数。
 
 模板可用 `{{modules.damage.baseDamage}}`、`{{entry.mana}}`、`{{owner.mechanics152.passive.max}}`。数组默认以斜线连接。`percent` 在末尾加百分号，`percentEach` 逐项加百分号，`previous` 表示减一，`multiple` 用于末段权重，`degrees` 把弧度转为角度。`range` 与 `arrow` 仅展示首末级。`cooldowns` 用于普通等比例逐级缩短 CD 的旧技能。`scaledPercent` 展开按 `ratioGrowth` 成长的百分比曲线，`reduction` 以 1 减去乘数显示减少的百分比。`summary` 中可以按 ID 关联技能和天赋，也可保留独立说明。改参后逐条核对手写倍率示例、上限、模式覆盖和 HUD。

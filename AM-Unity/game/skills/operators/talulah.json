@@ -12,7 +12,7 @@
       "label": "Q",
       "name": "烈焰双斩",
       "kind": "talulahQ202",
-      "desc": "强化接下来2次命中的普攻，持续{{modules.timing.duration}}秒。以目标为中心造成半径{{modules.targeting.radius}}的法术伤害：{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力+{{modules.damage.abilityPowerRatio|percent}}法强，并叠加标记。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "强化接下来{{modules.cost.charges}}次命中的普攻，持续{{modules.timing.duration}}秒。以目标为中心造成半径{{modules.targeting.radius}}的法术伤害：{{modules.damage.baseDamage}}+{{modules.damage.attackDamageRatio|percent}}攻击力+{{modules.damage.abilityPowerRatio|percent}}法强，并叠加标记。冷却{{modules.timing.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -57,7 +57,7 @@
       "label": "空格",
       "name": "蓄焰反击",
       "kind": "talulahW202",
-      "desc": "获得4秒护盾（80/110/140/170/200+6%最大生命）和8/12/16/20/24双抗，储存期间受到的减伤后敌方伤害的20%（包括护盾吸收），最多储存自身最大生命的20%。再次施放朝前方扇形斩击，造成40/65/90/115/140+{{modules.damage.abilityPowerRatio|percent}}法强加储存值的法术伤害；释放后双抗结束，护盾持续到原定时间。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "获得{{modules.timing.duration}}秒护盾（80/110/140/170/200+6%最大生命）和8/12/16/20/24双抗，储存期间受到的减伤后敌方伤害的20%（包括护盾吸收），最多储存自身最大生命的20%。再次施放朝前方扇形斩击，造成40/65/90/115/140+{{modules.damage.abilityPowerRatio|percent}}法强加储存值的法术伤害；释放后双抗结束，护盾持续到原定时间。冷却{{modules.timing.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -118,7 +118,7 @@
       "label": "R",
       "name": "火雨",
       "kind": "talulahR202",
-      "desc": "向指定方向原地引导5秒，随后在前方宽{{modules.targeting.width}}、长48的区域释放3波火雨（约半段河道面积，地图边缘截断），每10层永久效果增加1波，最多5波。7列簇火隔列留空，单颗爆炸半径2.05（按单位实体边缘判定，范围受火雨区域限制），每个目标每波只受一次伤害：{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强的法术伤害，附加由30%逐渐衰减的减速，基础时长1.5秒。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "向指定方向原地引导{{modules.timing.channel}}秒，随后在前方宽{{modules.targeting.width}}、长{{modules.targeting.castRange}}的区域释放3波火雨（约半段河道面积，地图边缘截断），每10层永久效果增加1波，最多5波。{{entry.columns}}列簇火隔列留空，单颗爆炸半径{{modules.targeting.impactRadius}}（按单位实体边缘判定，范围受火雨区域限制），每个目标每波只受一次伤害：{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强的法术伤害，附加由30%逐渐衰减的减速，基础时长1.5秒。冷却{{modules.timing.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -215,7 +215,7 @@
       13,
       17
     ],
-    "desc": "冲向范围12内的一名友方干员或可见敌人。对友军施放时，抵达为其提供4秒护盾（65/85/105/125/145+{{modules.damage.abilityPowerRatio|percent}}法强）；4秒内攻击塔露拉或该友军的敌人获得标记，同一攻击者对每位受保护者最多每秒触发一次。对敌施放时，对路径中的敌人各造成50/70/90/110/130+30%法强的法术伤害，并施加3秒灼烧，每秒造成10/15/20/25/30+5%法强的法术伤害；灼烧不会重复叠加被动标记。冲刺可被控制或墙体打断，友军离开落点时无法获得护盾。技能随角色等级1/5/9/13/17自动成长，不消耗技能点。冷却{{modules.timing.cooldowns}}秒。",
+    "desc": "冲向范围{{modules.targeting.castRange}}内的一名友方干员或可见敌人。对友军施放时，抵达为其提供4秒护盾（65/85/105/125/145+{{modules.damage.abilityPowerRatio|percent}}法强）；4秒内攻击塔露拉或该友军的敌人获得标记，同一攻击者对每位受保护者最多每秒触发一次。对敌施放时，对路径中的敌人各造成50/70/90/110/130+30%法强的法术伤害，并施加3秒灼烧，每秒造成10/15/20/25/30+5%法强的法术伤害；灼烧不会重复叠加被动标记。冲刺可被控制或墙体打断，友军离开落点时无法获得护盾。技能随角色等级1/5/9/13/17自动成长，不消耗技能点。冷却{{modules.timing.cooldowns}}秒。",
     "modules": {
       "targeting": {
         "castRange": 12

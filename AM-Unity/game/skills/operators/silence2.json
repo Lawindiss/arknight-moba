@@ -45,7 +45,7 @@
       "label": "Q",
       "name": "进取之心",
       "kind": "buff",
-      "desc": "持续{{modules.timing.duration}}秒，攻击力+80，攻击范围扩大4。期间普攻停止伤害敌人，改为治疗范围内一名受伤友方干员，治疗量为当前攻击伤害的70%；优先指定目标，其次生命比例最低者。需要普攻指令，空A不恢复、移动时不普攻。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "持续{{modules.timing.duration}}秒，攻击力+80，攻击范围扩大{{owner.mechanics1512.q.rangeAdd}}。期间普攻停止伤害敌人，改为治疗范围内一名受伤友方干员，治疗量为当前攻击伤害的70%；优先指定目标，其次生命比例最低者。需要普攻指令，空A不恢复、移动时不普攻。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "support",
       "modules": {
         "timing": {
@@ -105,7 +105,7 @@
       "label": "E",
       "name": "俯瞰视界",
       "kind": "circle",
-      "desc": "在20距离内部署夜灯，持续{{modules.timing.duration}}秒、半径{{modules.targeting.radius}}；圈内友方干员受到无声砥柱的减伤提升至1.5倍（最高33%），并每秒回复{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度生命。每人同时仅一盏夜灯；同名夜灯治疗不叠加。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "在{{entry.range}}距离内部署夜灯，持续{{modules.timing.duration}}秒、半径{{modules.targeting.radius}}；圈内友方干员受到无声砥柱的减伤提升至1.5倍（最高33%），并每秒回复{{modules.damage.baseDamage}} +{{modules.damage.attackDamageRatio|percent}}攻击力 +{{modules.damage.abilityPowerRatio|percent}}源石技艺强度生命。每人同时仅一盏夜灯；同名夜灯治疗不叠加。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "support",
       "modules": {
         "timing": {
@@ -172,7 +172,7 @@
       "label": "R",
       "name": "无畏者协议",
       "kind": "buff",
-      "desc": "持续{{modules.timing.duration}}秒，18范围内友方干员受到致命伤时，生命保留为1，并在随后1秒内生命不会低于1；每名友方在本次R中最多触发一次。触发后可离开范围，1秒保护继续；此效果不是复活，不刷新技能或生命。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "持续{{modules.timing.duration}}秒，{{entry.radius}}范围内友方干员受到致命伤时，生命保留为1，并在随后1秒内生命不会低于1；每名友方在本次R中最多触发一次。触发后可离开范围，1秒保护继续；此效果不是复活，不刷新技能或生命。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "support",
       "modules": {
         "timing": {
@@ -185,7 +185,6 @@
         },
         "targeting": {
           "radius": 18,
-          "castRange": 18,
           "shape": "selfCircle",
           "self": true
         },
@@ -207,7 +206,8 @@
         },
         "links": {
           "cd": "cd.0",
-          "radius": "radius"
+          "radius": "radius",
+          "range": "radius"
         },
         "bind": {
           "cd": "timing.cooldowns",
@@ -224,7 +224,7 @@
       "name": "无声砥柱",
       "innate": true,
       "on": true,
-      "desc": "1级生效。攻击范围内的友方干员（含自身）获得{{owner.mechanics1512.aura.min|percent}}减伤，随生命比例降低线性提高，在30%生命及以下达到22%。夜灯范围内提升至1.5倍；同名光环只取最强，常规减伤总上限65%，真实伤害不受影响。 恢复键H另可部署医疗探机：在脚下持续4秒，12范围内友方每秒恢复5%目标最大生命，独立冷却42秒，不耗蓝。",
+      "desc": "1级生效。攻击范围内的友方干员（含自身）获得{{owner.mechanics1512.aura.min|percent}}减伤，随生命比例降低线性提高，在30%生命及以下达到22%。夜灯范围内提升至1.5倍；同名光环只取最强，常规减伤总上限65%，真实伤害不受影响。 恢复键H另可部署医疗探机：在脚下持续4秒，{{owner.extraSkills.0.radius}}范围内友方每秒恢复5%目标最大生命，独立冷却42秒，不耗蓝。",
       "modules": {
         "references": [
           "mechanics1512.aura.min",
@@ -256,7 +256,7 @@
       "key": "KeyH",
       "label": "H / 恢复键",
       "name": "医疗探机",
-      "desc": "在自身脚下部署医疗探机，持续{{modules.timing.duration}}秒，每秒治疗12范围内存活友方干员5%目标最大生命；全程共20%，受治疗倍率与重伤影响。冷却{{modules.timing.cooldown}}秒，不耗蓝。与E夜灯独立，每人最多1架；可在满血时部署。探机不可被攻击，不提供奖励；施放者阵亡后仍持续至到期。",
+      "desc": "在自身脚下部署医疗探机，持续{{modules.timing.duration}}秒，每秒治疗{{entry.radius}}范围内存活友方干员5%目标最大生命；全程共20%，受治疗倍率与重伤影响。冷却{{modules.timing.cooldown}}秒，不耗蓝。与E夜灯独立，每人最多1架；可在满血时部署。探机不可被攻击，不提供奖励；施放者阵亡后仍持续至到期。",
       "modules": {
         "timing": {
           "cooldown": 42,

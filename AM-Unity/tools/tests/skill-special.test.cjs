@@ -221,7 +221,7 @@ test('Logos projectile fields use the configured range, angle and zero speed mul
     const {m,p,u} = setup('logos', def => {
         const r = def.skills[2];
         r.modules.targeting.castRange = 5;
-        r.mechanism.values.angleDegrees = 60;
+        r.modules.targeting.angleDegrees = 60;
         r.mechanism.values.projectileSpeedMultiplier = 0;
     });
     assert.equal(m.skill(p,2,u), true);

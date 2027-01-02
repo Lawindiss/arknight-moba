@@ -38,7 +38,7 @@
       "label": "Q",
       "name": "Skill_1_Begin",
       "kind": "zlq",
-      "desc": "最多储存{{entry.charges}}次，消耗1次与35法力，立即重置普攻间隔并强化下一次普攻，待命至命中或阵亡。命中时生命不低于{{entry.healthThresholds.1|percent}}为1段共{{entry.strikeRatios.2|percent}}攻击力，{{entry.healthThresholds.0|percent}}至不足{{entry.healthThresholds.1|percent}}为2段共145%，低于{{entry.healthThresholds.0|percent}}为3段共180%；仅回复一次{{entry.missingHealthRatio|percent}}已损生命。E期间最多击中3名有效敌人且仍只回血一次。逐次充能{{modules.timing.cooldown|cooldowns}}秒，待命时不能重复消耗。",
+      "desc": "最多储存{{entry.charges}}次，消耗1次与35法力，立即重置普攻间隔并强化下一次普攻，待命至命中或阵亡。命中时生命不低于{{entry.healthThresholds.1|percent}}为1段共{{entry.strikeRatios.2|percent}}攻击力，{{entry.healthThresholds.0|percent}}至不足{{entry.healthThresholds.1|percent}}为2段共145%，低于{{entry.healthThresholds.0|percent}}为3段共180%；仅回复一次{{entry.missingHealthRatio|percent}}已损生命。E期间最多击中{{owner.mechanicsE154.maxTargets}}名有效敌人且仍只回血一次。逐次充能{{modules.timing.cooldown|cooldowns}}秒，待命时不能重复消耗。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {

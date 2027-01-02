@@ -85,7 +85,8 @@ namespace AshLan
             note=new NearlNotice258{
                 phase=phase,other=other.id,portrait=other.hero,end=end,duration=duration,
                 title=incoming?"耀骑士临光已锁定你":"已锁定 · "+ScoreOperatorName(target.hero),
-                detail=incoming?"即将抵达你身边":"受击会中断，可移动和施法"
+                detail=incoming?"即将抵达你身边":
+                    $"落地半径 {(float?)NearlUltimate(caster)?["landingRadius"]??6.5f:0.##} · 受击中断，可移动和施法"
             };
         }
 
@@ -132,7 +133,7 @@ namespace AshLan
                 nearlEvent258=e.id;
                 if(e.action=="rWarning")
                 {
-                    float duration=e.duration>0?e.duration:3f;
+                    float duration=e.duration>0?e.duration:NearlWarningDuration(caster);
                     NearlStart258(caster,target,e.to==self,e.time+duration,duration);
                 }
                 else if(e.action=="rCancel" || e.action=="rArrival")
@@ -147,8 +148,9 @@ namespace AshLan
                 if(w==null || !(w.remaining>0) || (w.owner!=self && w.target!=self))continue;
                 bool threat=w.target==self;
                 if(threat)incoming=true;else own=true;
-                NearlStart258(NearlSeat258(w.owner),NearlSeat258(w.target),threat,
-                    v.time+w.remaining,Mathf.Max(3f,w.remaining));
+                var caster=NearlSeat258(w.owner);
+                NearlStart258(caster,NearlSeat258(w.target),threat,
+                    v.time+w.remaining,Mathf.Max(NearlWarningDuration(caster),w.remaining));
             }
             // A hidden endpoint can filter rCancel out of the ordinary event list.
             // Empty authoritative warnings end the warning immediately. Old compact

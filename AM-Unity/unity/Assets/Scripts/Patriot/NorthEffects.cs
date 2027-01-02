@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 
 namespace AshLan
 {
@@ -146,6 +147,38 @@ namespace AshLan
             foreach(var p in pics)if(p!=Texture2D.whiteTexture)UnityEngine.Object.Destroy(p);
         }
         internal static void WarmNorthEffects()=>NorthAtlas();
+        internal JArray NorthSkills { private get; set; }
+        JToken NorthSkill(int slot)=>NorthSkills?.Count>slot?NorthSkills[slot]:null;
+        JToken NorthSpear=>NorthSkill(2)?["spear"];
+        JToken NorthOrder=>NorthSkill(2)?["order"];
+
+        // Match dashPath: sample the full corridor, measuring a blocked
+        // stretch through its first clear sample. Never snap to the side.
+        Vector2 NorthDashLanding(Vector2 origin,Vector2 end,float maxWallThickness)
+        {
+            const float step=.2f;
+            float length=end.magnitude;
+            if(length<=0)return Vector2.zero;
+            var dir=end/length;
+            float blockedAt=-1,last=0;
+            int clearSamples=0,steps=Mathf.CeilToInt(length/step-.00001f);
+            for(int i=1;i<=steps;i++)
+            {
+                float distance=Mathf.Min(i*step,length);
+                var point=origin+dir*distance;
+                if(Mathf.Abs(point.x)>halfX-.5f || Mathf.Abs(point.y)>halfZ-.5f)break;
+                if(blockedAt>=0 && distance-blockedAt>maxWallThickness+.00001f)break;
+                if(!SkillClear(point))
+                {
+                    if(blockedAt<0)blockedAt=distance;
+                    continue;
+                }
+                blockedAt=-1;
+                clearSamples++;
+                last=distance;
+            }
+            return clearSamples>=2?dir*last:Vector2.zero;
+        }
         NorthBatch under,above;
         Material northern;
         int northId;
@@ -197,8 +230,10 @@ namespace AshLan
         }
         void MarchZone(Vector3 p,float left,float now)
         {
-            float age=5-left,f=Mathf.Clamp01(age*4),fade=Mathf.Clamp01(left*3.8f),spin=now*.126f;
-            float r=11*(1-Mathf.Pow(1-f,3));
+            var aura=NorthSkill(0);
+            float age=((float?)aura?["duration"]??5)-left,f=Mathf.Clamp01(age*4),fade=Mathf.Clamp01(left*3.8f),spin=now*.126f;
+            float r=((float?)aura?["radius"]??11)*(1-Mathf.Pow(1-f,3));
+            if(r<=0)return;
             under.Arc(p,r-1.36f,2.73f,0,PiN,NScale(InkN,.27f*fade),true);
             under.Arc(p,r,.22f,0,PiN,NScale(InkN,.78f*fade));
             under.Arc(p,r,.10f,0,PiN,NScale(PaleN,fade));
@@ -265,7 +300,9 @@ namespace AshLan
                 case "refund":
                 {
                     float f=Mathf.Clamp01(t/.72f);if(f>=1)break;
-                    float r=(e.phase=="aura"?11:e.phase=="guards"?6:3.8f)*(1-(1-f)*(1-f));
+                    float radius=e.phase=="aura"?(float?)NorthSkill(0)?["radius"]??11:
+                        e.phase=="guards"?(float?)NorthOrder?["effectRadius"]??6:3.8f;
+                    float r=radius*(1-(1-f)*(1-f));
                     under.Arc(p,r,.82f*(1-f),0,PiN,NScale(HotN,1-f),true);
                     under.Arc(p,r,.076f,0,PiN,NScale(PaleN,1-f));
                     if(e.phase=="guards"||e.phase=="aura")NSparks(p,e.id,f,21,r+.2f,RedN);
@@ -277,9 +314,11 @@ namespace AshLan
                     float frac=Mathf.Clamp01(t/Mathf.Max(.11f,e.n)),fade=Mathf.Clamp01(1-(t-e.n)*3.9f);
                     if(fade<=0)break;
                     var front=p+d*(e.radius*frac);var end=p+d*e.radius;
-                    under.Span(p,end,4.8f,4.8f,NScale(IronN,.03f*fade),NScale(IronN,.31f*fade));
+                    float width=(float?)NorthSkill(1)?["width"]??4.8f;
+                    float edge=Mathf.Max(0,width*.5f-.03f);
+                    under.Span(p,end,width,width,NScale(IronN,.03f*fade),NScale(IronN,.31f*fade));
                     for(int k=-1;k<2;k+=2){
-                        under.Span(p+x*k*2.37f,end+x*k*2.37f,.054f,.23f,NScale(PaleN,.2f),NScale(HotN,fade));
+                        under.Span(p+x*k*edge,end+x*k*edge,.054f,.23f,NScale(PaleN,.2f),NScale(HotN,fade));
                         for(int j=0;j<4;j++){
                             float yy=.6f+.81f*j;float offset=k*(1.42f+.31f*j);
                             var back=p-d*j*.55f+x*offset;
@@ -303,27 +342,37 @@ namespace AshLan
                 }
                 case "thrust":
                 {
-                    if(t>.55f)break;
-                    // Destruction only. The forward edge reaches 15 on the
-                    // 150 ms damage tick. The final five units are the stun zone.
-                    float f=1-Mathf.SmoothStep(0,1,(t-.15f)/.40f);
-                    Vector3 far=p+d*15;
-                    under.Span(p,far,4.2f,4.2f,NScale(CCoal,f*.11f),NScale(CWine,f*.46f));
-                    under.Span(p+d*10,far,4.19f,4.19f,NScale(CRed,f*.05f),NScale(CRed,f*.36f));
+                    var thrust=NorthSkill(0)?["thrust"];
+                    float windup=(float?)thrust?["windup"]??.15f;
+                    if(t>windup+.4f)break;
+                    // The event carries cast range. Highlight only the segment
+                    // that can stun, starting at the configured tip threshold.
+                    float reach=e.radius>0?e.radius:(float?)thrust?["range"]??15;
+                    float width=(float?)thrust?["width"]??4.2f,half=width*.5f;
+                    float inner=Mathf.Max(0,half-.08f);
+                    float tipStart=Mathf.Clamp((float?)thrust?["tipDistance"]??10,0,reach);
+                    float f=1-Mathf.SmoothStep(0,1,(t-windup)/.40f);
+                    Vector3 far=p+d*reach;
+                    under.Span(p,far,width,width,NScale(CCoal,f*.11f),NScale(CWine,f*.46f));
+                    if(tipStart<reach)
+                    {
+                        float band=Mathf.Max(0,width-.01f);
+                        under.Span(p+d*tipStart,far,band,band,NScale(CRed,f*.05f),NScale(CRed,f*.36f));
+                        for(int k=0;k<3;k++)NMark(p+d*Mathf.Lerp(tipStart,reach,.354f*k),d,.71f,f,CRed);
+                    }
                     for(int sign=-1;sign<=1;sign+=2)
                     {
                         var edge=x*sign;
-                        under.Edge(p+edge*2.1f,far+edge*2.1f,.14f,NScale(CBlood,f));
-                        under.Edge(p+edge*2.02f,far+edge*2.02f,.071f,NScale(CScar,f));
-                        under.Span(far+edge*2.1f,far-edge*.03f,.13f,.07f,NScale(CRed,f),NScale(CLight,f));
+                        under.Edge(p+edge*half,far+edge*half,.14f,NScale(CBlood,f));
+                        under.Edge(p+edge*inner,far+edge*inner,.071f,NScale(CScar,f));
+                        under.Span(far+edge*half,far-edge*.03f,.13f,.07f,NScale(CRed,f),NScale(CLight,f));
                     }
-                    for(int k=0;k<3;k++)NMark(p+d*(10+1.77f*k),d,.71f,f,CRed);
-                    float drive=Mathf.Clamp01((t-.044f)/.106f);
-                    float travel=2.1f+12.9f*drive;
+                    float drive=windup>0?Mathf.InverseLerp(.293333f*windup,windup,t):1;
+                    float travel=Mathf.Lerp(Mathf.Min(2.1f,reach),reach,drive);
                     Vector3 tip=NF(p+d*travel,2.38f);
                     NScreen(d,out var axis,out var side);
                     if(drive<=0){NRedStar(tip,axis,side,1.48f,f*.72f);break;}
-                    float tail=Mathf.Clamp01((t-.16f)/.37f);
+                    float tail=Mathf.Clamp01((t-windup-.01f)/.37f);
                     Vector3 start=NF(p+d*Mathf.Lerp(2.1f,travel,tail*tail),2.38f);
                     Vector3 ribbon=tip-start;
                     above.Stamp(18,start+ribbon*.55f,x*(3.55f*f),ribbon*1.08f,NScale(CWine,.91f*f));
@@ -408,27 +457,33 @@ namespace AshLan
                     float alpha=Mathf.Clamp01((u.guardEnd-now)*2);
                     under.Arc(p,1.72f,.176f,0,PiN,NScale(IronN,.9f*alpha));
                     under.Arc(p,1.73f,.072f,0,PiN,NScale(PaleN,alpha));
-                    if(u.guardEnd-now>9.4f){
-                        float t=(u.guardEnd-now-9.4f)/.6f;
+                    float entrance=((float?)NorthOrder?["duration"]??10)-.6f;
+                    if(u.guardEnd-now>entrance){
+                        float t=(u.guardEnd-now-entrance)/.6f;
                         above.Stamp(12,NF(p,3),viewAngle*Vector3.right*5,viewAngle*Vector3.up*7,NScale(PaleN,t));
                         // Uploaded shield-leader buff sigil rises briefly over each summoned guard.
                         above.Stamp(5,NF(p,3.5f+(1-t)*1.45f),viewAngle*Vector3.right*3.2f,viewAngle*Vector3.up*3.2f,NScale(PaleN,Mathf.Sin(t*Mathf.PI)));
                     }
                 }
                 if(s==null)continue;
-                if(s.destroy)DestructionMantle(p,now,s.channel=="throw"?s.Power(now):0);
+                float power=s.channel=="throw"?s.Power(now,NorthSpear):0;
+                if(s.destroy)DestructionMantle(p,now,power);
                 if(a.north!=null&&a.north.swingLight>0)NPrime(a.north.weaponPoint,a.north.swingLight,s.destroy,s.charges>0);
                 if(s.aura>now)MarchZone(p,s.aura-now,now);
                 if(s.plate>0)NBarrier(p,s.plateEnd-now,s.destroy);
-                if(s.channel=="throw")NSight(p,new Vector3(s.dx,0,s.dz),s.Power(now),u.team=="E",a.north);
+                if(s.channel=="throw")NSight(p,new Vector3(s.dx,0,s.dz),power,u.team=="E",a.north);
                 if(s.channel=="order"){
-                    float f=Mathf.Clamp01((now-s.begin)/.6f);
-                    under.Arc(p,5.35f,.24f,0,PiN,NScale(InkN,.87f));
-                    under.Arc(p,5.35f,.13f,0,PiN*f,PaleN);
-                    for(int i=0;i<4;i++)
+                    var order=NorthOrder;
+                    float windup=(float?)order?["windup"]??.6f;
+                    float f=windup>0?Mathf.Clamp01((now-s.begin)/windup):1;
+                    float radius=(float?)order?["formationRadius"]??5.35f;
+                    int count=(int?)order?["guardCount"]??4;
+                    under.Arc(p,radius,.24f,0,PiN,NScale(InkN,.87f));
+                    under.Arc(p,radius,.13f,0,PiN*f,PaleN);
+                    for(int i=0;i<count;i++)
                     {
-                        var d=RadialN((u.team=="A"?.25f:1.25f)*Mathf.PI+PiN*i/4);
-                        NMark(p+d*5.35f,d,1.52f,1,HotN);
+                        var d=RadialN((u.team=="A"?.25f:1.25f)*Mathf.PI+PiN*i/count);
+                        NMark(p+d*radius,d,1.52f,1,HotN);
                     }
                 }
                 if(s.charges>0)
@@ -442,7 +497,10 @@ namespace AshLan
             }
             for(int i=historyN.Count-1;i>=0;i--){
                 var e=historyN[i];float age=now-e.time;
-                if(age>(e.phase=="throw"?1.22f:e.type=="attack"?.46f:.98f)){historyN.RemoveAt(i);continue;}
+                float lifetime=e.type=="attack"?.46f:.98f;
+                if(e.phase=="throw")lifetime=Mathf.Max(1.22f,e.radius/NorthSpearSpeed+.4f);
+                if(e.phase=="thrust")lifetime=Mathf.Max(lifetime,((float?)NorthSkill(0)?["thrust"]?["windup"]??.15f)+.4f);
+                if(age>lifetime){historyN.RemoveAt(i);continue;}
                 if(age>=-.001f)NEpisode(e,Mathf.Max(0,age));
             }
             under.Send();above.Send();

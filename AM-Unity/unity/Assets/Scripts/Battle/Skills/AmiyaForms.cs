@@ -59,9 +59,15 @@ namespace AshLan
             beforePractice = null;
         }
 
+        readonly SkillPreview battleSkills = new SkillPreview();
+
         ContentEntry ActiveOperator(Unit me)
         {
             var hero = RosterHero(me?.hero ?? options.hero);
+            // A guest or replay has no local operator rules. Keep its own catalogue.
+            if (hero != null && me != null && localView != null && localMatch != null &&
+                playingReplay == null && room == null && nativeRoom == null && !connected)
+                hero = battleSkills.Resolve(hero, localMatch, me.AimRevision);
             return hero?.forms == null ? hero : hero.forms[me?.amiya1512?.Index ?? 0];
         }
 
@@ -69,13 +75,14 @@ namespace AshLan
         {
             var s = me.amiya1512;
             if (s == null) return;
+            float mana = (float?)SkillGuide(ActiveOperator(me),0)?.Parameters?.Hero["mechanics1512"]?["shift"]?["mana"] ?? 30;
             string hint = !s.unlocked ? "升至 6 级并学习大招后可切换" :
                 s.shifting ? $"切换中  {s.channelRemaining:0.0} 秒" :
                 s.rRemaining > 0 ? "大招期间无法切换" :
                 s.shiftCd > 0 ? $"冷却  {s.shiftCd:0.0} 秒" :
-                s.fatigue > 0 ? "疲劳中" : me.mp < 30 ? "法力不足" : null;
+                s.fatigue > 0 ? "疲劳中" : me.mp < mana ? "法力不足" : null;
             BattleLabel(new Rect(area.x,area.y,area.width,area.height-37),
-                FormNames[s.Index]+"    "+(hint??"切换消耗 30 法力，三形态共享冷却"),battleSmall,LayoutInk);
+                FormNames[s.Index]+"    "+(hint??$"切换消耗 {mana:0.##} 法力，三形态共享冷却"),battleSmall,LayoutInk);
             bool enabled=GUI.enabled;
             float step=(area.width+5)/FormKeys.Length;
             for (int i = 0; i < FormKeys.Length; i++)

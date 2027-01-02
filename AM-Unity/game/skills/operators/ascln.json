@@ -71,7 +71,7 @@
       "label": "E",
       "name": "Skill_2",
       "kind": "asce",
-      "desc": "朝指定方向位移最多4.5，遇墙停下。对落点半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋80%攻击力物理伤害，眩晕{{modules.control.stunDuration}}秒、减速2秒。随后5秒普攻伤害乘1.1，与R不叠加。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "朝指定方向位移最多{{entry.range}}，遇墙停下。对落点半径{{modules.targeting.radius}}内非建筑敌人造成{{modules.damage.baseDamage}}＋80%攻击力物理伤害，眩晕{{modules.control.stunDuration}}秒、减速2秒。随后5秒普攻伤害乘1.1，与R不叠加。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
       "aggro170": "area",
       "modules": {
         "timing": {

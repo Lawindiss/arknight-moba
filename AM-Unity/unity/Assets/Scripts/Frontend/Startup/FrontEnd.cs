@@ -154,12 +154,12 @@ namespace AshLan
                     else if (id=="kaltsit")
                     {
                         entry.skills = entry.skills.Append("调遣 Mon3tr").ToArray();
-                        entry.skillDescriptions = entry.skillDescriptions.Append(
-                            "指定 10.5 范围内的可通行地点让 Mon3tr 驻守。再次使用可召回，恢复跟随。").ToArray();
+                        entry.skillDescriptions = entry.skillDescriptions.Append("").ToArray();
                         entry.aim = entry.aim.Append(PetPlacement).ToArray();
                     }
                     if (h["forms1512"] is JObject forms)
                         entry.forms = new[]{"caster","guard","medic"}.Select(key => Card(forms[key])).ToArray();
+                    SkillPreview.Bind(entry, h);
                     return entry;
                 }).ToArray()
             };

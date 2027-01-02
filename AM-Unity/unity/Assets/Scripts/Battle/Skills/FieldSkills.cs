@@ -1,4 +1,5 @@
 using System;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace AshLan
@@ -42,10 +43,11 @@ namespace AshLan
     {
         // An explicit ally overrides every fallback, including when invalid.
         // A click on self or the floor follows swireTarget158.
-        internal Unit CoinHeal(Unit me,float reach,Vector2? cursor=null,string onlyId=null)
+        internal Unit CoinHeal(Unit me,float reach,Vector2? cursor=null,string onlyId=null,SkillParameters parameters=null)
         {
             Unit nearest=null,wounded=null;
-            float distance=2.5f*2.5f,low=1,near=float.PositiveInfinity;
+            float pick=(float?)parameters?.Mechanism?["allyPickRadius"]??2.5f;
+            float distance=pick*pick,low=1,near=float.PositiveInfinity;
             float limit=reach*reach+.0001f;
             foreach(var a in actors.Values)
             {
@@ -76,44 +78,92 @@ namespace AshLan
             return me.hp<me.maxHp?me:wounded;
         }
 
-        // One centre bottle, followed by complete groups of four. The axes
-        // belong to the battlefield and never rotate with the cursor.
+        // Decode once per catalogue revision. Offsets are in battlefield axes,
+        // including any initial bottles placed away from the cursor.
+        internal sealed class BottlePattern
+        {
+            internal readonly SkillParameters source;
+            internal readonly Vector2[] initial,group;
+            internal readonly float spacing,triggerRadius,blastRadius;
+            internal readonly int maxCost,limit;
+
+            static Vector2[] Read(JArray offsets)
+            {
+                if(offsets==null)return null;
+                var points=new Vector2[offsets.Count];
+                for(int i=0;i<points.Length;i++)
+                    points[i]=new Vector2((float)offsets[i][0],(float)offsets[i][1]);
+                return points;
+            }
+
+            internal BottlePattern(SkillParameters parameters)
+            {
+                source=parameters;
+                var rule=parameters?.Mechanism;
+                var pattern=rule?["pattern"];
+                initial=Read(pattern?["initial"] as JArray)??new[]{Vector2.zero};
+                group=Read(pattern?["group"] as JArray)??new[]{Vector2.right,Vector2.left,Vector2.up,Vector2.down};
+                spacing=(float?)rule?["axisSpacing"]??3.5f;
+                triggerRadius=(float?)rule?["triggerRadius"]??1.8f;
+                blastRadius=(float?)rule?["blastRadius"]??2.76f;
+                maxCost=(int?)rule?["maxCoinCost"]??4;
+                limit=((int?)rule?["maxActiveGroups"]??2)>0?((int?)rule?["maxBottlesPerCast"]??int.MaxValue):0;
+            }
+
+            internal Vector2 Offset(int index)
+            {
+                if(index<initial.Length)return initial[index]*spacing;
+                int i=index-initial.Length;
+                return group[i%group.Length]*(spacing*(1+i/group.Length));
+            }
+        }
+
+        BottlePattern bottlePattern;
+
         internal readonly struct BottleLayout
         {
+            readonly BottlePattern pattern;
             internal readonly Vector2 center;
-            internal readonly int count;
-            internal BottleLayout(Vector2 point,int count){center=point;this.count=count;}
-            internal Vector2 this[int i]
+            internal readonly int count,coins,initialCount;
+            internal readonly float triggerRadius,blastRadius;
+            internal BottleLayout(Vector2 point,BottlePattern pattern,int count)
             {
-                get
-                {
-                    if(i==0)return center;
-                    float r=(1+(i-1)/4)*3.5f;
-                    switch((i-1)%4)
-                    {
-                        case 0:return center+Vector2.right*r;
-                        case 1:return center-Vector2.right*r;
-                        case 2:return center+Vector2.up*r;
-                        default:return center-Vector2.up*r;
-                    }
-                }
+                this.pattern=pattern;
+                center=point;
+                this.count=count;
+                initialCount=count==0?0:pattern.initial.Length;
+                coins=count==initialCount?0:(count-initialCount)/pattern.group.Length;
+                triggerRadius=pattern.triggerRadius;
+                blastRadius=pattern.blastRadius;
             }
+            internal Vector2 this[int i]=>center+pattern.Offset(i);
             internal bool Contains(Vector2 at)
             {
+                float limit=triggerRadius*triggerRadius+(triggerRadius>0 ? .0001f : 0);
                 for(int i=0;i<count;i++)
-                    if((at-this[i]).sqrMagnitude<=1.8f*1.8f+.0001f)return true;
+                    if((at-this[i]).sqrMagnitude<=limit)return true;
                 return false;
             }
         }
 
         bool BottleFits(Vector2 point)=>Mathf.Abs(point.x)<=halfX-.7f && Mathf.Abs(point.y)<=halfZ-.7f && SkillClear(point);
-        internal BottleLayout Bottles(Vector2 center,int coins)
+        internal BottleLayout Bottles(Vector2 center,int coins,SkillParameters parameters=null)
         {
-            if(!BottleFits(center))return default;
-            var grid=new BottleLayout(center,1+4*Mathf.Clamp(coins,0,4));
-            for(int i=1;i<grid.count;i++)
-                if(!BottleFits(grid[i]))return new BottleLayout(center,1+(i-1)/4*4);
-            return grid;
+            if(bottlePattern==null || bottlePattern.source!=parameters)bottlePattern=new BottlePattern(parameters);
+            var pattern=bottlePattern;
+            // Match SkillKit.placement. An invalid group drops the whole ring
+            // and every outer ring. Only complete paid groups consume coins.
+            int budget=Mathf.Min(coins,pattern.maxCost);
+            int count=0;
+            for(int n=0;n==0 || n<=budget;n++)
+            {
+                int size=n==0?pattern.initial.Length:pattern.group.Length;
+                if(size==0 || size>pattern.limit-count)break;
+                for(int i=0;i<size;i++)
+                    if(!BottleFits(center+pattern.Offset(count+i)))return new BottleLayout(center,pattern,count);
+                count+=size;
+            }
+            return new BottleLayout(center,pattern,count);
         }
     }
 }

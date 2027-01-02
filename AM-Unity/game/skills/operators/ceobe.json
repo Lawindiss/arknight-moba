@@ -25,7 +25,7 @@
       "label": "Q",
       "name": "很冰的斧",
       "kind": "line",
-      "desc": "向指定方向投出冰斧，距离21、宽{{modules.targeting.width}}、速度55；命中首个非建筑敌人造成{{modules.damage.baseDamage}} + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.5秒。命中干员后在命中点留下6秒冰斧，0.25秒后刻俄柏走到2.6范围内拾取，立即刷新Q；敌方无法拾取。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。",
+      "desc": "向指定方向投出冰斧，距离{{entry.range}}、宽{{modules.targeting.width}}、速度{{modules.targeting.speed}}；命中首个非建筑敌人造成{{modules.damage.baseDamage}} + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.5秒。命中干员后在命中点留下6秒冰斧，0.25秒后刻俄柏走到{{owner.mechanics149w.q.pickupRadius}}范围内拾取，立即刷新Q；敌方无法拾取。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。",
       "aggro170": "direction",
       "modules": {
         "targeting": {
@@ -64,6 +64,9 @@
         },
         "cost": {
           "manaCost": 40
+        },
+        "projectile": {
+          "hitPadding": 1
         }
       },
       "mechanism": {
@@ -73,8 +76,7 @@
           "slowDuration": 0.5,
           "axeDuration": 6,
           "pickupDelay": 0.25,
-          "pickupRadius": 2.6,
-          "hitPadding": 1
+          "pickupRadius": 2.6
         },
         "links": {
           "cd": "cd.0",
@@ -89,7 +91,8 @@
           "ad": "damage.attackDamageRatio",
           "ap": "damage.abilityPowerRatio",
           "slow": "control.slowRatio",
-          "cd": "timing.cooldowns"
+          "cd": "timing.cooldowns",
+          "hitPadding": "projectile.hitPadding"
         }
       }
     },
@@ -156,7 +159,7 @@
       "label": "R",
       "name": "很重的枪",
       "kind": "line",
-      "desc": "前摇{{modules.timing.windup}}秒后向指定方向投出全图长枪，速度140、宽{{modules.targeting.width}}，穿过小兵、野怪、建筑和墙体，仅命中首位敌方干员。造成{{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}}攻击力 + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的物理伤害，再附加命中前已损生命16%的真实伤害；两段合计只触发一次剥壳。施法前摇内死亡或被眩晕会打断，冷却与法力仍消耗。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。 实际飞行长度取240与地图对角线加4中的较大值。",
+      "desc": "前摇{{modules.timing.windup}}秒后向指定方向投出全图长枪，速度{{modules.targeting.speed}}、宽{{modules.targeting.width}}，穿过小兵、野怪、建筑和墙体，仅命中首位敌方干员。造成{{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}}攻击力 + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的物理伤害，再附加命中前已损生命16%的真实伤害；两段合计只触发一次剥壳。施法前摇内死亡或被眩晕会打断，冷却与法力仍消耗。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。 实际飞行长度取{{entry.range}}与地图对角线加{{owner.mechanics149w.r.mapPadding}}中的较大值。",
       "aggro170": "direction",
       "modules": {
         "timing": {
@@ -189,6 +192,9 @@
         },
         "cost": {
           "manaCost": 100
+        },
+        "projectile": {
+          "hitPadding": 1
         }
       },
       "mechanism": {
@@ -196,8 +202,7 @@
         "part": "r",
         "values": {
           "missingHp": 0.16,
-          "mapPadding": 4,
-          "hitPadding": 1
+          "mapPadding": 4
         },
         "links": {
           "cd": "cd.0",
@@ -212,7 +217,8 @@
           "base": "damage.baseDamage",
           "ad": "damage.attackDamageRatio",
           "ap": "damage.abilityPowerRatio",
-          "cd": "timing.cooldowns"
+          "cd": "timing.cooldowns",
+          "hitPadding": "projectile.hitPadding"
         }
       }
     }

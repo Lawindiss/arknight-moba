@@ -46,7 +46,7 @@
       "label": "Q",
       "kind": "skadi2100",
       "name": "猎人的无畏",
-      "desc": "定身、减速或缴械时仍可施放，眩晕、击飞、沉默或压制时无法施放。清除可解除的控制效果，进入无畏姿态，最多持续{{owner.mechanics210.q.duration}}秒。期间免疫控制，受到的物理伤害和源石技艺伤害降低{{owner.mechanics210.q.incoming|reduction}}。移动速度提高{{owner.mechanics210.q.speed|minusOne|percent}}，加成随时间衰减。\n下一次普通攻击射程提高至{{owner.mechanics210.q.range}}，共造成{{owner.mechanics210.q.damage}}（+{{owner.mechanics210.q.adRatio|percent}}攻击力）物理伤害，额外伤害无法暴击。命中后向目标跃进最多{{owner.mechanics210.q.step}}单位，距目标{{entry.stopDistance}}单位时停止。使目标减速{{entry.slow|percent}}，持续{{entry.slowDuration}}秒，若目标孤立，额外使其眩晕{{entry.isolatedStunDuration}}秒。首领和地图目标免疫该减速。命中后姿态至多再持续{{entry.guardAfterStrike}}秒。\n消耗{{owner.mechanics210.q.mana}}点法力值，姿态结束后进入{{owner.mechanics210.q.cd}}秒冷却。",
+      "desc": "定身、减速或缴械时仍可施放，眩晕、击飞、沉默或压制时无法施放。清除可解除的控制效果，进入无畏姿态，最多持续{{owner.mechanics210.q.duration}}秒。期间免疫控制，受到的物理伤害和源石技艺伤害降低{{owner.mechanics210.q.incoming|reduction}}。移动速度提高{{owner.mechanics210.q.speed|minusOne|percent}}，加成随时间衰减。\n下一次普通攻击射程变为{{owner.mechanics210.q.range}}，共造成{{owner.mechanics210.q.damage}}（+{{owner.mechanics210.q.adRatio|percent}}攻击力）物理伤害，额外伤害无法暴击。命中后向目标跃进最多{{owner.mechanics210.q.step}}单位，距目标{{entry.stopDistance}}单位时停止。使目标减速{{entry.slow|percent}}，持续{{entry.slowDuration}}秒，若目标孤立，额外使其眩晕{{entry.isolatedStunDuration}}秒。首领和地图目标免疫该减速。命中后姿态至多再持续{{entry.guardAfterStrike}}秒。\n消耗{{owner.mechanics210.q.mana}}点法力值，姿态结束后进入{{owner.mechanics210.q.cd}}秒冷却。",
       "modules": {
         "timing": {
           "duration": 2,
@@ -219,7 +219,7 @@
       "label": "R",
       "kind": "skadi2102",
       "name": "涌潮悲歌",
-      "desc": "向指定位置跃击，最远{{owner.mechanics210.r.range}}单位，飞行{{owner.mechanics210.r.duration}}秒。期间免疫位移和击飞，仍会受到伤害。落地时对半径{{owner.mechanics210.r.radius}}内的敌人造成{{owner.mechanics210.r.damage}}（+{{owner.mechanics210.r.adRatio|percent}}进入姿态前的攻击力）物理伤害，并使其减速{{entry.slow|percent}}，持续{{entry.slowDuration}}秒。\n落地后进入涌潮姿态，持续{{owner.mechanics210.r.stance}}秒。最大生命值提高{{owner.mechanics210.r.hp|percent}}，进入和退出姿态时保持当前生命值比例。攻击力提高{{owner.mechanics210.r.stats}}（+{{entry.bonusAttackDamageRatio|percent}}额外攻击力）点，护甲和源石技艺抗性各提高{{owner.mechanics210.r.stats}}点，普通攻击射程提高至{{owner.mechanics210.r.reach}}。\n期间每参与击败一名敌方干员，持续时间延长{{entry.extensionDuration}}秒，最多延长{{entry.maxExtensions}}次。首领和地图目标免疫该减速。消耗{{owner.mechanics210.r.mana}}点法力值，姿态结束后进入{{owner.mechanics210.r.cd}}秒冷却。",
+      "desc": "向指定位置跃击，最远{{owner.mechanics210.r.range}}单位，飞行{{owner.mechanics210.r.duration}}秒。期间免疫位移和击飞，仍会受到伤害。落地时对半径{{owner.mechanics210.r.radius}}内的敌人造成{{owner.mechanics210.r.damage}}（+{{owner.mechanics210.r.adRatio|percent}}进入姿态前的攻击力）物理伤害，并使其减速{{entry.slow|percent}}，持续{{entry.slowDuration}}秒。\n落地后进入涌潮姿态，持续{{owner.mechanics210.r.stance}}秒。最大生命值提高{{owner.mechanics210.r.hp|percent}}，进入和退出姿态时保持当前生命值比例。攻击力提高{{owner.mechanics210.r.stats}}（+{{entry.bonusAttackDamageRatio|percent}}额外攻击力）点，护甲和源石技艺抗性各提高{{owner.mechanics210.r.stats}}点，普通攻击射程变为{{owner.mechanics210.r.reach}}。\n期间每参与击败一名敌方干员，持续时间延长{{entry.extensionDuration}}秒，最多延长{{entry.maxExtensions}}次。首领和地图目标免疫该减速。消耗{{owner.mechanics210.r.mana}}点法力值，姿态结束后进入{{owner.mechanics210.r.cd}}秒冷却。",
       "modules": {
         "timing": {
           "cooldowns": [

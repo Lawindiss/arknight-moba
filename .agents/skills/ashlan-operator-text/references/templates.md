@@ -42,5 +42,5 @@
 ## 容易选错的字段
 
 - 技能升级时提高的基础治疗量放在 `modules.sustain.baseHeal`。曲线长度等于 `maxRank`。若结算读该模块的默认投影，正文用 `回复{{modules.sustain.baseHeal}}点生命值。` 干员自身每升一级增加的量另查 `healPerLevel`。只增加模块和文案不会自动产生治疗，必须接到实际治疗逻辑并验证血量变化。
-- 陈 R 的 `skills[2].modules.sequence.tickCount` 包含末段。限制为前摇加上段间隔乘以段数减一，不得超过持续时间。允许单段时写“除末段外”，不要渲染出前零段。
+- 陈 R 的 `skills[2].modules.sequence.tickCount` 包含末段。限制为前摇加上段间隔乘以段数减一，不得超过持续时间。允许单段时写“若有多段斩击，末段前的每段…”，将末段效果单列，避免单段时暗示存在前置伤害。
 - 阿米娅医疗 E 调 `forms.medic[1].modules.targeting.castRange`。不要同时修改术师、近卫或落点治疗半径。

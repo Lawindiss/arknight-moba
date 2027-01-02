@@ -189,7 +189,7 @@
       "label": "R",
       "name": "夏末游鳞",
       "kind": "line",
-      "desc": "前摇{{owner.mechanics149y.r.windup}}秒后，向指定方向释放宽{{owner.mechanics149y.r.width}}、前进{{owner.mechanics149y.r.range}}单位的浪花，速度为每秒{{owner.mechanics149y.r.speed}}单位，两侧各有{{owner.mechanics149y.r.hitPadding}}单位命中容差。为自身和沿途友方干员施加浮泡，对沿途非建筑敌人造成{{owner.mechanics149y.r.base}}（+{{owner.mechanics149y.r.ad|percent}}攻击力，+{{owner.mechanics149y.r.ap|percent}}源石技艺强度）源石技艺伤害，并将其击飞{{owner.mechanics149y.r.air}}秒。每个单位只受一次影响，首领免疫击飞。前摇期间阵亡、眩晕或击飞会打断施放。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149y.r.cd}}秒。",
+      "desc": "前摇{{owner.mechanics149y.r.windup}}秒后，向指定方向施放宽{{owner.mechanics149y.r.width}}、前进{{owner.mechanics149y.r.range}}单位的浪花，速度为每秒{{owner.mechanics149y.r.speed}}单位，两侧各有{{owner.mechanics149y.r.hitPadding}}单位命中容差。为自身和沿途友方干员施加浮泡，对沿途非建筑敌人造成{{owner.mechanics149y.r.base}}（+{{owner.mechanics149y.r.ad|percent}}攻击力，+{{owner.mechanics149y.r.ap|percent}}源石技艺强度）源石技艺伤害，并将其击飞{{owner.mechanics149y.r.air}}秒。每个单位只受一次影响，首领免疫击飞。前摇期间阵亡、眩晕或击飞会打断施放。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149y.r.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "timing": {

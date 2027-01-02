@@ -139,7 +139,7 @@
       "label": "R",
       "name": "火雨",
       "kind": "talulahR202",
-      "desc": "原地引导{{entry.channel}}秒后，向前方长{{entry.range}}、宽{{entry.width}}的区域释放{{entry.waves}}波火雨，波次间隔{{entry.interval}}秒。额外波数为焰印永久层数乘以{{entry.perStackWaves}}后向下取整，合计最多{{entry.maxWaves}}波。每波分{{entry.columns}}列，以每秒{{entry.speed}}单位的速度推进，单颗爆炸半径{{entry.impactRadius}}单位。按敌人体型判定命中，伤害范围受火雨区域及地图边界限制。每波对同一敌人至多造成一次{{entry.baseDamage}}（+{{entry.abilityPowerRatio|percent}}源石技艺强度）源石技艺伤害，并使其减速{{entry.slow|percent}}，减速效果在{{entry.slowDuration}}秒内逐渐衰减。眩晕、击飞、沉默、压制、时停、凝滞或被迫离开起点会打断引导。定身和减速不会打断引导。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
+      "desc": "原地引导{{entry.channel}}秒后，向前方长{{entry.range}}、宽{{entry.width}}的区域施放{{entry.waves}}波火雨，波次间隔{{entry.interval}}秒。额外波数为焰印永久层数乘以{{entry.perStackWaves}}后向下取整，合计最多{{entry.maxWaves}}波。每波分{{entry.columns}}列，以每秒{{entry.speed}}单位的速度推进，单颗爆炸半径{{entry.impactRadius}}单位。按敌人体型判定命中，伤害范围受火雨区域及地图边界限制。每波对同一敌人至多造成一次{{entry.baseDamage}}（+{{entry.abilityPowerRatio|percent}}源石技艺强度）源石技艺伤害，并使其减速{{entry.slow|percent}}，减速效果在{{entry.slowDuration}}秒内逐渐衰减。眩晕、击飞、沉默、压制、时停、凝滞或被迫离开起点会打断引导。定身和减速不会打断引导。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [

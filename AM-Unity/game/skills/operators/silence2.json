@@ -270,7 +270,7 @@
       "key": "KeyH",
       "label": "H / 恢复键",
       "name": "医疗探机",
-      "desc": "使用恢复键在脚下部署医疗探机，持续{{entry.duration}}秒。半径{{entry.radius}}内的友方干员每秒回复目标{{entry.healMaxHealthPerSecond|percent}}最大生命值，全程共回复{{entry.healMaxHealthPerSecond|times:entry.duration|percent}}，受治疗加成和重伤影响。可在满生命值时部署，与夜灯独立。已有探机时无法重复部署。探机不可被攻击，施法者阵亡后仍持续至到期。无需消耗法力值，冷却时间{{entry.cd}}秒。",
+      "desc": "使用恢复键在脚下部署医疗探机，持续{{entry.duration}}秒。半径{{entry.radius}}内的友方干员每秒回复目标{{entry.healMaxHealthPerSecond|percent}}最大生命值，全程共回复{{entry.healMaxHealthPerSecond|times:entry.duration|percent}}，受治疗加成和重伤影响。可在满生命值时部署，与夜灯独立。已有探机时无法重复部署。探机不可被攻击，施法者阵亡后仍持续至到期。不消耗法力值，冷却时间{{entry.cd}}秒。",
       "modules": {
         "timing": {
           "cooldown": 42,

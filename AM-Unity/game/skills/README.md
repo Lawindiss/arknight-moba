@@ -6,6 +6,7 @@
 
 | 改动 | 入口 |
 | --- | --- |
+| 调整干员基础属性 | [operators](operators) 中的 `base` 和 `resourceKind`，按[字段规范](../../../.agents/skills/ashlan-operator/references/fields.md#基础属性)维护成长、形态和模式差异 |
 | 调整技能、天赋、模式数值或文案 | [operators](operators) 中对应干员的 JSON |
 | 添加通用参数、合法性检查或旧协议投影 | [Catalog.cjs](Catalog.cjs) |
 | 等级取值、弹道、冷却、段数与权重、成组落点 | [shared/Runtime.js](shared/Runtime.js) |

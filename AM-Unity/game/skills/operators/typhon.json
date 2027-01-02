@@ -1,5 +1,26 @@
 {
   "ownerId": "typhon",
+  "base": {
+    "level": 1,
+    "hp": 1020,
+    "hpPer": 76,
+    "mp": 300,
+    "mpPer": 45,
+    "mpRegen": 6,
+    "ad": 86,
+    "adPer": 3.8,
+    "ap": 0,
+    "armor": 24,
+    "armorPer": 3,
+    "mr": 26,
+    "mrPer": 1.3,
+    "as": 0.72,
+    "asPer": 0.024,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 13
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Typhon",
     "LegacyTalents"
@@ -38,7 +59,6 @@
           "self": true
         },
         "special": {
-          "nearRange": 13,
           "farRange": [
             18.5,
             19,
@@ -67,6 +87,12 @@
         },
         "modifiers": {
           "attackSpeedCap": 2.5
+        }
+      },
+      "derive": {
+        "nearRange": {
+          "op": "base",
+          "from": "range"
         }
       }
     },

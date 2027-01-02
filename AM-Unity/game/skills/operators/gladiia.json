@@ -1,5 +1,26 @@
 {
   "ownerId": "gladiia",
+  "base": {
+    "level": 1,
+    "hp": 1230,
+    "hpPer": 94,
+    "mp": 340,
+    "mpPer": 42,
+    "mpRegen": 6.5,
+    "ad": 86,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 34,
+    "armorPer": 3.4,
+    "mr": 32,
+    "mrPer": 1.4,
+    "as": 0.78,
+    "asPer": 0.021,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Gladiia"
   ],

@@ -1,5 +1,29 @@
 {
   "ownerId": "viviana",
+  "base": {
+    "level": 1,
+    "hp": 1180,
+    "hpPer": 90,
+    "mp": 400,
+    "mpPer": 42,
+    "mpRegen": 7,
+    "ad": 72,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 32,
+    "armorPer": 3.6,
+    "mr": 30,
+    "mrPer": 1.5,
+    "as": 0.78,
+    "asPer": 0.022,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
+  "baseBindings": {
+    "mechanics196.base": "*"
+  },
   "behaviors": [
     "Viviana"
   ],
@@ -9,23 +33,6 @@
       "hero": "viviana",
       "name": "薇薇安娜",
       "role": "魔法近战／上路／打野",
-      "base": {
-        "hp": 1180,
-        "hpPer": 90,
-        "ad": 72,
-        "adPer": 4,
-        "armor": 32,
-        "armorPer": 3.6,
-        "mr": 30,
-        "mrPer": 1.5,
-        "as": 0.78,
-        "asPer": 0.022,
-        "mp": 400,
-        "mpPer": 42,
-        "mpRegen": 7,
-        "speed": 15.5,
-        "range": 8
-      },
       "passive": {
         "name": "散华",
         "shieldRatio": 0.2,

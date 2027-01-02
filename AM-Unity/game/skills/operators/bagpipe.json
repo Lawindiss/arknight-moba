@@ -1,5 +1,26 @@
 {
   "ownerId": "bagpipe",
+  "base": {
+    "level": 1,
+    "hp": 1180,
+    "hpPer": 88,
+    "mp": 320,
+    "mpPer": 38,
+    "mpRegen": 7,
+    "ad": 88,
+    "adPer": 4.1,
+    "ap": 0,
+    "armor": 36,
+    "armorPer": 3.6,
+    "mr": 30,
+    "mrPer": 1.4,
+    "as": 0.82,
+    "asPer": 0.024,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "BagpipeAndHaruka",
     "AttackPassives"

@@ -1,5 +1,26 @@
 {
   "ownerId": "qiubai",
+  "base": {
+    "level": 1,
+    "hp": 1160,
+    "hpPer": 88,
+    "mp": 360,
+    "mpPer": 40,
+    "mpRegen": 7,
+    "ad": 80,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 32,
+    "armorPer": 3.6,
+    "mr": 30,
+    "mrPer": 1.5,
+    "as": 0.79,
+    "asPer": 0.024,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "QiubaiHellagurChongyueCrownslayer"
   ],

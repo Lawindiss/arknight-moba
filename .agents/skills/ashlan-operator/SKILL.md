@@ -20,7 +20,7 @@ description: 在 arknight-moba 的 AM-Unity 中新增或修改干员、技能、
 
 ## 2. 维护唯一来源
 
-- 每人一份 `AM-Unity/game/skills/operators/<ownerId>.json`。新增干员先在 `game/lan-config.json` 的 `heroes` 加基础数据、模型、属性和启用状态，再加同名定义。检查 `unity/Assets/Resources/FrontEnd/Roster.json`、选人、训练、解锁、AI 池、推荐装备、头像、图标、音效以及联机白名单。不要把测试用的解锁写回产品配置。
+- 每人一份 `AM-Unity/game/skills/operators/<ownerId>.json`。新增干员先在 `game/lan-config.json` 的 `heroes` 注册标识、模型和启用状态。在同名定义的 `base` 写完整基础属性，并注明 `resourceKind`。按[基础属性规范](references/fields.md#基础属性)接通射程、形态和模式差异，再生成运行配置。检查 `unity/Assets/Resources/FrontEnd/Roster.json`、选人、训练、解锁、AI 池、推荐装备、头像、图标、音效以及联机白名单。不要把测试用的解锁写回产品配置。
 - 保留 `key` 和天赋 `id`。为每条主技能、额外技能、每个形态的技能和天赋分配全局唯一的 `skillId` 或 `talentId`。使用稳定的英文语义名，例 `chenAbsoluteSlash`。换键、换槽、改名都保留原 ID。使用 `maxRank` 表示可学等级，分开检查英雄等级、被动等级和技能等级。
 - 通用数值放 `modules`。同一含义只写一份，用 `derive`、`mechanism.bind`、`mechanism.links` 和 `modules.references` 传递已有值。跨技能资源及模式差异放 `shared`。全库检索同类效果，用现成参数和模块组合。出现无法表达的新语义时加有单位的参数、校验、独立行为模块、实际读取与改参测试。
 - 修改 `game/skills/shared/Runtime.js` 或 `game/skills/behaviors/*.js` 中的真实结算。干员的 `behaviors` 列出相关文件。爱国者沿用 `game/patriot/patriot.js` 和 `PatriotRules.cs`。保留无 require 的离线 VM、联机协议、Unity 平台宏与资源 GUID。只改 `lan-core.cjs` 中标记以外的公共逻辑或模块接入点，标记内代码由构建生成。

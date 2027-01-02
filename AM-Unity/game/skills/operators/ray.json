@@ -1,5 +1,26 @@
 {
   "ownerId": "ray",
+  "base": {
+    "level": 1,
+    "hp": 1020,
+    "hpPer": 76,
+    "mp": 0,
+    "mpPer": 0,
+    "mpRegen": 0,
+    "ad": 78,
+    "adPer": 3.8,
+    "ap": 0,
+    "armor": 24,
+    "armorPer": 3,
+    "mr": 26,
+    "mrPer": 1.3,
+    "as": 1.5,
+    "asPer": 0,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 12.5
+  },
+  "resourceKind": "none",
   "behaviors": [
     "RayMagallanLee"
   ],
@@ -202,7 +223,7 @@
       "talentId": "rayTalentRay209",
       "id": "ray209",
       "name": "猎手本能",
-      "desc": "{{entry.ammoCap}}发弹匣，有弹每秒1.5击，空匣每秒1击。停火每秒装填1发，每1%额外装备攻速转为0.6攻击力。",
+      "desc": "{{entry.ammoCap}}发弹匣，有弹每秒{{owner.base.as}}击，空匣每秒{{entry.emptyAttackSpeed}}击。停火每秒装填1发，每1%额外装备攻速转为0.6攻击力。",
       "innate": true,
       "on": true,
       "modules": {

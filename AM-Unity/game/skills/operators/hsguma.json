@@ -1,5 +1,26 @@
 {
   "ownerId": "hsguma",
+  "base": {
+    "level": 1,
+    "hp": 1420,
+    "hpPer": 100,
+    "mp": 280,
+    "mpPer": 40,
+    "mpRegen": 6,
+    "ad": 73,
+    "adPer": 3.3,
+    "ap": 0,
+    "armor": 48,
+    "armorPer": 4,
+    "mr": 36,
+    "mrPer": 1.6,
+    "as": 0.7,
+    "asPer": 0.02,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 7
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "StandardCasts",
     "ShieldFang",

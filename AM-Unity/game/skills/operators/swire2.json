@@ -1,5 +1,26 @@
 {
   "ownerId": "swire2",
+  "base": {
+    "level": 1,
+    "hp": 1140,
+    "hpPer": 86,
+    "mp": 300,
+    "mpPer": 40,
+    "mpRegen": 0,
+    "ad": 78,
+    "adPer": 3.6,
+    "ap": 0,
+    "armor": 32,
+    "armorPer": 3.4,
+    "mr": 30,
+    "mrPer": 1.4,
+    "as": 0.78,
+    "asPer": 0.024,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Swire",
     "SariaAndSwire"

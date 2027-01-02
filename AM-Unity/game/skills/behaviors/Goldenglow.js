@@ -1,5 +1,4 @@
 function installGdglow1516(Match) {
-    Balance149k.FIELDS.ap = [0, 10000];
     const P = Match.prototype,
         O = {};
     for (const k of ['stats', 'skill', 'attack', 'damage', 'tick', 'snapshot', 'ai', 'refreshSkills1512']) O[k] = P[k];
@@ -45,7 +44,7 @@ function installGdglow1516(Match) {
                 if (item?.legacyArtsConversion160) converted += Number(item.ad) || 0;
             }
             p.ad -= converted;
-            p.ap += converted + (Number(this.base149k(p).ap) || 0);
+            p.ap += converted;
             if (s.eEnd > 0 && s.eEnd >= this.t - 1e-8) {
                 p.ap *= 1 + v.apBonus;
                 p.speed = Math.min(this.balance.moveCap || 28, p.speed * (1 + v.move));

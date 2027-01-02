@@ -66,7 +66,7 @@
   };
   P.pending149k=function(...a) {const prior=O.pending149k.apply(this,a),arr=[],push=prior.push,m=this;Object.defineProperty(arr,'push',{value:function(...jobs){const g=m.theresisDamageContext;return push.apply(this,jobs.map(job=>{if(!g||typeof job?.run!=='function')return job;const run=job.run;return {...job,run:function(...v){return context(m,g,()=>run.apply(this,v));}};}));}});return arr;};
   P.heroOwner170=function(p) {if(p?.kind==='theresisClone')return this.players.find(u=>u.id===p.owner&&u.team===p.team)||null;return O.heroOwner170.call(this,p);};
-  P.stats=function(p,...a) {const out=O.stats.call(this,p,...a);if(is(p)){state(this,p);p.ap=(p.ap||0)+(this.c.heroes.theresis.base.ap??0);}return out;};
+  P.stats=function(p,...a) {const out=O.stats.call(this,p,...a);if(is(p))state(this,p);return out;};
   P.learn=function(p,i,...a) {if(is(p)&&i>=0&&i<3&&rank(p,i)>=(i===2?3:5))return false;return O.learn.call(this,p,i,...a);};
   function syncQ(m,p) {const s=state(m,p);p.skillCd[0]=s.qCharges>0?0:Math.max(0,s.qRechargeRemaining);}
   function recharge(m,p) {const V=rules(m);const s=state(m,p);if(s.qCharges<V.q.charges&&s.qRechargeRemaining<=EPS)s.qRechargeRemaining=cooldown(p,V.q.cooldowns[Math.max(0,rank(p,0)-1)]);syncQ(m,p);}

@@ -1,5 +1,26 @@
 {
   "ownerId": "jian",
+  "base": {
+    "level": 1,
+    "hp": 1150,
+    "hpPer": 88,
+    "mp": 360,
+    "mpPer": 40,
+    "mpRegen": 7,
+    "ad": 90,
+    "adPer": 4.2,
+    "ap": 0,
+    "armor": 32,
+    "armorPer": 3.6,
+    "mr": 30,
+    "mrPer": 1.4,
+    "as": 0.84,
+    "asPer": 0.024,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Jian",
     "JianCombo"

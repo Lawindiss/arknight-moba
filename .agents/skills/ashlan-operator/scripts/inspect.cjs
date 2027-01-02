@@ -19,6 +19,13 @@ function inspect(root, filter) {
         operators++;
         const definition = json('game/skills/operators/' + id + '.json');
         if (definition.ownerId !== id) issues.push({id,reason:'owner'});
+        const required = ['level','hp','hpPer','mp','mpPer','mpRegen','ad','adPer','ap','armor','armorPer',
+            'mr','mrPer','as','asPer','speed','haste','range'];
+        if (!required.every(k => Number.isFinite(definition.base?.[k])) ||
+            !isDeepStrictEqual(definition.base,hero.base) || hero.range !== hero.base?.range)
+            issues.push({id,reason:'base stats'});
+        if (!['mana','none','blood'].includes(definition.resourceKind) || hero.resourceKind !== definition.resourceKind)
+            issues.push({id,reason:'resourceKind'});
         function add(group, entries, source, identity = 'key') {
             const seen = new Set();
             for (const [i, record] of entries.entries()) {
@@ -77,6 +84,10 @@ function inspect(root, filter) {
     };
     if (filter) {
         const definition=json('game/skills/operators/'+filter+'.json');
+        result.base=definition.base;
+        result.resourceKind=definition.resourceKind;
+        result.baseBindings=definition.baseBindings;
+        result.formRanges=definition.formRanges;
         result.behaviors=definition.behaviors;
         result.shared=definition.shared;
         result.entries = rows;

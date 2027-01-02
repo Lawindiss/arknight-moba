@@ -596,13 +596,79 @@ function render(template, owner, entry, modules, maxRank) {
     assert(!text.includes('{{') && !text.includes('}}'), 'Invalid description template');
     return text;
 }
+// Level-one stats and per-level increments use the same units as Match.stats.
+// The build also writes these bounds into the standalone LAN / Unity runtime.
+const baseLimits = Object.freeze({
+    hp: [1, 100000], hpPer: [0, 10000],
+    mp: [0, 100000], mpPer: [0, 10000], mpRegen: [0, 1000],
+    ad: [1, 10000], adPer: [0, 1000], ap: [0, 10000],
+    armor: [0, 2000], armorPer: [0, 1000], mr: [0, 2000], mrPer: [0, 1000],
+    as: [0.25, 2.5], asPer: [0, 0.5], speed: [1, 28], haste: [0, 500], range: [1, 40],
+});
+for (const pair of Object.values(baseLimits)) Object.freeze(pair);
+function checkBase(input, name, partial = false) {
+    assert(input && typeof input === 'object' && !Array.isArray(input), 'Invalid base ' + name);
+    if (!partial) {
+        // Legacy catalog metadata (Zuole is 18). Match progression uses p.level instead.
+        assert(Number.isInteger(input.level) && input.level >= 1 && input.level <= 18, 'Invalid base.level in ' + name);
+        for (const key of Object.keys(baseLimits)) assert(own(input, key), 'Missing base.' + key + ' in ' + name);
+    }
+    for (const [key, value] of Object.entries(input)) {
+        if (!partial && key === 'level') continue;
+        assert(own(baseLimits, key), 'Unknown base.' + key + ' in ' + name);
+        const [min, max] = baseLimits[key];
+        assert(number(value) && value >= min && value <= max, 'Invalid base.' + key + ' in ' + name);
+    }
+}
+function prepareBase(def) {
+    const { base, shared, ownerId: id, resourceKind } = def;
+    checkBase(base, id);
+    assert(['mana', 'none', 'blood'].includes(resourceKind), 'Invalid resourceKind in ' + id);
+    function checkResource(values) {
+        if (resourceKind === 'none')
+            assert(values.mp === 0 && values.mpPer === 0 && values.mpRegen === 0, 'No mana for ' + id);
+        if (resourceKind === 'blood')
+            assert(values.mpRegen === 0 && nonnegative(shared.bloodRegenRatio) && shared.bloodRegenRatio <= 1,
+                'Blood uses proportional recovery for ' + id);
+    }
+    checkResource(base);
+    for (const [mode, layer] of Object.entries(shared.modeOverrides ?? {})) {
+        if (own(layer, 'base')) {
+            checkBase(layer.base, id + '/' + mode, true);
+            checkResource({ ...base, ...layer.base });
+        }
+    }
+    // Keep protocol copies out of the authoring JSON. A whole-table copy
+    // and a scalar binding must both originate in the canonical base block.
+    for (const [target, source] of Object.entries(def.baseBindings ?? {})) {
+        if (source === '*') {
+            const [table] = target.split('.');
+            assert(/^mechanics\w+\.base$/.test(target) && own(shared, table) && !own(shared[table], 'base'),
+                'Invalid base table ' + target);
+            shared[table].base = { ...base };
+        } else {
+            assert(own(baseLimits, source), 'Unknown base binding ' + source);
+            bindShared(shared, { [target]: source }, base);
+        }
+    }
+    if (def.forms || def.formRanges) {
+        assert(def.forms && def.formRanges && Object.keys(def.forms).length === Object.keys(def.formRanges).length,
+            'Form ranges must match the forms in ' + id);
+        for (const form of Object.keys(def.forms)) {
+            const value = def.formRanges[form];
+            if (value !== 'base.range') checkBase({ range: value }, id + '/' + form, true);
+        }
+    }
+}
+
 function compileOperator(definition, base, ids = new Set()) {
     const def = structuredClone(definition);
     const id = def.ownerId;
     assert.equal(base.key, id, 'Wrong owner');
     numericTree(def, id);
+    prepareBase(def);
     assert(def.skills?.length === 3 && Array.isArray(def.talents), 'Three main slots and a talent list required');
-    for (const key of ['skills', 'talents', 'key', 'forms1512', 'extraSkill202', 'extraSkills', 'desc', 'base'])
+    for (const key of ['skills', 'talents', 'key', 'forms1512', 'extraSkill202', 'extraSkills', 'desc', 'base', 'range', 'resourceKind'])
         assert(!own(def.shared, key), 'Cannot replace ' + key + ' with shared fields');
     // Register rule tables first. Forms can bind into a main skill (Amiya),
     // and early slots can depend on fields supplied by later ones (Kal'tsit).
@@ -623,7 +689,7 @@ function compileOperator(definition, base, ids = new Set()) {
             throw Error(id + '/' + (record.skillId ?? record.talentId) + ' ' + e.message, { cause: e });
         }
     }
-    const output = { ...base };
+    const output = { ...base, base: def.base, range: def.base.range, resourceKind: def.resourceKind };
     // A removed rules table must not silently return from a previously built file.
     for (const key of Object.keys(output))
         if (/^mechanics\w+/.test(key) || ['modeOverrides', 'basicProjectile', 'molten171'].includes(key))
@@ -688,7 +754,10 @@ function compileOperator(definition, base, ids = new Set()) {
                 const row = { ...projected, name, ...meta, ...data, desc };
                 for (const [key, path] of Object.entries(derive ?? {})) {
                     assert(!own(row, key) && !unsafe.has(key), 'Duplicate derived ' + key);
-                    if (path?.op === 'shared') {
+                    if (path?.op === 'base') {
+                        assert(own(baseLimits, path.from), 'Unknown base field ' + path.from);
+                        row[key] = def.base[path.from];
+                    } else if (path?.op === 'shared') {
                         const value = lookup(def.shared, path.from);
                         assert(number(value) || (Array.isArray(value) && value.length && value.every(number)),
                             'Invalid shared value ' + path.from);
@@ -738,7 +807,9 @@ function compileOperator(definition, base, ids = new Set()) {
     if (def.forms) {
         output.forms1512 = {};
         for (const [name, list] of Object.entries(def.forms)) {
-            output.forms1512[name] = { ...base.forms1512?.[name], skills: group(list, name) };
+            const range = def.formRanges[name];
+            output.forms1512[name] = { ...base.forms1512?.[name],
+                range: range === 'base.range' ? def.base.range : range, skills: group(list, name) };
         }
     }
     for (const path of references) lookup(output, path);
@@ -758,4 +829,5 @@ function compileOperator(definition, base, ids = new Set()) {
         });
     return output;
 }
-module.exports = { compileOperator, modules, aliases, effectInputs, render };
+compileOperator.baseLimits = baseLimits;
+module.exports = { compileOperator, modules, aliases, effectInputs, render, baseLimits };

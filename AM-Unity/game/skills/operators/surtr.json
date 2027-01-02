@@ -1,5 +1,26 @@
 {
   "ownerId": "surtr",
+  "base": {
+    "level": 1,
+    "hp": 1160,
+    "hpPer": 90,
+    "mp": 300,
+    "mpPer": 42,
+    "mpRegen": 6.5,
+    "ad": 80,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 32,
+    "armorPer": 3.7,
+    "mr": 32,
+    "mrPer": 1.5,
+    "as": 0.77,
+    "asPer": 0.022,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 9
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Surtr",
     "SurtrRecovery",

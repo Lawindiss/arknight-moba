@@ -1,5 +1,26 @@
 {
   "ownerId": "chongyue",
+  "base": {
+    "level": 1,
+    "hp": 1200,
+    "hpPer": 92,
+    "mp": 0,
+    "mpPer": 0,
+    "mpRegen": 0,
+    "ad": 82,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 35,
+    "armorPer": 3.8,
+    "mr": 31,
+    "mrPer": 1.5,
+    "as": 0.8,
+    "asPer": 0.024,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "none",
   "behaviors": [
     "QiubaiHellagurChongyueCrownslayer"
   ],

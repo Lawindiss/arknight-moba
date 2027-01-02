@@ -1,5 +1,26 @@
 {
   "ownerId": "gdglow",
+  "base": {
+    "level": 1,
+    "hp": 1000,
+    "hpPer": 78,
+    "mp": 350,
+    "mpPer": 46,
+    "mpRegen": 6.5,
+    "ad": 78,
+    "adPer": 3.8,
+    "ap": 0,
+    "armor": 22,
+    "armorPer": 3,
+    "mr": 30,
+    "mrPer": 1.5,
+    "as": 0.72,
+    "asPer": 0.022,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 14
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Goldenglow"
   ],

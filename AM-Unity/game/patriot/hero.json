@@ -13,15 +13,16 @@
     "mpRegen": 16,
     "ad": 85,
     "adPer": 3.9,
+    "ap": 0,
     "armor": 46,
     "armorPer": 4.2,
     "mr": 36,
     "mrPer": 2,
-    "speed": 15.25,
     "as": 0.82,
     "asPer": 0.026,
-    "ap": 0,
-    "haste": 0
+    "speed": 15.25,
+    "haste": 0,
+    "range": 8.4
   },
   "talents": [
     {
@@ -295,5 +296,6 @@
     "asPer": 0.026,
     "ap": 0,
     "haste": 20
-  }
+  },
+  "resourceKind": "mana"
 }

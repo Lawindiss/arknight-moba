@@ -1,5 +1,26 @@
 {
   "ownerId": "exusiai",
+  "base": {
+    "level": 1,
+    "hp": 680,
+    "hpPer": 78,
+    "mp": 400,
+    "mpPer": 40,
+    "mpRegen": 9,
+    "ad": 116,
+    "adPer": 3.8,
+    "ap": 0,
+    "armor": 24,
+    "armorPer": 3.4,
+    "mr": 26,
+    "mrPer": 1.25,
+    "as": 0.86,
+    "asPer": 0.022,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 16
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "ChallengeVolleyAndNeuro",
     "AbilityPower",

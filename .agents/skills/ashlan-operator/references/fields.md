@@ -1,5 +1,28 @@
 # 字段选择与单位
 
+## 基础属性
+
+每名干员在 `operators/<ownerId>.json` 顶层维护完整的 `base` 和 `resourceKind`。从定义文件修改，再用 `node AM-Unity/tools/build-skills.cjs` 同步主机和 Unity。新干员沿用现有字段和单位，未提供加成时显式填 0。基础移速按设计填写，旧版未指定移速的干员继承值为 15.7。取值范围以 `Catalog.cjs` 的 `baseLimits` 为准，构建时同步到 `Balance149k.FIELDS`。
+
+| 属性 | 一级值 | 每级加值 | 规则 |
+| --- | --- | --- | --- |
+| 生命上限 | `hp` | `hpPer` | 先计算一级值加成长乘以角色等级减一，再应用装备、天赋和状态 |
+| 法力或血液上限 | `mp` | `mpPer` | 资源类型由 `resourceKind` 决定 |
+| 攻击力 | `ad` | `adPer` | 使用攻击力数值 |
+| 护甲 | `armor` | `armorPer` | 装备和技能修正单算 |
+| 法术抗性 | `mr` | `mrPer` | 装备和技能修正单算 |
+| 攻击速度 | `as` | `asPer` | 每秒攻击次数，莱伊有弹时计入成长，空匣和技能加速各用独立攻速 |
+| 技艺强度、技能急速 | `ap`、`haste` | 无 | 公共属性结算各计入一次 |
+| 回复、移速、普攻距离 | `mpRegen`、`speed`、`range` | 无 | 每秒资源回复、移速修正前的基础值、世界单位 |
+| 旧目录等级 | `level` | 无 | 只读兼容记录，沿用原值。左乐为 18，开局实际等级由对局设置 |
+
+- 普通法力使用 `mana`。莱伊、赫拉格、重岳使用 `none`，法力及成长、回复固定为 0。血魔大君使用 `blood`，每秒回复取 `shared.bloodRegenRatio` 乘以血液上限，`mpRegen` 固定为 0。
+- 通用普攻读 `base.range`。生成器自动投影到旧协议顶层 `range`。技能通过 `derive` 的 `{ "op": "base", "from": "range" }` 引用基础距离，例如提丰的近距离普攻。远距离和大招继续使用各自字段。
+- `baseBindings` 将基础属性投影到既有机制表。目标写完整的共享路径，来源填基础字段名，整张基础表填 `"*"`。凯尔希本体、Mon3tr 医疗形态读取基础射程，召唤物和熔毁形态保留独立距离。不要在绑定目标再维护一份默认值。
+- 多形态干员用 `formRanges` 列明各形态的普攻距离。阿米娅术师引用 `"base.range"`，近卫和医疗填独立数值。切换形态后分别测试。
+- 仅当模式确有区别时才写 `shared.modeOverrides.<模式>.base` 的差异字段。酒神、薇薇安娜、弑君者需要分别核对默认和 Unity 覆盖值。
+- 修改属性后运行 `node --test AM-Unity/tools/tests/operator-base.test.cjs`，核对一级、满级、装备或技能修正及恢复。不要把全局基础值和本局最终面板值混用。
+
 ## 从定义到结算
 
 在 `AM-Unity/game/skills/operators` 查找 `ownerId.json`。`behaviors` 列出关联的 JS 文件，`shared` 存整名干员共用的规则。`skills` 有三个常规槽，每个人的按键约定可能不同。`extra` 是额外技能列表，`extra202` 是现有第四技能对象，`forms.<form>` 存各形态的技能。`talents` 保留稳定的 `talentId` 和协议 `id`。

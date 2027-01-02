@@ -1,5 +1,26 @@
 {
   "ownerId": "schwarz",
+  "base": {
+    "level": 1,
+    "hp": 1050,
+    "hpPer": 80,
+    "mp": 300,
+    "mpPer": 40,
+    "mpRegen": 6,
+    "ad": 88,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 26,
+    "armorPer": 3.2,
+    "mr": 27,
+    "mrPer": 1.3,
+    "as": 0.7,
+    "asPer": 0.022,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 14.5
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Schwarz"
   ],

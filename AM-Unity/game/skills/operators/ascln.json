@@ -1,5 +1,26 @@
 {
   "ownerId": "ascln",
+  "base": {
+    "level": 1,
+    "hp": 1080,
+    "hpPer": 86,
+    "mp": 300,
+    "mpPer": 40,
+    "mpRegen": 6.5,
+    "ad": 82,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 30,
+    "armorPer": 3.6,
+    "mr": 30,
+    "mrPer": 1.4,
+    "as": 0.86,
+    "asPer": 0.025,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "StandardCasts",
     "LegacyTalents"

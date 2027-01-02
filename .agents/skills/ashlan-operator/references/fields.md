@@ -34,6 +34,8 @@
 | 切换普攻距离 | `形态射程 amiya` | 引用 `base.range` 的形态跟随，独立数值不跟随 |
 | 逐级血蓝与资源 | `base duke234` 和 `血液回复 duke234` | `mp` 是上限，`mpPer` 是每级增加，`bloodRegenRatio` 是每秒回复比例 |
 | 同名覆盖 | `生命上限 viviana` | 对照 `base.hp` 与 `shared.modeOverrides.unity.base.hp`，分别检查对应模式 |
+| 模式下改变的技能 | `springRide eyja` 或 `'*' eyjaVolcano` | 联查原技能和模式数组的覆盖。用 `modeTarget` 定位生效路径，`scope` 核对模式，`effectiveSource` 提示最后实际采用的字段 |
+| 治疗和成长 | `治疗量`、`治疗曲线`、`基础治疗` | 区分干员等级、技能等级和专属资源档位。对照回复对象、生命值分母、取值时刻与实际结算 |
 
 新建干员时从一份同资源类型的完整 `base` 开始，每个值按设计填写。`level` 是兼容元数据，其余字段和上下限以当前分支 `baseLimits` 为准。不添加不存在的 `apPer`、`rangePer` 或独立的 `maxHp`。新增成长类型时同步扩展字段注册、等级结算、模式覆盖、面板与测试。
 

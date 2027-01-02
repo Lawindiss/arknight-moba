@@ -22,9 +22,14 @@ node $lookup 额外攻击力加成
 node $lookup 'mechanics201.pet.deployRange'
 node $lookup 段数 chenAbsoluteSlash
 node $lookup '*' amiyaGuardNight
+node $lookup '*' eyjaVolcano
+node $lookup 'shared.modeOverrides.unity.skills[2].springRide.guard.baseDamage'
+node $lookup 治疗曲线
 ```
 
 读取 `file + source` 定位唯一填写处。`targets` 是该干员编译结果内直接投影的路径，`limits` 是基础值合法区间，`behaviors` 是待核查的行为文件。查询工具读取本分支的 `Catalog.cjs` 和源 JSON。未限定 ID 时每个字段最多展示两个例子。中文只覆盖常见含义，查不到先用英文名、模块名或完整路径。`count: 0` 表示已注册但在当前定义中没有样例。最终生效值还需追踪派生、模式覆盖、装备和状态。
+
+`reference` 标识经引用找到的来源，`definedBy` 标识声明它的条目。核对引用在实际结算中的用途，避免在当前天赋重复定义。模式层的技能与天赋按槽位覆盖，普通数值数组整组覆盖。遇到 `note` 或 `effectiveSource` 先核对最终逻辑。例如耀骑士临光在非标准局的落地护盾取 `skills[2].mechanism.values.nonStandardShield`。
 
 | 策划需求 | 优先查找 | 容易误用之处 |
 | --- | --- | --- |

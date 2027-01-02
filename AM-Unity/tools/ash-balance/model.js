@@ -142,7 +142,6 @@ const AshBalanceModel = (() => {
         cqbwSurpriseBox: ['mechanism.values.triggerRadius'],
         duskBrush: ['mechanism.values.splashRadius'],
         duskPainting: ['mechanism.values.rangeBonus'],
-        nearl2SunSummon: ['mechanism.values.auraRadius'],
         nearl2Landing: ['mechanism.values.dashRange', 'mechanism.values.dashContact', 'mechanism.values.landingRadius'],
         gladiiaWhirlpool: ['mechanism.values.targetRadius', 'mechanism.values.finalPull.catchRadius'],
         vivianaShadowLight: ['mechanism.values.minimumRadius', 'mechanism.values.projectileRadius'],
@@ -184,6 +183,44 @@ const AshBalanceModel = (() => {
 
     // Explicit bounds for fields that can safely be represented as numbers.
     // Other numeric configuration is kept in the draft, not sent into a live VM.
+    // Only final training paths verified against the loaded Windows rules.
+    // Whole ratios, distances, durations, counts and damage have different bounds.
+    const trainingOverrides = {
+        nearl2: [
+            [/^local\.mechanics167\.[qe]\.base$/, 0, 100000],
+            [/^local\.mechanics167\.[qer]\.cd$/, 0, 3600],
+            [/^unity\.mechanics167\.q\.reward$/, 0, 10000],
+        ],
+        viviana: [
+            [/^unity\.mechanics196\.(q\.(damage|finalDamage)|e\.magicTotal|r\.damage)$/, 0, 100000],
+            [/^unity\.mechanics196\.(q\.(ap|finalAP)|e\.magicAP|r\.ap)$/, 0, 100],
+        ],
+        crownslayer: [
+            [/^unity\.(skills\.[02]\.baseDamage|skills\.0\.finisher\.(baseDamage|damagePerStack)|extraSkill202\.baseDamage)$/, 0, 100000],
+            [/^unity\.(skills\.0\.(bonusAdRatio|finisher\.(bonusAdRatio|adRatioPerStack))|skills\.1\.(activeAdRatio|jumpBonusAdRatio)|skills\.2\.activeApRatio|extraSkill202\.(activeAdRatio|bonusAdRatio))$/, 0, 100],
+        ],
+        eyja: [
+            [/^unity\.skills\.2\.(range|radius|springRide\.(guard\.range|volcano\.radius))$/, 0.1, 200],
+            [/^unity\.skills\.2\.springRide\.(guard\.|volcano\.)?baseDamage$/, 0, 100000],
+            [/^unity\.skills\.2\.springRide\.((guard\.|volcano\.)?artsRatio|guard\.sourceMaxHealthRatio)$/, 0, 100],
+            [/^unity\.skills\.2\.springRide\.(guard\.)?duration$/, 0.1, 120],
+            [/^unity\.skills\.2\.springRide\.(stun|guard\.(firstAttackDelay|windup|botMountDelay)|volcano\.firstDelay)$/, 0, 60],
+            [/^unity\.skills\.2\.springRide\.speedAndReductionRatio$/, 0, 1],
+            [/^unity\.skills\.2\.springRide\.speed$/, 1, 200],
+            [/^unity\.skills\.2\.springRide\.guard\.maxHp$/, 1, 100000],
+            [/^unity\.skills\.2\.springRide\.guard\.(armor|mr)$/, 0, 2000],
+            [/^unity\.skills\.2\.springRide\.(guard\.attackInterval|volcano\.(interval|flightTime))$/, 0.05, 120],
+            [/^unity\.skills\.2\.springRide\.volcano\.max(Hits|Targets)$/, 1, 100, true],
+        ],
+    };
+    function description(hero, id, training) {
+        if (training) {
+            const current = hero?.textBindings?.windows?.practice?.[id];
+            if (current !== undefined) return current;
+        }
+        return hero && projected(hero, id)?.desc;
+    }
+
     function limits(owner, row, path, name, value) {
         const [section, group] = path;
         let min = value < 0 ? -100000 : 0,
@@ -296,6 +333,19 @@ const AshBalanceModel = (() => {
         if (field === 'shared.molten171.e.slow') limit(0, 1);
         if (field === 'shared.molten171.e.slowDuration') limit(0, 120);
         if (field === 'shared.molten171.e.recast') limit(0.02, 120);
+
+        if (section === 'shared' && group === 'modeOverrides') {
+            const target = field.slice('shared.modeOverrides.'.length);
+            for (const [pattern, low, high, whole] of trainingOverrides[owner] ?? []) {
+                if (pattern.test(target)) limit(low, high, whole);
+            }
+        }
+        if (owner === 'chen' && field === 'shared.mechanics152.passive.naturalGain') limit(0, 100, true);
+        if (owner === 'surtr' && field === 'shared.mechanics170.passive.emberHp') limit(1, 100000, true);
+        if (owner === 'swire2' && field === 'shared.mechanics158.coins.assistWindow') limit(0, 120);
+        if (ref === 'nearl2Landing' && field === 'mechanism.values.nonStandardShield') limit(0, 10);
+        if (ref === 'nearl2SunSummon' && field === 'mechanism.values.reduction') limit(0, 1);
+        if (ref === 'silence2Drone' && field === 'modules.special.healMaxHealthPerSecond') limit(0, 1);
 
         // Give the planner one specific reason for the existing exclusion.
         // Do not infer live support from a field name or its default value.
@@ -445,6 +495,7 @@ const AshBalanceModel = (() => {
                 const name = path.filter((t) => !/^\d+$/.test(t)).pop();
                 if (['version', 'i', 'id', 'slot', 'index'].includes(name) || name.startsWith('__')) return;
                 const f = {
+                    owner,
                     ref: row.id,
                     path: text,
                     name,
@@ -469,6 +520,19 @@ const AshBalanceModel = (() => {
             walk(row, ['mechanism', 'values'], rec.mechanism?.values);
             for (const f of shared.fields) {
                 if (row.refs.some((r) => f.path === 'shared.' + r || f.path.startsWith('shared.' + r + '.')))
+                    row.fields.push(f);
+            }
+            // Show live overrides beside the affected skill. Keep one shared
+            // edit identity even when the same path is linked to a talent.
+            const modePaths = [];
+            if (row.group === 'main') modePaths.push('skills.' + row.i);
+            if (row.group === 'extra202') modePaths.push('extraSkill202');
+            if (row.group === 'talent') modePaths.push('talents.' + row.i);
+            if (rec.mechanism) modePaths.push(rec.mechanism.table + '.' + rec.mechanism.part);
+            for (const f of shared.fields) {
+                if (!f.live || row.fields.includes(f)) continue;
+                const mode = /^shared\.modeOverrides\.(?:unity|local)\.(.*)$/.exec(f.path);
+                if (mode && [...modePaths, ...row.refs].some(p => mode[1] === p || mode[1].startsWith(p + '.')))
                     row.fields.push(f);
             }
         }
@@ -584,5 +648,5 @@ const AshBalanceModel = (() => {
         }
         return next;
     }
-    return { schema, create, compiler, projected, stamp, pack, unpack, clone, check, key, draftReason, draftReasons };
+    return { schema, create, compiler, projected, description, stamp, pack, unpack, clone, check, key, draftReason, draftReasons };
 })();

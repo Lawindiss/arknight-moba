@@ -49,6 +49,7 @@ namespace AshLan
             return lit>20;
         }
 
+#if !(UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR)
         // The opt-in mixed test uses the normal session, map, order queue and
         // SSE stream. Its server and the actual browser run on this computer.
         IEnumerator Start()
@@ -403,6 +404,7 @@ namespace AshLan
             FailSmoke("timeout phase=" + room?.phase + " moved=" + moved + " target=" + target + " " + notice);
             yield break;
         }
+#endif
         bool ScoreIconsReady(Unit[] rows)
         {
             foreach(var row in rows)

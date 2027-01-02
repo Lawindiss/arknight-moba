@@ -92,12 +92,14 @@ namespace AshLan
             StartCoroutine(LoadFrontEnd());
 #if UNITY_STANDALONE_WIN
             StartCoroutine(media.WarmEquipment132());
+#if !(UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR)
             CheckFrontEndSmokeArgs();
             CheckLobbySmokeArgs();
             CheckSimulationSmokeArgs();
 #if UNITY_STANDALONE_WIN
             CheckOperatorScaleSmokeArgs();
             CheckTowerArtSmokeArgs();
+#endif
 #endif
 #endif
             LoadHallPreferences();
@@ -227,6 +229,10 @@ namespace AshLan
 
         IEnumerator Enter(bool create)
         {
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            notice = "训练版只支持单机自由训练。";
+            yield break;
+#else
             if (!Uri.TryCreate(server.Trim(), UriKind.Absolute, out var uri) ||
                 (uri.Scheme != "http" && uri.Scheme != "https"))
             { notice = "请填写有效的网页服务器地址"; yield break; }
@@ -271,6 +277,7 @@ namespace AshLan
                 yield return Post("join",JsonUtility.ToJson(entry),Joined);
             }
             if(session==generation)busy=false;
+#endif
         }
 
         void ApplyWebRoom(Room state)
@@ -559,6 +566,9 @@ namespace AshLan
                 }
             }
             if(onField || rulesTraining!=null)battlefield?.DrawMapPingWheel();
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            if (localView != null && options.training) DrawTrainingNotice(width);
+#endif
             GUI.matrix=prior;
 #if UNITY_STANDALONE_WIN
             if(details35)BackToReport35(width,height);

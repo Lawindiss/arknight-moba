@@ -112,9 +112,17 @@ const AshBalanceProject = (() => {
     }
     // Only support the known literal scale rule. Do not evaluate loaded code.
     function allowance(core) {
-        const match = core.match(/^const\s+SKILL_SCALE\s*=\s*(\d*\.?\d+)\s*,\s*reach\s*=\s*n\s*=>\s*Math\.round\(n\s*\*\s*SKILL_SCALE\s*\*\s*1000\)\s*\/\s*1000\s*;/m);
-        requireValue(match, '直线判定规则已变化，请更新工具版本。');
-        return Math.round(Number(match[1]) * 1000) / 1000;
+        // Parse only the generated declaration. Never evaluate scripts selected by the browser.
+        const formula = core.match(/^const\s+SKILL_SCALE\s*=\s*(\d*\.?\d+|operatorLimits\.linePadding)\s*,\s*reach\s*=\s*n\s*=>\s*Math\.round\(n\s*\*\s*SKILL_SCALE\s*\*\s*1000\)\s*\/\s*1000\s*;/m);
+        requireValue(formula, '直线判定规则已变化，请更新工具版本。');
+        let scale = Number(formula[1]);
+        if (formula[1] === 'operatorLimits.linePadding') {
+            const limits = core.match(/^const\s+operatorLimits\s*=\s*Object\.freeze\((\{[^\r\n]*\})\);/m);
+            requireValue(limits, '工程缺少直线命中补偿配置。');
+            scale = JSON.parse(limits[1]).linePadding;
+        }
+        requireValue(Number.isFinite(scale) && scale >= 0, '直线命中补偿无效');
+        return Math.round(scale * 1000) / 1000;
     }
     async function optional(action) {
         try { return await action(); }

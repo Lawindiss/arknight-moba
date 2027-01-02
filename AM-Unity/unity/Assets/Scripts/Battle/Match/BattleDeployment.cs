@@ -57,6 +57,10 @@ namespace AshLan
         void LaunchDeployment(bool trial, bool fromDraft=false, bool duke=false)
         {
             if (frontTransition || deployment!=null || battlefield!=null || room!=null || nativeRoom!=null) return;
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            if (!options.training || trial || fromDraft || duke || options.draft || options.scrim != null ||
+                options.seats != null || connected || playingReplay != null || rulesTraining != null) return;
+#endif
             media?.StopSelection();
             // Keep the local augment choice out of trials, training and room launches.
             options.hexMode=options.hexMode && !trial && !options.training && !options.draft &&
@@ -100,7 +104,7 @@ namespace AshLan
                     deployment=null;
                     frontTransition=false;
                     CloseLocal();
-                    notice="部署失败，已返回大厅。"+e.Message;
+                    notice="部署失败，已"+BattleReturnLabel+"。"+e.Message;
                     Debug.LogException(e);
                     yield break;
                 }

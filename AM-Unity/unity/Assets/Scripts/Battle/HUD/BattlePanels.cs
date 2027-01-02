@@ -226,7 +226,7 @@ namespace AshLan
                 SkyText(new Rect(middle-100,44,200,20),clockText,13,Ivory,shadow:true);
             }
             SkyRule(new Rect(0,71,width,4),Bevel);
-            if(LayoutAction(new Rect(width-166,17,150,39),JoinedRoom?"离开房间":"返回大厅",true) && !busy)
+            if(LayoutAction(new Rect(width-166,17,150,39),JoinedRoom?"离开房间":BattleReturnLabel,true) && !busy)
                 FinishBattleExit(ExitDestination.Deployment);
         }
 

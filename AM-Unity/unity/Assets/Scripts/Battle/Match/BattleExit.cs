@@ -45,6 +45,11 @@ namespace AshLan
         bool ExitPromptOpen => exitDestination != ExitDestination.None;
         bool BlockBattleInput => ExitPromptOpen || webLeaving || exitClosedFrame == Time.frameCount;
         bool LiveNetworkMatch => JoinedRoom || (rulesDuel != null && rulesDuel.Role != DuelRole.Local);
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+        const string BattleReturnLabel = "返回选人";
+#else
+        const string BattleReturnLabel = "返回大厅";
+#endif
         bool MatchEnded => !string.IsNullOrEmpty(localView?.winner) || rulesDuel?.State?.Ended == true || lanes?.Finished == true;
 
         void RequestBattleExit(ExitDestination destination = ExitDestination.Deployment)
@@ -195,7 +200,7 @@ namespace AshLan
                 net ? "离开后将断开当前连接。其他玩家的对局可能仍会继续。" :
                 exitDestination == ExitDestination.DuelSetup ? "将返回训练房，本轮对战无法继续。" :
                 lanes != null ? "将返回训练菜单，本次推演进度不会保留。" :
-                "将返回大厅，本局进度无法恢复。";
+                "将" + BattleReturnLabel + "，本局进度无法恢复。";
             bool interrupted=rulesDuel?.Paused==true;
             if(net || interrupted)
                 Glass(new Rect(x+2,box.y+17,9,9),interrupted?BattleRed:ReadyGreen,5);

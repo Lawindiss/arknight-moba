@@ -39,10 +39,18 @@ namespace AshLan
             DeployFill(new Rect(0,0,width,48),PickBar);
             if(UtilityButton(new Rect(edge-5,3,44,41),Mark.Back))
             {
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+                if (pickDetails) pickDetails = false; else Application.Quit();
+#else
                 if(pickDetails)pickDetails=false;else PreviousPage();
+#endif
                 return;
             }
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            SkyText(new Rect(edge+49,1,200,26),pickDetails ? "返回选人" : "退出训练版",17,Ivory,LeftText);
+#else
             SkyText(new Rect(edge+49,1,200,26),"本局选人",17,Ivory,LeftText);
+#endif
             SkyText(new Rect(edge+49,25,212,19),MapLabel(options.map)+"   /   "+seats+"v"+seats,11,Muted,LeftText,false);
             SkyText(new Rect(width*.5f-100,0,200,48),title,22,Color.white);
             for(int i=0;i<5;i++)
@@ -68,7 +76,11 @@ namespace AshLan
             DrawDeploySupport(new Rect(edge,height-109,w,43),options.summons);
             DeployFill(new Rect(0,height-59,width,59),PickBar);
             DeployFill(new Rect(edge,height-59,w,1),Opacity(Body,.32f));
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            DrawTrainingActions(new Rect(edge,height-52,w,39));
+#else
             DrawLocalActions(new Rect(edge,height-52,w,39));
+#endif
         }
 
         void DrawPickTeam(Rect area,string team,int size)

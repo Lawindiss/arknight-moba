@@ -277,3 +277,22 @@ test('Project refresh preserves independent skill drafts and blocks changed HP o
     assert.match(project.blocker(initial, next, draft(id, nextHp + 10), null), /草稿冲突.*base.hp/);
     assert.match(project.blocker(initial, next, new Map(), { owner, revision: current.revision }), /训练/);
 });
+
+test('Project reader resolves generated line padding as data and rejects executable or nonnumeric rules', async () => {
+    const {dir, set} = directory();
+    const reader = await project.open(dir, kit, data);
+    const original = fs.readFileSync(path.join(root, 'game/lan-core.cjs'), 'utf8');
+    function change(value) {
+        set('game/lan-core.cjs', value);
+        set('unity/Assets/Resources/Match/Core.bytes', value);
+        return reader.load();
+    }
+    assert.equal((await reader.load()).data.lineAllowance, data.lineAllowance);
+    const override = original.replace(/"linePadding":[\d.]+/, '"linePadding":0.75');
+    assert.equal((await change(override)).data.lineAllowance, 0.75);
+    assert.equal((await change(original.replace('SKILL_SCALE=operatorLimits.linePadding', 'SKILL_SCALE=0.8'))).data.lineAllowance, 0.8);
+    await assert.rejects(change(override.replace('"linePadding":0.75', '"linePadding":"0.75"')), /补偿无效/);
+    await assert.rejects(change(override.replace('"linePadding":0.75', '"linePadding":Number(0.75)')), SyntaxError);
+    await assert.rejects(change(original.replace('SKILL_SCALE=operatorLimits.linePadding', 'SKILL_SCALE=sideEffect()')), /规则已变化/);
+    assert.equal((await change(original)).data.lineAllowance, data.lineAllowance);
+});

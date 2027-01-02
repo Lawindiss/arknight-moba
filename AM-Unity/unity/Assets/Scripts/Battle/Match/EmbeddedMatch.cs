@@ -232,7 +232,7 @@ namespace AshLan
             }
             return view;
         });
-#if UNITY_EDITOR_WIN
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR)
         internal TrainingBalance OpenTrainingBalance(string hero) => new TrainingBalance(this, hero, Call);
 #endif
         internal Task<bool> ScheduleOrder(string json) => owner.Submit(()=>Order(json));

@@ -28,20 +28,20 @@ function trainingSession(models, notify, allowance) {
             const handle = await dir.getFileHandle('Session.json');
             file = await handle.getFile();
         } catch {
-            throw Error('未找到 Session.json。请在 Unity 中启用联调、进入自由训练，再选择复制的目录。');
+            throw Error('未找到 Session.json。进入训练后按 Shift+F9 重新复制连接目录。编辑器请从 LAN 菜单启用联调。');
         }
         check(file.size < 524288, '训练回执过大');
         const { time, state: s } = JSON.parse(await file.text());
         check(
             s && s.schema === schema && Number.isSafeInteger(time) && Math.abs(Date.now() - time) < 6000,
-            '未检测到正在运行的训练，请检查 Unity 是否已暂停或退出。'
+            '未检测到训练回执。请检查游戏是否已退出、编辑器是否暂停，或重新复制本次连接目录。'
         );
         const model = models.get(s.owner);
         check(
             model && model.revision === s.revision && s.view?.id === s.owner &&
                 model.trainingRevision === s.trainingRevision &&
                 (s.owner !== 'ulpian' || !allowance || s.view.lineAllowance === allowance()),
-            '本页与本局版本不一致，请更新训练分支、刷新工程配置并重开训练。'
+            '网页与本局版本不一致。请使用同包网页和数据，或更新工程与游戏后重新连接。'
         );
         check(
             typeof s.session === 'string' &&

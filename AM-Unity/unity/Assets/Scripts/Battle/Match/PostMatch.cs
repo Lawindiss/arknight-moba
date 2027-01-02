@@ -433,7 +433,7 @@ namespace AshLan
             bool before=GUI.enabled;
             GUI.enabled=!d.rules;
             if(Key35(new Rect(1191,43,144,51),"详细战绩",postInk259,postPaper259,18,UiCue.Select))d.legacy=true;
-            if(Key35(new Rect(1352,43,169,51),"返回大厅",PanelOrange,Color.white,20,UiCue.Back))
+            if(Key35(new Rect(1352,43,169,51),BattleReturnLabel,PanelOrange,Color.white,20,UiCue.Back))
             {GUI.enabled=before;ExitBattle();return;}
             hint259=null;
             Profile259(d,accent);

@@ -107,6 +107,11 @@ public static class BuildLanClient
         finally {PlayerSettings.Android.bundleVersionCode=original;}
     }
 
+#if UNITY_EDITOR_WIN
+    [MenuItem("LAN/Ash Balance/构建独立训练版 Windows")]
+    public static void TrainingWindows() => TrainingClientBuild.Windows();
+#endif
+
     [MenuItem("LAN/Build Windows client")]
     public static void Windows()
     {

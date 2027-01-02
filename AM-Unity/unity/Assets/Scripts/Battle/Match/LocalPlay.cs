@@ -185,8 +185,12 @@ namespace AshLan
                     .Select(id => maps[id]).ToArray();
                 frontCatalog.maps = localMatch.Catalog.maps;
             }
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            options.unlocked = options.dukeUnlocked = true;
+#else
             options.unlocked=PlayerPrefs.GetInt("theresisTrial")==1;
             options.dukeUnlocked=PlayerPrefs.GetInt("dukeTrial234")==1;
+#endif
             if(options.unlocked || options.dukeUnlocked)
             {
                 var heroes=localMatch.Catalog.heroes.ToList();
@@ -391,7 +395,7 @@ namespace AshLan
 
         void CloseLocal()
         {
-#if UNITY_EDITOR_WIN
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR)
             StopTrainingBalance();
 #endif
             fistGesture=FistGesture.None;
@@ -636,7 +640,7 @@ namespace AshLan
             if(!foreground && battlefield!=null)cancelMovement=true;
 #endif
             if (deployment!=null) return;
-#if UNITY_EDITOR_WIN
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR)
             PollTrainingBalance();
 #endif
 #if UNITY_STANDALONE_WIN
@@ -1682,6 +1686,9 @@ namespace AshLan
 
         void OpenRoom(bool host,bool loopbackOnly=false,int loopbackPort=-1,string internetCode=null)
         {
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            notice = "训练版只支持单机自由训练。";
+#else
             try
             {
                 options.hexMode=options.training=options.trial=options.dukeTrial=false;
@@ -1712,6 +1719,7 @@ namespace AshLan
                 nativeRoom?.Dispose();nativeRoom=null;
                 notice=LobbyError(e);
             }
+#endif
         }
 
         void ReceiveNative(RoomMessage m)

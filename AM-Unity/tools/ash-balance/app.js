@@ -6,7 +6,7 @@
     const kit = { ...AshBalanceModel, compileOperator };
     const initial = AshBalanceProject.prepare(kit, AshBalanceProject.pack(builtIn), builtIn);
     let data = initial.data, { heroes, labels, art, stats } = data;
-    const { projected, pack, unpack, check, draftReason } = AshBalanceModel;
+    const { description, pack, unpack, check, draftReason } = AshBalanceModel;
     const paths = {
         shield: 'M12 3 3 6v6c0 4 4 7 9 10 5-3 9-6 9-10V6L12 3ZM12 7v10M7 12h10',
         folder: 'M3 5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
@@ -120,6 +120,28 @@
         if (f.name === 'width' && ['mlynarAnger', 'mlynarSorrow'].includes(f.ref)) return '路径半宽';
         if (f.path === 'shared.molten171.e.ap') return '熔火技艺强度系数';
         if (f.path.startsWith('shared.molten171.e.base.')) return '熔火基础伤害';
+        if (f.ref === 'nearl2SunSummon' && f.name === 'auraRadius') return '电脑施法检测半径';
+        if (f.ref === 'nearl2SunSummon' && f.name === 'reduction') return '耀阳 · 非真实伤害减免';
+        if (f.path.startsWith('shared.modeOverrides.')) {
+            const label = labels[f.name] || f.name;
+            if (f.owner === 'eyja') {
+                if (f.path.endsWith('.skills.2.range')) return '冲刺 · 距离';
+                if (f.path.endsWith('.skills.2.radius')) return '冲刺 · 路径半宽';
+                if (f.path.endsWith('.springRide.duration')) return '骑乘 · 持续时间';
+                if (f.name === 'speedAndReductionRatio') return '骑乘 · 移动速度与减伤比例';
+            }
+            if (f.owner === 'dionysus' && f.path.endsWith('.skills.0.range')) return '施法距离';
+            if (f.owner === 'nearl2' && f.name === 'reward') return '灿焰叠满时额外攻击力';
+            if (f.owner === 'nearl2' && f.name === 'base') return '基础伤害';
+            if (f.owner === 'viviana' && f.name === 'magicTotal') return '全部横扫 · 源石技艺基础伤害';
+            if (f.owner === 'viviana' && f.name === 'magicAP') return '全部横扫 · 源石技艺强度系数';
+            if (f.path.includes('.springRide.guard.')) return '停驻 · ' + label;
+            if (f.path.includes('.springRide.volcano.'))
+                return '火山弹 · ' + (f.name === 'maxHits' ? '发射轮数上限' : label);
+            if (f.path.includes('.springRide.') && !['duration', 'speedAndReductionRatio'].includes(f.name))
+                return '冲刺 · ' + label;
+            if (f.path.includes('.finisher.')) return '终结 · ' + label;
+        }
         return labels[f.name] || f.name;
     };
     const round = (n) => Number(n.toFixed(8));
@@ -127,6 +149,10 @@
         const k = f.name;
         if (f.attribute && ['as', 'asPer', 'speed', 'range', 'farRange', 'meltdownRange', 'mpRegen'].includes(k))
             return { suffix: '', scale: 1, step: k === 'asPer' ? 0.001 : k === 'as' ? 0.01 : 0.1 };
+        if (f.k === 'nearl2SunSummon:mechanism.values.reduction' ||
+            ['nonStandardShield', 'healMaxHealthPerSecond', 'adRatioPerStack'].includes(k) ||
+            /^shared\.modeOverrides\.unity\.mechanics196\.[qer]\.(ap|finalAP|magicAP)(\.|$)/.test(f.path))
+            return { suffix: '%', scale: 100, step: 1 };
         if (k === 'angleRadians' || k === 'anglesRadians') return { suffix: '°', scale: 180 / Math.PI, step: 1 };
         if (
             /Ratio$|^(physicalAd|magicAd|physicalPerStack|damageReduction|dodgeChance|enemyAttackSpeedReduction|enemyAttackReduction)$/.test(
@@ -142,7 +168,8 @@
             return { suffix: '秒', scale: 1, step: 0.1 };
         if (['angleDegrees', 'angles', 'coneAngle', 'biteAngle', 'halfAngle'].includes(k) ||
             f.path === 'modules.special.opening.angle') return { suffix: '°', scale: 1, step: 1 };
-        if (['anchorRefund', 'returnWindow', 'recast', 'qCd', 'eCd', 'rCd'].includes(k))
+        if (['anchorRefund', 'returnWindow', 'recast', 'qCd', 'eCd', 'rCd', 'cd', 'assistWindow',
+            'firstAttackDelay', 'botMountDelay', 'firstDelay', 'flightTime', 'stun'].includes(k))
             return { suffix: '秒', scale: 1, step: 0.1 };
         if (['shared.molten171.e.ap', 'shared.molten171.e.slow'].includes(f.path))
             return { suffix: '%', scale: 100, step: 1 };
@@ -297,7 +324,8 @@
         const ranked =
             array &&
             row.rank === n &&
-            ['timing', 'damage', 'cost', 'control', 'sustain', 'targeting'].includes(groupOf(f));
+            (['timing', 'damage', 'cost', 'control', 'sustain', 'targeting'].includes(groupOf(f)) ||
+                (groupOf(f) === 'modeOverrides' && f.live));
         const alias = f.name === 'windup' && seq ? '首段前摇' : f.name === 'interval' && seq ? '段间隔' : label(f);
         const offline = fields.find(item => !item.live);
         const reason = offline && draftReason(offline);
@@ -306,6 +334,7 @@
             ' · ' + esc(reason[0]) + icon('help') + '</button>' : '';
         const hint = [
             f.attribute?.note,
+            f.ref !== row.id && !f.ref.startsWith('@') ? model().rows.find(r => r.id === f.ref)?.name : '',
             ['shared', 'mechanism', 'special', 'modeOverrides'].includes(groupOf(f))
                 ? path.replace(/^(modules\.special\.|mechanism.values\.|shared\.)/, '')
                 : '',
@@ -322,7 +351,7 @@
         for (const f of row.fields) {
             if ((liveOnly && !f.live) || !fieldSearch(f).includes(q)) continue;
             const g = groupOf(f),
-                k = f.path.replace(/\.\d+$/, '');
+                k = f.k.replace(/\.\d+$/, '');
             if (!groups.has(g)) groups.set(g, new Map());
             const m = groups.get(g);
             if (!m.has(k)) m.set(k, []);
@@ -335,13 +364,16 @@
         $('liveOnly').setAttribute('aria-pressed', String(liveOnly));
         $('fieldCount').textContent = liveOnly ? live + ' / ' + row.fields.length : row.fields.length;
         $('fieldCount').title = live + ' 项可联调，其余仅试算';
+        // Keep live controls above sections containing only inactive aliases.
+        const sections = [...groups].map(([g, metrics]) => ({
+            g, metrics, onlyDraft: [...metrics.values()].every(fields => fields.every(f => !f.live)),
+        }));
         $('fields').innerHTML =
-            [...groups]
-                .map(([g, metrics]) => {
-                    const seq = g === 'sequence',
-                        onlyDraft = [...metrics.values()].flat().every((f) => !f.live);
+            sections.sort((a, b) => Number(a.onlyDraft) - Number(b.onlyDraft))
+                .map(({g, metrics, onlyDraft}) => {
+                    const seq = g === 'sequence';
                     return `<section class="group"><div class="title">${icon(groupIcons[g] || 'changes')}<h3>${esc(groupNames[g] || g)}</h3><i></i>${onlyDraft ? tag('仅试算', 'warn') : ''}</div>
-        <div class="${seq ? 'sequence' : ''}">${[...metrics].map(([k, v]) => metric(k, v, seq)).join('')}</div>
+        <div class="${seq ? 'sequence' : ''}">${[...metrics.values()].map(v => metric(v[0].path.replace(/\.\d+$/, ''), v, seq)).join('')}</div>
         ${seq ? '<div id="timeline"></div>' : ''}</section>`;
                 })
                 .join('') ||
@@ -461,8 +493,9 @@
         $('apply').disabled =
             busy || (!!projectWarning && (!state || online)) || ((!state || online) && (!!error || (online && live.length === 0) || live.length !== all.length));
         $('apply').innerHTML = icon('send') + (busy ? '等待回执…' : state && !online ? '切回训练干员' : '应用到训练');
-        const original = projected(heroes[owner], row.id)?.desc;
-        const after = preview && projected(preview, row.id)?.desc;
+        const trainingText = online || all.some(f => f.path.startsWith('shared.modeOverrides.'));
+        const original = description(heroes[owner], row.id, trainingText);
+        const after = description(preview, row.id, trainingText);
         const actual = online ? state.view.textById?.[row.id] ??
             (row.group === 'main' ? state.view.skillDescriptions?.[row.i] : null) : null;
         $('version').innerHTML =
@@ -503,7 +536,9 @@
                     ? '<p class="notice">当前改动没有改变说明模板，请在训练中核对实际效果。</p>'
                     : '') +
                 (heroes[owner].modeOverrides
-                    ? '<p class="notice">此干员有模式覆盖。此处为基础说明，连接后可查看训练中的技能说明。</p>'
+                    ? trainingText
+                        ? '<p class="notice">按 Windows 单机训练规则预览，已计入模式覆盖。</p>'
+                        : '<p class="notice">此处为基础说明。连接训练或调整模式值时会切换为训练说明。</p>'
                     : '');
         }
         const items = [...drafts].flatMap(([id, map]) => [...map.values()].map((e) => [id, e]));
@@ -537,7 +572,7 @@
                   '</details>'
                 : ''
         }`
-            : '仅在本机试算，不写入工程。<button id="how" class="link">如何连接 Unity 训练场？</button>';
+            : '仅在本机试算，不写入工程。<button id="how" class="link">如何连接单机训练？</button>';
         if ($('jump')) $('jump').onclick = () => select(state.owner);
         if ($('how')) $('how').onclick = connectionHelp;
         const invalid =
@@ -830,7 +865,7 @@
             showDialog(
                 '已连接单机训练',
                 `<p>${esc(heroes[id].name)} 的本局配置有 ${edits.length} 项改动。</p>
-            <p>断开页面不会撤销本局改动。要还原，请先点「恢复本局默认」，或在 Unity 的 LAN 菜单停用联调。</p>`,
+            <p>断开页面不会撤销本局改动。要还原，请先点「恢复本局默认」，或结束本局训练。</p>`,
                 [
                     ['断开页面', () => session.disconnect('页面已断开。当前训练配置保留至停用或退局。')],
                     ['查看训练干员', () => select(id), 'primary'],
@@ -841,10 +876,10 @@
         const supported = typeof window.showDirectoryPicker === 'function' && window.isSecureContext;
         showDialog(
             '连接单机自由训练',
-            `<p>在同一台电脑上使用 Windows Unity <b>2022.3.62f3c1</b> 和桌面 Edge 或 Chrome。</p>
-        <ol><li>在 Unity 菜单选 <b>LAN → Ash Balance → 启用联调并复制连接目录</b>。</li>
-        <li>运行游戏，选择干员进入<b>单机自由训练</b>，保持播放。不要进入陈的独立规则预览场。</li>
-        <li>点击下方按钮，在文件夹地址栏粘贴刚复制的路径，选择 <b>Library\\AshBalance</b>，允许读写。</li></ol>
+            `<p>在同一台 Windows 电脑上用桌面 Edge 或 Chrome 打开随包网页。</p>
+        <ol><li><b>独立训练版</b>　运行 AshTraining.exe，选人进入训练后按 <b>F9</b>。游戏会复制连接目录并打开网页。已有网页时按 <b>Shift+F9</b> 只复制目录。</li>
+        <li><b>使用编辑器时</b>　用 Unity 2022.3.62f3c1，选择 <b>LAN → Ash Balance → 启用联调并复制连接目录</b>。进入单机自由训练并保持播放。</li></ol>
+        <p>点击「选择连接目录」，在地址栏粘贴复制的路径并回车，选中该目录并允许读写。请勿选择游戏安装目录或工程目录。</p>
         <p class="note">只读取 Session.json，只写入 Command.json。网页不联网。每次重新开局都需要重连。</p>
         ${supported ? '' : '<p class="notice">当前浏览器不支持目录读写。请将 HTML 保存到本机，用桌面 Edge 或 Chrome 打开。</p>'}`,
             supported ? [['取消'], ['选择连接目录', chooseDirectory, 'primary']] : [['知道了']]
@@ -938,7 +973,7 @@
     <p>顶部「绑定工程」可只读选择本地仓库或数据包目录。以后更新数值只需拉取工程或替换数据包，网页会自动校验和读取。</p>
     <ol><li>选择干员，切换到「基础属性」可改血蓝、攻击、防御、移动、普攻距离和成长。应用或恢复时保留当前血蓝，超过新上限时截断。连接后可核对训练实测值。</li>
     <li>技能与天赋的百分比直接输入显示值，例如 85 表示 85%。清空后移开焦点即可还原。Lv. 是技能等级，# 仅表示数组中的序号。</li>
-    <li>改动保存在当前页面。预览使用工程模板，手写说明及模式覆盖需要实测。点击字段下的「仅试算」可查看具体原因。仅试算项可导出，不能发送。</li>
+    <li>改动保存在当前页面。技能与天赋说明引用实际配置。连接后可在训练值与未应用的草稿之间切换。点击字段下的「仅试算」可查看具体原因。仅试算项可导出，不能发送。</li>
     <li>连接后，在两次施法之间应用。每次替换当前干员的完整方案，同局同名干员共用数值。已结算伤害、旧冷却、在途投射物和已有状态不会重算，请等待技能结束。</li>
     <li>退出训练后自动恢复。关闭网页前请导出方案。只导入本工具生成且干员版本相同的文件，旧版离线稿保留在原 V2 中。</li></ol>`,
             [['关闭'], ['训练连接', connectionHelp, 'primary']]

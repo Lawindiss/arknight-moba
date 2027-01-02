@@ -207,6 +207,9 @@ namespace AshLan
         {
             if(frontTransition && deployment!=null && frontCatalog!=null){DrawMatchLoading(width,height);return;}
             if (!frontReady || frontTransition) { DrawTerminal(width, height); return; }
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+            DrawTrainingSelection(width, height);
+#else
             if (!terminalEntered) { DrawTerminal(width, height); return; }
             if (ControlsOpen) { DrawControlSetup(width, height); return; }
             if (initialSelection)
@@ -222,6 +225,7 @@ namespace AshLan
             GUI.enabled = !busy;
             DrawSelection(width, height);
             GUI.enabled = true;
+#endif
         }
 
 #if UNITY_EDITOR

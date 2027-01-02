@@ -208,7 +208,11 @@ namespace AshLan
                 if(MenuOption(layout.Cell(2,0,3),"移动方式","键盘","鼠标",MouseScheme))SaveControls(MouseScheme?"ark":"lol");
                 if(MenuOption(layout.Cell(2,1,3),"镜头模式","跟随","自由",FreeCamera))SelectCameraMode(!FreeCamera);
                 if(MenuOption(layout.Cell(2,2,3),"施法方式","松键施放","点击确认",!CastOnRelease))ChooseCastMode(!CastOnRelease);
+#if UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR
+                if (LayoutAction(layout.Cell(1,2,3),"调参网页 · F9")) OpenTrainingPage(true);
+#else
                 SkyText(layout.Cell(1,2,3),"Esc   /   返回战场",12,LayoutSub,LeftText,false);
+#endif
             }
             if(options.training)
             {

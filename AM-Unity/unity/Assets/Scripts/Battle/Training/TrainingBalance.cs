@@ -1,22 +1,25 @@
-#if UNITY_EDITOR_WIN
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && ASH_BALANCE_TRAINING && !UNITY_EDITOR)
 using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+#if UNITY_EDITOR_WIN
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace AshLan
 {
-    // Only the explicitly enabled Windows editor reads this project-local mailbox.
-    // No listeners, scene objects, player prefs, Resources writes or network orders.
+    // The opt-in Windows editor and the dedicated training player use distinct local folders.
+    // No listener, network order, external script or Resources write.
     internal sealed class TrainingBalance : IDisposable
     {
-        const string Setting = "AshLan.TrainingBalance.Enabled";
         const string Version = "2022.3.62f3c1";
         const int CommandLimit = 131072;
         static readonly Encoding Utf8 = new UTF8Encoding(false, true);
+#if UNITY_EDITOR_WIN
+        const string Setting = "AshLan.TrainingBalance.Enabled";
         static string Folder => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "AshBalance"));
         internal static bool Enabled { get; private set; } = SessionState.GetBool(Setting, false);
 
@@ -36,6 +39,14 @@ namespace AshLan
 
         [MenuItem("LAN/Ash Balance/停用并恢复本局默认值")]
         internal static void Disable() => SessionState.SetBool(Setting, Enabled = false);
+#else
+        // A new player process gets its own mailbox. Multiple instances cannot consume the same request.
+        static readonly string Instance = Guid.NewGuid().ToString("N");
+        internal static string Folder => Path.Combine(Application.persistentDataPath, "AshBalance", "Client-" + Instance);
+        internal static bool Enabled { get; private set; } = true;
+        internal static void Disable() => Enabled = false;
+        internal static void Retry() => Enabled = true;
+#endif
 
         [Serializable]
         sealed class Command
@@ -60,6 +71,7 @@ namespace AshLan
             Directory.CreateDirectory(Folder);
             statePath = Path.Combine(Folder, "Session.json");
             commandPath = Path.Combine(Folder, "Command.json");
+#if UNITY_EDITOR_WIN
             var root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
             var kit = Path.Combine(root, "game", "skills");
             var tool = Path.Combine(root, "tools", "ash-balance");
@@ -70,6 +82,13 @@ namespace AshLan
                 "\nconst compileOperator = AshBalanceModel.compiler(function(module, require, structuredClone) {\n" +
                 Read(kit, "Catalog.cjs") + "\n});\n" + Read(tool, "bridge.js") + "\n})();";
             var definition = Read(Path.Combine(kit, "operators"), owner + ".json");
+#else
+            var kit = UnityEngine.Object.FindObjectOfType<TrainingKit>();
+            var script = kit != null ? kit.Program : null;
+            var definition = kit != null ? kit.Definition(owner) : null;
+            if (string.IsNullOrEmpty(script) || string.IsNullOrEmpty(definition))
+                throw new InvalidOperationException("缺少当前干员的内置训练配置，请重新构建训练版。");
+#endif
             var session = Guid.NewGuid().ToString("N");
             call(null, script);
             var existing = new FileInfo(commandPath);
@@ -138,7 +157,7 @@ namespace AshLan
 
         void PollTrainingBalance()
         {
-            if (!TrainingBalance.Enabled || localMatch == null || !options.training || options.trial ||
+            if (localMatch == null || !options.training || options.trial ||
                 options.dukeTrial || options.draft || options.hexMode || options.scrim?.Length > 0 ||
                 room != null || nativeRoom != null || connected || playingReplay != null ||
                 rulesTraining != null || localView == null || !string.IsNullOrEmpty(localView.winner))
@@ -146,16 +165,28 @@ namespace AshLan
                 if (trainingBalance != null) StopTrainingBalance();
                 return;
             }
-            if (trainingBalance != null && trainingBalance.Match != localMatch) StopTrainingBalance();
+#if !UNITY_EDITOR
+            bool page = Input.GetKeyDown(KeyCode.F9);
+            if (page) TrainingBalance.Retry();
+#endif
+            if (!TrainingBalance.Enabled || (trainingBalance != null && trainingBalance.Match != localMatch))
+                StopTrainingBalance();
+            if (!TrainingBalance.Enabled) return;
             try
             {
                 trainingBalance ??= localMatch.OpenTrainingBalance(options.hero);
                 trainingBalance.Poll();
+#if !UNITY_EDITOR
+                if (page) OpenTrainingPage(!Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.RightShift));
+#endif
             }
             catch (Exception error)
             {
                 StopTrainingBalance();
                 TrainingBalance.Disable();
+#if !UNITY_EDITOR
+                TrainingNotice("联调暂不可用，请检查目录权限与版本。按 F9 重试。");
+#endif
                 Debug.LogWarning("Ash Balance 已停用，请检查目录及游戏版本后重新启用。" + error.Message);
             }
         }

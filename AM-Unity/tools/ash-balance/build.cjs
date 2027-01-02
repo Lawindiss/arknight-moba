@@ -22,8 +22,15 @@ function toolkit(root) {
 function dataset(root) {
     const load = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
     const { out, index } = require(path.join(root, 'tools/build-skills.cjs')).generate();
-    for (const [name, text] of out)
-        assert(fs.readFileSync(path.join(root, name)).equals(Buffer.from(text)), '请先同步生成资源 ' + name);
+    for (const [name, text] of out) {
+        const bytes = fs.readFileSync(path.join(root, name));
+        if (bytes.equals(Buffer.from(text))) continue;
+        // MatchResources.Sync can reserialize 1 as 1.0 and drop the final newline.
+        // Compare ordered JSON only for this resource. Script bytes must still match.
+        const equivalent = name === 'unity/Assets/Resources/Match/Config.bytes' &&
+            JSON.stringify(JSON.parse(bytes.toString('utf8'))) === JSON.stringify(JSON.parse(text));
+        assert(equivalent, '请先同步生成资源 ' + name);
+    }
     const { heroes } = load('game/lan-config.json');
     const definitions = {},
         models = toolkit(root);
@@ -60,9 +67,8 @@ function dataset(root) {
     const versions = project.versions(models, fs.readFileSync(path.join(root, 'game/skills/Catalog.cjs'), 'utf8'), read('model.js'));
     return { definitions, heroes, stats, roster, lineAllowance, versions, labels: JSON.parse(read('labels.json')) };
 }
-function writeData(root, output) {
+function writeData(root, output, data = dataset(root)) {
     assert(path.basename(output) === project.filename, '数据文件名应为 ' + project.filename);
-    const data = dataset(root);
     const payload = project.pack(data);
     project.prepare(toolkit(root), payload, data);
     fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -71,8 +77,7 @@ function writeData(root, output) {
     fs.renameSync(temp, output);
     console.log(JSON.stringify({ ...data.stats, output, bytes: fs.statSync(output).size }));
 }
-async function build(root, output, compact) {
-    const data = dataset(root);
+async function build(root, output, compact, data = dataset(root)) {
     const encode = compact ? require('sharp') : null;
     // Optional thumbnail optimization. A plain Node build needs no packages.
     async function image(file, size) {

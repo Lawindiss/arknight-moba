@@ -24,22 +24,27 @@ const options = {
     dukeUnlocked: true,
 };
 
-// Reproduce the Windows editor script order, without player-only contract
-// hooks or Windows-only gameplay patches. Native Unity still needs a play test.
-function editor() {
+// Follow EmbeddedMatch initialization for both Windows targets. Contracts are
+// disabled during single-player training. Native Unity still needs a play test.
+function editor(player = false) {
     let seed = 17;
     const math = Object.create(Math);
     math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    const g = vm.createContext({ module: { exports: {} }, Math: math });
+    // The shared Windows fixture includes the exact TrialCore35 hooks, scene
+    // patches and player-only rules, even though solo sessions disable trials.
+    const windows = player ? require('./windows-match-fixture.cjs') : null;
+    const g = windows?.game ?? vm.createContext({ module: { exports: {} }, Math: math });
     const load = (code) => vm.runInContext(code, g);
-    for (const f of ['Match/Core.bytes', 'Match/Draft.bytes', 'Match/Studio.bytes', 'LocalMatch.js.txt'])
-        load(text('unity/Assets/Resources/' + f));
-    for (const name of ['Skills/SpringRules', 'PatriotRules']) {
-        const quoted = text(scripts + name + '.cs').match(/string Source\s*=\s*(@"(?:[^"]|"")*")\s*;/)[1];
-        load(quoted.slice(2, -1).replaceAll('""', '"'));
+    const config = windows?.config ?? JSON.parse(text('unity/Assets/Resources/Match/Config.bytes'));
+    if (!windows) {
+        for (const f of ['Match/Core.bytes', 'Match/Draft.bytes', 'Match/Studio.bytes', 'LocalMatch.js.txt'])
+            load(text('unity/Assets/Resources/' + f));
+        for (const name of ['Skills/SpringRules', 'PatriotRules']) {
+            const quoted = text(scripts + name + '.cs').match(/string Source\s*=\s*(@"(?:[^"]|"")*")\s*;/)[1];
+            load(quoted.slice(2, -1).replaceAll('""', '"'));
+        }
+        g.ashCatalog(config);
     }
-    const config = JSON.parse(text('unity/Assets/Resources/Match/Config.bytes'));
-    g.ashCatalog(config);
     load('(function(){\n' + engine(root) + source('bridge.js') + '\n})();');
     const begin = (hero, override = {}) => {
         g.ashBeginSolo87({ ...options, hero, ...override });
@@ -113,7 +118,9 @@ test('Every enabled scalar changes a number in the training roster, not only a s
         function walk(x) {
             if (typeof x === 'number') out.push(x);
             else if (x && typeof x === 'object') {
-                for (const k of Object.keys(x).sort()) walk(x[k]);
+                for (const k of Object.keys(x).sort()) {
+                    if (k !== 'modeOverrides' && k !== 'textBindings') walk(x[k]);
+                }
             }
         }
         walk(obj);
@@ -172,7 +179,7 @@ test('Chen changes 10 → 6 → 10 hits with one final strike, restores descript
         assert.equal(hits.filter((e) => e.final).length, 1);
         assert.ok(u.hp < u.maxHp, 'strikes land on target');
         assert.equal(hits.at(-1).final, true);
-        assert.ok(state.view.skillDescriptions[2].includes(n + '次斩击'));
+        assert.ok(state.view.skillDescriptions[2].includes('连续斩击' + n + '次'));
     };
     cast(10);
     const previous = [p.mp, p.hp, p.skillCd[2], m.t];
@@ -387,7 +394,7 @@ test('Ulpian Q changes actual damage, reach and contact independently from marki
     assert.equal(applied.view.markDistance * 2, 5.4);
     assert.equal(profile().range, 24);
     assert.equal(applied.view.textById.ulpianAnchorThrow, profile().desc);
-    assert.match(profile().desc, /24.*200.*200%/);
+    assert.match(profile().desc, /最远24单位.*宽7\.8.*200（\+200\/224\/248\/272\/296%攻击力/);
     const side = cast(5, 3);
     assert.ok(side.damage > direct.damage);
     assert.equal(side.marked, false);
@@ -694,4 +701,76 @@ test('Form switching, shared Q range and a deployed pet follow the same edits wi
     g.ashBalanceClose();
     assert.equal(pet.maxHp, prior);
     assert.equal(pet.hp, 99);
+});
+
+test('Training player, draft and in-game descriptions share the current rules and restore the same default', () => {
+    const { begin, open, apply, g } = editor(true);
+    const cases = [
+        ['eyja', 'eyjaVolcano', '@shared', 'shared.modeOverrides.unity.skills.2.springRide.baseDamage.0', 188, /188/],
+        ['viviana', 'vivianaCandle', '@shared', 'shared.modeOverrides.unity.mechanics196.e.magicTotal.0', 120, /60\/14\.5/],
+        ['crownslayer', 'crownslayerEdge', '@shared', 'shared.modeOverrides.unity.extraSkill202.baseDamage.0', 139, /139/],
+        ['nearl2', 'nearl2SunSummon', null, 'mechanism.values.reduction', 0.16, /16%/],
+        ['nearl2', 'nearl2Landing', null, 'mechanism.values.nonStandardShield', 0.37, /37%/],
+        ['dionysus', 'dionysusEcho', '@shared', 'shared.modeOverrides.unity.skills.0.range', 21, /21/],
+        ['amiya', 'amiyaMedicEcho', null, 'modules.targeting.castRange', 19, /19/],
+        ['chen', 'chenTalentChen152', '@shared', 'shared.mechanics152.passive.naturalGain', 3, /3层/],
+        ['surtr', 'surtrTalentSuEmber170', '@shared', 'shared.mechanics170.passive.emberHp', 17, /17/],
+        ['swire2', 'swire2TalentSwire158', '@shared', 'shared.mechanics158.coins.assistWindow', 7, /7秒/],
+        ['silence2', 'silence2Drone', null, 'modules.special.healMaxHealthPerSecond', 0.08, /8%/],
+    ];
+    for (const [owner, id, ref, path, value, expected] of cases) {
+        const model = models.get(owner);
+        const field = model.fields.get((ref || id) + ':' + path);
+        assert.ok(field?.live && model.rows.find(r => r.id === id).fields.includes(field), id + ' ' + path);
+        const m = begin(owner);
+        const original = m.c.heroes[owner];
+        const initial = open(owner);
+        const before = kit.description(data.heroes[owner], id, true);
+        assert.equal(initial.view.textById[id], before, id + ' original');
+        const edits = [edit(field, value)];
+        const draft = kit.description(model.preview(edits, true), id, true);
+        assert.notEqual(draft, before, id + ' preview');
+        assert.match(draft, expected, id);
+        const changed = apply(initial, edits);
+        assert.equal(changed.error, '', id);
+        assert.equal(changed.view.textById[id], draft, id + ' receipt');
+        assert.equal(kit.projected(JSON.parse(g.ashSkillProfile(owner)), id).desc, draft, id + ' game');
+        const restored = apply(changed, []);
+        assert.equal(restored.error, '', id);
+        assert.equal(restored.view.textById[id], before, id + ' reset');
+        assert.equal(m.c.heroes[owner], original);
+        g.ashBalanceClose();
+    }
+    const nearl = models.get('nearl2');
+    assert.equal(nearl.fields.get('nearl2SunSummon:mechanism.values.auraRadius').live, false);
+    assert.equal(nearl.fields.get('nearl2Landing:mechanism.values.shield').live, false);
+});
+
+test('All Windows training cards follow the active owner and map without touching the packaged roster', () => {
+    const { begin, open, apply, g, config } = editor(true);
+    const baseline = JSON.stringify(config.heroes);
+    for (const map of ['prts-duel149h', 'sanctuary-forest-185']) {
+        let checked = 0;
+        for (const [owner, model] of models) {
+            const m = begin(owner, { map, team: map === 'prts-duel149h' ? 'A' : 'E' });
+            const state = open(owner);
+            assert.equal(state.error || '', '', owner + ' ' + map);
+            assert.equal(state.trainingRevision, model.trainingRevision, owner);
+            for (const row of model.rows.filter(r => !['shared', 'base'].includes(r.group))) {
+                const current = kit.projected(m.c.heroes[owner], row.id).desc;
+                assert.equal(state.view.textById[row.id], current, map + ' ' + row.id);
+                assert.equal(kit.description(data.heroes[owner], row.id, true), current, map + ' ' + row.id);
+                checked++;
+            }
+            const hp = stat(owner, 'hp');
+            const changed = apply(state, [edit(hp, hp.before + 1)]);
+            assert.equal(changed.error, '', map + ' ' + owner);
+            const reset = apply(changed, []);
+            assert.equal(reset.error, '', owner);
+            assert.deepEqual(reset.view.textById, state.view.textById, owner + ' reset');
+            g.ashBalanceClose();
+        }
+        assert.equal(checked, data.stats.skills + data.stats.talents);
+    }
+    assert.equal(JSON.stringify(config.heroes), baseline);
 });

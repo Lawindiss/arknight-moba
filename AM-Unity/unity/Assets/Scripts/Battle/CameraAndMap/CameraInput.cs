@@ -87,6 +87,7 @@ namespace AshLan
                 EndCameraGesture();
                 return;
             }
+            if(Input.GetKeyDown(KeyCode.F6))ShowBattleTip(battlefield.ToggleUlpianSpine());
             if(Input.GetKeyDown(KeyCode.F2))
             {
                 battlefield.CancelMapPing();

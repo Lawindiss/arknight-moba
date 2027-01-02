@@ -56,6 +56,7 @@ namespace AshLan
             public SpriteRenderer image;
             public NorthRig north;
             public RedPose red;
+            public UlpianBody ulpianBody;
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             public IdleBody257 idle257;
             public bool idleSkip257;
@@ -780,6 +781,7 @@ namespace AshLan
 
         void RemoveActor(Actor a)
         {
+            a.ulpianBody?.Release();
 #if UNITY_STANDALONE_WIN || UNITY_ANDROID
             if(a.red!=null)ParkRedModel(a.red);
 #else
@@ -929,6 +931,7 @@ namespace AshLan
         internal void PrepareHeroArt(string hero)
         {
             var loaded=Load(hero);
+            if(hero=="ulpian")PrepareUlpianSpine();
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             if(livePresentation257)LoadIdle257(hero,loaded);
 #endif
@@ -1319,6 +1322,7 @@ namespace AshLan
                 if(a.image.flipX!=left)
                 {
                     a.image.flipX=left;
+                    a.ulpianBody?.Face(left,a.drawnScale);
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
                     a.idle257?.Face(left);
 #endif
@@ -1673,6 +1677,8 @@ namespace AshLan
             if(actor.liftedRig!=null || actor.airBody!=null && actor.airBody.enabled)
                 Daybreak.GroundBody(actor);
             if(!actor.drawnColor.Equals(tint))actor.image.color=actor.drawnColor=tint;
+            // Keep the sprite sample for hover outlines, mirrors and immediate fallback.
+            if(actor.art=="ulpian" && DrawUlpianSpine(actor,row,phase,current.time+elapsed,tint))return;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if(sheet.epic258!=null)ShowEpic258(actor,phase,tint,current.time+elapsed);
 #endif
@@ -2603,6 +2609,7 @@ namespace AshLan
             leashPool.Dispose();
             foreach(var boundary in leashShapes)boundary.Dispose();
             foreach(var actor in actors.Values)actor.red?.Dispose();
+            DisposeUlpianSpine();
 #if (UNITY_STANDALONE_WIN || UNITY_ANDROID) && !UNITY_EDITOR
             DisposeIdle257();
 #endif

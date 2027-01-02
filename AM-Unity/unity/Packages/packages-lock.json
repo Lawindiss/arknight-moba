@@ -9,6 +9,12 @@
         "com.unity.modules.jsonserialize": "1.0.0"
       }
     },
+    "com.ashcrossroads.spine-csharp": {
+      "version": "file:com.ashcrossroads.spine-csharp-3.8.0.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {}
+    },
     "com.coplaydev.unity-mcp": {
       "version": "10.3.0",
       "depth": 0,

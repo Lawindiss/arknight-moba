@@ -125,3 +125,24 @@ test('Level one and growth use the new source in every Windows solo kit, without
         assert.deepEqual(config.heroes[id].base, definition(id).base, id + ' catalog unchanged');
     }
 });
+
+test('Mon3tr uses the configured medical range during auto-target selection as well as on the HUD', () => {
+    game.ashBeginSolo87({ ...normal, hero: 'mon3tr', training: true, unlocked: true });
+    const m = battle(), p = m.players.find(u => u.id === 'local');
+    const def = definition('mon3tr');
+    def.base.range = 17;
+    const hero = compileOperator(def, config.heroes.mon3tr);
+    m.c = { ...m.c, heroes: { ...m.c.heroes, mon3tr: hero } };
+    const scans = [], enemies = m.enemies;
+    m.enemies = function (unit, radius, ...rest) {
+        if (unit === p) scans.push(radius);
+        return enemies.call(this, unit, radius, ...rest);
+    };
+    p.target = null;
+    p.attackUntil = m.t + 2;
+    m.tick(0.05);
+    assert.equal(p.mon3tr170.mode, 'medical');
+    assert.ok(scans.includes(17), 'scan radii ' + scans);
+    assert.equal(p.range, 17);
+    assert.equal(JSON.parse(game.ashStep(0)).units.find(u => u.id === 'local').range, 17);
+});

@@ -27,7 +27,7 @@
         building = u => ['tower', 'base'].includes(u?.kind),
         rank = (p, i) => cl(p.skillLv?.[i] || 1, 1, i === 2 ? 3 : 5);
     const protocol = m => m.c.heroes.mon3tr.mechanics170 ?? {},
-        medicalRange = m => protocol(m).medicalRange ?? 11.5;
+        medicalRange = m => protocol(m).medicalRange ?? m.c.heroes.mon3tr.range;
     const capacity = m => protocol(m).energy ?? 100,
         maxCharges = m => SkillKit.slot(m, 'mon3tr', 1).charges ?? 2;
     const protocolCooldown = (m, p, i, meltdown) => {
@@ -99,7 +99,10 @@
         return Math.max(0, p.ad - (b.ad || 0) - (b.adPer || 0) * (p.level - 1));
     };
     const cd = (p, base) => (base * 100) / (100 + Math.max(0, p.haste || 0));
-    const meltRange = m => m.c.heroes.mon3tr.mechanics170?.meltdownRange ?? 4.5;
+    const meltRange = m => protocol(m).meltdownRange ?? 4.5;
+    P.mon3trAttackRange = function (p) {
+        return p.mon3tr170?.mode === 'meltdown' ? meltRange(this) : medicalRange(this);
+    };
     const switching = (m, p) => is(p) && p.alive && (state(m, p).transitionUntil188 || 0) > m.t + 1e-8;
     registerCastMoveLock(['mon3tr'], switching);
     function beginSwitch(m, p, kind) {
@@ -369,7 +372,7 @@
             }
             if (s.moveUntil > this.t) p.speed += s.moveAmount || 0;
             p.atkCd = 1 / Math.max(0.25, p.as);
-            p.range = s.mode === 'medical' ? medicalRange(this) : meltRange(this);
+            p.range = this.mon3trAttackRange(p);
         }
         let gain = s && body(this, p) ? attackBonus(this, p) : 0;
         for (const u of this.units || [])
@@ -702,7 +705,7 @@
             u.chess23 ||
             !this.visible(p.team, u) ||
             (!this.committedBasic188(p, u) &&
-                D(p, u) > (s.mode === 'medical' ? medicalRange(this) : meltRange(this)) + 1e-8) ||
+                D(p, u) > this.mon3trAttackRange(p) + 1e-8) ||
             this.attackMovementBlocked153?.(p) ||
             this.schwarzUntargetable149m?.(u)
         )
@@ -1093,7 +1096,7 @@
                     rCd: s.rCd,
                 };
                 row.resource170 = { name: '重构能量', value: s.energy, max: capacity(this) };
-                row.range = s.mode === 'medical' ? medicalRange(this) : meltRange(this);
+                row.range = this.mon3trAttackRange(p);
             }
         }
         for (const row of out.units) {

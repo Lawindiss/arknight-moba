@@ -1,5 +1,26 @@
 {
   "ownerId": "wang",
+  "base": {
+    "level": 1,
+    "hp": 700,
+    "hpPer": 82,
+    "mp": 400,
+    "mpPer": 40,
+    "mpRegen": 9,
+    "ad": 85,
+    "adPer": 3.8,
+    "ap": 0,
+    "armor": 25,
+    "armorPer": 3.6,
+    "mr": 32,
+    "mrPer": 1.35,
+    "as": 0.7,
+    "asPer": 0.022,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 14
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "NearlAndWang"
   ],

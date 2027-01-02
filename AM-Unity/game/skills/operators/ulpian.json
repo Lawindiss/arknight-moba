@@ -1,5 +1,26 @@
 {
   "ownerId": "ulpian",
+  "base": {
+    "level": 1,
+    "hp": 1450,
+    "hpPer": 90,
+    "mp": 280,
+    "mpPer": 45,
+    "mpRegen": 7,
+    "ad": 86,
+    "adPer": 3.8,
+    "ap": 0,
+    "armor": 0,
+    "armorPer": 3.8,
+    "mr": 32,
+    "mrPer": 1.5,
+    "as": 0.78,
+    "asPer": 0.023,
+    "speed": 15.7,
+    "haste": 15,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "StandardCasts",
     "ThresholdHeal",

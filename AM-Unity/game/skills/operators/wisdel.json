@@ -1,5 +1,26 @@
 {
   "ownerId": "wisdel",
+  "base": {
+    "level": 1,
+    "hp": 1000,
+    "hpPer": 76,
+    "mp": 300,
+    "mpPer": 45,
+    "mpRegen": 6,
+    "ad": 80,
+    "adPer": 3.6,
+    "ap": 0,
+    "armor": 24,
+    "armorPer": 3,
+    "mr": 26,
+    "mrPer": 1.4,
+    "as": 0.7,
+    "asPer": 0.023,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 15.5
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Wisdel"
   ],

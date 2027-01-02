@@ -1,5 +1,26 @@
 {
   "ownerId": "mudrock",
+  "base": {
+    "level": 1,
+    "hp": 1300,
+    "hpPer": 105,
+    "mp": 360,
+    "mpPer": 38,
+    "mpRegen": 6.5,
+    "ad": 80,
+    "adPer": 4.2,
+    "ap": 0,
+    "armor": 48,
+    "armorPer": 4.2,
+    "mr": 35,
+    "mrPer": 1.8,
+    "as": 0.72,
+    "asPer": 0.018,
+    "speed": 15.3,
+    "haste": 0,
+    "range": 7.5
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Mudrock"
   ],

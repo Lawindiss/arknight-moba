@@ -1,5 +1,26 @@
 {
   "ownerId": "magallan",
+  "base": {
+    "level": 1,
+    "hp": 1040,
+    "hpPer": 78,
+    "mp": 430,
+    "mpPer": 45,
+    "mpRegen": 9,
+    "ad": 59,
+    "adPer": 2.8,
+    "ap": 0,
+    "armor": 27,
+    "armorPer": 3,
+    "mr": 30,
+    "mrPer": 1.3,
+    "as": 0.72,
+    "asPer": 0.018,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 10
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "RayMagallanLee"
   ],

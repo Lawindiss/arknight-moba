@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { isDeepStrictEqual } = require('node:util');
-const { compileOperator, effectInputs } = require('../game/skills/Catalog.cjs');
+const { compileOperator, effectInputs, baseLimits } = require('../game/skills/Catalog.cjs');
 const root = path.resolve(__dirname, '..');
 const kit = 'game/skills/';
 const res = 'unity/Assets/Resources/Match/';
@@ -35,6 +35,9 @@ function checkTrialHooks(core) {
 
 function assembleCore(core) {
     const files = new Set();
+    const bounds = /^ const FIELDS=.+; \/\* baseLimits \*\/$/gm;
+    assert.equal((core.match(bounds) || []).length, 1, 'Missing or duplicate base stat table');
+    core = core.replace(bounds, () => ' const FIELDS=' + JSON.stringify(baseLimits) + '; /* baseLimits */');
     const blocks =
         /^\/\/ <skill-source ((?:behaviors|shared)\/[A-Za-z0-9]+\.js)>\r?\n[\s\S]*?^\/\/ <\/skill-source>$/gm;
     const assembled = core.replace(/\r\n/g, '\n').replace(blocks, (_, name) => {

@@ -1,5 +1,26 @@
 {
   "ownerId": "saria",
+  "base": {
+    "level": 1,
+    "hp": 1320,
+    "hpPer": 100,
+    "mp": 300,
+    "mpPer": 45,
+    "mpRegen": 7,
+    "ad": 71,
+    "adPer": 3.5,
+    "ap": 0,
+    "armor": 44,
+    "armorPer": 4,
+    "mr": 34,
+    "mrPer": 1.6,
+    "as": 0.72,
+    "asPer": 0.022,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 7
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "StandardCasts",
     "Injector",

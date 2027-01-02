@@ -1,5 +1,26 @@
 {
   "ownerId": "zuole",
+  "base": {
+    "level": 18,
+    "hp": 1220,
+    "hpPer": 94,
+    "mp": 290,
+    "mpPer": 42,
+    "mpRegen": 6.5,
+    "ad": 78,
+    "adPer": 3.9,
+    "ap": 0,
+    "armor": 36,
+    "armorPer": 4,
+    "mr": 32,
+    "mrPer": 1.5,
+    "as": 0.8,
+    "asPer": 0.027,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "StandardCasts",
     "MultiStrike",

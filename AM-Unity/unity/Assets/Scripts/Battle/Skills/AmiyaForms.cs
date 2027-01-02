@@ -75,8 +75,10 @@ namespace AshLan
         {
             var s = me.amiya1512;
             if (s == null) return;
-            float mana = (float?)SkillGuide(ActiveOperator(me),0)?.Parameters?.Hero["mechanics1512"]?["shift"]?["mana"] ?? 30;
-            string hint = !s.unlocked ? "升至 6 级并学习大招后可切换" :
+            var rules = SkillGuide(ActiveOperator(me),0)?.Parameters?.Hero;
+            float mana = (float?)rules?["mechanics1512"]?["shift"]?["mana"] ?? 30;
+            int unlock = (int?)rules?["talents"]?[1]?["unlockLevel"] ?? 6;
+            string hint = !s.unlocked ? $"升至 {unlock} 级并学习大招后可切换" :
                 s.shifting ? $"切换中  {s.channelRemaining:0.0} 秒" :
                 s.rRemaining > 0 ? "大招期间无法切换" :
                 s.shiftCd > 0 ? $"冷却  {s.shiftCd:0.0} 秒" :

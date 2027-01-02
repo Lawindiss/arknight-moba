@@ -208,15 +208,15 @@ namespace AshLan
 
         // The catalog replaces hero entries on reload. Cache only the current
         // entry's layout, including the selected key scheme and wrapping width.
-        bool profileSolo258;
+        bool profileUnityText;
         float MeasureProfile(ContentEntry hero, float width, string keys, Font font)
         {
-            bool solo=SoloProfile258;
-            if (profileSolo258==solo && profileRulesP0==OperatorRulesP0 && measuredSkill==profileSkill && measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
+            bool unityText=UsesUnityText;
+            if (profileUnityText==unityText && profileRulesP0==OperatorRulesP0 && measuredSkill==profileSkill && measuredSection==profileSection && profileEntry == hero && profileWidth == width && profileKeys == keys && profileFont == font)
                 return profileHeight;
             profileRulesP0=OperatorRulesP0;
             measuredSkill=profileSkill;
-            profileSolo258=solo;
+            profileUnityText=unityText;
             measuredSection=profileSection;
             profileLines.Clear();
             float y = 0;
@@ -234,10 +234,14 @@ namespace AshLan
             if (profileSection==1 && hero.talents?.Length > 0)
             {
                 Label("天赋", true);
-                foreach (string talent in hero.talents) Label(NearlText258(hero,talent));
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-                if(SoloProfile258 && Guide259.ExtraTalent(hero.id,SkillMode(hero,OperatorRulesP0)) is string extraRule)Label(extraRule);
-#endif
+                for (int i = 0; i < hero.talents.Length; ++i)
+                    Label(hero.Descriptions?.Talent(i, hero.talents[i], OperatorRulesP0, unityText) ?? hero.talents[i]);
+                if (hero.Descriptions?.Auxiliary != null)
+                    foreach (var row in hero.Descriptions.Auxiliary)
+                    {
+                        Label((string)row["name"], true);
+                        Label(hero.Descriptions.AuxiliaryBody(row, OperatorRulesP0, unityText));
+                    }
             }
             for (int i = 0; profileSection==0 && i < (hero.skills?.Length ?? 0); i++)
             {

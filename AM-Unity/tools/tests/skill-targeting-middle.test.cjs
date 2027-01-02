@@ -31,22 +31,22 @@ test('Exusiai R and Schwarz E use one dash length for the guide, text and moveme
     const ex = cast('exusiai', 2, d => d.skills[2].modules.targeting.dash = 2);
     assert.equal(ex.row.range, 2);
     near(ex.p.x, 2, 'mission dash');
-    assert.match(ex.row.desc, /位移最多 2 单位/);
+    assert.match(ex.row.desc, /位移最多2单位/);
     const black = cast('schwarz', 1, d => d.skills[1].modules.targeting.castRange = 2.2);
     assert.equal(black.row.range, 2.2);
     near(black.p.x, 2.2, 'short dash');
-    assert.match(black.row.desc, /位移最多 2.2/);
+    assert.match(black.row.desc, /位移最多2\.2单位/);
 });
 
 test('Wang board, Dusk landing and Mudrock aura use their projected dimensions', () => {
     const board = cast('wang', 2, d => d.skills[2].modules.targeting.radius = 4);
     assert.equal(board.row.radius, 4);
     assert.equal(board.events('boardWarning')[0].half, 4);
-    assert.match(board.row.desc, /边长8的方形棋盘/);
+    assert.match(board.row.desc, /边长8单位的方形棋盘/);
     const ink = cast('dusk', 1, d => d.skills[1].modules.targeting.castRange = 7);
     assert.equal(ink.row.range, 7);
     near(ink.events('eWarning')[0].x, 7, 'ink landing');
-    assert.match(ink.row.desc, /指定7距离/);
+    assert.match(ink.row.desc, /在7单位内指定落点/);
     const hammer = cast('mudrock', 1, d => d.skills[1].modules.targeting.radius = 2, 6);
     assert.equal(hammer.row.range, 2);
     assert.equal(hammer.row.radius, 2);
@@ -91,7 +91,7 @@ test('Independent forms bind their actual rules without changing caster or anoth
     const {e, r} = hero.mechanics1512;
     assert.deepEqual([e.guard.range, e.guard.width, r.guard.range], [3, 1.5, 8]);
     assert.deepEqual([e.medic.range, e.medic.radius, r.medic.range], [11, 0, 6]);
-    assert.match(hero.forms1512.medic.skills[1].desc, /对11距离内半径0/);
+    assert.match(hero.forms1512.medic.skills[1].desc, /在11单位内指定位置.*治疗半径0/);
 });
 
 test('Text follows rank scaling, sentry radius, zero hit padding and mode-independent width', () => {
@@ -102,7 +102,7 @@ test('Text follows rank scaling, sentry radius, zero hit padding and mode-indepe
         d.skills[2].modules.special.rangePerRank = 3;
     });
     assert.equal(ines.mechanics149q.eRangeBonus, 0);
-    assert.match(ines.skills[2].desc, /12\/15\/18 范围.*半径 6 /);
+    assert.match(ines.skills[2].desc, /12\/15\/18单位内.*半径6/);
     const trap = compile('haruka', d => d.skills[1].modules.projectile.hitPadding = 0);
     assert.equal(trap.mechanics149y.e.hitPadding, 0);
     assert.match(trap.skills[1].desc, /0单位容差.*不超过2.4/);
@@ -111,7 +111,7 @@ test('Text follows rank scaling, sentry radius, zero hit padding and mode-indepe
         d.skills[1].modules.targeting.radius = 6;
     });
     assert.equal(echo.skills[0].radius, 3);
-    assert.match(echo.skills[0].desc, /半宽1.5加1/);
+    assert.match(echo.skills[0].desc, /宽度3，两侧命中容差各1/);
     assert.equal(echo.mechanics1511.eRadius, 6);
     assert.equal(echo.modeOverrides.unity.skills[0].range, heroes.dionysus.modeOverrides.unity.skills[0].range);
 });

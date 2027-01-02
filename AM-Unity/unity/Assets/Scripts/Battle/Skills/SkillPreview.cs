@@ -52,11 +52,11 @@ namespace AshLan
             void Set(ContentEntry card, JToken data)
             {
                 if (card == null || !(data?["skills"] is JArray skills)) return;
+                card.Descriptions = new OperatorText(hero, data, active);
                 if (active)
                 {
                     card.SkillSource = hero;
                     card.talents = talents;
-                    card.BattleText = null;
                     card.aim = (AimShape[])card.aim?.Clone() ?? new AimShape[skills.Count];
                     card.skillDescriptions = (string[])card.skillDescriptions?.Clone() ?? new string[card.aim.Length];
                 }

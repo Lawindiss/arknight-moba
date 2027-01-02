@@ -115,7 +115,7 @@ test('Level one and growth use the new source in every Windows solo kit, without
             near(b.range - a.range, 2, id + ' basic attack range');
             if (id === 'ray') {
                 near(b.as - a.as, keys.as + keys.asPer * (level - 1), 'Ray uses normal attack growth with ammo');
-                assert.ok(changed.talents[0].desc.includes('有弹每秒' + def.base.as + '击'));
+                assert.ok(changed.talents[0].desc.includes('有弹时初始攻击速度为每秒' + def.base.as + '次'));
             }
             if (id !== 'kaltsit') near(b.maxHp - a.maxHp, 120 + 7 * (level - 1), id + ' hp');
             if (def.resourceKind === 'none') assert.equal(b.maxMp, 0);

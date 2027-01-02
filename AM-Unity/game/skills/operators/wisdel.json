@@ -38,7 +38,7 @@
       "label": "Q",
       "name": "Skill_1",
       "kind": "ewq195",
-      "desc": "最多充能2次，逐次回复14/13/12/11/10秒，受急速影响，法力{{modules.cost.manaCost}}。向自身当前攻击范围内的合法位置召唤静止魂影；最多2只，已满时不可施放且不消耗。魂影持续{{modules.timing.duration}}秒，生命为自身最大生命30%，伤害为自身普通攻击力的60/65/70/75/80%，攻速为自身90%，射程为自身{{entry.summonRangeRatio|percent}}；优先干员、小兵、野怪。魂影不继承好礼、第五击或装备触发，击杀金币和补刀经验归本体。每只位于自身攻击范围内的魂影降低本体8%非真实伤害，最多16%。",
+      "desc": "在自身普通攻击射程内的可通行位置召唤无法移动的魂灵之影，持续{{entry.duration}}秒，最多同时存在{{entry.summonCap}}只。魂灵之影继承本体{{entry.summonHealthRatio|percent}}最大生命值、{{owner.mechanics195.q.damage|percent}}攻击力、{{entry.summonAttackSpeedRatio|percent}}攻击速度和{{entry.summonRangeRatio|percent}}射程，按干员、小兵、野怪的顺序选择目标。魂灵之影提供半径等于其当前射程的团队视野。其攻击不触发本体天赋或装备效果，击杀收益归本体。本体射程内每只魂灵之影使本体受到的物理伤害和源石技艺伤害降低{{entry.damageReductionPerSummon|percent}}，最多降低{{entry.damageReductionPerSummon|times:entry.summonCap|percent}}。达到召唤上限时无法施放，本体阵亡时魂灵之影消失。最多储存{{owner.mechanics195.q.charges}}次，每次消耗{{owner.mechanics195.q.mana}}点法力值，逐次充能时间{{owner.mechanics195.q.cd}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "cost": {
@@ -107,7 +107,7 @@
       "label": "E",
       "name": "Skill_2_Begin",
       "kind": "ewe195",
-      "desc": "持续{{modules.timing.duration}}秒，普攻每组连续发射3弹，每弹造成60/65/70/75/80%攻击力物理伤害，攻击间隔乘0.9。施放时攻击范围内魂影回复20%最大生命，寿命刷新至10秒，伤害和攻速各提高20%，不可叠加；强化随魂影剩余生命持续。R期间不可施放E，再按E可提前结束。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "持续{{entry.duration}}秒，普通攻击间隔变为原值的{{entry.attackIntervalMultiplier|percent}}，每组连射{{entry.shotCount}}发，每发造成{{owner.mechanics195.e.damage|percent}}攻击力的物理伤害。组内发射间隔取{{entry.shotInterval}}秒和当前攻击间隔除以{{entry.shotIntervalDivisor}}的较小值。施放时，普通攻击射程内的魂灵之影各回复其最大生命值的{{entry.summonHealRatio|percent}}，剩余持续时间重置为{{owner.skills.0.duration}}秒，攻击力和攻击速度提高至原值的{{entry.summonEmpowerMultiplier|percent}}，持续至该魂灵之影消失，不可叠加。再次施放可提前结束连射。技能结束或开启R时取消尚未发射的子弹，R期间无法施放。消耗{{owner.mechanics195.e.mana}}点法力值，冷却时间{{owner.mechanics195.e.cd}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -173,7 +173,7 @@
       "label": "R",
       "name": "Skill_3_Begin",
       "kind": "ewr195",
-      "desc": "初始无备弹，至少1发才能开启。普通兵线和普通野怪击杀储存1/4发；干员、红蓝增益野怪和大型首领储存1发，最多6发。开启后最多发射开启时的整数弹数，持续最多{{modules.timing.duration}}秒；每次真实发射才消耗1发，伤害180/200/220%攻击力，命中点半径{{modules.targeting.radius}}内完整范围伤害；移动速度乘0.8，攻击间隔乘1.5，立即结束E。R期间击杀不补弹。再次按R可提前结束，未用余额及分数保留，阵亡也保留备弹。R结束起计算冷却：开启时整数弹数×8秒，再乘100/95/90%和急速系数；法力{{modules.cost.manaCost}}。",
+      "desc": "初始无备弹。击杀普通小兵或普通野怪储存{{entry.minorKillQuarters|half|half}}发，击杀敌方干员、红蓝增益野怪或大型首领储存{{entry.majorKillQuarters|half|half}}发，最多储存{{entry.ammoCap}}发。有整发备弹时可开启，立即结束E，最多持续{{entry.duration}}秒。移动速度变为原值的{{entry.speedMultiplier|percent}}，攻击间隔变为原值的{{entry.attackIntervalMultiplier|percent}}。普通攻击发射时逐发消耗备弹，对主目标和命中点半径{{entry.radius}}内可见且未被墙体遮挡的其他敌人造成{{owner.mechanics195.r.damage|percent}}攻击力的物理伤害。期间击杀不补充备弹，最后一发及其引发的余震在技能结束后击杀敌人也不补充备弹。备弹用尽时结束，也可再次施放提前结束。未用备弹及不足整发的部分在结束或阵亡时保留。消耗{{owner.mechanics195.r.mana}}点法力值，结束后按开启时的整发备弹数计算冷却时间，每发{{owner.mechanics195.r.secondsPerRound}}秒，再乘以{{entry.cooldownMultipliers|percent}}并计入技能急速。",
       "aggro170": "basicBuff",
       "modules": {
         "cost": {
@@ -238,7 +238,7 @@
       "talentId": "wisdelTalentSouvenir",
       "id": "souvenir",
       "name": "好礼",
-      "desc": "非建筑主目标普攻造成 115% 攻击力物理伤害；0.2 秒后在命中点半径 {{modules.targeting.radius}} 内造成 50% 攻击力物理余震。余震有效命中后有 15% 概率引爆，造成 150% 攻击力范围物理伤害并眩晕 {{modules.control.stunDuration}} 秒。 每次余震本身还造成半径{{modules.targeting.radius}}、50%攻击力的物理伤害。",
+      "desc": "普通攻击对非建筑主目标的伤害提高至原值的{{entry.primaryMultiplier|percent}}。有效命中后{{entry.aftershockDelay}}秒，在命中点产生余震，对半径{{entry.radius}}内的敌人造成{{entry.aftershockAdRatio|percent}}攻击力的物理伤害。若余震有效命中，有{{entry.detonateChance|percent}}概率在同一范围引爆，造成{{entry.detonateAdRatio|percent}}攻击力的物理伤害，并使命中的敌人眩晕{{entry.stun}}秒。每组普通攻击最多触发一次余震。",
       "on": true,
       "innate": true,
       "modules": {
@@ -264,7 +264,7 @@
       "talentId": "wisdelTalentRevenant",
       "id": "revenant",
       "name": "死魂灵的余息",
-      "desc": "每4组实际发射的普攻后，第5组伤害提高至150%，在{{entry.radius}}范围造成完整范围伤害并减速{{modules.control.slowRatio|percent}}持续1秒；E三连只记1组，强化覆盖三弹；R范围仍为{{owner.skills.2.radius}}，不重复叠加。5秒没有普攻则计数归零。好礼仍保留主目标15%增伤和原余震，每组三连只触发一次余震。",
+      "desc": "本体每发射{{entry.attackCount}}组普通攻击，最后一组的伤害提高至原值的{{entry.damageMultiplier|percent}}，对命中点半径{{entry.radius}}内可见且未被墙体遮挡的其他敌人造成全额范围伤害，并使其减速{{entry.slow|percent}}，持续{{entry.slowDuration}}秒。{{entry.resetDelay}}秒未发射普通攻击或阵亡时清空计数。E的整组连射只计一次，强化覆盖整组。R期间仍使用半径{{owner.skills.2.radius}}单位的爆炸范围，不重复结算范围伤害。强化攻击仍可触发好礼。",
       "on": true,
       "innate": true,
       "modules": {
@@ -296,8 +296,10 @@
   ],
   "summary": [
     {
-      "skillId": "wisdelTalentSouvenir",
-      "suffix": "\n每4组实际发射的普攻后，第5组伤害提高至150%，在4.5范围造成完整范围伤害并减速30%持续1秒；E三连只记1组，强化覆盖三弹；R范围仍为8，不重复叠加。5秒没有普攻则计数归零。好礼仍保留主目标15%增伤和原余震，每组三连只触发一次余震。"
+      "skillId": "wisdelTalentSouvenir"
+    },
+    {
+      "skillId": "wisdelTalentRevenant"
     },
     {
       "skillId": "wisdelRevenant"

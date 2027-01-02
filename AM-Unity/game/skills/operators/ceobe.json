@@ -46,7 +46,7 @@
       "label": "Q",
       "name": "很冰的斧",
       "kind": "line",
-      "desc": "向指定方向投出冰斧，距离{{entry.range}}、宽{{modules.targeting.width}}、速度{{modules.targeting.speed}}；命中首个非建筑敌人造成{{modules.damage.baseDamage}} + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.5秒。命中干员后在命中点留下6秒冰斧，0.25秒后刻俄柏走到{{owner.mechanics149w.q.pickupRadius}}范围内拾取，立即刷新Q；敌方无法拾取。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。",
+      "desc": "向指定方向投出宽{{owner.mechanics149w.q.width}}、射程{{owner.mechanics149w.q.range}}的冰斧，飞行速度为每秒{{owner.mechanics149w.q.speed}}单位，两侧各有{{owner.mechanics149w.q.hitPadding}}单位命中容差。对首个命中的非建筑敌人造成{{owner.mechanics149w.q.base}}{{owner.mechanics149w.q.ad|percent|nonzero:（+:攻击力）}}（+{{owner.mechanics149w.q.ap|percent}}源石技艺强度）源石技艺伤害，并使其减速{{owner.mechanics149w.q.slow|percent}}，持续{{owner.mechanics149w.q.slowDuration}}秒。命中敌方干员后在命中位置留下冰斧，持续{{owner.mechanics149w.q.axeDuration}}秒。经过{{owner.mechanics149w.q.pickupDelay}}秒后，自身进入冰斧半径{{owner.mechanics149w.q.pickupRadius}}内即可拾取并立即刷新Q，敌人无法拾取。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149w.q.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "targeting": {
@@ -124,7 +124,7 @@
       "label": "E",
       "name": "很热的刀",
       "kind": "buff",
-      "desc": "进入8秒投刀状态，施放时按当前攻速倍率装填弹药：floor(10×当前攻速/基础攻速)，至少10发、最多20发；+50%攻速15发，+100%攻速20发。弹匣上限施放时锁定，期间攻速变化仅影响射速，不补弹。移速提高15%，本人直接伤害提高15%；基础攻击间隔0.20秒，受攻速影响但不低于0.12秒。实际发射才耗弹，空挥不消耗。持续结束或弹药耗尽后开始冷却{{modules.timing.cooldowns}}秒；炎国字汇仅返还一次、最多6发，剩余弹药不超过本次弹匣上限、时间不延长。法力{{modules.cost.manaCost}}。每发飞刀造成100%攻击力+35%源石技艺强度的源石技艺伤害，再乘15%直接伤害增益。",
+      "desc": "进入投刀状态，最多持续{{owner.mechanics149w.e.duration}}秒。施放时{{owner.mechanics149w.e.ammoByCastAttackSpeed194|if:按攻击速度装填:固定装填基础弹量}}，基础弹量为{{owner.mechanics149w.e.ammo}}发。随攻击速度变化的装填量为{{owner.mechanics149w.e.ammoPerRatio}}×当前攻击速度÷基础攻击速度，向下取整，最低为基础弹量，最高为{{owner.mechanics149w.e.ammoCap194}}发。弹匣上限在施放时确定，此后攻击速度变化仅影响射速。基础攻击间隔为{{owner.mechanics149w.e.interval}}秒，最短{{owner.mechanics149w.e.minimumInterval}}秒。\n移动速度提高{{owner.mechanics149w.e.moveBonus|percent}}，自身直接伤害提高{{owner.mechanics149w.e.damageBonus|percent}}。每发飞刀造成相当于自身攻击力（+{{owner.mechanics149w.basic.ap|percent}}源石技艺强度）源石技艺伤害，享受该伤害加成。实际发射才消耗弹药。\n剩余弹药首次降至本次弹匣上限的{{global.yanAmmoRatio|percent}}或以下时，若持有炎国字汇，补充弹匣上限的{{global.yanAmmoRatio|percent}}（向上取整，最多{{owner.mechanics149w.e.ammoByCastAttackSpeed194|pick:owner.mechanics149w.e.ammoCap194:owner.mechanics149w.e.ammo|times:global.yanAmmoRatio|ceil}}发），不延长持续时间。消耗{{entry.mana}}点法力值。再次施放、弹药耗尽或持续时间结束后进入冷却，冷却时间{{owner.mechanics149w.e.cd}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -180,7 +180,7 @@
       "label": "R",
       "name": "很重的枪",
       "kind": "line",
-      "desc": "前摇{{modules.timing.windup}}秒后向指定方向投出全图长枪，速度{{modules.targeting.speed}}、宽{{modules.targeting.width}}，穿过小兵、野怪、建筑和墙体，仅命中首位敌方干员。造成{{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}}攻击力 + {{modules.damage.abilityPowerRatio|percent}}源石技艺强度的物理伤害，再附加命中前已损生命16%的真实伤害；两段合计只触发一次剥壳。施法前摇内死亡或被眩晕会打断，冷却与法力仍消耗。冷却{{modules.timing.cooldowns}}秒；法力{{modules.cost.manaCost}}。 实际飞行长度取{{entry.range}}与地图对角线加{{owner.mechanics149w.r.mapPadding}}中的较大值。",
+      "desc": "前摇{{owner.mechanics149w.r.windup}}秒后向指定方向投出宽{{owner.mechanics149w.r.width}}的长枪，飞行速度为每秒{{owner.mechanics149w.r.speed}}单位，两侧各有{{owner.mechanics149w.r.hitPadding}}单位命中容差。射程取{{owner.mechanics149w.r.range}}单位与地图对角线长度加{{owner.mechanics149w.r.mapPadding}}单位中的较大值。长枪穿过小兵、野怪、建筑和墙体，只命中首名敌方干员，造成{{owner.mechanics149w.r.base}}（+{{owner.mechanics149w.r.ad|percent}}攻击力，+{{owner.mechanics149w.r.ap|percent}}源石技艺强度）物理伤害。若目标仍存活，追加相当于其命中前已损失生命值{{owner.mechanics149w.r.missingHp|percent}}的真实伤害。前摇期间阵亡或眩晕会打断施放，不返还消耗或冷却时间。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149w.r.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "timing": {
@@ -251,7 +251,7 @@
       "name": "剥壳",
       "innate": true,
       "on": true,
-      "desc": "1级自动生效。本人普攻或技能实际命中非建筑敌人时，额外造成目标当前防御力{{owner.mechanics149w.passive.step|percent}}的源石技艺伤害；5秒内连续命中同一目标，每次增加5个百分点，首击5%、第10击及以后50%。改打其他目标或5秒未命中后从5%重新开始；额外伤害本身、装备伤害、空挥不叠层。R的物理与真实两段合计只触发一次。 常态普攻造成100%攻击力+35%源石技艺强度的源石技艺伤害。",
+      "desc": "普通攻击造成相当于自身攻击力（+{{owner.mechanics149w.basic.ap|percent}}源石技艺强度）源石技艺伤害。普通攻击或技能有效命中非建筑敌人时，附加目标当前护甲{{owner.mechanics149w.passive.step|percent}}的源石技艺伤害。每次间隔不超过{{owner.mechanics149w.passive.reset}}秒且命中同一目标时，该伤害逐次叠加，上限为目标当前护甲的{{owner.mechanics149w.passive.max|percent}}。更换目标或超过间隔后重新积累。剥壳本身、装备附加伤害和未命中的攻击不叠加，R只触发一次。",
       "modules": {
         "references": [
           "mechanics149w.passive"

@@ -43,9 +43,9 @@
                 v.nearlSun167 &&
                 v.team === u.team &&
                 v.expires167 > this.t &&
-                D(v, u) <= (this.c.heroes.nearl2?.mechanics167?.e?.radius || 9.2)
+                D(v, u) <= (this.c.heroes.nearl2?.mechanics167?.e?.radius ?? 9.2)
         )
-            ? 0.1
+            ? (this.c.heroes.nearl2?.mechanics167?.e?.reduction ?? 0.1)
             : 0;
     };
     function plan(m, p) {

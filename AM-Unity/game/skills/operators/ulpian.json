@@ -35,7 +35,7 @@
       "label": "Q",
       "name": "Skill_1_Begin",
       "kind": "proj",
-      "desc": "向前方 {{entry.range}} 距离的直线造成 {{entry.lineBase}} + {{entry.lineAdRatio|percent}} 当前攻击力的物理伤害（仅攻击力项随技能等级成长）。命中线附近的可见敌人受到 {{entry.markDuration}} 秒标记，普通伤害提高 25%；每个标记使 R 剩余冷却减少 {{entry.anchorRefund}} 秒。",
+      "desc": "向指定位置抛锚，最远{{entry.range}}单位，对沿途宽{{entry.width|plus:global.linePadding|plus:global.linePadding}}的区域内的敌人造成{{entry.lineBase}}（+{{entry.lineAdRatio|scaledPercent}}攻击力）物理伤害。标记射程内距离路径不足{{entry.markDistance}}单位的可见敌人，持续{{entry.markDuration}}秒，使其受到的非固定伤害提高{{entry.damageTakenMultiplier|minusOne|percent}}。每标记一名敌人，R的剩余冷却时间减少{{entry.anchorRefund}}秒。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "direction",
       "modules": {
         "timing": {
@@ -87,7 +87,7 @@
       "label": "E",
       "name": "Skill_2_Begin",
       "kind": "buff",
-      "desc": "持续{{modules.timing.duration}}秒，强化接下来3次普通攻击至140%攻击力；每次有效命中非建筑主目标回复10%最大生命。E被动：命中结算前自身生命低于50%时，该次强化普攻的恢复量额外提高20%（回复12%最大生命），不增加其他治疗。强化倍率和回复比例各级相同。冷却18秒，法力{{modules.cost.manaCost}}。",
+      "desc": "在{{entry.duration}}秒内强化接下来{{entry.attackCount}}次普通攻击，每次造成{{entry.attackDamageRatio|percent}}攻击力的物理伤害。每次有效命中非建筑主目标时，回复自身最大生命值的{{entry.healMaxHealthRatio|percent}}。若命中前自身生命值低于最大生命值的{{entry.lowHealthRatio|percent}}，本次回复量提高至自身最大生命值的{{entry.healMaxHealthRatio|times:entry.lowHealthHealMultiplier|percent}}，不影响其他治疗。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -137,7 +137,7 @@
       "label": "R",
       "name": "Skill_3_Begin",
       "kind": "anchor",
-      "desc": "向前方最多 {{entry.range}} 距离抛锚，造成 90 + {{modules.damage.attackDamageRatio|percent}} 当前攻击力的物理伤害（仅攻击力项随等级成长）。3 秒内再次按 R 瞬移到锚点，对半径 {{entry.returnRadius}} 内敌人造成 260% 当前攻击力物理伤害；二段不额外耗蓝，随后进入冷却。冷却 32 秒，法力 {{modules.cost.manaCost}}。",
+      "desc": "向指定位置抛锚，最远{{entry.range}}单位，对沿途宽{{entry.width|plus:global.linePadding|plus:global.linePadding}}的区域内的敌人造成{{entry.base}}（+{{entry.ad|scaledPercent}}攻击力）物理伤害。{{entry.returnWindow}}秒内可免费再次施放，瞬移至锚点，对半径{{entry.returnRadius}}内的敌人造成{{entry.returnAdRatio|percent}}攻击力的物理伤害。首次施放消耗{{entry.mana}}点法力值，再次施放或窗口结束后进入冷却，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "direction",
       "modules": {
         "timing": {
@@ -184,7 +184,7 @@
       "talentId": "ulpianTalentAbyssal",
       "id": "abyssal",
       "name": "本性的坚守",
-      "desc": "基础天赋 · 1 级自动生效。受到实际生命伤害后，恢复 {{entry.healMaxHealthRatio|percent}} 最大生命值；受击前生命低于 {{entry.healthThreshold|percent}} 时回复提高至 {{entry.lowHealthMultiplier}} 倍。每 {{entry.internalCooldown}} 秒最多触发一次，不能抵消致命伤害。",
+      "desc": "受到伤害并实际损失生命值后，回复自身最大生命值的{{entry.healMaxHealthRatio|percent}}。若受击前生命值低于最大生命值的{{entry.healthThreshold|percent}}，回复量提高至原值的{{entry.lowHealthMultiplier}}倍。基础回复量四舍五入，最低{{entry.minHeal}}点。触发间隔{{entry.internalCooldown}}秒，无法抵消致命伤害。",
       "on": true,
       "innate": true,
       "modules": {
@@ -205,7 +205,7 @@
       "talentId": "ulpianTalentLineage",
       "id": "lineage",
       "name": "血脉的哺养",
-      "desc": "基础属性已包含 +13 攻击力、+{{owner.base.haste}} 技能急速、+90 生命值；1 级自动生效，基础急速只计一次。",
+      "desc": "天赋加成已计入基础属性。初始攻击力为{{owner.base.ad}}点，最大生命值为{{owner.base.hp}}点，技能急速为{{owner.base.haste}}点。",
       "on": true,
       "innate": true,
       "modules": {
@@ -215,6 +215,23 @@
           "base.hp"
         ]
       }
+    }
+  ],
+  "summary": [
+    {
+      "skillId": "ulpianTalentAbyssal"
+    },
+    {
+      "skillId": "ulpianTalentLineage"
+    },
+    {
+      "skillId": "ulpianAnchorThrow"
+    },
+    {
+      "skillId": "ulpianEmpoweredAttack"
+    },
+    {
+      "skillId": "ulpianAnchorReturn"
     }
   ]
 }

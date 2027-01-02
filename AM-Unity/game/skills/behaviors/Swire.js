@@ -108,7 +108,7 @@ function installSwire158(Match) {
                         if (
                             is(a) &&
                             a.team !== u.team &&
-                            (a.id === credited170?.id || (assist?.[a.id] !== undefined && this.t - assist[a.id] < 10))
+                            (a.id === credited170?.id || (assist?.[a.id] !== undefined && this.t - assist[a.id] < (spec(this).coins.assistWindow ?? 10)))
                         )
                             this.swireCoins158(
                                 a,

@@ -13,10 +13,6 @@ namespace AshLan
     {
         internal const float Reach=10f,Radius=1.7f,Window=5f;
         internal static readonly AimShape Guide=new AimShape{shape="line",range=Reach,radius=Radius,color="#ffd885"};
-        internal static string Description(bool solo,float standardShield) =>
-            "一段 · 全图选择可选中的敌方干员，无视视野，预警3秒后传送至其附近。等待时可移动、普攻及施法。受到有效攻击（含小兵、野怪、护盾吸收）、目标阵亡或不可选中、无合法落点均会取消。消耗100法力，落地或取消后冷却"+(solo?"110/95/80":"120/105/90")+"秒。"
-            +"\n天降震击 · 落地对半径6.5内敌人造成100/175/250（+65%攻击力）物理伤害，眩晕0.65/0.8/0.95秒。获得"+(standardShield>0?Mathf.RoundToInt(standardShield*100)+"%":solo?"28%":"25%")+"最大生命护盾，10秒内普攻附加目标最大生命3%的真实伤害（建筑除外）。收枪0.36秒，移动可转向，无法普攻或施放一技能与大招。"
-            +"\n二段 · 收枪后5秒内可免费施放一次骑枪突进。沿指定方向在0.28秒内突进最多10单位，遇墙或首名敌方干员停止，对拦截者造成70/115/160（+55%攻击力）物理伤害。一段冷却照常计算。";
         internal static bool Active(Unit me)=>me?.hero=="nearl2" && me.alive;
         internal static bool Brace(Unit me)=>Active(me) && me.nearlLock2513>0;
         internal static bool Moving(Unit me)=>Active(me) && me.nearlDash2513>0;

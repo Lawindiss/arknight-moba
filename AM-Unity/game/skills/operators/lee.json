@@ -33,7 +33,7 @@
       "label": "Q",
       "kind": "lee2090",
       "name": "驱凶辟邪",
-      "desc": "向前扇形掷出{{entry.anglesRadians|count}}枚黄符，每枚附着在首个命中的敌人身上，3秒后造成{{modules.damage.baseDamage}}＋80%额外攻击力的物理伤害，减速{{modules.control.slowRatio|percent}}持续1.5秒。普攻使目标已有的黄符伤害提高10%，最多50%。每8秒普攻可接近目标最多{{entry.dashDistance}}单位并贴符。自身最多同时贴{{entry.maxMarks}}枚，可叠在同一目标上。消耗50/55/60/65/70法力，冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "向前方{{entry.range}}单位内呈扇形掷出{{entry.anglesRadians|count}}枚黄符，每枚附着在最先命中的敌人身上。最多同时贴{{entry.maxMarks}}枚，可叠加在同一目标上。每枚黄符在{{entry.duration}}秒后引爆，造成{{entry.baseDamage}}（+{{entry.bonusAttackDamageRatio|percent}}额外攻击力）物理伤害，并使目标减速{{entry.slow|percent}}，持续{{entry.slowDuration}}秒。\n普通攻击使目标身上已有的每枚黄符伤害提高{{entry.damageRatioPerStack|percent}}，最多叠加{{entry.maxStacks}}层，合计最多提高{{entry.damageRatioPerStack|times:entry.maxStacks|percent}}。每{{entry.empowerInterval}}秒，普通攻击可附加黄符，并向目标靠近至多{{entry.dashDistance}}单位，接近至{{entry.stopDistance}}单位时停下。被定身时只附加黄符。\n消耗{{entry.manaRanks}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -114,7 +114,7 @@
       "label": "E",
       "kind": "lee2091",
       "name": "瞒天过海",
-      "desc": "消失{{entry.blinkDuration}}秒后在{{modules.targeting.castRange}}单位内的指定位置现身，击退半径{{modules.targeting.radius}}内的敌人{{entry.knockbackDistance}}单位，并立即引爆其身上的黄符。位移本身不造成伤害。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "消失{{entry.blinkDuration}}秒，期间免疫伤害。随后在{{entry.range}}单位内的指定位置现身，使半径{{entry.radius}}内的敌人眩晕{{entry.stunDuration}}秒并击退{{entry.knockbackDistance}}单位，立即引爆其身上的黄符。位移本身不造成伤害。\n消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -156,7 +156,7 @@
       "label": "R",
       "kind": "lee2092",
       "name": "贵客盈门",
-      "desc": "选择{{modules.targeting.castRange}}单位内生命低于{{entry.targetHealthThreshold|percent}}的另一名友方干员，吟唱{{entry.channelDuration}}秒后传送至其身边，展开半径{{modules.targeting.radius}}的法阵，持续{{modules.timing.duration}}秒。阵内普攻射程变为{{modules.targeting.attackRange}}，剑气对目标造成普通攻击伤害，并震退阵内敌人，间隔0.5秒。在阵内引爆黄符可为目标重新贴1枚符，间隔2秒。冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "选择{{entry.range}}单位内生命值低于其最大生命值的{{entry.targetHealthThreshold|percent}}的另一名友方干员，引导{{entry.channelDuration}}秒后传送至其身边，展开半径{{entry.radius}}的法阵，持续{{entry.duration}}秒。引导时无法移动或普通攻击，受到眩晕、击飞、压制、沉默或目标阵亡时中断。\n身处阵内时，普通攻击射程变为{{entry.attackRange}}，攻击时使阵内敌人眩晕{{entry.stunDuration}}秒并击退{{entry.knockbackDistance}}单位，触发间隔{{entry.knockbackInterval}}秒。在阵内引爆黄符时，可为目标重新贴符，触发间隔{{entry.retagInterval}}秒。首领免疫控制。\n消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "modules": {
         "timing": {
           "cooldowns": [
@@ -200,7 +200,7 @@
       "talentId": "leeTalentLee209",
       "id": "lee209",
       "name": "生财有道",
-      "desc": "脱战{{entry.outOfCombatDelay}}秒后每秒回复{{entry.healMaxHealthRatioPerSecond|percent}}最大生命。战中随等级提高10%至20%攻击力和15%至30%攻速。低于35%生命时提升20%移速并有15%概率闪避物理伤害，持续3秒，冷却20秒。",
+      "desc": "战斗中攻击力提高{{entry.attackDamageMultiplier|minusOne|percent}}～{{entry.attackDamageMultiplier|minusOne|plus:entry.attackDamageGrowth|percent}}，攻击速度提高{{entry.attackSpeedMultiplier|minusOne|percent}}～{{entry.attackSpeedMultiplier|minusOne|plus:entry.attackSpeedGrowth|percent}}，加成随等级提高。脱离战斗{{entry.outOfCombatDelay}}秒后，每秒回复{{entry.healMaxHealthRatioPerSecond|percent}}最大生命值。\n生命值低于最大生命值的{{entry.evadeHealthThreshold|percent}}时，移动速度提高{{entry.evadeSpeedMultiplier|minusOne|percent}}，且有{{entry.evadeChance|percent}}概率闪避敌方物理伤害，持续{{entry.evadeDuration}}秒，冷却时间{{entry.evadeCooldown}}秒。",
       "innate": true,
       "on": true,
       "modules": {

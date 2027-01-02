@@ -88,7 +88,7 @@
       "label": "Q",
       "name": "取势",
       "kind": "circle",
-      "desc": "指定{{entry.range}}距离内位置放置1枚黑棋，持续30秒，0.35秒成型。每次额外部署1枚黑棋，附加棋伤害为主棋30%，不占主棋上限、不耗库存。每枚爆炸半径{{owner.mechanics167.black.radius}}；主棋造成28/40/52/64/76＋20%源石技艺强度伤害。本人击杀敌方干员恢复2枚黑棋，最多7枚。放置间隔0.35秒、法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约{{owner.mechanics167.q.extraOffset}}中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持{{owner.mechanics167.black.link}}以内连线，不足空位时减少附加棋，绝不重叠。",
+      "desc": "在{{entry.range}}单位内消耗库存放置主黑棋，{{owner.mechanics167.black.arm}}秒后成型，自放置起持续{{owner.mechanics167.black.lifetime}}秒。黑棋不提供视野。主黑棋引爆时对半径{{owner.mechanics167.black.radius}}内的敌人造成{{owner.mechanics167.black.base}}（+{{owner.mechanics167.black.ap|percent}}源石技艺强度）源石技艺伤害。棋盘外额外放置{{owner.mechanics167.q.extra}}枚相连的黑棋，中心间距约{{owner.mechanics167.q.extraOffset}}单位，每枚造成主棋{{owner.mechanics167.black.extraDamage|percent}}的伤害。击杀敌方干员时补充{{owner.mechanics167.black.killReward}}枚黑棋，不超过库存上限。消耗{{entry.mana}}点法力值，放置间隔{{entry.cd}}秒。",
       "aggro170": "summon",
       "modules": {
         "timing": {
@@ -123,7 +123,7 @@
       "label": "E",
       "name": "连星",
       "kind": "circle",
-      "desc": "指定{{entry.range}}距离内位置放置1枚白棋，持续30秒，0.35秒成型；提供半径{{owner.mechanics167.white.vision}}普通团队视野（不反隐），周围{{entry.radius}}范围每枚施加8%减速、最多3层。敌人进入该棋子半径{{owner.mechanics167.white.contact}}时触发并使棋子消失，对该半径{{owner.mechanics167.white.radius}}内全部敌人造成40/55/70/85/100＋20%源石技艺强度伤害并眩晕0.8秒。放置间隔0.6秒、法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约{{owner.mechanics167.r.extraOffset}}中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持{{owner.mechanics167.black.link}}以内连线，不足空位时减少附加棋，绝不重叠。",
+      "desc": "在{{entry.range}}单位内消耗库存放置主白棋，立即提供半径{{owner.mechanics167.white.vision}}的团队视野，无法侦测隐身。白棋在{{owner.mechanics167.white.arm}}秒后成型，自放置起持续{{owner.mechanics167.white.lifetime}}秒。成型后对周围敌人施加减速，敌人进入{{owner.mechanics167.white.contact}}单位内时白棋消失，对半径{{owner.mechanics167.white.radius}}内的敌人造成{{owner.mechanics167.white.base}}（+{{owner.mechanics167.white.ap|percent}}源石技艺强度）源石技艺伤害，并使其眩晕{{owner.mechanics167.white.stun}}秒。消耗{{entry.mana}}点法力值，放置间隔{{entry.cd}}秒。",
       "aggro170": "summon",
       "modules": {
         "timing": {
@@ -153,7 +153,7 @@
       "label": "R",
       "name": "天下劫",
       "kind": "square",
-      "desc": "指定{{entry.range}}距离内位置施法1秒，生成边长{{entry.radius|double}}的方形棋盘，持续6/7/8秒。敌方进入棋盘后在其存在期间无法离开，位移、闪现和回城也受边界限制；友方自由通行。立即补充5黑2白（不超过库存上限）。棋盘内主动放黑棋改为额外3黑棋（各30%伤害，爆炸半径{{owner.mechanics167.black.radius}}），主动放白棋额外3白棋（完整伤害、各50%眩晕时长，触发与群体伤害半径{{owner.mechanics167.white.radius}}），均不耗库存、不占主棋上限。棋盘消失后已放棋子保留至到期。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。主棋和附加棋彼此保持约{{owner.mechanics167.r.extraOffset}}中心距（边缘约留1枚棋子宽）；遇墙、边界或已有棋子时就近寻找合法空位，黑棋附加棋保持{{owner.mechanics167.black.link}}以内连线，不足空位时减少附加棋，绝不重叠。",
+      "desc": "在{{owner.mechanics167.r.range}}单位内指定位置，施法{{owner.mechanics167.r.windup}}秒后生成边长{{owner.mechanics167.r.half|double}}单位的方形棋盘，持续{{owner.mechanics167.r.duration}}秒。施法会被眩晕、击飞或沉默打断。棋盘生成时补充{{owner.mechanics167.r.black}}枚黑棋和{{owner.mechanics167.r.white}}枚白棋，不超过库存上限。进入棋盘的敌方单位无法离开，位移、闪现与回城均受边界限制，友方和中立单位可自由通行。在棋盘内放置主棋时，改为额外放置{{owner.mechanics167.r.extra}}枚同色棋子，中心间距约{{owner.mechanics167.r.extraOffset}}单位。附加黑棋造成主棋{{owner.mechanics167.black.extraDamage|percent}}的伤害。附加白棋造成完整伤害，眩晕时长降至主棋的{{owner.mechanics167.white.extraControl|percent}}。棋盘消失后，已放置的棋子仍保留。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics167.r.cd}}秒。",
       "aggro170": "area",
       "modules": {
         "targeting": {
@@ -213,7 +213,7 @@
       "name": "国手",
       "innate": true,
       "on": true,
-      "desc": "可部署黑棋，黑棋不提供视野。主黑棋最多{{owner.mechanics167.black.max}}枚、主白棋最多{{owner.mechanics167.white.max}}枚；额外棋子不占上限、不消耗库存，随所属主棋子到期或被替换时清理。 棋子不可被攻击拆除，敌人可绕行或通过接触触发；望阵亡后已放棋子保留，仍可造成伤害。",
+      "desc": "普通攻击造成源石技艺伤害，按基础攻击力（每级被动强化增加{{global.passiveAttack}}点，+{{entry.basicPowerRatio|percent}}源石技艺强度）计算。场上最多保留{{owner.mechanics167.black.max}}枚主黑棋和{{owner.mechanics167.white.max}}枚主白棋，超过上限时替换最早的同色主棋。附加棋不占上限、不消耗库存，所属主棋到期或被替换时一并移除。落点被阻挡时就近寻找空位，空位不足时减少附加棋。棋子无法被攻击，望阵亡后仍保留并可触发。",
       "modules": {
         "special": {
           "skillPowerRatio": 0.55,
@@ -227,7 +227,7 @@
       "name": "连星",
       "innate": true,
       "on": true,
-      "desc": "黑棋相距{{owner.mechanics167.black.link}}以内且连线不穿墙时相连。连子至少{{owner.mechanics167.black.minGroupSize}}枚即激活；敌人触碰任一激活黑棋，整组同时引爆。每枚黑棋独立造成半径{{owner.mechanics167.black.radius}}的源石技艺伤害及20%减速0.8秒。",
+      "desc": "相距不超过{{owner.mechanics167.black.link}}单位且连线未被墙体阻挡的黑棋互相连接。连子达到{{owner.mechanics167.black.minGroupSize}}枚时整组激活。敌人进入组内任意已成型黑棋的{{owner.mechanics167.black.contact}}单位范围时，整组同时引爆。每枚黑棋独立对半径{{owner.mechanics167.black.radius}}内的敌人造成源石技艺伤害，并使其减速{{owner.mechanics167.black.slow|percent}}，持续{{owner.mechanics167.black.slowTime}}秒。",
       "modules": {
         "references": [
           "mechanics167.black.link",
@@ -242,7 +242,7 @@
       "name": "铸子",
       "innate": true,
       "on": true,
-      "desc": "每{{owner.mechanics167.black.period}}秒获得1黑棋，每{{owner.mechanics167.white.period}}秒获得1白棋；库存最多{{owner.mechanics167.black.stock}}黑{{owner.mechanics167.white.stock}}白，初始满库存，阵亡仍恢复。固定补充周期不受技能急速影响。",
+      "desc": "开局时黑棋和白棋的库存均已满。黑棋每{{owner.mechanics167.black.period}}秒补充一枚，最多储存{{owner.mechanics167.black.stock}}枚。白棋每{{owner.mechanics167.white.period}}秒补充一枚，最多储存{{owner.mechanics167.white.stock}}枚。补充间隔不受技能急速影响，阵亡期间仍会补充。",
       "modules": {
         "references": [
           "mechanics167.black",
@@ -256,7 +256,7 @@
       "name": "料敌机先",
       "innate": true,
       "on": true,
-      "desc": "连锁爆炸每枚连子无视{{owner.mechanics167.black.penetration}}点源石技艺抗性，最多{{owner.mechanics167.black.maxPenetration}}点，只影响本次黑棋爆炸。白棋周围{{owner.mechanics167.white.aura}}范围持续施加8%减速，最多3层（24%）。",
+      "desc": "黑棋连锁引爆时，每枚连子使本次爆炸无视目标{{owner.mechanics167.black.penetration}}点源石技艺抗性，最多无视{{owner.mechanics167.black.maxPenetration}}点。每枚已成型白棋使半径{{owner.mechanics167.white.aura}}内的敌人减速{{owner.mechanics167.white.slow|percent}}，持续{{owner.mechanics167.white.slowDuration}}秒，在范围内持续刷新，最多叠加{{owner.mechanics167.white.slowStacks}}层，合计减速{{owner.mechanics167.white.slow|times:owner.mechanics167.white.slowStacks|percent}}。",
       "modules": {
         "references": [
           "mechanics167.black.penetration",
@@ -267,9 +267,16 @@
   ],
   "summary": [
     {
-      "skillId": "wangTalentWangGuoshou167",
-      "prefix": "国手：",
-      "suffix": "\n连星：黑棋相距7以内且连线不穿墙时相连。连子至少2枚即激活；敌人触碰任一激活黑棋，整组同时引爆。每枚黑棋独立造成半径7.6的源石技艺伤害及20%减速0.8秒。\n铸子：每5秒获得1黑棋，每10秒获得1白棋；库存最多7黑3白，初始满库存，阵亡仍恢复。固定补充周期不受技能急速影响。\n料敌机先：连锁爆炸每枚连子无视2点源石技艺抗性，最多40点，只影响本次黑棋爆炸。白棋周围3.5范围持续施加8%减速，最多3层（24%）。"
+      "skillId": "wangTalentWangGuoshou167"
+    },
+    {
+      "skillId": "wangTalentWangLianxing167"
+    },
+    {
+      "skillId": "wangTalentWangZhuzi167"
+    },
+    {
+      "skillId": "wangTalentWangLiaodi167"
     },
     {
       "skillId": "wangBlackStone"

@@ -37,7 +37,8 @@
         "duration": 5,
         "speed": 0.15,
         "magicDamage": 0.1,
-        "penetrationMaxLevel": 18
+        "penetrationMaxLevel": 18,
+        "emberHp": 1
       }
     },
     "molten171": {
@@ -78,7 +79,7 @@
       "name": "烈焰魔剑",
       "kind": "surtrQ170",
       "aggro170": "direction",
-      "desc": "朝指定方向斩击前方{{entry.range}}范围、{{entry.angle}}°扇形敌人，造成{{modules.damage.baseDamage}}＋80%源石技艺强度伤害；每层目标熔火使技艺倍率增加20个百分点，满5层额外增加50个百分点（满层230%）。每命中1名敌人回复20/25/30/35/40＋5%技艺生命，该目标每层使此次治疗提高20%，满5层额外提高100%（满层3倍）。按每个目标分别结算，命中后消费其全部熔火；未命中不消费。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "对前方半径{{owner.mechanics170.q.range}}、夹角{{owner.mechanics170.q.angle}}°的扇形区域内的敌人造成{{owner.mechanics170.q.base}}（+{{owner.mechanics170.q.ap|percent}}源石技艺强度）源石技艺伤害。每命中一名敌人，回复{{owner.mechanics170.q.heal}}（+{{owner.mechanics170.q.healAP|percent}}源石技艺强度）点生命值，并消耗该目标的全部熔火。每层使伤害额外获得{{owner.molten171.q.apPerStack|percent}}源石技艺强度加成，治疗量提高{{owner.molten171.q.healPerStack|percent}}。满层时合计获得{{owner.molten171.q.apPerStack|times:owner.molten171.max|plus:owner.molten171.q.fullAP|plus:owner.mechanics170.q.ap|percent}}源石技艺强度加成，治疗量为原值的{{owner.molten171.q.healPerStack|times:owner.molten171.max|plus:owner.molten171.q.fullHeal|plusOne}}倍。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "modules": {
         "targeting": {
           "castRange": 9,
@@ -143,7 +144,7 @@
       "name": "熔核巨影",
       "kind": "surtrE171",
       "aggro170": "direction",
-      "desc": "原地向指定方向斩击前方长{{modules.targeting.castRange}}、宽{{modules.targeting.width}}的直线区域，造成70/100/130/160/190＋60%源石技艺强度伤害，并减速{{modules.control.slowRatio|percent}}持续1秒。第一段有效命中任意敌人后，3秒内可再次按E释放第二段（至少间隔0.25秒，不额外耗蓝），每段命中各叠加1层熔火。自身不位移，不再刷新Q或直接治疗。冷却从第一段起计算，为18/17.1/16.2/15.3/14.4秒，法力{{modules.cost.manaCost}}。",
+      "desc": "原地挥剑，对前方长{{owner.molten171.e.range}}、宽{{owner.molten171.e.width}}的直线区域内的敌人造成{{owner.molten171.e.base}}（+{{owner.molten171.e.ap|percent}}源石技艺强度）源石技艺伤害，并使其减速{{owner.molten171.e.slow|percent}}，持续{{owner.molten171.e.slowDuration}}秒。首段命中后{{owner.molten171.e.recast}}秒内可免费再次施放，最短间隔{{owner.molten171.e.minRecast}}秒。每段命中均叠加熔火。首段消耗{{entry.mana}}点法力值并开始冷却，冷却时间{{entry.cd|cooldowns}}秒。",
       "modules": {
         "targeting": {
           "castRange": 10,
@@ -230,7 +231,7 @@
       "name": "黄昏",
       "kind": "surtrR170",
       "aggro170": "basicBuff",
-      "desc": "进入黄昏10秒：最大生命+30%、源石技艺强度+20%、移速+20%、受治疗+50%，普攻射程提升至{{modules.targeting.attackRange}}，使用原版黄昏攻击动作。普攻额外造成10%自身源石技艺强度的源石技艺伤害，并减速{{modules.control.slowRatio|percent}}，持续0.7秒。期间每次击杀敌方干员刷新Q；全程没有击杀干员时，结束立刻进入余烬锁血5秒并最终阵亡。已在余烬时不重置计时。不可提前关闭；开启不直接恢复生命。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。黄昏期间对带有自身熔火标记的敌人造成的直接伤害每层提高8%，最多40%；不消耗标记，不放大物品附伤。",
+      "desc": "进入黄昏，持续{{owner.mechanics170.r.duration}}秒，无法提前结束。最大生命值提高{{owner.mechanics170.r.hp|percent}}，源石技艺强度提高{{owner.mechanics170.r.ap|percent}}，移动速度提高{{owner.mechanics170.r.speed|percent}}，受到的治疗提高{{owner.mechanics170.r.healing|percent}}，开启时不回复生命值。普通攻击射程变为{{owner.mechanics170.r.range}}单位，额外造成{{owner.mechanics170.r.attackAP|percent}}源石技艺强度的源石技艺伤害，并使非建筑目标减速{{owner.mechanics170.r.slow|percent}}，持续{{owner.mechanics170.r.slowDuration}}秒。自身施加的每层熔火使目标受到的本人直接源石技艺伤害提高{{owner.molten171.r.damagePerStack|percent}}，最多提高{{owner.molten171.r.damagePerStack|times:owner.molten171.max|percent}}，不影响装备附加伤害。期间每次击杀敌方干员刷新烈焰魔剑。若未击杀敌方干员，结束时立即进入余烬，已有余烬不会重置。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "modules": {
         "timing": {
           "duration": 10,
@@ -288,7 +289,7 @@
       "name": "余烬不熄",
       "on": true,
       "innate": true,
-      "desc": "普攻造成源石技艺伤害，初始获得{{owner.mechanics170.passive.penetration.0|percent}}技艺穿透，随等级线性成长，{{owner.mechanics170.passive.penetrationMaxLevel}}级达到{{owner.mechanics170.passive.penetration.1|percent}}。6级解锁当前这条命的余烬；此后每次复活重新装填。受到致命伤害时生命不低于1，锁血5秒，期间移速+15%、源石技艺伤害+10%，结束立刻阵亡。每条命只触发一次，击杀不延长锁血，凝滞与复活装备不能推迟余烬结束时的阵亡。",
+      "desc": "普通攻击造成源石技艺伤害。对非建筑目标获得{{owner.mechanics170.passive.penetration.0|percent}}源石技艺穿透，随等级线性提高，在{{owner.mechanics170.passive.penetrationMaxLevel}}级时达到{{owner.mechanics170.passive.penetration.1|percent}}。达到{{owner.mechanics170.passive.unlock}}级后，每次存活期间首次受到致命伤害时进入余烬（敌方泉水守卫造成的致命伤害除外），持续{{owner.mechanics170.passive.duration}}秒。进入余烬和期间再次受到致命伤害时，生命值设为{{owner.mechanics170.passive.emberHp}}点，最多为自身最大生命值。余烬期间移动速度提高{{owner.mechanics170.passive.speed|percent}}，造成的源石技艺伤害提高{{owner.mechanics170.passive.magicDamage|percent}}。余烬结束时立即阵亡，击杀、凝滞和复活装备均无法推迟。",
       "modules": {
         "references": [
           "mechanics170.passive"
@@ -301,7 +302,7 @@
       "name": "熔火",
       "on": true,
       "innate": true,
-      "desc": "熔火标记：E每段有效命中为各目标叠加1层；连续{{owner.molten171.basicHits}}次普攻有效命中同一目标叠加1层，切换命中目标重新计数。每位史尔特尔独立记录，最多5层，30秒未叠层消失。Q按目标层数增强并消费该目标全部标记；R期间对有标记目标的直接伤害每层提高8%。",
+      "desc": "熔核巨影每段有效命中、普通攻击连续命中同一非建筑目标达{{owner.molten171.basicHits}}次时，均为目标叠加熔火。切换普通攻击目标时重新计数。每名史尔特尔独立记录标记，最多{{owner.molten171.max}}层，{{owner.molten171.duration}}秒内未叠加则清空。烈焰魔剑按目标消耗熔火，黄昏可利用熔火提高伤害。",
       "modules": {
         "references": [
           "molten171"

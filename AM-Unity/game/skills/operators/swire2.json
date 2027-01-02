@@ -42,7 +42,8 @@
           "满 10 枚不储存额外自动产币进度；阵亡暂停自然产币，保留已有金币与未完成进度；复活不额外赠送 3 枚。",
           "R 开启后新获得的金币存入独立金币条，不延长本次 R。"
         ],
-        "minimumInterval": 1
+        "minimumInterval": 1,
+        "assistWindow": 10
       },
       "revive": {
         "baseTeamCost": 30,
@@ -71,7 +72,7 @@
       "label": "Q",
       "name": "仗义疏财",
       "kind": "target",
-      "desc": "消耗{{owner.mechanics158.q.coinCost}}枚金币，治疗{{entry.range}}范围内一名友方干员65/90/115/140/165 +40%源石技艺强度 +目标最大生命3%。可指向友方；直接释放优先自己，自己满血时选择范围内生命百分比最低的受伤队友。没有有效目标不扣费、不进入冷却。冷却{{modules.timing.cooldowns}}秒，不耗蓝。",
+      "desc": "消耗{{owner.mechanics158.q.coinCost}}枚金币，{{owner.mechanics158.q.castTime}}秒后为{{owner.mechanics158.q.range}}单位内指定的受伤友方干员回复{{owner.mechanics158.q.healBase}}（+{{owner.mechanics158.q.healAp|percent}}源石技艺强度，+目标最大生命值的{{owner.mechanics158.q.healTargetMaxHp|percent}}）点生命值。按位置施放时，优先选取距选点{{owner.mechanics158.q.allyPickRadius}}单位内最近的友方干员。明确选中其他队友时，若其生命值已满或超出施法距离，施放失败。未指定目标时优先治疗自身，自身生命值已满时，选择范围内生命值比例最低的受伤队友。无有效目标时不消耗金币，也不进入冷却。冷却时间{{owner.mechanics158.q.cd}}秒。",
       "aggro170": "allyTarget",
       "modules": {
         "targeting": {
@@ -137,7 +138,7 @@
       "label": "E",
       "name": "见面礼",
       "kind": "circle",
-      "desc": "在{{entry.range}}范围内放置香槟，0.6秒后布防，持续{{modules.timing.duration}}秒。无金币也可放{{owner.mechanics158.e.baseBottles}}瓶；自动消耗至多{{owner.mechanics158.e.maxCoinCost}}枚金币，每枚向四方向各增加1瓶，最多{{owner.mechanics158.e.maxBottlesPerCast}}瓶，瓶间距{{owner.mechanics158.e.axisSpacing}}。完整四瓶组遇墙或越界时不生成、不扣对应金币。敌人进入{{owner.mechanics158.e.triggerRadius}}范围引爆，对{{entry.radius}}半径造成70/100/130/160/190 +35%源石技艺强度源石技艺伤害，减速{{modules.control.slowRatio|percent}}持续1秒。同目标1秒内同次布阵后续爆炸按35%伤害，不自动连锁。最多{{owner.mechanics158.e.maxActiveGroups}}组；冷却{{modules.timing.cooldowns}}秒，不耗蓝。 爆炸半径 {{entry.radius}}（提高 15%），触发距离不变。",
+      "desc": "在{{owner.mechanics158.e.range}}单位内布置{{owner.mechanics158.e.baseBottles}}瓶香槟，自动消耗至多{{owner.mechanics158.e.maxCoinCost}}枚金币，每枚向外扩展{{owner.mechanics158.e.bottlesPerCoin}}瓶，间距{{owner.mechanics158.e.axisSpacing}}单位，每次最多{{owner.mechanics158.e.maxBottlesPerCast}}瓶。遇墙或越界时停止扩展，未布置的整组不扣费。自布置起持续{{owner.mechanics158.e.duration}}秒，{{owner.mechanics158.e.armTime}}秒后生效。敌人同时进入半径{{owner.mechanics158.e.triggerRadius}}的触发区和爆炸范围时引爆，对半径{{owner.mechanics158.e.blastRadius}}内的敌人造成{{owner.mechanics158.e.damageBase}}（+{{owner.mechanics158.e.damageAp|percent}}源石技艺强度）源石技艺伤害，并使其减速{{owner.mechanics158.e.slow|percent}}，持续{{owner.mechanics158.e.slowDuration}}秒。建筑、棋子和无赏金单位不会触发香槟，也不受爆炸伤害。同次布阵在{{owner.mechanics158.e.overlapWindow}}秒内对同一目标的后续爆炸伤害降至{{owner.mechanics158.e.overlapDamageMultiplier|percent}}，不自动连锁。最多保留{{owner.mechanics158.e.maxActiveGroups}}组布阵，超出时移除最早一组，阵亡时全部移除。冷却时间{{owner.mechanics158.e.cd}}秒。",
       "aggro170": "trap",
       "modules": {
         "targeting": {
@@ -259,7 +260,7 @@
       "label": "R",
       "name": "千金一掷",
       "kind": "line",
-      "desc": "至少{{owner.mechanics158.r.minimumCoins}}枚金币，消耗当前全部金币。0.2秒后开始向指定方向每0.2秒投出1枚，射程{{modules.targeting.castRange}}，每枚命中首个敌人造成35/50/65 +20%攻击力 +25%源石技艺强度源石技艺伤害，击退{{owner.mechanics158.r.knockback}}并眩晕{{modules.control.stunDuration}}秒。投币期间无敌、免控，不能移动、普攻或施放其他技能；1/10枚对应0.3/2.1秒。新获得金币不追加投掷；首领免疫控制，建筑不受伤害。冷却{{modules.timing.cooldowns}}秒，不耗蓝。 每枚金币击退 {{owner.mechanics158.r.knockback}}（提高 20%），眩晕仍为 0.2 秒。",
+      "desc": "至少持有{{owner.mechanics158.r.minimumCoins}}枚金币时可施放，{{owner.mechanics158.r.consumeAllCoinsOnCast|if:消耗当前全部金币:仅消耗施放所需的最低金币数}}。{{owner.mechanics158.r.windup}}秒后开始沿指定方向逐枚投掷，间隔{{owner.mechanics158.r.coinInterval}}秒，射程{{owner.mechanics158.r.range}}单位，宽度{{owner.mechanics158.r.projectileWidth}}单位。每枚对首个命中的敌人造成{{owner.mechanics158.r.perCoinBase}}（+{{owner.mechanics158.r.perCoinAd|percent}}攻击力，+{{owner.mechanics158.r.perCoinAp|percent}}源石技艺强度）源石技艺伤害，使其眩晕{{owner.mechanics158.r.stun}}秒，并将其击退最多{{owner.mechanics158.r.knockback}}单位，遇墙或地图边界停止。首领免疫控制，建筑不受伤害。施放开始至最后一枚投出后{{owner.mechanics158.r.recovery}}秒内无敌且免疫控制，无法移动、普通攻击或施放其他技能。期间获得的金币不追加投掷。冷却时间{{owner.mechanics158.r.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "targeting": {
@@ -338,7 +339,7 @@
       "name": "破财消灾",
       "innate": true,
       "on": true,
-      "desc": "1级生效。初始{{owner.mechanics158.coins.initial}}枚独立金币，上限{{owner.mechanics158.coins.max}}枚；存活时每{{owner.mechanics158.coins.interval}}秒获得1枚，每级被动强化缩短0.6秒。参与击杀干员、亲自补刀小兵或野怪获得1枚，同一击杀只计一次，无赏金召唤物不产币。阵亡保留金币并暂停自然产币。受到致命伤害时，若团队当前可用费用足够，消耗30费并恢复全部生命，每5分钟消耗增加10费，最高90费。每条命仅一次，正常复活重置；回城和重连不重置，不额外无敌或解除控制。",
+      "desc": "初始持有{{owner.mechanics158.coins.initial}}枚独立金币，最多{{owner.mechanics158.coins.max}}枚。存活时每{{owner.mechanics158.coins.interval}}秒获得金币，每级被动强化缩短{{owner.mechanics158.coins.intervalReductionPerPassiveRank}}秒，间隔最短{{owner.mechanics158.coins.minimumInterval}}秒。击杀敌方干员或在其阵亡前{{owner.mechanics158.coins.assistWindow}}秒内对其造成伤害，获得{{owner.mechanics158.coins.heroTakedownReward}}枚。亲自击杀小兵获得{{owner.mechanics158.coins.minionLastHitReward}}枚，击杀野怪获得{{owner.mechanics158.coins.monsterLastHitReward}}枚。同一击杀不重复结算，无赏金单位不产币。阵亡保留金币并暂停自然产币。受到致命伤害时（敌方泉水守卫造成的致命伤害除外），若团队费用足够，消耗{{owner.mechanics158.revive.baseTeamCost}}点费用，将生命值恢复至最大生命值的{{owner.mechanics158.revive.restoredMaxHpFraction|percent}}。对局每过{{owner.mechanics158.revive.increaseEverySeconds}}秒，消耗增加{{owner.mechanics158.revive.costIncrease}}点，最多{{owner.mechanics158.revive.maxTeamCost}}点。每条命最多触发{{owner.mechanics158.revive.chargesPerLife}}次，仅正常复活重置，不附带无敌，也不解除控制。",
       "modules": {
         "references": [
           "mechanics158.coins",

@@ -17,11 +17,27 @@
 | 旧目录等级 | `level` | 无 | 只读兼容记录，沿用原值。左乐为 18，开局实际等级由对局设置 |
 
 - 普通法力使用 `mana`。莱伊、赫拉格、重岳使用 `none`，法力及成长、回复固定为 0。血魔大君使用 `blood`，每秒回复取 `shared.bloodRegenRatio` 乘以血液上限，`mpRegen` 固定为 0。
+- 新增无蓝干员需核对装备加蓝后的最终上限、资源条显示、回蓝和施法扣费。`resourceKind` 负责标明资源语义，属性结算还需处理装备和状态。参考 `RayMagallanLee.js`、`QiubaiHellagurChongyueCrownslayer.js` 的无蓝处理，测试蓝量装备穿脱前后。
 - 通用普攻读 `base.range`。生成器自动投影到旧协议顶层 `range`。技能通过 `derive` 的 `{ "op": "base", "from": "range" }` 引用基础距离，例如提丰的近距离普攻。远距离和大招继续使用各自字段。
 - `baseBindings` 将基础属性投影到既有机制表。目标写完整的共享路径，来源填基础字段名，整张基础表填 `"*"`。凯尔希本体、Mon3tr 医疗形态读取基础射程，召唤物和熔毁形态保留独立距离。不要在绑定目标再维护一份默认值。
 - 多形态干员用 `formRanges` 列明各形态的普攻距离。阿米娅术师引用 `"base.range"`，近卫和医疗填独立数值。切换形态后分别测试。
 - 仅当模式确有区别时才写 `shared.modeOverrides.<模式>.base` 的差异字段。酒神、薇薇安娜、弑君者需要分别核对默认和 Unity 覆盖值。
 - 修改属性后运行 `node --test AM-Unity/tools/tests/operator-base.test.cjs`，核对一级、满级、装备或技能修正及恢复。不要把全局基础值和本局最终面板值混用。
+
+### 避免混淆的同名值
+
+| 要调整的效果 | 在仓库根目录运行 `node .agents/skills/ashlan-operator/scripts/lookup.cjs` 后接 | 必须单独验证 |
+| --- | --- | --- |
+| 近程普攻引用基础射程 | `base.range typhon` | `skills[0].nearRange` 跟随变化，远程和 R 各自独立 |
+| 自身医疗形态普攻 | `普攻射程 mon3tr` | `mechanics170.medicalRange` 与自动索敌一起变化，熔毁距离不变 |
+| 召唤部署距离 | `施法距离 kaltsit` | Q 的 `sharedBindings` 输出到 `mechanics201.pet.deployRange`，与宠物普攻 `shared.mechanics201.pet.range` 分开 |
+| 切换普攻距离 | `形态射程 amiya` | 引用 `base.range` 的形态跟随，独立数值不跟随 |
+| 逐级血蓝与资源 | `base duke234` 和 `血液回复 duke234` | `mp` 是上限，`mpPer` 是每级增加，`bloodRegenRatio` 是每秒回复比例 |
+| 同名覆盖 | `生命上限 viviana` | 对照 `base.hp` 与 `shared.modeOverrides.unity.base.hp`，分别检查对应模式 |
+| 模式下改变的技能 | `springRide eyja` 或 `'*' eyjaVolcano` | 联查原技能和模式数组的覆盖。用 `modeTarget` 定位生效路径，`scope` 核对模式，`effectiveSource` 提示最后实际采用的字段 |
+| 治疗和成长 | `治疗量`、`治疗曲线`、`基础治疗` | 区分干员等级、技能等级和专属资源档位。对照回复对象、生命值分母、取值时刻与实际结算 |
+
+新建干员时从一份同资源类型的完整 `base` 开始，每个值按设计填写。`level` 是兼容元数据，其余字段和上下限以当前分支 `baseLimits` 为准。不添加不存在的 `apPer`、`rangePer` 或独立的 `maxHp`。新增成长类型时同步扩展字段注册、等级结算、模式覆盖、面板与测试。
 
 ## 从定义到结算
 
@@ -73,6 +89,4 @@ node -e "const {modules}=require('./AM-Unity/game/skills/Catalog.cjs');for(const
 
 ## 文案
 
-模板的 `half`、`double`、`count` 分别显示一半、两倍与数组长度。`paddedRadius` 加上 `projectile.hitPadding`，`bonusRange` 加上干员基础射程，`rangeRanks` 按 `rangePerRank` 展开。`yards` 用于锏的码数换算，`round2` 只对显示值保留两位小数。
-
-模板可用 `{{modules.damage.baseDamage}}`、`{{entry.mana}}`、`{{owner.mechanics152.passive.max}}`。数组默认以斜线连接。`percent` 在末尾加百分号，`percentEach` 逐项加百分号，`previous` 表示减一，`multiple` 用于末段权重，`degrees` 把弧度转为角度。`range` 与 `arrow` 仅展示首末级。`cooldowns` 用于普通等比例逐级缩短 CD 的旧技能。`scaledPercent` 展开按 `ratioGrowth` 成长的百分比曲线，`reduction` 以 1 减去乘数显示减少的百分比。`summary` 中可以按 ID 关联技能和天赋，也可保留独立说明。改参后逐条核对手写倍率示例、上限、模式覆盖和 HUD。
+数值修改时，同时核对[干员文案 Skill](../../ashlan-operator-text/SKILL.md)和[模板与模式核对](../../ashlan-operator-text/references/templates.md)。所有可调数字绑定生效字段，摘要只引用稳定 ID。运行 `node .agents/skills/ashlan-operator-text/scripts/check.cjs` 交叉检查。

@@ -198,30 +198,77 @@ namespace AshLan
                 return "菜单 → 战术 → 升级被动    ·    R 第三级需 16 级";
             return "菜单 → 战术 → 升级被动";
         }
+        // Keep the mouse over the icon while reading a long skill or status.
+        string hoverDescription;
+        Vector2 hoverPointer;
+        int hoverFrame = -1;
+        float hoverOffset, hoverOverflow;
+
+        void ScrollDescription()
+        {
+            var input = Event.current;
+            if (input.type != EventType.ScrollWheel || hoverOverflow <= 0 ||
+                Time.frameCount - hoverFrame > 1 || (input.mousePosition-hoverPointer).sqrMagnitude > 400) return;
+            hoverOffset = Mathf.Clamp(hoverOffset + input.delta.y * 16, 0, hoverOverflow);
+            input.Use();
+        }
+
+        void DrawDescriptionBody(Rect area, float height, string text, GUIStyle style)
+        {
+            if (height <= area.height)
+            {
+                BattleLabel(area, text, style, Color.white);
+                return;
+            }
+            if (hoverDescription != text || Time.frameCount - hoverFrame > 1) hoverOffset = 0;
+            hoverDescription = text;
+            hoverFrame = Time.frameCount;
+            hoverPointer = Event.current.mousePosition;
+            hoverOverflow = height - area.height;
+            hoverOffset = Mathf.Clamp(hoverOffset, 0, hoverOverflow);
+            GUI.BeginGroup(area);
+            BattleLabel(new Rect(0, -hoverOffset, area.width, height), text, style, Color.white);
+            GUI.EndGroup();
+            float bar = Mathf.Max(6, area.height * area.height / height);
+            Glass(new Rect(area.xMax+4, area.y+(area.height-bar)*hoverOffset/hoverOverflow, 3, bar), DockMint, 1);
+        }
+
         void DrawSkillDescription(ContentEntry hero,int index,string summon,Rect bounds,float bottom)
         {
             string title,body;
-            if(summon!=null)
+            if (index == -1 && hero?.Descriptions?.Auxiliary is { Count: > 0 } auxiliary)
+            {
+                var row = auxiliary[0];
+                title = (string)row["name"];
+                body = hero.Descriptions.AuxiliaryBody(row, OperatorRulesP0, UsesUnityText);
+            }
+            else if(summon!=null)
             {
                 title="召唤师技能";
                 body=Battlefield.SummonerHelp(summon);
             }
             else
             {
-                if(index>=(hero?.skillDescriptions?.Length??0))return;
+                if(index<0 || index>=(hero?.skillDescriptions?.Length??0))return;
                 title=ProfileSkillName(index<(hero.skills?.Length??0)?hero.skills[index]:null,index);
                 body=SkillDescription123(hero,index);
             }
             if(string.IsNullOrEmpty(body))return;
             float width=Mathf.Min(410,bounds.width-16);
             dockTip.text=body;
+            // Let long multistage descriptions use the available width before
+            // they grow into the front edge of the skill bar on small windows.
+            if (skillBody.CalcHeight(dockTip, width-24) > bottom-bounds.y-46)
+                width = Mathf.Min(640, bounds.width-16);
             float height=Mathf.Ceil(skillBody.CalcHeight(dockTip,width-24));
-            var panel=new Rect(bounds.center.x-width/2,Mathf.Max(bounds.y+4,bottom-height-42),width,height+42);
+            float visible = Mathf.Clamp(bottom-bounds.y-46, 1, height);
+            if (visible < height) title += "   ·   滚轮查看";
+            var panel=new Rect(bounds.center.x-width/2,Mathf.Max(bounds.y+4,bottom-visible-42),width,visible+42);
             Glass(panel,DockInk,6);
             Glass(panel,DockMint,6,1);
             BattleLabel(new Rect(panel.x+12,panel.y+5,width-24,19),title,dockName,DockMint);
             Glass(new Rect(panel.x+12,panel.y+26,width-24,1),DockLine,0);
-            BattleLabel(new Rect(panel.x+12,panel.y+31,width-24,height),body,skillBody,Color.white);
+            DrawDescriptionBody(new Rect(panel.x+12,panel.y+31,width-24,visible),height,body,skillBody);
         }
 
         string DrawDockSkill(Rect tile,int index,Unit me,ContentEntry hero,bool learn,ref (int slot,string summon) inspected)
@@ -447,6 +494,7 @@ namespace AshLan
         void DrawBattleDock(Rect dock,Unit me,ContentEntry hero)
         {
             PrepareDock();
+            ScrollDescription();
             float x=dock.x,y=dock.yMax-DockHeight;
             Glass(new Rect(x,dock.y+2,dock.width,dock.height),Opacity(Ink,.44f),3);
             Glass(dock,DockTint,3);
@@ -506,7 +554,7 @@ namespace AshLan
             DrawUtilityIcon(new Vector2(menu.center.x,menu.y+13),Mark.Gear,menuHover?Gilt:Ivory);
             BattleLabel(new Rect(menu.x,menu.y+24,menu.width,17),"设置",dockValue,menuHover?Gilt:Body);
             DrawBattleHints(dock,me,hero,recallButton,hint,BuffBounds(dock,me,AmmoHidden));
-            if(inspected.slot>=0 && !dockMenu && !store && !score && !tactics && !MonitorOpen)
+            if((inspected.slot>=0 || (drone && hint=="医疗探机")) && !dockMenu && !store && !score && !tactics && !MonitorOpen)
                 DrawSkillDescription(hero,inspected.slot,inspected.summon,new Rect(x,0,dock.width,dock.y),dock.y-65);
         }
 

@@ -35,7 +35,7 @@
       "label": "Q",
       "name": "Skill_Begin",
       "kind": "hsq",
-      "desc": "获得18%最大生命护盾，并使普攻造成{{modules.damage.attackDamageRatio|percent}}攻击力物理伤害，均持续{{modules.timing.duration}}秒。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "获得相当于自身{{entry.shieldHpRatio|percent}}最大生命值的护盾，普通攻击造成相当于{{entry.attackDamageRatio|percent}}攻击力的物理伤害，效果持续{{entry.duration}}秒。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -75,7 +75,7 @@
       "label": "E",
       "name": "Skill_Begin",
       "kind": "hse",
-      "desc": "获得30%非真实伤害减免，持续{{modules.timing.duration}}秒。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "受到的非真实伤害降低{{entry.damageReduction|percent}}，持续{{entry.duration}}秒。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "self",
       "modules": {
         "timing": {
@@ -112,7 +112,7 @@
       "label": "R",
       "name": "Skill",
       "kind": "hsr",
-      "desc": "立即对前方半径{{entry.range}}、{{entry.angle}}°扇形造成195/237.9/280.8%攻击力物理伤害，随后7秒每{{modules.timing.interval}}秒对自身半径{{entry.range}}造成40%当前攻击力物理伤害；区域跟随自身移动。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "立即对前方半径{{entry.range}}、夹角{{entry.angle}}°的扇形区域内的敌人造成相当于{{entry.coneAdRatio|scaledPercent}}攻击力的物理伤害。随后{{entry.duration}}秒内，每{{entry.interval}}秒对自身半径{{entry.range}}内的敌人造成相当于{{entry.pulseAdRatio|percent}}当前攻击力的物理伤害，伤害区域随自身移动。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -153,7 +153,7 @@
       "talentId": "hsgumaTalentHsArmor",
       "id": "hs_armor",
       "name": "战术装甲",
-      "desc": "获得 {{entry.damageReduction|percent}} 伤害抵挡",
+      "desc": "受到的非真实伤害降低{{entry.damageReduction|percent}}。",
       "on": true,
       "innate": true,
       "modules": {
@@ -166,7 +166,7 @@
       "talentId": "hsgumaTalentHsTactic",
       "id": "hs_tactic",
       "name": "特种作战策略",
-      "desc": "在场时友方战士/重装防御力 +{{entry.armorBonus|percent}}",
+      "desc": "星熊存活时，友方干员{{entry.allyIds|names}}的护甲提高{{entry.armorBonus|percent}}。",
       "on": true,
       "innate": true,
       "modules": {
@@ -191,8 +191,10 @@
   ],
   "summary": [
     {
-      "skillId": "hsgumaTalentHsArmor",
-      "suffix": "\n在场时友方战士/重装防御力 +6%"
+      "skillId": "hsgumaTalentHsArmor"
+    },
+    {
+      "skillId": "hsgumaTalentHsTactic"
     },
     {
       "skillId": "hsgumaShield"

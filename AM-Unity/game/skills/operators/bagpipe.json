@@ -44,7 +44,7 @@
       "label": "Q",
       "name": "精密填弹",
       "kind": "buff",
-      "desc": "获得30%移速，持续{{modules.timing.duration}}秒，期间可以移动，但不能普攻、施放技能或携带技能。完成后获得2发弹药，上限6发；死亡或眩晕打断填弹，已消耗法力和冷却不返还。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "填弹{{owner.mechanics149y.q.duration}}秒，期间移动速度提高{{owner.mechanics149y.q.move|percent}}，可以移动，无法普通攻击、施放其他技能或使用携带技能。完成后补充{{owner.mechanics149y.q.ammo}}发军事弹药，最多储存{{owner.mechanics149y.ammo.max}}发。阵亡、眩晕或击飞会打断填弹，不返还消耗或冷却时间。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149y.q.cd}}秒。",
       "aggro170": "self",
       "modules": {
         "timing": {
@@ -93,7 +93,7 @@
       "label": "E",
       "name": "高效冲击",
       "kind": "line",
-      "desc": "朝指定方向突刺{{entry.range}}距离，对经过的敌人造成3段物理伤害，合计60/85/110/135/160 +{{modules.damage.attackDamageRatio|percent}}攻击力，并减速{{modules.control.slowRatio|percent}}，持续0.5秒。最多储存3次，每16/15/14/13/12秒恢复1次；两次施放至少间隔0.6秒。施放时有{{owner.mechanics149y.e.cost}}发弹药则消耗{{owner.mechanics149y.e.cost}}发，结束时对经过范围内敌人眩晕{{modules.control.stunDuration}}秒，实际命中后自身回复25/35/45/55/65 +20%攻击力生命，每次施放只回一次。无法穿墙，法力{{modules.cost.manaCost}}。 军事弹药不足{{owner.mechanics149y.e.cost}}发仍可释放基础突刺，不获得耗弹强化效果。",
+      "desc": "向指定方向突进{{owner.mechanics149y.e.range}}单位，耗时{{owner.mechanics149y.e.duration}}秒，遇墙停止。沿宽{{owner.mechanics149y.e.width}}的路径攻击非建筑敌人，{{owner.mechanics149y.e.hits}}段全部命中共造成{{owner.mechanics149y.e.base}}（+{{owner.mechanics149y.e.ad|percent}}攻击力）物理伤害，并使其减速{{owner.mechanics149y.e.slow|percent}}，持续{{owner.mechanics149y.e.slowDuration}}秒。路径两侧各有{{owner.mechanics149y.e.hitPadding}}单位命中容差。\n弹药充足时自动消耗{{owner.mechanics149y.e.cost}}发军事弹药，突进结束时使有效命中的非首领敌人眩晕{{owner.mechanics149y.e.stun}}秒。强化突进有效命中后，回复自身{{owner.mechanics149y.e.heal}}（+{{owner.mechanics149y.e.healAd|percent}}攻击力）点生命值，每次施放只回复一次。弹药不足仍可突进。阵亡、眩晕或击飞会打断突进。每次消耗{{entry.mana}}点法力值。最多储存{{owner.mechanics149y.e.charges}}次充能，每{{owner.mechanics149y.e.cd}}秒恢复一次，连续施放至少间隔{{owner.mechanics149y.e.recast}}秒。",
       "aggro170": "direction",
       "modules": {
         "timing": {
@@ -181,7 +181,7 @@
       "label": "R",
       "name": "闭膛连发",
       "kind": "line",
-      "desc": "前摇{{modules.timing.windup}}秒，向指定方向推进{{entry.range}}距离，沿途4段伤害合计100/160/220 +{{modules.damage.attackDamageRatio|percent}}攻击力，并持续推动非首领敌人；结束对途经敌人再造成80/140/200 +60%攻击力伤害及50%减速1秒。施放时有{{owner.mechanics149y.r.cost}}发弹药则消耗{{owner.mechanics149y.r.cost}}发，末端{{modules.targeting.radius}}半径额外造成120/200/280 +90%攻击力物理伤害、眩晕{{modules.control.stunDuration}}秒，随后6秒获得30/45/60护甲及双倍自动补弹速度。不能穿墙，控制会打断。习得后自身击杀干员额外回费3/4/5，亲自击杀精英野怪或首领额外回费2/3/4；助攻只回弹、不额外回费。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。 军事弹药不足{{owner.mechanics149y.r.cost}}发仍可释放基础推进，不获得耗弹强化效果。",
+      "desc": "前摇{{owner.mechanics149y.r.windup}}秒后，向指定方向推进{{owner.mechanics149y.r.range}}单位，耗时{{owner.mechanics149y.r.duration}}秒，遇墙停止。沿宽{{owner.mechanics149y.r.width}}的路径攻击非建筑敌人，{{owner.mechanics149y.r.hits}}段全部命中共造成{{owner.mechanics149y.r.base}}（+{{owner.mechanics149y.r.ad|percent}}攻击力）物理伤害。持续推动可被位移的非首领敌人，并使其眩晕至推进结束，眩晕至少持续{{owner.mechanics149y.r.minDisplacementStun}}秒。路径两侧各有{{owner.mechanics149y.r.hitPadding}}单位命中容差。推进结束时，对有效命中的敌人再造成{{owner.mechanics149y.r.end}}（+{{owner.mechanics149y.r.endAd|percent}}攻击力）物理伤害，并使其减速{{owner.mechanics149y.r.endSlow|percent}}，持续{{owner.mechanics149y.r.endSlowDuration}}秒。阵亡、眩晕或击飞会打断施放。\n弹药充足时自动消耗{{owner.mechanics149y.r.cost}}发军事弹药，对终点半径{{owner.mechanics149y.r.radius}}内的非建筑敌人额外造成{{owner.mechanics149y.r.burst}}（+{{owner.mechanics149y.r.burstAd|percent}}攻击力）物理伤害，并使非首领敌人眩晕{{owner.mechanics149y.r.stun}}秒。随后{{owner.mechanics149y.r.buff}}秒内护甲提高{{owner.mechanics149y.r.armor}}点，自动补弹速度变为原来的{{owner.mechanics149y.r.ammoRegenMultiplier}}倍。弹药不足仍可推进。\n学会后，亲自击杀敌方干员为团队额外回复{{owner.mechanics149y.r.heroCost}}点费用，击杀符合天赋条件的精英野怪或首领额外回复{{owner.mechanics149y.r.eliteCost}}点费用。助攻仅补充弹药。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149y.r.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "timing": {
@@ -288,7 +288,7 @@
       "name": "军事传统",
       "innate": true,
       "on": true,
-      "desc": "1级生效，初始{{owner.mechanics149y.ammo.start}}发、上限{{owner.mechanics149y.ammo.max}}发，血条上方显示。每{{owner.mechanics149y.ammo.interval}}秒自动补1发，每级被动强化减少0.6秒补弹间隔。参与击杀敌方干员、亲自击杀红/蓝增益野怪、石像精英或首领立即补1发；普通小野怪、小兵和无赏金召唤物不触发。 军事弹药与E的三次充能为独立资源；阵亡期间自动补弹与E充能继续恢复。",
+      "desc": "初始携带{{owner.mechanics149y.ammo.start}}发军事弹药，最多储存{{owner.mechanics149y.ammo.max}}发。每{{owner.mechanics149y.ammo.interval}}秒自动补充一发，每级被动强化使补弹间隔缩短{{owner.mechanics149y.ammo.perPassive}}秒。参与击杀敌方干员，或亲自击杀红蓝增益野怪、石像精英或首领时，立即补充{{owner.mechanics149y.ammo.takedownGain}}发。小兵、普通野怪和无赏金召唤物不触发。军事弹药与E的充能相互独立，阵亡期间均继续恢复。",
       "modules": {
         "references": [
           "mechanics149y.ammo"

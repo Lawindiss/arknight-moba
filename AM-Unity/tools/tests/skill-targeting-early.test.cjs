@@ -78,7 +78,7 @@ test('Logos Q range and R cone affect the first damage tick after a live change'
 test('Mon3tr healing and deployment read the live medical ranges', () => {
     const q = adjusted('mon3tr', 0, {castRange: 8});
     assert.equal(q.mechanics170.qRange, 8);
-    assert.ok(q.skills[0].desc.includes('射程8'));
+    assert.ok(q.skills[0].desc.includes('在8单位内选取'));
     const {m, cast} = trained('mon3tr', 1, {castRange: 3});
     cast(1, 9, 0);
     near(m.events.find(e => e.action === 'deploy').x, 3, 'deployment clamp');
@@ -103,7 +103,7 @@ test('Patriot spear range interpolates between the same endpoints as the descrip
     const patriot = definition('patriot');
     Object.assign(patriot.skills[2].modules.special.spear, {minRange: 15, maxRange: 41, width: 4.6});
     const row = compileOperator(patriot, heroes.patriot);
-    assert.ok(row.skills[2].desc.includes('宽 4.6，射程 15 至 41'));
+    assert.ok(row.skills[2].desc.includes('宽4.6，射程15至41'));
     m.c = {...m.c, heroes: {...m.c.heroes, patriot: row}};
     cast(2, 12, 0);
     tick(20);
@@ -115,6 +115,6 @@ test('Patriot spear range interpolates between the same endpoints as the descrip
 
 test('Descriptions follow exact yard conversions and linked talent text', () => {
     assert.ok(adjusted('jian', 0, {rangeBonus: 8}).skills[0].desc.includes('150码（8单位）'));
-    assert.ok(adjusted('wisdel', 2, {radius: 11}).talents[1].desc.includes('R范围仍为11'));
-    assert.ok(adjusted('typhon', 2, {radius: 4.5}).skills[2].desc.includes('落点4.5码'));
+    assert.ok(adjusted('wisdel', 2, {radius: 11}).talents[1].desc.includes('R期间仍使用半径11单位的爆炸范围'));
+    assert.ok(adjusted('typhon', 2, {radius: 4.5}).skills[2].desc.includes('落点半径4.5内'));
 });

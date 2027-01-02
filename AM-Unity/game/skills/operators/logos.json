@@ -99,7 +99,7 @@
       "label": "Q",
       "name": "殁亡",
       "kind": "logosQ195",
-      "desc": "殁亡：开关型技能，开启后持续生效并停止普攻，再次施放关闭，每秒发射3道咒言，优先最近不同敌人且干员优先，射程{{modules.targeting.auraRadius}}。每道造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，命中后处决生命低于20%的小兵。每秒{{modules.cost.manaCost}}法力，结束后冷却1秒。强化后每秒4道，命中减速20%持续0.5秒。演化后所有技能命中叠加凋亡：每层减2/2.5/3/3.5/4法抗，持续4秒，最多5层；5层引爆2/2.25/2.5/2.75/3%目标最大生命真实伤害，每目标1秒冷却。野怪改为法术伤害，封顶100/125/150/175/200+40%法强。",
+      "desc": "开启后停止普通攻击，每秒向{{owner.mechanics195.q.range}}单位内可见的敌人（建筑、构造物和辅助装置除外）发射{{owner.mechanics195.q.boltsPerSecond}}道咒言，轮流选取不同目标，优先干员和近处目标。每道造成{{owner.mechanics195.q.base}}（+{{owner.mechanics195.q.ap|percent}}源石技艺强度）源石技艺伤害，命中后小兵生命值低于其最大生命值的{{owner.mechanics195.q.minionExecuteRatio|percent}}时将其处决。\n强化后每秒发射{{owner.mechanics195.q.enhancedBoltsPerSecond}}道咒言，命中时使目标减速{{owner.mechanics195.q.enhancedSlow|percent}}，持续{{owner.mechanics195.q.slowDuration}}秒。\n演化后，所有技能命中时叠加凋亡，额外吸取生命值的伤害除外。每层使目标的源石技艺抗性降低{{owner.mechanics195.decay.mrPerStack}}点，持续{{owner.mechanics195.decay.duration}}秒。叠满{{owner.mechanics195.decay.maximumStacks}}层且引爆冷却已结束时引爆并清空，造成目标最大生命值{{owner.mechanics195.decay.burstMaxHPRatio|percent}}的真实伤害，同一目标的引爆间隔为{{owner.mechanics195.decay.targetCooldown}}秒。冷却期间叠满不会自动引爆，冷却结束后需在层数消失前再次叠加凋亡。对野怪改为源石技艺伤害，最多造成{{owner.mechanics195.decay.monsterCapBase}}（+{{owner.mechanics195.decay.monsterCapAP|percent}}源石技艺强度）点伤害。\n开启时及此后每秒消耗{{owner.mechanics195.q.manaPerSecond}}点法力值。再次施放、法力值不足或被打断时关闭，关闭后进入{{owner.mechanics195.q.cd|compact}}秒冷却。",
       "aggro170": "area",
       "toggle": true,
       "modules": {
@@ -175,7 +175,7 @@
       "label": "E",
       "name": "提喻",
       "kind": "logosE195",
-      "desc": "提喻：锁定{{entry.range}}范围内可见敌方干员，持续{{modules.timing.duration}}秒，自身移速降低20%；每{{modules.timing.interval}}秒造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，目标离开{{owner.mechanics195.e.breakRange}}范围或失去可选状态时结束，不自动换目标。参与击杀该目标时提前结束并返还剩余持续时间等量冷却。强化每秒额外吸取目标2%最大生命，按法术伤害结算，回复实际造成的生命伤害。演化期间自身法抗提高40/45/50/55/65%，命中减速15%持续0.5秒。与R互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "锁定{{owner.mechanics195.e.range}}单位内最靠近选点的可见敌方干员，持续{{owner.mechanics195.e.duration}}秒。期间自身移动速度降低{{owner.mechanics195.e.selfMoveMultiplier|reduction}}，每{{owner.mechanics195.e.interval}}秒对目标造成{{owner.mechanics195.e.base}}（+{{owner.mechanics195.e.ap|percent}}源石技艺强度）源石技艺伤害。目标距离超过{{owner.mechanics195.e.breakRange}}单位或不可选中时结束，不会更换目标。\n持续期间击败目标，或目标阵亡前{{entry.assistWindow}}秒内曾对其造成伤害时，提前结束并按剩余持续时间等量缩短冷却时间。\n强化后，每秒额外造成目标最大生命值{{owner.mechanics195.e.enhancedDrainMaxHPRatioPerSecond|percent}}的源石技艺伤害，按目标实际损失的生命值治疗自身。演化后，持续期间自身源石技艺抗性提高{{owner.mechanics195.e.evolvedMRBonus|percent}}，命中时使目标减速{{owner.mechanics195.e.evolvedSlow|percent}}，持续{{owner.mechanics195.e.slowDuration}}秒。\n可再次施放结束，无法与延异视阈同时开启。消耗{{owner.mechanics195.e.mana}}点法力值，冷却时间{{owner.mechanics195.e.cd}}秒。",
       "aggro170": "targetedChannel",
       "modules": {
         "timing": {
@@ -261,7 +261,7 @@
       "label": "R",
       "name": "延异视阈",
       "kind": "logosR195",
-      "desc": "延异视阈：在自身前方展开半径{{entry.range}}、{{entry.angle}}度扇形咒言力场，朝向以施放方向固定，跟随自身，持续{{modules.timing.duration}}秒并停止普攻。每{{modules.timing.interval}}秒优先最近至多{{owner.mechanics195.r.maximumTargets}}名可见敌方干员，各造成{{modules.damage.baseDamage}}+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害。范围内敌方飞行道具速度降低80%，结束时清除范围内敌方飞行道具；友方飞弹、近战前摇、持续光束、已落地陷阱不受影响。演化后命中处决生命低于10%最大生命的干员。与E互斥；法力{{modules.cost.manaCost}}，冷却{{modules.timing.cooldowns}}秒。",
+      "desc": "向指定方向展开半径{{owner.mechanics195.r.range}}、夹角{{owner.mechanics195.r.angleDegrees}}°的扇形力场，随自身移动，朝向固定，持续{{owner.mechanics195.r.duration}}秒。期间停止普通攻击，每{{owner.mechanics195.r.interval}}秒对力场内最近的至多{{owner.mechanics195.r.maximumTargets}}名可见敌方干员各造成{{owner.mechanics195.r.base}}（+{{owner.mechanics195.r.ap|percent}}源石技艺强度）源石技艺伤害。\n力场内敌方飞行道具的速度降低{{owner.mechanics195.r.projectileSpeedMultiplier|reduction}}，结束时清除仍在力场内的敌方飞行道具。演化后，若命中的干员生命值低于其最大生命值的{{owner.mechanics195.r.evolvedExecuteRatio|percent}}，则将其处决。\n可再次施放结束，无法与提喻同时开启。消耗{{owner.mechanics195.r.mana}}点法力值，冷却时间{{owner.mechanics195.r.cd}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -335,7 +335,7 @@
       "talentId": "logosTalentLgEvolve",
       "id": "lg_evolve",
       "name": "语汇演化",
-      "desc": "语汇演化：法术穿透为{{owner.mechanics195.passive.penetrationByPassiveRank|percent}}加每1000最大法力1%，合计最多{{owner.mechanics195.passive.penetrationCap|percent}}。每实际消耗{{owner.mechanics195.passive.manaStep}}法力获得{{owner.mechanics195.passive.layersPerStep}}演化层数，每{{owner.mechanics195.passive.layersPerEvolution}}层获得1次主动技能演化选择；演化永久保留，全部3技能演化后获得{{owner.mechanics195.passive.completeAPBonus|percent}}总法强。黄色技能升级优先于同槽蓝色演化。Q开启强化下次E；E开启强化下次Q，成功施放才消费强化，阵亡清除强化。",
+      "desc": "普通攻击造成基础攻击力（+{{entry.basicPowerRatio|percent}}源石技艺强度）源石技艺伤害。随被动等级获得{{owner.mechanics195.passive.penetrationByPassiveRank|percent}}源石技艺穿透，每点最大法力值额外提供{{owner.mechanics195.passive.penetrationPerMaxMana|percent}}源石技艺穿透，合计上限为{{owner.mechanics195.passive.penetrationCap|percent}}。\n每实际消耗{{owner.mechanics195.passive.manaStep}}点法力值获得{{owner.mechanics195.passive.layersPerStep}}层演化进度。每积累{{owner.mechanics195.passive.layersPerEvolution}}层，可选择已学会的技能永久演化，技能升级优先于演化。完成{{owner.mechanics195.passive.maximumEvolutions}}次演化后，源石技艺强度提高{{owner.mechanics195.passive.completeAPBonus|percent}}。",
       "on": true,
       "innate": true,
       "modules": {
@@ -349,7 +349,7 @@
       "talentId": "logosTalentLgSoul",
       "id": "lg_soul",
       "name": "咒言相生",
-      "desc": "Q强化下一次E，E强化下一次Q。强化E额外吸取生命；强化Q增加咒言数量并附加减速。",
+      "desc": "开启殁亡后，下一次提喻每秒额外吸取目标最大生命值的{{owner.mechanics195.e.enhancedDrainMaxHPRatioPerSecond|percent}}。开启提喻后，下一次殁亡每秒发射{{owner.mechanics195.q.enhancedBoltsPerSecond}}道咒言，命中时附加{{owner.mechanics195.q.enhancedSlow|percent}}减速。成功开启对应技能时消耗强化，阵亡时清除未使用的强化。",
       "on": true,
       "innate": true,
       "modules": {
@@ -364,6 +364,9 @@
   "summary": [
     {
       "skillId": "logosTalentLgEvolve"
+    },
+    {
+      "skillId": "logosTalentLgSoul"
     },
     {
       "skillId": "logosDemise"

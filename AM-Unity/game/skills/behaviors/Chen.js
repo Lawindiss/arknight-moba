@@ -316,7 +316,7 @@ function installChen152(Match) {
                     s.progress += dt;
                     while (s.progress >= cfg(this, p).passive.interval - 1e-8 && s.stacks < cfg(this, p).passive.max) {
                         s.progress = Math.max(0, s.progress - cfg(this, p).passive.interval);
-                        this.chenStacks152(p, 1, 'auto');
+                        this.chenStacks152(p, cfg(this, p).passive.naturalGain ?? 1, 'auto');
                     }
                 }
             }

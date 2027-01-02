@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { isDeepStrictEqual } = require('node:util');
-const { compileOperator, effectInputs, baseLimits } = require('../game/skills/Catalog.cjs');
+const { compileOperator, effectInputs, baseLimits, createSkillText, operatorLimits } = require('../game/skills/Catalog.cjs');
 const root = path.resolve(__dirname, '..');
 const kit = 'game/skills/';
 const res = 'unity/Assets/Resources/Match/';
@@ -35,6 +35,11 @@ function checkTrialHooks(core) {
 
 function assembleCore(core) {
     const files = new Set();
+    const text = /^\/\/ <skill-text>\r?\n[\s\S]*?^\/\/ <\/skill-text>$/gm;
+    assert.equal((core.match(text) || []).length, 1, 'Missing or duplicate skill text runtime');
+    core = core.replace(text, () => '// <skill-text>\nconst operatorLimits = Object.freeze(' +
+        JSON.stringify(operatorLimits) + ');\nconst SkillText = (' + createSkillText.toString() +
+        ')(operatorLimits);\n// </skill-text>');
     const bounds = /^ const FIELDS=.+; \/\* baseLimits \*\/$/gm;
     assert.equal((core.match(bounds) || []).length, 1, 'Missing or duplicate base stat table');
     core = core.replace(bounds, () => ' const FIELDS=' + JSON.stringify(baseLimits) + '; /* baseLimits */');
@@ -78,6 +83,12 @@ function generate() {
         )
     );
     assert.deepEqual(casts, new Set(Object.keys(effectInputs)), 'Effect implementation and field contracts differ');
+    const context = {
+        features1512: host.features1512,
+        // The canonical aura list includes four operators not yet in this roster.
+        names: { bibeak: '柏喙', nearl: '临光', whislash: '鞭刃', blemishine: '瑕光',
+            ...Object.fromEntries(Object.entries(host.heroes).map(([key, hero]) => [key, hero.name])) },
+    };
     for (const file of list(kit + 'operators').filter(f => f.endsWith('.json'))) {
         const d = json(kit + 'operators/' + file),
             k = d.ownerId;
@@ -102,7 +113,7 @@ function generate() {
                     'Unknown effect for ' + row.skillId
                 );
             }
-        const hero = compileOperator(d, host.heroes[k], ids);
+        const hero = compileOperator(d, host.heroes[k], ids, context);
         owners.add(k);
         host.heroes[k] = hero;
         unity.heroes[k] = hero;

@@ -29,7 +29,7 @@ namespace AshLan
     }
     public sealed partial class MagallanState209
     {
-        public int ammo;
+        public int ammo,ammoCap;
         public string qPhase;
     }
 #endif
@@ -47,7 +47,7 @@ namespace AshLan
 #if UNITY_STANDALONE_WIN
         static Meter Stock(string label,int current,int max,float fraction=0)
         {
-            if(max<=0 || max>20 || current<0 || current>max)return default;
+            if(max<=0 || current<0 || current>max)return default;
             return new Meter {label=label,current=current,max=max,
                 fraction=current<max && fraction>0 && fraction<1 ? fraction : 0};
         }
@@ -70,17 +70,17 @@ namespace AshLan
                         first=Stock("弹药",b.ammo,b.maxAmmo,b.ammoProgress/b.ammoInterval);
                     break;
                 case "ray":
-                    // The original Ray snapshot has no max field. qPhase distinguishes it
-                    // from an absent/default trio209 (also used by other operators).
+                    // Only archived snapshots omit the magazine capacity.
                     var r=u.trio209;
-                    if(r!=null && !string.IsNullOrEmpty(r.qPhase))first=Stock("弹药",r.ammo,10);
+                    if(r!=null && !string.IsNullOrEmpty(r.qPhase))first=Stock("弹药",r.ammo,r.ammoCap>0?r.ammoCap:10);
                     break;
                 case "wisdel":
                     var w=u.ew195;
-                    if(w.reserveMaxQuarters!=24 || (uint)w.reserveQuarters>24)return false;
+                    if(w.reserveMaxQuarters<=0 || w.reserveMaxQuarters%4!=0 ||
+                       (uint)w.reserveQuarters>(uint)w.reserveMaxQuarters)return false;
                     // R spends the whole rounds of the same reserve. Keep its partial round.
                     if(w.Ractive && w.Rammo!=w.reserveQuarters/4)return false;
-                    first=Stock(w.Ractive?"R":"备弹",w.reserveQuarters/4,6,w.reserveQuarters%4*.25f);
+                    first=Stock(w.Ractive?"R":"备弹",w.reserveQuarters/4,w.reserveMaxQuarters/4,w.reserveQuarters%4*.25f);
                     break;
                 case "typhon":
                     if(u.buffs!=null)first=u.typhonShotsP0>0?Active("R",u.buffs.typhon2):Active("E",u.buffs.typhon1);

@@ -292,7 +292,7 @@
       "name": "烽烟行刑场",
       "kind": "crownslayerR250",
       "aggro170": "direction",
-      "desc": "消耗{{entry.mana}}点法力值和{{entry.healthCostRatio|percent}}当前生命值，{{entry.windup}}秒后在脚下展开半径{{entry.range}}的烟幕，持续{{entry.duration}}秒。每{{entry.interval}}秒消耗{{entry.healthCostPerTick|percent}}当前生命值。烟幕提供视野。在烟幕内隐身，仍可被反隐效果发现，造成伤害后显形{{entry.exposureDuration}}秒。\n再次施放引爆烟幕，造成{{entry.baseDamage}}（+{{entry.activeApRatio|percent}}源石技艺强度）源石技艺伤害，使敌方干员失明{{entry.blindDuration}}秒。若在草丛中起手后离开草丛，第一次重施只将烟幕移至脚下，下一次才引爆。自然结束时不会引爆。冷却时间{{entry.cdRanks250}}秒。",
+      "desc": "消耗{{entry.mana}}点法力值和{{entry.healthCostRatio|percent}}当前生命值，{{entry.windup}}秒后在脚下展开半径{{entry.range}}的烟幕，持续{{entry.duration}}秒。每{{entry.interval}}秒消耗{{entry.healthCostPerTick|percent}}当前生命值。烟幕提供视野。在烟幕内隐身，仍可被反隐效果发现，造成伤害后显形{{entry.exposureDuration}}秒。\n再次施放引爆烟幕，造成{{entry.baseDamage}}（+{{entry.activeApRatio|percent}}源石技艺强度）源石技艺伤害，使敌方干员失明{{entry.blindDuration}}秒。若在草丛中施放后离开草丛，再次施放时只将烟幕移至脚下，下一次施放才引爆。自然结束时不会引爆。冷却时间{{entry.cdRanks250}}秒。",
       "modules": {
         "display": {
           "color": "#cb819a"

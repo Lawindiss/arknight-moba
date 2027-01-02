@@ -47,7 +47,7 @@ namespace AshLan
     [Serializable] public sealed class CompanionState
     {
         public string mode,qPhase,rPhase,targetId;
-        public int charges,ammo;
+        public int charges,ammo,ammoCap;
         public float fieldRemaining,channelRemaining,aimRemaining,selectRemaining,rollRemaining,rechargeIn;
         public bool aiming;
         public WorldEffect field;

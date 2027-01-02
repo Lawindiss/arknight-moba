@@ -28,7 +28,7 @@
 
 - 路径必须存在。按 `|` 顺序应用白名单运算。数字数组默认为由低到高的等级值，以斜线连接。只有首末值足够表达时使用 `range` 或 `arrow`，相同值可用 `compact`。显示精度按实际物理量选择，保留零值。
 - `percent` 将比例乘以一百并在末尾加百分号。 `points` 只乘以一百，适合百分点。 `reduction` 按一减去乘数计算减幅。原始值已经是百分数时直接使用字段并在后面写 %。 `degrees` 将弧度转成角度并自带 °，存半角的度数字段用 `double` 后接 °。
-- `times:路径`、`plus:路径`、`minus:路径`、`divide:路径` 用于同长曲线或标量。 `ranks:路径` 从初值按每级增量和本行 `maxRank` 展开。 `rangeRanks`、`cooldowns`、`scaledPercent` 分别读取 `entry.rangePerRank`、`entry.cooldownReductionPerRank`、`entry.ratioGrowth`。不要将最终冷却曲线再次缩短。
+- `times:路径`、`plus:路径`、`minus:路径`、`divide:路径` 用于同长曲线或标量。`maximum:路径` 取两项中较大的值，适用于结算保留最低弹量等情况。 `ranks:路径` 从初值按每级增量和本行 `maxRank` 展开。 `rangeRanks`、`cooldowns`、`scaledPercent` 分别读取 `entry.rangePerRank`、`entry.cooldownReductionPerRank`、`entry.ratioGrowth`。不要将最终冷却曲线再次缩短。
 - 简单几何和计数可用 `bonusRange`、`paddedRadius`、`yards`、`half`、`double`、`count`、`minusOne`、`plusOne`。与结算相符时才用 `ceil`、`floor` 或 `round2`。按 ID 列表显示名称用 `names`。兼容旧模板的 `previous` 等于 `minusOne`，`hundredth` 将输入除以一百，`multiple` 显示倍数，`percentEach` 为曲线中的每个值分别加百分号。新等级曲线用 `percent`。只有零值确实等于没有该效果时才用 `nonzero:前缀:后缀`。
 - 条件句 `if:真文案:假文案`、`nonzero` 等要放在最后，不嵌套模板或硬写数字。 `pick:真路径:假路径` 选择值后还能继续计算，两条路径都要有效。未经审核的表达式、内联脚本、搜索替换中文、单独维护第二套摘要都不支持。
 - 每个稳定 ID 在 `summary` 中恰好出现一次，例如 `{"skillId":"chenTalentChen152"}`。天赋在原条目使用 `talentId`，摘要一律用 `skillId`。检查 `talents`、`skills`、`extra`、`extra202`、`forms`，保留美术展示顺序。

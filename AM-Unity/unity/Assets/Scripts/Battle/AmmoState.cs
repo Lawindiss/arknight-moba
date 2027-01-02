@@ -29,7 +29,7 @@ namespace AshLan
     }
     public sealed partial class MagallanState209
     {
-        public int ammo,ammoCap;
+        public int ammo;
         public string qPhase;
     }
 #endif

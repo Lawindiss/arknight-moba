@@ -171,3 +171,18 @@ test('Divided sweeps, volley totals and repeated neuro triggers do not assume a 
     assert.match(neuro.skills[2].desc, /0\.4秒内不再积累/);
     assert.doesNotMatch(neuro.skills[2].desc, /最多触发一次/);
 });
+
+test('Fixed and speed-based knife magazines describe the actual cap and the Yan reload', () => {
+    for (const [scaled, ammo, cap, bonus] of [[true, 10, 20, 6], [false, 10, 20, 3], [true, 15, 8, 5]]) {
+        const {m, p, hero} = active('ceobe', d => {
+            Object.assign(d.skills[1].mechanism.values, { ammo, ammoCap194: cap, ammoByCastAttackSpeed194: scaled });
+        });
+        p.as = 10;
+        const magazine = m.ceobeAmmo194(p);
+        assert.equal(magazine, scaled ? Math.max(ammo, cap) : ammo);
+        const text = hero.skills[1].desc;
+        assert.ok(text.includes(scaled ? '施放时按攻击速度装填' : '施放时固定装填基础弹量'));
+        assert.ok(text.includes('按攻击速度装填时，'));
+        assert.ok(text.includes('最多' + bonus + '发'));
+    }
+});

@@ -192,7 +192,7 @@
       "label": "R",
       "name": "赤霄·绝影",
       "kind": "line",
-      "desc": "剑意达到{{owner.mechanics152.passive.max}}层时可施放，消耗全部剑意。{{owner.mechanics152.r.windup}}秒后向前方长{{owner.mechanics152.r.range}}、宽{{owner.mechanics152.r.width}}的矩形区域连续斩击{{owner.mechanics152.r.hits}}次，间隔{{owner.mechanics152.r.interval}}秒。方向和攻击属性在施放时确定，每段重新判定范围内的非建筑敌人。除末段外，每段造成{{owner.mechanics152.r.physical}}（+{{owner.mechanics152.r.physicalAd|percent}}攻击力）物理伤害，末段造成{{owner.mechanics152.r.magic}}（+{{owner.mechanics152.r.magicAd|percent}}攻击力，+{{owner.mechanics152.r.ap|percent}}源石技艺强度）源石技艺伤害。施放期间持续{{owner.mechanics152.r.duration}}秒无敌并免疫控制，无法移动、普通攻击或施放其他技能。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics152.r.cd}}秒。",
+      "desc": "剑意达到{{owner.mechanics152.passive.max}}层时可施放，消耗全部剑意。{{owner.mechanics152.r.windup}}秒后向前方长{{owner.mechanics152.r.range}}、宽{{owner.mechanics152.r.width}}的矩形区域连续斩击{{owner.mechanics152.r.hits}}次，间隔{{owner.mechanics152.r.interval}}秒。方向和攻击属性在施放时确定，每段重新判定范围内的非建筑敌人。若有多段斩击，末段前的每段造成{{owner.mechanics152.r.physical}}（+{{owner.mechanics152.r.physicalAd|percent}}攻击力）物理伤害。末段造成{{owner.mechanics152.r.magic}}（+{{owner.mechanics152.r.magicAd|percent}}攻击力，+{{owner.mechanics152.r.ap|percent}}源石技艺强度）源石技艺伤害。施放期间持续{{owner.mechanics152.r.duration}}秒无敌并免疫控制，无法移动、普通攻击或施放其他技能。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics152.r.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "sequence": {

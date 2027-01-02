@@ -132,6 +132,9 @@ namespace AshLan
             return media.VisibleTexture(name);
         }
 
+        static Color BuffAccent(string key) => key=="red" ? BattleRed :
+            key=="blue" ? new Color32(108,202,255,255) : DockMint;
+
         static Color StatusColor(StatusBuff b)
         {
             if(!string.IsNullOrEmpty(b.item))return BattleGold;

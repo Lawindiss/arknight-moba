@@ -65,7 +65,6 @@ namespace AshLan
             tr.name=source.name;
             tr.gameObject.SetActive(false);
             var fx=new Instance{root=tr,systems=tr.GetComponentsInChildren<ParticleSystem>(true),renderers=tr.GetComponentsInChildren<Renderer>(true)};
-            foreach(var ps in fx.systems)ps.useAutoRandomSeed=false;
             return fx;
         }
         public void Begin(){stamp++;}
@@ -107,7 +106,13 @@ namespace AshLan
                 for(int n=0;n<fx.systems.Length;n++)
                 {
                     var ps=fx.systems[n];
-                    if(restart)ps.randomSeed=unchecked((uint)(123457+id*173+n*977))|1U;
+                    if(restart)
+                    {
+                        // A pooled or rewound emitter can still hold particles after Simulate.
+                        // Stop only this emitter. Each child has its own seed and timeline.
+                        ps.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+                        ps.randomSeed=unchecked((uint)(123457+id*173+n*977))|1U;
+                    }
                     // Children have their own source time and deterministic seed.
                     ps.Simulate(step,false,restart,false);
                 }

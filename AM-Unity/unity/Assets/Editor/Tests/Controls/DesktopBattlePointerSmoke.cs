@@ -343,7 +343,8 @@ public static class DesktopBattlePointerSmoke
                 Call("ReadPanelKeys",true,false,false);
                 Check(!(bool)Get("dockMenu"),"Escape did not collapse the battle menu");
                 WalkAt(trainingRow);
-                WalkAt(area.center);
+                Press(1,area.center);
+                Check(Next("attack").target==enemy.id,"Collapsed menu blocked the tower at screen center");
 
                 options.training=true;
                 WalkAt(menuRow);

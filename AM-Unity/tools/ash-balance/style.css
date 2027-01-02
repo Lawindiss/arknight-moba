@@ -1359,3 +1359,72 @@ dialog h2 {
         white-space: nowrap;
     }
 }
+
+#project {
+    border: 1px solid #ffffff30;
+    padding: 6px 10px;
+}
+#project[data-mode='synced'] {
+    color: #9cebd7;
+    border-color: #58dcaf50;
+    background: #34d3a012;
+}
+#project:is([data-mode='error'], [data-mode='permission'], [data-mode='blocked'], [data-mode='paused']) {
+    color: #ffda94;
+    border-color: #ffda9455;
+}
+#project .ico {
+    width: 16px;
+}
+.sourceInfo {
+    background: var(--wash);
+    padding: 12px;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+.sourceInfo p {
+    margin: 4px 0 0;
+}
+.trialInfo {
+    padding: 1px 0;
+    background: transparent;
+    border: 0;
+    color: #946022;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: left;
+    white-space: normal;
+    gap: 4px;
+}
+.trialInfo .ico {
+    width: 12px;
+    height: 12px;
+}
+.trialList {
+    padding: 11px;
+    border-radius: 8px;
+    background: var(--wash);
+}
+.trialList summary {
+    cursor: pointer;
+    color: var(--purple);
+}
+#dialogActions {
+    flex-wrap: wrap;
+}
+#dialogBody {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 840px) {
+    .tools { gap: 1px; }
+    header { gap: 6px; }
+    header button { padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 760px) {
+    .tools { width: 100%; justify-content: space-between; }
+    #project, #connect { padding: 5px 6px; }
+    .tools button { padding: 5px; gap: 4px; }
+}
+@media (max-width: 455px) {
+    #project .ico, #import .ico, #export .ico { display: none; }
+}

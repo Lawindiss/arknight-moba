@@ -30,7 +30,8 @@ function replace(hero) {
 }
 function receipt(id = '', error = '') {
     const { session, model, owner, sequence, edits, view } = link;
-    return JSON.stringify({ schema, session, owner, revision: model.revision, sequence, edits, view, id, error });
+    return JSON.stringify({ schema, session, owner, revision: model.revision, trainingRevision: model.trainingRevision,
+        sequence, edits, view, id, error });
 }
 function trainingView(owner, hero, model) {
     const view = ashHero(owner, hero);
@@ -84,7 +85,8 @@ globalThis.ashBalanceApply = function (request) {
                 request.schema === schema &&
                 request.session === link.session &&
                 request.owner === link.owner &&
-                request.revision === link.model.revision,
+                request.revision === link.model.revision &&
+                (request.trainingRevision == null || request.trainingRevision === link.model.trainingRevision),
             '连接或版本不匹配，请重新连接'
         );
         check(

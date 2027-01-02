@@ -1,7 +1,7 @@
 'use strict';
 // A single status file from Unity and a single command file from this page.
-// No access to the project source directory is required or requested.
-function trainingSession(models, notify) {
+// This read/write grant is independent from the optional read-only project.
+function trainingSession(models, notify, allowance) {
     const { check, schema } = AshBalanceModel;
     const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     let folder = null,
@@ -36,8 +36,10 @@ function trainingSession(models, notify) {
         );
         const model = models.get(s.owner);
         check(
-            model && model.revision === s.revision && s.view?.id === s.owner,
-            '本页数据与训练场不一致，请使用同一版本生成的网页。'
+            model && model.revision === s.revision && s.view?.id === s.owner &&
+                model.trainingRevision === s.trainingRevision &&
+                (s.owner !== 'ulpian' || !allowance || s.view.lineAllowance === allowance()),
+            '本页与本局版本不一致，请更新训练分支、刷新工程配置并重开训练。'
         );
         check(
             typeof s.session === 'string' &&
@@ -94,6 +96,7 @@ function trainingSession(models, notify) {
                 session: start.session,
                 owner,
                 revision: start.revision,
+                trainingRevision: start.trainingRevision,
                 sequence: start.sequence,
                 id,
                 issued: Date.now(),

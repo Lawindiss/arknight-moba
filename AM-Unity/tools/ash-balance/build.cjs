@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
+const project = require('./project.js');
 const here = __dirname;
 const read = (file) => fs.readFileSync(path.join(here, file), 'utf8');
 function engine(root) {
@@ -53,7 +54,19 @@ function dataset(root) {
     const core = fs.readFileSync(path.join(root, 'game/lan-core.cjs'), 'utf8');
     const lineAllowance = vm.runInNewContext(core + '\n;reach(1)', { module: { exports: {} } });
     assert(Number.isFinite(lineAllowance) && lineAllowance >= 0);
-    return { definitions, heroes, stats, roster, lineAllowance, labels: JSON.parse(read('labels.json')) };
+    const versions = project.versions(models, fs.readFileSync(path.join(root, 'game/skills/Catalog.cjs'), 'utf8'), read('model.js'));
+    return { definitions, heroes, stats, roster, lineAllowance, versions, labels: JSON.parse(read('labels.json')) };
+}
+function writeData(root, output) {
+    assert(path.basename(output) === project.filename, '数据文件名应为 ' + project.filename);
+    const data = dataset(root);
+    const payload = project.pack(data);
+    project.prepare(toolkit(root), payload, data);
+    fs.mkdirSync(path.dirname(output), { recursive: true });
+    const temp = output + '.' + process.pid + '.tmp';
+    fs.writeFileSync(temp, JSON.stringify(payload) + '\n', { flag: 'wx' });
+    fs.renameSync(temp, output);
+    console.log(JSON.stringify({ ...data.stats, output, bytes: fs.statSync(output).size }));
 }
 async function build(root, output, compact) {
     const data = dataset(root);
@@ -76,7 +89,7 @@ async function build(root, output, compact) {
         for (const [i, skill] of def.skills.entries())
             asset.icons[skill.skillId] = await image('SkillIcons/' + id + '_' + i, 72);
     }
-    const code = engine(root) + '\n' + read('session.js') + '\n' + read('app.js');
+    const code = [engine(root), read('project.js'), read('session.js'), read('sync.js'), read('app.js')].join('\n');
     const html = read('index.html')
         .replace('/* STYLE */', () => read('style.css'))
         .replace('/* DATA */', () => JSON.stringify(data).replace(/</g, '\\u003c'))
@@ -89,10 +102,13 @@ async function build(root, output, compact) {
 if (require.main === module) {
     const args = process.argv.slice(2);
     const root = path.resolve(__dirname, '../..');
-    const out = args.find((x) => !x.startsWith('--')) || path.join(here, 'dist/Ash-Balance-V2-Training.html');
-    build(root, path.resolve(out), args.includes('--compact')).catch((e) => {
+    const dataOnly = args.includes('--data-only');
+    const out = args.find((x) => !x.startsWith('--')) ||
+        path.join(here, 'dist', dataOnly ? project.filename : 'Ash-Balance-V2-Training.html');
+    Promise.resolve().then(() => dataOnly ? writeData(root, path.resolve(out)) :
+        build(root, path.resolve(out), args.includes('--compact'))).catch((e) => {
         console.error(e.message);
         process.exitCode = 1;
     });
 }
-module.exports = { build, dataset, engine, toolkit };
+module.exports = { build, dataset, engine, toolkit, writeData };

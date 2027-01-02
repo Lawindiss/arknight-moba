@@ -189,8 +189,10 @@ const AshBalanceModel = (() => {
         let min = value < 0 ? -100000 : 0,
             max = Math.max(100000, value);
         let integer = false,
-            live = false;
+            live = false,
+            bounded = false;
         const limit = (lo, hi, whole = false) => {
+            bounded = true;
             min = lo;
             max = hi;
             integer = whole;
@@ -295,21 +297,51 @@ const AshBalanceModel = (() => {
         if (field === 'shared.molten171.e.slowDuration') limit(0, 120);
         if (field === 'shared.molten171.e.recast') limit(0.02, 120);
 
-        // Exclude inert placeholders, captured values and fields which only
-        // feed the unpatched export. A rank array may still have a zero entry.
+        // Give the planner one specific reason for the existing exclusion.
+        // Do not infer live support from a field name or its default value.
+        let reason = '';
         if (draftOnly[ref]?.includes(name) ||
             (owner === 'amiya' && field === 'modules.timing.cooldown') ||
             (owner === 'gladiia' && field === 'modules.timing.cooldown') ||
             (row.group === 'main' && owner === 'eyja' && row.i === 2) ||
             (row.group === 'main' && owner === 'nearl2' && /cooldowns|baseDamage|shieldHpRatio/.test(name)) ||
-            (field === 'modules.cost.manaCost' && value === 0 && !/\.\d+$/.test(path.join('.'))) ||
-            (group === 'targeting' && value === 0 && ['castRange', 'radius'].includes(name) && path.length === 3) ||
-            ((owner === 'crownslayer' || owner === 'viviana') && group === 'damage')) live = false;
+            ((owner === 'crownslayer' || owner === 'viviana') && group === 'damage'))
+            reason = 'alternate';
+        else if ((field === 'modules.cost.manaCost' && value === 0 && !/\.\d+$/.test(path.join('.'))) ||
+            (group === 'targeting' && value === 0 && ['castRange', 'radius'].includes(name) && path.length === 3))
+            reason = 'zero';
+        else if (!live) {
+            if (bounded) reason = 'bounds';
+            else if (section === 'shared') reason = group === 'modeOverrides' ? 'override' : 'shared';
+            else if (section === 'mechanism' || group === 'special') reason = 'special';
+            else reason = 'unverified';
+        }
+        live = !reason;
         if (!live) {
             min = Math.min(min, value);
             max = Math.max(max, value);
         }
-        return { min, max, integer, live };
+        return { min, max, integer, live, reason };
+    }
+
+    const draftReasons = {
+        alternate: ['旧值或覆盖', '当前训练可能读取其他字段、模式覆盖或开局缓存，此处不开放实时写入。'],
+        zero: ['零值保护', '这里的零可能表示无消耗、无射程或自身施放，不能直接当成普通数值。'],
+        bounds: ['范围待核对', '默认值不满足已知的联调范围或整数规则。'],
+        override: ['模式覆盖', '不同对局模式读取不同配置，当前训练未确认可单独调整此项。'],
+        shared: ['共享参数', '此值可能被多个技能或状态使用，尚未验证整组应用和恢复。'],
+        special: ['专属机制', '尚未为此机制验证实时读取、取值限制及恢复行为。'],
+        unverified: ['尚未接入', '此字段还没有经过训练场实时生效验证，暂时只用于离线方案。'],
+    };
+    function draftReason(f) {
+        if (f.live) return null;
+        if (f.ref === 'ulpianAnchorThrow' && f.name === 'baseDamage')
+            return ['旧伤害字段', '乌尔比安 Q 的直线伤害使用「直线基础伤害」lineBase。'];
+        if (f.ref === 'ulpianAnchorThrow' && f.name === 'attackDamageRatio')
+            return ['旧加成字段', '乌尔比安 Q 的攻击加成使用 lineAdRatio。'];
+        if (f.ref === 'ulpianAnchorThrow' && f.name === 'aoe')
+            return ['旧范围字段', '直线伤害请调「配置宽度」，标记请调 markDistance。'];
+        return draftReasons[f.reason];
     }
 
     // Validate the compiled pair, so the user can move both endpoints together.
@@ -443,7 +475,10 @@ const AshBalanceModel = (() => {
                 throw err;
             }
         }
-        return { owner, revision, rows, fields, preview, resolve };
+        // Session compatibility also includes the compiled hero, live paths and bounds.
+        const trainingRevision = stamp([base, [...fields.values()].filter(f => f.live)
+            .map(f => [f.k, f.min, f.max, f.integer])]);
+        return { owner, revision, trainingRevision, rows, fields, preview, resolve };
     }
 
     function pack(models, drafts) {
@@ -476,5 +511,5 @@ const AshBalanceModel = (() => {
         }
         return next;
     }
-    return { schema, create, compiler, projected, stamp, pack, unpack, clone, check, key };
+    return { schema, create, compiler, projected, stamp, pack, unpack, clone, check, key, draftReason, draftReasons };
 })();

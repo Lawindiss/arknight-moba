@@ -1,11 +1,14 @@
 'use strict';
 (() => {
     const $ = (id) => document.getElementById(id);
-    const data = JSON.parse($('data').textContent);
+    const builtIn = JSON.parse($('data').textContent);
     $('data').remove();
-    const { heroes, definitions, labels, art, stats } = data;
-    const { create, projected, pack, unpack, check } = AshBalanceModel;
+    const kit = { ...AshBalanceModel, compileOperator };
+    const initial = AshBalanceProject.prepare(kit, AshBalanceProject.pack(builtIn), builtIn);
+    let data = initial.data, { heroes, labels, art, stats } = data;
+    const { projected, pack, unpack, check, draftReason } = AshBalanceModel;
     const paths = {
+        folder: 'M3 5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
         in: 'M12 16V3m-5 8 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
         out: 'M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
         help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01',
@@ -39,22 +42,16 @@
             /[&<>"']/g,
             (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]
         );
-    const models = new Map(
-        Object.entries(definitions).map(([k, def]) => [k, create(def, heroes[k], compileOperator)])
-    );
-    // The client roster supplies readable labels for animation keys such as Skill_3.
-    for (const [id, model] of models) {
-        const info = data.roster[id];
-        for (const r of model.rows) if (r.group === 'main') r.name = info?.skills?.[r.i] || r.name;
-    }
+    const models = new Map(initial.models);
     const role = (id) => data.roster[id]?.role || heroes[id].role || '';
     const session = trainingSession(models, (next, msg) => {
         if (msg) toast(msg);
         refreshRight();
-    });
+        if (!next && sync.describe().mode === 'blocked') checkProject();
+    }, () => data.lineAllowance);
     let owner = models.has('chen') ? 'chen' : models.keys().next().value;
     let row = models.get(owner).rows.find((r) => r.id === 'chenAbsoluteSlash') || models.get(owner).rows[0];
-    let liveOnly = false;
+    let liveOnly = false, projectWarning = '';
     let drafts = new Map(),
         only = false,
         dirty = false,
@@ -66,7 +63,8 @@
     const current = (f) => (changes().has(f.k) ? changes().get(f.k).value : f.before);
     const isChanged = (f) => changes().has(f.k);
     const isLive = () => session.state?.owner === owner;
-    const list = [...models.keys()].sort((a, b) => heroes[a].name.localeCompare(heroes[b].name, 'zh-CN'));
+    const ordered = () => [...models.keys()].sort((a, b) => heroes[a].name.localeCompare(heroes[b].name, 'zh-CN'));
+    let list = ordered();
     const groupNames = {
         sequence: '连段时序',
         timing: '冷却与时间',
@@ -138,9 +136,9 @@
     const formatted = (f, n) => (Number.isFinite(n) ? show(f, n) + unit(f).suffix : '待填写');
     const tag = (str, cls = '') => `<span class="tag ${cls}">${esc(str)}</span>`;
     const portrait = (k) =>
-        `<span class="portrait">${art[k].portrait ? '<img alt="" loading="lazy" src="' + art[k].portrait + '">' : esc(heroes[k].name[0])}</span>`;
+        `<span class="portrait">${art[k]?.portrait ? '<img alt="" loading="lazy" src="' + art[k].portrait + '">' : esc(heroes[k].name[0])}</span>`;
     const rowIcon = (r) =>
-        art[owner].icons[r.id]
+        art[owner]?.icons[r.id]
             ? `<img alt="" src="${art[owner].icons[r.id]}">`
             : `<span class="skillmark">${icon(r.group === 'talent' ? 'talent' : 'stack')}</span>`;
     const prefix = (r) =>
@@ -271,7 +269,7 @@
         const { scale, step, suffix } = unit(f);
         const btn = (s, iconName) =>
             `<button tabindex="-1" class="step" aria-label="${s === 1 ? '增加' : '减少'}${esc(label(f))}" data-step="${s}">${icon(iconName)}</button>`;
-        const title = `${f.path}  ·  原始值 ${f.before}  ·  ${f.live ? '可联调' : '仅试算'}`;
+        const title = `${f.path}  ·  原始值 ${f.before}  ·  ${f.live ? '可联调' : '仅试算 · ' + draftReason(f)[1]}`;
         return `<div class="control ${isChanged(f) ? 'changed' : ''}" title="${esc(title)}">${single ? btn(-1, 'minus') : ''}<input type="number" aria-label="${esc(label(f))} ${esc(f.path)}" data-key="${esc(f.k)}" step="${f.integer ? 1 : 'any'}" min="${round(f.min * scale)}" max="${round(f.max * scale)}" value="${show(f, current(f))}" placeholder="${show(f, f.before)}" data-inc="${step}">${suffix ? '<span class="unit">' + suffix + '</span>' : ''}${single ? btn(1, 'plus') : ''}</div>`;
     }
     function metric(path, fields, seq) {
@@ -283,15 +281,19 @@
             row.rank === n &&
             ['timing', 'damage', 'cost', 'control', 'sustain', 'targeting'].includes(groupOf(f));
         const alias = f.name === 'windup' && seq ? '首段前摇' : f.name === 'interval' && seq ? '段间隔' : label(f);
+        const offline = fields.find(item => !item.live);
+        const reason = offline && draftReason(offline);
+        const info = reason ? '<button class="trialInfo" data-trial="' + esc(offline.k) +
+            '" title="' + esc(reason[1]) + '">' + (fields.every(x => !x.live) ? '仅试算' : '部分仅试算') +
+            ' · ' + esc(reason[0]) + icon('help') + '</button>' : '';
         const hint = [
-            !f.live ? '仅试算' : '',
             ['shared', 'mechanism', 'special', 'modeOverrides'].includes(groupOf(f))
                 ? path.replace(/^(modules\.special\.|mechanism.values\.|shared\.)/, '')
                 : '',
         ]
             .filter(Boolean)
             .join(' · ');
-        return `<div class="metric ${array ? 'array' : ''}"><div class="label" title="${esc(path)}">${esc(alias)}${hint ? '<small>' + esc(hint) + '</small>' : ''}</div>
+        return `<div class="metric ${array ? 'array' : ''}"><div class="label" title="${esc(path)}">${esc(alias)}${info}${hint ? '<small>' + esc(hint) + '</small>' : ''}</div>
         <div class="controls ${!array ? 'single' : ''}" style="--n:${Math.min(n, 5)}">${fields.map((g) => `<div>${array ? '<div class="ranks">' + (ranked ? 'Lv.' : '#') + (Number(g.path.split('.').pop()) + 1) + '</div>' : ''}${inputBox(g, !array)}</div>`).join('')}</div>
         <button class="reset" data-reset aria-label="还原${esc(alias)}" title="还原本行" ${fields.some(isChanged) ? '' : 'disabled'}>${icon('undo')}</button></div>`;
     }
@@ -394,7 +396,7 @@
         $('connect').disabled = busy;
         $('rollback').disabled = !state?.edits.length || busy;
         $('apply').disabled =
-            busy || ((!state || online) && (!!error || (online && live.length === 0) || live.length !== all.length));
+            busy || (!!projectWarning && (!state || online)) || ((!state || online) && (!!error || (online && live.length === 0) || live.length !== all.length));
         $('apply').innerHTML = icon('send') + (busy ? '等待回执…' : state && !online ? '切回训练干员' : '应用到训练');
         const original = projected(heroes[owner], row.id)?.desc;
         const after = preview && projected(preview, row.id)?.desc;
@@ -474,7 +476,7 @@
         if ($('jump')) $('jump').onclick = () => select(state.owner);
         if ($('how')) $('how').onclick = connectionHelp;
         const invalid =
-            error ||
+            projectWarning || error ||
             (all.length > live.length
                 ? '当前干员含 ' + (all.length - live.length) + ' 项仅试算改动，请先撤销再联调。'
                 : '');
@@ -504,6 +506,7 @@
         drawTabs();
         drawTimeline();
         refreshRight();
+        if (sync.describe().mode === 'blocked') checkProject();
     }
     function edit(input, proposed) {
         const f = model().fields.get(input.dataset.key);
@@ -550,6 +553,16 @@
     $('fields').addEventListener('click', (e) => {
         const b = e.target.closest('button');
         if (!b) return;
+        if (b.hasAttribute('data-trial')) {
+            const field = model().fields.get(b.dataset.trial);
+            const [title, explanation] = draftReason(field);
+            showDialog('仅试算 · ' + title,
+                '<p><b>' + esc(label(field)) + '</b></p><p>' + esc(explanation) +
+                '</p><p class="note">' + esc(field.ref) + ' · ' + esc(field.path) + '</p>' +
+                '<p>可预览和导出，不会发送到训练。筛选只隐藏字段，已有试算改动仍会保留。</p>',
+                [['关闭'], ['仅看可联调', () => { liveOnly = true; drawFields(); }, 'primary']]);
+            return;
+        }
         if (b.hasAttribute('data-step')) {
             const input = b.parentElement.querySelector('input'),
                 f = model().fields.get(input.dataset.key);
@@ -649,6 +662,99 @@
             toast(e instanceof SyntaxError ? '文件不是有效的 JSON。' : e.message);
         }
     };
+    // Keep the map instance used by the connection and replace its contents
+    // only after validation. Never edit a draft or send a command on reload.
+    function adoptProject(next) {
+        const workspace = document.querySelector('.workspace'), inspector = document.querySelector('.inspector');
+        const positions = [workspace.scrollTop, inspector.scrollTop, $('filter').value];
+        const target = row.id;
+        data = next.data;
+        ({ heroes, labels, art, stats } = data);
+        models.clear();
+        for (const [id, m] of next.models) models.set(id, m);
+        list = ordered();
+        previousRoster = previousTabs = '';
+        select(models.has(owner) ? owner : list[0], target);
+        if (positions[2] && row.id === target) {
+            $('filter').value = positions[2];
+            drawFields();
+        }
+        workspace.scrollTop = positions[0];
+        inspector.scrollTop = positions[1];
+        if (drafts.size) dirty = true;
+        toast('已读取新配置 · ' + stats.operators + ' 名干员，未向训练场发送改动。');
+    }
+    function projectStatus(s) {
+        const labels = {
+            offline: s.snapshot ? '上次快照' : '绑定工程', checking: '核对中',
+            synced: s.source + '已同步', permission: '重新授权', blocked: '更新待处理',
+            paused: '待更新', error: '同步异常',
+        };
+        const button = $('project');
+        button.dataset.mode = s.mode;
+        button.title = s.warning || (s.attached ? s.name + ' · 点击管理自动同步' : '只读绑定本地工程或训练数据包');
+        $('projectLabel').textContent = labels[s.mode];
+        if (s.warning && projectWarning !== s.warning) toast(s.warning);
+        const changed = projectWarning !== s.warning;
+        projectWarning = s.warning;
+        if (changed) refreshRight();
+    }
+    const sync = projectSync({
+        kit, builtIn, initial, getDrafts: () => drafts, session, adopt: adoptProject, notify: projectStatus,
+        busy: () => waiting || $('dialog').open || $('fields').contains(document.activeElement),
+    });
+    function explainProject() {
+        const s = sync.describe();
+        const supported = window.isSecureContext && typeof window.showDirectoryPicker === 'function';
+        const time = s.checked ? new Date(s.checked).toLocaleTimeString('zh-CN', { hour12: false }) : '';
+        const detail = s.attached ? (s.source || '目录') + ' · ' + s.name : s.snapshot ? '上次读取的快照' : '网页内置快照';
+        const info = '<div class="sourceInfo"><b>' + esc(detail) + '</b><p>' +
+            stats.operators + ' 名干员 · ' + stats.skills + ' 条技能 · ' + stats.talents + ' 条天赋' +
+            (time ? ' · ' + (s.warning ? '上次读取 ' : '核对于 ') + esc(time) : '') + '</p></div>';
+        const warning = s.warning ? '<p class="notice">' + esc(s.warning) + '</p>' : '';
+        const help = '<p>选择本机仓库根目录、<b>AM-Unity</b>，或含 <b>AshBalanceData.json</b> 的数据目录。' +
+            '只读配置，不会写入工程，也不会自动拉取 Git。</p>' +
+            '<p>打开网页、切回窗口以及前台每 15 秒自动核对。更新只替换通过校验的数据，保留兼容草稿，不会自动应用到训练。</p>' +
+            '<p class="note">' + (s.temporary ? '浏览器未能记住此目录，下次打开需重新选择。' :
+                '浏览器允许时会记住目录。训练联调仍需单独选择连接目录。') + '</p>';
+        const actions = [];
+        if (s.attached) {
+            actions.push(['停止同步', () => sync.stop().then(() => toast('已停止同步，保留当前快照和草稿。')).catch(e => toast(e.message))]);
+            if (s.mode === 'blocked' && drafts.size) actions.push(['导出草稿', () => $('export').click()]);
+            if (!s.needsPermission) actions.push(['立即刷新', async () => {
+                await sync.refresh(true);
+                const state = sync.describe();
+                toast(state.warning || '已核对工程，当前配置已同步。');
+            }]);
+        }
+        if (supported) actions.push([s.attached ? '更换目录' : '选择工程目录', chooseProject, s.needsPermission ? '' : 'primary']);
+        if (s.needsPermission) actions.push(['重新授权', () => sync.resume().catch(e => toast(e.message)), 'primary']);
+        if (!actions.length) actions.push(['关闭']);
+        showDialog('自动同步工程配置', info + warning + help +
+            (supported ? '' : '<p class="notice">本浏览器无法读取目录。请使用桌面 Edge 或 Chrome 打开本机 HTML。</p>'), actions);
+    }
+    async function chooseProject() {
+        try {
+            const dir = await window.showDirectoryPicker({ mode: 'read', id: 'ash-project' });
+            await sync.attach(dir);
+            const state = sync.describe();
+            if (state.mode === 'synced') toast(state.temporary ? '已同步，本次打开期间有效。' : '已绑定 ' + dir.name + '，将自动检查本地更新。');
+            else explainProject();
+        } catch (error) {
+            if (error.name !== 'AbortError') toast(error.message);
+        }
+    }
+    $('project').onclick = explainProject;
+    const checkProject = () => { if (!document.hidden) sync.refresh(); };
+    window.addEventListener('focus', checkProject);
+    document.addEventListener('visibilitychange', checkProject);
+    $('dialog').addEventListener('close', () => {
+        if (sync.describe().mode === 'paused') checkProject();
+    });
+    $('fields').addEventListener('focusout', () => {
+        if (sync.describe().mode === 'paused') setTimeout(checkProject, 0);
+    });
+    setInterval(checkProject, 15000);
     function connectionHelp() {
         if (session.state) {
             const { owner: id, edits } = session.state;
@@ -678,6 +784,7 @@
     async function chooseDirectory() {
         try {
             const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'ash-training' });
+            await sync.ensure();
             const state = await session.connect(dir);
             if (owner !== state.owner) select(state.owner);
             toast('已连接 ' + heroes[state.owner].name + '，当前草稿尚未发送。');
@@ -692,6 +799,12 @@
         }
         if (waiting) return;
         try {
+            const active = session.state, selected = owner, selectedData = data;
+            if (!reset) {
+                await sync.ensure();
+                check(!waiting && active.session === session.state?.session && active.sequence === session.state.sequence &&
+                    selected === owner && selectedData === data, '配置或训练状态已变化，请核对后重新应用。');
+            }
             check(reset || isLive(), '请切回当前训练干员后应用。');
             const target = session.state.owner,
                 edits = reset ? [] : [...changes().values()];
@@ -709,6 +822,7 @@
         } finally {
             waiting = false;
             refreshRight();
+            if (sync.describe().mode === 'paused') checkProject();
         }
     }
     $('connect').onclick = connectionHelp;
@@ -735,12 +849,24 @@
         }
         send(false);
     };
+    function trialBreakdown() {
+        const counts = new Map();
+        for (const entry of models.values())
+            for (const f of entry.fields.values()) if (!f.live) counts.set(f.reason, (counts.get(f.reason) || 0) + 1);
+        return '<details class="trialList"><summary>为什么有 ' + (stats.total - stats.live) + ' 项仅试算？</summary>' +
+            [...counts].sort((a, b) => b[1] - a[1]).map(([key, count]) => {
+                const [name, detail] = kit.draftReasons[key];
+                return '<p><b>' + esc(name) + ' · ' + count + '</b><br>' + esc(detail) + '</p>';
+            }).join('') + '</details>';
+    }
     $('guide').onclick = () =>
         showDialog(
             '使用说明',
             `<p>当前数据包含 ${stats.operators} 名干员、${stats.skills} 条技能及 ${stats.talents} 条天赋。共 ${stats.total} 个数值位置，其中 ${stats.live} 个允许发往训练场。</p>
+    ${trialBreakdown()}
+    <p>在顶部「绑定工程」只读选择本地仓库。以后更新数值只需拉取工程，网页会自动校验和读取。</p>
     <ol><li>选择干员和技能。百分比直接输入显示值，例如 85 表示 85%。清空后移开焦点即可还原。Lv. 是技能等级，# 仅表示数组中的序号。</li>
-    <li>改动保存在当前页面。预览使用工程模板，手写说明及模式覆盖需要实测。标有「仅试算」的参数可随草稿导出，不能发往训练场。</li>
+    <li>改动保存在当前页面。预览使用工程模板，手写说明及模式覆盖需要实测。点击字段下的「仅试算」可查看具体原因。仅试算项可导出，不能发送。</li>
     <li>连接后，在两次施法之间应用。每次替换当前干员的完整方案，同局同名干员共用数值。已结算伤害、旧冷却、在途投射物和已有状态不会重算，请等待技能结束。</li>
     <li>退出训练后自动恢复。关闭网页前请导出方案。只导入本工具生成且干员版本相同的文件，旧版离线稿保留在原 V2 中。</li></ol>`,
             [['关闭'], ['训练连接', connectionHelp, 'primary']]
@@ -752,5 +878,6 @@
         }
     });
     select(owner, row.id);
+    sync.restore();
     $('roster').querySelector('.selected')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 })();

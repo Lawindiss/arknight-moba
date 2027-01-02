@@ -80,6 +80,7 @@ test('Whole roster compiles, all live fields have labels, each hero opens, appli
             original = m.c.heroes[owner];
         const state = open(owner);
         assert.equal(state.revision, model.revision);
+        assert.equal(state.trainingRevision, model.trainingRevision);
         assert.equal(state.view.id, owner);
         for (const row of model.rows.filter(r => r.group !== 'shared')) {
             assert.equal(state.view.textById[row.id], kit.projected(original, row.id).desc, row.id);
@@ -258,6 +259,7 @@ test('Reject stale, out-of-bounds, duplicate, preview-only and unknown values as
     for (const extra of [
         { owner: 'zuole' },
         { revision: 'old' },
+        { trainingRevision: 'old-base' },
         { session: 'old' },
         { issued: Date.now() - 15000 },
         { schema: 'wrong' },

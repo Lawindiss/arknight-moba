@@ -494,11 +494,10 @@
             };
         function rate(m, p) {
             const s = S(m, p);
-            return s.boost > m.t
-                ? R(m).attackSpeed[Math.max(0, rank(p, 2) - 1)]
-                : s.ammo > 0
-                  ? m.c.heroes.ray.base.as
-                  : talent(m).emptyAttackSpeed;
+            if (s.boost > m.t) return R(m).attackSpeed[Math.max(0, rank(p, 2) - 1)];
+            if (s.ammo <= 0) return talent(m).emptyAttackSpeed;
+            const base = m.base149k(p);
+            return Math.min(2.5, base.as + base.asPer * (p.level - 1));
         }
         function cadence(m, p) {
             p.as = rate(m, p);

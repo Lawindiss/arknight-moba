@@ -1,5 +1,4 @@
 function installDusk1517(Match) {
-    Balance149k.FIELDS.ap = [0, 10000];
     const P = Match.prototype,
         O = {};
     for (const k of ['stats', 'skill', 'attack', 'damage', 'tick', 'snapshot', 'ai', 'refreshSkills1512']) O[k] = P[k];
@@ -52,7 +51,7 @@ function installDusk1517(Match) {
                 if (item?.legacyArtsConversion160) converted += Number(item.ad) || 0;
             }
             p.ad -= converted;
-            p.ap += converted + (Number(this.base149k(p).ap) || 0);
+            p.ap += converted;
             const innate = cfg(this).passive;
             p.ap *= 1 + Math.min(innate.maxAPBonus ?? Infinity, s.stacks * innate.apPerStack);
             p.range = this.duskRange1517(p);

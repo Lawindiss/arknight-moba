@@ -1,5 +1,31 @@
 {
   "ownerId": "amiya",
+  "base": {
+    "level": 1,
+    "hp": 1040,
+    "hpPer": 78,
+    "mp": 440,
+    "mpPer": 44,
+    "mpRegen": 8,
+    "ad": 78,
+    "adPer": 3.3,
+    "ap": 0,
+    "armor": 27,
+    "armorPer": 3.1,
+    "mr": 30,
+    "mrPer": 1.5,
+    "as": 0.76,
+    "asPer": 0.018,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 14
+  },
+  "resourceKind": "mana",
+  "formRanges": {
+    "caster": "base.range",
+    "guard": 5.2,
+    "medic": 13
+  },
   "behaviors": [
     "AmiyaForms"
   ],

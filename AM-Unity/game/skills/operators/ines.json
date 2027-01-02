@@ -1,5 +1,26 @@
 {
   "ownerId": "ines",
+  "base": {
+    "level": 1,
+    "hp": 1100,
+    "hpPer": 82,
+    "mp": 340,
+    "mpPer": 38,
+    "mpRegen": 7,
+    "ad": 90,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 32,
+    "armorPer": 3.4,
+    "mr": 32,
+    "mrPer": 1.4,
+    "as": 0.86,
+    "asPer": 0.025,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 9
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Ines"
   ],

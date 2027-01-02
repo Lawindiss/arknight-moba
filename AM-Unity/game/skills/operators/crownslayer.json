@@ -1,5 +1,26 @@
 {
   "ownerId": "crownslayer",
+  "base": {
+    "level": 1,
+    "hp": 1080,
+    "hpPer": 84,
+    "mp": 350,
+    "mpPer": 40,
+    "mpRegen": 7,
+    "ad": 78,
+    "adPer": 3.9,
+    "ap": 0,
+    "armor": 29,
+    "armorPer": 3.3,
+    "mr": 30,
+    "mrPer": 1.4,
+    "as": 0.82,
+    "asPer": 0.025,
+    "speed": 16,
+    "haste": 0,
+    "range": 8
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "QiubaiHellagurChongyueCrownslayer"
   ],

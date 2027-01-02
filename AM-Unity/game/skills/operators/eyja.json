@@ -1,5 +1,26 @@
 {
   "ownerId": "eyja",
+  "base": {
+    "level": 1,
+    "hp": 1020,
+    "hpPer": 76,
+    "mp": 340,
+    "mpPer": 48,
+    "mpRegen": 6.5,
+    "ad": 83,
+    "adPer": 3.8,
+    "ap": 0,
+    "armor": 22,
+    "armorPer": 3,
+    "mr": 30,
+    "mrPer": 1.6,
+    "as": 0.69,
+    "asPer": 0.023,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 13
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "StandardCasts",
     "Eyja"

@@ -1,5 +1,30 @@
 {
   "ownerId": "kaltsit",
+  "base": {
+    "level": 1,
+    "hp": 1260,
+    "hpPer": 100,
+    "mp": 420,
+    "mpPer": 45,
+    "mpRegen": 9,
+    "ad": 60,
+    "adPer": 3.3,
+    "ap": 0,
+    "armor": 36,
+    "armorPer": 3.6,
+    "mr": 32,
+    "mrPer": 1.25,
+    "as": 0.72,
+    "asPer": 0.018,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 10.5
+  },
+  "resourceKind": "mana",
+  "baseBindings": {
+    "mechanics201.base": "*",
+    "mechanics201.doctor.range": "range"
+  },
   "behaviors": [
     "Kaltsit"
   ],
@@ -12,24 +37,7 @@
       "units": {
         "yardsPerWorldUnit": 50
       },
-      "base": {
-        "hp": 1260,
-        "hpPer": 100,
-        "ad": 60,
-        "adPer": 3.3,
-        "armor": 36,
-        "armorPer": 3.6,
-        "mr": 32,
-        "mrPer": 1.25,
-        "as": 0.72,
-        "asPer": 0.018,
-        "mp": 420,
-        "mpPer": 45,
-        "mpRegen": 9,
-        "range": 10.5
-      },
       "doctor": {
-        "range": 10.5,
         "healBase": 18,
         "healPerLevel": 2,
         "healAP": 0.35,

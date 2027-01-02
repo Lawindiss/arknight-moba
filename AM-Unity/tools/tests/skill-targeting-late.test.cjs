@@ -91,7 +91,7 @@ test('The doctor and both pet commands use one deployment range, independent of 
     const {m,p,hero} = setup('kaltsit', d => {
         d.skills[0].modules.targeting.castRange = 3;
         Object.assign(d.skills[1].modules.targeting, {radius:2, angleDegrees:40});
-        d.shared.mechanics201.doctor.range = 13;
+        d.base.range = 13;
     });
     const [q,e] = hero.skills;
     const rules = hero.mechanics201;

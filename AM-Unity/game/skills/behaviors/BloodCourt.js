@@ -46,7 +46,7 @@
  };
  P.stats=function(p,...a){
    const v=old.stats.call(this,p,...a);
-   if(p.hero===hero&&p.kind==='hero'){p.ap+=this.c.heroes[hero].base.ap;const base=this.c.heroes[hero].base;p.maxMp=base.mp+base.mpPer*(p.level-1);p.mp=clamp(p.mp??p.maxMp,0,p.maxMp);}
+   if(p.hero===hero&&p.kind==='hero'){const base=this.base149k(p);p.maxMp=base.mp+base.mpPer*(p.level-1);p.mp=clamp(p.mp??p.maxMp,0,p.maxMp);}
    if(p.court234?.body)bodyStats(p);
    return v;
  };

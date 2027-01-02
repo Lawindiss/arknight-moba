@@ -818,7 +818,7 @@ class Match{
  add(o){Object.assign(o,{hp:o.hp??o.maxHp,alive:true,face:1,anim:'idle'});this.units.push(o);return o;}
  emit(e){try{e.id=++this.eventSeq;e.time=this.t;this.events.push(e);if(this.events.length>240)this.events.shift();}catch(err){}}
  stats(p){const b=this.base149k(p),n=p.level-1;for(const [k,key,per] of [['maxHp','hp','hpPer'],['maxMp','mp','mpPer'],['ad','ad','adPer'],['armor','armor','armorPer'],['mr','mr','mrPer'],['as','as','asPer']])p[k]=(b[key]||0)+(b[per]||0)*n;
-  const extra=SYSTEMS.rankBonus(p.passiveLv||0);p.maxHp+=extra.hp;p.ad+=extra.ad;p.armor+=extra.armor;p.mr+=extra.mr;p.speed=(b.speed??JUNGLE6.speed)*(.9405*.85)*(this.c.world1517?.walkSpeedMultiplier??.9162636600470602);/* BASE_SPEED1517 */p.ap=0;p.haste=b.haste??(p.hero==='ulpian'?15:0);let asPct=0;for(const id of p.items){const it=this.c.items.find(v=>v.id===id);if(!it)continue;const v=it.stats||it;for(const [k,t] of [['hp','maxHp'],['mp','maxMp'],['ad','ad'],['ap','ap'],['armor','armor'],['mr','mr'],['ms','speed'],['as','as'],['haste','haste']])p[t]+=v[k]||0;asPct+=v.asPct||0;}
+  const extra=SYSTEMS.rankBonus(p.passiveLv||0);p.maxHp+=extra.hp;p.ad+=extra.ad;p.armor+=extra.armor;p.mr+=extra.mr;p.speed=(b.speed??JUNGLE6.speed)*(.9405*.85)*(this.c.world1517?.walkSpeedMultiplier??.9162636600470602);/* BASE_SPEED1517 */p.ap=b.ap??0;p.haste=b.haste??(p.hero==='ulpian'?15:0);let asPct=0;for(const id of p.items){const it=this.c.items.find(v=>v.id===id);if(!it)continue;const v=it.stats||it;for(const [k,t] of [['hp','maxHp'],['mp','maxMp'],['ad','ad'],['ap','ap'],['armor','armor'],['mr','mr'],['ms','speed'],['as','as'],['haste','haste']])p[t]+=v[k]||0;asPct+=v.asPct||0;}
   if(this.c.balanceP0&&!Number.isFinite(p.hp))p.hp=p.maxHp;
   if(p.items.includes('relic_gincup'))asPct+=Math.min(.18,Math.floor(p.gold/500)*.03);if(p.items.includes('relic_iron'))p.armor+=p.level*2;if(p.items.includes('relic_rapier')&&this.baseRange149k(p)<=9)p.ad+=12;if(p.items.includes('relic_pendant')&&this.baseRange149k(p)>9)p.ad+=14;if(p.items.includes('relic_medkit'))p.maxHp*=1.08;if(p.items.includes('relic_mirror'))p.armor*=1.12;p.as=Math.min(2.5,p.as*(1+asPct));p.speed=Math.min(this.balance.moveCap||28,p.speed);if(p.exuSteal51){p.as=Math.max(.05,p.as*(1-p.exuSteal51.asPct));p.ad=Math.max(1,p.ad*(1-p.exuSteal51.adPct));}p.atkCd=1/Math.max(.25,p.as);p.range=this.baseRange149k(p);
  }
@@ -1118,7 +1118,7 @@ class Match{
        25 秒兜底超时。 */
 else if(p.alive&&p.dest&&!this.attackMovementLocked153?.(p)){const _dd=dist(p,p.dest),_sx=p.x,_sz=p.z;if(_dd<=WALK_ARRIVAL||this.t-(p.destAt||0)>25){p.dest=null;p.path=null;p.destStall=0;p.input={x:0,z:0};p.anim='idle';}else{this.navigate(p,p.dest,dt);if(Math.hypot(p.x-_sx,p.z-_sz)<.004){p.destStall=(p.destStall||0)+dt;if(p.destStall>.7){p.dest=null;p.path=null;p.destStall=0;p.input={x:0,z:0};p.anim='idle';}}else p.destStall=0;}}
 else if(this.t-(p.inputTime||0)<.8&&Math.hypot(p.input.x,p.input.z)>.05)this.move(p,p.x+p.input.x*30,p.z+p.input.z*30,dt,p.speed*(p.buffs.haste?1.4:1));
-    if(!this.c.balanceP0&&p.hero!=='typhon'){const boosted=p.buffs.eyja2?this.range149k(p,SkillKit.slot(this,p,2).attackRange):p.buffs.surtr2?this.range149k(p,13):this.baseRange149k(p);p.range=p.hero==='schwarz'?this.schwarzRange149m(p):p.hero==='ines'?this.baseRange149k(p)+(p.buffs.ines1?SkillKit.slot(this,p,1).rangeBonus149q:0):['mlynar','mon3tr','exusiai','dionysus','wang','wisdel'].includes(p.hero)?(p.buffs.mlynar2?this.range149k(p,SkillKit.slot(this,p,2).range):p.hero==='mon3tr'?(p.mon3tr170?.mode==='meltdown'?(this.c.heroes.mon3tr.mechanics170?.meltdownRange??4.5):11.5):p.buffs.exusiai2?this.range149k(p,SkillKit.slot(this,p,2).attackRange):this.baseRange149k(p)):boosted*(Object.keys(p.buffs).some(k=>k.startsWith(p.hero)&&/[012]$/.test(k))?SKILL_SCALE:1);
+    if(!this.c.balanceP0&&p.hero!=='typhon'){const boosted=p.buffs.eyja2?this.range149k(p,SkillKit.slot(this,p,2).attackRange):p.buffs.surtr2?this.range149k(p,13):this.baseRange149k(p);p.range=p.hero==='schwarz'?this.schwarzRange149m(p):p.hero==='ines'?this.baseRange149k(p)+(p.buffs.ines1?SkillKit.slot(this,p,1).rangeBonus149q:0):['mlynar','mon3tr','exusiai','dionysus','wang','wisdel'].includes(p.hero)?(p.buffs.mlynar2?this.range149k(p,SkillKit.slot(this,p,2).range):p.hero==='mon3tr'?this.mon3trAttackRange(p):p.buffs.exusiai2?this.range149k(p,SkillKit.slot(this,p,2).attackRange):this.baseRange149k(p)):boosted*(Object.keys(p.buffs).some(k=>k.startsWith(p.hero)&&/[012]$/.test(k))?SKILL_SCALE:1);
     if(p.hero==='surtr')p.range=this.surtrRange170(p);if(p.hero==='dusk')p.range=this.duskRange1517(p);p.range=this.silenceRange1512?.(p)??p.range;p.range=this.amiyaRange1512?.(p)??p.range;}
     let u=this.units.find(u=>u.id===p.target&&u.alive&&u.team!==p.team&&this.visible(p.team,u));if(p.bot||(p.hero!=='mlynar'&&this.t<(p.attackUntil||0))){if((!u||dist(p,u)>this.attackReachP0(p,u))&&!this.explicitAttack194?.(p,u)){
      const conditional=this.c.balanceP0&&p.hero==='ray';
@@ -4083,11 +4083,11 @@ function installEyja149f(Match) {
 // </skill-source>
 
 function createBalance149k(){
- const FIELDS={hp:[1,100000],mp:[0,100000],ad:[1,10000],armor:[0,2000],mr:[0,2000],as:[.25,2.5],speed:[1,28],range:[1,40],mpRegen:[0,1000],haste:[0,500],hpPer:[0,10000],mpPer:[0,10000],adPer:[0,1000],armorPer:[0,1000],mrPer:[0,1000],asPer:[0,.5]};
+ const FIELDS={"hp":[1,100000],"hpPer":[0,10000],"mp":[0,100000],"mpPer":[0,10000],"mpRegen":[0,1000],"ad":[1,10000],"adPer":[0,1000],"ap":[0,10000],"armor":[0,2000],"armorPer":[0,1000],"mr":[0,2000],"mrPer":[0,1000],"as":[0.25,2.5],"asPer":[0,0.5],"speed":[1,28],"haste":[0,500],"range":[1,40]}; /* baseLimits */
  const EFFECTS=['damage','heal','shield'];
  const obj=(v,label)=>{if(!v||typeof v!=='object'||Object.prototype.toString.call(v)!=='[object Object]')throw Error(label+'必须为对象');};
  const keys=(v,allowed,label)=>{obj(v,label);for(const k of Object.keys(v))if(!allowed.includes(k))throw Error(label+'包含无效字段：'+k);};
- function defaults(heroes,id){if(!Object.hasOwn(heroes,id))throw Error('无效干员');const b=heroes[id].base;return Object.fromEntries(Object.keys(FIELDS).map(k=>[k,k==='range'?heroes[id].range:k==='speed'?15.7:k==='haste'?(b.haste??(id==='ulpian'?15:0)):b[k]??0]));}
+ function defaults(heroes,id){if(!Object.hasOwn(heroes,id))throw Error('无效干员');const b=heroes[id].base;return Object.fromEntries(Object.keys(FIELDS).map(k=>[k,b[k]??(k==='range'?heroes[id].range:k==='speed'?JUNGLE6.speed:k==='haste'&&id==='ulpian'?15:0)]));}
  function normalize(raw,heroes){
   if(raw===undefined||raw===null)return{version:1,heroes:{}};
   keys(raw,['version','heroes'],'数值配置');if(raw.version!==1)throw Error('数值配置版本错误');obj(raw.heroes,'干员配置');
@@ -4109,7 +4109,7 @@ function installDebugBalance149k(Match){
  const cp=o=>JSON.parse(JSON.stringify(o));
  P.balancePublic149k=function(){return cp(this.c.balance149k||{version:1,heroes:{}});};
  P.base149k=function(p){return{...this.c.heroes[p.hero].base,...this.c.balance149k?.heroes?.[p.hero]?.base};};
- P.baseRange149k=function(p){return this.c.balance149k?.heroes?.[p.hero]?.base?.range??this.c.heroes[p.hero].range;};
+ P.baseRange149k=function(p){const hero=this.c.heroes[p.hero];return this.c.balance149k?.heroes?.[p.hero]?.base?.range??hero.base?.range??hero.range;};
  P.range149k=function(p,n){return Math.max(1,n+this.baseRange149k(p)-this.c.heroes[p.hero].range);};
  P.amount149k=function(p,slot,kind,n){if(!p||!Number.isInteger(slot)||slot<0||slot>2)return n;return n*(this.c.balance149k?.heroes?.[p.hero]?.skills?.[slot]?.[kind]??1);};
  P.with149k=function(p,slot,fn){const old=this.context149k;this.context149k=Number.isInteger(slot)&&slot>=0&&slot<3?{id:p.id,slot}:null;try{return fn();}finally{this.context149k=old;}};
@@ -11574,7 +11574,6 @@ installCqbw1514(Match);
 
 // <skill-source behaviors/Goldenglow.js>
 function installGdglow1516(Match) {
-    Balance149k.FIELDS.ap = [0, 10000];
     const P = Match.prototype,
         O = {};
     for (const k of ['stats', 'skill', 'attack', 'damage', 'tick', 'snapshot', 'ai', 'refreshSkills1512']) O[k] = P[k];
@@ -11620,7 +11619,7 @@ function installGdglow1516(Match) {
                 if (item?.legacyArtsConversion160) converted += Number(item.ad) || 0;
             }
             p.ad -= converted;
-            p.ap += converted + (Number(this.base149k(p).ap) || 0);
+            p.ap += converted;
             if (s.eEnd > 0 && s.eEnd >= this.t - 1e-8) {
                 p.ap *= 1 + v.apBonus;
                 p.speed = Math.min(this.balance.moveCap || 28, p.speed * (1 + v.move));
@@ -12118,7 +12117,6 @@ installGdglow1516(Match);
 
 // <skill-source behaviors/Dusk.js>
 function installDusk1517(Match) {
-    Balance149k.FIELDS.ap = [0, 10000];
     const P = Match.prototype,
         O = {};
     for (const k of ['stats', 'skill', 'attack', 'damage', 'tick', 'snapshot', 'ai', 'refreshSkills1512']) O[k] = P[k];
@@ -12171,7 +12169,7 @@ function installDusk1517(Match) {
                 if (item?.legacyArtsConversion160) converted += Number(item.ad) || 0;
             }
             p.ad -= converted;
-            p.ap += converted + (Number(this.base149k(p).ap) || 0);
+            p.ap += converted;
             const innate = cfg(this).passive;
             p.ap *= 1 + Math.min(innate.maxAPBonus ?? Infinity, s.stacks * innate.apPerStack);
             p.range = this.duskRange1517(p);
@@ -16086,7 +16084,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
         building = u => ['tower', 'base'].includes(u?.kind),
         rank = (p, i) => cl(p.skillLv?.[i] || 1, 1, i === 2 ? 3 : 5);
     const protocol = m => m.c.heroes.mon3tr.mechanics170 ?? {},
-        medicalRange = m => protocol(m).medicalRange ?? 11.5;
+        medicalRange = m => protocol(m).medicalRange ?? m.c.heroes.mon3tr.range;
     const capacity = m => protocol(m).energy ?? 100,
         maxCharges = m => SkillKit.slot(m, 'mon3tr', 1).charges ?? 2;
     const protocolCooldown = (m, p, i, meltdown) => {
@@ -16158,7 +16156,10 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
         return Math.max(0, p.ad - (b.ad || 0) - (b.adPer || 0) * (p.level - 1));
     };
     const cd = (p, base) => (base * 100) / (100 + Math.max(0, p.haste || 0));
-    const meltRange = m => m.c.heroes.mon3tr.mechanics170?.meltdownRange ?? 4.5;
+    const meltRange = m => protocol(m).meltdownRange ?? 4.5;
+    P.mon3trAttackRange = function (p) {
+        return p.mon3tr170?.mode === 'meltdown' ? meltRange(this) : medicalRange(this);
+    };
     const switching = (m, p) => is(p) && p.alive && (state(m, p).transitionUntil188 || 0) > m.t + 1e-8;
     registerCastMoveLock(['mon3tr'], switching);
     function beginSwitch(m, p, kind) {
@@ -16428,7 +16429,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
             }
             if (s.moveUntil > this.t) p.speed += s.moveAmount || 0;
             p.atkCd = 1 / Math.max(0.25, p.as);
-            p.range = s.mode === 'medical' ? medicalRange(this) : meltRange(this);
+            p.range = this.mon3trAttackRange(p);
         }
         let gain = s && body(this, p) ? attackBonus(this, p) : 0;
         for (const u of this.units || [])
@@ -16761,7 +16762,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
             u.chess23 ||
             !this.visible(p.team, u) ||
             (!this.committedBasic188(p, u) &&
-                D(p, u) > (s.mode === 'medical' ? medicalRange(this) : meltRange(this)) + 1e-8) ||
+                D(p, u) > this.mon3trAttackRange(p) + 1e-8) ||
             this.attackMovementBlocked153?.(p) ||
             this.schwarzUntargetable149m?.(u)
         )
@@ -17152,7 +17153,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
                     rCd: s.rCd,
                 };
                 row.resource170 = { name: '重构能量', value: s.energy, max: capacity(this) };
-                row.range = s.mode === 'medical' ? medicalRange(this) : meltRange(this);
+                row.range = this.mon3trAttackRange(p);
             }
         }
         for (const row of out.units) {
@@ -20987,7 +20988,7 @@ const ReplayStatic173=(()=>{
   };
   P.pending149k=function(...a) {const prior=O.pending149k.apply(this,a),arr=[],push=prior.push,m=this;Object.defineProperty(arr,'push',{value:function(...jobs){const g=m.theresisDamageContext;return push.apply(this,jobs.map(job=>{if(!g||typeof job?.run!=='function')return job;const run=job.run;return {...job,run:function(...v){return context(m,g,()=>run.apply(this,v));}};}));}});return arr;};
   P.heroOwner170=function(p) {if(p?.kind==='theresisClone')return this.players.find(u=>u.id===p.owner&&u.team===p.team)||null;return O.heroOwner170.call(this,p);};
-  P.stats=function(p,...a) {const out=O.stats.call(this,p,...a);if(is(p)){state(this,p);p.ap=(p.ap||0)+(this.c.heroes.theresis.base.ap??0);}return out;};
+  P.stats=function(p,...a) {const out=O.stats.call(this,p,...a);if(is(p))state(this,p);return out;};
   P.learn=function(p,i,...a) {if(is(p)&&i>=0&&i<3&&rank(p,i)>=(i===2?3:5))return false;return O.learn.call(this,p,i,...a);};
   function syncQ(m,p) {const s=state(m,p);p.skillCd[0]=s.qCharges>0?0:Math.max(0,s.qRechargeRemaining);}
   function recharge(m,p) {const V=rules(m);const s=state(m,p);if(s.qCharges<V.q.charges&&s.qRechargeRemaining<=EPS)s.qRechargeRemaining=cooldown(p,V.q.cooldowns[Math.max(0,rank(p,0)-1)]);syncQ(m,p);}
@@ -29658,11 +29659,10 @@ module.exports.TargetingPerformance005=Object.freeze({status:Targeting005.status
             };
         function rate(m, p) {
             const s = S(m, p);
-            return s.boost > m.t
-                ? R(m).attackSpeed[Math.max(0, rank(p, 2) - 1)]
-                : s.ammo > 0
-                  ? m.c.heroes.ray.base.as
-                  : talent(m).emptyAttackSpeed;
+            if (s.boost > m.t) return R(m).attackSpeed[Math.max(0, rank(p, 2) - 1)];
+            if (s.ammo <= 0) return talent(m).emptyAttackSpeed;
+            const base = m.base149k(p);
+            return Math.min(2.5, base.as + base.asPer * (p.level - 1));
         }
         function cadence(m, p) {
             p.as = rate(m, p);
@@ -30896,7 +30896,7 @@ module.exports.TargetingPerformance005=Object.freeze({status:Targeting005.status
  };
  P.stats=function(p,...a){
    const v=old.stats.call(this,p,...a);
-   if(p.hero===hero&&p.kind==='hero'){p.ap+=this.c.heroes[hero].base.ap;const base=this.c.heroes[hero].base;p.maxMp=base.mp+base.mpPer*(p.level-1);p.mp=clamp(p.mp??p.maxMp,0,p.maxMp);}
+   if(p.hero===hero&&p.kind==='hero'){const base=this.base149k(p);p.maxMp=base.mp+base.mpPer*(p.level-1);p.mp=clamp(p.mp??p.maxMp,0,p.maxMp);}
    if(p.court234?.body)bodyStats(p);
    return v;
  };

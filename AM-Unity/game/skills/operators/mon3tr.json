@@ -1,5 +1,29 @@
 {
   "ownerId": "mon3tr",
+  "base": {
+    "level": 1,
+    "hp": 820,
+    "hpPer": 86,
+    "mp": 400,
+    "mpPer": 40,
+    "mpRegen": 9,
+    "ad": 74,
+    "adPer": 4.1,
+    "ap": 0,
+    "armor": 30,
+    "armorPer": 3.8,
+    "mr": 33,
+    "mrPer": 1.4,
+    "as": 0.72,
+    "asPer": 0.022,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 11.5
+  },
+  "resourceKind": "mana",
+  "baseBindings": {
+    "mechanics170.medicalRange": "range"
+  },
   "behaviors": [
     "Mon3tr",
     "Mon3trShield"
@@ -7,7 +31,6 @@
   "shared": {
     "mechanics170": {
       "energy": 100,
-      "medicalRange": 11.5,
       "meltdownRange": 4.5,
       "jumpRange": 7,
       "bodyHP": 0.45,

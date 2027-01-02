@@ -1,5 +1,26 @@
 {
   "ownerId": "theresis",
+  "base": {
+    "level": 1,
+    "hp": 1180,
+    "hpPer": 90,
+    "mp": 430,
+    "mpPer": 50,
+    "mpRegen": 19,
+    "ad": 80,
+    "adPer": 4,
+    "ap": 0,
+    "armor": 34,
+    "armorPer": 3.7,
+    "mr": 31,
+    "mrPer": 1.5,
+    "as": 0.78,
+    "asPer": 0.023,
+    "speed": 15.7,
+    "haste": 0,
+    "range": 9
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Theresis",
     "TheresisVisibility"

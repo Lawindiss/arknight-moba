@@ -1,5 +1,26 @@
 {
   "ownerId": "silence2",
+  "base": {
+    "level": 1,
+    "hp": 1020,
+    "hpPer": 78,
+    "mp": 420,
+    "mpPer": 46,
+    "mpRegen": 8,
+    "ad": 72,
+    "adPer": 3.2,
+    "ap": 0,
+    "armor": 27,
+    "armorPer": 3.1,
+    "mr": 32,
+    "mrPer": 1.5,
+    "as": 0.72,
+    "asPer": 0.02,
+    "speed": 15.5,
+    "haste": 0,
+    "range": 13
+  },
+  "resourceKind": "mana",
   "behaviors": [
     "Silence",
     "BeaconDrone"

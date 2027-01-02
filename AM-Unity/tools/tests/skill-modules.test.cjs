@@ -127,7 +127,7 @@ test('Chen uses the configured regular packet count, one final arts strike and r
     assert.equal(p.chen152.stacks,0);
     assert.deepEqual(calls.map(c=>c.magic),[false,false,false,true]);
     assert.deepEqual(Array.from(events('chen152').filter(e=>e.action==='slash'),e=>e.final),[false,false,false,true]);
-    assert.match(hero.skills[2].desc,/连续斩击4次.*除末段外，每段造成.*末段造成/s);
+    assert.match(hero.skills[2].desc,/连续斩击4次.*若有多段斩击，末段前的每段造成.*物理伤害。末段造成.*源石技艺伤害/s);
     assert.equal(p.chen152.cast,null);
 });
 

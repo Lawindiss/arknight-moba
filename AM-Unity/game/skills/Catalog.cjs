@@ -589,7 +589,7 @@ function createSkillText(limits) {
             for (const filter of filters) {
                 const [op, param, other, ...rest] = filter.split(':');
                 const count = ['if', 'pick', 'nonzero'].includes(op) ? 2 :
-                    ['times', 'plus', 'minus', 'divide', 'ranks'].includes(op) ? 1 : 0;
+                    ['times', 'plus', 'minus', 'divide', 'maximum', 'ranks'].includes(op) ? 1 : 0;
                 check(!rest.length && (param !== undefined) === (count >= 1) && (other !== undefined) === (count === 2),
                     'Invalid text operation ' + filter);
                 switch (op) {
@@ -633,6 +633,7 @@ function createSkillText(limits) {
                     case 'plus': combine(read(scope, param), (a, b) => a + b); break;
                     case 'minus': combine(read(scope, param), (a, b) => a - b); break;
                     case 'divide': combine(read(scope, param), (a, b) => a / b); break;
+                    case 'maximum': combine(read(scope, param), (a, b) => Math.max(a, b)); break;
                     case 'bonusRange': combine(owner.range, (a, b) => a + b); break;
                     case 'paddedRadius': combine(modules?.projectile?.hitPadding ?? entry.hitPadding, (a, b) => a + b); break;
                     case 'plusOne': value = nums(value).map(n => n + 1); break;

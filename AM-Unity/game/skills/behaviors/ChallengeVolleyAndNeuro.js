@@ -715,8 +715,8 @@ function install23(Match, Navigator) {
                     if (!cur) break;
                     seen.add(cur.id);
                     this.heal(cur, n, p);
-                    cur.buffs.coop23 = { t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
-                    p.buffs.coop23 = { t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
+                    cur.buffs.coop23 = { sourceHero: p.hero, t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
+                    p.buffs.coop23 = { sourceHero: p.hero, t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
                     this.fx23(p, 0, cur, 'v23heal');
                     const via = body && !extra && D(cur, body) <= 7;
                     if (via) {
@@ -785,7 +785,7 @@ function install23(Match, Navigator) {
                 this.shield23(p, p, n, sk.duration);
                 if (al51) {
                     this.shield23(p, al51, n, sk.duration);
-                    al51.buffs.coop23 = { t: sk.duration, rate: sk.allyAttackSpeedRatio };
+                    al51.buffs.coop23 = { sourceHero: p.hero, t: sk.duration, rate: sk.allyAttackSpeedRatio };
                 }
                 const link169 = this.buff23(p, 1, sk.duration, {
                     target: target?.id,

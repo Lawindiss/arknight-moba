@@ -99,27 +99,7 @@
             1.2
           ],
           "bonusAdRatio": 0.4
-        },
-        "textRules": [
-          {
-            "find": "{skills.0.baseDamage}＋{skills.0.bonusAdRatio:pct}"
-          },
-          {
-            "find": "{skills.0.finisher.baseDamage}＋{skills.0.finisher.bonusAdRatio:pct}"
-          },
-          {
-            "find": "{skills.0.finisher.damagePerStack}＋{skills.0.finisher.adRatioPerStack:pct}"
-          },
-          {
-            "find": "{skills.1.activeAdRatio:pct}攻击力＋{skills.1.jumpBonusAdRatio:pct}"
-          },
-          {
-            "find": "{skills.2.baseDamage}＋{skills.2.activeApRatio:pct}"
-          },
-          {
-            "find": "{extraSkill202.baseDamage}＋{extraSkill202.activeAdRatio:pct}攻击力＋{extraSkill202.bonusAdRatio:pct}"
-          }
-        ]
+        }
       }
     }
   },
@@ -132,7 +112,7 @@
       "name": "烟尘蔽目",
       "kind": "crownslayerQ250",
       "aggro170": "direction",
-      "desc": "隐身0.5秒，加速25%持续3秒。5秒内前三次普攻、跳跃或吞咽苦厄命中附加{{modules.damage.baseDamage}}＋35%额外攻击力物理伤害，强化普攻加速30%。再按免费收刀，造成70/100/130/160/190＋80%额外攻击力的物理伤害，每层追加15/20/25/30/35＋15%攻击力。首名干员依消耗次数受到减速、定身或眩晕。",
+      "desc": "隐身{{entry.hideDuration}}秒，移动速度提高{{entry.moveSpeedRatio|percent}}，持续{{entry.hasteDuration}}秒。{{entry.duration}}秒内，前{{entry.maxHits}}次普通攻击、「硝烟震爆」或「吞咽苦厄」命中时额外造成{{entry.baseDamage}}（+{{entry.bonusAdRatio|percent}}额外攻击力）物理伤害，强化普通攻击的攻击速度提高{{entry.attackSpeedMultiplier|minusOne|percent}}。\n再次施放免费收刀，对前方长{{entry.range}}、宽{{entry.width}}的直线区域造成{{entry.finisher.baseDamage}}（+{{entry.finisher.bonusAdRatio|percent}}额外攻击力）物理伤害。每消耗一次强化，追加{{entry.finisher.damagePerStack}}（+{{entry.finisher.adRatioPerStack|percent}}攻击力）物理伤害。后续目标受到{{entry.finisher.secondaryMultiplier|percent}}伤害。对首名敌方干员只施加一种控制，按已消耗的强化次数从少到多分别为{{entry.finisher.controls.0.slowRatio|percent}}减速{{entry.finisher.controls.0.duration}}秒、{{entry.finisher.controls.1.slowRatio|percent}}减速{{entry.finisher.controls.1.duration}}秒、定身{{entry.finisher.controls.2.duration}}秒或眩晕{{entry.finisher.controls.3.duration}}秒。收刀或强化自然结束后开始冷却，自然结束不造成收刀伤害。消耗{{entry.manaRanks250}}点法力值，冷却时间{{entry.cdRanks250}}秒。",
       "modules": {
         "display": {
           "color": "#cb819a"
@@ -251,7 +231,7 @@
       "name": "硝烟震爆",
       "kind": "crownslayerW250",
       "aggro170": "direction",
-      "desc": "跃向指定地点，对落点{{entry.radius}}范围造成{{entry.activeAdRatio|percent}}攻击力＋{{entry.jumpBonusAdRatio|percent}}额外攻击力的物理伤害。被控制打断则不结算。脱离敌方干员视野可刷新一次，脱战{{entry.refreshDelay}}秒后恢复资格。",
+      "desc": "跃向{{entry.range}}单位内的指定地点，对落点半径{{entry.radius}}内的敌人造成{{entry.activeAdRatio|percent}}攻击力（+{{entry.jumpBonusAdRatio|percent}}额外攻击力）物理伤害。对小兵以{{entry.minionOnHitRatio|percent}}效能触发攻击特效，对其他目标以{{entry.onHitRatio|percent}}效能触发。仅首个有效命中消耗一次「烟尘蔽目」强化，优先选择最近的干员。途中被打断则不造成伤害。脱离所有敌方干员视野时，若该技能正在冷却，立即刷新一次。自上次刷新和最后一次与敌方干员互相造成有效伤害起均已过去{{entry.refreshDelay}}秒后，恢复刷新资格。消耗{{entry.mana}}点法力值，冷却时间{{entry.cdRanks250}}秒。",
       "modules": {
         "display": {
           "color": "#cb819a"
@@ -312,7 +292,7 @@
       "name": "烽烟行刑场",
       "kind": "crownslayerR250",
       "aggro170": "direction",
-      "desc": "消耗当前生命10%，{{modules.timing.windup}}秒后在脚下布下5秒烟幕，每秒消耗当前生命2%。烟内隐身，造成伤害后显形0.75秒。再按引爆，造成{{modules.damage.baseDamage}}＋125%法强的法术伤害并使敌方干员失明2秒。草丛起手离草后可先迁移一次。",
+      "desc": "消耗{{entry.mana}}点法力值和{{entry.healthCostRatio|percent}}当前生命值，{{entry.windup}}秒后在脚下展开半径{{entry.range}}的烟幕，持续{{entry.duration}}秒。每{{entry.interval}}秒消耗{{entry.healthCostPerTick|percent}}当前生命值。烟幕提供视野。在烟幕内隐身，仍可被反隐效果发现，造成伤害后显形{{entry.exposureDuration}}秒。\n再次施放引爆烟幕，造成{{entry.baseDamage}}（+{{entry.activeApRatio|percent}}源石技艺强度）源石技艺伤害，使敌方干员失明{{entry.blindDuration}}秒。若在草丛中施放后离开草丛，再次施放时只将烟幕移至脚下，下一次施放才引爆。自然结束时不会引爆。冷却时间{{entry.cdRanks250}}秒。",
       "modules": {
         "display": {
           "color": "#cb819a"
@@ -372,7 +352,7 @@
       "name": "弑君者威名",
       "innate": true,
       "on": true,
-      "desc": "敌方干员或大型野怪失去对你的视野{{entry.sightLossDelay}}秒后，下次直接命中时首段物理伤害无视护甲，同次装备伤害无视{{entry.itemArmorMultiplier|reduction}}护甲。回复{{entry.baseHeal}}＋{{entry.healPerLevel}}×（等级－1）＋{{entry.activeApRatio|percent}}法强＋8%自身已损生命，每{{entry.bonusAdStep}}额外攻击力使已损生命系数增加1%。每目标冷却{{entry.internalCooldown}}秒，每招最多回复一次。",
+      "desc": "敌方干员或最大生命值不低于{{entry.minMonsterHealth}}的大型野怪失去你的视野{{entry.sightLossDelay}}秒后，你下次直接命中的首段物理伤害无视其护甲，同次装备伤害无视其{{entry.itemArmorMultiplier|reduction}}护甲。每个目标独立冷却{{entry.internalCooldown}}秒。每次攻击或施法最多回复一次生命值，回复量为{{entry.baseHeal}}（每升一级增加{{entry.healPerLevel}}）+{{entry.activeApRatio|percent}}源石技艺强度+{{entry.sourceMissingHealthRatio|percent}}自身已损失生命值。每满{{entry.bonusAdStep}}点额外攻击力，已损失生命值系数增加{{entry.healBonusStep|percent}}。",
       "modules": {
         "special": {
           "minMonsterHealth": 1300,
@@ -407,7 +387,7 @@
     "name": "吞咽苦厄",
     "kind": "crownslayerE250",
     "aggro170": "target",
-    "desc": "攻击可见目标，造成{{modules.damage.baseDamage}}＋75/85/95/105/115%攻击力＋35%额外攻击力的物理伤害并重置普攻。对方看不见你时可突进，反之仅限普攻距离。对建筑造成75%伤害，不能突进。自动成长。",
+    "desc": "攻击可见目标，造成{{entry.baseDamage}}（+{{entry.activeAdRatio|percent}}攻击力，+{{entry.bonusAdRatio|percent}}额外攻击力）物理伤害，重置普通攻击。目标看不到你时，可从{{entry.range}}单位内突进，否则只能在普通攻击射程内使用。突进可穿墙，落点距目标不超过{{entry.dashHitDistance}}单位才命中。对非建筑目标可暴击，暴击伤害为原值的{{entry.criticalMultiplier}}倍。主目标以{{entry.onHitRatio|percent}}效能触发攻击特效。对建筑造成{{entry.structureMultiplier|percent}}伤害且不能突进。干员等级达到{{entry.autoLevels}}级时自动升级。消耗{{entry.manaRanks250}}点法力值，冷却时间{{entry.cdRanks250}}秒。",
     "autoLevels": [
       1,
       5,
@@ -493,10 +473,10 @@
       "skillId": "crownslayerLeap"
     },
     {
-      "skillId": "crownslayerEdge"
+      "skillId": "crownslayerDetonate"
     },
     {
-      "skillId": "crownslayerDetonate"
+      "skillId": "crownslayerEdge"
     }
   ]
 }

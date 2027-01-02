@@ -52,17 +52,6 @@
           {
             "range": 16
           }
-        ],
-        "textRules": [
-          {
-            "find": "距离{skills.0.range}"
-          },
-          {
-            "find": "长度{skills.0.range}"
-          },
-          {
-            "find": "长{skills.0.range}"
-          }
         ]
       }
     },
@@ -78,7 +67,7 @@
       "key": "KeyQ",
       "label": "Q · 暗夜回声",
       "name": "暗夜回声",
-      "desc": "最多3轮手动连段，每轮保留原来的双声波：第二波延迟0.2秒，共用该轮瞄准方向。第一轮每波造成20→60 + 40%S源石技艺伤害；第二轮保持50%伤害，第三轮也是第一轮的50%。每波积累15点神经损伤，同一英雄被本轮两波命中束缚0.6秒。每轮首波实际命中敌方干员才解锁下一轮；第三轮不再续段。延续原法力与冷却条件：成功解锁下一轮时返还本轮法力、立即清空冷却，下一轮仍需有45法力；未解锁或第三轮进入10→8秒冷却。距离{{entry.range}}、宽度{{modules.targeting.width}}。阵亡清除未使用连段。 每轮向瞄准方向发出长{{entry.range}}的双波，同轮起点和方向固定；横向命中容差为半宽{{entry.width|half}}加{{entry.hitTolerance}}，不命中身后或长度{{entry.range}}以外的敌人。",
+      "desc": "最多手动发动{{owner.mechanics1511.qRounds}}轮。每轮沿固定方向发出{{owner.mechanics1511.qWavesPerRound}}道声波，间隔{{entry.interval}}秒，长度{{entry.range}}，宽度{{entry.width}}，两侧命中容差各{{entry.hitTolerance}}。每波基础伤害为{{entry.baseDamage}}（+{{entry.attackDamageRatio|percent}}技能强度）源石技艺伤害，各轮分别造成基础伤害的{{owner.mechanics1511.qRoundDamage|percent}}。每波命中积累{{entry.neuroGain}}点神经损伤，同一轮内重复命中同一名敌方干员时，使其定身{{entry.rootDuration}}秒。\n每轮消耗{{entry.mana}}点法力值。自身存活且首波命中敌方干员、尚有下一轮时，返还本轮消耗并清空冷却，阵亡后连段结束。冷却时间{{entry.cooldowns}}秒。",
       "kind": "line",
       "aggro170": "direction",
       "modules": {
@@ -131,7 +120,7 @@
       "key": "KeyE",
       "label": "E · 群体性谵妄",
       "name": "群体性谵妄",
-      "desc": "在距离{{entry.range}}内放置剧场诱饵，0.6秒预告后将半径{{modules.targeting.radius}}内敌方干员向中心诱导0.4秒，仅触发一次且遵守墙体寻路。有效区域持续3.45秒（含预告共4.05秒），每秒造成18→54 + 32%S源石技艺伤害，积累8点神经损伤并减速{{modules.control.slowRatio|percent}}；末次不足1秒按剩余持续时间结算伤害。冷却{{modules.timing.cooldowns|arrow}}秒；法力{{modules.cost.manaCost}}。诱饵不提供视野。技能到期、施法者阵亡或重新施放E时旧猫与旧区域一并清除。 末次0.45秒脉冲造成45%单次伤害，神经积累仍为8点。",
+      "desc": "在{{entry.range}}单位内放置诱饵，预警{{owner.mechanics1511.eTotalDuration|minus:owner.mechanics1511.eActiveDuration}}秒后生效，立即诱导半径{{entry.radius}}内的敌方干员向中心移动{{entry.charmDuration}}秒，受韧性影响时为{{entry.resistedCharmDuration}}秒。只在生效瞬间判定诱导，无需造成伤害，不能穿墙。\n区域生效{{owner.mechanics1511.eActiveDuration}}秒，每{{entry.interval}}秒造成{{entry.baseDamage}}（+{{entry.attackDamageRatio|percent}}技能强度）源石技艺伤害，积累{{entry.neuroGain}}点神经损伤并减速{{entry.slowRatio|percent}}，持续{{entry.slowDuration}}秒。末次伤害按剩余时间折算，神经损伤不折算。诱饵不提供视野，阵亡或再次施放时清除。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "kind": "circle",
       "aggro170": "area",
       "modules": {
@@ -189,7 +178,7 @@
       "key": "KeyR",
       "label": "R · 空剧场",
       "name": "空剧场",
-      "desc": "指定位置生成持续 {{modules.timing.duration}} 秒的剧场，前摇 {{modules.timing.windup}} 秒；区域内每秒造成 {{modules.damage.baseDamage}} + 38%S源石技艺伤害，并积累 10 点神经损伤。离开范围立即停止累积。 冷却95/85/75秒；法力 {{modules.cost.manaCost}}；施法距离 {{modules.targeting.castRange}}、半径 {{modules.targeting.radius}}。每目标一次 R 最多触发一次损伤爆发；不缩短 8 秒免疫窗口。",
+      "desc": "在{{entry.range}}单位内指定位置，{{entry.windup}}秒后生成半径{{entry.radius}}的剧场，持续{{entry.duration}}秒。每{{entry.interval}}秒对区域内的敌人造成{{entry.baseDamage}}（+{{entry.attackDamageRatio|percent}}技能强度）源石技艺伤害，每次有效命中积累{{entry.neuroGain}}点神经损伤。爆发后，该目标在{{owner.talents.0.immunity}}秒内不再积累神经损伤。施法者阵亡时剧场消失。消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics1511.rCd}}秒。",
       "kind": "circle",
       "aggro170": "area",
       "modules": {
@@ -229,7 +218,7 @@
       "talentId": "dionysusTalentDionysus23",
       "id": "dionysus23",
       "name": "形为心役／堕梦",
-      "desc": "1级自动生效。每个非建筑敌人有独立{{entry.threshold}}点神经计量；普攻实际命中增加{{entry.basicGain}}点，Q每段15点、E每次8点、R每次10点，含护盾吸收与致死命中，空挥、无敌和未造成实际伤害不计且不刷新衰减时间。满值造成40 +每级被动强化8 +30%S源石技艺伤害，英雄另受0.5秒眩晕；该目标8秒内不再积累。3秒未受本人有效伤害后每秒衰减20点。小兵和野怪同样计量及受爆发伤害，但不受爆发眩晕。 技能及神经爆发中的S为等级基础攻击力（含每级被动强化+2与艾雅法拉团队加成）+55%源石技艺强度，装备攻击力不参与；常态普攻为同一基础值+35%源石技艺强度。",
+      "desc": "对每个敌人独立积累神经损伤，建筑和构造物除外。普通攻击命中增加{{entry.basicGain}}点，达到{{entry.threshold}}点时造成{{entry.baseDamage}}（每级被动强化增加{{entry.damageGrowth}}，+{{entry.attackDamageRatio|percent}}技能强度）源石技艺伤害，敌方干员额外眩晕{{entry.stunDuration}}秒。爆发后{{entry.immunity}}秒内不再积累。{{entry.decayDelay}}秒未积累神经损伤后，每秒衰减{{entry.decayPerSecond}}点。护盾吸收和致命命中计入，空挥和无敌不计。\n技能强度等于等级基础攻击力加{{entry.skillPowerRatio|percent}}源石技艺强度，普通攻击改用{{entry.basicPowerRatio|percent}}源石技艺强度。基础部分计入每级被动强化的{{global.passiveAttack}}点攻击力及艾雅法拉的团队加成，不计装备攻击力。",
       "on": true,
       "innate": true,
       "modules": {

@@ -24,6 +24,14 @@ namespace AshLan
             float gap=Mathf.Max(1f,scale);
             HudRect(r,new Color32(8,13,19,252));
             float pitch=(r.width-gap)/m.max;
+            if (pitch <= gap || m.max > 20)
+            {
+                // Avoid overlapping cells and an unbounded loop for large training magazines.
+                var fill = new Rect(r.x, r.y, r.width * (m.current + m.fraction) / m.max, r.height);
+                HudRect(fill, tint);
+                GUI.color = saved;
+                return;
+            }
             var cell=new Rect(r.x+gap,r.y+gap,pitch-gap,r.height-gap*2);
             Color empty=m.current==0?new Color32(113,49,47,255):new Color32(66,72,80,255);
             for(int i=0;i<m.max;i++)

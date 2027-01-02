@@ -1,4 +1,174 @@
 'use strict';
+// <skill-text>
+const operatorLimits = Object.freeze({"damageReductionCap":0.65,"attackSpeedCap":2.5,"defaultSlow":0.4,"linePadding":0.9,"passiveAttack":2,"yanAmmoRatio":0.3});
+const SkillText = (function createSkillText(limits) {
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const uid = row => row.skillId ?? row.talentId;
+    function check(ok, reason) {
+        if (!ok) throw Error(reason);
+    }
+    function read(scope, path) {
+        let value = scope;
+        for (const key of path.split('.')) {
+            check(/^\w+$/.test(key) && !['constructor', 'prototype', '__proto__'].includes(key) &&
+                value != null && own(value, key), 'Missing text field ' + path);
+            value = value[key];
+        }
+        return value;
+    }
+    function render(template, owner, entry, modules, maxRank, standard = true, globals = {}) {
+        const scope = { owner, entry, modules, mode: { standard }, global: { ...globals, ...limits } };
+        const text = template.replace(/\{\{([^{}]+)\}\}/g, (_, token) => {
+            const [ref, ...filters] = token.split('|');
+            let value = read(scope, ref);
+            let separator = '/', suffix = '', each = '', prefix = '', ending = '';
+            function nums(v) {
+                const list = Array.isArray(v) ? v : [v];
+                check(list.length && list.every(Number.isFinite), 'Expected numeric text value at ' + token);
+                return list;
+            }
+            function combine(arg, calc) {
+                const left = nums(value), right = nums(arg);
+                check(left.length === right.length || left.length === 1 || right.length === 1,
+                    'Incompatible text curves at ' + token);
+                value = Array.from({ length: Math.max(left.length, right.length) }, (_, i) =>
+                    calc(left[left.length === 1 ? 0 : i], right[right.length === 1 ? 0 : i]));
+            }
+            function ranks(step, calc) {
+                const values = nums(value);
+                check(Number.isInteger(maxRank) && maxRank > 0 && values.length === 1 && Number.isFinite(step),
+                    'Invalid rank curve at ' + token);
+                value = Array.from({ length: maxRank }, (_, i) => calc(values[0], i * step));
+            }
+            for (const filter of filters) {
+                const [op, param, other, ...rest] = filter.split(':');
+                const count = ['if', 'pick', 'nonzero'].includes(op) ? 2 :
+                    ['times', 'plus', 'minus', 'divide', 'maximum', 'ranks'].includes(op) ? 1 : 0;
+                check(!rest.length && (param !== undefined) === (count >= 1) && (other !== undefined) === (count === 2),
+                    'Invalid text operation ' + filter);
+                switch (op) {
+                    case 'if':
+                    case 'pick':
+                        check(typeof value === 'boolean', 'Expected boolean at ' + token);
+                        if (op === 'if') return value ? param : other;
+                        // Check both paths even if the current mode selects only one.
+                        value = [read(scope, param), read(scope, other)][value ? 0 : 1];
+                        break;
+                    case 'nonzero':
+                        if (nums(value).every(n => n === 0)) return '';
+                        prefix = param;
+                        ending = other;
+                        break;
+                    case 'compact': {
+                        const ns = nums(value);
+                        if (ns.every(v => v === ns[0])) value = ns[0];
+                        break;
+                    }
+                    case 'points': value = nums(value).map(n => n * 100); break;
+                    case 'names':
+                        check(Array.isArray(value), 'Expected operator IDs at ' + ref);
+                        return value.map(id => read(scope, 'global.names.' + id)).join('、');
+                    case 'count':
+                        check(Array.isArray(value), 'Expected list at ' + ref);
+                        value = value.length;
+                        break;
+                    case 'multiple':
+                        check(Number.isFinite(value), 'Expected multiplier at ' + ref);
+                        return value === 2 ? '双倍' : Number(value.toFixed(8)) + '倍';
+                    case 'ranks': ranks(read(scope, param), (a, b) => a + b); break;
+                    case 'rangeRanks': ranks(entry.rangePerRank, (a, b) => a + b); break;
+                    case 'cooldowns': ranks(entry.cooldownReductionPerRank, (a, b) => a * (1 - b)); break;
+                    case 'scaledPercent':
+                        ranks(entry.ratioGrowth, (a, b) => a * (1 + b));
+                        value = value.map(v => v * 100);
+                        suffix = '%';
+                        break;
+                    case 'times': combine(read(scope, param), (a, b) => a * b); break;
+                    case 'plus': combine(read(scope, param), (a, b) => a + b); break;
+                    case 'minus': combine(read(scope, param), (a, b) => a - b); break;
+                    case 'divide': combine(read(scope, param), (a, b) => a / b); break;
+                    case 'maximum': combine(read(scope, param), (a, b) => Math.max(a, b)); break;
+                    case 'bonusRange': combine(owner.range, (a, b) => a + b); break;
+                    case 'paddedRadius': combine(modules?.projectile?.hitPadding ?? entry.hitPadding, (a, b) => a + b); break;
+                    case 'plusOne': value = nums(value).map(n => n + 1); break;
+                    case 'previous':
+                    case 'minusOne': value = nums(value).map(n => n - 1); break;
+                    case 'half': value = nums(value).map(n => n / 2); break;
+                    case 'double': value = nums(value).map(n => n * 2); break;
+                    case 'hundredth': value = nums(value).map(n => n / 100); break;
+                    case 'yards': value = nums(value).map(n => n * 18.75); break;
+                    case 'ceil': value = nums(value).map(Math.ceil); break;
+                    case 'floor': value = nums(value).map(Math.floor); break;
+                    case 'round2': value = nums(value).map(n => Number(n.toFixed(2))); break;
+                    case 'degrees': value = nums(value).map(n => n * 180 / Math.PI); suffix = '°'; break;
+                    case 'range':
+                    case 'arrow': {
+                        const ns = nums(value);
+                        value = [ns[0], ns[ns.length - 1]];
+                        separator = op === 'range' ? '～' : '→';
+                        break;
+                    }
+                    case 'reduction': value = nums(value).map(n => (1 - n) * 100); suffix = '%'; break;
+                    case 'percent': value = nums(value).map(n => n * 100); suffix = '%'; break;
+                    case 'percentEach': value = nums(value).map(n => n * 100); each = '%'; break;
+                    default: throw Error('Invalid text operation ' + op);
+                }
+            }
+            return prefix + nums(value).map(v => Number(v.toFixed(8)) + each).join(separator) + suffix + ending;
+        });
+        check(!/[{}]/.test(text), 'Invalid description template ' + template);
+        return text;
+    }
+
+    // Curves replace the whole array. Slots are sparse overlays by index.
+    function merge(base, patch) {
+        const result = { ...base };
+        for (const [key, value] of Object.entries(patch)) {
+            check(key !== 'textRules' && key !== 'desc' && key !== 'textBindings', 'Use bound text in mode overrides');
+            if (Array.isArray(value)) {
+                result[key] = ['skills', 'talents', 'extraSkills'].includes(key) && Array.isArray(base?.[key])
+                    ? base[key].map((row, i) => value[i] ? merge(row, value[i]) : row)
+                    : value.slice();
+            } else if (value && typeof value === 'object') result[key] = merge(base?.[key], value);
+            else result[key] = value;
+        }
+        return result;
+    }
+    function project(hero, standard = true, selected) {
+        const plan = hero.textBindings;
+        if (!plan?.rows) return hero;
+        const rendered = {};
+        function copy(entry) {
+            const id = uid(entry), rule = plan.rows[id];
+            check(rule, 'Missing description for ' + id);
+            const variant = rule.variants?.find(v => v.when.split('.').reduce((o, key) => o && own(o, key) ? o[key] : null, { owner: hero, entry }));
+            try {
+                if (variant && selected) selected.add(variant);
+                const desc = render(variant?.desc ?? rule.desc, hero, entry, null, rule.rank, standard, plan.globals);
+                rendered[id] = desc;
+                return { ...entry, desc };
+            } catch (e) {
+                throw Error(hero.key + '/' + id + ' ' + e.message);
+            }
+        }
+        const next = { ...hero, skills: hero.skills.map(copy), talents: hero.talents.map(copy) };
+        if (hero.extraSkill202) next.extraSkill202 = copy(hero.extraSkill202);
+        if (hero.extraSkills) next.extraSkills = hero.extraSkills.map(copy);
+        if (hero.forms1512) {
+            next.forms1512 = {};
+            for (const [key, form] of Object.entries(hero.forms1512))
+                next.forms1512[key] = { ...form, skills: form.skills.map(copy) };
+        }
+        next.desc = plan.summary.map(id => rendered[id]);
+        return next;
+    }
+    function applyLayer(hero, name, standard, selected) {
+        const patch = hero.modeOverrides?.[name];
+        return patch ? project(merge(hero, patch), standard, selected) : hero;
+    }
+    return { render, limits, project, applyLayer };
+})(operatorLimits);
+// </skill-text>
 // <skill-source shared/Runtime.js>
 // The same source is assembled into the LAN host and Unity's isolated JS VM.
 // Only immutable definitions are shared. All state belongs to a match or cast.
@@ -141,7 +311,7 @@ const JUNGLE6={
  }
 };
 
-const SKILL_SCALE=.9,reach=n=>Math.round(n*SKILL_SCALE*1000)/1000;
+const SKILL_SCALE=operatorLimits.linePadding,reach=n=>Math.round(n*SKILL_SCALE*1000)/1000;
 // One definition for the visible circle, healing, shop access and all respawn paths.
 const FOUNTAIN18={
  radius:7.2,setback:15,
@@ -179,7 +349,7 @@ const SYSTEMS={
  scaleHit(state,time,melee){state.hit=time;state.decay=time+6.000001;if(time-state.last>=.5-1e-7){if(state.layers.length<10)state.layers.push(melee?1.15:1);state.last=time;}},
  scaleTick(state,time){while(state.layers.length&&time>=state.decay-1e-7){state.layers.shift();state.decay+=1;}},
  scaleValues(state){const n=(state?.layers||[]).reduce((s,n)=>s+n,0);return{stacks:state?.layers?.length||0,dr:n*.022,damage:n*.013};},
- reduction(other,scales){return Math.min(.65,Math.max(0,other)+this.scaleValues(scales).dr);},
+ reduction(other,scales){return Math.min(operatorLimits.damageReductionCap,Math.max(0,other)+this.scaleValues(scales).dr);},
  quote(items,owned,id){const item=items.find(x=>x.id===id);if(!item)return null;let rest=owned.slice(),used=[];for(const part of item.recipe||[]){const ix=rest.indexOf(part);if(ix>=0){used.push(part);rest.splice(ix,1);}}const cost=Math.max(0,item.cost-used.reduce((s,id)=>s+(items.find(x=>x.id===id)?.cost||0),0));const conflict=(item.unique&&rest.includes(item.id))||(item.group&&rest.some(id=>items.find(x=>x.id===id)?.group===item.group));return{item,cost,used,rest,full:rest.length>=6,conflict:!!conflict};},
  items:[
  {id:'longblade',name:'裂阵长刃',category:'攻击',cost:1800,ad:38,haste:8,recipe:['sword','sword'],unique:true,desc:'+38 攻击力，+8 技能急速'},
@@ -843,7 +1013,7 @@ class Match{
  damage(p,u,n,magic=false,trueDmg=false,slot=null,fixed=false){if(!u?.alive||u.team===p.team||n<=0)return;const shieldBefore170=u.shield||0;this.cancelRecall(u,'受击中断');if(p.kind==='hero'&&u.team!=='N'){p.revealed=p.revealed||{};p.revealed[u.team]=this.t+1.5;p.brushRevealedUntil=this.t+1.5;}
   if(u.kind==='hero'&&p.kind==='hero'&&u.items.includes('resilientscale')){u.scales=u.scales||SYSTEMS.scaleState();SYSTEMS.scaleHit(u.scales,this.t,slot===null&&this.baseRange149k(p)<=9&&dist(p,u)<=10);}
   if(!fixed)n*=1+SYSTEMS.scaleValues(p.scales).damage;if(!trueDmg&&p.kind==='hero'&&(u.kind==='camp'||u.kind==='crab'))n*=1+JUNGLE6.bonus(p.items);if(!trueDmg){if(!magic&&this.skadiHunter210(p))n*=this.c.heroes.skadi.mechanics210.passive.physical;if(this.skadiGuard210(u)&&u.skadiState210.guard>this.t)n*=this.c.heroes.skadi.mechanics210.q.incoming;}let dmg=n*(trueDmg?1:100/(100+Math.max(0,this.equipmentResist160(p,u,magic)*(magic?1:this.schwarzPenFactor149m(p))*(p.kind==='tower'&&!magic?.7:1)*(p.items?.includes(magic?'relic_emperor':'relic_photo')&&!['tower','base'].includes(u.kind)?.85:1))));
-  if(!trueDmg)dmg*=1-Math.min(.65,SYSTEMS.reduction(u.buffs?.guard?.t>0?(u.buffs.guard.rate??.30):0,u.scales)+(this.silenceAura1512?.(u).reduction||0)+(this.mudrockReduction1512?.(p,u)||0)+(this.amiyaReduction1512?.(u,magic)||0)+(this.nearlReduction167?.(u)||0));/* v169: building skill damage uses the single shared 0.55 modifier. */if(!fixed&&u.buffs?.calciumVuln)dmg*=SkillKit.slot(this,'saria',2).damageTakenMultiplier;if(!fixed&&u.buffs?.mark)dmg*=SkillKit.slot(this,'ulpian',0).damageTakenMultiplier;
+  if(!trueDmg)dmg*=1-Math.min(operatorLimits.damageReductionCap,SYSTEMS.reduction(u.buffs?.guard?.t>0?(u.buffs.guard.rate??.30):0,u.scales)+(this.silenceAura1512?.(u).reduction||0)+(this.mudrockReduction1512?.(p,u)||0)+(this.amiyaReduction1512?.(u,magic)||0)+(this.nearlReduction167?.(u)||0));/* v169: building skill damage uses the single shared 0.55 modifier. */if(!fixed&&u.buffs?.calciumVuln)dmg*=SkillKit.slot(this,'saria',2).damageTakenMultiplier;if(!fixed&&u.buffs?.mark)dmg*=SkillKit.slot(this,'ulpian',0).damageTakenMultiplier;
   dmg=this.itemIncoming160(p,u,dmg,trueDmg);
   if(this.farmProjectile?.tower===p&&this.farmProjectile.target===u)dmg=this.farmProjectile.amount;
   // Apply once, after the existing gates, skill coefficient and resistance.
@@ -1894,8 +2064,8 @@ function install23(Match, Navigator) {
                     if (!cur) break;
                     seen.add(cur.id);
                     this.heal(cur, n, p);
-                    cur.buffs.coop23 = { t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
-                    p.buffs.coop23 = { t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
+                    cur.buffs.coop23 = { sourceHero: p.hero, t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
+                    p.buffs.coop23 = { sourceHero: p.hero, t: 3, rate: 0.15 + 0.01 * (p.passiveLv || 0) };
                     this.fx23(p, 0, cur, 'v23heal');
                     const via = body && !extra && D(cur, body) <= 7;
                     if (via) {
@@ -1964,7 +2134,7 @@ function install23(Match, Navigator) {
                 this.shield23(p, p, n, sk.duration);
                 if (al51) {
                     this.shield23(p, al51, n, sk.duration);
-                    al51.buffs.coop23 = { t: sk.duration, rate: sk.allyAttackSpeedRatio };
+                    al51.buffs.coop23 = { sourceHero: p.hero, t: sk.duration, rate: sk.allyAttackSpeedRatio };
                 }
                 const link169 = this.buff23(p, 1, sk.duration, {
                     target: target?.id,
@@ -2740,7 +2910,7 @@ install23(Match,Navigator);
  Match.prototype.move=function(p,tx,tz,dt,speed=p.speed||7){
   if(!p.alive||p.stun>0||p.root23>0||!Number.isFinite(dt)||dt<=0)return false;
   if(p.charm23?.t>0){tx=p.charm23.x;tz=p.charm23.z;}
-  const slow=p.slow>0?1-(p.slowPct23??.4):1;
+  const slow=p.slow>0?1-(p.slowPct23??operatorLimits.defaultSlow):1;
   const rate=Math.max(0,speed)*(p.buffs?.sprint23?.speedMultiplier??1)*Math.max(0,slow);
   // A corner node can be less than .02 away while the next segment is
   // still occluded. Finish that last fraction before turning the corner.
@@ -3502,7 +3672,7 @@ function installInes149(Match) {
                 .reduce((n, x) => n + x.amount, 0);
             if (p.buffs.ines1) {
                 p.as = Math.min(
-                    2.5,
+                    operatorLimits.attackSpeedCap,
                     p.as * (1 + (e.attackSpeedRatio ?? 0.4) + (e.attackSpeedPerRank ?? 0.05) * (p.skillLv[1] - 1))
                 );
                 p.range += e.rangeBonus149q ?? 3;
@@ -4135,7 +4305,7 @@ function installYanDictionary149m(Match){
  P.beginAmmo149m=function(p,slot,buff=p?.buffs?.[p?.hero+slot],maximum=buff?.maxCharges??buff?.charges){
   if(!p||!buff||typeof buff!=='object'||!Number.isInteger(slot)||slot<0||slot>2||!Number.isFinite(maximum)||maximum<1)return null;
   const existing=states.get(buff);if(existing)return existing;
-  const max=Math.max(1,Math.floor(maximum)),state={owner:p.id,hero:p.hero,slot,max,threshold:Math.floor(max*.3),refill:Math.ceil(max*.3),reached:false};
+  const max=Math.max(1,Math.floor(maximum)),state={owner:p.id,hero:p.hero,slot,max,threshold:Math.floor(max*operatorLimits.yanAmmoRatio),refill:Math.ceil(max*operatorLimits.yanAmmoRatio),reached:false};
   states.set(buff,state);return state;
  };
  P.consumeAmmo149m=function(p,slot,amount=1,buff=p?.buffs?.[p?.hero+slot]){
@@ -6717,7 +6887,7 @@ function installChen152(Match) {
                     s.progress += dt;
                     while (s.progress >= cfg(this, p).passive.interval - 1e-8 && s.stacks < cfg(this, p).passive.max) {
                         s.progress = Math.max(0, s.progress - cfg(this, p).passive.interval);
-                        this.chenStacks152(p, 1, 'auto');
+                        this.chenStacks152(p, cfg(this, p).passive.naturalGain ?? 1, 'auto');
                     }
                 }
             }
@@ -8734,7 +8904,7 @@ Object.assign(module.exports,{Balance149k});
 // Keep the poison counter independent of stronger slows (notably Ascalon's E).
 function applyAsclnPoisonSlow(u,v,now){
  const remaining=v.until-now,rate=(v.slowRatio??.06)*v.n;
- v.waiting=u.slow>1e-7&&(u.slowPct23??.4)>rate;
+ v.waiting=u.slow>1e-7&&(u.slowPct23??operatorLimits.defaultSlow)>rate;
  if(v.waiting||remaining<=1e-7)return;
  u.slow=Math.max(u.slow||0,remaining);
  if(u.slow>0)u.slowPct23=rate;
@@ -9523,7 +9693,7 @@ function installSwire158(Match) {
                         if (
                             is(a) &&
                             a.team !== u.team &&
-                            (a.id === credited170?.id || (assist?.[a.id] !== undefined && this.t - assist[a.id] < 10))
+                            (a.id === credited170?.id || (assist?.[a.id] !== undefined && this.t - assist[a.id] < (spec(this).coins.assistWindow ?? 10)))
                         )
                             this.swireCoins158(
                                 a,
@@ -12862,7 +13032,7 @@ const Arena160=(()=>{
 })();
 
 // Skills of the original caster roster now use a level baseline plus Arts, never item AD.
-Match.prototype.artsBase160=function(p){const b=this.base149k(p);return ((b.ad||0)+(b.adPer||0)*Math.max(0,p.level-1)+2*(p.passiveLv||0))*(this.players.some(q=>q.alive&&q.team===p.team&&q.hero==='eyja')?1+(SkillKit.talent(this,'eyja').attackBonus??.1):1);};
+Match.prototype.artsBase160=function(p){const b=this.base149k(p);return ((b.ad||0)+(b.adPer||0)*Math.max(0,p.level-1)+operatorLimits.passiveAttack*(p.passiveLv||0))*(this.players.some(q=>q.alive&&q.team===p.team&&q.hero==='eyja')?1+(SkillKit.talent(this,'eyja').attackBonus??.1):1);};
 Match.prototype.artsPower160=function(p){return ['eyja','logos','dionysus','wang'].includes(p.hero)?this.artsBase160(p)+(SkillKit.talent(this,p).skillPowerRatio??.55)*(p.ap||0):p.ad;};
 Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wang'].includes(p.hero)?this.artsBase160(p)+(SkillKit.talent(this,p).basicPowerRatio??.35)*(p.ap||0):p.ad;};
 
@@ -12920,8 +13090,9 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
    // Defensive secondary states inherit the icon of their actual skill.
    if(k==='guard'&&!v.item&&!v.spell&&b[p.hero+(p.hero==='hsguma'?1:2)]?.t>0)continue;
    if(k==='shield'&&!v.item&&!v.spell&&p.hero==='hsguma'&&b.hsguma0?.t>0)continue;
-   const alias=k==='coop23'?(v.rate===.08?['exusiai',1]:['mon3tr',0]):statusAliases[k];
-   const value=k==='shield'?Math.ceil(p.shield):v.armor||Math.round((v.bonus||v.rate||v.amount||0)*100);
+   const alias=k==='coop23'?(v.sourceHero==='exusiai'?['exusiai',1]:['mon3tr',0]):statusAliases[k];
+   const value=k==='shield'?Math.ceil(p.shield):k==='sprint23'?Math.round(((v.speedMultiplier??1)-1)*10000)/100:
+     k==='coop23'?Math.round((v.rate??.08)*10000)/100:v.armor||Math.round((v.bonus||v.rate||v.amount||0)*100);
    const key=k==='shield'&&v.item?'item_shield':k;
    const entry={key,t:t>=900?0:t,duration,value};
    if(v.item)entry.item=v.item;
@@ -13313,7 +13484,7 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
  function operatorAttributes(m,p,s,row){
   const v=p.itemStats160||{},fx=m.items160(p).fx,b=p.buffs||{};
   const slowResist=cl(fx.slowResist||0,0,1);
-  const slow=Math.max(p.slow>0?(p.slowPct23??.4):0,p.gladiiaSlow171?.rate||0,
+  const slow=Math.max(p.slow>0?(p.slowPct23??operatorLimits.defaultSlow):0,p.gladiiaSlow171?.rate||0,
    p.vivianaRSlows196?m.vivianaSlowRate196(p):0,p.talulahSlows202?m.talulahSlowRate202(p):0);
   const hex=p.hexSlow206?.until>m.t?p.hexSlow206.rate:0;
   const modifier=(1-cl(slow,0,1)*(1-slowResist))*(hex>slow?(1-hex)/Math.max(.05,1-slow):1);
@@ -13339,7 +13510,7 @@ Match.prototype.artsAttack160=function(p){return ['eyja','logos','dionysus','wan
    ArtsRatio:v.magicPenPct||undefined,LifeSteal:v.lifesteal||undefined,Omni:v.omni||undefined,
    HealPower:healPower||undefined,Tenacity:cl(v.tenacity||0,0,.6)||undefined,SlowResist:slowResist||undefined,
    HealthRegen:health||undefined,ResourceRegen:regen||undefined,
-   GeneralBonus:SYSTEMS.scaleValues(p.scales).damage||undefined,GeneralReduction:Math.min(.65,reduction)||undefined
+   GeneralBonus:SYSTEMS.scaleValues(p.scales).damage||undefined,GeneralReduction:Math.min(operatorLimits.damageReductionCap,reduction)||undefined
   };
  }
  P.snapshot=function(team){const out=O.snapshot.call(this,team);for(const row of out.units){const p=SnapshotIndex173.find(this,'players',row.id);if(!p)continue;const s=state(p);
@@ -15757,7 +15928,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
         s.emberStart = this.t;
         s.emberEnd = this.t + cfg(this).passive.duration;
         s.attacker = source?.id || s.attacker;
-        p.hp = 1;
+        p.hp = Math.min(p.maxHp, cfg(this).passive.emberHp ?? 1);
         this.cancelRecall(p, '余烬不熄');
         this.stats(p);
         this.surtrEvent170(p, 'emberStart', { reason, duration: cfg(this).passive.duration, endsAt: s.emberEnd });
@@ -15767,7 +15938,7 @@ const NATIVE170={"bossIshar":{"idle":"Idle_02","move":"Move_02","die":"Die_02","
         if (!is(p) || this.surtrForceDeath170 || p.hp > 0) return false;
         const s = S(p);
         if (s.emberEnd > this.t) {
-            p.hp = 1;
+            p.hp = Math.min(p.maxHp, cfg(this).passive.emberHp ?? 1);
             return true;
         }
         if (p.level >= cfg(this).passive.unlock && !s.emberUsed) return this.surtrStartEmber170(p, source);
@@ -18294,9 +18465,9 @@ module.exports.WangRadius171={"version":"1.7.1-wang-radius-spacing-1","blackRadi
                 v.nearlSun167 &&
                 v.team === u.team &&
                 v.expires167 > this.t &&
-                D(v, u) <= (this.c.heroes.nearl2?.mechanics167?.e?.radius || 9.2)
+                D(v, u) <= (this.c.heroes.nearl2?.mechanics167?.e?.radius ?? 9.2)
         )
-            ? 0.1
+            ? (this.c.heroes.nearl2?.mechanics167?.e?.reduction ?? 0.1)
             : 0;
     };
     function plan(m, p) {
@@ -19300,7 +19471,7 @@ const ReplayStatic173=(()=>{
     if(!path.length)return false;
     if(queue){
      const end=path[path.length-1],length=at.g+Math.max(0,td-reach);
-     const rate=p.speed*Math.max(0,p.slow>0?1-(p.slowPct23??.4):1);
+     const rate=p.speed*Math.max(0,p.slow>0?1-(p.slowPct23??operatorLimits.defaultSlow):1);
      if(!(rate>0)||!m.nav.walkLine24(end,target))return false;
      // A short grid step is charged up to one full 20 Hz tick. Only an
      // over-budget path needs shortcuts. Reuse the same swept checks and
@@ -19515,7 +19686,7 @@ const ReplayStatic173=(()=>{
   if(!body(p))return O.move.call(this,p,tx,tz,dt,speed);
   if(!Number.isFinite(dt)||dt<=0||!movable(this,p)||this.attackMovementLocked153?.(p))return false;
   const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(!Number.isFinite(d)||d<.02)return false;
-  const rate=Math.max(0,speed)*(p.buffs?.sprint23?.speedMultiplier??1)*Math.max(0,p.slow>0?1-(p.slowPct23??.4):1);
+  const rate=Math.max(0,speed)*(p.buffs?.sprint23?.speedMultiplier??1)*Math.max(0,p.slow>0?1-(p.slowPct23??operatorLimits.defaultSlow):1);
   const step=Math.max(0,Math.min(d,rate*dt)-(p.walkTick24===this.tickNo?(p.walkUsed24||0):0));if(step<=0)return false;
   const c=grid(this),neighbors=near(c,p,step+radius(p)+MAX_RADIUS);
   const target=p.target&&this.units.find(u=>u.id===p.target&&u.alive),strict=strictTower171(this,p,target);
@@ -22416,7 +22587,7 @@ const DukeTrial234=module.exports.DukeTrial234=(()=>{
         const V = rules(this);
         const out = O.stats.call(this, p, ...a);
         if (is(p) && state(p).stacks > 0) {
-            p.as = Math.min(2.5, p.as * (1 + V.passive.attackSpeedBonus));
+            p.as = Math.min(operatorLimits.attackSpeedCap, p.as * (1 + V.passive.attackSpeedBonus));
             p.atkCd = 1 / Math.max(0.25, p.as);
         }
         return out;
@@ -29662,7 +29833,7 @@ module.exports.TargetingPerformance005=Object.freeze({status:Targeting005.status
             if (s.boost > m.t) return R(m).attackSpeed[Math.max(0, rank(p, 2) - 1)];
             if (s.ammo <= 0) return talent(m).emptyAttackSpeed;
             const base = m.base149k(p);
-            return Math.min(2.5, base.as + base.asPer * (p.level - 1));
+            return Math.min(operatorLimits.attackSpeedCap, base.as + base.asPer * (p.level - 1));
         }
         function cadence(m, p) {
             p.as = rate(m, p);
@@ -30030,6 +30201,7 @@ module.exports.TargetingPerformance005=Object.freeze({status:Targeting005.status
                     v = pet(m, p);
                 return {
                     ammo: s.ammo,
+                    ammoCap: talent(m).ammoCap,
                     aiming: !!s.aim,
                     qPhase: s.roll > m.t ? 'roll' : v ? (v.returning ? 'return' : 'recall') : 'deploy',
                     rPhase: s.aim ? 'aim' : s.selectUntil > m.t ? 'select' : s.boost > m.t ? 'boost' : 'ready',
@@ -33800,3 +33972,4 @@ const BrushImpact2513=(()=>{
  Match.prototype.tickWithViews=function(dt,views){return advance(this,dt,[],views);};
 })(Match);
 module.exports.SkillKit=SkillKit;
+module.exports.SkillText=SkillText;

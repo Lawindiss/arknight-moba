@@ -189,21 +189,7 @@
             ],
             "ap": 0.9
           }
-        },
-        "textRules": [
-          {
-            "find": "{mechanics196.q.damage}+{mechanics196.q.ap:pct}"
-          },
-          {
-            "find": "{mechanics196.q.finalDamage}+{mechanics196.q.finalAP:pct}"
-          },
-          {
-            "find": "{mechanics196.e.magicTotal}+{mechanics196.e.magicAP:pct}"
-          },
-          {
-            "find": "{mechanics196.r.damage}+{mechanics196.r.ap:pct}"
-          }
-        ]
+        }
       }
     }
   },
@@ -215,7 +201,7 @@
       "label": "Q",
       "name": "光影迅捷剑",
       "kind": "vivianaQ196",
-      "desc": "普攻命中非建筑敌人积1层充能，最多3层，6秒未命中消失，学会Q后启用。朝前方半径{{modules.targeting.radius}}、{{modules.targeting.angleDegrees}}°消耗全部充能，连续斩击1+充能层数次，每次造成10/15/20/25/30+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害，最后一斩造成60/85/110/135/160+35%法强法术伤害；消耗3层时末斩眩晕0.5秒。每次斩击间隔0.12秒，末斩再间隔0.18秒。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "学会后，普通攻击命中非建筑敌人时获得一层充能，最多{{owner.mechanics196.q.maximumStacks}}层，{{owner.mechanics196.q.stackDuration}}秒未命中后清空。\n消耗全部充能，向前方半径{{owner.mechanics196.q.radius}}、夹角{{owner.mechanics196.q.angle}}°的扇形区域斩击{{entry.initialSlashes}}次，每层充能额外斩击一次。首斩前摇与斩击间隔均为{{owner.mechanics196.q.slashInterval}}秒，期间无法移动、普通攻击或施放其他技能。以施放时的位置、朝向和源石技艺强度为准，每段重新判定目标与墙体。每次造成{{owner.mechanics196.q.damage}}（+{{owner.mechanics196.q.ap|percent}}源石技艺强度）源石技艺伤害。{{owner.mechanics196.q.finalDelay}}秒后追加末斩，造成{{owner.mechanics196.q.finalDamage}}（+{{owner.mechanics196.q.finalAP|percent}}源石技艺强度）源石技艺伤害。满层施放时，末斩额外眩晕{{owner.mechanics196.q.fullStackStun}}秒，首领免疫。消耗{{owner.mechanics196.q.mana}}点法力值，冷却时间{{owner.mechanics196.q.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "targeting": {
@@ -295,7 +281,7 @@
       "label": "E",
       "name": "烛燃影息",
       "kind": "vivianaE196",
-      "desc": "朝瞄准方向后跳{{modules.targeting.castRange}}距离，遇墙停止。随后3秒普攻变为半径{{modules.targeting.radius}}、{{modules.targeting.angleDegrees}}°的二连横扫；两段合计造成一次正常普攻物理伤害，合计额外造成20/24/28/32/36+50%法强法术伤害。一次二连击只积一次Q充能、一次燃烛施明层数，基础吸血和攻击特效不会因两段翻倍。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "朝瞄准方向的反方向跳跃{{owner.mechanics196.e.distance}}单位，遇墙停止。随后{{owner.mechanics196.e.duration}}秒内，普通攻击非建筑目标时改为半径{{owner.mechanics196.e.radius}}、夹角{{owner.mechanics196.e.angle}}°的{{owner.mechanics196.e.strikes}}段横扫，间隔{{owner.mechanics196.e.strikeInterval}}秒。每段造成{{owner.mechanics196.e.physicalPerStrike|percent}}普通攻击物理伤害，并造成{{owner.mechanics196.e.magicTotal|divide:owner.mechanics196.e.strikes}}（+{{owner.mechanics196.e.magicAP|divide:owner.mechanics196.e.strikes|percent}}源石技艺强度）源石技艺伤害。每次普通攻击只积累一次充能和「燃烛施明」。主目标各段物理伤害分别计算生命偷取，攻击特效仅触发一次。消耗{{owner.mechanics196.e.mana}}点法力值，冷却时间{{owner.mechanics196.e.cd}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -361,7 +347,7 @@
       "label": "R",
       "name": "微光之触",
       "kind": "vivianaR196",
-      "desc": "燃烛施明：学会R后，普攻或Q命中非建筑敌人获得2%百分比法术穿透与3%双抗，最多3层，持续1.5/2/2.5秒；一次完整普攻只加1层，Q每目标每次施放最多1层。主动锁定{{modules.targeting.castRange}}范围内可见敌方干员，引导{{owner.mechanics196.r.minimumCharge}}至{{owner.mechanics196.r.maximumCharge}}秒，期间目标减速20%，自己可移动。释放时向目标当前位置发射可被敌方干员阻挡、穿过小兵的光弹，爆炸半径随蓄力由{{owner.mechanics196.r.minimumRadius}}增至{{modules.targeting.radius}}，造成200/300/400+{{modules.damage.abilityPowerRatio|percent}}法强法术伤害。实际命中干员后闪到最近命中者近侧合法位置，获得8/10/12秒明灭：攻速+40%，燃烛施明效果翻倍，伤害使目标法抗降低15%持续2秒且不叠加，并重置散华冷却。目标死亡/失去视野、受控或主动取消返还50法力并进入5秒冷却，自身阵亡不返还。Q/E/主动普攻取消引导，移动不取消。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "学会后解锁「燃烛施明」。锁定{{owner.mechanics196.r.range}}单位内一名可见的敌方干员，引导{{owner.mechanics196.r.minimumCharge}}～{{owner.mechanics196.r.maximumCharge}}秒，期间目标减速{{owner.mechanics196.r.targetSlow|percent}}，自身可移动。向目标当前位置发射光弹，可穿过小兵，被敌方干员拦截，遇墙消失。爆炸半径随蓄力从{{owner.mechanics196.r.minimumRadius}}增至{{owner.mechanics196.r.maximumRadius}}，造成{{owner.mechanics196.r.damage}}（+{{owner.mechanics196.r.ap|percent}}源石技艺强度）源石技艺伤害。\n命中干员后，闪至最近命中者的近侧，重置「散华」冷却并获得「明灭」，持续{{owner.mechanics196.r.enlightenedDuration}}秒。期间攻击速度提高{{owner.mechanics196.r.enlightenedAS|percent}}，「燃烛施明」效果提高至{{owner.mechanics196.r.enlightenedPassiveMultiplier}}倍，普通攻击或技能直接命中非建筑敌人后使其源石技艺抗性降低{{owner.mechanics196.r.shred|percent}}，持续{{owner.mechanics196.r.shredDuration}}秒，不叠加。\n目标阵亡、失去目标视野、自身因眩晕、沉默、压制或击飞等中断引导，或主动取消时，返还{{owner.mechanics196.r.mana|times:owner.mechanics196.r.cancelRefund}}点法力值，冷却改为{{owner.mechanics196.r.cancelCooldown}}秒。主动普通攻击或施放其他技能可取消引导。自身阵亡不返还。消耗{{owner.mechanics196.r.mana}}点法力值，冷却时间{{owner.mechanics196.r.cd}}秒。",
       "aggro170": "targetedChannel",
       "modules": {
         "targeting": {
@@ -451,7 +437,7 @@
       "name": "散华",
       "innate": true,
       "on": true,
-      "desc": "散华：普攻实际命中敌方干员时，获得{{owner.mechanics196.passive.shieldRatio|percent}}最大生命护盾{{owner.mechanics196.passive.duration}}秒；等级{{owner.mechanics196.passive.cooldownLevels}}时冷却18/16/14/12/10秒。每次完整普攻最多触发一次，命中兵线、野怪或建筑不触发。",
+      "desc": "普通攻击命中敌方干员时，获得相当于自身{{owner.mechanics196.passive.shieldRatio|percent}}最大生命值的护盾，持续{{owner.mechanics196.passive.duration}}秒。每次普通攻击最多触发一次。干员等级达到{{owner.mechanics196.passive.cooldownLevels}}级时，冷却时间分别为{{owner.mechanics196.passive.cooldowns}}秒。",
       "modules": {
         "references": [
           "mechanics196.passive"
@@ -464,7 +450,7 @@
       "name": "燃烛施明",
       "innate": true,
       "on": true,
-      "desc": "学会R后，普攻或Q命中积累燃烛施明，最多{{owner.mechanics196.r.stackMaximum}}层；明灭期间每层加成翻倍。",
+      "desc": "学会「微光之触」后，普通攻击或「光影迅捷剑」命中非建筑敌人时叠加「燃烛施明」。每层提高{{owner.mechanics196.r.penetrationPerStack|percent}}源石技艺穿透、{{owner.mechanics196.r.resistPerStack|percent}}护甲与源石技艺抗性，最多{{owner.mechanics196.r.stackMaximum}}层，持续{{owner.mechanics196.r.stackDuration}}秒。每次普通攻击最多叠加一层，「光影迅捷剑」每次施放对每个目标最多叠加一层，重复命中会刷新持续时间。「明灭」期间加成提高至{{owner.mechanics196.r.enlightenedPassiveMultiplier}}倍。",
       "modules": {
         "references": [
           "mechanics196.r.stackMaximum",
@@ -478,6 +464,9 @@
   "summary": [
     {
       "skillId": "vivianaTalentVivianaSanhua196"
+    },
+    {
+      "skillId": "vivianaTalentVivianaBurning196"
     },
     {
       "skillId": "vivianaSwiftSword"

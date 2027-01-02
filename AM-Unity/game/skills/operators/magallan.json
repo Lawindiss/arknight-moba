@@ -38,7 +38,7 @@
       "label": "Q",
       "kind": "magallan2090",
       "name": "多模式切换",
-      "desc": "依次切换制冷、激光、武装。切换时回收全部无人机，沿返航路线定身{{entry.returnRootDuration}}秒。制冷每{{entry.frostInterval}}秒减速{{entry.frostSlow|percent}}；激光随普攻追加30＋{{entry.laserAbilityPowerRatio|percent}}法强；武装自动轰击造成{{entry.armedMaxHealthRatio|percent}}目标最大生命的物理溅射。切换间隔基础1秒，每升一级在急速结算后再减0.05秒，最低0.05秒。",
+      "desc": "依次切换制冷、激光和武装模块。切换时召回全部无人机，返航时使路径两侧{{entry.returnRadius}}单位内的敌人定身{{entry.returnRootDuration}}秒。\n制冷无人机每{{entry.frostInterval}}秒使半径{{entry.frostRadius}}内的敌人减速{{entry.frostSlow|percent}}，持续时间为{{entry.frostDuration}}秒，另按干员等级每级增加{{entry.frostDurationPerLevel}}秒。麦哲伦普通攻击时，距目标{{entry.laserRange}}单位内的每架激光无人机追加{{entry.laserDamage}}（+{{entry.laserAbilityPowerRatio|percent}}源石技艺强度）源石技艺伤害。武装无人机每{{entry.armedInterval}}秒轰击{{entry.armedRange}}单位内的可见敌人，优先选择干员，对落点半径{{entry.armedRadius}}内的敌人造成各自最大生命值{{entry.armedMaxHealthRatio|percent}}的物理伤害。\n切换间隔基础为{{entry.cd}}秒，技能每升一级，在技能急速结算后再缩短{{entry.cooldownReductionPerRank}}秒，最短{{entry.minCooldown}}秒。",
       "modules": {
         "timing": {
           "cooldown": 1,
@@ -88,7 +88,7 @@
       "label": "E",
       "kind": "magallan2091",
       "name": "专业无人机操作",
-      "desc": "向选点部署当前模块。每{{entry.rechargeInterval}}秒补充1架，最多储备{{entry.charges}}架，最多同时部署{{entry.summonCap}}架。制冷和激光隐身{{entry.stealthDuration}}秒，武装隐身5秒。部署间隔基础3秒，每升一级在急速结算后再减0.05秒，最低0.05秒，不影响补充。",
+      "desc": "在{{entry.range}}单位内的指定地点部署当前模块的无人机，提供半径{{entry.visionRadius}}的视野。制冷和激光无人机隐身{{entry.stealthDuration}}秒，武装无人机隐身{{entry.armedStealthDuration}}秒。\n每{{entry.rechargeInterval}}秒补充一架，最多储备{{entry.charges}}架，同时最多部署{{entry.summonCap}}架。每次部署消耗{{entry.mana}}点法力值。部署间隔基础为{{entry.cd}}秒，技能每升一级，在技能急速结算后再缩短{{entry.cooldownReductionPerRank}}秒，最短{{entry.minCooldown}}秒，不影响补充速度。",
       "modules": {
         "timing": {
           "cooldown": 3,
@@ -126,7 +126,7 @@
       "label": "R",
       "kind": "magallan2092",
       "name": "花啊，绽放吧！",
-      "desc": "三模块独立冷却。制冷使减速改为定身，持续{{entry.frostDuration}}秒后冷却15秒；激光短暂蓄力穿透，{{entry.laserSyncRange}}单位内无人机同步射击并定身{{entry.laserRootDuration}}秒，冷却{{entry.laserCooldown}}秒；武装隐身、攻速翻倍、扩大溅射，造成2%最大生命物伤并无视20%护甲，{{entry.armedDuration}}秒后毁机，冷却{{entry.armedCooldown}}秒。以上冷却为一级基础值，每升一级在急速结算后再减0.05秒，最低0.05秒，持续时间不变。",
+      "desc": "按当前模块施放，各模块独立冷却。\n制冷效果由减速改为定身，持续{{entry.frostDuration}}秒，结束后基础冷却时间{{entry.cd}}秒。\n激光模块在施放时开始冷却。若发射时处于眩晕、压制、击飞、沉默、时停或凝滞状态，则无法发射。蓄力{{entry.laserWindup}}秒后，麦哲伦和{{entry.laserSyncRange}}单位内的激光无人机同步发射长{{entry.range}}、宽{{entry.laserRadius|double}}的穿透光束。麦哲伦造成{{entry.laserDamage}}（+{{entry.laserAbilityPowerRatio|percent}}源石技艺强度）源石技艺伤害。每架无人机造成{{entry.droneLaserDamage}}（+{{entry.droneLaserAbilityPowerRatio|percent}}源石技艺强度）源石技艺伤害，并使目标定身{{entry.laserRootDuration}}秒。基础冷却时间{{entry.laserCooldown}}秒。\n发动时，场上未返航的武装无人机隐身至强化结束，改为每{{entry.armedInterval}}秒轰击一次，对落点半径{{entry.armedRadius}}内的敌人造成各自最大生命值{{entry.armedMaxHealthRatio|percent}}的物理伤害，无视{{entry.armedArmorIgnore|percent}}护甲。持续{{entry.armedDuration}}秒，结束后场上所有无人机销毁，基础冷却时间{{entry.armedCooldown}}秒。\n消耗{{entry.mana}}点法力值。技能每升一级，各模块冷却时间在技能急速结算后再缩短{{entry.cooldownReductionPerRank}}秒，最短{{entry.minCooldown}}秒。",
       "modules": {
         "timing": {
           "cooldown": 15,
@@ -173,7 +173,7 @@
       "talentId": "magallanTalentMagallan209",
       "id": "magallan209",
       "name": "支援无人机·龙腾",
-      "desc": "部署无人机使自身和{{entry.allyRange}}单位内最近友方干员隐身{{entry.stealthDuration}}秒。每次成功控制敌方干员，为自身及{{entry.allyRange}}单位内当前生命最低的另一友方单位治疗{{entry.baseHeal}}＋各自{{entry.healMaxHealthRatio|percent}}最大生命。",
+      "desc": "部署无人机时，自身和{{entry.allyRange}}单位内最近的另一名友方干员隐身{{entry.stealthDuration}}秒。每次使敌方干员受到减速或定身并延长相应控制时间时，为自身和{{entry.allyRange}}单位内当前生命值最低的另一名受伤友方非建筑单位各回复{{entry.baseHeal}}（+{{entry.healMaxHealthRatio|percent}}各自最大生命值）点生命值。",
       "innate": true,
       "on": true,
       "modules": {

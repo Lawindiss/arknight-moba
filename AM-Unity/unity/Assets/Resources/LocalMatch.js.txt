@@ -445,71 +445,25 @@ function ashDuelHex108(options,config,seats) {
         seats.some(p=>p.id!=='local' && p.team===(me.team==='A'?'E':'A') && p.bot===true);
 }
 
-// Only skill/talent slots merge by index. A numeric curve always replaces
-// the whole curve, including shorter arrays and explicit zeroes.
-function ashMergeMode(base, patch) {
-    const out = {...base};
-    for (const [key,value] of Object.entries(patch)) {
-        if (key==='textRules')continue;
-        if (Array.isArray(value)) {
-            out[key]=(key==='skills'||key==='talents') && Array.isArray(base?.[key])
-                ?base[key].map((slot,i)=>value[i]?ashMergeMode(slot,value[i]):slot)
-                :value.slice();
-        } else if (value && typeof value==='object') {
-            out[key]=ashMergeMode(base?.[key],value);
-        } else out[key]=value;
-    }
-    return out;
-}
-function ashModeValue(hero,path) {
-    return path.split('.').reduce((a,key)=>a?.[key],hero);
-}
-function ashModeText(hero,template) {
-    return template.replace(/\{([\w.]+)(:pct)?\}/g,(raw,path,pct)=>{
-        const value=ashModeValue(hero,path);
-        if(value==null)return raw;
-        const format=x=>pct?Math.round(x*1e8)/1e6:x;
-        return (Array.isArray(value)?value.map(format).join('/'):format(value))+(pct?'%':'');
-    });
-}
+// Each patch is merged into a detached kit before formatting. Reusing an old
+// Chinese substring as a key would silently fail when a designer edits the base.
 function ashApplyHeroMode(config,name) {
     const roster={...config.heroes};
-    for(const [id,hero] of Object.entries(roster)){
-        const patch=hero.modeOverrides?.[name];
-        if(!patch)continue;
-        const live=roster[id]=ashMergeMode(hero,patch);
-        if(!patch.textRules?.length)continue;
-        const pairs=patch.textRules.filter(rule=>!rule.when||ashModeValue(live,rule.when))
-            .map(rule=>[ashModeText(hero,rule.find),ashModeText(live,rule.replace??rule.find)]);
-        const update=text=>pairs.reduce((s,[from,to])=>s?.split(from).join(to),text);
-        const copy=slot=>({...slot,desc:update(slot.desc)});
-        live.skills=live.skills.map(copy);
-        if(live.extraSkill202)live.extraSkill202=copy(live.extraSkill202);
-        if(live.talents)live.talents=live.talents.map(copy);
-        if(Array.isArray(live.desc))live.desc=live.desc.map(update);
-    }
+    for(const [id,hero] of Object.entries(roster))
+        if(hero.modeOverrides?.[name])
+            roster[id]=module.exports.SkillText.applyLayer(hero,name,!!config.balanceP0);
     config.heroes=roster;
 }
 
 // Never mutate settings or the shared catalog. The same engine can load
 // older replays or a room after a solo match without inheriting this tuning.
 function ashSoloBalance123(config) {
-    const source=config.heroes.nearl2?.mechanics167;
     ashApplyHeroMode(config,'local');
     if(!config.balanceP0)ashApplyHeroMode(config,'nonStandard');
     const hero=config.heroes.nearl2,kit=hero?.mechanics167;
-    if(!source||!kit||source===kit)return;
-    const skills=hero.skills.map((sk,i)=>{
-        if(i>=3)return sk;
-        const key=['q','e','r'][i],before=source[key],live=kit[key];
-        const result={...sk,cd:live.cd[0]};
-        if(config.balanceP0){
-            result.desc=sk.desc.replace(before.cd.join('/'),live.cd.join('/'));
-            if(i<2)result.desc=result.desc.replace(before.base.join('/'),live.base.join('/'));
-            else result.desc=result.desc.replace(/\d+%最大生命护盾/,Math.round(100*live.shield)+'%最大生命护盾');
-        }
-        return result;
-    });
+    if(!kit||!hero.modeOverrides?.local)return;
+    // Preserve the old first-rank cooldown projection without rewriting the text.
+    const skills=hero.skills.map((sk,i)=>i<3?{...sk,cd:kit[['q','e','r'][i]].cd[0]}:sk);
     config.heroes.nearl2={...hero,skills};
 }
 function ashBegin(options,step=.05,entry103=null) {

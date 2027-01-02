@@ -26,11 +26,11 @@ test('Unity overrides merge individual slots, replace curves and never persist i
     const heroes=m.c.heroes;
     assert.deepEqual(heroes.dionysus.skills.slice(1),dionysus.skills.slice(1));
     assert.equal(heroes.dionysus.skills[0].range,11.5);
-    assert.match(heroes.dionysus.skills[0].desc,/距离11\.5.*长11\.5.*长度11\.5/);
+    assert.match(heroes.dionysus.skills[0].desc,/长度11\.5，宽度1\.8/);
     assert.equal(heroes.nearl2.skills[0].cd,0);
-    assert.match(heroes.nearl2.skills[0].desc,/冷却0\/5\/4\/3\/2秒/);
+    assert.match(heroes.nearl2.skills[0].desc,/冷却时间0\/5\/4\/3\/2秒/);
     assert.match(heroes.nearl2.talents[0].desc,/永久获得0点攻击力/);
-    assert.match(heroes.crownslayer.extraSkill202.desc,/4\/5\/6\/7\/8＋80\/90/);
+    assert.match(heroes.crownslayer.extraSkill202.desc,/4\/5\/6\/7\/8（\+80\/90/);
     assert.equal(heroes.crownslayer.extraSkill202.structureMultiplier,crownslayer.extraSkill202.structureMultiplier);
     heroes.crownslayer.extraSkill202.baseDamage[0]=900;
     assert.deepEqual(catalog.heroes,before);
@@ -54,11 +54,11 @@ test('Unity melee damage and descriptions read the same overridden numbers, incl
         const hero=x.m.c.heroes[id];
         if(id==='crownslayer'){
             assert.deepEqual(hits,[555]);
-            assert.match(hero.skills[0].desc,/111\/222\/333\/444\/555＋0%/);
+            assert.match(hero.skills[0].desc,/111\/222\/333\/444\/555（\+0%额外攻击力/);
             assert.deepEqual(hero.skills[0].finisher.controls,crownslayer.skills[0].finisher.controls);
         }else{
             assert.equal(hits[0],17);
-            assert.match(hero.skills[0].desc,/13\/14\/15\/16\/17\+0%/);
+            assert.match(hero.skills[0].desc,/13\/14\/15\/16\/17（\+0%源石技艺强度/);
             assert.equal(hero.mechanics196.base.hp,hero.base.hp);
         }
     }

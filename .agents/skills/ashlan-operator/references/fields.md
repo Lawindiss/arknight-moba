@@ -89,6 +89,4 @@ node -e "const {modules}=require('./AM-Unity/game/skills/Catalog.cjs');for(const
 
 ## 文案
 
-模板的 `half`、`double`、`count` 分别显示一半、两倍与数组长度。`paddedRadius` 加上 `projectile.hitPadding`，`bonusRange` 加上干员基础射程，`rangeRanks` 按 `rangePerRank` 展开。`yards` 用于锏的码数换算，`round2` 只对显示值保留两位小数。
-
-模板可用 `{{modules.damage.baseDamage}}`、`{{entry.mana}}`、`{{owner.mechanics152.passive.max}}`。数组默认以斜线连接。`percent` 在末尾加百分号，`percentEach` 逐项加百分号，`previous` 表示减一，`multiple` 用于末段权重，`degrees` 把弧度转为角度。`range` 与 `arrow` 仅展示首末级。`cooldowns` 用于普通等比例逐级缩短 CD 的旧技能。`scaledPercent` 展开按 `ratioGrowth` 成长的百分比曲线，`reduction` 以 1 减去乘数显示减少的百分比。`summary` 中可以按 ID 关联技能和天赋，也可保留独立说明。改参后逐条核对手写倍率示例、上限、模式覆盖和 HUD。
+数值修改时，同时核对[干员文案 Skill](../../ashlan-operator-text/SKILL.md)和[模板与模式核对](../../ashlan-operator-text/references/templates.md)。所有可调数字绑定生效字段，摘要只引用稳定 ID。运行 `node .agents/skills/ashlan-operator-text/scripts/check.cjs` 交叉检查。

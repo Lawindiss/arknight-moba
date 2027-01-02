@@ -54,7 +54,7 @@
       "label": "Q",
       "name": "贯甲弩矢",
       "kind": "line",
-      "desc": "向前方发射穿透弩箭，距离 {{entry.range}}、宽度 {{modules.targeting.width}}；每个非建筑敌人受到一次 {{modules.damage.baseDamage}} + {{modules.damage.attackDamageRatio|percent}} 攻击力的物理伤害。R 期间消耗 1 发共用弹药，射程改为 {{owner.mechanics149m.r.range}}，Q 主体伤害乘 R 射击倍率，可对首个有效目标附加一次强化箭与末弹伤害。Q 发射即扣弹，打空也扣。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
+      "desc": "向指定方向发射穿透弩箭，射程{{owner.mechanics149m.q.range}}，宽{{owner.mechanics149m.q.width}}，两侧各额外判定{{owner.mechanics149m.q.hitPadding}}单位。对路径上的每个非建筑敌人造成{{owner.mechanics149m.q.base}}（+{{owner.mechanics149m.q.ad|percent}}攻击力）物理伤害，同一目标只命中一次。\n战术的终结期间，射程改为{{owner.mechanics149m.r.range}}，弩箭本身的伤害提高至原来的{{owner.mechanics149m.r.shotAd|percent}}。发射时消耗一发共用弹药，未命中也会消耗。强化箭和末弹的额外伤害只对首个有效命中的目标生效。\n消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149m.q.cd}}秒。",
       "aggro170": "direction",
       "modules": {
         "targeting": {
@@ -121,7 +121,7 @@
       "label": "E",
       "name": "战术换位",
       "kind": "dash",
-      "desc": "快速位移最多 {{entry.range}}，遇墙停下，获得 0.25 秒不可选中；阻止新指向攻击，不免疫已飞出的投掷物、持续伤害及范围伤害，不清除防御塔仇恨。随后 4 秒内下一次有效普攻使目标减速 40/45/50/55/60%，持续 1.25 秒；自身移速提高 15/17.5/20/22.5/25%，持续 2 秒。冷却 {{modules.timing.cooldowns}} 秒；法力 {{modules.cost.manaCost}}。",
+      "desc": "向指定方向位移最多{{owner.mechanics149m.e.dash}}单位，遇墙停止，进入不可选中状态{{owner.mechanics149m.e.untargetable}}秒。期间无法成为新指向攻击的目标，仍会受到已发射的飞行道具、持续伤害和范围伤害，不会清除防御塔仇恨。\n位移后移动速度提高{{owner.mechanics149m.e.moveBonus|percent}}，持续{{owner.mechanics149m.e.moveDuration}}秒。{{owner.mechanics149m.e.empowerDuration}}秒内下一次有效命中的普通攻击使目标减速{{owner.mechanics149m.e.slow|percent}}，持续{{owner.mechanics149m.e.slowDuration}}秒。\n消耗{{entry.mana}}点法力值，冷却时间{{owner.mechanics149m.e.cd}}秒。",
       "aggro170": "self",
       "modules": {
         "control": {
@@ -191,7 +191,7 @@
       "label": "R",
       "name": "战术的终结",
       "kind": "buff",
-      "desc": "进入最长 12 秒瞄准姿态，装填 6 发共用弹药；移速降低 35%，射程提高至 {{owner.mechanics149m.r.range}}，普攻造成 160/180/200% 攻击力物理伤害，攻击间隔不低于 1.05 秒。强化箭间隔缩短为 2/1.75/1.5 秒，额外伤害提高为 70/85/100% 攻击力（与主体相加，不再次乘 R 倍率）。对星熊、赛雷娅、泥岩的主体与强化箭伤害提高 15/20/25%。最终实弹额外造成目标已损生命的 12/15/18% 物理伤害，普通野怪最多 200、首领最多 400，建筑不触发；Q 末弹只对首个有效目标触发。普攻实际发射才扣弹；Q 发射即扣。再次按 R 可提前结束；冷却 {{modules.timing.cooldowns}} 秒，结束起算；法力 {{modules.cost.manaCost}}。炎国字汇可返还 2 发，本次总计 8 发，只有第 8 发为末弹。",
+      "desc": "进入瞄准姿态，最长持续{{owner.mechanics149m.r.duration}}秒，装填{{owner.mechanics149m.r.ammo}}发共用弹药。移动速度降低{{owner.mechanics149m.r.movePenalty|percent}}，普通攻击射程变为{{owner.mechanics149m.r.range}}，普通攻击造成{{owner.mechanics149m.r.shotAd|percent}}攻击力的物理伤害，攻击间隔不短于{{owner.mechanics149m.r.minimumAttackInterval}}秒。普通攻击和贯甲弩矢均在发射时消耗弹药。\n强化箭的触发间隔缩短至{{owner.mechanics149m.r.talentPeriod}}秒，额外造成{{owner.mechanics149m.r.talentBonusAd|percent}}攻击力的物理伤害，不再受射击倍率加成。对{{owner.mechanics149m.r.heavyTargets|names}}，普通攻击、贯甲弩矢及强化箭的伤害提高{{owner.mechanics149m.r.heavyBonus|percent}}。\n末弹额外造成目标已损失生命值{{owner.mechanics149m.r.lastShotMissingHp|percent}}的物理伤害，对普通野怪最多造成{{owner.mechanics149m.r.regularMonsterCap}}点，对首领最多造成{{owner.mechanics149m.r.largeMonsterCap}}点，对建筑无效。剩余弹药首次降至{{owner.mechanics149m.r.ammo|times:global.yanAmmoRatio|floor}}发或更少时，若装备炎国字汇，补充{{owner.mechanics149m.r.ammo|times:global.yanAmmoRatio|ceil}}发弹药，此时第{{owner.mechanics149m.r.ammo|times:global.yanAmmoRatio|ceil|plus:owner.mechanics149m.r.ammo}}发才是末弹。\n消耗{{entry.mana}}点法力值。再次施放、弹药耗尽或持续时间结束时退出姿态，进入{{owner.mechanics149m.r.cd}}秒冷却。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -277,7 +277,7 @@
       "name": "破甲箭头",
       "innate": true,
       "on": true,
-      "desc": "1 级自动生效。所有物理伤害忽略目标 {{owner.mechanics149m.armorPen.0|percent}}～{{owner.mechanics149m.armorPen.1|percent}} 护甲，随等级线性成长，与装备百分比穿甲乘法叠加。每 {{owner.mechanics149m.talentPeriod}} 秒下一次有效普攻额外造成 {{owner.mechanics149m.talentBonusAd|percent}} 攻击力物理伤害；初次部署即就绪，空挥或未命中不消耗。R 期间 Q 也可消耗强化箭，强化伤害只附加于最先有效命中的一个目标。",
+      "desc": "造成物理伤害时忽略目标{{owner.mechanics149m.armorPen.0|percent}}的护甲，比例随干员等级线性提高，满级时达到{{owner.mechanics149m.armorPen.1|percent}}，与装备的百分比护甲穿透相乘结算。\n登场时强化箭立即就绪。下一次有效命中的普通攻击额外造成{{owner.mechanics149m.talentBonusAd|percent}}攻击力的物理伤害，触发间隔{{owner.mechanics149m.talentPeriod}}秒。发射时预留强化箭，未命中不消耗。命中时根据是否处于瞄准姿态确定下次触发间隔。战术的终结期间，贯甲弩矢也可触发强化箭。",
       "modules": {
         "references": [
           "mechanics149m.armorPen",
@@ -292,7 +292,7 @@
       "name": "交叉火力",
       "innate": true,
       "on": true,
-      "desc": "1 级自动生效。阵亡等待时间按正常时间乘 {{owner.mechanics149m.respawnMultiplier|percent}}，向上取整。黑存活时，{{owner.mechanics149m.auraRange}} 范围内友方黑、维什戴尔、提丰、新约能天使、弦惊攻击力提高 {{owner.mechanics149m.auraAd|percent}}，包含自身；同名光环不叠加，不循环放大。",
+      "desc": "自身复活时间缩短至正常时间的{{owner.mechanics149m.respawnMultiplier|percent}}，向上取整至整秒。\n黑存活时，周围{{owner.mechanics149m.auraRange}}单位内的友方干员（{{owner.mechanics149m.auraHeroes|names}}，含自身）攻击力提高{{owner.mechanics149m.auraAd|percent}}。同名光环不叠加。",
       "modules": {
         "references": [
           "mechanics149m.respawnMultiplier",
@@ -305,8 +305,10 @@
   ],
   "summary": [
     {
-      "skillId": "schwarzTalentSchwarzArrow149m",
-      "suffix": "\n1 级自动生效。阵亡等待时间按正常时间乘 80%，向上取整。黑存活时，28 范围内友方黑、维什戴尔、提丰、新约能天使、弦惊攻击力提高 4%，包含自身；同名光环不叠加，不循环放大。"
+      "skillId": "schwarzTalentSchwarzArrow149m"
+    },
+    {
+      "skillId": "schwarzTalentSchwarzCrossfire149m"
     },
     {
       "skillId": "schwarzBolt"

@@ -59,7 +59,7 @@
       "label": "Q",
       "name": "Skill_1_Begin",
       "kind": "zlq",
-      "desc": "最多储存{{entry.charges}}次，消耗1次与35法力，立即重置普攻间隔并强化下一次普攻，待命至命中或阵亡。命中时生命不低于{{entry.healthThresholds.1|percent}}为1段共{{entry.strikeRatios.2|percent}}攻击力，{{entry.healthThresholds.0|percent}}至不足{{entry.healthThresholds.1|percent}}为2段共145%，低于{{entry.healthThresholds.0|percent}}为3段共180%；仅回复一次{{entry.missingHealthRatio|percent}}已损生命。E期间最多击中{{owner.mechanicsE154.maxTargets}}名有效敌人且仍只回血一次。逐次充能{{modules.timing.cooldown|cooldowns}}秒，待命时不能重复消耗。",
+      "desc": "立即重置普通攻击间隔并强化下一次普通攻击，强化期间无法重复施放。按攻击时自身生命值比例决定斩击段数与总物理伤害，各段合并结算。生命值不低于{{entry.healthThresholds.1|percent}}时斩击{{entry.strikeCounts.2}}段，合计{{entry.strikeRatios.2|percent}}攻击力。生命值不低于{{entry.healthThresholds.0|percent}}且低于{{entry.healthThresholds.1|percent}}时斩击{{entry.strikeCounts.1}}段，合计{{entry.strikeRatios.1|percent}}攻击力。低于{{entry.healthThresholds.0|percent}}时斩击{{entry.strikeCounts.0}}段，合计{{entry.strikeRatios.0|percent}}攻击力。命中后回复自身已损失生命值的{{entry.missingHealthRatio|percent}}。E期间最多命中{{owner.mechanicsE154.maxTargets}}个目标，回复仅触发一次。最多储存{{entry.charges}}次，每次消耗{{entry.mana}}点法力值，逐次充能时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -109,7 +109,7 @@
       "label": "E",
       "name": "Skill_2_Begin",
       "kind": "zle",
-      "desc": "消耗当前生命的{{owner.mechanicsE154.hpCost|percent}}，获得最大生命值{{owner.mechanicsE154.shieldRatios|percentEach}}的护盾，随E技能等级成长，持续{{owner.mechanicsE154.duration}}秒；期间攻击力额外提高{{owner.mechanicsE154.attackBonuses|percentEach}}，普攻命中后对主目标周围{{owner.mechanicsE154.splashRadius}}范围内最多{{owner.mechanicsE154.maxTargets}}名有效敌人造成物理伤害（含主目标）。冷却{{modules.timing.cooldown|cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "消耗自身当前生命值的{{owner.mechanicsE154.hpCost|percent}}，获得相当于自身最大生命值{{owner.mechanicsE154.shieldRatios|percent}}的护盾，攻击力提高{{owner.mechanicsE154.attackBonuses|percent}}，持续{{owner.mechanicsE154.duration}}秒。期间普通攻击命中主目标后，还会对其周围半径{{owner.mechanicsE154.splashRadius}}内的敌人造成相同的物理伤害，优先命中最近的敌人。每次攻击最多命中{{owner.mechanicsE154.maxTargets}}个目标，包含主目标。强化期间，命中建筑主目标也可触发回复和充能判定。命中非建筑主目标时，若首次判定未触发，且仍在充能并满足触发间隔，会再判定一次。每次普通攻击只回复一次生命值。消耗{{entry.mana}}点法力值，冷却时间{{entry.cd|cooldowns}}秒。",
       "aggro170": "basicBuff",
       "modules": {
         "timing": {
@@ -141,7 +141,7 @@
       "label": "R",
       "name": "Skill_3",
       "kind": "zlr",
-      "desc": "{{modules.sequence.duration}}秒内获得{{modules.sustain.damageReduction|percent}}普通伤害减免。{{modules.sequence.windup}}秒起连续{{modules.sequence.tickCount}}段斩击，此后每{{modules.sequence.interval}}秒一段，末段{{modules.damage.finalWeight|multiple}}。前方半径{{entry.range}}、{{entry.angle}}°扇形共造成220%/280%/340%施法时攻击力的物理伤害，周围半径{{modules.targeting.auraRadius}}内可见敌方干员受到60%/80%/100%攻击力物理伤害。重叠区域只结算较高伤害。冷却{{modules.timing.cooldowns}}秒，法力{{modules.cost.manaCost}}。",
+      "desc": "施放后{{entry.sequence.duration}}秒内，受到的物理伤害和源石技艺伤害降低{{entry.damageReduction|percent}}。前摇{{entry.sequence.windup}}秒后连续斩击{{entry.sequence.tickCount}}段，间隔{{entry.sequence.interval}}秒，末段分配的伤害为其他各段的{{entry.finalWeight}}倍。每段重新判定目标。前方半径{{entry.range}}、夹角{{entry.angle}}°的扇形区域内的敌人全段合计受到施放时攻击力{{entry.coneAdRatio|ranks:entry.coneAdGrowth|percent}}的物理伤害。周围半径{{entry.auraRadius}}内、扇形区域外的可见敌方干员全段合计受到施放时攻击力{{entry.outerAdRatio|ranks:entry.outerAdGrowth|percent}}的物理伤害。消耗{{entry.mana}}点法力值，冷却时间{{entry.cooldowns}}秒。",
       "aggro170": "area",
       "modules": {
         "timing": {
@@ -197,7 +197,7 @@
       "talentId": "zuoleTalentZlFury",
       "id": "zl_fury",
       "name": "残血狂暴",
-      "desc": "普攻命中回复生命，受到友方治疗减半。生命低于{{entry.lowHealthRatio|percent}}时获得{{entry.damageReduction|percent}}减伤，生命越低攻速与冷却缩减越高，上限分别为{{entry.attackSpeedRatio|percent}}与{{entry.cooldownReduction|percent}}。普攻命中有{{entry.refundChance|percent}}概率减少{{entry.refundDuration}}秒Q冷却，生命低于50%时概率提升至{{entry.lowHealthRefundChance|percent}}，每{{entry.refundInterval}}秒最多触发一次。",
+      "desc": "普通攻击有效命中非建筑主目标时回复相当于{{entry.attackHealRatio|percent}}攻击力的生命值，Q强化的普通攻击改用该技能的回复量。受到的外来治疗降至原值的{{entry.allyHealRatio|percent}}，泉水治疗除外。生命值低于最大生命值的{{entry.lowHealthRatio|percent}}时，所受物理伤害和源石技艺伤害降低{{entry.damageReduction|percent}}。低于此阈值后，生命值越低，攻击速度和冷却缩减越高，最高分别提高{{entry.attackSpeedRatio|percent}}和{{entry.cooldownReduction|percent}}。普通攻击有效命中非建筑主目标时有{{entry.refundChance|percent}}概率使Q的剩余充能时间减少{{entry.refundDuration}}秒，低于上述阈值时概率提高至{{entry.lowHealthRefundChance|percent}}，触发间隔{{entry.refundInterval}}秒。",
       "on": true,
       "innate": true,
       "modules": {

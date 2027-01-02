@@ -2,6 +2,8 @@
 
 本目录负责 `AM-Unity` 的对战和 Unity 规则。仓库顶层的旧网页工程独立维护。新增干员请先读[制作 Skill](../../../.agents/skills/ashlan-operator/SKILL.md)、[字段与单位](../../../.agents/skills/ashlan-operator/references/fields.md)和[机制接入示例](../../../.agents/skills/ashlan-operator/references/mechanisms.md)。
 
+查参数可在仓库根目录运行 `node .agents/skills/ashlan-operator/scripts/lookup.cjs 普攻射程 mon3tr`。将参数换成 `施法距离 kaltsit` 或 `段数 chenAbsoluteSlash`，定位不同类型的配置和投影。详见[制作 Skill](../../../.agents/skills/ashlan-operator/SKILL.md#先定位参数)。
+
 ## 从哪里改
 
 | 改动 | 入口 |

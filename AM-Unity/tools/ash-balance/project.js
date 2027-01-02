@@ -49,7 +49,7 @@ const AshBalanceProject = (() => {
         const data = { versions, heroes, definitions, roster, lineAllowance, labels };
         checkData(data);
         const models = new Map(), records = new Set();
-        const stats = { operators: ids.length, skills: 0, talents: 0, total: 0, live: 0 };
+        const stats = { operators: ids.length, skills: 0, talents: 0, total: 0, live: 0, attributes: 0 };
         for (const id of ids) {
             const base = heroes[id], def = definitions[id], card = roster[id];
             requireValue(def?.ownerId === id && typeof base?.name === 'string' && base.name, id + ' 的干员定义无效');
@@ -61,6 +61,10 @@ const AshBalanceProject = (() => {
                 requireValue(same(model.preview([]), base), '技能定义与生成配置不一致，请等待工程同步完成');
                 for (const row of model.rows) {
                     if (row.group === 'shared') continue;
+                    if (row.group === 'base') {
+                        stats.attributes += row.fields.length;
+                        continue;
+                    }
                     requireValue(validId(row.id) && !records.has(row.id) && typeof row.name === 'string',
                         '技能或天赋标识重复、缺失或无效');
                     records.add(row.id);

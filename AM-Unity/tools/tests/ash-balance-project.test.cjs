@@ -213,7 +213,7 @@ test('A stopped or replaced binding cannot publish an older in-flight read', asy
 test('Session handshake detects stale compiled stats even if the skill definition did not change', async () => {
     const base = data.heroes.ulpian;
     const current = initial.models.get('ulpian');
-    const stale = kit.create(data.definitions.ulpian, { ...base, hp: base.hp + 1 }, kit.compileOperator);
+    const stale = kit.create(data.definitions.ulpian, { ...base, base: { ...base.base, hp: base.base.hp + 1 } }, kit.compileOperator);
     assert.equal(current.revision, stale.revision);
     assert.notEqual(current.trainingRevision, stale.trainingRevision);
     const state = { schema: kit.schema, owner: 'ulpian', session: '0'.repeat(32), sequence: 0, edits: [],
@@ -225,13 +225,22 @@ test('Session handshake detects stale compiled stats even if the skill definitio
             return { size: 1000, text: () => JSON.stringify({ time: Date.now(), state }) };
         } };
     } };
-    const link = trainingSession(initial.models, () => {}, () => data.lineAllowance);
+    const stats = [];
+    const link = trainingSession(initial.models, (s, msg, statsOnly) => {
+        if (statsOnly) stats.push(s.attributes.hp);
+    }, () => data.lineAllowance);
     await assert.rejects(link.connect(dir), /版本不一致/);
     state.trainingRevision = current.trainingRevision;
     state.view.lineAllowance++;
     await assert.rejects(link.connect(dir), /版本不一致/);
     state.view.lineAllowance = data.lineAllowance;
     assert.equal((await link.connect(dir)).owner, 'ulpian');
+    state.attributes = { hp: 500, maxHp: 2000 };
+    await link.refresh();
+    await link.refresh();
+    state.attributes.hp = 510;
+    await link.refresh();
+    assert.deepEqual(stats, [500, 510]);
     link.disconnect();
 });
 
@@ -252,4 +261,19 @@ test('Each preview-only field has a reason and the training allow-list is still 
     const field = q.fields.get('ulpianAnchorThrow:modules.damage.baseDamage');
     assert.match(kit.draftReason(field)[1], /lineBase/);
     assert.throws(() => q.preview([{ ...field, value: 72 }], true), /仅供试算/);
+});
+
+test('Project refresh preserves independent skill drafts and blocks changed HP or ongoing training', () => {
+    const payload = structuredClone(project.pack(data));
+    const owner = 'ulpian', id = '@base:base.hp';
+    const current = initial.models.get(owner);
+    const nextHp = current.fields.get(id).before + 100;
+    payload.definitions[owner].base.hp = nextHp;
+    payload.heroes[owner] = kit.compileOperator(payload.definitions[owner], payload.heroes[owner]);
+    const next = project.prepare(kit, payload, data);
+    assert.equal(next.models.get(owner).fields.get(id).before, nextHp);
+    assert.notEqual(next.models.get(owner).trainingRevision, current.trainingRevision);
+    assert.equal(project.blocker(initial, next, draft(key, 23), null), '');
+    assert.match(project.blocker(initial, next, draft(id, nextHp + 10), null), /草稿冲突.*base.hp/);
+    assert.match(project.blocker(initial, next, new Map(), { owner, revision: current.revision }), /训练/);
 });

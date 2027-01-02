@@ -8,6 +8,7 @@
     let data = initial.data, { heroes, labels, art, stats } = data;
     const { projected, pack, unpack, check, draftReason } = AshBalanceModel;
     const paths = {
+        shield: 'M12 3 3 6v6c0 4 4 7 9 10 5-3 9-6 9-10V6L12 3ZM12 7v10M7 12h10',
         folder: 'M3 5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
         in: 'M12 16V3m-5 8 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
         out: 'M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
@@ -44,7 +45,12 @@
         );
     const models = new Map(initial.models);
     const role = (id) => data.roster[id]?.role || heroes[id].role || '';
-    const session = trainingSession(models, (next, msg) => {
+    const session = trainingSession(models, (next, msg, statsOnly) => {
+        if (statsOnly) {
+            const box = $('liveAttributes');
+            if (box && next?.owner === owner) box.innerHTML = liveAttributes(next.attributes);
+            return;
+        }
         if (msg) toast(msg);
         refreshRight();
         if (!next && sync.describe().mode === 'blocked') checkProject();
@@ -66,6 +72,10 @@
     const ordered = () => [...models.keys()].sort((a, b) => heroes[a].name.localeCompare(heroes[b].name, 'zh-CN'));
     let list = ordered();
     const groupNames = {
+        vitals: '生命与资源',
+        offense: '攻击与施法',
+        defense: '防御',
+        reach: '移动与普攻距离',
         sequence: '连段时序',
         timing: '冷却与时间',
         targeting: '目标与范围',
@@ -86,6 +96,10 @@
         modeOverrides: '模式覆盖',
     };
     const groupIcons = {
+        vitals: 'sequence',
+        offense: 'damage',
+        defense: 'shield',
+        reach: 'target',
         sequence: 'sequence',
         timing: 'clock',
         targeting: 'target',
@@ -95,12 +109,13 @@
         special: 'stack',
     };
     const groupOf = (f) =>
-        f.path.startsWith('modules.')
+        f.attribute ? f.attribute.section : f.path.startsWith('modules.')
             ? f.path.split('.')[1]
             : f.path.startsWith('shared.modeOverrides.')
               ? 'modeOverrides'
               : f.path.split('.')[0];
     const label = (f) => {
+        if (f.attribute) return f.attribute.label;
         if (f.name === 'width' && ['ulpianAnchorThrow', 'ulpianAnchorReturn'].includes(f.ref)) return '配置宽度';
         if (f.name === 'width' && ['mlynarAnger', 'mlynarSorrow'].includes(f.ref)) return '路径半宽';
         if (f.path === 'shared.molten171.e.ap') return '熔火技艺强度系数';
@@ -110,6 +125,8 @@
     const round = (n) => Number(n.toFixed(8));
     function unit(f) {
         const k = f.name;
+        if (f.attribute && ['as', 'asPer', 'speed', 'range', 'farRange', 'meltdownRange', 'mpRegen'].includes(k))
+            return { suffix: '', scale: 1, step: k === 'asPer' ? 0.001 : k === 'as' ? 0.01 : 0.1 };
         if (k === 'angleRadians' || k === 'anglesRadians') return { suffix: '°', scale: 180 / Math.PI, step: 1 };
         if (
             /Ratio$|^(physicalAd|magicAd|physicalPerStack|damageReduction|dodgeChance|enemyAttackSpeedReduction|enemyAttackReduction)$/.test(
@@ -140,11 +157,12 @@
     const rowIcon = (r) =>
         art[owner]?.icons[r.id]
             ? `<img alt="" src="${art[owner].icons[r.id]}">`
-            : `<span class="skillmark">${icon(r.group === 'talent' ? 'talent' : 'stack')}</span>`;
+            : `<span class="skillmark">${icon(r.group === 'base' ? 'shield' : r.group === 'talent' ? 'talent' : 'stack')}</span>`;
     const prefix = (r) =>
         ({
             main: r.key,
             talent: '天赋',
+            base: '',
             shared: '',
             extra: '额外',
             extra202: '额外',
@@ -287,6 +305,7 @@
             '" title="' + esc(reason[1]) + '">' + (fields.every(x => !x.live) ? '仅试算' : '部分仅试算') +
             ' · ' + esc(reason[0]) + icon('help') + '</button>' : '';
         const hint = [
+            f.attribute?.note,
             ['shared', 'mechanism', 'special', 'modeOverrides'].includes(groupOf(f))
                 ? path.replace(/^(modules\.special\.|mechanism.values\.|shared\.)/, '')
                 : '',
@@ -311,7 +330,8 @@
         }
         const live = row.fields.filter((f) => f.live).length;
         $('fieldTitle').textContent =
-            row.group === 'talent' ? '天赋参数' : row.group === 'shared' ? '共享参数' : '技能参数';
+            row.group === 'base' ? '基础属性' : row.group === 'talent' ? '天赋参数' :
+                row.group === 'shared' ? '共享参数' : '技能参数';
         $('liveOnly').setAttribute('aria-pressed', String(liveOnly));
         $('fieldCount').textContent = liveOnly ? live + ' / ' + row.fields.length : row.fields.length;
         $('fieldCount').title = live + ' 项可联调，其余仅试算';
@@ -377,6 +397,49 @@
         return '<div class="aimSummary">射程 <b>' + round(slot.range) + '</b>　判定全宽 <b>' + width + '</b>' +
             mark + '<small>配置宽度 ' + round(slot.width) + '，每侧命中补偿 ' + round(allowance) + '</small></div>';
     }
+    const statNumber = value => Number.isFinite(value) ? String(Number(value.toFixed(3))) : '—';
+    const resourceName = () => ({ none: '', mana: '法力', blood: '血液' })[heroes[owner].resourceKind];
+    function liveAttributes(a) {
+        if (!a) return '<div class="note">当前处于特殊形态，回到本体后再核对属性。</div>';
+        const items = [
+            ['生命', statNumber(a.hp) + ' / ' + statNumber(a.maxHp)],
+            [resourceName(), statNumber(a.mp) + ' / ' + statNumber(a.maxMp)],
+            ['攻击力', statNumber(a.ad)], ['技艺强度', statNumber(a.ap)],
+            ['护甲', statNumber(a.armor)], ['法抗', statNumber(a.mr)],
+            ['攻速', statNumber(a.as)], ['技能急速', statNumber(a.haste)],
+            ['移速', statNumber(a.speed)], ['普攻距离', statNumber(a.range)],
+        ];
+        return '<div class="statNow"><b>训练实测 · Lv.' + statNumber(a.level) + (a.alive ? '' : ' · 已阵亡') +
+            '</b><dl>' + items.filter(([label]) => label).map(([label, value]) =>
+                '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('') + '</dl></div>';
+    }
+    function basePreview(state) {
+        const fields = new Map(row.fields.map(f => [f.attribute.key, f]));
+        const resource = resourceName();
+        const names = [['hp', '生命上限'], ['mp', resource + '上限'], ['ad', '攻击力'], ['ap', '技艺强度'],
+            ['armor', '护甲'], ['mr', '法抗'], ['as', '攻速'], ['haste', '技能急速'], ['speed', '移速'], ['range', '普攻距离']];
+        const lines = names.filter(([key]) => fields.has(key)).map(([key, name]) => {
+            const start = fields.get(key), per = fields.get(key + 'Per');
+            const one = current(start), last = one + (per ? current(per) * 17 : 0);
+            const value = (n, changed) => '<td' + (changed ? ' class="edited"' : '') + '>' + statNumber(n) + '</td>';
+            return '<tr><th scope="row">' + name + '</th>' + value(one, isChanged(start)) +
+                value(last, isChanged(start) || (per && isChanged(per))) + '</tr>';
+        });
+        const hint = resource ? '生命和' + resource : '生命';
+        const special = {
+            typhon: '表中为近视野距离，远视野按 Q 等级读取。',
+            mon3tr: '表中为医疗形态距离，熔毁单独设置。',
+            amiya: '表中为术师形态距离，近卫、医疗单独设置。',
+            kaltsit: '本体和召唤物按各自比例结算。',
+            ray: '成长作用于有弹攻速，空匣和大招单独结算。',
+        }[owner] || '';
+        return (state ? '<div id="liveAttributes">' + liveAttributes(state.attributes) + '</div>' : '') +
+            '<div class="statHelp">应用、恢复时保留当前' + hint + '，超出新上限的部分会被截断。</div>' +
+            '<table class="growth"><thead><tr><th>基础值</th><th>1 级</th><th>18 级</th></tr></thead><tbody>' +
+            lines.join('') + '</tbody></table><div class="note">按训练配置计算成长，未计入装备、天赋、姿态、移速倍率和攻速上限。' +
+            special + '</div>';
+    }
+
     function refreshRight() {
         const state = session.state,
             all = [...changes().values()],
@@ -419,6 +482,8 @@
                 `<p>${formattedText(actual, original)}</p>`;
         } else if (error) {
             $('preview').innerHTML = title + `<p class="notice">${esc(error)}</p>`;
+        } else if (row.group === 'base') {
+            $('preview').innerHTML = title + basePreview(online ? state : null);
         } else if (row.group === 'shared') {
             const related = model().rows.filter(
                 (r) => r.group !== 'shared' && r.fields.some((f) => f.ref === '@shared')
@@ -450,7 +515,7 @@
                 .map(([id, e]) => {
                     const m = models.get(id),
                         f = m.resolve(e),
-                        r = m.rows.find((r) => r.id === e.ref);
+                        r = m.rows.find((r) => r.id === (f.attribute ? '@base' : e.ref));
                     const suffix = /\.\d+$/.test(f.path) ? ' #' + (Number(f.path.split('.').pop()) + 1) : '';
                     return `<div class="change" data-id="${id}" data-key="${esc(f.k)}"><button title="${esc(f.path)}"><small>${esc(heroes[id].name)} · ${esc(r.name)} ${f.live ? '' : ' · 仅试算'}</small>
             ${esc(label(f) + suffix)} <del>${formatted(f, e.before)}</del>→<b>${formatted(f, e.value)}</b></button>
@@ -588,7 +653,10 @@
             dirty = true;
             drawFields();
             refresh();
-        } else select(id, models.get(id).fields.get(key).ref, key);
+        } else {
+            const field = models.get(id).fields.get(key);
+            select(id, field.attribute ? '@base' : field.ref, key);
+        }
     });
     $('roster').onclick = (e) => {
         const b = e.target.closest('[data-owner]');
@@ -652,7 +720,8 @@
                 only = false;
                 $('search').value = '';
                 const [id, edits] = [...next][0];
-                select(id, edits.values().next().value?.ref);
+                const first = edits.values().next().value;
+                select(id, first && models.get(id).resolve(first).attribute ? '@base' : first?.ref);
                 toast('已导入草稿，尚未应用到训练。');
             };
             if (drafts.size)
@@ -815,7 +884,9 @@
             toast(
                 reset
                     ? '已收到本局还原回执，网页草稿保留。'
-                    : '训练场已接收 ' + result.edits.length + ' 项改动，请重新施法验证。'
+                    : '训练场已接收 ' + result.edits.length + ' 项改动。' +
+                      (result.edits.some(e => models.get(target).resolve(e).attribute)
+                          ? '请在基础属性中核对训练实测值。' : '请重新施法验证。')
             );
         } catch (e) {
             toast(e.message);
@@ -862,10 +933,11 @@
     $('guide').onclick = () =>
         showDialog(
             '使用说明',
-            `<p>当前数据包含 ${stats.operators} 名干员、${stats.skills} 条技能及 ${stats.talents} 条天赋。共 ${stats.total} 个数值位置，其中 ${stats.live} 个允许发往训练场。</p>
+            `<p>当前数据包含 ${stats.operators} 名干员、${stats.skills} 条技能及 ${stats.talents} 条天赋。共 ${stats.total} 个数值位置，其中 ${stats.live} 个允许发往训练场，包含 ${stats.attributes} 个基础属性和形态数值。</p>
     ${trialBreakdown()}
-    <p>在顶部「绑定工程」只读选择本地仓库。以后更新数值只需拉取工程，网页会自动校验和读取。</p>
-    <ol><li>选择干员和技能。百分比直接输入显示值，例如 85 表示 85%。清空后移开焦点即可还原。Lv. 是技能等级，# 仅表示数组中的序号。</li>
+    <p>顶部「绑定工程」可只读选择本地仓库或数据包目录。以后更新数值只需拉取工程或替换数据包，网页会自动校验和读取。</p>
+    <ol><li>选择干员，切换到「基础属性」可改血蓝、攻击、防御、移动、普攻距离和成长。应用或恢复时保留当前血蓝，超过新上限时截断。连接后可核对训练实测值。</li>
+    <li>技能与天赋的百分比直接输入显示值，例如 85 表示 85%。清空后移开焦点即可还原。Lv. 是技能等级，# 仅表示数组中的序号。</li>
     <li>改动保存在当前页面。预览使用工程模板，手写说明及模式覆盖需要实测。点击字段下的「仅试算」可查看具体原因。仅试算项可导出，不能发送。</li>
     <li>连接后，在两次施法之间应用。每次替换当前干员的完整方案，同局同名干员共用数值。已结算伤害、旧冷却、在途投射物和已有状态不会重算，请等待技能结束。</li>
     <li>退出训练后自动恢复。关闭网页前请导出方案。只导入本工具生成且干员版本相同的文件，旧版离线稿保留在原 V2 中。</li></ol>`,

@@ -23,16 +23,66 @@ function sameState() {
     check(link && link.match === battle && p === link.player && p.hero === link.owner, '训练场已变化，请重连');
     return p;
 }
-function replace(hero) {
-    // Keep all match objects, timers, map, inventory, buffs and settings intact.
-    // A detached roster prevents carrying any edit into a rematch or replay.
-    battle.c = { ...battle.c, heroes: { ...battle.c.heroes, [link.owner]: hero } };
+function replace(hero, edits = []) {
+    // Use the same runtime stat pass as the game. The current roster, timers,
+    // inventory, buffs and other matches must survive both apply and restore.
+    const previous = battle.c;
+    const attributes = edits.map(e => link.model.resolve(e).attribute).filter(Boolean);
+    const refresh = attributes.length || link.edits.some(e => link.model.resolve(e).attribute);
+    for (const { key } of attributes) {
+        check(previous.balance149k?.heroes?.[link.owner]?.base?.[key] == null,
+            '已有对局基础属性覆盖，请先恢复游戏内配置。');
+        if (key === 'as' || key === 'asPer')
+            check(battle.attackIntervals176?.map?.[link.owner] == null,
+                '训练场已指定攻击间隔，请先在游戏内还原攻击间隔。');
+    }
+    const players = refresh ? battle.players.filter(p => p.kind === 'hero' && p.hero === link.owner &&
+        !p.trainingDummy176 && !p.court234?.body) : [];
+    // Kal'tsit also recalculates her deployed pet. Its normal fraction-preserving
+    // rule must not replenish a damaged pet during a balance edit.
+    const pets = players.length && link.owner === 'kaltsit'
+        ? battle.units.filter(u => u.kaltsitPet201 && players.some(p => p.id === u.owner)) : [];
+    const saved = [...players, ...pets].map(u => ({ u, hp: u.hp, mp: u.mp }));
+    function recompute() {
+        for (const p of players) battle.stats(p);
+        for (const { u, hp, mp } of saved) {
+            check(Number.isFinite(u.maxHp) && u.maxHp > 0, '生命上限无效');
+            if (Number.isFinite(hp)) u.hp = u.alive ? Math.max(0, Math.min(hp, u.maxHp)) : 0;
+            if (Number.isFinite(mp) && Number.isFinite(u.maxMp))
+                u.mp = Math.max(0, Math.min(mp, u.maxMp));
+        }
+    }
+    battle.c = { ...previous, heroes: { ...previous.heroes, [link.owner]: hero } };
+    try {
+        recompute();
+    } catch (error) {
+        battle.c = previous;
+        recompute();
+        throw error;
+    }
+}
+function currentAttributes() {
+    const p = link.player;
+    // A temporarily borrowed body belongs to a different operator.
+    if (p.hero !== link.owner || p.court234?.body) return null;
+    const out = { alive: !!p.alive };
+    for (const k of ['level', 'hp', 'maxHp', 'mp', 'maxMp', 'ad', 'ap', 'armor', 'mr', 'as', 'speed', 'haste', 'range'])
+        if (Number.isFinite(p[k])) out[k] = p[k];
+    return out;
 }
 function receipt(id = '', error = '') {
     const { session, model, owner, sequence, edits, view } = link;
+    link.lastId = id;
+    link.lastError = error;
     return JSON.stringify({ schema, session, owner, revision: model.revision, trainingRevision: model.trainingRevision,
-        sequence, edits, view, id, error });
+        sequence, edits, view, attributes: currentAttributes(), id, error });
 }
+// Heartbeats must not acknowledge a new edit, consume a tick or discard an
+// error while the browser is waiting for its original command to complete.
+globalThis.ashBalanceRead = function () {
+    check(link && link.match === battle, '训练场已变化，请重连');
+    return receipt(link.lastId, link.lastError);
+};
 function trainingView(owner, hero, model) {
     const view = ashHero(owner, hero);
     // Show the actual mode-adjusted text for forms, extra skills and talents.
@@ -43,7 +93,7 @@ function trainingView(owner, hero, model) {
     }
     view.textById = {};
     for (const row of model.rows) {
-        if (row.group === 'shared') continue;
+        if (row.group === 'shared' || row.group === 'base') continue;
         const skill = AshBalanceModel.projected(hero, row.id);
         if (skill?.desc) view.textById[row.id] = skill.desc;
     }
@@ -86,7 +136,7 @@ globalThis.ashBalanceApply = function (request) {
                 request.session === link.session &&
                 request.owner === link.owner &&
                 request.revision === link.model.revision &&
-                (request.trainingRevision == null || request.trainingRevision === link.model.trainingRevision),
+                request.trainingRevision === link.model.trainingRevision,
             '连接或版本不匹配，请重新连接'
         );
         check(
@@ -102,7 +152,7 @@ globalThis.ashBalanceApply = function (request) {
         const edits = request.edits.map(({ ref, path, before, value }) => ({ ref, path, before, value }));
         const next = edits.length ? project(link.model.preview(edits, true)) : link.original;
         const view = trainingView(link.owner, next, link.model);
-        replace(next);
+        replace(next, edits);
         link.view = view;
         link.edits = edits;
         link.sequence++;

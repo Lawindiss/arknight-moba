@@ -12,8 +12,10 @@ function trainingSession(models, notify, allowance) {
     function update(next, message = '') {
         const changed =
             state?.session !== next?.session || state?.sequence !== next?.sequence || state?.id !== next?.id;
+        const statsChanged = JSON.stringify(state?.attributes) !== JSON.stringify(next?.attributes);
         state = next;
         if (changed || message) notify(next, message);
+        else if (statsChanged) notify(next, '', true);
     }
     function disconnect(message = '') {
         clearInterval(timer);

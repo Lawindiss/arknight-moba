@@ -124,7 +124,7 @@ const AshBalanceModel = (() => {
         jianSilentMockery: ['modules.movement.dashDistance', 'modules.movement.behindDistance', 'modules.special.endRadius'],
         ulpianAnchorThrow: ['modules.special.markDistance'],
         sariaCalcification: ['modules.targeting.minRange'],
-        typhonSight: ['modules.special.nearRange', 'modules.special.farRange'],
+        typhonSight: ['modules.special.farRange'],
         typhonTwinArrow: ['modules.special.secondaryRange'],
         typhonHunt: ['modules.special.selectionRadius', 'modules.special.followRange'],
         logosSynecdoche: ['mechanism.values.breakRange'],
@@ -359,6 +359,78 @@ const AshBalanceModel = (() => {
         }
     }
 
+    // Alias a mode override or skill scalar instead of exposing two controls
+    // writing to different layers of one stat. Only the compiled solo value wins.
+    function attributes(def, fields, rows, bounds) {
+        const row = { group: 'base', id: '@base', name: '基础属性', fields: [] };
+        const sharedField = path => fields.get(key('@shared', 'shared.' + path));
+        function attach(f, name, label, section, limits, note = '') {
+            check(f && Number.isFinite(f.before) && !f.attribute, def.ownerId + ' 缺少或重复属性 ' + name);
+            if (limits) {
+                [f.min, f.max] = limits;
+                f.integer = false;
+                check(f.before >= f.min && f.before <= f.max, label + ' 超出允许范围');
+                f.live = true;
+                f.reason = '';
+            }
+            f.attribute = { key: name, label, section, note };
+            row.fields.push(f);
+            return f;
+        }
+        function own(path, name) {
+            const k = key(row.id, path), src = path.split('.');
+            check(!fields.has(k), '重复的基础属性 ' + path);
+            const f = { ref: row.id, k, path, src, name, before: read(def, src) };
+            fields.set(k, f);
+            return f;
+        }
+        function stat(name, label, section) {
+            const override = sharedField('modeOverrides.unity.base.' + name);
+            return attach(override || own('base.' + name, name), name, label, section, bounds[name],
+                override ? 'Unity 模式值' : '');
+        }
+        const blood = def.resourceKind === 'blood';
+        stat('hp', '基础生命上限', 'vitals');
+        stat('hpPer', '生命成长', 'vitals');
+        if (def.resourceKind !== 'none') {
+            stat('mp', blood ? '基础血液上限' : '基础法力上限', 'vitals');
+            stat('mpPer', blood ? '血液成长' : '法力成长', 'vitals');
+            if (blood) attach(sharedField('bloodRegenRatio'), 'bloodRegenRatio', '每秒血液回复比例',
+                'vitals', [0, 1], '按血液上限计算');
+            else stat('mpRegen', '每秒法力回复', 'vitals');
+        }
+        stat('ad', '基础攻击力', 'offense');
+        stat('adPer', '攻击力成长', 'offense');
+        stat('ap', '基础技艺强度', 'offense');
+        stat('as', '基础攻击速度', 'offense');
+        stat('asPer', '攻速成长', 'offense');
+        stat('haste', '技能急速', 'offense');
+        stat('armor', '基础护甲', 'defense');
+        stat('armorPer', '护甲成长', 'defense');
+        stat('mr', '基础法抗', 'defense');
+        stat('mrPer', '法抗成长', 'defense');
+        stat('speed', '基础移动速度', 'reach');
+        const rangeNames = { amiya: '术师普攻距离', typhon: '近视野普攻距离', mon3tr: '医疗普攻距离',
+            kaltsit: '本体普攻距离' };
+        const range = stat('range', rangeNames[def.ownerId] || '普攻距离', 'reach');
+        for (const [form, value] of Object.entries(def.formRanges || {})) {
+            if (value === 'base.range') continue;
+            const title = { guard: '近卫', medic: '医疗', caster: '术师' }[form] || form;
+            attach(own('formRanges.' + form, 'range'), form, title + '普攻距离', 'reach', bounds.range, '独立形态');
+        }
+        if (def.ownerId === 'mon3tr')
+            attach(sharedField('mechanics170.meltdownRange'), 'meltdownRange', '熔毁普攻距离',
+                'reach', bounds.range, '独立形态');
+        if (def.ownerId === 'typhon') {
+            const q = rows.find(r => r.id === 'typhonSight');
+            range.attribute.note = '与 Q 共用';
+            q.fields.push(range);
+            for (const f of q.fields.filter(f => f.ref === q.id && f.name === 'farRange'))
+                attach(f, 'farRange.' + f.src[f.src.length - 1], '远视野普攻距离', 'reach', null, '与 Q 各级共用');
+        }
+        return row;
+    }
+
     function create(def, base, compile) {
         const owner = def.ownerId;
         check(owner === base.key, '干员不匹配');
@@ -441,6 +513,7 @@ const AshBalanceModel = (() => {
             }
         }
         if (shared.fields.length) rows.push(shared);
+        rows.unshift(attributes(def, fields, rows, compile.baseLimits));
         function resolve(change) {
             check(change && typeof change.ref === 'string' && typeof change.path === 'string', '缺少字段标识');
             const f = fields.get(key(change.ref, change.path));

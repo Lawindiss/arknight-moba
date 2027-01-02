@@ -54,6 +54,7 @@ function editor() {
                 id: 'request-1',
                 owner: state.owner,
                 revision: state.revision,
+                trainingRevision: state.trainingRevision,
                 sequence: state.sequence,
                 issued: Date.now(),
                 edits,
@@ -74,7 +75,7 @@ test('Whole roster compiles, all live fields have labels, each hero opens, appli
         const live = Array.from(model.fields.values()).filter((f) => f.live);
         assert.ok(live.length, owner);
         for (const f of live) assert.ok(data.labels[f.name], owner + ' ' + f.path);
-        for (const r of model.rows.filter((x) => x.group !== 'shared'))
+        for (const r of model.rows.filter((x) => !['shared', 'base'].includes(x.group)))
             assert.ok(kit.projected(config.heroes[owner], r.id));
         const m = begin(owner),
             original = m.c.heroes[owner];
@@ -82,11 +83,11 @@ test('Whole roster compiles, all live fields have labels, each hero opens, appli
         assert.equal(state.revision, model.revision);
         assert.equal(state.trainingRevision, model.trainingRevision);
         assert.equal(state.view.id, owner);
-        for (const row of model.rows.filter(r => r.group !== 'shared')) {
+        for (const row of model.rows.filter(r => !['shared', 'base'].includes(r.group))) {
             assert.equal(state.view.textById[row.id], kit.projected(original, row.id).desc, row.id);
             assert.equal(new Set(row.fields.map(f => f.k)).size, row.fields.length, row.id);
         }
-        const field = live.find((f) => f.name === 'manaCost') || live[0];
+        const field = live.find((f) => f.name === 'manaCost') || stat(owner, 'hp');
         const changed = apply(state, [edit(field, field.before + 1)]);
         assert.equal(changed.error, '', owner);
         assert.equal(changed.sequence, 1);
@@ -98,7 +99,7 @@ test('Whole roster compiles, all live fields have labels, each hero opens, appli
         g.ashBalanceClose();
     }
     assert.equal(JSON.stringify(config.heroes), before);
-    assert.equal(models.get('chen').rows.filter((r) => r.group !== 'shared').length, 4);
+    assert.equal(models.get('chen').rows.filter((r) => !['shared', 'base'].includes(r.group)).length, 4);
     assert.equal(data.roster.zuole.skills[2], '七连斩');
     for (const model of models.values()) {
         assert.ok([...model.fields.values()].every((f) => !['version', 'i', '__exu51'].includes(f.name)));
@@ -260,6 +261,8 @@ test('Reject stale, out-of-bounds, duplicate, preview-only and unknown values as
         { owner: 'zuole' },
         { revision: 'old' },
         { trainingRevision: 'old-base' },
+        { trainingRevision: undefined },
+        { trainingRevision: null },
         { session: 'old' },
         { issued: Date.now() - 15000 },
         { schema: 'wrong' },
@@ -270,6 +273,7 @@ test('Reject stale, out-of-bounds, duplicate, preview-only and unknown values as
         schema: kit.schema,
         owner: 'chen',
         revision: state.revision,
+        trainingRevision: state.trainingRevision,
         id: 'fresh',
         issued: Date.now(),
         sequence: state.sequence,
@@ -478,4 +482,216 @@ test('Training checks paired bounds after the entire edit set and rejects invali
         assert.equal(match.c.heroes[owner], before);
         g.ashBalanceClose();
     }
+});
+
+function stat(owner, key) {
+    const row = models.get(owner).rows.find(r => r.group === 'base');
+    const f = row.fields.find(f => f.attribute.key === key);
+    assert.ok(f?.live, owner + ' ' + key);
+    return f;
+}
+function statEdits(owner, values) {
+    return Object.entries(values).map(([key, value]) => edit(stat(owner, key), value));
+}
+test('Every applicable stat is editable at the actual solo source, including Unity overrides', () => {
+    const { begin, open, apply, g } = editor();
+    let checked = 0;
+    for (const [owner, model] of models) {
+        const row = model.rows.find(r => r.group === 'base');
+        const def = data.definitions[owner];
+        assert.equal(row.fields.length, new Set(row.fields.map(f => f.k)).size);
+        assert.ok(!row.fields.some(f => f.attribute.key === 'level'));
+        for (const k of Object.keys(kit.compileOperator.baseLimits)) {
+            const applies = !(def.resourceKind === 'none' && k.startsWith('mp')) &&
+                !(def.resourceKind === 'blood' && k === 'mpRegen');
+            assert.equal(row.fields.some(f => f.attribute.key === k), applies, owner + ' ' + k);
+            if (!applies) continue;
+            const f = stat(owner, k);
+            const override = def.shared.modeOverrides?.unity?.base;
+            if (override && Object.hasOwn(override, k)) {
+                assert.equal(f, model.fields.get('@shared:shared.modeOverrides.unity.base.' + k));
+                assert.ok(!model.fields.has('@base:base.' + k));
+            }
+            assert.equal(f.before, override?.[k] ?? def.base[k]);
+        }
+        const m = begin(owner);
+        const player = m.players.find(u => u.id === 'local');
+        Object.assign(player, { level: 18, items: [], skillLv: [1, 1, 1] });
+        m.stats(player);
+        const initial = open(owner);
+        let state = initial;
+        for (const f of row.fields) {
+            const key = f.attribute.key;
+            assert.equal(f, model.fields.get(f.k));
+            checked++;
+            if (!Object.hasOwn(kit.compileOperator.baseLimits, key) || key === 'mpRegen') continue;
+            const name = key.replace(/Per$/, '').replace(/^hp$/, 'maxHp').replace(/^mp$/, 'maxMp');
+            const delta = f.before + 0.01 <= f.max ? 0.01 : -0.01;
+            state = apply(state, [edit(f, f.before + delta)]);
+            assert.equal(state.error, '', owner + ' ' + f.k);
+            assert.equal(state.attributes[name], player[name]);
+            assert.ok((player[name] - initial.attributes[name]) * delta > 0, owner + ' ' + f.k);
+        }
+        const reset = apply(state, []);
+        assert.equal(reset.error, '', owner);
+        for (const k of ['maxHp', 'maxMp', 'ad', 'ap', 'armor', 'mr', 'as', 'speed', 'haste', 'range'])
+            assert.equal(reset.attributes[k], initial.attributes[k], owner + ' ' + k);
+        g.ashBalanceClose();
+    }
+    assert.equal(checked, data.stats.attributes);
+});
+test('Apply, replace with skill-only, reset and close keep absolute HP/MP, clipping only at the new cap', () => {
+    const { begin, open, apply, g, config } = editor();
+    const m = begin('chen'), p = m.players.find(u => u.id === 'local');
+    const defaults = m.c.heroes.chen;
+    const initial = open('chen'), before = { ...initial.attributes };
+    p.hp = 500;
+    p.mp = 175;
+    p.skillCd[0] = 7;
+    const equipment = p.items, cooldowns = p.skillCd, buffs = p.buffs;
+    const values = () => [p.hp, p.maxHp, p.mp, p.maxMp];
+    const up = statEdits('chen', { hp: 2000, mp: 600, range: 12, ad: 113, ap: 20 });
+    let state = apply(initial, up);
+    assert.equal(state.error, '');
+    assert.deepEqual(values(), [500, 2000, 175, 600]);
+    assert.deepEqual([p.range, p.ad, p.ap], [12, 113, 20]);
+    assert.equal(p.items, equipment);
+    assert.equal(p.skillCd, cooldowns);
+    assert.equal(p.skillCd[0], 7);
+    assert.equal(p.buffs, buffs);
+    assert.equal(config.heroes.chen.base.hp, before.maxHp);
+    p.hp = 1820;
+    p.mp = 540;
+    state = apply(state, [edit(count, 6)]);
+    assert.equal(state.error, '');
+    assert.deepEqual(values(), [before.maxHp, before.maxHp, before.maxMp, before.maxMp]);
+    assert.equal(p.range, before.range);
+    state = apply(state, statEdits('chen', { hp: 320, mp: 80 }));
+    assert.deepEqual(values(), [320, 320, 80, 80]);
+    state = apply(state, []);
+    assert.equal(state.error, '');
+    assert.equal(m.c.heroes.chen, defaults);
+    assert.deepEqual(values(), [320, before.maxHp, 80, before.maxMp]);
+    state = apply(state, up);
+    p.hp = 450;
+    p.mp = 522;
+    const fresh = JSON.parse(g.ashBalanceRead({}));
+    assert.equal(fresh.id, state.id);
+    assert.equal(fresh.sequence, state.sequence);
+    assert.deepEqual(fresh.edits, state.edits);
+    assert.deepEqual([fresh.attributes.hp, fresh.attributes.mp], [450, 522]);
+    g.ashBalanceClose();
+    assert.deepEqual(values(), [450, before.maxHp, before.maxMp, before.maxMp]);
+    assert.equal(m.c.heroes.chen, defaults);
+    assert.equal(p.ad, before.ad);
+    assert.equal(p.ap, before.ap);
+    assert.equal(p.range, before.range);
+});
+test('Rejected commands leave HP, cooldowns and active settings untouched, and an edit cannot revive a hero', () => {
+    const { begin, open, apply, g } = editor();
+    const m = begin('chen'), p = m.players.find(u => u.id === 'local');
+    const state = apply(open('chen'), statEdits('chen', { hp: 1975 }));
+    const original = m.c.heroes.chen;
+    p.hp = 600;
+    p.skillCd[1] = 3;
+    const check = failure => {
+        assert.ok(failure.error);
+        assert.equal(failure.sequence, state.sequence);
+        assert.deepEqual(failure.edits, state.edits);
+        assert.equal(JSON.parse(g.ashBalanceRead({})).error, failure.error);
+        assert.equal(m.c.heroes.chen, original);
+        assert.equal(p.hp, 600);
+        assert.equal(p.maxHp, 1975);
+        assert.equal(p.skillCd[1], 3);
+    };
+    check(apply(state, statEdits('chen', { hp: 1, range: 41 })));
+    check(apply(state, [{ ref: '@base', path: 'base.level', before: 1, value: 18 }]));
+    m.attackIntervals176 = { map: { chen: 1.2 } };
+    check(apply(state, statEdits('chen', { hp: 1, as: 1.4 })));
+    delete m.attackIntervals176.map.chen;
+    const stats = m.stats;
+    m.stats = function (who) {
+        stats.call(this, who);
+        if (who === p && who.maxHp === 7) throw Error('fault in recomputation');
+    };
+    check(apply(state, statEdits('chen', { hp: 7, mp: 0 })));
+    m.stats = stats;
+    p.alive = false;
+    p.hp = 0;
+    const change = apply(state, statEdits('chen', { hp: 2300 }));
+    assert.equal(change.error, '');
+    assert.equal(p.alive, false);
+    assert.equal(p.hp, 0);
+    g.ashBalanceClose();
+    assert.equal(p.hp, 0);
+});
+
+test('Resource recovery uses real ticks, blood scales with the cap and no-mana operators never expose MP', () => {
+    const { g, begin, open, apply } = editor();
+    for (const owner of models.keys()) {
+        const m = begin(owner), p = m.players.find(u => u.id === 'local');
+        m.ai = () => {};
+        m.wave = 9999;
+        m.t = 60;
+        m.tick(0.05);
+        Object.assign(p, { x: 0, z: 0 });
+        const state = open(owner);
+        if (data.definitions[owner].resourceKind === 'none') {
+            assert.ok(apply(state, [{ ref: '@base', path: 'base.mp', before: 0, value: 120 }]).error);
+            assert.equal(p.mp, 0);
+            assert.equal(p.maxMp, 0);
+        } else {
+            const blood = owner === 'duke234';
+            p.mp = 10;
+            const params = blood ? { mp: 200, bloodRegenRatio: 0.05 } : { mpRegen: 40 };
+            const response = apply(state, statEdits(owner, params));
+            assert.equal(response.error, '');
+            assert.equal(p.mp, 10);
+            m.tick(0.05);
+            assert.ok(Math.abs(p.mp - (blood ? 10.5 : 12)) < 1e-6, owner + ' ' + p.mp);
+            const current = JSON.parse(g.ashBalanceRead({}));
+            assert.equal(current.attributes.mp, p.mp);
+        }
+        g.ashBalanceClose();
+    }
+});
+test('Form switching, shared Q range and a deployed pet follow the same edits with no duplicate draft paths', () => {
+    const { g, begin, open, apply } = editor();
+    for (const [id, key, activate, radius] of [
+        ['amiya', 'guard', p => p.amiya1512.form = 'guard', 10],
+        ['amiya', 'medic', p => p.amiya1512.form = 'medic', 17],
+        ['mon3tr', 'meltdownRange', p => p.mon3tr170.mode = 'meltdown', 9],
+        ['typhon', 'farRange.2', p => { p.typhonFar = true; p.skillLv[0] = 3; }, 23],
+    ]) {
+        const m = begin(id), p = m.players.find(u => u.id === 'local');
+        activate(p);
+        m.stats(p);
+        const initial = open(id);
+        const field = stat(id, key);
+        if (id === 'typhon') {
+            const fields = models.get(id).rows.find(r => r.id === 'typhonSight').fields;
+            assert.ok(fields.includes(field) && fields.includes(stat(id, 'range')));
+        }
+        const state = apply(initial, [edit(field, radius)]);
+        assert.equal(state.error, '', id);
+        assert.equal(p.range, radius);
+        assert.equal(state.attributes.range, radius);
+        assert.equal(apply(state, []).attributes.range, initial.attributes.range);
+        g.ashBalanceClose();
+    }
+    const m = begin('kaltsit'), p = m.players.find(u => u.id === 'local');
+    m.tick(0.05);
+    const pet = m.units.find(u => u.kaltsitPet201 && u.owner === p.id);
+    assert.ok(pet);
+    const prior = pet.maxHp;
+    p.hp = 200;
+    pet.hp = 99;
+    const state = apply(open('kaltsit'), statEdits('kaltsit', { hp: 3000 }));
+    assert.equal(state.error, '');
+    assert.ok(pet.maxHp > prior);
+    assert.equal(pet.hp, 99);
+    assert.equal(p.hp, 200);
+    g.ashBalanceClose();
+    assert.equal(pet.maxHp, prior);
+    assert.equal(pet.hp, 99);
 });

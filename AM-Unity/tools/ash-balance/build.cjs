@@ -28,12 +28,14 @@ function dataset(root) {
     const definitions = {},
         models = toolkit(root);
     let total = 0,
-        live = 0;
+        live = 0,
+        attributes = 0;
     for (const [owner, base] of Object.entries(heroes)) {
         const def = (definitions[owner] = load('game/skills/operators/' + owner + '.json'));
         const m = models.create(def, base, models.compileOperator);
         assert.deepEqual(JSON.parse(JSON.stringify(m.preview([]))), base);
         total += m.fields.size;
+        attributes += m.rows.find(r => r.group === 'base').fields.length;
         live += [...m.fields.values()].filter((f) => f.live).length;
     }
     const stats = {
@@ -42,6 +44,7 @@ function dataset(root) {
         talents: index.filter((r) => r.group === 'talent').length,
         total,
         live,
+        attributes,
     };
     const roster = Object.fromEntries(
         load('unity/Assets/Resources/FrontEnd/Roster.json').heroes.map((h) => [

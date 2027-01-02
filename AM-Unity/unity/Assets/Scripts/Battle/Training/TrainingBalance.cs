@@ -101,7 +101,9 @@ namespace AshLan
             }
             if (now < nextHeartbeat) return;
             nextHeartbeat = now + 1;
-            Publish(receipt);
+            // Sample the current operator between commands on the same VM queue.
+            Publish(receipt ?? call("ashBalanceRead", "{}"));
+            receipt = null;
         }
 
         void Publish(string value)

@@ -1428,3 +1428,72 @@ dialog h2 {
 @media (max-width: 455px) {
     #project .ico, #import .ico, #export .ico { display: none; }
 }
+
+/* Operator growth comes from authored base values. The live panel uses the
+   current player after all in-game modifiers and may legitimately differ. */
+.statHelp {
+    margin: 10px 0;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #56469b;
+    background: var(--tint);
+    border-radius: 8px;
+    padding: 9px 11px;
+}
+.growth {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.growth th, .growth td {
+    padding: 6px 5px;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+}
+.growth th:first-child {
+    text-align: left;
+    color: var(--sub);
+    font-weight: 500;
+}
+.growth thead th {
+    background: var(--wash);
+    color: var(--sub);
+}
+.growth td.edited {
+    color: var(--purple);
+    font-weight: 700;
+    background: var(--tint);
+}
+.statNow {
+    font-size: 12px;
+    padding: 10px 12px;
+    border: 1px solid #cdece3;
+    border-radius: 9px;
+    background: #f2fbf8;
+    color: var(--green);
+}
+.statNow dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 8px 0 0;
+    gap: 6px 14px;
+}
+.statNow dl div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px;
+}
+.statNow dt {
+    color: #49756c;
+}
+.statNow dd {
+    margin: 0;
+    font-weight: 600;
+    color: #154d45;
+    font-variant-numeric: tabular-nums;
+}

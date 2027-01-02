@@ -44,7 +44,7 @@ namespace AshLan
             DeployFill(new Rect(x,310,w,4),Line);
             DeployFill(new Rect(x,310,w*progress,4),HallCyan);
             string hint=TouchInterface?"拖动技能瞄准，移到取消区再松手可取消施法。":
-                MouseScheme?"右键移动，按 A 索敌。按 Tab 查看战绩。":"按 WASD 移动，左键普攻。按 Tab 查看战绩。";
+                MouseScheme?"右键点地移动，点敌普攻，按 A 索敌。按 Tab 查看战绩。":"WASD 或右键点地移动，左右键点敌普攻。按 Tab 查看战绩。";
             SkyText(new Rect(x,334,w,26),hint,11,Body,LeftText,false);
             GUI.matrix=prior;
         }

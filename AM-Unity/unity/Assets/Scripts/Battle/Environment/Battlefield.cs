@@ -2445,7 +2445,7 @@ namespace AshLan
             {
                 if(!touchControls && e.type==EventType.MouseDown && e.button<=1 && area.Contains(e.mousePosition) &&
                     !blocked.Contains(e.mousePosition) && !minimap.Contains(e.mousePosition) &&
-                    IssuePoint(area,e.mousePosition,team,targetAll,command,true,groundOnly,self,e.button==0?skillSlot:-1,guide))e.Use();
+                    IssuePoint(area,e.mousePosition,team,targetAll,command,true,groundOnly,e.button==0?self:null,e.button==0?skillSlot:-1,guide))e.Use();
                 return;
             }
             if(current!=null)

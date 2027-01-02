@@ -131,15 +131,17 @@ public static class DesktopBattlePointerSmoke
                 Press(0,cursor);
                 Check(queue.Count==0 && TouchTower()==null && Locked()==null,
                     "Locked tower accepted a desktop click, mobile tower button or existing touch lock");
+                Press(1,cursor);
+                var walk = Next("moveTo");
+                Check(Mathf.Abs(walk.x-ground.x)<.002f && Mathf.Abs(walk.z-ground.z)<.002f,
+                    "Right click on a locked tower should move to the ground");
                 enemy.structureLockP0=0;
                 Check(TouchTower()?.id==enemy.id && Locked()?.id==enemy.id,
                     "The mobile tower button did not recover after the predecessor fell");
 
                 Press(1, cursor);
-                var walk = Next("moveTo");
-                Check(Mathf.Abs(walk.x-ground.x)<.002f && Mathf.Abs(walk.z-ground.z)<.002f &&
-                    Vector2.Distance(new Vector2(walk.x,walk.z), new Vector2(enemy.x,enemy.z))>.1f,
-                    "Right click snapped to the enemy");
+                Check(Next("attack").target == enemy.id && Get("pointerDrag").ToString()=="None",
+                    "Right click should attack the enemy without starting a move drag");
                 Check(!(bool)Call("ClaimDesktopPress",1,false,frame), "IMGUI repeated polled press");
                 Check((bool)Call("ClaimDesktopPress",1,false,frame), "Second IMGUI click in same frame swallowed");
                 Press(0, cursor);
@@ -196,6 +198,8 @@ public static class DesktopBattlePointerSmoke
                 }
 
                 Set("controlScheme", "ark");
+                Press(1,cursor);
+                Check(Next("attack").target==enemy.id,"PRTS right click missed the enemy");
                 Press(0,open);
                 Press(1,open);
                 Next("moveTo");

@@ -205,7 +205,7 @@ namespace AshLan
             {
                 previewMode = PreviewAim.None;
                 duelAimedSlot = -1;
-                DuelPoint(point,null);
+                DuelPoint(point,enemy);
             }
             else if (DuelAiming || enemy != null) DuelPoint(point,enemy);
         }
@@ -455,7 +455,7 @@ namespace AshLan
                 battlefield.LockedEnemy(battlefield.AttackSource(me.Id),battlefield.PortraitLock)?.id ?? attackLock) : null;
             if (TouchInterface && e.type==EventType.Repaint) PrepareTouchPortraits(TrainingLayout(area,true),me.Alive && !DuelAiming);
             battlefield.Overlay(area, me.Team, me.Id, focus ?? me.ChaseTarget, false, DesktopDuelClick, guide,
-                groundOnly: DuelAiming || e.button == 1, blocked: blocked, minimap: mini, touchAim: direction,
+                groundOnly: DuelAiming, blocked: blocked, minimap: mini, touchAim: direction,
                 touchControls: TouchInterface, attackStick: ShowAttackGuide ? mobileTouches.AttackDrag : (Vector2?)null);
             DrawDuelHotbar(area);
             if (TouchInterface) DrawDuelTouchControls(area);

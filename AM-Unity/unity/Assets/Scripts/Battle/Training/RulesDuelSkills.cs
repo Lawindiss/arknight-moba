@@ -61,7 +61,7 @@ namespace AshLan
             if (gear?.Shield > 0) return $"屏障 {gear.Shield:0} · {gear.ShieldTime:0.0}s";
             if (gear?.SlowTime > 0) return $"减速 {gear.SlowTime:0.0}s";
             if (gear?.GhostTime > 0) return $"疾跑 {gear.GhostTime:0.0}s";
-            return TouchInterface ? "摇杆移动 · 点图看视野 · 点敌普攻" : "右键移动 · 左键点敌普攻";
+            return TouchInterface ? "摇杆移动 · 点图看视野 · 点敌普攻" : "右键移动 · 左右键点敌普攻";
         }
 
         void DrawDuelSkills(Rect rect)

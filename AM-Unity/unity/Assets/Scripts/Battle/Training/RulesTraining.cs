@@ -138,7 +138,7 @@ namespace AshLan
         void PreviewClick(Point point, Unit enemy)
         {
             CancelPointerDrag();
-            if (!TouchInterface && Event.current.button == 1)
+            if (!TouchInterface && Event.current.button == 1 && (previewAim || enemy == null))
             {
                 previewMode = PreviewAim.None;
                 if (rulesTraining.MoveTo(PreviewSeat, point.x, point.z))
@@ -262,7 +262,7 @@ namespace AshLan
                 !string.IsNullOrEmpty(notice)?notice:
                 hasDummy?$"假人生命 {s.DummyHp:0.##}    累计伤害 {s.DamageDealt:0.##}    {lastHit}":
                 TouchInterface?"拖动摇杆移动，点「近身假人」开始练习。":
-                MouseScheme?"右键移动，左键点敌普攻。按 Q 后左键确认。":"WASD 或右键移动，左键点敌普攻。按 Q 后左键确认。";
+                MouseScheme?"右键移动，左右键点敌普攻。按 Q 后左键确认。":"WASD 或右键移动，左右键点敌普攻。按 Q 后左键确认。";
             BattleLabel(new Rect(8,36,118,25),"陈  /  假人训练",battleKey,BattleGold);
             BattleLabel(new Rect(128,36,width-136,25),hint,battleSmall,BattleWhite);
             var area=new Rect(0,62,width,Mathf.Max(1,height-62));
@@ -281,7 +281,7 @@ namespace AshLan
                 e.Use();
             }
             battlefield.Overlay(area, "A", PreviewSeat, trainingState.DummyId, false,
-                PreviewClick,groundOnly:e.button==1 || previewMode == PreviewAim.Dummy,minimap:mini);
+                PreviewClick,groundOnly:e.button==1 ? previewAim : previewMode == PreviewAim.Dummy,minimap:mini);
         }
     }
 }
